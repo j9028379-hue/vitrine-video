@@ -1091,6 +1091,12 @@ body{
 /* Libellé explicite pour distinguer le compte à rebours réel du REC imprimé dans les illustrations. */
 .rec__chrono-label{position:absolute;bottom:51px;left:0;right:0;text-align:center;color:rgba(255,255,255,.86);font-size:11px;line-height:1;font-weight:800;letter-spacing:1.2px;text-shadow:0 2px 8px rgba(0,0,0,.7);}
 
+
+#s-specialty .beauty-specialties{display:flex;flex-direction:column;gap:12px;margin-top:22px;}
+#s-specialty .beauty-specialty{min-height:92px;text-align:left;}
+#s-specialty .beauty-specialty .card__body{min-height:86px;width:100%;}
+#s-formats .format-card[data-sector="beaute"]{min-height:76px;}
+
 </style>
 <link rel="stylesheet" href="android-host.css">
 </head>
@@ -1347,6 +1353,19 @@ body{
     <!-- ============================================================
          5. FORMATS DU SECTEUR (5 formats vidéo)
          ============================================================ -->
+    <section class="screen" id="s-specialty">
+      <div class="scroll scroll--sector">
+        <div class="topbar"><button class="round-btn" id="specialty-back" type="button" aria-label="Retour">‹</button><span class="topbar__brand">VITRINE VIDÉO</span></div>
+        <h1 class="h-title h-title--xl">Choisis ta spécialité</h1>
+        <p class="h-sub">Des guides adaptés à ton métier.</p>
+        <div class="cards beauty-specialties">
+          <button class="card beauty-specialty" data-specialty="coiffeur" type="button"><span class="card__body"><span class="card__title">Coiffeur</span><span class="card__desc">Barbier, coupe et soins capillaires</span></span></button>
+          <button class="card beauty-specialty" data-specialty="coiffeuse" type="button"><span class="card__body"><span class="card__title">Coiffeuse</span><span class="card__desc">Coiffure, tresses et perruques</span></span></button>
+          <button class="card beauty-specialty" data-specialty="estheticienne" type="button"><span class="card__body"><span class="card__title">Esthéticienne</span><span class="card__desc">Soins et prestations beauté</span></span></button>
+        </div>
+      </div>
+    </section>
+
     <section class="screen" id="s-formats">
       <svg class="decor-top tiny" viewBox="0 0 400 260" preserveAspectRatio="none">
         <path d="M400,0 L400,230 C340,180 300,120 260,54 C250,36 250,20 250,0 Z" fill="url(#gA)"/>
@@ -1387,6 +1406,9 @@ body{
         <p class="formats-sub" data-i18n="formats.sub">Choisis un format et crée ta vidéo facilement pour ton commerce.</p>
 
         <div class="formats">
+          <button class="format-card" data-format="b1" data-sector="beaute" type="button"><span class="format-card__title">T1</span><span class="format-card__desc">Avant / geste / détail / résultat</span></button>
+          <button class="format-card" data-format="b2" data-sector="beaute" type="button"><span class="format-card__title">T2</span><span class="format-card__desc">Départ / geste / détail / résultat</span></button>
+          <button class="format-card" data-format="b4" data-sector="beaute" type="button"><span class="format-card__title">T4</span><span class="format-card__desc">Découvrir / présenter / détail / terminer</span></button>
           <button class="format-card" id="format-t1" data-format="t1" data-sector="commerce" type="button">
             <span class="format-card__media format-card__media--art">
               <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -1822,7 +1844,7 @@ body{
   };
 
   /* ---------- 2. État de l'application -------------------- */
-  const state = { lang: "fr", sector: null, format: "t1", selectedFormat: null };
+  const state = { lang: "fr", sector: null, specialty: null, format: "t1", selectedFormat: null, answers: {} };
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1848,7 +1870,7 @@ body{
   }
 
   /* ---------- 3. Navigation entre écrans ------------------- */
-  const ORDER = ["s-splash", "s-lang", "s-intro", "s-sector", "s-formats", "s-questions", "s-guide-intro", "s-capture"];
+  const ORDER = ["s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture"];
   let current = 0;
 
   function go(index, back) {
@@ -1886,10 +1908,10 @@ body{
   /* ---------- 6. Secteur ---------------------------------- */
   $("#sector-back").addEventListener("click", prevScreen);
 
-  $$(".card").forEach((card) => {
+  $$("#s-sector .card").forEach((card) => {
     card.addEventListener("click", () => {
       state.sector = card.dataset.sector;
-      $$(".card").forEach((c) => c.classList.toggle("is-selected", c === card));
+      $$("#s-sector .card").forEach((c) => c.classList.toggle("is-selected", c === card));
       if (state.sector === "commerce") {
         $("#formats-sector-name").textContent = state.lang === "fr" ? "Commerce général" : "General retail";
         applyFormatCards();
@@ -1898,6 +1920,9 @@ body{
         $("#formats-sector-name").textContent = state.lang === "fr" ? "Restauration" : "Food & restaurant";
         applyFormatCards();
         goTo("s-formats", false);
+      } else if (state.sector === "beaute") {
+        state.specialty = null;
+        goTo("s-specialty", false);
       } else {
         const toast = $("#sector-toast");
         toast.textContent = state.lang === "fr" ? "Les gabarits de ce secteur seront ajoutés prochainement." : "Templates for this sector will be added soon.";
@@ -1907,6 +1932,14 @@ body{
       }
     });
   });
+  $("#specialty-back").addEventListener("click",()=>goTo("s-sector",true));
+  $$(".beauty-specialty").forEach(card=>card.addEventListener("click",()=>{
+    state.specialty=card.dataset.specialty;
+    $$(".beauty-specialty").forEach(c=>c.classList.toggle("is-selected",c===card));
+    $("#formats-sector-name").textContent=card.querySelector(".card__title").textContent;
+    applyFormatCards();
+    goTo("s-formats",false);
+  }));
 
   /* Filtre les cartes de format selon le secteur sélectionné. */
   function applyFormatCards(){
@@ -1927,12 +1960,19 @@ body{
   }
 
   /* Parcours maquette T1 : guide écrit, aperçu caméra et relecture noirs */
-  $("#formats-back").addEventListener("click",()=>goTo("s-sector",true));
+  $("#formats-back").addEventListener("click",()=>goTo(state.sector==="beaute"?"s-specialty":"s-sector",true));
   function applyQuestionTemplate(){
     const fr=state.lang==="fr",t2=state.format==="t2",t3=state.format==="t3",t4=state.format==="t4";
     const isResto=["r1","r2","r3","r4"].includes(state.format);
+    const isBeauty=["b1","b2","b4"].includes(state.format);
+    $("#q-produit").closest(".field").hidden=false;
     const title=$("#questions-title");
-    if(isResto){
+    if(isBeauty){
+      title.textContent=fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE";
+      $("#q-produit").closest(".field").hidden=state.format!=="b1";
+      $("#field-q-accroche").hidden=true; $("#field-q-promo").hidden=true; $("#field-q-fin").hidden=true;
+      ["q-nom","q-quartier","q-whatsapp","q-prix"].forEach(id=>$("#"+id).closest(".field").hidden=false);
+    } else if(isResto){
       title.textContent=fr?["PRÉPARE TA PLAT DU JOUR","PRÉPARE AVANT / APRÈS","PRÉPARE LES COULISSES","PRÉPARE TA FORMULE"][["r1","r2","r3","r4"].indexOf(state.format)]:["PREPARE YOUR SPECIAL MENU","PREPARE BEFORE / AFTER","PREPARE BEHIND THE SCENES","PREPARE YOUR COMBO"][["r1","r2","r3","r4"].indexOf(state.format)];
       $("#field-q-promo").hidden=true;
       $("#field-q-fin").hidden=true;
@@ -1995,7 +2035,24 @@ body{
       {id:"q-quartier",fr:"Où peut-on te trouver ?",en:"Where can customers find you?",pfr:"Cotonou, Akpakpa",pen:"Cotonou, Akpakpa"},
       {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ?",en:"What is your WhatsApp number?",pfr:"+229 XX XX XX XX",pen:"+229 XX XX XX XX"}
     ];
-    fields.forEach(f=>{const input=$("#"+f.id),label=input.closest(".field").querySelector("label");label.textContent=fr?f.fr:f.en;input.placeholder=fr?f.pfr:f.pen;input.required=f.required!==false;input.removeAttribute("minlength");input.removeAttribute("maxlength");input.removeAttribute("pattern");});
+    if(isBeauty){
+      const beautyFields=state.format==="b1"?[
+        {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"Quel est le nom de ton salon ou de ton activité ?",placeholder:"Studio Vitrine",required:true},
+        {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Quelle prestation veux-tu présenter dans ta vidéo ?",placeholder:"Ex. Coupe homme",required:true},
+        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Dans quelle ville se trouve ton salon ?",placeholder:"Cotonou",required:false},
+        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"Quel est ton numéro WhatsApp ou téléphone ?",placeholder:"+229 XX XX XX XX",required:false},
+        {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"Quel prix souhaites-tu afficher pour cette prestation ?",placeholder:"À partir de 2 500 FCFA",required:false}
+      ]:[
+        {id:"q-nom",fr:"Comment s’appelle ton activité ?",en:"Comment s’appelle ton activité ?",placeholder:"",required:true},
+        {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Dans quelle ville travailles-tu ?",placeholder:"",required:true},
+        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"Quel est ton numéro WhatsApp ou téléphone ?",placeholder:"",required:true},
+        {id:"q-prix",fr:"À partir de combien coûtent vos services ?",en:"À partir de combien coûtent vos services ?",placeholder:"Nos services commencent à partir de...",required:false}
+      ];
+      const wrap=$(".fields");
+      beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=f.placeholder;input.required=f.required;});
+    } else {
+      fields.forEach(f=>{const input=$("#"+f.id),label=input.closest(".field").querySelector("label");label.textContent=fr?f.fr:f.en;input.placeholder=fr?f.pfr:f.pen;input.required=f.required!==false;input.removeAttribute("minlength");input.removeAttribute("maxlength");input.removeAttribute("pattern");});
+    }
     if(state.format==="r3"){
       const rules={"q-nom":[1,40],"q-produit":[1,32],"q-prix":[1,7,"^[0-9 .]+$"],"q-whatsapp":[4,20],"q-quartier":[1,40],"q-accroche":[0,48]};
       Object.entries(rules).forEach(([id,[min,max,pattern]])=>{const input=$("#"+id);input.setAttribute("minlength",String(min));input.setAttribute("maxlength",String(max));if(pattern)input.setAttribute("pattern",pattern);});
@@ -2006,7 +2063,7 @@ body{
     const card=event.target.closest(".format-card");
     if(!card)return;
     const selectedFormat=card.dataset.format||card.id.replace(/^format-/,'');
-    if(selectedFormat==="t1"||selectedFormat==="t2"||selectedFormat==="t3"||selectedFormat==="t4"||selectedFormat==="r1"||selectedFormat==="r2"||selectedFormat==="r3"||selectedFormat==="r4"){
+    if(selectedFormat==="b1"||selectedFormat==="b2"||selectedFormat==="b4"||selectedFormat==="t1"||selectedFormat==="t2"||selectedFormat==="t3"||selectedFormat==="t4"||selectedFormat==="r1"||selectedFormat==="r2"||selectedFormat==="r3"||selectedFormat==="r4"){
       state.format=selectedFormat;
       state.selectedFormat=selectedFormat;
       applyFormatCardSelection();
@@ -2025,7 +2082,8 @@ body{
     let ok=true;
     $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
     if(!ok){const i=$("#s-questions .field.is-error input");if(i)i.focus();return;}
-    flow.template=state.format;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);
+    state.answers=Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
+    flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);
   });
   $("#guide-intro-back").addEventListener("click",()=>goTo("s-questions",true));
   $("#guide-intro-next").addEventListener("click",()=>{flow.scene=0;flow.stage="guide";goTo("s-capture",false);renderFlow();});
@@ -2044,6 +2102,14 @@ body{
   const assetsFor=(selector,template)=>Array.from(document.querySelectorAll(selector)).filter(el=>el.dataset.template===template).map(el=>el.src);
   const SCENE_VISUALS={t1:assetsFor(".scene-visual-source","t1"),t2:assetsFor(".scene-visual-source","t2"),t3:assetsFor(".scene-visual-source","t3"),t4:assetsFor(".scene-visual-source","t4"),r1:assetsFor(".scene-visual-source","r1"),r2:assetsFor(".scene-visual-source","r2"),r3:assetsFor(".scene-visual-source","r3"),r4:assetsFor(".scene-visual-source","r4")};
   const SCENE_AUDIOS={t1:assetsFor(".scene-audio-source","t1"),t2:assetsFor(".scene-audio-source","t2"),t3:assetsFor(".scene-audio-source","t3"),t4:assetsFor(".scene-audio-source","t4"),r1:assetsFor(".scene-audio-source","r1"),r2:assetsFor(".scene-audio-source","r2"),r3:assetsFor(".scene-audio-source","r3"),r4:assetsFor(".scene-audio-source","r4")};
+  function beautyAssetPaths(){
+    const sp=flow.specialty||state.specialty;
+    const image=`assets/images/${flow.template}-${sp}-scene${flow.scene+1}-portrait.webp`;
+    const audioStem=flow.template==="b1"?(sp==="estheticienne"?"b1-estheticienne":"b1-coiffeur"):flow.template==="b2"?"b2-coiffeur":"b4-commun";
+    const audio=`assets/audio/${audioStem}-scene${flow.scene+1}-guide${flow.template==="b4"?"-v2":""}.mp3`;
+    return {image,audio};
+  }
+
   const T2_SCENES={
     fr:[
       {title:"Ton nouvel article est arrivé !",dur:6,pub:6,instruction:"Présente le nouvel article que tu viens de recevoir. Montre-le en entier pour que les clients voient bien ce que tu proposes.",needed:["L'article en entier.","Sa forme et son apparence.","Une belle vue de face."],avoid:["Cacher une partie de l'article.","Filmer de trop loin.","Bouger le téléphone trop vite."],action:"Place ton article devant ton téléphone. Filme-le en entier pour qu'on puisse bien le voir.",phrase:"Nouvel arrivage, plusieurs modèles disponibles !"},
@@ -2102,8 +2168,73 @@ body{
     fr:[{"title": "VOICI NOTRE FORMULE !", "sceneName": "LA FORMULE", "sceneCounter": "SCÈNE 1 SUR 4 — 6 SECONDES", "dur": 6, "pub": 6, "instruction": "Montre toute ta formule. On doit voir le plat, la boisson et tout ce qui est vendu ensemble.", "needed": ["Le plat et la boisson.", "Tout ce qui est dans la formule.", "Le plateau bien présenté."], "avoid": ["Oublier un élément.", "Cacher le plat ou la boisson.", "Filmer sur une table sale."], "action": "Mets toute ta formule sur la table. Pose ton téléphone devant et montre tout en même temps. Ne touche plus au plateau pendant que tu filmes.", "phrase": "« Voici notre formule du jour ! Tout est prêt pour toi. »", "recordingInstruction": "MONTRE TOUTE TA FORMULE.", "autoStop": "Arrêt automatique à la fin des 6 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN TOUTE LA FORMULE ?", "reviewChecks": ["Le plat et la boisson sont visibles.", "Rien n'est caché.", "Toute la formule est bien dans la vidéo."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "REGARDE TOUT CE QU'IL Y A DEDANS !", "sceneName": "CE QU'IL Y A DANS LA FORMULE", "sceneCounter": "SCÈNE 2 SUR 4 — 8 SECONDES", "dur": 8, "pub": 8, "instruction": "Montre de plus près les différents éléments de ta formule pour que les clients voient bien ce qu'ils vont recevoir.", "needed": ["Le plat principal.", "La boisson.", "L'accompagnement, s'il y en a."], "avoid": ["Cacher un élément.", "Mettre ta main devant le plat.", "Filmer trop vite."], "action": "Garde ton téléphone posé. Avec ton doigt, montre le plat, puis la boisson et le reste de la formule.", "phrase": "« Voici le plat, la boisson et tout ce qui accompagne notre formule ! »", "recordingInstruction": "MONTRE LE PLAT, LA BOISSON ET L'ACCOMPAGNEMENT.", "autoStop": "Arrêt automatique à la fin des 8 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN CE QU'IL Y A DANS LA FORMULE ?", "reviewChecks": ["Le plat est bien visible.", "La boisson est bien visible.", "On voit aussi les accompagnements."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "VOICI LE PRIX DE LA FORMULE !", "sceneName": "LE PRIX", "sceneCounter": "SCÈNE 3 SUR 4 — 7 SECONDES", "dur": 7, "pub": 7, "instruction": "Montre encore toute ta formule. Le prix sera ajouté sur ta vidéo.", "needed": ["Le plat et la boisson.", "Tous les éléments de la formule.", "Une belle présentation sur la table."], "avoid": ["Cacher une partie du plat.", "Mettre le plateau trop près du bord.", "Bouger le téléphone."], "action": "Laisse toute la formule sur la table. Pose ton téléphone bien devant et filme sans le bouger.", "phrase": "« Tout ça est disponible au prix affiché ! »", "recordingInstruction": "GARDE TOUTE LA FORMULE DANS LA VIDÉO.", "autoStop": "Arrêt automatique à la fin des 7 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN TOUTE LA FORMULE ?", "reviewChecks": ["Tous les éléments sont visibles.", "Le plat est bien présenté.", "La vidéo reste stable."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "ENVIE DE COMMANDER ?", "sceneName": "COMMANDER", "sceneCounter": "SCÈNE 4 SUR 4 — 9 SECONDES", "dur": 9, "pub": 9, "instruction": "Montre ta formule prête à être servie. Fais une dernière belle présentation pour donner envie aux clients de commander.", "needed": ["Toute la formule prête.", "Le plat et la boisson bien présentés.", "Le plateau ou la commande."], "avoid": ["Cacher une partie de la formule.", "Montrer une table sale.", "Bouger le téléphone à la fin."], "action": "Mets ta formule devant ton téléphone. Filme-la bien et garde ton téléphone sans bouger jusqu'à la fin.", "phrase": "« Tu veux cette formule ? Écris-nous sur WhatsApp pour commander ! »", "recordingInstruction": "MONTRE TA FORMULE BIEN PRÉSENTÉE.", "autoStop": "Arrêt automatique à la fin des 9 secondes.", "reviewQuestion": "EST-CE QUE TA FORMULE EST BIEN PRÉSENTÉE ?", "reviewChecks": ["Le plat et la boisson sont visibles.", "Toute la formule est bien présentée.", "La vidéo reste stable jusqu'à la fin."], "positiveAction": "VOIR MON MONTAGE"}],
     en:[{"title": "VOICI NOTRE FORMULE !", "sceneName": "LA FORMULE", "sceneCounter": "SCÈNE 1 SUR 4 — 6 SECONDES", "dur": 6, "pub": 6, "instruction": "Montre toute ta formule. On doit voir le plat, la boisson et tout ce qui est vendu ensemble.", "needed": ["Le plat et la boisson.", "Tout ce qui est dans la formule.", "Le plateau bien présenté."], "avoid": ["Oublier un élément.", "Cacher le plat ou la boisson.", "Filmer sur une table sale."], "action": "Mets toute ta formule sur la table. Pose ton téléphone devant et montre tout en même temps. Ne touche plus au plateau pendant que tu filmes.", "phrase": "« Voici notre formule du jour ! Tout est prêt pour toi. »", "recordingInstruction": "MONTRE TOUTE TA FORMULE.", "autoStop": "Arrêt automatique à la fin des 6 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN TOUTE LA FORMULE ?", "reviewChecks": ["Le plat et la boisson sont visibles.", "Rien n'est caché.", "Toute la formule est bien dans la vidéo."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "REGARDE TOUT CE QU'IL Y A DEDANS !", "sceneName": "CE QU'IL Y A DANS LA FORMULE", "sceneCounter": "SCÈNE 2 SUR 4 — 8 SECONDES", "dur": 8, "pub": 8, "instruction": "Montre de plus près les différents éléments de ta formule pour que les clients voient bien ce qu'ils vont recevoir.", "needed": ["Le plat principal.", "La boisson.", "L'accompagnement, s'il y en a."], "avoid": ["Cacher un élément.", "Mettre ta main devant le plat.", "Filmer trop vite."], "action": "Garde ton téléphone posé. Avec ton doigt, montre le plat, puis la boisson et le reste de la formule.", "phrase": "« Voici le plat, la boisson et tout ce qui accompagne notre formule ! »", "recordingInstruction": "MONTRE LE PLAT, LA BOISSON ET L'ACCOMPAGNEMENT.", "autoStop": "Arrêt automatique à la fin des 8 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN CE QU'IL Y A DANS LA FORMULE ?", "reviewChecks": ["Le plat est bien visible.", "La boisson est bien visible.", "On voit aussi les accompagnements."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "VOICI LE PRIX DE LA FORMULE !", "sceneName": "LE PRIX", "sceneCounter": "SCÈNE 3 SUR 4 — 7 SECONDES", "dur": 7, "pub": 7, "instruction": "Montre encore toute ta formule. Le prix sera ajouté sur ta vidéo.", "needed": ["Le plat et la boisson.", "Tous les éléments de la formule.", "Une belle présentation sur la table."], "avoid": ["Cacher une partie du plat.", "Mettre le plateau trop près du bord.", "Bouger le téléphone."], "action": "Laisse toute la formule sur la table. Pose ton téléphone bien devant et filme sans le bouger.", "phrase": "« Tout ça est disponible au prix affiché ! »", "recordingInstruction": "GARDE TOUTE LA FORMULE DANS LA VIDÉO.", "autoStop": "Arrêt automatique à la fin des 7 secondes.", "reviewQuestion": "EST-CE QU'ON VOIT BIEN TOUTE LA FORMULE ?", "reviewChecks": ["Tous les éléments sont visibles.", "Le plat est bien présenté.", "La vidéo reste stable."], "positiveAction": "SCÈNE SUIVANTE"}, {"title": "ENVIE DE COMMANDER ?", "sceneName": "COMMANDER", "sceneCounter": "SCÈNE 4 SUR 4 — 9 SECONDES", "dur": 9, "pub": 9, "instruction": "Montre ta formule prête à être servie. Fais une dernière belle présentation pour donner envie aux clients de commander.", "needed": ["Toute la formule prête.", "Le plat et la boisson bien présentés.", "Le plateau ou la commande."], "avoid": ["Cacher une partie de la formule.", "Montrer une table sale.", "Bouger le téléphone à la fin."], "action": "Mets ta formule devant ton téléphone. Filme-la bien et garde ton téléphone sans bouger jusqu'à la fin.", "phrase": "« Tu veux cette formule ? Écris-nous sur WhatsApp pour commander ! »", "recordingInstruction": "MONTRE TA FORMULE BIEN PRÉSENTÉE.", "autoStop": "Arrêt automatique à la fin des 9 secondes.", "reviewQuestion": "EST-CE QUE TA FORMULE EST BIEN PRÉSENTÉE ?", "reviewChecks": ["Le plat et la boisson sont visibles.", "Toute la formule est bien présentée.", "La vidéo reste stable jusqu'à la fin."], "positiveAction": "VOIR MON MONTAGE"}],
   };
-  const flow={template:"t1",scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
-  const scene=()=>flow.template==="t2"?T2_SCENES[state.lang][flow.scene]:flow.template==="t3"?T3_SCENES[state.lang][flow.scene]:flow.template==="t4"?T4_SCENES[state.lang][flow.scene]:flow.template==="r1"?R1_SCENES[state.lang][flow.scene]:flow.template==="r2"?R2_SCENES[state.lang][flow.scene]:flow.template==="r3"?R3_SCENES[state.lang][flow.scene]:flow.template==="r4"?R4_SCENES[state.lang][flow.scene]:SCENES[state.lang][flow.scene];
+  const B1_SCENES={
+    fr:[
+      {title:"AVANT LA PRESTATION",dur:6,pub:6,instruction:"Avant de commencer, filme la personne ou la zone concernée par {service}. Garde un angle qui permettra de comparer avec le résultat.",consigne_demo:"Dans cet exemple, la coiffure est déjà commencée. Pour ta vidéo, filme la personne ou la zone avant de commencer.",needed:["La situation avant la prestation.","La personne ou la zone concernée, avec son accord."],avoid:["Commencer à filmer après la prestation.","Changer de personne pour le résultat."],action:"Est-ce que la situation avant est bien visible ?",contexte:"Prestation : {service} · {salon} · {ville}",phrase:"Voici ce que je fais."},
+      {title:"LE GESTE",dur:7,pub:7,instruction:"Filme tes mains pendant la prestation : {service}.",needed:["Tes mains en action.","Le geste bien visible."],avoid:["Cacher le geste.","Filmer de trop loin."],action:"Est-ce qu'on voit bien le geste ?",contexte:"Ton geste : {service}",phrase:"Voici ce que je fais."},
+      {title:"LE DÉTAIL",dur:7,pub:7,instruction:"Approche le téléphone et montre un détail de la prestation : {service}.",needed:["Un détail de près.","Une image nette et stable."],avoid:["Trop bouger le téléphone.","Cacher le détail."],action:"Est-ce qu'on voit bien le détail ?",contexte:"Un détail : {service}",phrase:"Voici ce que je fais."},
+      {title:"LE RÉSULTAT",dur:7,pub:7,instruction:"Filme le résultat de {service} sur la même personne ou zone, sous un angle proche de la première prise.",consigne_demo:"Dans cet exemple, on voit les finitions. Pour ta vidéo, filme le résultat de {service} sur la même personne et sous un angle proche du début.",needed:["Le résultat terminé.","La même personne ou zone qu'au début."],avoid:["Cacher le résultat.","Changer de personne ou de zone."],action:"Est-ce que le résultat est bien visible ?",contexte:"Le résultat : {service}",phrase:"Voilà le résultat."}
+    ],
+    en:[
+      {title:"AVANT LA PRESTATION",dur:6,pub:6,instruction:"Avant de commencer, filme la personne ou la zone concernée par {service}. Garde un angle qui permettra de comparer avec le résultat.",consigne_demo:"Dans cet exemple, la coiffure est déjà commencée. Pour ta vidéo, filme la personne ou la zone avant de commencer.",needed:["La situation avant la prestation.","La personne ou la zone concernée, avec son accord."],avoid:["Commencer à filmer après la prestation.","Changer de personne pour le résultat."],action:"Est-ce que la situation avant est bien visible ?",contexte:"Prestation : {service} · {salon} · {ville}",phrase:"Voici ce que je fais."},
+      {title:"LE GESTE",dur:7,pub:7,instruction:"Filme tes mains pendant la prestation : {service}.",needed:["Tes mains en action.","Le geste bien visible."],avoid:["Cacher le geste.","Filmer de trop loin."],action:"Est-ce qu'on voit bien le geste ?",contexte:"Ton geste : {service}",phrase:"Voici ce que je fais."},
+      {title:"LE DÉTAIL",dur:7,pub:7,instruction:"Approche le téléphone et montre un détail de la prestation : {service}.",needed:["Un détail de près.","Une image nette et stable."],avoid:["Trop bouger le téléphone.","Cacher le détail."],action:"Est-ce qu'on voit bien le détail ?",contexte:"Un détail : {service}",phrase:"Voici ce que je fais."},
+      {title:"LE RÉSULTAT",dur:7,pub:7,instruction:"Filme le résultat de {service} sur la même personne ou zone, sous un angle proche de la première prise.",consigne_demo:"Dans cet exemple, on voit les finitions. Pour ta vidéo, filme le résultat de {service} sur la même personne et sous un angle proche du début.",needed:["Le résultat terminé.","La même personne ou zone qu'au début."],avoid:["Cacher le résultat.","Changer de personne ou de zone."],action:"Est-ce que le résultat est bien visible ?",contexte:"Le résultat : {service}",phrase:"Voilà le résultat."}
+    ]
+  };
+  const B2_SCENES={
+    fr:[
+      {title:"DÉPART",dur:6,pub:6,instruction:"Montre le point de départ de la prestation.",needed:["Si tu as une prise avant le début du travail, montre la zone avant la prestation. Sinon, montre simplement un plan de travail cohérent, sans le présenter comme un avant.","Garde le sujet au milieu et un peu de place en bas pour le texte."],avoid:["Évite un cadre trop serré ou une lumière qui change."],action:"Le plan de départ correspond-il aux images ?",phrase:"Voici le départ.",contexte:"La prestation : {service}"},
+      {title:"GESTE",dur:7,pub:7,instruction:"Filme un seul geste que l’on peut bien suivre.",needed:["Garde le geste ou le détail au milieu de l’image.","Si tu veux réutiliser ce plan comme détail, garde le détail net jusqu’à la fin."],avoid:["Ne filme pas de trop loin et ne cache pas le geste."],action:"Voit-on bien le geste choisi ?",phrase:"Voici le geste.",contexte:"Prestation : {service} · Montre le geste en cours.",contexte_outil:"Pendant ton travail, essaie de montrer : {outil}."},
+      {title:"DÉTAIL",dur:7,pub:7,instruction:"Montre de près le détail que tu veux faire remarquer.",needed:["Garde le geste ou le détail au milieu de l’image."],avoid:["Ne bouge pas brusquement et laisse le détail bien éclairé."],action:"Le détail est-il net et bien visible ?",phrase:"Regarde ce détail.",contexte:"Prestation : {service} · Montre un détail bien visible."},
+      {title:"RÉSULTAT",dur:7,pub:7,instruction:"Montre le résultat sur la même personne et la même zone.",needed:["Garde le sujet au milieu et un peu de place en bas pour le texte.","Montre le fini dès le début de la prise et jusqu’au bout : il ouvre aussi le film."],avoid:["Ne change pas de personne. Ne cache pas le résultat derrière la main ou l’outil."],action:"Comprend-on le résultat sans texte ni musique ?",phrase:"Voilà le résultat.",contexte:"Résultat : {service} · {framing}"}
+    ],
+    en:[
+      {title:"DÉPART",dur:6,pub:6,instruction:"Montre le point de départ de la prestation.",needed:["Si tu as une prise avant le début du travail, montre la zone avant la prestation. Sinon, montre simplement un plan de travail cohérent, sans le présenter comme un avant.","Garde le sujet au milieu et un peu de place en bas pour le texte."],avoid:["Évite un cadre trop serré ou une lumière qui change."],action:"Le plan de départ correspond-il aux images ?",phrase:"Voici le départ.",contexte:"La prestation : {service}"},
+      {title:"GESTE",dur:7,pub:7,instruction:"Filme un seul geste que l’on peut bien suivre.",needed:["Garde le geste ou le détail au milieu de l’image.","Si tu veux réutiliser ce plan comme détail, garde le détail net jusqu’à la fin."],avoid:["Ne filme pas de trop loin et ne cache pas le geste."],action:"Voit-on bien le geste choisi ?",phrase:"Voici le geste.",contexte:"Prestation : {service} · Montre le geste en cours.",contexte_outil:"Pendant ton travail, essaie de montrer : {outil}."},
+      {title:"DÉTAIL",dur:7,pub:7,instruction:"Montre de près le détail que tu veux faire remarquer.",needed:["Garde le geste ou le détail au milieu de l’image."],avoid:["Ne bouge pas brusquement et laisse le détail bien éclairé."],action:"Le détail est-il net et bien visible ?",phrase:"Regarde ce détail.",contexte:"Prestation : {service} · Montre un détail bien visible."},
+      {title:"RÉSULTAT",dur:7,pub:7,instruction:"Montre le résultat sur la même personne et la même zone.",needed:["Garde le sujet au milieu et un peu de place en bas pour le texte.","Montre le fini dès le début de la prise et jusqu’au bout : il ouvre aussi le film."],avoid:["Ne change pas de personne. Ne cache pas le résultat derrière la main ou l’outil."],action:"Comprend-on le résultat sans texte ni musique ?",phrase:"Voilà le résultat.",contexte:"Résultat : {service} · {framing}"}
+    ]
+  };
+  /* T4 scene guidance is copied from the approved Beauty delivery; no render
+     contract or montage configuration is consumed in this capture-only phase. */
+  const B4_SCENES={
+    fr:[
+      {title:"Découvrir",dur:5,pub:5,instruction:"Cadre assez large.",needed:["Montre le produit ou le service et ce que tu vas faire.","Garde le téléphone droit et laisse un peu de place autour."],avoid:["Ne commence pas trop près."]},
+      {title:"Présenter",dur:12,pub:12,instruction:"Change de cadrage pour présenter.",needed:["Montre le même produit sous un autre angle ou la préparation du service.","Garde le téléphone stable et l’offre visible."],avoid:["Ne change pas de produit ou de service."]},
+      {title:"Détail",dur:7,pub:7,instruction:"Approche-toi et reste stable.",needed:["Montre de près le détail choisi dans ta fiche.","Laisse le temps de bien le voir. Garde le téléphone immobile."],avoid:["N’ajoute pas de filtre qui cache le détail."]},
+      {title:"Terminer",dur:6,pub:6,instruction:"Laisse de la place pour le texte de fin.",needed:["Filme une dernière vue du même produit ou service.","Garde une image calme et bien éclairée."],avoid:["Ne change pas de produit ou de service en cours de vidéo."]}
+    ],
+    en:[
+      {title:"Découvrir",dur:5,pub:5,instruction:"Cadre assez large.",needed:["Montre le produit ou le service et ce que tu vas faire.","Garde le téléphone droit et laisse un peu de place autour."],avoid:["Ne commence pas trop près."]},
+      {title:"Présenter",dur:12,pub:12,instruction:"Change de cadrage pour présenter.",needed:["Montre le même produit sous un autre angle ou la préparation du service.","Garde le téléphone stable et l’offre visible."],avoid:["Ne change pas de produit ou de service."]},
+      {title:"Détail",dur:7,pub:7,instruction:"Approche-toi et reste stable.",needed:["Montre de près le détail choisi dans ta fiche.","Laisse le temps de bien le voir. Garde le téléphone immobile."],avoid:["N’ajoute pas de filtre qui cache le détail."]},
+      {title:"Terminer",dur:6,pub:6,instruction:"Laisse de la place pour le texte de fin.",needed:["Filme une dernière vue du même produit ou service.","Garde une image calme et bien éclairée."],avoid:["Ne change pas de produit ou de service en cours de vidéo."]}
+    ]
+  };
+  const flow={template:"t1",specialty:null,scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
+  /* Beauty T1/T2/T4: professional form values are injected into the guide
+     prompts ({service} ← q-produit, {outil} ← q-accroche, {salon}/{nom} ← q-nom,
+     {ville}/{lieu} ← q-quartier, {prix} ← q-prix), comme fiche-t2.js du partenaire. */
+  const BEAUTE_SCENES={b1:B1_SCENES,b2:B2_SCENES,b4:B4_SCENES};
+  const beautyScene=()=>{
+    if(BEAUTE_SCENES[flow.template]){
+      const base=BEAUTE_SCENES[flow.template][state.lang][flow.scene];
+      const a=state.answers||{};
+      const ix=v=>String(v)
+        .replace(/\{service\}/g,a["q-produit"]||"ton travail")
+        .replace(/\{outil\}/g,a["q-accroche"]||"tes outils")
+        .replace(/\{salon\}|\{nom\}/g,a["q-nom"]||"{salon}")
+        .replace(/\{ville\}|\{lieu\}/g,a["q-quartier"]||"{ville}")
+        .replace(/\{prix\}/g,a["q-prix"]||"{prix}");
+      const s=Object.assign({},base);
+      ["instruction","consigne_demo","contexte","contexte_outil","guide"].forEach(k=>{if(s[k])s[k]=ix(s[k]);});
+      return s;
+    }
+    return flow.template==="t2"?T2_SCENES[state.lang][flow.scene]:flow.template==="t3"?T3_SCENES[state.lang][flow.scene]:flow.template==="t4"?T4_SCENES[state.lang][flow.scene]:flow.template==="r1"?R1_SCENES[state.lang][flow.scene]:flow.template==="r2"?R2_SCENES[state.lang][flow.scene]:flow.template==="r3"?R3_SCENES[state.lang][flow.scene]:flow.template==="r4"?R4_SCENES[state.lang][flow.scene]:SCENES[state.lang][flow.scene];
+  };
+
+  const scene=()=>BEAUTE_SCENES[flow.template]?beautyScene():flow.template==="t2"?T2_SCENES[state.lang][flow.scene]:flow.template==="t3"?T3_SCENES[state.lang][flow.scene]:flow.template==="t4"?T4_SCENES[state.lang][flow.scene]:flow.template==="r1"?R1_SCENES[state.lang][flow.scene]:flow.template==="r2"?R2_SCENES[state.lang][flow.scene]:flow.template==="r3"?R3_SCENES[state.lang][flow.scene]:flow.template==="r4"?R4_SCENES[state.lang][flow.scene]:SCENES[state.lang][flow.scene];
   const safe=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const list=a=>`<ul>${a.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   function renderFlow(){
@@ -2121,11 +2252,12 @@ body{
       const pauseIconAudio=`<svg class="guide-audio-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>`;
       const camIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 10 6-4v12l-6-4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
       const audioLabel=fr?"ÉCOUTER LE CONSEIL":"LISTEN TO THE GUIDE IN FRENCH";
-      const guideAudioSrc=SCENE_AUDIOS[flow.template][flow.scene];
+      const beautySceneAsset=BEAUTE_SCENES[flow.template]?beautyAssetPaths():null;
+      const guideAudioSrc=beautySceneAsset?beautySceneAsset.audio:SCENE_AUDIOS[flow.template][flow.scene];
       const useNativeAudio=Boolean(nativeAudio&&nativeAudio.isSupported&&nativeAudio.isSupported());
       root.innerHTML=`<div class="guide-readable"><main class="guide-readable-main">
         <header class="guide-readable-header"><button class="guide-readable-back" id="flow-back" type="button" aria-label="${fr?"Retour":"Back"}">${backIcon}</button><b>${safe(flow.template==="r4"?s.sceneCounter:((fr?"Scène":"Scene")+" "+(flow.scene+1)+" / 4"+(flow.template==="r3"?" · "+s.dur+" s":"")))}</b><span class="guide-readable-state">${fr?"GUIDE":"GUIDE"}</span></header>
-        <div class="guide-scene-image" id="guide-scene-image"><img src="${SCENE_VISUALS[flow.template][flow.scene]}" alt="${fr?"Illustration complète de la scène":"Full illustration for scene"} ${flow.scene+1}: ${safe(s.title)}"></div>
+        <div class="guide-scene-image" id="guide-scene-image"><img src="${beautySceneAsset?beautySceneAsset.image:SCENE_VISUALS[flow.template][flow.scene]}" alt="${fr?"Illustration complète de la scène":"Full illustration for scene"} ${flow.scene+1}: ${safe(s.title)}"></div>
         <section class="guide-audio-panel" aria-label="${fr?"Voix off du guide":"French voice-over guide"}">
           <audio id="guide-audio" preload="${useNativeAudio?"none":"metadata"}"${useNativeAudio?"":` src="${guideAudioSrc}"`}></audio>
           <button class="guide-audio-button" id="guide-audio-toggle" type="button" aria-pressed="false"><span id="guide-audio-icon">${playIcon}</span><span id="guide-audio-label">${audioLabel}</span></button>
@@ -2238,8 +2370,8 @@ body{
         <div class="review-media-actions"><button id="flow-sound" type="button"><span>${speaker}</span>${fr?"Revoir avec le son":"Watch with sound"}</button><button id="flow-pause" type="button"><span>${pauseIcon}</span>${fr?"Pause":"Pause"}</button></div>
       </div><div class="review-footer"><button class="review-redo" id="flow-redo" type="button"><span>↻</span>${fr?"REFAIRE":"RETAKE"}</button><button class="btn btn--primary review-next" id="flow-next" type="button">${flow.template==="r4"?safe(s.positiveAction):(flow.scene===3?(fr?"PASSER AU MONTAGE":"GO TO EDITING"):(fr?"SCÈNE SUIVANTE":"NEXT SCENE"))}<span class="review-arrow">→</span></button></div>`;
     }else{
-      root.innerHTML=`<div class="end-wrap"><div class="end-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></div><h1 class="end-title">${fr?"Tes 4 scènes sont prêtes !":"Your 4 scenes are ready!"}</h1><p class="end-txt">${fr?"Ta publicité est en préparation. Tu peux la partager dès qu'elle est prête.":"Your ad is being prepared. You can share it as soon as it's ready."}</p><button class="btn btn--primary" id="flow-done" type="button">${fr?"TERMINER":"FINISH"}</button></div>`;
-      $("#flow-done").onclick=()=>goTo("s-formats",true);return;
+      root.innerHTML=`<div class="end-wrap"><div class="end-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></div><h1 class="end-title">${fr?"Tes 4 scènes sont prêtes !":"Your 4 scenes are ready!"}</h1><p class="end-txt">${BEAUTE_SCENES[flow.template]?(fr?"Tes quatre scènes sont capturées. Le montage beauté sera ajouté dans une prochaine phase.":"Your four scenes are captured. Beauty video editing will be added in a later phase."):(fr?"Ta publicité est en préparation. Tu peux la partager dès qu'elle est prête.":"Your ad is being prepared. You can share it as soon as it's ready.")}</p><button class="btn btn--primary" id="flow-done" type="button">${fr?"TERMINER":"FINISH"}</button></div>`;
+      $("#flow-done").onclick=()=>goTo(state.sector==="beaute"?"s-specialty":"s-formats",true);return;
     }
     const back=$("#flow-back");if(back)back.onclick=()=>{clearInterval(flow.timer);if(flow.stage==="guide"&&flow.scene===0)goTo("s-guide-intro",true);else if(flow.stage==="guide"){flow.scene--;flow.stage="review";renderFlow();}else if(flow.stage==="record"){flow.stage="guide";renderFlow();}else{flow.stage="record";renderFlow();}};
     const start=$("#flow-start");if(start)start.onclick=()=>{flow.stage="record";renderFlow();};
@@ -2305,7 +2437,7 @@ body{
       $$(".screen").forEach((s) => s.classList.remove("is-active"));
       $("#" + h).classList.add("is-active");
       current = ORDER.indexOf(h);
-      if(h==="s-capture"){flow.template=state.format;flow.scene=0;flow.stage="guide";renderFlow();}
+      if(h==="s-capture"){flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";renderFlow();}
     }
   });
 
@@ -2314,13 +2446,16 @@ body{
       lang: state.lang,
       sector: state.sector,
       format: state.format,
+      specialty: state.specialty,
       scene: flow.scene,
       stage: flow.stage,
       screenId: ORDER[current] || "s-splash"
     }),
+    getSpecialty: () => state.specialty || "coiffeur",
     setSceneStage: (sceneIdx, stageName) => {
       clearInterval(flow.timer);
       flow.template = state.format || "t3";
+      flow.specialty = state.specialty;
       flow.scene = sceneIdx;
       flow.stage = stageName;
       goTo("s-capture", false);
@@ -2336,6 +2471,11 @@ body{
       flow.stage = "guide";
       flow.elapsed = 0;
       goTo(id || "s-intro", true);
+    },
+    setBeautyCaptureComplete: () => {
+      flow.stage="done";
+      goTo("s-capture",false);
+      renderFlow();
     },
     selectT3: () => {
       state.sector = "commerce";

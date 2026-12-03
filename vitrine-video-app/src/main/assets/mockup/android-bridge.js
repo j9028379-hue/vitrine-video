@@ -129,17 +129,14 @@
   }
 
   function updateComingSoonBadges() {
-    const fr = getCurrentLang() === "fr";
-    const label = fr ? "Bientôt" : "Soon";
-    ["beaute"].forEach((s) => {
-      const card = document.querySelector(`.card[data-sector="${s}"]`);
-      if (card) {
-        card.setAttribute("data-coming-soon", "true");
-        card.setAttribute("data-soon-label", label);
-      }
-    });
-    // Production templates: Commerce T1-T4 and activated Restauration R1/R2/R3/R4.
-    document.querySelectorAll('.format-card[data-format="t1"], .format-card[data-format="t2"], .format-card[data-format="t3"], .format-card[data-format="t4"], .format-card[data-format="r1"], .format-card[data-format="r2"], .format-card[data-format="r3"], .format-card[data-format="r4"]').forEach((card) => {
+    const beautyCard = document.querySelector('.card[data-sector="beaute"]');
+    if (beautyCard) {
+      beautyCard.removeAttribute("data-coming-soon");
+      beautyCard.removeAttribute("data-soon-label");
+      beautyCard.classList.remove("is-soon");
+    }
+    // Active templates: Commerce, capture-only Beauty T1/T2/T4, and Restauration.
+    document.querySelectorAll('.format-card[data-format="t1"], .format-card[data-format="t2"], .format-card[data-format="t3"], .format-card[data-format="t4"], .format-card[data-format="b1"], .format-card[data-format="b2"], .format-card[data-format="b4"], .format-card[data-format="r1"], .format-card[data-format="r2"], .format-card[data-format="r3"], .format-card[data-format="r4"]').forEach((card) => {
       card.removeAttribute("data-coming-soon");
       card.removeAttribute("data-soon-label");
       card.classList.remove("is-soon");
@@ -329,13 +326,13 @@
       });
     }
 
-    // Enforce T3-only operational scope on #s-sector (preserve mockup visual cards)
+    // Keep only sectors with an official app flow enabled; Beauty now routes to capture.
     document.querySelectorAll("#s-sector .card").forEach((card) => {
       card.addEventListener(
         "click",
         (e) => {
           const sector = card.dataset.sector;
-          if (sector !== "commerce" && sector !== "resto") {
+          if (sector !== "commerce" && sector !== "resto" && sector !== "beaute") {
             e.preventDefault();
             e.stopImmediatePropagation();
             const fr = getCurrentLang() === "fr";
@@ -351,7 +348,7 @@
       );
     });
 
-    // Keep unsupported templates gated; T4 is backed by its verified package.
+    // Keep unsupported templates gated; Beauty T1/T2/T4 route to capture only (not rendering).
     const formatsWrap = document.querySelector("#s-formats .formats");
     if (formatsWrap) {
       formatsWrap.addEventListener(
@@ -360,7 +357,7 @@
           const card = e.target.closest(".format-card");
           if (!card) return;
           const fmt = card.dataset.format || card.id.replace(/^format-/, "");
-          if (!["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4"].includes(fmt)) {
+          if (!["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "b1", "b2", "b4"].includes(fmt)) {
             e.preventDefault();
             e.stopImmediatePropagation();
             const fr = getCurrentLang() === "fr";
@@ -380,7 +377,9 @@
               : fmt === "r4" ? "RESTAURATION-T5"
               : fmt === "t1" ? "COMMERCE-T1"
               : fmt === "t2" ? "COMMERCE-T2"
-              : fmt === "t4" ? "COMMERCE-T4" : "COMMERCE-T3";
+              : fmt === "t4" ? "COMMERCE-T4"
+              : fmt.startsWith("b") ? `BEAUTE-${String(window.__vitrineFlow && window.__vitrineFlow.getSpecialty ? window.__vitrineFlow.getSpecialty() : "coiffeur").toUpperCase()}-${({ b1: "T1", b2: "T2", b4: "T4" })[fmt]}`
+              : "COMMERCE-T3";
             window.VitrineAndroid.onTemplateSelected(packageId);
             try {
               const saved = JSON.parse(window.VitrineAndroid.getSavedResponsesJson() || "{}");

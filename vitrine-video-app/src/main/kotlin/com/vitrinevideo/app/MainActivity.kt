@@ -954,18 +954,48 @@ class MainActivity : AppCompatActivity() {
         if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
             return pkg.captureGuides[sceneIndex]
         }
-        val fallbackDurs = if (sessionManager.templateId == "COMMERCE-T1") listOf(8, 10, 9, 11) else listOf(6, 8, 7, 9)
-        val fallbackPrompts = listOf(
+        val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
+        val fallbackDurs = when {
+            beautyCaptureOnly && sessionManager.templateId.endsWith("-T4") -> listOf(5, 12, 7, 6)
+            beautyCaptureOnly -> listOf(6, 7, 7, 7)
+            sessionManager.templateId == "COMMERCE-T1" -> listOf(8, 10, 9, 11)
+            else -> listOf(6, 8, 7, 9)
+        }
+        val beautyT4 = beautyCaptureOnly && sessionManager.templateId.endsWith("-T4")
+        val fallbackPrompts = if (beautyCaptureOnly) {
+            if (beautyT4) listOf(
+                "CADRE ASSEZ LARGE.",
+                "CHANGE DE CADRAGE POUR PRÉSENTER.",
+                "APPROCHE-TOI ET RESTE STABLE.",
+                "LAISSE DE LA PLACE POUR LE TEXTE DE FIN."
+            ) else if (sessionManager.templateId.endsWith("-T2")) listOf(
+                "MONTRE LE POINT DE DÉPART DE LA PRESTATION.",
+                "FILME UN SEUL GESTE QUE L’ON PEUT BIEN SUIVRE.",
+                "MONTRE DE PRÈS LE DÉTAIL À FAIRE REMARQUER.",
+                "MONTRE LE RÉSULTAT SUR LA MÊME PERSONNE ET LA MÊME ZONE."
+            ) else listOf(
+                "AVANT DE COMMENCER, MONTRE LA PERSONNE OU LA ZONE CONCERNÉE.",
+                "FILME TES MAINS PENDANT LA PRESTATION.",
+                "APPROCHE LE TÉLÉPHONE ET MONTRE UN DÉTAIL.",
+                "MONTRE LE RÉSULTAT SUR LA MÊME PERSONNE OU ZONE."
+            )
+        } else listOf(
             "MONTRE TON PRODUIT EN ENTIER.",
             "MONTRE BIEN LA PARTIE À UTILISER.",
             "FAIS UNE SEULE FOIS LE GESTE CHOISI.",
             "MONTRE LE RÉSULTAT JUSQU'À LA FIN."
         )
+        val beautyTitles = when {
+            !beautyCaptureOnly -> null
+            beautyT4 -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
+            sessionManager.templateId.endsWith("-T2") -> listOf("DÉPART", "GESTE", "DÉTAIL", "RÉSULTAT")
+            else -> listOf("AVANT LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
+        }
         return SceneCaptureGuideSpec(
             sceneNumber = sceneIndex + 1,
             sceneId = "S${sceneIndex + 1}",
             durationSec = fallbackDurs[sceneIndex],
-            title = "SCÈNE ${sceneIndex + 1} SUR 4",
+            title = beautyTitles?.get(sceneIndex) ?: "SCÈNE ${sceneIndex + 1} SUR 4",
             onScreenPrompt = fallbackPrompts[sceneIndex],
             whatToFilm = "",
             thingsToFilm = emptyList(),
@@ -1219,7 +1249,9 @@ class MainActivity : AppCompatActivity() {
             "By continuing, you approve this take."
         }
         revRedoBtn.text = if (fr()) "↻ REFAIRE" else "↻ RETAKE"
-        revNextBtn.text = if (isLast) {
+        revNextBtn.text = if (isLast && com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
+            if (fr()) "TERMINER LES 4 SCÈNES →" else "FINISH THE 4 SCENES →"
+        } else if (isLast) {
             if (fr()) "PASSER AU MONTAGE →" else "GO TO EDITING →"
         } else {
             if (fr()) "SCÈNE SUIVANTE →" else "NEXT SCENE →"
@@ -1273,6 +1305,14 @@ class MainActivity : AppCompatActivity() {
         sessionManager.acceptScene(activeSceneIndex)
         if (activeSceneIndex < 3) {
             returnToSceneGuide(activeSceneIndex + 1)
+        } else if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
+            if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
+            cameraRecorder.unbind()
+            showOverlay(OverlayState.NONE)
+            webView.evaluateJavascript(
+                "window.__vitrineFlow && window.__vitrineFlow.setBeautyCaptureComplete();",
+                null
+            )
         } else {
             launchRealMontageRender()
         }
@@ -1640,7 +1680,13 @@ class MainActivity : AppCompatActivity() {
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
-                sessionManager.selectTemplate(templateId)
+                if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(templateId) &&
+                    sessionManager.templateId == templateId && sessionManager.progression.isAllScenesValidated()
+                ) {
+                    sessionManager.startNewBlankSession(templateId)
+                } else {
+                    sessionManager.selectTemplate(templateId)
+                }
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }
