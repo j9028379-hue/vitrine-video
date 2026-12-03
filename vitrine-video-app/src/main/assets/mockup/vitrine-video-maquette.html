@@ -2157,7 +2157,7 @@ body{
     $("#s-questions .h-sub").textContent=fr?"Réponds à ces questions pour personnaliser ta publicité.":"Answer these questions to personalize your ad.";
   }
   function chooseFormat(selectedFormat){
-    if(["b1","b2","b4","t1","t2","t3","t4","r1","r2","r3","r4"].includes(selectedFormat)){
+    if(selectedFormat==="b1"||selectedFormat==="b2"||selectedFormat==="b4"||selectedFormat==="t1"||selectedFormat==="t2"||selectedFormat==="t3"||selectedFormat==="t4"||selectedFormat==="r1"||selectedFormat==="r2"||selectedFormat==="r3"||selectedFormat==="r4"){
       state.format=selectedFormat;
       state.selectedFormat=selectedFormat;
       applyFormatCardSelection();
