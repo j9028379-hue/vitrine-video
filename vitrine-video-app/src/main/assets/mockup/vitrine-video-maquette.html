@@ -1092,8 +1092,8 @@ body{
 .rec__chrono-label{position:absolute;bottom:51px;left:0;right:0;text-align:center;color:rgba(255,255,255,.86);font-size:11px;line-height:1;font-weight:800;letter-spacing:1.2px;text-shadow:0 2px 8px rgba(0,0,0,.7);}
 
 
-/* Beauté & Coiffure — deux écrans composés en éléments natifs interactifs,
-   avec les illustrations extraites sans retouche des références du fondateur. */
+/* Beauté & Coiffure — spécialité native et présentation finale affichée depuis
+   l’image de référence d’origine, sans recadrage ni reconstruction. */
 #s-specialty{background:linear-gradient(145deg,#F4F2FF 0%,#FFF9F7 48%,#F0F0FF 100%);}
 .beauty-specialty-scroll{flex:1;min-height:0;overflow-y:auto;padding:70px 10px 14px;}
 .beauty-specialty-frame{position:relative;min-height:calc(100% - 2px);padding:18px 13px 16px;border:6px solid rgba(255,255,255,.96);border-radius:34px;background:rgba(255,255,255,.58);box-shadow:0 9px 24px rgba(24,31,79,.14);}
@@ -1116,23 +1116,20 @@ body{
 .beauty-specialty-next{width:100%;height:66px;margin-top:15px;border:0;border-radius:999px;background:linear-gradient(105deg,#FF8500,#F44700);color:#fff;font-family:inherit;font-size:clamp(25px,7vw,36px);font-weight:900;box-shadow:0 6px 13px rgba(233,83,0,.22);cursor:pointer;}
 .beauty-specialty-next span{margin-left:8px;font-size:1.12em;}
 .beauty-specialty-next:active{transform:scale(.99);}
-#s-formats.is-beauty .tagline__pill{background:linear-gradient(100deg,#FF8500,#F44700);font-size:0;min-height:45px;}
-#s-formats.is-beauty .tagline__pill::after{content:"✂  Coiffure & Beauté";font-size:17px;font-weight:800;}
-#s-formats.is-beauty .tagline__pill .grid-ico{display:none;}
-#s-formats.is-beauty .formats-heading{max-width:100%;font-size:clamp(27px,7.4vw,37px);line-height:1.06;letter-spacing:-1px;margin-top:15px;}
-#s-formats.is-beauty .formats-sub{font-size:clamp(15px,4.4vw,21px);line-height:1.28;margin:8px 0 13px;}
-#s-formats.is-beauty .formats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;}
-#s-formats.is-beauty .format-card{min-width:0;min-height:0;height:222px;padding:12px 8px 10px;gap:8px;border-radius:24px;border:1.5px solid #F4ECE8;background:#fff;box-shadow:0 8px 17px rgba(100,36,8,.13);}
-#s-formats.is-beauty .format-card.is-selected{border:2px solid #FF6A00;box-shadow:0 8px 18px rgba(255,95,0,.20);}
-#s-formats.is-beauty .beauty-template-image{display:block;width:min(100%,112px);height:112px;flex:0 0 112px;overflow:hidden;border-radius:30px;background:#FFF4E7;}
-#s-formats.is-beauty .beauty-template-image img{width:100%;height:100%;display:block;object-fit:cover;}
-#s-formats.is-beauty .format-card__body{flex:0 0 auto;width:100%;padding:0;}
-#s-formats.is-beauty .format-card__title{font-size:clamp(14px,4.1vw,20px);line-height:1.12;letter-spacing:-.5px;}
-#s-formats.is-beauty .format-card__desc{font-size:clamp(12px,3.5vw,17px);line-height:1.25;margin-top:6px;}
-#s-formats.is-beauty .beauty-format-card--wide{grid-column:1/-1;height:208px;padding:11px 12px 9px;gap:5px;}
-#s-formats.is-beauty .beauty-format-card--wide .beauty-template-image{width:min(52%,180px);height:116px;flex-basis:116px;border-radius:26px;}
-#s-formats.is-beauty .beauty-format-card--wide .format-card__title{font-size:clamp(17px,5vw,24px);}
-#s-formats.is-beauty .beauty-format-card--wide .format-card__desc{font-size:clamp(13px,3.8vw,18px);}
+/* Full-screen, unmodified final Beauty reference. Hotspots share the source image's
+   aspect-ratio box, so they remain aligned when contain scales it to the device. */
+.beauty-reference-screen{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;place-items:center;background:#FFF8F4;}
+#s-formats.is-beauty > .scroll,#s-formats.is-beauty > .decor-top,#s-formats.is-beauty > .decor-bottom{display:none!important;}
+#s-formats.is-beauty .beauty-reference-screen{display:grid;}
+.beauty-reference-art{position:relative;width:min(100%,47.1265dvh);max-width:100%;max-height:100%;aspect-ratio:861/1827;flex:0 1 auto;}
+.beauty-reference-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center;}
+.beauty-hotspot{position:absolute;z-index:2;display:block;margin:0;padding:0;border:0;border-radius:22px;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.beauty-hotspot:focus{outline:none;}
+.beauty-hotspot:focus-visible{outline:3px solid rgba(255,106,0,.75);outline-offset:2px;}
+.beauty-hotspot--back{left:5.2%;top:3.0%;width:12%;height:6.2%;border-radius:50%;}
+.beauty-hotspot--t1{left:5.1%;top:32.3%;width:43.6%;height:27.9%;}
+.beauty-hotspot--t2{left:50.6%;top:32.3%;width:43.8%;height:27.9%;}
+.beauty-hotspot--t3{left:5.5%;top:61.0%;width:89%;height:24.0%;}
 @media(max-height:760px){
  .beauty-specialty-scroll{padding-top:62px;}
  .beauty-specialty-frame{padding-top:14px;}
@@ -1142,10 +1139,6 @@ body{
  #s-specialty .beauty-specialty{height:94px;}
  .beauty-specialty-portrait{max-height:80px;}
  .beauty-specialty-next{height:58px;margin-top:11px;}
- #s-formats.is-beauty .format-card{height:195px;padding:9px 7px;}
- #s-formats.is-beauty .beauty-template-image{width:min(100%,98px);height:98px;flex-basis:98px;}
- #s-formats.is-beauty .beauty-format-card--wide{height:185px;}
- #s-formats.is-beauty .beauty-format-card--wide .beauty-template-image{height:100px;flex-basis:100px;}
 }
 
 </style>
@@ -1445,6 +1438,16 @@ body{
         <path d="M0,208 C80,186 140,232 220,226 C300,220 340,190 400,204 L400,240 L0,240 Z" fill="url(#gD)"/>
       </svg>
 
+      <div class="beauty-reference-screen" id="beauty-reference-screen" aria-label="Présentation des trois gabarits Beauté">
+        <div class="beauty-reference-art">
+          <img class="beauty-reference-image" src="assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png" alt="Écran de présentation Beauté : T1 Vitrine simple, T2 Avant / Après et T3 Ma boutique &amp; mon service">
+          <button class="beauty-hotspot beauty-hotspot--back" type="button" aria-label="Retour au choix de spécialité" data-beauty-back></button>
+          <button class="beauty-hotspot beauty-hotspot--t1" type="button" aria-label="Sélectionner T1 — Vitrine simple" data-format="b1"></button>
+          <button class="beauty-hotspot beauty-hotspot--t2" type="button" aria-label="Sélectionner T2 — Avant / Après" data-format="b2"></button>
+          <button class="beauty-hotspot beauty-hotspot--t3" type="button" aria-label="Sélectionner T3 — Ma boutique &amp; mon service" data-format="b4"></button>
+        </div>
+      </div>
+
       <div class="scroll">
         <div class="topbar">
           <button class="round-btn" id="formats-back" type="button" aria-label="Retour">
@@ -1475,18 +1478,6 @@ body{
         <p class="formats-sub" data-i18n="formats.sub">Choisis un format et crée ta vidéo facilement pour ton commerce.</p>
 
         <div class="formats">
-          <button class="format-card beauty-format-card" data-format="b1" data-sector="beaute" type="button" aria-label="T1 — Vitrine simple">
-            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b1.png" alt="Illustration coiffure : tresse, peigne et résultat final"></span>
-            <span class="format-card__body"><span class="format-card__title">T1 — Vitrine simple</span><span class="format-card__desc">Montre ton travail simplement, du début à la fin.</span></span>
-          </button>
-          <button class="format-card beauty-format-card" data-format="b2" data-sector="beaute" type="button" aria-label="T2 — Avant / Après">
-            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b2.png" alt="Illustration Avant / Après coiffure"></span>
-            <span class="format-card__body"><span class="format-card__title">T2 — Avant / Après</span><span class="format-card__desc">Filme avant de commencer, puis montre le résultat final.</span></span>
-          </button>
-          <button class="format-card beauty-format-card beauty-format-card--wide" data-format="b4" data-sector="beaute" type="button" aria-label="T3 — Ma boutique &amp; mon service">
-            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b4.png" alt="Illustration boutique de coiffure et service"></span>
-            <span class="format-card__body"><span class="format-card__title">T3 — Ma boutique &amp; mon service</span><span class="format-card__desc">Parle de ton activité, filme l’intérieur puis montre ta boutique dehors.</span></span>
-          </button>
           <button class="format-card" id="format-t1" data-format="t1" data-sector="commerce" type="button">
             <span class="format-card__media format-card__media--art">
               <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -2165,24 +2156,29 @@ body{
     }
     $("#s-questions .h-sub").textContent=fr?"Réponds à ces questions pour personnaliser ta publicité.":"Answer these questions to personalize your ad.";
   }
-  $(".formats").addEventListener("click",(event)=>{
-    const card=event.target.closest(".format-card");
-    if(!card)return;
-    const selectedFormat=card.dataset.format||card.id.replace(/^format-/,'');
-    if(selectedFormat==="b1"||selectedFormat==="b2"||selectedFormat==="b4"||selectedFormat==="t1"||selectedFormat==="t2"||selectedFormat==="t3"||selectedFormat==="t4"||selectedFormat==="r1"||selectedFormat==="r2"||selectedFormat==="r3"||selectedFormat==="r4"){
+  function chooseFormat(selectedFormat){
+    if(["b1","b2","b4","t1","t2","t3","t4","r1","r2","r3","r4"].includes(selectedFormat)){
       state.format=selectedFormat;
       state.selectedFormat=selectedFormat;
       applyFormatCardSelection();
       applyQuestionTemplate();
       goTo("s-questions",false);
-      return;
+      return true;
     }
     const toast=$("#format-toast");
     toast.textContent=state.lang==="fr"?"Ce gabarit sera ajouté prochainement.":"This template will be added soon.";
     toast.classList.add("is-visible");
     clearTimeout(toast._timer);
     toast._timer=setTimeout(()=>toast.classList.remove("is-visible"),2300);
+    return false;
+  }
+  $(".formats").addEventListener("click",(event)=>{
+    const card=event.target.closest(".format-card");
+    if(!card)return;
+    chooseFormat(card.dataset.format||card.id.replace(/^format-/,''));
   });
+  $$("#beauty-reference-screen .beauty-hotspot[data-format]").forEach(zone=>zone.addEventListener("click",()=>chooseFormat(zone.dataset.format)));
+  $("#beauty-reference-screen [data-beauty-back]").addEventListener("click",()=>goTo("s-specialty",true));
   $("#questions-back").addEventListener("click",()=>goTo("s-formats",true));
   $("#questions-next").addEventListener("click",()=>{
     let ok=true;

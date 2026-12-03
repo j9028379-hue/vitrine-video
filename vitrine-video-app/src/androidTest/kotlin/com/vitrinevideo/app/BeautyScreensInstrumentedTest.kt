@@ -76,17 +76,15 @@ class BeautyScreensInstrumentedTest {
                 evaluate(webView, "document.querySelector('#specialty-next').click(); 'ok'")
                 waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-formats")
                 assertEquals(specialty, evaluate(webView, "window.__vitrineFlow.getState().specialty"))
-                assertEquals("3", evaluate(webView, "String([...document.querySelectorAll('#s-formats .beauty-format-card')].filter(e=>getComputedStyle(e).display!=='none').length)"))
-                waitFor(webView, "String([...document.querySelectorAll('#s-formats .beauty-template-image img')].every(i=>i.complete&&i.naturalWidth>0))", "true")
-                assertEquals(
-                    "T1 — Vitrine simple|T2 — Avant / Après|T3 — Ma boutique & mon service",
-                    evaluate(webView, "[...document.querySelectorAll('#s-formats .beauty-format-card .format-card__title')].map(e=>e.textContent.trim()).join('|')")
-                )
+                assertEquals("3", evaluate(webView, "String(document.querySelectorAll('#beauty-reference-screen .beauty-hotspot[data-format]').length)"))
+                assertEquals("b1|b2|b4", evaluate(webView, "[...document.querySelectorAll('#beauty-reference-screen .beauty-hotspot[data-format]')].map(e=>e.dataset.format).join('|')"))
+                waitFor(webView, "String(document.querySelector('.beauty-reference-image').complete&&document.querySelector('.beauty-reference-image').naturalWidth===861&&document.querySelector('.beauty-reference-image').naturalHeight===1827)", "true")
+                assertEquals("true", evaluate(webView, "(()=>{const r=document.querySelector('.beauty-reference-art').getBoundingClientRect();return r.width<=innerWidth+1&&r.height<=innerHeight+1&&document.querySelector('#s-formats').scrollHeight<=document.querySelector('#s-formats').clientHeight+1})()"))
                 Thread.sleep(450)
                 if (specialty == "coiffeuse") capture("beauty-template-presentation.png")
 
                 for (format in formats) {
-                    evaluate(webView, "document.querySelector('#s-formats .beauty-format-card[data-format=\\\"$format\\\"]').click(); 'ok'")
+                    evaluate(webView, "document.querySelector('#beauty-reference-screen .beauty-hotspot[data-format=\\\"$format\\\"]').click(); 'ok'")
                     waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-questions")
                     assertEquals("$specialty/$format", "$specialty/${evaluate(webView, "window.__vitrineFlow.getState().format")}")
                     assertEquals(specialty, evaluate(webView, "window.__vitrineFlow.getState().specialty"))

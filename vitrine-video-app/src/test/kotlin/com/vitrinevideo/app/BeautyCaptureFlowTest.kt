@@ -106,7 +106,7 @@ class BeautyCaptureFlowTest {
             "images/beauty-ui/specialty-coiffeur.png", "images/beauty-ui/specialty-coiffeuse.png",
             "images/beauty-ui/specialty-estheticienne.png", "images/beauty-ui/icon-specialty-banner.png", "images/beauty-ui/icon-coiffeur.png",
             "images/beauty-ui/icon-coiffeuse.png", "images/beauty-ui/icon-estheticienne.png",
-            "images/beauty-ui/template-b1.png", "images/beauty-ui/template-b2.png", "images/beauty-ui/template-b4.png"
+            "images/beauty-ui/ecran-des-presentation-gabarit-reference.png"
         )
         referenceArt.forEach {
             assertTrue("Missing reference crop $it", File(root, it).isFile)
@@ -115,15 +115,14 @@ class BeautyCaptureFlowTest {
         listOf("Quelle est votre spécialité ?", "Choisissez votre activité pour voir", "Coiffeur", "Coiffeuse", "Esthéticienne", "Suivant").forEach {
             assertTrue("Missing final specialty-screen copy: $it", html.contains(it))
         }
-        listOf("T1 — Vitrine simple", "T2 — Avant / Après", "T3 — Ma boutique &amp; mon service",
-            "Montre ton travail simplement, du début à la fin.",
-            "Filme avant de commencer, puis montre le résultat final.",
-            "Parle de ton activité, filme l’intérieur puis montre ta boutique dehors.").forEach {
-            assertTrue("Missing final template-screen copy: $it", html.contains(it))
-        }
-        assertTrue(html.contains("data-format=\"b1\" data-sector=\"beaute\""))
-        assertTrue(html.contains("data-format=\"b2\" data-sector=\"beaute\""))
-        assertTrue(html.contains("data-format=\"b4\" data-sector=\"beaute\""))
+        assertTrue(html.contains("id=\"beauty-reference-screen\""))
+        assertTrue(html.contains("object-fit:contain"))
+        assertTrue(html.contains("beauty-hotspot--t1"))
+        assertTrue(html.contains("beauty-hotspot--t2"))
+        assertTrue(html.contains("beauty-hotspot--t3"))
+        assertTrue(html.contains("data-format=\"b1\""))
+        assertTrue(html.contains("data-format=\"b2\""))
+        assertTrue(html.contains("data-format=\"b4\""))
         assertTrue(html.contains("state.specialty=card.dataset.specialty"))
         assertTrue(html.contains("flow.specialty=state.specialty"))
     }
@@ -135,9 +134,9 @@ class BeautyCaptureFlowTest {
         val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
         assertTrue(html.contains("id=\"s-specialty\""))
         listOf("coiffeur", "coiffeuse", "estheticienne").forEach { assertTrue(html.contains("data-specialty=\"$it\"")) }
-        assertTrue(html.contains("data-format=\"b1\" data-sector=\"beaute\""))
-        assertTrue(html.contains("data-format=\"b2\" data-sector=\"beaute\""))
-        assertTrue(html.contains("data-format=\"b4\" data-sector=\"beaute\""))
+        assertTrue(html.contains("data-format=\"b1\""))
+        assertTrue(html.contains("data-format=\"b2\""))
+        assertTrue(html.contains("data-format=\"b4\""))
         assertTrue(html.contains("b1-estheticienne"))
         assertTrue(html.contains("b1-coiffeur"))
         assertTrue(html.contains("b2-coiffeur"))
