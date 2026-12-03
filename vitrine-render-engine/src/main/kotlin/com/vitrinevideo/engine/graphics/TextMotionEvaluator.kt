@@ -22,7 +22,8 @@ object TextMotionEvaluator {
         "left_to_right_mask_plus_soft_rise",
         "split_reveal_with_price_settle",
         "center_bloom_and_signature",
-        "sequential_identity_contact_lockup"
+        "sequential_identity_contact_lockup",
+        "horizontal_mask_reveal"
     )
 
     fun needsFrameUpdate(group: TextMotionGroupSpec, frame: Int, totalFrames: Int): Boolean =

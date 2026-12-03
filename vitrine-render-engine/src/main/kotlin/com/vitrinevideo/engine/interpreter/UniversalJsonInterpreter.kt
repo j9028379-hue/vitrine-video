@@ -14,6 +14,9 @@ object UniversalJsonInterpreter {
     fun parsePartitionJson(rawJson: String, supportingFiles: Map<String, String> = emptyMap()): RenderPlan {
         val json = JSONObject(rawJson)
         val plan = when {
+            BeautyT1PlanParser.canParse(json) -> BeautyT1PlanParser.parse(
+                json, supportingFiles["config/t1-beaute.json"]?.let(::JSONObject)
+            )
             ContratCandidatParser.canParse(json) -> ContratCandidatParser.parse(json)
             PartitionV1Parser.canParse(json) -> PartitionV1Parser.parse(json)
             EngineeringSpecParser.canParse(json) -> EngineeringSpecParser.parse(json)
@@ -131,6 +134,20 @@ object UniversalJsonInterpreter {
             }
             require(scene.endFrameExcluded > scene.startFrame) {
                 "Durée nulle ou négative pour la scène ${scene.id}"
+            }
+            for (shot in scene.shots) {
+                require(shot.playbackSpeed.isFinite() && shot.playbackSpeed > 0.0) {
+                    "Vitesse source invalide pour ${shot.shotId}: ${shot.playbackSpeed}"
+                }
+                if (shot.playbackSpeed != 1.0) {
+                    require(shot.outEndFrameExcluded > shot.outStartFrame && shot.sourceInFrame >= 0 &&
+                        shot.sourceOutFrame > shot.sourceInFrame) {
+                        "Fenêtres source/sortie invalides pour le remappage de vitesse ${shot.shotId}"
+                    }
+                    require(shot.requiredSourceOutFrameExclusive() <= shot.sourceOutFrame) {
+                        "Vitesse source de ${shot.shotId} dépasse sa fenêtre source déclarée"
+                    }
+                }
             }
             expectedStart = scene.endFrameExcluded
         }

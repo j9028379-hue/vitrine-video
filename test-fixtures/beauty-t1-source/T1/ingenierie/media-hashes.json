@@ -1,0 +1,9 @@
+{
+  "source": "Source T1 media/afrobeat/*.mp4 verified against ingenierie/recette-sonore.json",
+  "files": [
+    {"id":"fma-279236","bytes":9715595,"sha256":"38faa76f266db570872e01b167d7474dd9d1e74a1c72a04c917fe73985f5122b","license":"https://creativecommons.org/licenses/by/4.0/","content_id":"non-verifie"},
+    {"id":"fma-279237","bytes":9582549,"sha256":"a67453bb18599905c4414bc11db239dce3902bb78d3a254d01a49f85cc0e4518","license":"https://creativecommons.org/licenses/by/4.0/","content_id":"non-verifie"},
+    {"id":"fma-279239","bytes":9570550,"sha256":"8c746e07355941bd99094af90b2f617c7c43852bfa8a5de705ea5d19ed843586","license":"https://creativecommons.org/licenses/by/4.0/","content_id":"non-verifie"},
+    {"id":"fma-265362","bytes":9696399,"sha256":"31346ad2b8710f74866e009217f46bb866f53b33ad92655db5307963ebe20044","license":"https://creativecommons.org/licenses/by/4.0/","content_id":"non-verifie"}
+  ]
+}

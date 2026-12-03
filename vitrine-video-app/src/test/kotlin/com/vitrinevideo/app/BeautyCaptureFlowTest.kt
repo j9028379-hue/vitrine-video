@@ -13,8 +13,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import javax.imageio.ImageIO
 
-/** Phase 1 Beauty coverage: approved route matrix and untouched guide assets only. */
+/** Beauty T1 shared-package routing; T2/T4 remain capture-only. */
 class BeautyCaptureFlowTest {
     private fun assetsRoot(): File {
         val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
@@ -23,29 +24,56 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun catalogueContainsExactlyTheNineApprovedBeautyCaptureOnlyIds() {
+    fun beautyT1ResolvesToOneSharedPackageWhileT2AndT4StayCaptureOnly() {
         val expected = setOf(
             "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T4",
             "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T2", "BEAUTE-COIFFEUSE-T4",
             "BEAUTE-ESTHETICIENNE-T1", "BEAUTE-ESTHETICIENNE-T2", "BEAUTE-ESTHETICIENNE-T4"
         )
         assertEquals(expected, TemplateCatalogue.BEAUTY_IDS)
-        expected.forEach {
-            assertTrue(TemplateCatalogue.isSupported(it))
+        expected.forEach { assertTrue(TemplateCatalogue.isSupported(it)) }
+        TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.forEach {
             assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
             assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
+        }
+        listOf(
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
+        ).forEach {
+            assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
+            assertEquals("packages/BEAUTE-T1-1.0.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
     }
 
     @Test
-    fun beautyFormResponsesPassThroughWithoutIntroducingRenderSchemaAssumptions() {
-        val source = linkedMapOf("q-nom" to "Studio", "q-produit" to "Tresses", "q-prix" to "", "q-quartier" to "Kandi", "q-whatsapp" to "+229 01 00 00 00")
-        val json = JSONObject(source).toString()
-        TemplateCatalogue.BEAUTY_IDS.forEach { id ->
-            assertEquals(source, MockupResponseMapper.parseFromWebJson(json, id))
+    fun beautyT1MapsSharedFormAliasesToTheFiveOfficialContractKeysWithoutInventingValues() {
+        val sharedForm = linkedMapOf(
+            "nom" to "Studio",
+            "produit" to "Tresses",
+            "prix" to "",
+            "quartier" to "Kandi",
+            "whatsapp" to "+229 01 00 00 00"
+        )
+        val expected = linkedMapOf(
+            "salon" to "Studio",
+            "service" to "Tresses",
+            "prix" to "",
+            "ville" to "Kandi",
+            "contact" to "+229 01 00 00 00"
+        )
+        listOf(
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
+        ).forEach { id ->
+            assertEquals(expected, MockupResponseMapper.parseFromWebJson(JSONObject(sharedForm).toString(), id))
         }
+
+        val alreadyCanonical = linkedMapOf("salon" to "Atelier", "service" to "Soin", "prix" to "")
+        assertEquals(alreadyCanonical, MockupResponseMapper.normalizeRawResponses(alreadyCanonical, TemplateCatalogue.BEAUTY_COIFFEUR_T1))
     }
 
     @Test
@@ -99,6 +127,41 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
+    fun referenceArtOnlyRemovesTheThreeTechnicalPrefixesAndKeepsAllTitles() {
+        val image = ImageIO.read(File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png"))
+        assertEquals(861, image.width)
+        assertEquals(1827, image.height)
+
+        val prefixBoxes = listOf(
+            intArrayOf(69, 872, 153, 907),
+            intArrayOf(464, 869, 553, 905),
+            intArrayOf(118, 1393, 219, 1433)
+        )
+        prefixBoxes.forEach { (left, top, right, bottom) ->
+            for (y in top until bottom) for (x in left until right) {
+                val color = image.getRGB(x, y)
+                val red = (color shr 16) and 0xff
+                val green = (color shr 8) and 0xff
+                val blue = color and 0xff
+                assertFalse("Technical prefix remains at $x,$y", red < 90 && green < 110 && blue < 180)
+            }
+        }
+        val titleBoxes = listOf(
+            intArrayOf(157, 875, 362, 912),
+            intArrayOf(558, 872, 789, 910),
+            intArrayOf(224, 1397, 737, 1437)
+        )
+        titleBoxes.forEach { (left, top, right, bottom) ->
+            assertTrue("A Beauty title was erased", (top until bottom).any { y ->
+                (left until right).any { x ->
+                    val color = image.getRGB(x, y)
+                    ((color shr 16) and 0xff) < 90 && ((color shr 8) and 0xff) < 110 && (color and 0xff) < 180
+                }
+            })
+        }
+    }
+
+    @Test
     fun officialBeautyScreensUseReferenceArtAndVisibleT3KeepsTechnicalB4Route() {
         val root = File(assetsRoot(), "mockup/assets")
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
@@ -120,6 +183,9 @@ class BeautyCaptureFlowTest {
         assertTrue(html.contains("beauty-hotspot--t1"))
         assertTrue(html.contains("beauty-hotspot--t2"))
         assertTrue(html.contains("beauty-hotspot--t3"))
+        listOf("aria-label=\"Vitrine simple\"", "aria-label=\"Avant / Après\"", "aria-label=\"Ma boutique &amp; mon service\"").forEach {
+            assertTrue("Missing exact Beauty title: $it", html.contains(it))
+        }
         assertTrue(html.contains("data-format=\"b1\""))
         assertTrue(html.contains("data-format=\"b2\""))
         assertTrue(html.contains("data-format=\"b4\""))

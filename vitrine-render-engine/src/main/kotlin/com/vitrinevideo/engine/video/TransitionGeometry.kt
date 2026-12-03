@@ -93,6 +93,8 @@ object TransitionGeometry {
             TransitionType.CROSSFADE -> {
                 TransitionMaskState(spec.type, q, alphaIncoming = q)
             }
+            TransitionType.RADIAL_IRIS -> TransitionMaskState(spec.type, u)
+            TransitionType.DIAGONAL_PUSH, TransitionType.SPLIT_SLIDE -> TransitionMaskState(spec.type, q)
             TransitionType.CUT, TransitionType.PUNCH -> {
                 TransitionMaskState(spec.type, 1f, listOf(NormalizedRect(0f, 0f, 1f, 1f)))
             }
@@ -113,6 +115,11 @@ object TransitionGeometry {
      */
     fun sampleIncomingAlpha(state: TransitionMaskState, nx: Float, ny: Float): Float {
         return when (state.type) {
+            TransitionType.SPLIT_SLIDE -> {
+                val offset = 1f - state.progressQ
+                val sourceX = nx + if (ny < 0.5f) offset else -offset
+                if (sourceX in 0f..1f) 1f else 0f
+            }
             TransitionType.CROSSFADE -> state.alphaIncoming
             TransitionType.BALAYAGE_DIAGONAL -> {
                 val edgeX = state.diagonalTopX + (state.diagonalBottomX - state.diagonalTopX) * ny

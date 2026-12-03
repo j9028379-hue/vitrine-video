@@ -118,6 +118,23 @@ object MockupResponseMapper {
                 val legacyUiValue = out.remove("demonstration")
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 -> {
+                // The shared merchant form still emits its established UI keys. Convert only
+                // those aliases to the official T1 contract names; values (including blank
+                // optional answers) remain byte-for-byte merchant text and no channel is inferred.
+                val aliases = listOf(
+                    "nom" to "salon",
+                    "produit" to "service",
+                    "quartier" to "ville",
+                    "whatsapp" to "contact"
+                )
+                aliases.forEach { (legacy, contract) ->
+                    val value = out.remove(legacy)
+                    if (!out.containsKey(contract) && value != null) out[contract] = value
+                }
+            }
         }
         return out
     }

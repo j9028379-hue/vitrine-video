@@ -87,6 +87,11 @@ object EngineeringSpecParser {
             val sceneId = p.getString("scene")
             val freezeTail = p.optInt("freeze_tail_f", 0)
             if (freezeTail > 0) required += CapabilityId.VIDEO_FREEZE_TAIL
+            val playbackSpeed = p.optDouble("speed", 1.0)
+            require(playbackSpeed.isFinite() && playbackSpeed > 0.0) {
+                "Vitesse source invalide pour ${p.optString("id", "plan[$i]")}: $playbackSpeed"
+            }
+            if (playbackSpeed != 1.0) required += CapabilityId.VIDEO_SOURCE_SPEED
             val mvId = p.optString("movement", "")
             val motion = movementMap[mvId] ?: MotionSpec("none")
             if (motion.type != "none") required += CapabilityId.VIDEO_MOTION_CURVE
@@ -99,7 +104,14 @@ object EngineeringSpecParser {
                 outStartFrame = p.getInt("out_start_f"),
                 outEndFrameExcluded = p.getInt("out_end_f"),
                 freezeTailFrames = freezeTail,
-                viewport = ViewportSpec(0.5, 0.5, p.optDouble("k_base", 1.0)),
+                playbackSpeed = playbackSpeed,
+                viewport = p.optJSONArray("anchor")?.let { anchor ->
+                    ViewportSpec(
+                        cx = anchor.optDouble(0, 0.5),
+                        cy = anchor.optDouble(1, 0.5),
+                        zoom = p.optDouble("k_base", 1.0)
+                    )
+                } ?: ViewportSpec(0.5, 0.5, p.optDouble("k_base", 1.0)),
                 motion = motion
             )
             shotsByScene.getOrPut(sceneId) { mutableListOf() }.add(seg)
@@ -170,7 +182,8 @@ object EngineeringSpecParser {
             colorMode = "source_native",
             audioProfileId = "",
             requiredCapabilities = required,
-            unknownCapabilities = unknown
+            unknownCapabilities = unknown,
+            includeCaptureAudio = json.optJSONObject("audio")?.optBoolean("include_capture_audio", true) ?: true
         )
     }
 

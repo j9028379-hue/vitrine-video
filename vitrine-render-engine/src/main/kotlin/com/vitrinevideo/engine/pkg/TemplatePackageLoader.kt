@@ -1,5 +1,6 @@
 package com.vitrinevideo.engine.pkg
 
+import com.vitrinevideo.engine.capture.CaptureDurationPolicy
 import com.vitrinevideo.engine.capture.GuidedCaptureGuideParser
 import com.vitrinevideo.engine.form.TemplateFormParser
 import com.vitrinevideo.engine.interpreter.MusicCatalogueParser
@@ -107,11 +108,23 @@ object TemplatePackageLoader {
         val templateSchemaRelPath = if (resolveSafe(rootCanonical, catalogueEntry.templateSchemaRelPath).exists()) catalogueEntry.templateSchemaRelPath
             else if (File(contractRoot, "schemas/template.json").exists()) contractRelativePath("schemas/template.json") else catalogueEntry.templateSchemaRelPath
         val renderPlan = try {
-            val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
-            UniversalJsonInterpreter.parsePartition(
-                partitionFile,
-                if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
-            )
+            if (com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.canParse(contractJson)) {
+                val sourcePlanPath = contractJson.getJSONObject("renderer").getString("plan_path")
+                val sourcePlanFile = resolveSafe(contractRoot, sourcePlanPath)
+                if (!sourcePlanFile.isFile) throw TemplatePackageException(
+                    "PARTITION_MISSING", "Plan canonique Beauté T1 introuvable: $sourcePlanPath"
+                )
+                val sourcePlanJson = JSONObject(sourcePlanFile.readText())
+                val plan = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.validate(contractJson, sourcePlanJson).plan
+                com.vitrinevideo.engine.capabilities.EngineCapabilities.assertSupported(plan.requiredCapabilities, plan.unknownCapabilities)
+                plan
+            } else {
+                val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
+                UniversalJsonInterpreter.parsePartition(
+                    partitionFile,
+                    if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
+                )
+            }
         } catch (t: Throwable) {
             throw TemplatePackageException("PARTITION_INVALID", "Partition invalide: ${t.message}")
         }
@@ -206,7 +219,11 @@ object TemplatePackageLoader {
             }
             val expectedSec = (sc.endFrameExcluded - sc.startFrame).toDouble() / renderPlan.fps.toDouble()
             val keptDuration = guide.keptDurationSec.takeIf { it > 0 }?.toDouble() ?: guide.durationSec.toDouble()
-            if (kotlin.math.abs(keptDuration - expectedSec) > 0.05) {
+            val durationMatches = if (sc.minCaptureDurationUs != null) {
+                guide.durationSec > 0 &&
+                    kotlin.math.abs(guide.durationSec * 1_000_000L - sc.minCaptureDurationUs) <= CaptureDurationPolicy.DURATION_TOLERANCE_US
+            } else kotlin.math.abs(keptDuration - expectedSec) <= 0.05
+            if (!durationMatches) {
                 throw TemplatePackageException(
                     "CAPTURE_GUIDE_DURATION_MISMATCH",
                     "Durée guide ${guide.sceneId} (${guide.durationSec}s) != partition (${expectedSec}s)"

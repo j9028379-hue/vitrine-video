@@ -1,0 +1,139 @@
+{
+  "schema": "vv.coiffure.afrobeat/1.2",
+  "profile_id": "coiffure-afrobeat-amapiano",
+  "recherche": "https://pixabay.com/music/search/afrobeat/?order=trending",
+  "page": 1,
+  "releve": "2026-11-18",
+  "candidats": [
+    "622493",
+    "622492",
+    "445661",
+    "598119",
+    "554537",
+    "149058",
+    "573648",
+    "554549",
+    "573944",
+    "593655",
+    "569473",
+    "554543",
+    "573643",
+    "455843",
+    "601035",
+    "464383",
+    "540950",
+    "453701",
+    "239426",
+    "406552"
+  ],
+  "selection_initiale_pixabay": [
+    "239426",
+    "573944",
+    "569473",
+    "453701"
+  ],
+  "selection_finale": [
+    {
+      "position": 1,
+      "id": "fma-279236",
+      "depart_original": true,
+      "decision": "Remplacement de Go Down 239426 approuvé ; privilégier l’attaque d’origine."
+    },
+    {
+      "position": 2,
+      "id": "fma-279237",
+      "depart_original": true,
+      "decision": "Remplacement de Harbor explicitement autorisé après audition, extrait 0–30 s au tempo original."
+    },
+    {
+      "position": 3,
+      "id": "fma-279239",
+      "depart_original": true,
+      "decision": "Remplacement 569473 : propriétaire « le 2 » après audition, début 0–30 s, tempo original ; droits CC BY 4.0 relevés, Content ID non vérifié."
+    },
+    {
+      "position": 4,
+      "id": "fma-265362",
+      "decision": "Remplacement de Seyra 453701 approuvé."
+    }
+  ],
+  "ecartes_par_utilisateur": [
+    "622493",
+    "540950",
+    "445661",
+    "239426",
+    "453701",
+    "fma-276761"
+  ],
+  "pistes": [
+    {
+      "id": "fma-279236",
+      "titre": "Afrobeat",
+      "auteur": "Alex Morgan",
+      "plateforme": "fma",
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afrobeat-1/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "content_id": "non-verifie",
+      "fichier": "alex-morgan-afrobeat-fma-279236.mp3",
+      "sha256": "b0996cc536147f63826b3f553b40d0d3b31a4153493314328aba91f6a3192b73",
+      "intro_0_3_s": "Première attaque grave-médium à 0,065 s ; accents à 0,195 et 0,335 s. Le rythme est net avant la coupe à 1,40 s. Départ original conservé.",
+      "bpm": 105.95,
+      "temps_fort_s": 11.497607,
+      "depuis_s": 0,
+      "depart_original": true
+    },
+    {
+      "id": "fma-279237",
+      "titre": "Afro House",
+      "auteur": "Alex Morgan",
+      "plateforme": "fma",
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afro-house/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "content_id": "non-verifie",
+      "fichier": "alex-morgan-afro-house-fma-279237.mp3",
+      "sha256": "266685af0cb09f076f1b5815b640e61db3426796df113e90122e5097021589f1",
+      "intro_0_3_s": "Extrait choisi à l’écoute : 0–30 s, sans modification du tempo.",
+      "bpm": 112.0,
+      "bpm_source": "environ 112 selon la fiche FMA ; non mesuré",
+      "depuis_s": 0,
+      "depart_original": true,
+      "tempo_natif": true,
+      "temps_fort_s": 0.0,
+      "temps_fort_note": "repère technique provisoire, pas une détection musicale"
+    },
+    {
+      "id": "fma-279239",
+      "titre": "Hot Amapiano Beats",
+      "auteur": "Alex Morgan",
+      "plateforme": "fma",
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/hot-amapiano-beats/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "content_id": "non-verifie",
+      "fichier": "alex-morgan-hot-amapiano-beats-fma-279239.mp3",
+      "sha256": "e4b9a4b972f48a1060624bee6bf7e63e09fb718c7dcc76001b81dd28e3a4eff4",
+      "intro_0_3_s": "Piste choisie à l’écoute : 0–30 s, sans modification de tempo. Introduction non analysée musicalement.",
+      "bpm": 123.0,
+      "temps_fort_s": 0.0,
+      "depuis_s": 0,
+      "depart_original": true,
+      "tempo_natif": true,
+      "bpm_source": "indiqué par la fiche FMA, non mesuré",
+      "temps_fort_note": "repère technique provisoire, non présenté comme détection musicale"
+    },
+    {
+      "id": "fma-265362",
+      "titre": "Amapiano",
+      "auteur": "Elijah_K",
+      "plateforme": "fma",
+      "source": "https://freemusicarchive.org/music/elijah-k/single/amapiano/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "content_id": "non-verifie",
+      "fichier": "elijah-k-amapiano-fma-265362.mp3",
+      "sha256": "2fd9095484f813ae5fd78426b61f70f3fdc8633e58935d01d95be3d99dc1e3a7",
+      "intro_0_3_s": "Intro très douce ; premières percussions franches autour de 2,35 s. Extrait retenu à 9,837 s pour la variante de fond.",
+      "bpm": 102.0,
+      "temps_fort_s": 12.342696,
+      "depuis_s": 9.812249
+    }
+  ]
+}

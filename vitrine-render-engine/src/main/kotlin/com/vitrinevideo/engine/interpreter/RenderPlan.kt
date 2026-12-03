@@ -105,13 +105,27 @@ data class CutSegmentSpec(
     val outStartFrame: Int,
     val outEndFrameExcluded: Int,
     val freezeTailFrames: Int = 0,
+    /** Source-frame advance per output frame; 1.0 is normal playback, below 1.0 is slow motion. */
+    val playbackSpeed: Double = 1.0,
     val viewport: ViewportSpec = ViewportSpec(0.5, 0.5, 1.0),
     val motion: MotionSpec = MotionSpec("none"),
     val gridLayout: GridLayoutSpec? = null,
     /** Declared crop-centre trajectory; empty for legacy T1/T3/T4 contracts. */
     val viewportKeyframes: List<ViewportKeyframe> = emptyList(),
     val maxZoom: Double = 1.0
-)
+) {
+    /** Maps an output-frame index to the source-frame sample dictated by the source plan. */
+    fun sourceFrameAtOutputFrame(outputFrame: Int): Int {
+        require(outputFrame in outStartFrame until outEndFrameExcluded) {
+            "Output frame $outputFrame is outside shot $shotId"
+        }
+        return sourceInFrame + kotlin.math.floor((outputFrame - outStartFrame) * playbackSpeed).toInt()
+    }
+
+    /** Exclusive source-frame end needed to sample the final output frame. */
+    fun requiredSourceOutFrameExclusive(): Int =
+        sourceFrameAtOutputFrame(outEndFrameExcluded - 1) + 1
+}
 
 data class SceneSpec(
     val id: String,
@@ -119,7 +133,9 @@ data class SceneSpec(
     val endFrameExcluded: Int,
     val role: String = "",
     val raccordMode: String = "",
-    val shots: List<CutSegmentSpec>
+    val shots: List<CutSegmentSpec>,
+    /** Optional package-declared minimum source capture duration, distinct from edited output length. */
+    val minCaptureDurationUs: Long? = null
 )
 
 enum class TransitionType(val wireName: String, val capability: CapabilityId) {
@@ -129,6 +145,9 @@ enum class TransitionType(val wireName: String, val capability: CapabilityId) {
     BALAYAGE_DIAGONAL("balayage_diagonal", CapabilityId.TRANSITION_BALAYAGE_DIAGONAL),
     WIPE_DIRECTIONNEL("wipe_directionnel", CapabilityId.TRANSITION_WIPE_DIRECTIONNEL),
     CROSSFADE("fondu_court_crossfade", CapabilityId.TRANSITION_CROSSFADE),
+    RADIAL_IRIS("radial_iris", CapabilityId.TRANSITION_RADIAL_IRIS),
+    DIAGONAL_PUSH("diagonal_push", CapabilityId.TRANSITION_DIAGONAL_PUSH),
+    SPLIT_SLIDE("split_slide", CapabilityId.TRANSITION_SPLIT_SLIDE),
     PUNCH("punch_cut", CapabilityId.TRANSITION_PUNCH),
     LAMELLES_OUVERTURE("lamelles_ouverture", CapabilityId.TRANSITION_LAMELLES_OUVERTURE),
     LAMELLES_FERMETURE("lamelles_fermeture", CapabilityId.TRANSITION_LAMELLES_FERMETURE),
@@ -162,7 +181,13 @@ data class TransitionSpec(
     val sourceProfile: String = "",
     val sourceFramesInclusive: List<Int> = emptyList(),
     val sourceDurationFrames: Int = 0,
-    val sourceParametersJson: String = ""
+    val sourceParametersJson: String = "",
+    /** Generic normalized geometry parameters; interpreted by the selected transition capability. */
+    val geometryParameters: List<Double> = emptyList(),
+    /** Optional source-declared color inputs for parameterized transition geometry. */
+    val primaryColorHex: String = "",
+    val secondaryColorHex: String = "",
+    val accentColorHex: String = ""
 )
 
 data class TextStyleSpec(
@@ -263,7 +288,11 @@ data class TextWindowSpec(
     /** Optional second typeface for a contract-declared number/currency lockup. */
     val priceCurrencyFontRelativePath: String? = null,
     val priceCurrencySizePx: Double? = null,
-    val priceCurrencyGapPx: Double = 0.0
+    val priceCurrencyGapPx: Double = 0.0,
+    /** Merchant-facing prefix for a price when the source policy calls for one and it is absent. */
+    val pricePrefixWhenAbsent: String? = null,
+    /** Field joiner declared by a layout window (e.g. city · price); defaults to a new line. */
+    val joinSeparator: String = "\n"
 )
 
 data class ColorGradingSpec(
@@ -304,6 +333,20 @@ data class TextMotionGroupSpec(
     val scrimBottom: Double = 0.0
 )
 
+data class TextDecorationSpec(
+    val id: String,
+    val startFrame: Int,
+    val endFrameExcluded: Int,
+    val xPx: Double,
+    val yPx: Double,
+    val widthPx: Double,
+    val heightPx: Double,
+    val colorHex: String,
+    val alternateColorHex: String? = null,
+    val colorSwitchFrame: Int? = null,
+    val cornerRadiusPx: Double = 0.0
+)
+
 data class TextOverlaySpec(
     val fontFamily: String,
     val fontWeight: Int,
@@ -336,7 +379,9 @@ data class TextOverlaySpec(
     /** Verbatim `texte.condition_si_non_vide` value. */
     val conditionOnlyIfNonEmpty: Boolean = false,
     /** Source-defined named group motions; empty for legacy partitions. */
-    val motionGroups: List<TextMotionGroupSpec> = emptyList()
+    val motionGroups: List<TextMotionGroupSpec> = emptyList(),
+    /** Generic plan-authored vector decorations; empty preserves all existing templates. */
+    val decorations: List<TextDecorationSpec> = emptyList()
 )
 
 data class AudioMixConfig(
@@ -421,7 +466,11 @@ data class RenderPlan(
     /** Verbatim `effets.type` value (e.g. `coupe_franche`); cuts stay hard unless a `liaison` says otherwise. */
     val cutMode: String = "",
     /** Declared non-transition visual effects, converted verbatim from the package contract. */
-    val visualEffects: List<VisualEffectSpec> = emptyList()
+    val visualEffects: List<VisualEffectSpec> = emptyList(),
+    /** Whether source capture audio may be retained; false still permits a silent AAC export track. */
+    val includeCaptureAudio: Boolean = true,
+    /** Exact source plan JSON for audit/replay when adapting a historical template identity. */
+    val sourcePlanJson: String = ""
 ) {
     val durationSec: Double get() = totalFrames.toDouble() / fps.toDouble()
 }

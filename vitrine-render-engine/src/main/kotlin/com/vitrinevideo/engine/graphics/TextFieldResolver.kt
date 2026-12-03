@@ -54,8 +54,10 @@ object TextFieldResolver {
         }
         val values = keys.mapNotNull { k -> displayValue(k, responses[k], window).takeIf { it.isNotEmpty() } }
         if (values.isEmpty()) return ""
-        val joined = values.joinToString("\n")
-        return if (!window.skipAutoWhatsappPrefix && (window.fieldKey == "contact" || window.fieldKey == "whatsapp") &&
+        val joined = values.joinToString(window.joinSeparator)
+        val hasExplicitContactBinding = "contact" in keys
+        return if (!window.skipAutoWhatsappPrefix && hasExplicitContactBinding &&
+            (window.fieldKey == "contact" || window.fieldKey == "whatsapp" || window.fieldKey == "contact_or_service" || window.fieldKey == "contact_or_city") &&
             !joined.startsWith("WhatsApp", ignoreCase = true)
         ) {
             "WhatsApp\n$joined"
@@ -73,6 +75,12 @@ object TextFieldResolver {
                 val digits = value.replace(Regex("[ \u00A0,.'’]"), "")
                 value = digits.reversed().chunked(3).joinToString("\u00A0").reversed()
             }
+        }
+        val prefix = window.pricePrefixWhenAbsent
+        if (key == "prix" && prefix != null && value.isNotEmpty() &&
+            !value.startsWith(prefix, ignoreCase = true)
+        ) {
+            value = "$prefix $value"
         }
         val currency = window.appendCurrencyWhenAbsent
         if (key == "prix" && currency != null && value.isNotEmpty() &&

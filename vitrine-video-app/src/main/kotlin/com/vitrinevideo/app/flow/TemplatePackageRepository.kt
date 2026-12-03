@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import java.io.File
@@ -15,16 +16,20 @@ import java.util.Locale
 
 /** Loads and verifies bundled Commerce templates, preserving independent package caches. */
 object TemplatePackageRepository {
-    private data class Asset(val path: String, val version: String)
+    private data class Asset(val path: String, val version: String, val packageId: String)
     private val supported = mapOf(
-        "COMMERCE-T1" to Asset("packages/COMMERCE-T1-2.0.0.zip", "2.0.0"),
-        "COMMERCE-T2" to Asset("packages/COMMERCE-T2-1.0.0.zip", "1.0.0"),
-        "COMMERCE-T3" to Asset("packages/COMMERCE-T3-1.0.0.zip", "1.0.0"),
-        "COMMERCE-T4" to Asset("packages/COMMERCE-T4-1.0.0.zip", "1.0.0"),
-        TemplateCatalogue.RESTAURATION_T1 to Asset("packages/RESTAURATION-T1-1.0.0.zip", "1.0.0"),
-        TemplateCatalogue.RESTAURATION_T2 to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0"),
-        TemplateCatalogue.RESTAURATION_T3 to Asset("packages/RESTAURATION-T3-1.0.0.zip", "1.0.0"),
-        TemplateCatalogue.RESTAURATION_T5 to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0")
+        "COMMERCE-T1" to Asset("packages/COMMERCE-T1-2.0.0.zip", "2.0.0", "COMMERCE-T1"),
+        "COMMERCE-T2" to Asset("packages/COMMERCE-T2-1.0.0.zip", "1.0.0", "COMMERCE-T2"),
+        "COMMERCE-T3" to Asset("packages/COMMERCE-T3-1.0.0.zip", "1.0.0", "COMMERCE-T3"),
+        "COMMERCE-T4" to Asset("packages/COMMERCE-T4-1.0.0.zip", "1.0.0", "COMMERCE-T4"),
+        TemplateCatalogue.RESTAURATION_T1 to Asset("packages/RESTAURATION-T1-1.0.0.zip", "1.0.0", "RESTAURATION-T1"),
+        TemplateCatalogue.RESTAURATION_T2 to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0", "RESTAURATION-T2"),
+        TemplateCatalogue.RESTAURATION_T3 to Asset("packages/RESTAURATION-T3-1.0.0.zip", "1.0.0", "RESTAURATION-T3"),
+        TemplateCatalogue.RESTAURATION_T5 to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5"),
+        BeautyT1ContractParser.PACKAGE_ID to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
+        "BEAUTE-COIFFEUR-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
+        "BEAUTE-COIFFEUSE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
+        "BEAUTE-ESTHETICIENNE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID)
     )
 
     /** Resolves the APK asset through the same registry used by ensureLoaded. */
@@ -35,8 +40,8 @@ object TemplatePackageRepository {
         val asset = supported[templateId] ?: throw IllegalArgumentException("Gabarit non pris en charge: $templateId")
         val storageRoot = File(context.filesDir, "template_packages")
         val musicLibraryRoot = File(context.filesDir, "music_libraries")
-        ensureMusicLibrary(context, templateId, asset.version, musicLibraryRoot)
-        val existingDir = File(File(storageRoot, templateId), asset.version)
+        ensureMusicLibrary(context, asset.packageId, asset.version, musicLibraryRoot)
+        val existingDir = File(File(storageRoot, asset.packageId), asset.version)
         if (existingDir.exists() && File(existingDir, "MANIFEST.json").exists()) {
             val cached = runCatching {
                 TemplatePackageLoader.loadFromDirectory(existingDir, musicLibraryRoot)

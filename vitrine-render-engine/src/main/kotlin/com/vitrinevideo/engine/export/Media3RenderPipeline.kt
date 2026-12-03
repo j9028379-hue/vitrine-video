@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.transformer.*
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
@@ -64,6 +65,9 @@ class Media3RenderPipeline(
     ): Boolean {
         cancelled.set(false)
         val timeline = TimelineEngine(plan)
+        val effectiveMixConfig = mixConfig.copy(
+            includeCaptureVoice = mixConfig.includeCaptureVoice && plan.includeCaptureAudio
+        )
 
         val editedItems = plan.scenes.flatMap { sc ->
             val cap = preFlight.validatedCaptures.getValue(sc.id)
@@ -80,8 +84,24 @@ class Media3RenderPipeline(
             val maxAvailMs = if (cap.durationUs > 0L) (cap.durationUs / 1000L) else Long.MAX_VALUE
             shots.map { shot ->
                 val durUs = timeline.frameToUs(shot.outEndFrameExcluded) - timeline.frameToUs(shot.outStartFrame)
+                // For rate-remapped shots, clip only the source frames that are sampled by
+                // the declared output-frame mapping. The SpeedChangeEffect below restores
+                // the source plan's output cadence without changing the shared timeline.
+                if (shot.playbackSpeed != 1.0) {
+                    val requiredSourceEnd = shot.requiredSourceOutFrameExclusive()
+                    require(requiredSourceEnd <= shot.sourceOutFrame) {
+                        "Plan ${shot.shotId} échantillonne au-delà de sa fenêtre source: " +
+                            "$requiredSourceEnd > ${shot.sourceOutFrame}"
+                    }
+                }
                 val clipStartMs = (timeline.frameToUs(shot.sourceInFrame) / 1000L).coerceAtLeast(0L)
-                val rawEndMs = (timeline.frameToUs(shot.sourceOutFrame) / 1000L).coerceAtLeast(clipStartMs + 1L)
+                val rawEndMs = if (shot.playbackSpeed == 1.0) {
+                    timeline.frameToUs(shot.sourceOutFrame) / 1000L
+                } else {
+                    // End the encoded-source clip at exactly output-duration × rate.
+                    // The 1 ms ceiling is required by MediaItem's millisecond clipping API.
+                    clipStartMs + kotlin.math.ceil(durUs * shot.playbackSpeed / 1_000.0).toLong()
+                }.coerceAtLeast(clipStartMs + 1L)
                 val clipEndMs = min(rawEndMs, maxAvailMs).coerceAtLeast(clipStartMs + 1L)
 
                 val clipCfg = MediaItem.ClippingConfiguration.Builder()
@@ -92,10 +112,14 @@ class Media3RenderPipeline(
                     .setUri(Uri.fromFile(cap.file))
                     .setClippingConfiguration(clipCfg)
                     .build()
+                val rateEffects = if (shot.playbackSpeed == 1.0) emptyList() else listOf(
+                    SpeedChangeEffect(shot.playbackSpeed.toFloat())
+                )
                 EditedMediaItem.Builder(item)
                     .setDurationUs(durUs)
                     .setFrameRate(plan.fps)
-                    .setRemoveAudio(!mixConfig.includeCaptureVoice)
+                    .setRemoveAudio(!effectiveMixConfig.includeCaptureVoice)
+                    .setEffects(Effects(emptyList<AudioProcessor>(), rateEffects))
                     .build()
             }
         }
@@ -112,7 +136,7 @@ class Media3RenderPipeline(
         VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { videoEffects += it }
 
         val audioProcessors = listOf<AudioProcessor>(
-            VitrineAudioProcessor(musicPcmFile, mixConfig, config.audioSampleRateHz)
+            VitrineAudioProcessor(musicPcmFile, effectiveMixConfig, config.audioSampleRateHz)
         )
 
         val composition = Composition.Builder(sequence)

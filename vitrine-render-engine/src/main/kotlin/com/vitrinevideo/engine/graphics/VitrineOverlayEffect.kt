@@ -107,6 +107,7 @@ class VitrineBitmapTextOverlay(
     }
 
     private val blitPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val decorationPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val systemTypefaces = mutableMapOf<String, Typeface>()
 
     private fun typefaceFor(window: com.vitrinevideo.engine.interpreter.TextWindowSpec): Typeface {
@@ -221,7 +222,8 @@ class VitrineBitmapTextOverlay(
     override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
         syncPendingResponsesOnGlThread()
         val frame = timeline.usToFrame(presentationTimeUs)
-        val hasActive = resolvedWindows.any { frame in it.spec.startFrame until it.spec.endFrameExcluded }
+        val hasActive = resolvedWindows.any { frame in it.spec.startFrame until it.spec.endFrameExcluded } ||
+            spec.decorations.any { frame in it.startFrame until it.endFrameExcluded }
         return if (hasActive) activeOverlaySettings else hiddenOverlaySettings
     }
 
@@ -229,11 +231,13 @@ class VitrineBitmapTextOverlay(
         syncPendingResponsesOnGlThread()
         val frame = timeline.usToFrame(presentationTimeUs)
         val active = resolvedWindows.filter { frame in it.spec.startFrame until it.spec.endFrameExcluded }
-        if (active.isEmpty()) {
+        val activeDecorations = spec.decorations.filter { frame in it.startFrame until it.endFrameExcluded }
+        if (active.isEmpty() && activeDecorations.isEmpty()) {
             return emptyBitmap
         }
 
-        val isStatic = active.all { resolved ->
+        val decorationAnimates = activeDecorations.any { it.colorSwitchFrame != null }
+        val isStatic = !decorationAnimates && active.all { resolved ->
             val sourceGroup = resolved.spec.motionGroupId.takeIf { it.isNotBlank() }
                 ?.let { id -> spec.motionGroups.firstOrNull { it.id == id } }
             val sourceMotionAnimating = sourceGroup?.let {
@@ -246,7 +250,7 @@ class VitrineBitmapTextOverlay(
                         (resolved.spec.exitFadeFrames <= 0 || resolved.spec.endFrameExcluded - frame > resolved.spec.exitFadeFrames))
                 )
         }
-        val key = if (isStatic) "V${appliedVersion}_STATIC_${active.joinToString("_") { it.spec.fieldKey }}" else "V${appliedVersion}_FRAME_$frame"
+        val key = if (isStatic) "V${appliedVersion}_STATIC_${active.joinToString("_") { it.spec.fieldKey }}_${activeDecorations.joinToString("_") { it.id }}" else "V${appliedVersion}_FRAME_$frame"
 
         if (key == lastRenderedKey) return bandBitmap
         lastRenderedKey = key
@@ -254,6 +258,19 @@ class VitrineBitmapTextOverlay(
         bandCanvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
         for (rw in active) {
             drawResolvedWindow(rw, frame)
+        }
+        for (decoration in activeDecorations) {
+            val colorHex = if (decoration.colorSwitchFrame != null && frame >= decoration.colorSwitchFrame)
+                decoration.alternateColorHex ?: decoration.colorHex else decoration.colorHex
+            decorationPaint.color = parseColor(colorHex, Color.WHITE)
+            val rect = RectF(
+                decoration.xPx.toFloat(), decoration.yPx.toFloat() - bandTopPx,
+                (decoration.xPx + decoration.widthPx).toFloat(),
+                (decoration.yPx + decoration.heightPx).toFloat() - bandTopPx
+            )
+            val radius = decoration.cornerRadiusPx.toFloat().coerceAtLeast(0f)
+            if (radius > 0f) bandCanvas.drawRoundRect(rect, radius, radius, decorationPaint)
+            else bandCanvas.drawRect(rect, decorationPaint)
         }
         return bandBitmap
     }
@@ -265,6 +282,7 @@ class VitrineBitmapTextOverlay(
         val sourceMotion = sourceMotionGroup?.let {
             TextMotionEvaluator.evaluate(it, frame, bandBitmap.width, plan.totalFrames)
         }
+        if (sourceMotionGroup != null && sourceMotion == null) return
         val alpha = sourceMotion?.opacity ?: WaveCurveEvaluator.evaluateLineAlpha(window, spec, frame)
         if (alpha <= 0.001f) return
 

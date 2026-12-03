@@ -76,7 +76,11 @@ private class VitrineSceneShaderProgram(
 
     private fun isPreTransitionCaptureFrame(frame: Int): Boolean =
         plan.transitions.any { tr ->
-            tr.startFrame > 0 && frame in max(0, tr.startFrame - 3) until tr.startFrame
+            // A radial iris straddles its source cut; hold the last outgoing frame
+            // immediately before the centre cut, not before the iris animation begins.
+            val captureBoundary = if (tr.type == TransitionType.RADIAL_IRIS || tr.type == TransitionType.SPLIT_SLIDE)
+                tr.startFrame + tr.durationFrames / 2 else tr.startFrame
+            captureBoundary > 0 && frame in max(0, captureBoundary - 3) until captureBoundary
         }
 
     override fun queueInputFrame(
@@ -293,6 +297,16 @@ private class VitrineSceneShaderProgram(
         setSourceFamilyUniforms(main, tr, frame, sourceMode)
         val zeroRect = floatArrayOf(0f, 0f, 0f, 0f)
         main.setFloatsUniform("uWhipSlide", floatArrayOf(0f, 0f))
+        val geometry = tr?.geometryParameters.orEmpty()
+        main.setFloatsUniform("uTransGeometry", if (geometry.size >= 3) {
+            floatArrayOf(geometry[0].toFloat(), geometry[1].toFloat(), geometry[2].toFloat(), 0f)
+        } else floatArrayOf(0.5f, 0.5f, 0.5625f, 0f))
+        fun colorUniform(hex: String): FloatArray = floatArrayOf(
+            rgbComponent(hex, 0), rgbComponent(hex, 1), rgbComponent(hex, 2), 1f
+        )
+        main.setFloatsUniform("uTransColor0", tr?.primaryColorHex?.takeIf { it.isNotBlank() }?.let(::colorUniform) ?: floatArrayOf(0f, 0f, 0f, 1f))
+        main.setFloatsUniform("uTransColor1", tr?.secondaryColorHex?.takeIf { it.isNotBlank() }?.let(::colorUniform) ?: floatArrayOf(0f, 0f, 0f, 1f))
+        main.setFloatsUniform("uTransColor2", tr?.accentColorHex?.takeIf { it.isNotBlank() }?.let(::colorUniform) ?: floatArrayOf(0f, 0f, 0f, 1f))
         if (mask == null) {
             main.setIntUniform("uTransMode", 0)
             main.setFloatUniform("uTransParam", 0f)
@@ -313,6 +327,24 @@ private class VitrineSceneShaderProgram(
                             mask.blurRadius
                         )
                     )
+                    main.setFloatsUniform("uTransDiag", floatArrayOf(0f, 0f))
+                    for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
+                }
+                mask.type == TransitionType.RADIAL_IRIS -> {
+                    main.setIntUniform("uTransMode", 13)
+                    main.setFloatUniform("uTransParam", mask.progressQ)
+                    main.setFloatsUniform("uTransDiag", floatArrayOf(0f, 0f))
+                    for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
+                }
+                mask.type == TransitionType.DIAGONAL_PUSH -> {
+                    main.setIntUniform("uTransMode", 14)
+                    main.setFloatUniform("uTransParam", mask.progressQ)
+                    main.setFloatsUniform("uTransDiag", floatArrayOf(0f, 0f))
+                    for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
+                }
+                mask.type == TransitionType.SPLIT_SLIDE -> {
+                    main.setIntUniform("uTransMode", 15)
+                    main.setFloatUniform("uTransParam", mask.progressQ)
                     main.setFloatsUniform("uTransDiag", floatArrayOf(0f, 0f))
                     for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
                 }
@@ -1018,6 +1050,10 @@ private class VitrineSceneShaderProgram(
             uniform vec4 uScrim;
             uniform vec4 uTextScrim;
             uniform int uTransMode;
+            uniform vec4 uTransGeometry;
+            uniform vec4 uTransColor0;
+            uniform vec4 uTransColor1;
+            uniform vec4 uTransColor2;
             uniform int uHasHoldFrame;
             uniform int uSourceMode;
             uniform vec4 uSourceFlash;
@@ -1382,6 +1418,51 @@ private class VitrineSceneShaderProgram(
                         }
                         bool incomingSide = dir > 0.0 ? (topDownUv.x >= edge) : (topDownUv.x < edge);
                         composed = incomingSide ? inPx : hoPx;
+                    } else if (uTransMode == 13) {
+                        // Source-defined Beauty T1 radial iris. The first half
+                        // grows a green aperture over the outgoing take; the second
+                        // half reveals the incoming take through the same declared centre.
+                        float p = clamp(uTransParam, 0.0, 1.0);
+                        vec2 center = uTransGeometry.xy;
+                        float aspect = max(uTransGeometry.z, 0.001);
+                        vec2 delta = (topDownUv - center) * vec2(aspect, 1.0);
+                        float distanceToCenter = length(delta);
+                        vec2 corner = max(center, 1.0 - center) * vec2(aspect, 1.0);
+                        float farRadius = length(corner) + 0.002;
+                        if (p < 0.52) {
+                            float z = smoothstep(0.0, 0.52, p);
+                            float radius = z * farRadius;
+                            float darkRadius = radius + z * (21.0 / 1280.0);
+                            composed = incoming;
+                            if (distanceToCenter <= darkRadius) composed.rgb = uTransColor1.rgb;
+                            if (distanceToCenter <= radius) composed.rgb = uTransColor0.rgb;
+                            float innerRim = 1.0 - smoothstep(0.001, 0.004, abs(distanceToCenter - radius));
+                            composed.rgb = mix(composed.rgb, uTransColor2.rgb, innerRim * step(0.001, radius));
+                        } else {
+                            float z = smoothstep(0.52, 1.0, p);
+                            float radius = z * farRadius;
+                            composed = distanceToCenter <= radius ? incoming : vec4(uTransColor0.rgb, incoming.a);
+                            float rim = 1.0 - smoothstep(0.001, 0.003, abs(distanceToCenter - radius));
+                            composed.rgb = mix(composed.rgb, uTransColor2.rgb, rim * step(0.001, radius));
+                        }
+                    } else if (uTransMode == 14) {
+                        // Source-defined T1 UI push: full-frame diagonal push with
+                        // the plan's 42 px slanted edge and 3 px accent rail.
+                        float q = clamp(uTransParam, 0.0, 1.0);
+                        float x = 1.0 + 44.0 / 720.0 - (1.0 + 88.0 / 720.0) * q;
+                        float edge = x + uTransGeometry.x - 2.0 * uTransGeometry.x * topDownUv.y;
+                        composed = topDownUv.x >= edge ? incoming : hold;
+                        float rail = 1.0 - smoothstep(uTransGeometry.y, uTransGeometry.y + 0.002, abs(topDownUv.x - edge));
+                        composed.rgb = mix(composed.rgb, uTransColor0.rgb, rail);
+                    } else if (uTransMode == 15) {
+                        // T1 split-slide: the upper and lower incoming panels travel
+                        // from opposite horizontal edges and settle into one full frame.
+                        float q = clamp(uTransParam, 0.0, 1.0);
+                        float offset = 1.0 - q;
+                        vec2 panelUv = topDownUv;
+                        panelUv.x += topDownUv.y < 0.5 ? offset : -offset;
+                        bool panelVisible = panelUv.x >= 0.0 && panelUv.x <= 1.0;
+                        composed = panelVisible ? sampleScenePixel(panelUv) : hold;
                     } else if (uTransMode == 2) {
                         composed = mix(hold, incoming, clamp(uTransParam, 0.0, 1.0));
                     } else if (uTransMode == 3) {

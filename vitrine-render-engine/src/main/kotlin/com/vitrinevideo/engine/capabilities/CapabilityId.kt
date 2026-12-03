@@ -2,6 +2,7 @@ package com.vitrinevideo.engine.capabilities
 
 enum class CapabilityId(val wireName: String, val description: String) {
     VIDEO_SCENE_TRIM("video.scene_trim", "Trimming and sequential composition of capture clips by frame range"),
+    VIDEO_SOURCE_SPEED("video.source_speed", "Frame-accurate source playback speed remapping within output shot durations"),
     VIDEO_CROP_ZOOM("video.crop_zoom", "Normalized center-crop (cx, cy, zoom) and aspect-ratio framing"),
     VIDEO_MOTION_CURVE("video.motion_curve", "Continuous per-shot zoom/pan keyframes (zoom_in, zoom_out, pan_h, pan_v, diagonale, punch)"),
     VIDEO_FREEZE_TAIL("video.freeze_tail", "Extending short source shots by holding tail frame"),
@@ -21,6 +22,9 @@ enum class CapabilityId(val wireName: String, val description: String) {
     TRANSITION_BALAYAGE_DIAGONAL("transition.balayage_diagonal", "Diagonal left-to-right sweep reveal"),
     TRANSITION_WIPE_DIRECTIONNEL("transition.wipe_directionnel", "Horizontal/vertical directional wipe"),
     TRANSITION_CROSSFADE("transition.crossfade", "Alpha crossfade transition"),
+    TRANSITION_RADIAL_IRIS("transition.radial_iris", "Parameterized radial iris transition with preserved outgoing frame and declared centre"),
+    TRANSITION_DIAGONAL_PUSH("transition.diagonal_push", "Parameterized diagonal full-frame push with a moving edge accent"),
+    TRANSITION_SPLIT_SLIDE("transition.split_slide", "Two-panel source-defined split slide that converges to the incoming frame"),
     TRANSITION_PUNCH("transition.punch", "Speed-ramp zoom punch transition"),
     TRANSITION_LAMELLES_OUVERTURE("transition.lamelles_ouverture", "Diagonal slats opening with rotating mint ring"),
     TRANSITION_LAMELLES_FERMETURE("transition.lamelles_fermeture", "Diagonal slats closing with rotating ring and fade-out"),
@@ -31,6 +35,7 @@ enum class CapabilityId(val wireName: String, val description: String) {
     TRANSITION_TRANCHE_PIP("transition.tranche_pip", "Expanding picture-in-picture slice to full frame"),
     TRANSITION_BANDE_OBLIQUE_RECUL("transition.bande_oblique_recul", "Darkened tail + diagonal band sweep with zoom-out pull-back"),
     TEXT_STYLED_WINDOWS("text.styled_windows", "Timed text overlays with TTF font, wrapping, auto-fit, stroke, shadow and absent-field omission"),
+    TEXT_MOTION_GROUP_REVEAL("text.motion_group_reveal", "Plan-authored shared horizontal mask reveal with optional vertical settle per text window"),
     TEXT_ANIM_COUPE("text.anim.coupe", "Instant text entry"),
     TEXT_ANIM_FONDU("text.anim.fondu", "Alpha fade-in text entry"),
     TEXT_ANIM_VAGUE_CHAR("text.anim.vague_char", "Per-character keyframed wave (dx, dy, rotation, scale)"),

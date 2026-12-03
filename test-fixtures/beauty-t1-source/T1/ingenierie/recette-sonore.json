@@ -1,0 +1,99 @@
+{
+  "resultat": "PASS",
+  "master_sha256": "64cde485d17af9e0e645b0c19526bb738e329bec0549ccfb324c43d3d0a8b76d",
+  "pistes": [
+    {
+      "bpm_source": 105.95,
+      "bpm_sortie": 116.667,
+      "vitesse": 1.101148340412144,
+      "debut_s": 0,
+      "depart_original": true,
+      "iris_s": [
+        5.0,
+        15.8
+      ],
+      "ecart_grille_iris_ms": [
+        216,
+        216
+      ],
+      "ecart_grille_push_ms": 106,
+      "id": "fma-279236",
+      "source_sha256": "b0996cc536147f63826b3f553b40d0d3b31a4153493314328aba91f6a3192b73",
+      "video_sha256": "38faa76f266db570872e01b167d7474dd9d1e74a1c72a04c917fe73985f5122b",
+      "lufs_i": -20.06,
+      "dbtp": -7.21,
+      "voix": false,
+      "duree_s": 30.0,
+      "attribution": "Afrobeat — Alex Morgan | https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afrobeat-1/ | CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/ | Extrait de 30 s, calage, niveau, égalisation et fondus adaptés au film.",
+      "position": 1,
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afrobeat-1/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "fma-279237",
+      "source_sha256": "266685af0cb09f076f1b5815b640e61db3426796df113e90122e5097021589f1",
+      "video_sha256": "a67453bb18599905c4414bc11db239dce3902bb78d3a254d01a49f85cc0e4518",
+      "position": 2,
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afro-house/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Afro House — Alex Morgan | https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afro-house/ | CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/ | Extrait 0–30 s, niveau ajusté, fondus ; tempo original.",
+      "bpm_source": 112.0,
+      "bpm_source_note": "environ, selon fiche FMA, non mesuré",
+      "bpm_sortie": 112.0,
+      "vitesse": 1.0,
+      "debut_s": 0,
+      "depart_original": true,
+      "lufs_i": -19.14,
+      "dbtp": -4.11,
+      "voix": false,
+      "duree_s": 30.0,
+      "note": "Audio AAC identique à l’écoute ; BPM approximatif selon la fiche ; calage sur les iris non vérifié."
+    },
+    {
+      "id": "fma-279239",
+      "source_sha256": "e4b9a4b972f48a1060624bee6bf7e63e09fb718c7dcc76001b81dd28e3a4eff4",
+      "video_sha256": "8c746e07355941bd99094af90b2f617c7c43852bfa8a5de705ea5d19ed843586",
+      "position": 3,
+      "source": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/hot-amapiano-beats/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Hot Amapiano Beats — Alex Morgan | https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/hot-amapiano-beats/ | CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/ | Extrait 0–30 s, niveau ajusté, fondus ; tempo original.",
+      "bpm_source": 123.0,
+      "bpm_sortie": 123.0,
+      "vitesse": 1.0,
+      "debut_s": 0,
+      "depart_original": true,
+      "lufs_i": -19.77,
+      "dbtp": -6.58,
+      "voix": false,
+      "duree_s": 30.0,
+      "note": "Audio AAC identique à l’essai 2 écouté ; pas de calage sur les iris revendiqué."
+    },
+    {
+      "bpm_source": 102.0,
+      "bpm_sortie": 111.111,
+      "vitesse": 1.0893246187363834,
+      "debut_s": 9.837249376906318,
+      "depart_original": false,
+      "iris_s": [
+        5.0,
+        15.8
+      ],
+      "ecart_grille_iris_ms": [
+        0,
+        0
+      ],
+      "ecart_grille_push_ms": 173,
+      "id": "fma-265362",
+      "source_sha256": "2fd9095484f813ae5fd78426b61f70f3fdc8633e58935d01d95be3d99dc1e3a7",
+      "video_sha256": "31346ad2b8710f74866e009217f46bb866f53b33ad92655db5307963ebe20044",
+      "lufs_i": -20.05,
+      "dbtp": -4.55,
+      "voix": false,
+      "duree_s": 30.0,
+      "attribution": "Amapiano — Elijah_K | https://freemusicarchive.org/music/elijah-k/single/amapiano/ | CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/ | Extrait de 30 s, calage, niveau, égalisation et fondus adaptés au film.",
+      "position": 4,
+      "source": "https://freemusicarchive.org/music/elijah-k/single/amapiano/",
+      "licence": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
+}

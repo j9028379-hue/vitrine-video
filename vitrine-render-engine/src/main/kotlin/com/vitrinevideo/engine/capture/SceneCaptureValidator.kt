@@ -23,8 +23,8 @@ object CaptureDurationPolicy {
         max(0, scene.shots.maxOf { it.sourceOutFrame } - scene.shots.minOf { it.sourceInFrame })
     }
 
-    fun requiredDurationUs(scene: SceneSpec, fps: Int): Long =
-        (requiredSourceFrames(scene).toLong() * 1_000_000L) / fps.coerceAtLeast(1)
+    fun requiredDurationUs(scene: SceneSpec, fps: Int): Long = scene.minCaptureDurationUs
+        ?: (requiredSourceFrames(scene).toLong() * 1_000_000L) / fps.coerceAtLeast(1)
 
     fun allowsFrozenTail(scene: SceneSpec): Boolean = scene.shots.any { it.freezeTailFrames > 0 }
 }
