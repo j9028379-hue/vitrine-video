@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import javax.imageio.ImageIO
+import java.security.MessageDigest
 
 /** Beauty T1 shared-package routing; T2/T4 remain capture-only. */
 class BeautyCaptureFlowTest {
@@ -127,38 +127,12 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun referenceArtOnlyRemovesTheThreeTechnicalPrefixesAndKeepsAllTitles() {
-        val image = ImageIO.read(File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png"))
-        assertEquals(861, image.width)
-        assertEquals(1827, image.height)
-
-        val prefixBoxes = listOf(
-            intArrayOf(69, 872, 153, 907),
-            intArrayOf(464, 869, 553, 905),
-            intArrayOf(118, 1393, 219, 1433)
-        )
-        prefixBoxes.forEach { (left, top, right, bottom) ->
-            for (y in top until bottom) for (x in left until right) {
-                val color = image.getRGB(x, y)
-                val red = (color shr 16) and 0xff
-                val green = (color shr 8) and 0xff
-                val blue = color and 0xff
-                assertFalse("Technical prefix remains at $x,$y", red < 90 && green < 110 && blue < 180)
-            }
-        }
-        val titleBoxes = listOf(
-            intArrayOf(157, 875, 362, 912),
-            intArrayOf(558, 872, 789, 910),
-            intArrayOf(224, 1397, 737, 1437)
-        )
-        titleBoxes.forEach { (left, top, right, bottom) ->
-            assertTrue("A Beauty title was erased", (top until bottom).any { y ->
-                (left until right).any { x ->
-                    val color = image.getRGB(x, y)
-                    ((color shr 16) and 0xff) < 90 && ((color shr 8) and 0xff) < 110 && (color and 0xff) < 180
-                }
-            })
-        }
+    fun referenceArtRemainsTheExactValidatedBeautyScreenImage() {
+        val image = File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png")
+        assertTrue("Validated Beauty reference image is missing", image.isFile)
+        val actualSha = MessageDigest.getInstance("SHA-256").digest(image.readBytes())
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        assertEquals("8da873fdd33eaf62c00658e86f9045cda3437399287862fd8e691bd8ace5191a", actualSha)
     }
 
     @Test
