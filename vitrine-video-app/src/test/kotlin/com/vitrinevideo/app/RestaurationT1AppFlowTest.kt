@@ -49,6 +49,6 @@ class RestaurationT1AppFlowTest {
         val bridge=File(assets(),"mockup/android-bridge.js").readText()
         assertTrue(bridge.contains("fmt === \"r1\" ? \"RESTAURATION-T1\""))
         assertTrue(bridge.contains("activeTemplateFormat === \"r1\""))
-        assertTrue(bridge.contains("\"r1\", \"r2\", \"r3\", \"r4\"].includes(fmt)"))
+        assertTrue(bridge.contains("\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
     }
 }

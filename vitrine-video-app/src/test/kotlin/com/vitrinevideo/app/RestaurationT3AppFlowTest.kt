@@ -130,7 +130,7 @@ class RestaurationT3AppFlowTest {
         val bridge = File(root, "mockup/android-bridge.js").readText()
         assertTrue(html.contains("data-i18n=\"formats.r3.title\">Coulisses de préparation"))
         assertTrue(bridge.contains("fmt === \"r3\" ? \"RESTAURATION-T3\""))
-        assertTrue(bridge.contains("\"r2\", \"r3\", \"r4\"].includes(fmt)"))
+        assertTrue(bridge.contains("\"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
         assertTrue(bridge.contains("if (activeTemplateFormat === \"r3\") return {"))
         assertFalse(bridge.contains("startWithCountdown"))
         val guideStart = html.indexOf("if(flow.stage===\"guide\"){")

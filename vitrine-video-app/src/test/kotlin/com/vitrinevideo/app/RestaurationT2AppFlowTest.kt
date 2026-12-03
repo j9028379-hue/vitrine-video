@@ -96,7 +96,7 @@ class RestaurationT2AppFlowTest {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         assertFalse("No card may be preselected in markup", html.contains("format-card--featured"))
-        assertTrue(html.contains("selectedFormat: null }"))
+        assertTrue(html.contains("selectedFormat: null"))
         assertTrue(html.contains("function applyFormatCardSelection()"))
         assertTrue(html.contains("card.classList.toggle(\"is-selected\", card.dataset.format===state.selectedFormat)"))
         assertTrue(html.contains("state.selectedFormat=selectedFormat"))
@@ -110,7 +110,7 @@ class RestaurationT2AppFlowTest {
     fun bridgeBlocksUnavailableRestaurationTemplatesButEnablesT2AndT5() {
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         assertTrue(bridge.contains("sector !== \"commerce\" && sector !== \"resto\""))
-        assertTrue(bridge.contains("[\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\"].includes(fmt)"))
+        assertTrue(bridge.contains("[\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
         assertFalse(bridge.contains("\"r1\"].includes(fmt)"))
         assertTrue(bridge.contains("fmt === \"r2\" ? \"RESTAURATION-T2\""))
         assertTrue(bridge.contains("activeTemplateFormat === \"t2\" || activeTemplateFormat === \"r2\""))
