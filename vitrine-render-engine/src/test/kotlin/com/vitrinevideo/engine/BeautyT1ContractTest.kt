@@ -125,7 +125,14 @@ class BeautyT1ContractTest {
         val merchantPrice = merchant + ("prix" to "À partir de 2 500 FCFA")
         val priceWindow = overlay.windows.first { it.fieldKey == "prix" }
         assertEquals("À partir de 2 500 FCFA", TextFieldResolver.resolveFieldText(priceWindow, overlay, merchantPrice))
-        assertEquals("WhatsApp\nTresses", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "contact_or_service" }, overlay, merchant))
+        val bookingChoice = overlay.windows.first { it.fieldKey == "contact_or_service" }
+        assertEquals("Tresses", TextFieldResolver.resolveFieldText(bookingChoice, overlay, merchant))
+        val withContact = merchant + ("contact" to "+229 01 00 00 00")
+        assertEquals("+229 01 00 00 00", TextFieldResolver.resolveFieldText(bookingChoice, overlay, withContact))
+        assertEquals("+229 01 00 00 00", TextFieldResolver.resolveFieldText(absentContact, overlay, withContact))
+        val actionChoice = overlay.windows.first { it.fieldKey == "contact_or_city" }
+        assertEquals("Kandi", TextFieldResolver.resolveFieldText(actionChoice, overlay, merchant))
+        assertEquals("+229 01 00 00 00", TextFieldResolver.resolveFieldText(actionChoice, overlay, withContact))
         assertFalse(pkg.renderPlan.includeCaptureAudio)
         assertEquals(null, pkg.audioProfile)
         assertTrue(pkg.resolvePackageRelative("ingenierie/plan.json").isFile)

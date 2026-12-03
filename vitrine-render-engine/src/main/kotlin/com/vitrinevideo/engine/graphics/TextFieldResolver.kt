@@ -52,12 +52,11 @@ object TextFieldResolver {
         if (keys == null) {
             return displayValue(window.fieldKey, responses[window.fieldKey], window)
         }
-        val values = keys.mapNotNull { k -> displayValue(k, responses[k], window).takeIf { it.isNotEmpty() } }
+        val resolvedValues = keys.mapNotNull { k -> displayValue(k, responses[k], window).takeIf { it.isNotEmpty() } }
+        val values = if (window.firstNonEmptyBinding) resolvedValues.take(1) else resolvedValues
         if (values.isEmpty()) return ""
         val joined = values.joinToString(window.joinSeparator)
-        val hasExplicitContactBinding = "contact" in keys
-        return if (!window.skipAutoWhatsappPrefix && hasExplicitContactBinding &&
-            (window.fieldKey == "contact" || window.fieldKey == "whatsapp" || window.fieldKey == "contact_or_service" || window.fieldKey == "contact_or_city") &&
+        return if (!window.skipAutoWhatsappPrefix && (window.fieldKey == "contact" || window.fieldKey == "whatsapp") &&
             !joined.startsWith("WhatsApp", ignoreCase = true)
         ) {
             "WhatsApp\n$joined"

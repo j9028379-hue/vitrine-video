@@ -256,6 +256,8 @@ data class TextWindowSpec(
     val inkColorHex: String? = null,
     val reliefColorHex: String? = null,
     val skipAutoWhatsappPrefix: Boolean = false,
+    /** Presentation alternatives such as contact-or-city use the first populated field only. */
+    val firstNonEmptyBinding: Boolean = false,
     /**
      * Declared variable-font weight for this text window (0 = inherit the
      * template-level weight). Restauration T5 declares 800/900 Playfair; other

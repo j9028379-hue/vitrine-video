@@ -279,6 +279,7 @@ object BeautyT1PlanParser {
             risePx: Double = 0.0,
             join: String = "\n",
             skipAutoWhatsappPrefix: Boolean = false,
+            firstNonEmptyBinding: Boolean = false,
             motionId: String = "beauty_${key}_${start}"
         ) {
             require(start in 0 until end && end <= 900 && revealFrames >= 1 && revealStart >= start)
@@ -299,6 +300,7 @@ object BeautyT1PlanParser {
                 inkColorHex = color,
                 motionGroupId = motionId,
                 skipAutoWhatsappPrefix = skipAutoWhatsappPrefix,
+                firstNonEmptyBinding = firstNonEmptyBinding,
                 joinSeparator = join,
                 overrideStyle = TextStyleSpec(
                     fontSizePx = size,
@@ -374,12 +376,14 @@ object BeautyT1PlanParser {
         add("booking_cta", bookingStart, bookingEnd, left + 26, 969.0, 51.0, serif, ivory,
             contentWidth - 52, 2, revealStart = bookingStart + 2, revealFrames = 22, risePx = 120.0)
         add("contact_or_service", bookingStart, bookingEnd, left + 26, 1052.0, 25.0, sans, mint,
-            contentWidth - 52, 2, revealStart = bookingStart + 11, revealFrames = 22, risePx = 120.0)
+            contentWidth - 52, 2, revealStart = bookingStart + 11, revealFrames = 22, risePx = 120.0,
+            firstNonEmptyBinding = true)
 
         add("action_cta", actionStart, lockupStart, left, 989.0, 61.0, serif, ivory,
             contentWidth - 18.0, 2, revealStart = actionStart + 3, revealFrames = 22)
         add("contact_or_city", actionStart, lockupStart, left, 1071.0, 28.0, sans, mint,
-            contentWidth - 18.0, 3, revealStart = actionStart + 14, revealFrames = 19)
+            contentWidth - 18.0, 3, revealStart = actionStart + 14, revealFrames = 19,
+            firstNonEmptyBinding = true)
 
         val lockup = design.getJSONObject("motion").getJSONObject("lockup_reponses")
         val lockupDuration = lockup.getInt("entree_images")
@@ -396,7 +400,8 @@ object BeautyT1PlanParser {
         add("signature_cta", lockupStart, 900, mid, 975.0, 39.0, serif, ivory,
             contentWidth - 44.0, 2, center = true, revealStart = lockupStart + lockDelays.getInt("action"), revealFrames = lockupDuration)
         add("contact", lockupStart, 900, mid, 1043.0, 25.0, sans, mint,
-            contentWidth - 44.0, 3, center = true, revealStart = lockupStart + lockDelays.getInt("contact"), revealFrames = lockupDuration)
+            contentWidth - 44.0, 3, center = true, revealStart = lockupStart + lockDelays.getInt("contact"),
+            revealFrames = lockupDuration, skipAutoWhatsappPrefix = true)
 
         val decorations = listOf(
             TextDecorationSpec("hook-rule", hookStart + 1, hookEnd, left + contentWidth * 0.35, 825.0,
