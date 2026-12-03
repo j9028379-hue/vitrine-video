@@ -1092,10 +1092,61 @@ body{
 .rec__chrono-label{position:absolute;bottom:51px;left:0;right:0;text-align:center;color:rgba(255,255,255,.86);font-size:11px;line-height:1;font-weight:800;letter-spacing:1.2px;text-shadow:0 2px 8px rgba(0,0,0,.7);}
 
 
-#s-specialty .beauty-specialties{display:flex;flex-direction:column;gap:12px;margin-top:22px;}
-#s-specialty .beauty-specialty{min-height:92px;text-align:left;}
-#s-specialty .beauty-specialty .card__body{min-height:86px;width:100%;}
-#s-formats .format-card[data-sector="beaute"]{min-height:76px;}
+/* Beauté & Coiffure — deux écrans composés en éléments natifs interactifs,
+   avec les illustrations extraites sans retouche des références du fondateur. */
+#s-specialty{background:linear-gradient(145deg,#F4F2FF 0%,#FFF9F7 48%,#F0F0FF 100%);}
+.beauty-specialty-scroll{flex:1;min-height:0;overflow-y:auto;padding:70px 10px 14px;}
+.beauty-specialty-frame{position:relative;min-height:calc(100% - 2px);padding:18px 13px 16px;border:6px solid rgba(255,255,255,.96);border-radius:34px;background:rgba(255,255,255,.58);box-shadow:0 9px 24px rgba(24,31,79,.14);}
+.beauty-back{position:absolute;top:-59px;left:1px;width:52px;height:52px;border:0;background:#fff;border-radius:50%;box-shadow:0 5px 13px rgba(27,31,76,.17);display:grid;place-items:center;}
+.beauty-back svg{width:27px;height:27px;}
+.beauty-specialty-banner{height:62px;display:flex;align-items:center;justify-content:center;gap:11px;border:4px solid white;border-radius:999px;background:#10276F;color:#fff;font-weight:800;font-size:clamp(20px,6vw,31px);white-space:nowrap;box-shadow:0 6px 14px rgba(13,31,89,.12);}
+.beauty-banner-scissors{width:60px;height:50px;object-fit:contain;border-radius:10px;}
+.beauty-specialty-title{margin:18px 0 4px;text-align:center;color:#10276F;font-size:clamp(25px,7.2vw,37px);line-height:1.14;letter-spacing:-1.15px;font-weight:900;}
+.beauty-specialty-subtitle{margin:0 0 17px;text-align:center;color:#51515A;font-size:clamp(16px,4.7vw,23px);line-height:1.2;font-weight:800;}
+.beauty-specialty-list{display:flex;flex-direction:column;gap:9px;}
+#s-specialty .beauty-specialty{position:relative;width:100%;min-height:0;height:105px;display:grid;grid-template-columns:37% 13% 1fr 30px;align-items:center;gap:6px;padding:7px 9px;border-radius:27px;border:1.5px solid #F5F2F4;background:#fff;box-shadow:0 5px 10px rgba(38,31,67,.16);text-align:left;color:#10276F;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;}
+#s-specialty .beauty-specialty:active{transform:scale(.99);}
+#s-specialty .beauty-specialty.is-selected{border:3px solid #F36A12;background:#FFF8F4;box-shadow:0 5px 12px rgba(243,106,18,.17);}
+.beauty-specialty-portrait{width:100%;height:100%;max-height:89px;object-fit:cover;border-radius:21px;}
+.beauty-specialty-icon{width:100%;height:58px;object-fit:contain;}
+.beauty-specialty-name{display:block;padding-left:7px;border-left:1.5px solid #10276F;font-size:clamp(16px,5.1vw,25px);line-height:1.03;font-weight:900;letter-spacing:-.5px;}
+.beauty-specialty-name small{font-size:.78em;font-weight:800;}
+.beauty-specialty-state{display:grid;place-items:center;width:28px;height:36px;color:#57565C;font-size:40px;line-height:1;font-weight:300;}
+.is-selected .beauty-specialty-state{height:30px;border-radius:50%;background:#F36A12;color:#fff;font-size:24px;font-weight:900;}
+.beauty-specialty-next{width:100%;height:66px;margin-top:15px;border:0;border-radius:999px;background:linear-gradient(105deg,#FF8500,#F44700);color:#fff;font-family:inherit;font-size:clamp(25px,7vw,36px);font-weight:900;box-shadow:0 6px 13px rgba(233,83,0,.22);cursor:pointer;}
+.beauty-specialty-next span{margin-left:8px;font-size:1.12em;}
+.beauty-specialty-next:active{transform:scale(.99);}
+#s-formats.is-beauty .tagline__pill{background:linear-gradient(100deg,#FF8500,#F44700);font-size:0;min-height:45px;}
+#s-formats.is-beauty .tagline__pill::after{content:"✂  Coiffure & Beauté";font-size:17px;font-weight:800;}
+#s-formats.is-beauty .tagline__pill .grid-ico{display:none;}
+#s-formats.is-beauty .formats-heading{max-width:100%;font-size:clamp(27px,7.4vw,37px);line-height:1.06;letter-spacing:-1px;margin-top:15px;}
+#s-formats.is-beauty .formats-sub{font-size:clamp(15px,4.4vw,21px);line-height:1.28;margin:8px 0 13px;}
+#s-formats.is-beauty .formats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;}
+#s-formats.is-beauty .format-card{min-width:0;min-height:0;height:222px;padding:12px 8px 10px;gap:8px;border-radius:24px;border:1.5px solid #F4ECE8;background:#fff;box-shadow:0 8px 17px rgba(100,36,8,.13);}
+#s-formats.is-beauty .format-card.is-selected{border:2px solid #FF6A00;box-shadow:0 8px 18px rgba(255,95,0,.20);}
+#s-formats.is-beauty .beauty-template-image{display:block;width:min(100%,112px);height:112px;flex:0 0 112px;overflow:hidden;border-radius:30px;background:#FFF4E7;}
+#s-formats.is-beauty .beauty-template-image img{width:100%;height:100%;display:block;object-fit:cover;}
+#s-formats.is-beauty .format-card__body{flex:0 0 auto;width:100%;padding:0;}
+#s-formats.is-beauty .format-card__title{font-size:clamp(14px,4.1vw,20px);line-height:1.12;letter-spacing:-.5px;}
+#s-formats.is-beauty .format-card__desc{font-size:clamp(12px,3.5vw,17px);line-height:1.25;margin-top:6px;}
+#s-formats.is-beauty .beauty-format-card--wide{grid-column:1/-1;height:208px;padding:11px 12px 9px;gap:5px;}
+#s-formats.is-beauty .beauty-format-card--wide .beauty-template-image{width:min(52%,180px);height:116px;flex-basis:116px;border-radius:26px;}
+#s-formats.is-beauty .beauty-format-card--wide .format-card__title{font-size:clamp(17px,5vw,24px);}
+#s-formats.is-beauty .beauty-format-card--wide .format-card__desc{font-size:clamp(13px,3.8vw,18px);}
+@media(max-height:760px){
+ .beauty-specialty-scroll{padding-top:62px;}
+ .beauty-specialty-frame{padding-top:14px;}
+ .beauty-specialty-banner{height:54px;}
+ .beauty-specialty-title{margin-top:13px;font-size:clamp(23px,6.7vw,33px);}
+ .beauty-specialty-subtitle{margin-bottom:12px;font-size:clamp(15px,4.2vw,20px);}
+ #s-specialty .beauty-specialty{height:94px;}
+ .beauty-specialty-portrait{max-height:80px;}
+ .beauty-specialty-next{height:58px;margin-top:11px;}
+ #s-formats.is-beauty .format-card{height:195px;padding:9px 7px;}
+ #s-formats.is-beauty .beauty-template-image{width:min(100%,98px);height:98px;flex-basis:98px;}
+ #s-formats.is-beauty .beauty-format-card--wide{height:185px;}
+ #s-formats.is-beauty .beauty-format-card--wide .beauty-template-image{height:100px;flex-basis:100px;}
+}
 
 </style>
 <link rel="stylesheet" href="android-host.css">
@@ -1354,14 +1405,32 @@ body{
          5. FORMATS DU SECTEUR (5 formats vidéo)
          ============================================================ -->
     <section class="screen" id="s-specialty">
-      <div class="scroll scroll--sector">
-        <div class="topbar"><button class="round-btn" id="specialty-back" type="button" aria-label="Retour">‹</button><span class="topbar__brand">VITRINE VIDÉO</span></div>
-        <h1 class="h-title h-title--xl">Choisis ta spécialité</h1>
-        <p class="h-sub">Des guides adaptés à ton métier.</p>
-        <div class="cards beauty-specialties">
-          <button class="card beauty-specialty" data-specialty="coiffeur" type="button"><span class="card__body"><span class="card__title">Coiffeur</span><span class="card__desc">Barbier, coupe et soins capillaires</span></span></button>
-          <button class="card beauty-specialty" data-specialty="coiffeuse" type="button"><span class="card__body"><span class="card__title">Coiffeuse</span><span class="card__desc">Coiffure, tresses et perruques</span></span></button>
-          <button class="card beauty-specialty" data-specialty="estheticienne" type="button"><span class="card__body"><span class="card__title">Esthéticienne</span><span class="card__desc">Soins et prestations beauté</span></span></button>
+      <div class="beauty-specialty-scroll">
+        <div class="beauty-specialty-frame">
+          <button class="round-btn beauty-back" id="specialty-back" type="button" aria-label="Retour">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#0B1650" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="beauty-specialty-banner"><img class="beauty-banner-scissors" src="assets/images/beauty-ui/icon-specialty-banner.png" alt=""><span>Beauté &amp; Coiffure</span></div>
+          <h1 class="beauty-specialty-title">Quelle est votre spécialité ?</h1>
+          <p class="beauty-specialty-subtitle">Choisissez votre activité pour voir<br>les exemples adaptés.</p>
+          <div class="beauty-specialty-list" role="group" aria-label="Choisissez votre spécialité">
+            <button class="beauty-specialty" data-specialty="coiffeur" type="button" aria-pressed="false">
+              <img class="beauty-specialty-portrait" src="assets/images/beauty-ui/specialty-coiffeur.png" alt="Portrait Coiffeur (Homme)">
+              <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeur.png" alt="">
+              <span class="beauty-specialty-name">Coiffeur<br><small>(Homme)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
+            </button>
+            <button class="beauty-specialty is-selected" data-specialty="coiffeuse" type="button" aria-pressed="true">
+              <img class="beauty-specialty-portrait" src="assets/images/beauty-ui/specialty-coiffeuse.png" alt="Portrait Coiffeuse (Femme)">
+              <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeuse.png" alt="">
+              <span class="beauty-specialty-name">Coiffeuse<br><small>(Femme)</small></span><span class="beauty-specialty-state" aria-hidden="true">✓</span>
+            </button>
+            <button class="beauty-specialty" data-specialty="estheticienne" type="button" aria-pressed="false">
+              <img class="beauty-specialty-portrait" src="assets/images/beauty-ui/specialty-estheticienne.png" alt="Portrait Esthéticienne (Beauté &amp; Soins)">
+              <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-estheticienne.png" alt="">
+              <span class="beauty-specialty-name">Esthéticienne<br><small>(Beauté &amp; Soins)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <button class="beauty-specialty-next" id="specialty-next" type="button">Suivant <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
@@ -1406,9 +1475,18 @@ body{
         <p class="formats-sub" data-i18n="formats.sub">Choisis un format et crée ta vidéo facilement pour ton commerce.</p>
 
         <div class="formats">
-          <button class="format-card" data-format="b1" data-sector="beaute" type="button"><span class="format-card__title">T1</span><span class="format-card__desc">Avant / geste / détail / résultat</span></button>
-          <button class="format-card" data-format="b2" data-sector="beaute" type="button"><span class="format-card__title">T2</span><span class="format-card__desc">Départ / geste / détail / résultat</span></button>
-          <button class="format-card" data-format="b4" data-sector="beaute" type="button"><span class="format-card__title">T4</span><span class="format-card__desc">Découvrir / présenter / détail / terminer</span></button>
+          <button class="format-card beauty-format-card" data-format="b1" data-sector="beaute" type="button" aria-label="T1 — Vitrine simple">
+            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b1.png" alt="Illustration coiffure : tresse, peigne et résultat final"></span>
+            <span class="format-card__body"><span class="format-card__title">T1 — Vitrine simple</span><span class="format-card__desc">Montre ton travail simplement, du début à la fin.</span></span>
+          </button>
+          <button class="format-card beauty-format-card" data-format="b2" data-sector="beaute" type="button" aria-label="T2 — Avant / Après">
+            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b2.png" alt="Illustration Avant / Après coiffure"></span>
+            <span class="format-card__body"><span class="format-card__title">T2 — Avant / Après</span><span class="format-card__desc">Filme avant de commencer, puis montre le résultat final.</span></span>
+          </button>
+          <button class="format-card beauty-format-card beauty-format-card--wide" data-format="b4" data-sector="beaute" type="button" aria-label="T3 — Ma boutique &amp; mon service">
+            <span class="beauty-template-image"><img src="assets/images/beauty-ui/template-b4.png" alt="Illustration boutique de coiffure et service"></span>
+            <span class="format-card__body"><span class="format-card__title">T3 — Ma boutique &amp; mon service</span><span class="format-card__desc">Parle de ton activité, filme l’intérieur puis montre ta boutique dehors.</span></span>
+          </button>
           <button class="format-card" id="format-t1" data-format="t1" data-sector="commerce" type="button">
             <span class="format-card__media format-card__media--art">
               <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -1921,7 +1999,11 @@ body{
         applyFormatCards();
         goTo("s-formats", false);
       } else if (state.sector === "beaute") {
-        state.specialty = null;
+        state.specialty = state.specialty || "coiffeuse";
+        state.format = "b1";
+        state.selectedFormat = "b1";
+        applyFormatCardSelection();
+        syncBeautySpecialtySelection();
         goTo("s-specialty", false);
       } else {
         const toast = $("#sector-toast");
@@ -1933,17 +2015,41 @@ body{
     });
   });
   $("#specialty-back").addEventListener("click",()=>goTo("s-sector",true));
-  $$(".beauty-specialty").forEach(card=>card.addEventListener("click",()=>{
+  $$("#s-specialty .beauty-specialty").forEach(card=>card.addEventListener("click",()=>{
+    if(state.specialty!==card.dataset.specialty){state.format="b1";state.selectedFormat="b1";applyFormatCardSelection();}
     state.specialty=card.dataset.specialty;
-    $$(".beauty-specialty").forEach(c=>c.classList.toggle("is-selected",c===card));
-    $("#formats-sector-name").textContent=card.querySelector(".card__title").textContent;
+    syncBeautySpecialtySelection();
+  }));
+  $("#specialty-next").addEventListener("click",()=>{
+    if(!state.specialty)return;
+    $("#formats-sector-name").textContent="Coiffure & Beauté";
     applyFormatCards();
     goTo("s-formats",false);
-  }));
+  });
+  function syncBeautySpecialtySelection(){
+    $$("#s-specialty .beauty-specialty").forEach(card=>{
+      const selected=card.dataset.specialty===state.specialty;
+      card.classList.toggle("is-selected",selected);
+      card.setAttribute("aria-pressed",selected?"true":"false");
+      const indicator=card.querySelector(".beauty-specialty-state");
+      if(indicator)indicator.textContent=selected?"✓":"›";
+    });
+  }
 
   /* Filtre les cartes de format selon le secteur sélectionné. */
   function applyFormatCards(){
     const sector=state.sector;
+    const beauty=sector==="beaute";
+    const section=$("#s-formats");
+    section.classList.toggle("is-beauty",beauty);
+    if(beauty){
+      $("#formats-sector-name").textContent="Coiffure & Beauté";
+      $(".formats-heading").innerHTML='Des vidéos simples pour<br>te donner <span class="hl hl--title">plus de clients !</span>';
+      $(".formats-sub").textContent="Choisis un format et crée ta vidéo facilement pour ton salon de coiffure ou de beauté.";
+    }else{
+      $(".formats-heading").innerHTML=t("formats.title");
+      $(".formats-sub").textContent=t("formats.sub");
+    }
     document.querySelectorAll(".format-card").forEach((card)=>{
       const cardSector=card.dataset.sector;
       const show=(cardSector===sector);

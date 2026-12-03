@@ -302,11 +302,11 @@ jobs:
           retention-days: 30
 
   android-render:
-    name: Android emulator T3 render and decoded-frame evidence
+    name: Android emulator T3 render and Beauty screen evidence
     needs: tests
-    # Prefer the Apple Silicon macOS runner so the ARM64 Android system image
-    # runs natively through Hypervisor.framework rather than emulating x86_64.
-    runs-on: macos-15
+    # Ubuntu hosted runners expose KVM for the standard x86_64 Android system image.
+    # This avoids the macOS ARM64 emulator startup timeout observed on the prior run.
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -413,7 +413,23 @@ jobs:
             test -s ci-artifacts/android-t3/android_evidence/source_execution_matrix.json
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
           fi
-          exit "$TEST_STATUS"
+          set +e
+          ./gradlew :vitrine-video-app:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
+          BEAUTY_TEST_STATUS=${PIPESTATUS[0]}
+          set -e
+          adb pull /sdcard/Android/data/com.vitrinevideo.app/files/beauty-ui-evidence ci-artifacts/android-t3/ || true
+          if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then
+            echo "### Beauty screen instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 ci-artifacts/android-t3/beauty-app-connected-tests.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 100 ci-artifacts/android-t3/beauty-app-connected-tests.log | sed 's/^/::error::/'
+          else
+            test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-specialty.png
+            test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-template-presentation.png
+            sha256sum ci-artifacts/android-t3/beauty-ui-evidence/*.png | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Android app screen captures and 9 specialty/template routing combinations passed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$TEST_STATUS" -ne 0 ]; then exit "$TEST_STATUS"; fi
+          exit "$BEAUTY_TEST_STATUS"
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
@@ -437,7 +453,7 @@ jobs:
         with:
           api-level: 35
           target: google_atd
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 900
           emulator-options: -verbose -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072 -cores 2
@@ -502,7 +518,7 @@ jobs:
               stream.write("\n".join(summary) + "\n")
           PY
 
-      - name: Upload Android-emulator render evidence
+      - name: Upload Android emulator and Beauty screen evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

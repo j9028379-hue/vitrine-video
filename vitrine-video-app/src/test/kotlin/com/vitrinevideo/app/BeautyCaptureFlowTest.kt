@@ -99,6 +99,36 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
+    fun officialBeautyScreensUseReferenceArtAndVisibleT3KeepsTechnicalB4Route() {
+        val root = File(assetsRoot(), "mockup/assets")
+        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
+        val referenceArt = listOf(
+            "images/beauty-ui/specialty-coiffeur.png", "images/beauty-ui/specialty-coiffeuse.png",
+            "images/beauty-ui/specialty-estheticienne.png", "images/beauty-ui/icon-specialty-banner.png", "images/beauty-ui/icon-coiffeur.png",
+            "images/beauty-ui/icon-coiffeuse.png", "images/beauty-ui/icon-estheticienne.png",
+            "images/beauty-ui/template-b1.png", "images/beauty-ui/template-b2.png", "images/beauty-ui/template-b4.png"
+        )
+        referenceArt.forEach {
+            assertTrue("Missing reference crop $it", File(root, it).isFile)
+            assertTrue("Reference crop is not rendered by the official screen: $it", html.contains(it))
+        }
+        listOf("Quelle est votre spécialité ?", "Choisissez votre activité pour voir", "Coiffeur", "Coiffeuse", "Esthéticienne", "Suivant").forEach {
+            assertTrue("Missing final specialty-screen copy: $it", html.contains(it))
+        }
+        listOf("T1 — Vitrine simple", "T2 — Avant / Après", "T3 — Ma boutique &amp; mon service",
+            "Montre ton travail simplement, du début à la fin.",
+            "Filme avant de commencer, puis montre le résultat final.",
+            "Parle de ton activité, filme l’intérieur puis montre ta boutique dehors.").forEach {
+            assertTrue("Missing final template-screen copy: $it", html.contains(it))
+        }
+        assertTrue(html.contains("data-format=\"b1\" data-sector=\"beaute\""))
+        assertTrue(html.contains("data-format=\"b2\" data-sector=\"beaute\""))
+        assertTrue(html.contains("data-format=\"b4\" data-sector=\"beaute\""))
+        assertTrue(html.contains("state.specialty=card.dataset.specialty"))
+        assertTrue(html.contains("flow.specialty=state.specialty"))
+    }
+
+    @Test
     fun officialWebFlowUsesNativeCaptureAndDoesNotLaunchBeautyMontage() {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
