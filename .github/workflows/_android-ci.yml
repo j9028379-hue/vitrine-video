@@ -106,6 +106,15 @@ jobs:
           ./gradlew :vitrine-render-engine:testDebugUnitTest --stacktrace 2>&1 | tee ci-logs/engine-tests.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
+            {
+              echo '### Engine unit-test failure tail'
+              echo '```text'
+              tail -n 35 ci-logs/engine-tests.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            tail -n 20 ci-logs/engine-tests.log | while IFS= read -r line; do
+              echo "::error title=Engine test log::$line"
+            done
             grep -E '^(e:|w:|FAILURE:|.* FAILED|.*error:)' ci-logs/engine-tests.log | tail -25 | while IFS= read -r line; do
               echo "::error::${line//'%'/'%25'}"
             done
