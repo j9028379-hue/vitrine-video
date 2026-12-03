@@ -193,6 +193,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease --stacktrace 2>&1 | tee ci-logs/gradle-build.log
 
+      - name: Report Gradle build failure details
+        if: failure()
+        run: |
+          if [ -f ci-logs/gradle-build.log ]; then
+            echo "### Gradle build failure details" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 ci-logs/gradle-build.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 ci-logs/gradle-build.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Gradle build log::$safe"
+            done
+          fi
+
       - name: APK integrity, signature and SHA-256
         run: |
           set -euo pipefail
@@ -456,7 +468,7 @@ jobs:
           arch: arm64-v8a
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -verbose -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072 -cores 2
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           pre-emulator-launch-script: bash "$RUNNER_TEMP/prepare-emulator-wrapper.sh"
           script: |
