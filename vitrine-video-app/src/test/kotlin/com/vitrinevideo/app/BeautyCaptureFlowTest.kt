@@ -33,7 +33,7 @@ class BeautyCaptureFlowTest {
         expected.forEach {
             assertTrue(TemplateCatalogue.isSupported(it))
             assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
-            assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it)))
+            assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
