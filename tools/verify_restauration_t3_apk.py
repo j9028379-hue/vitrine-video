@@ -16,6 +16,16 @@ FORBIDDEN_PATH_PARTS = (
     "/screenshots/", "/proofs/", "/reports/", "/rushes/", "/simulation/",
 )
 REPORT = Path("ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt")
+BEAUTY_GUIDE_AUDIO = {
+    f"assets/mockup/assets/audio/b1-{voice}-scene{scene}-guide.mp3"
+    for voice in ("coiffeur", "estheticienne") for scene in range(1, 5)
+} | {
+    f"assets/mockup/assets/audio/b2-coiffeur-scene{scene}-guide.mp3"
+    for scene in range(1, 5)
+} | {
+    f"assets/mockup/assets/audio/b4-commun-scene{scene}-guide-v2.mp3"
+    for scene in range(1, 5)
+}
 
 
 def sha(data: bytes) -> str:
@@ -51,7 +61,12 @@ def main() -> None:
         # approved music is only shipped as authenticated .vault blobs.
         guide_mp3 = [n for n in names if n.startswith("assets/mockup/assets/audio/") and n.lower().endswith(".mp3")]
         t3_guide_mp3 = [n for n in guide_mp3 if n.startswith("assets/mockup/assets/audio/r3-")]
-        check("bundled MP3 files are only established scene-guide audio", all(Path(n).name.endswith("-guide.mp3") for n in guide_mp3))
+        beauty_guide_mp3 = set(guide_mp3) & BEAUTY_GUIDE_AUDIO
+        approved_v2 = {n for n in guide_mp3 if n.startswith("assets/mockup/assets/audio/b4-commun-scene") and n.endswith("-guide-v2.mp3")}
+        check("all 16 approved Beauty guide audio files are bundled", beauty_guide_mp3 == BEAUTY_GUIDE_AUDIO)
+        check("bundled MP3 files are approved guide audio (including exact T4 v2 names)",
+              all(Path(n).name.endswith("-guide.mp3") or n in BEAUTY_GUIDE_AUDIO for n in guide_mp3)
+              and approved_v2 == {n for n in BEAUTY_GUIDE_AUDIO if "/b4-commun-" in n})
         check("exactly four T3 guide recordings are present", len(t3_guide_mp3) == 4)
         check("no fixed/candidate voice folders in APK", not any("t3-voice-v1" in n.lower() or "t3-voice-candidates" in n.lower() for n in names))
         check("no source archive or non-production package ZIP", all(not n.lower().endswith(".zip") or n.startswith("assets/packages/") for n in names))
