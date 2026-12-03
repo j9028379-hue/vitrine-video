@@ -191,7 +191,7 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease --stacktrace 2>&1 | tee ci-logs/gradle-build.log
+          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
 
       - name: Report Gradle build failure details
         if: failure()
