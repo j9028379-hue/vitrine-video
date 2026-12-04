@@ -170,13 +170,7 @@ jobs:
             tail -n 20 ci-logs/engine-tests.log | while IFS= read -r line; do
               echo "::error title=Engine test log::$line"
             done
-            python3 - <<'PY'
-              from pathlib import Path
-              text=Path('ci-logs/engine-tests.log').read_text(errors='replace')
-              lines=text.splitlines()[-100:]
-              block='\n'.join(lines).replace('%','%25').replace('\r','')
-              print(f'::error title=Engine failure log tail::{block.replace(chr(10), "%0A")}')
-            PY
+            python3 -c 'from pathlib import Path; lines=Path("ci-logs/engine-tests.log").read_text(errors="replace").splitlines()[-100:]; block="%0A".join(line.replace("%", "%25").replace("\\r", "") for line in lines); print("::error title=Engine failure log tail::" + block)'
           fi
           exit "$code"
 
