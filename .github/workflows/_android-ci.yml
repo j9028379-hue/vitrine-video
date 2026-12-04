@@ -170,10 +170,13 @@ jobs:
             tail -n 20 ci-logs/engine-tests.log | while IFS= read -r line; do
               echo "::error title=Engine test log::$line"
             done
-            grep -Ei '(exception|caused by:|failure:|^e:| failed|error:|unable to|could not|outofmemory|no such|unresolved reference|compilation error|gradle test executor|worker process)' ci-logs/engine-tests.log | tail -80 | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Engine test failure::$safe"
-            done
+            python3 - <<'PY'
+              from pathlib import Path
+              text=Path('ci-logs/engine-tests.log').read_text(errors='replace')
+              lines=text.splitlines()[-100:]
+              block='\n'.join(lines).replace('%','%25').replace('\r','')
+              print(f'::error title=Engine failure log tail::{block.replace(chr(10), "%0A")}')
+            PY
           fi
           exit "$code"
 
