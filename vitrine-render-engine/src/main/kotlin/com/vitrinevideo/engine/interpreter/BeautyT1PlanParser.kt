@@ -189,10 +189,9 @@ object BeautyT1PlanParser {
             transitions = transitions,
             textOverlay = textOverlay,
             colorMode = "source_native",
-            // Keep the source plan unchanged and leave its unavailable music profile inactive.
-            // The Android production request nevertheless retains the real CameraX audio tracks,
-            // per the app contract; no reference MP4 or unverified substitute becomes a soundtrack.
-            audioProfileId = "",
+            // The Web JSON remains byte-for-byte `no_stream`; this versioned Android-only
+            // adaptation activates the isolated FMA bed via the universal package audio catalogue.
+            audioProfileId = "beauty_t1_fma_rotation_v1",
             requiredCapabilities = required,
             unknownCapabilities = unknown,
             includeCaptureAudio = true,

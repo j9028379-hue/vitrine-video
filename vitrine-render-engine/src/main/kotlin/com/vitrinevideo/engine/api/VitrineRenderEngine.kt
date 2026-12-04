@@ -231,11 +231,21 @@ class VitrineRenderEngine(
                 val (track, trackFile) = rotationCoordinator.selectTrackForRender(audioProfile, preFlight.runId)
                 selectedTrackNumber = track.number
                 selectedTrackCredit = track.credit
-                mixConfig = mixConfig.copy(sourceMusicLufs = track.preMeasuredLufs)
+                mixConfig = mixConfig.copy(
+                    sourceMusicLufs = track.preMeasuredLufs,
+                    sourceMusicTruePeakDbtp = track.preMeasuredTruePeakDbtp,
+                    targetLufs = track.targetLufs ?: mixConfig.targetLufs,
+                    truePeakMaxDbtp = mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
+                    peakLimitDb = mixConfig.peakLimitDb,
+                    musicFadeInMs = track.fadeInMs,
+                    musicFadeOutMs = track.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs,
+                    musicDurationMs = (plan.durationSec * 1_000.0).toInt()
+                )
                 musicPcmFile = File(workDir, "music_48k_stereo.pcm")
                 PcmTrackDecoder.decodeTo48kStereoPcm(
                     sourceFile = trackFile,
                     destPcmFile = musicPcmFile,
+                    sourceStartSec = track.sourceStartSec,
                     targetSampleRate = config.audioSampleRateHz,
                     targetChannels = config.audioChannels,
                     maxDurationSec = plan.durationSec + 2.0

@@ -28,7 +28,9 @@ object InternalMusicLibrary {
         val iv: ByteArray,
         val sha256: String,
         val bytes: Long,
-        val startSec: Double
+        val startSec: Double,
+        val sourceLufs: Double? = null,
+        val sourceTruePeakDbtp: Double? = null
     )
 
     data class Manifest(
@@ -53,7 +55,9 @@ object InternalMusicLibrary {
                 iv = Base64.getDecoder().decode(o.getString("iv_b64")),
                 sha256 = o.getString("sha256").lowercase(),
                 bytes = o.getLong("bytes"),
-                startSec = o.optDouble("source_debut_s", 0.0)
+                startSec = o.optDouble("source_debut_s", 0.0),
+                sourceLufs = if (o.has("source_lufs_i")) o.getDouble("source_lufs_i") else null,
+                sourceTruePeakDbtp = if (o.has("source_true_peak_dbtp")) o.getDouble("source_true_peak_dbtp") else null
             )
         }
         return Manifest(
@@ -98,7 +102,9 @@ object InternalMusicLibrary {
                 relativePath = entry.resourceRelativePath,
                 sha256 = actualSha,
                 bytes = plain.size.toLong(),
-                startSec = entry.startSec
+                startSec = entry.startSec,
+                sourceLufs = entry.sourceLufs,
+                sourceTruePeakDbtp = entry.sourceTruePeakDbtp
             )
         }
         return out

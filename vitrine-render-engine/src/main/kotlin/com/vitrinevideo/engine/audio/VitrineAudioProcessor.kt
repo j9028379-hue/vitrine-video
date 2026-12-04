@@ -25,6 +25,8 @@ class VitrineAudioProcessor(
 ) : BaseAudioProcessor() {
 
     private var duckingEngine: AudioDuckingEngine? = null
+    private var sourceAudioFormat: AudioProcessor.AudioFormat = AudioProcessor.AudioFormat.NOT_SET
+    private var captureResampler: StreamingStereoResampler? = null
     private var musicRaf: RandomAccessFile? = null
     private var musicDataBytes: Long = 0L
     private var musicFrameCursor: Double = 0.0
@@ -43,16 +45,22 @@ class VitrineAudioProcessor(
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.sampleRate <= 0 || inputAudioFormat.channelCount <= 0) {
             throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
         }
+        sourceAudioFormat = inputAudioFormat
+        captureResampler = if (inputAudioFormat.sampleRate == musicPcmSampleRateHz && inputAudioFormat.channelCount == 2) {
+            null
+        } else {
+            StreamingStereoResampler(inputAudioFormat.sampleRate, musicPcmSampleRateHz)
+        }
         duckingEngine = AudioDuckingEngine(
-            sampleRateHz = inputAudioFormat.sampleRate,
-            channels = inputAudioFormat.channelCount,
+            sampleRateHz = musicPcmSampleRateHz,
+            channels = 2,
             config = mixConfig
         )
         openMusicStream()
-        return inputAudioFormat
+        return AudioProcessor.AudioFormat(musicPcmSampleRateHz, 2, C.ENCODING_PCM_16BIT)
     }
 
     private fun openMusicStream() {
@@ -82,24 +90,30 @@ class VitrineAudioProcessor(
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
 
-        val channels = inputAudioFormat.channelCount
-        val bytesPerFrame = channels * 2
-        val frames = remaining / bytesPerFrame
-        if (frames <= 0) return
+        val sourceChannels = sourceAudioFormat.channelCount
+        val sourceBytesPerFrame = sourceChannels * 2
+        val sourceFrames = remaining / sourceBytesPerFrame
+        if (sourceFrames <= 0) return
+        val sourceSamples = sourceFrames * sourceChannels
+        if (srcReadShortBuf.size < sourceSamples) srcReadShortBuf = ShortArray(sourceSamples)
+        val sourceBytes = sourceFrames * sourceBytesPerFrame
+        inputBuffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(srcReadShortBuf, 0, sourceSamples)
+        inputBuffer.position(inputBuffer.position() + sourceBytes)
 
-        val sampleCount = frames * channels
+        val converted = captureResampler?.resampleStereo(srcReadShortBuf.copyOf(sourceSamples), sourceChannels)
+            ?: srcReadShortBuf.copyOf(sourceSamples)
+        val frames = converted.size / 2
+        if (frames <= 0) return
+        val sampleCount = frames * 2
         if (capShortBuf.size < sampleCount) {
             capShortBuf = ShortArray(sampleCount)
             musShortBuf = ShortArray(sampleCount)
             outShortBuf = ShortArray(sampleCount)
         }
-        val neededBytes = frames * bytesPerFrame
+        converted.copyInto(capShortBuf, endIndex = sampleCount)
+        val neededBytes = sampleCount * 2
 
-        inputBuffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(capShortBuf, 0, sampleCount)
-        inputBuffer.position(inputBuffer.position() + neededBytes)
-
-        readMusicFramesResampled(frames, inputAudioFormat.sampleRate, channels)
-
+        readMusicFramesResampled(frames, musicPcmSampleRateHz, 2)
         duckingEngine?.processInterleavedPcm16(capShortBuf, musShortBuf, frames, outShortBuf)
 
         val out = replaceOutputBuffer(neededBytes).order(ByteOrder.LITTLE_ENDIAN)

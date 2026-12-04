@@ -14,7 +14,8 @@ object MusicCatalogueParser {
         val relativePath: String,
         val sha256: String,
         val bytes: Long,
-        val startSec: Double
+        val startSec: Double,
+        val sourceLufs: Double? = null
     )
 
     fun canParse(catalogue: JSONObject, voices: JSONObject?): Boolean =
@@ -36,29 +37,45 @@ object MusicCatalogueParser {
             val number = p.getInt("numero")
             approvedNumbers += number
             val declaredSha = p.getString("sha256").lowercase()
-            val declaredBytes = p.getLong("octets")
             val resource = resources[number]
                 ?: throw IllegalArgumentException("Ressource musicale #$number absente du catalogue interne")
+            val declaredBytes = p.optLong("octets", resource.bytes)
             require(resource.sha256.equals(declaredSha, ignoreCase = true)) {
                 "SHA-256 déclaré #$number ($declaredSha) != ressource interne (${resource.sha256})"
             }
             require(resource.bytes == declaredBytes) {
                 "Taille déclarée #$number ($declaredBytes) != ressource interne (${resource.bytes})"
             }
+            val sourceStartSec = p.optDouble("source_debut_s", resource.startSec)
+            require(sourceStartSec >= 0.0 && sourceStartSec.isFinite()) { "Départ source invalide pour la piste #$number" }
+            require(kotlin.math.abs(sourceStartSec - resource.startSec) < 0.000001) {
+                "Départ source du catalogue différent de la bibliothèque pour la piste #$number"
+            }
+            val sourcePage = p.optString("page", "")
+            val sourceIdentity = if (p.has("pixabay_id")) {
+                "Pixabay #${p.optString("pixabay_id", "")}"
+            } else p.optString("id", "")
+            val generatedCredit = listOf(
+                p.optString("titre", ""), p.optString("artiste", ""),
+                sourceIdentity, sourcePage, p.optString("licence_url", "")
+            ).filter { it.isNotBlank() }.joinToString(" — ")
             tracks += ApprovedTrack(
                 number = number,
                 title = p.getString("titre"),
                 artist = p.optString("artiste", ""),
-                licence = p.optString("licence_affichee", ""),
-                credit = listOf(
-                    p.optString("titre", ""),
-                    p.optString("artiste", ""),
-                    "Pixabay #${p.optString("pixabay_id", p.optString("id", ""))}",
-                    p.optString("page", "")
-                ).filter { it.isNotBlank() }.joinToString(" — "),
+                licence = listOf(p.optString("licence_affichee", ""), p.optString("licence_url", ""))
+                    .filter { it.isNotBlank() }.joinToString(" | "),
+                credit = p.optString("credit", generatedCredit),
                 relativePath = resource.relativePath,
                 sha256 = declaredSha,
-                preMeasuredLufs = if (p.has("lufs")) p.getDouble("lufs") else null
+                preMeasuredLufs = resource.sourceLufs ?: if (p.has("lufs")) p.getDouble("lufs") else null,
+                preMeasuredTruePeakDbtp = resource.sourceTruePeakDbtp,
+                sourceStartSec = sourceStartSec,
+                targetLufs = if (p.has("target_lufs_i")) p.getDouble("target_lufs_i") else null,
+                truePeakLimitDbtp = if (p.has("true_peak_dbtp")) p.getDouble("true_peak_dbtp") else null,
+                fadeInMs = p.optInt("fade_in_ms", 0),
+                fadeOutMs = p.optInt("fade_out_ms", 0),
+                externalId = p.optString("id", "")
             )
         }
 
@@ -86,7 +103,8 @@ object MusicCatalogueParser {
                 else -> null
             },
             voiceVadThresholdDbfs = if (mixJson.has("voice_vad_threshold_dbfs")) mixJson.getDouble("voice_vad_threshold_dbfs") else null,
-            voiceHoldMs = if (mixJson.has("voice_hold_ms")) mixJson.getInt("voice_hold_ms") else null
+            voiceHoldMs = if (mixJson.has("voice_hold_ms")) mixJson.getInt("voice_hold_ms") else null,
+            musicFadeOutMs = mixJson.optInt("music_fade_out_ms", 0)
         )
 
         // The catalogue itself is the versioned approval record of the playable

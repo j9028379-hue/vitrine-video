@@ -410,8 +410,13 @@ data class AudioMixConfig(
     val voiceVadThresholdDbfs: Double? = null,
     /** Optional profile-owned silence hold before the music release envelope starts. */
     val voiceHoldMs: Int? = null,
-    /** Measured integrated loudness of the selected approved music source, when declared. */
-    val sourceMusicLufs: Double? = null
+    /** Profile-owned music fades applied to the final render timeline. */
+    val musicFadeInMs: Int = 0,
+    val musicFadeOutMs: Int = 0,
+    val musicDurationMs: Int = 0,
+    /** Measured integrated loudness and true peak of the selected approved source, when declared. */
+    val sourceMusicLufs: Double? = null,
+    val sourceMusicTruePeakDbtp: Double? = null
 )
 
 data class ApprovedTrack(
@@ -422,7 +427,14 @@ data class ApprovedTrack(
     val credit: String,
     val relativePath: String,
     val sha256: String,
-    val preMeasuredLufs: Double? = null
+    val preMeasuredLufs: Double? = null,
+    val preMeasuredTruePeakDbtp: Double? = null,
+    val sourceStartSec: Double = 0.0,
+    val targetLufs: Double? = null,
+    val truePeakLimitDbtp: Double? = null,
+    val fadeInMs: Int = 0,
+    val fadeOutMs: Int = 0,
+    val externalId: String = ""
 )
 
 data class AudioProfileSpec(

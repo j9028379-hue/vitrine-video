@@ -34,6 +34,8 @@ class BeautyCaptureFlowTest {
             ?: error("assets root not found from ${File(".").absolutePath}")
     }
 
+    private fun musicLibraryRoot(): File = File(assetsRoot(), "music")
+
     private fun beautySourceRoot(): File {
         val candidates = listOf(
             File("test-fixtures/beauty-t1-source/T1"),
@@ -129,7 +131,7 @@ class BeautyCaptureFlowTest {
     fun demonstrationCompatibilityAliasReachesServiceThroughPackageValidationWithoutAnExtraField() {
         val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
         val pkg = FileInputStream(pkgFile).use {
-            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"))
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"), musicLibraryRoot())
         }
         val aliasOnly = MockupResponseMapper.normalizeRawResponses(
             mapOf("salon" to "Studio", "demonstration" to "Tresses"),
@@ -151,7 +153,7 @@ class BeautyCaptureFlowTest {
     fun beautyT1FormAnswersAssembleThroughTheSharedPackageAndUniversalRenderJob() {
         val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
         val pkg = FileInputStream(pkgFile).use {
-            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-package"))
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-package"), musicLibraryRoot())
         }
         val formAnswers = """{
             "nom":"Studio Kandi",

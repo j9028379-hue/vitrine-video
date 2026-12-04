@@ -36,15 +36,23 @@ class AudioDuckingEngine(
     // value retain the historical reference-level compensation.
     private val musicBaseScale: Float = run {
         val sourceLufs = config.sourceMusicLufs
-        val normalizationDb = if (sourceLufs != null && sourceLufs.isFinite()) {
+        val loudnessGainDb = if (sourceLufs != null && sourceLufs.isFinite()) {
             (config.targetLufs - sourceLufs).coerceIn(-18.0, 18.0)
         } else {
             (config.targetLufs - (-16.0)) * 0.5
         }
+        val peakSafeGainDb = if (config.sourceMusicTruePeakDbtp?.isFinite() == true) {
+            (config.truePeakMaxDbtp ?: config.peakLimitDb) - config.sourceMusicTruePeakDbtp
+        } else Double.POSITIVE_INFINITY
+        val normalizationDb = min(loudnessGainDb, peakSafeGainDb)
         dbToLinear(normalizationDb).toFloat()
     }
 
     private val voiceVadThreshold = dbToLinear(config.voiceVadThresholdDbfs ?: -38.0)
+    private val musicFadeInFrames = (config.musicFadeInMs.coerceAtLeast(0) * sampleRateHz / 1000).toLong()
+    private val musicFadeOutFrames = (config.musicFadeOutMs.coerceAtLeast(0) * sampleRateHz / 1000).toLong()
+    private val musicDurationFrames = (config.musicDurationMs.coerceAtLeast(0) * sampleRateHz / 1000).toLong()
+    private var processedFrames = 0L
     private val hopSamples = max(1, sampleRateHz / 100) // 10 ms = 480 frames
     private val attackCoeff = exp(-1.0 / max(1.0, (config.attackMs / 10.0)))
     private val releaseCoeff = exp(-1.0 / max(1.0, (config.releaseMs / 10.0)))
@@ -144,13 +152,24 @@ class AudioDuckingEngine(
                 for (c in 0 until channels) {
                     val pos = base + c
                     val cap = if (config.includeCaptureVoice) (capturePcm[pos] / 32768.0f) * voiceLinear else 0f
-                    val mus = (musicPcm[pos] / 32768.0f) * musicGain
+                    val absoluteFrame = processedFrames + f
+                    var musicEnvelope = if (musicFadeInFrames > 0L) {
+                        ((absoluteFrame + 1L).toDouble() / musicFadeInFrames).coerceIn(0.0, 1.0)
+                    } else 1.0
+                    if (musicFadeOutFrames > 0L && musicDurationFrames > 0L) {
+                        val remaining = musicDurationFrames - absoluteFrame
+                        if (remaining < musicFadeOutFrames) {
+                            musicEnvelope *= (remaining.toDouble() / musicFadeOutFrames).coerceIn(0.0, 1.0)
+                        }
+                    }
+                    val mus = (musicPcm[pos] / 32768.0f) * musicGain * musicEnvelope.toFloat()
                     val mixed = softLimit(cap + mus)
                     if (abs(mixed) > maxPeakLinear) maxPeakLinear = abs(mixed)
                     outPcm[pos] = (mixed * 32767f).roundToInt().coerceIn(-32768, 32767).toShort()
                 }
             }
             idx += block
+            processedFrames += block.toLong()
         }
     }
 

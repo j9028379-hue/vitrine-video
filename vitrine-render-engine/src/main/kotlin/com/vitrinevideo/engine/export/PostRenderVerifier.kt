@@ -33,6 +33,9 @@ object PostRenderVerifier {
         var videoHeight = 0
         var videoDurationUs = 0L
         var videoMime = ""
+        var audioMime = ""
+        var audioSampleRateHz = 0
+        var audioChannelCount = 0
         var hasVideo = false
         var hasAudio = false
 
@@ -49,6 +52,9 @@ object PostRenderVerifier {
                     videoDurationUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
                 } else if (mime.startsWith("audio/")) {
                     hasAudio = true
+                    audioMime = mime
+                    audioSampleRateHz = if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 0
+                    audioChannelCount = if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 0
                 }
             }
         } finally {
@@ -60,6 +66,12 @@ object PostRenderVerifier {
         }
         if (!hasAudio) {
             throw ExportVerificationException("MISSING_AUDIO_TRACK", "Le MP4 exporté ne contient pas de piste audio")
+        }
+        if (audioMime != "audio/mp4a-latm" || audioSampleRateHz != config.audioSampleRateHz || audioChannelCount != config.audioChannels) {
+            throw ExportVerificationException(
+                "AUDIO_FORMAT_MISMATCH",
+                "Flux audio exporté $audioMime ${audioSampleRateHz}Hz/${audioChannelCount}ch != AAC ${config.audioSampleRateHz}Hz/${config.audioChannels}ch"
+            )
         }
         if (videoWidth != plan.width || videoHeight != plan.height) {
             throw ExportVerificationException(

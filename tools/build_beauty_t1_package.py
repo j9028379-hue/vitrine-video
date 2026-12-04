@@ -28,6 +28,7 @@ def build_files() -> dict[str, bytes]:
     catalogue = json.loads((SOURCE / "ingenierie/afrobeat.json").read_text())
     recipe = json.loads((SOURCE / "ingenierie/recette-sonore.json").read_text())
     media_hashes = json.loads((SOURCE / "ingenierie/media-hashes.json").read_text())
+    android_audio = json.loads((ROOT / "tools/beauty_t1_android_audio_v1.json").read_text())
     assert contract["template_id"] == "T1_BEAUTE" and contract["version"] == VERSION
     assert contract["technical_renderer_id"] == "T2"
     assert plan["template_id"] == "T2" and plan["version"] == VERSION
@@ -35,6 +36,85 @@ def build_files() -> dict[str, bytes]:
     assert [x["id"] for x in catalogue["pistes"]] == ["fma-279236", "fma-279237", "fma-279239", "fma-265362"]
     recipe_by_id = {row["id"]: row for row in recipe["pistes"]}
     proof_by_id = {row["id"]: row for row in media_hashes["files"]}
+    adaptation_tracks = android_audio["tracks"]
+    assert android_audio["schema"] == "vv.android.beaute.t1.audio-adaptation/1"
+    assert android_audio["template_id"] == "BEAUTE-T1" and android_audio["package_version"] == VERSION
+    assert android_audio["source_policy"] == {
+        "enabled": False, "policy": "no_stream", "source_file": "ingenierie/plan.json",
+        "source_is_preserved_verbatim": True
+    }
+    assert [row["id"] for row in adaptation_tracks] == [row["id"] for row in catalogue["pistes"]]
+    for index, (track, recipe_row) in enumerate(zip(catalogue["pistes"], recipe["pistes"])):
+        adapted = adaptation_tracks[index]
+        assert adapted["id"] == track["id"] == recipe_row["id"]
+        assert adapted["source_sha256"] == track["sha256"] == recipe_row["source_sha256"]
+        assert adapted["source_start_sec"] == recipe_row["debut_s"]
+        assert adapted["duration_sec"] == recipe_row["duree_s"] == 30.0
+        assert adapted["target_lufs_i"] == recipe_row["lufs_i"]
+        assert adapted["true_peak_dbtp"] == recipe_row["dbtp"]
+
+    audio_tracks = []
+    for track, adapted in zip(catalogue["pistes"], adaptation_tracks):
+        recipe_row = recipe_by_id[track["id"]]
+        audio_tracks.append({
+            "numero": adapted["numero"], "id": track["id"],
+            "titre": track["titre"], "artiste": track["auteur"],
+            "page": track["source"], "source_mp3": track["fichier"],
+            "source_sha256": adapted["source_sha256"],
+            "source_debut_s": adapted["source_start_sec"],
+            "fade_in_ms": adapted["fade_in_ms"], "fade_out_ms": adapted["fade_out_ms"],
+            "duree_s": adapted["duration_sec"],
+            "target_lufs_i": adapted["target_lufs_i"],
+            "true_peak_dbtp": adapted["true_peak_dbtp"],
+            "lufs_source": None,
+            "licence": "CC BY 4.0",
+            "licence_url": track["licence"],
+            "attribution": recipe_row["attribution"],
+            "content_id": "non-verifie",
+            "depart_original": recipe_row["depart_original"]
+        })
+    audio_catalogue = {
+        "schema_version": "1.0.0", "pack_version": VERSION,
+        "adaptation_schema": android_audio["schema"],
+        "adaptation_version": android_audio["adaptation_version"],
+        "source_audio_policy": android_audio["source_policy"],
+        "audio_profile": android_audio["audio_profile"],
+        "rotation": "cycle_4_apres_succes",
+        "approbation": "Sélection des quatre fonds approuvée par le fondateur; Content ID non vérifié.",
+        "attribution_generale": android_audio["attribution"],
+        "pistes": [{
+            "numero": row["numero"], "id": row["id"], "titre": row["titre"],
+            "artiste": row["artiste"], "page": row["page"], "source": row["page"],
+            "source_mp3": row["source_mp3"], "sha256": row["source_sha256"],
+            "licence": row["licence"],
+            "source_debut_s": row["source_debut_s"],
+            "fade_in_ms": row["fade_in_ms"], "fade_out_ms": row["fade_out_ms"],
+            "duree_s": row["duree_s"], "target_lufs_i": row["target_lufs_i"],
+            "true_peak_dbtp": row["true_peak_dbtp"], "licence_affichee": row["licence"],
+            "licence_url": row["licence_url"], "credit": row["attribution"],
+            "content_id": row["content_id"], "depart_original": row["depart_original"]
+        } for row in audio_tracks],
+        "mix": android_audio["mix"]
+    }
+    audio_voices = {
+        "schema_version": "1.0.0", "voice_mode": "merchant_captured_scene_audio_only",
+        "synthetic_voice": False,
+        "clips": [{"scene": f"S{i}", "source": "captured_scene_audio"} for i in range(1, 5)],
+        "mix": {
+            "music_open_gain_db": android_audio["mix"]["music_open_gain_db"],
+            "music_under_voice_gain_db": android_audio["mix"]["music_under_voice_gain_db"],
+            "duck_attack_ms": android_audio["mix"]["duck_attack_ms"],
+            "duck_release_ms": android_audio["mix"]["duck_release_ms"],
+            "duck_attack_curve": android_audio["mix"]["duck_attack_curve"],
+            "duck_release_curve": android_audio["mix"]["duck_release_curve"],
+            "voice_gain_db": android_audio["mix"]["voice_gain_db"],
+            "music_fade_out_ms": android_audio["mix"]["music_fade_out_ms"],
+            "master_target_lufs": -20.0,
+            "master_true_peak_dbtp_max": android_audio["mix"]["master_true_peak_ceiling_dbtp"],
+            "delivery_audio": android_audio["mix"]["delivery_audio"]
+        },
+        "gates": {"exact_music_variant_count": 4, "duration_s": 30.0, "content_id": "non-verifie"}
+    }
 
     files: dict[str, bytes] = {
         "catalogue/catalogue.json": dump({
@@ -57,6 +137,9 @@ def build_files() -> dict[str, bytes]:
         "ingenierie/afrobeat.json": (SOURCE / "ingenierie/afrobeat.json").read_bytes(),
         "ingenierie/recette-sonore.json": (SOURCE / "ingenierie/recette-sonore.json").read_bytes(),
         "ingenierie/media-hashes.json": (SOURCE / "ingenierie/media-hashes.json").read_bytes(),
+        "ingenierie/android-audio-adaptation-v1.json": dump(android_audio),
+        "audio/catalogue.json": dump(audio_catalogue),
+        "audio/voix.json": dump(audio_voices),
     }
 
     fields = contract["merchant_input"]["fields"]
@@ -128,8 +211,11 @@ def build_files() -> dict[str, bytes]:
     })
     files["approvals/validation.json"] = dump({
         "template_id": "BEAUTE-T1", "version": VERSION,
-        "decision": "integration-package; render-validation-pending",
-        "audio_policy": "no_stream; reference catalogue retained; no musical final asserted"
+        "decision": "android-audio-adaptation-v1; founder-approved four-track cycle",
+        "audio_policy": "Web source remains no_stream; Android adapter activates the isolated FMA music profile",
+        "audio_profile": android_audio["audio_profile"],
+        "music_ids": [row["id"] for row in audio_tracks],
+        "content_id": "non-verifie"
     })
 
     media_catalog = []
@@ -155,8 +241,8 @@ def build_files() -> dict[str, bytes]:
     files["audio/catalogue-reference.json"] = dump({
         "schema": "vitrine.beaute.t1.music-reference/1",
         "template_id": "BEAUTE-T1", "version": VERSION,
-        "status": "source catalogue retained; Content ID remains unverified",
-        "rotation_enabled": False, "render_policy": "no_stream",
+        "status": "reference MP4 catalogue only; playable FMA audio is declared separately; Content ID remains unverified",
+        "rotation_enabled": False, "render_policy": "reference_only_not_a_music_source",
         "tracks": media_catalog
     })
 

@@ -18,6 +18,7 @@ class BeautyT1ContractTest {
     @get:Rule val tmp = TemporaryFolder()
     private val sourceRoot = "test-fixtures/beauty-t1-source/T1/"
     private fun source(path: String) = TestAssetLocator.projectFile(sourceRoot + path).readText()
+    private fun musicLibrary() = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
 
     @Test
     fun explicitHistoricalT2MappingPreservesBeautyPlanAndRejectsCommerceCollision() {
@@ -41,7 +42,9 @@ class BeautyT1ContractTest {
         assertTrue(validated.plan.unknownCapabilities.isEmpty())
         assertTrue(validated.plan.textOverlay != null)
         assertTrue(validated.plan.includeCaptureAudio)
-        assertEquals("", validated.plan.audioProfileId)
+        assertEquals("beauty_t1_fma_rotation_v1", validated.plan.audioProfileId)
+        assertEquals(false, JSONObject(planRaw).getJSONObject("audio").getBoolean("enabled"))
+        assertEquals("no_stream", JSONObject(planRaw).getJSONObject("audio").getString("policy"))
         assertEquals(listOf("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12"),
             validated.plan.scenes.flatMap { it.shots }.map { it.shotId })
         assertEquals(listOf(0.48, 0.46, 0.73), validated.plan.scenes.flatMap { it.shots }.takeLast(3).map { it.playbackSpeed })
@@ -103,7 +106,7 @@ class BeautyT1ContractTest {
     @Test
     fun productionPackageVerifiesItsPlanFontsCatalogAndSingleSharedIdentity() {
         val zip = TestAssetLocator.packageZip("BEAUTE-T1-1.0.1.zip")
-        val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-package"))
+        val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-package"), musicLibrary())
         assertEquals("BEAUTE-T1", pkg.templateId)
         assertEquals("1.0.1", pkg.version)
         assertEquals(listOf("salon", "service", "ville", "contact", "prix"), pkg.formSpec.questions.map { it.key })
@@ -135,7 +138,26 @@ class BeautyT1ContractTest {
         assertEquals("Kandi", TextFieldResolver.resolveFieldText(actionChoice, overlay, merchant))
         assertEquals("+229 01 00 00 00", TextFieldResolver.resolveFieldText(actionChoice, overlay, withContact))
         assertTrue(pkg.renderPlan.includeCaptureAudio)
-        assertEquals(null, pkg.audioProfile)
+        assertEquals("beauty_t1_fma_rotation_v1", pkg.renderPlan.audioProfileId)
+        assertEquals("beauty_t1_fma_rotation_v1", pkg.audioProfile!!.id)
+        assertEquals("1.0.1", pkg.audioProfile!!.version)
+        assertEquals(listOf(1, 2, 3, 4), pkg.audioProfile!!.approvedNumbers)
+        assertEquals(listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362"),
+            pkg.audioProfile!!.tracks.map { it.externalId })
+        assertEquals(listOf(0.0, 0.0, 0.0, 9.837249376906318),
+            pkg.audioProfile!!.tracks.map { it.sourceStartSec })
+        assertEquals(listOf(5, 5, 5, 35), pkg.audioProfile!!.tracks.map { it.fadeInMs })
+        assertEquals(listOf(-20.06, -19.14, -19.77, -20.05), pkg.audioProfile!!.tracks.map { it.targetLufs })
+        assertEquals(listOf(-7.21, -4.11, -6.58, -4.55), pkg.audioProfile!!.tracks.map { it.truePeakLimitDbtp })
+        assertTrue(pkg.audioProfile!!.tracks.all { it.preMeasuredLufs != null })
+        var last: Int? = null
+        val cycle = (0..4).map {
+            com.vitrinevideo.engine.audio.CyclicRotationAlgorithm.nextTrackNumber(last, pkg.audioProfile!!.approvedNumbers)
+                .also { selected -> last = selected }
+        }
+        assertEquals(listOf(1, 2, 3, 4, 1), cycle)
+        assertTrue(pkg.audioProfile!!.mixApproved)
+        assertTrue(pkg.audioProfile!!.voiceApproved)
         assertTrue(pkg.resolvePackageRelative("ingenierie/plan.json").isFile)
         assertTrue(pkg.resolvePackageRelative("assets/fonts/PinyonScript-Regular.ttf").isFile)
         listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362").forEach { id ->

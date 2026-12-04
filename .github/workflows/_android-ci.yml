@@ -19,6 +19,24 @@ env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
 
 jobs:
+  beauty-t1-music:
+    name: Verify and seal the four approved Beauty T1 FMA tracks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare exact-source music library
+        run: python3 tools/prepare_beauty_t1_music.py --out vitrine-video-app/src/main/assets/music
+
+      - name: Upload Beauty T1 sealed music library
+        uses: actions/upload-artifact@v4
+        with:
+          name: beauty-t1-sealed-music-library
+          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1/**
+          if-no-files-found: error
+          retention-days: 1
+
   t2-package:
     name: T2/T5 packages, SHA and internal music evidence
     runs-on: ubuntu-latest
@@ -63,10 +81,17 @@ jobs:
 
   tests:
     name: JVM test suites
+    needs: [beauty-t1-music]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+
+      - name: Download verified Beauty T1 sealed music library
+        uses: actions/download-artifact@v4
+        with:
+          name: beauty-t1-sealed-music-library
+          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
 
       - name: Regenerate deterministic BEAUTE-T1 1.0.1 package
         run: |
@@ -182,6 +207,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+
+      - name: Download verified Beauty T1 sealed music library
+        uses: actions/download-artifact@v4
+        with:
+          name: beauty-t1-sealed-music-library
+          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
 
       - name: JDK 17
         uses: actions/setup-java@v5

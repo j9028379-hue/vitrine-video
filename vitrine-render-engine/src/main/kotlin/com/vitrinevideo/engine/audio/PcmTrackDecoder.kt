@@ -18,12 +18,14 @@ object PcmTrackDecoder {
     fun decodeTo48kStereoPcm(
         sourceFile: File,
         destPcmFile: File,
+        sourceStartSec: Double = 0.0,
         targetSampleRate: Int = 48_000,
         targetChannels: Int = 2,
         maxDurationSec: Double = 35.0
     ) {
-        require(targetSampleRate > 0 && targetChannels == 2 && maxDurationSec > 0.0) {
-            "Le décodeur attend une cible PCM stéréo positive et une durée > 0"
+        require(targetSampleRate > 0 && targetChannels == 2 && maxDurationSec > 0.0 &&
+            sourceStartSec.isFinite() && sourceStartSec >= 0.0) {
+            "Le décodeur attend une cible PCM stéréo positive, un départ source valide et une durée > 0"
         }
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
@@ -42,6 +44,9 @@ object PcmTrackDecoder {
             }
             require(audioTrackIndex >= 0 && format != null) { "Aucune piste audio dans ${sourceFile.name}" }
             extractor.selectTrack(audioTrackIndex)
+            if (sourceStartSec > 0.0) {
+                extractor.seekTo((sourceStartSec * 1_000_000.0).toLong(), MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            }
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             var decodedRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var decodedChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
