@@ -167,10 +167,10 @@ jobs:
               tail -n 35 ci-logs/engine-tests.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            tail -n 20 ci-logs/engine-tests.log | while IFS= read -r line; do
-              echo "::error title=Engine test log::$line"
+            tail -n 120 ci-logs/engine-tests.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Engine test log::$safe"
             done
-            python3 -c 'from pathlib import Path; lines=Path("ci-logs/engine-tests.log").read_text(errors="replace").splitlines()[-100:]; block="%0A".join(line.replace("%", "%25").replace("\\r", "") for line in lines); print("::error title=Engine failure log tail::" + block)'
           fi
           exit "$code"
 
