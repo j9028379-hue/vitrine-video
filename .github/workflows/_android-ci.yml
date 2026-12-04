@@ -170,8 +170,9 @@ jobs:
             tail -n 20 ci-logs/engine-tests.log | while IFS= read -r line; do
               echo "::error title=Engine test log::$line"
             done
-            grep -E '^(e:|w:|FAILURE:|.* FAILED|.*error:)' ci-logs/engine-tests.log | tail -25 | while IFS= read -r line; do
-              echo "::error::${line//'%'/'%25'}"
+            grep -E '(Exception|Caused by:|FAILURE:|^e:| FAILED|error:|Error:|Unable to|Could not|OutOfMemory)' ci-logs/engine-tests.log | tail -45 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Engine test failure::$safe"
             done
           fi
           exit "$code"
