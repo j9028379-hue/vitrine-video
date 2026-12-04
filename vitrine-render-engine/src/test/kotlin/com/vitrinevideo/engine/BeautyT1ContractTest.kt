@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.security.MessageDigest
 
 class BeautyT1ContractTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -158,10 +159,19 @@ class BeautyT1ContractTest {
         val rushes = rushManifest.getJSONArray("prises")
         assertEquals(listOf("S1", "S2", "S3", "S4"), (0 until rushes.length()).map { rushes.getJSONObject(it).getString("id") })
         assertEquals(listOf(6, 7, 7, 7), (0 until rushes.length()).map { rushes.getJSONObject(it).getInt("duree") })
+        val rushValidation = JSONObject(source("ingenierie/recette-video.json"))
         for (i in 0 until rushes.length()) {
             val rush = rushes.getJSONObject(i)
+            val id = rush.getString("id")
             assertTrue(rush.getString("sha256").matches(Regex("^[0-9a-f]{64}$")))
             assertTrue(rush.getJSONObject("source").getString("licence").contains("pexels.com/license"))
+            val media = TestAssetLocator.projectFile(sourceRoot + "media/$id.mp4")
+            assertTrue("Official source rush missing: $id", media.isFile)
+            val mediaSha = MessageDigest.getInstance("SHA-256").digest(media.readBytes())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            assertEquals("Source rush hash mismatch for $id", rush.getString("sha256"), mediaSha)
+            assertEquals(rushValidation.getJSONObject("prises").getJSONObject(id).getLong("bytes"), media.length())
+            assertEquals(0, rushValidation.getJSONObject("prises").getJSONObject(id).getInt("audio_streams"))
         }
         val entries = catalogue.getJSONArray("pistes")
         val recipeTracks = recipe.getJSONArray("pistes")

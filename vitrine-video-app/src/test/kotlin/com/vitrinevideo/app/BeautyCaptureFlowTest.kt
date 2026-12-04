@@ -34,6 +34,15 @@ class BeautyCaptureFlowTest {
             ?: error("assets root not found from ${File(".").absolutePath}")
     }
 
+    private fun beautySourceRoot(): File {
+        val candidates = listOf(
+            File("test-fixtures/beauty-t1-source/T1"),
+            File("../test-fixtures/beauty-t1-source/T1")
+        )
+        return candidates.firstOrNull { it.isDirectory }
+            ?: error("Beauty T1 source fixture root not found from ${File(".").absolutePath}")
+    }
+
     @Test
     fun beautyT1ResolvesToOneSharedPackageWhileT2AndT4StayCaptureOnly() {
         val expected = setOf(
@@ -159,19 +168,24 @@ class BeautyCaptureFlowTest {
         assertEquals("", responses["prix"])
 
         val sessionId = "beauty-t1-session"
-        val captures = pkg.renderPlan.scenes.mapIndexed { index, scene ->
-            val file = tempFolder.newFile("beauty-s${index + 1}.mp4").apply { writeText("capture-$index") }
+        val sourceMediaDir = File(beautySourceRoot(), "media")
+        val captures = pkg.renderPlan.scenes.map { scene ->
+            val file = File(sourceMediaDir, "${scene.id}.mp4")
+            assertTrue("Verified source rush is missing: ${scene.id}", file.isFile && file.length() > 0L)
+            val sourceSha = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
             SceneCaptureDescriptor(
                 sessionId = sessionId,
                 templateId = pkg.templateId,
                 templateVersion = pkg.version,
                 sceneId = scene.id,
                 localVideoPath = file.absolutePath,
-                durationUs = CaptureDurationPolicy.requiredDurationUs(scene, pkg.renderPlan.fps) + 1_000_000L,
-                width = 720,
-                height = 1280,
+                sha256 = sourceSha,
+                durationUs = CaptureDurationPolicy.requiredDurationUs(scene, pkg.renderPlan.fps),
+                width = 1920,
+                height = 1080,
                 rotation = 0,
-                audioPresent = true,
+                audioPresent = false,
                 validatedByMerchant = true
             )
         }
@@ -184,6 +198,8 @@ class BeautyCaptureFlowTest {
             rotationDbFile = tempFolder.newFile("beauty-rotation.db")
         )
         assertEquals(listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
+        assertEquals(captures.map { it.localVideoPath }, assembled.renderRequest.captures.map { it.file.absolutePath })
+        assertEquals(captures.map { it.sha256 }, assembled.renderRequest.captures.map { it.expectedSha256 })
         val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
         assertEquals("Studio Kandi", merchantPayload.getString("salon"))
         assertEquals("Nattes collées", merchantPayload.getString("service"))

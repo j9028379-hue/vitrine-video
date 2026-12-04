@@ -13,6 +13,7 @@ Newly imported T1 references (SHA-256):
 - `T1/ingenierie/manifest-rushs.json` — `2c026f43472354ab7b07fee73f4b86d77192c4ea36200fcdc0658efbc99e03a0`
 
 The manifest identifies the four sample rushes S1–S4, their SHA-256 values, source clips and
-Pexels credits/licence. Media binaries are deliberately not duplicated in this reference-fixture
-directory; the production render path must continue to use the validated CameraX captures held
-by the current creation session, not silently substitute sample footage.
+Pexels credits/licence. Those four small source videos are retained under `T1/media/` as test-only
+fixtures so the app/engine tests can prove source-to-scene mapping and hash fidelity. They are not
+bundled into the APK or production package: production rendering must use the validated CameraX
+captures held by the current creation session, never silently substitute sample footage.
