@@ -393,11 +393,11 @@ jobs:
           retention-days: 30
 
   android-render:
-    name: Android emulator T3 render and Beauty screen evidence
+    name: Android emulator Restauration/Beauty T1 comparison, T3 render and Beauty screen evidence
     needs: tests
-    # Use Apple Silicon Hypervisor.framework with the ARM64 Google APIs image;
-    # Ubuntu hosted runners here expose no KVM acceleration for x86_64 emulation.
-    runs-on: macos-15
+    # GitHub-hosted Ubuntu exposes KVM for x86_64 Android emulation; macOS arm64/HVF
+    # boot was unreliable for this workflow and did not run instrumentation.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -419,24 +419,40 @@ jobs:
         with:
           gradle-version: wrapper
 
+      - name: Download exact Beauty T1 music library for the render comparison
+        uses: actions/download-artifact@v4
+        with:
+          name: beauty-t1-sealed-music-library
+          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
+
+      - name: Rebuild the official-source Beauty T1 package and stage T1 render fixtures
+        run: |
+          set -euo pipefail
+          python3 tools/build_beauty_t1_package.py
+          git diff --exit-code -- vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          mkdir -p ci-artifacts/android-t1/t1_render_fixture/packages ci-artifacts/android-t1/t1_render_fixture/music
+          cp vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
+          cp vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
+          cp -a vitrine-video-app/src/main/assets/music/RESTAURATION-T1 ci-artifacts/android-t1/t1_render_fixture/music/
+          cp -a vitrine-video-app/src/main/assets/music/BEAUTE-T1 ci-artifacts/android-t1/t1_render_fixture/music/
+          python3 tools/generate_android_t1_render_fixtures.py
+          find ci-artifacts/android-t1/t1_render_fixture -type f -printf '%P %s bytes\n' | sort
+
       - name: Check Android runner acceleration and capacity
         run: |
           set -euo pipefail
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            ACCELERATION=Hypervisor.framework
-            CPU_ARCH=$(uname -m)
-            CPU_COUNT=$(sysctl -n hw.ncpu)
-            MEMORY_MIB=$(sysctl -n hw.memsize | awk '{print int($1/1024/1024)}')
-            FREE_DISK=$(df -m "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
-          else
-            CPU_ARCH=$(uname -m)
-            ACCELERATION=unavailable
-            if [ -c /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then ACCELERATION=KVM; fi
-            CPU_COUNT=$(nproc)
-            MEMORY_MIB=$(awk '/MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
-            FREE_DISK=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
-          fi
+          test "$RUNNER_OS" = "Linux"
+          CPU_ARCH=$(uname -m)
+          test "$CPU_ARCH" = "x86_64"
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+          ACCELERATION=KVM
+          CPU_COUNT=$(nproc)
+          MEMORY_MIB=$(awk '/MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
+          FREE_DISK=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
           echo "::notice::Android runner diagnostics: host_acceleration=$ACCELERATION arch=$CPU_ARCH CPU=$CPU_COUNT memory_available_mib=$MEMORY_MIB free_disk_mib=$FREE_DISK"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           df -h "$RUNNER_TEMP"
 
       - name: Prepare Android instrumentation runner script
@@ -475,6 +491,20 @@ jobs:
           trap capture_live_emulator_failure EXIT
           chmod +x gradlew
           adb wait-for-device
+          test "$(adb get-state)" = "device"
+          for attempt in $(seq 1 60); do
+            BOOTED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$BOOTED" = "1" ] && break
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          DEVICE_ABI=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
+          echo "Android instrumentation device ready: abi=$DEVICE_ABI"
+          case "$DEVICE_ABI" in x86_64|x86) ;; *) echo "Unexpected emulator ABI: $DEVICE_ABI" >&2; exit 1 ;; esac
+          ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture
+          adb shell mkdir -p "$ROOT"
+          adb push ci-artifacts/android-t1/t1_render_fixture/. "$ROOT/"
+          adb shell ls -l "$ROOT/packages"
           set +e
           ./gradlew :vitrine-render-engine:installDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/install-test-apk.log
           INSTALL_STATUS=${PIPESTATUS[0]}
@@ -493,6 +523,7 @@ jobs:
           TEST_STATUS=${PIPESTATUS[0]}
           set -e
           adb pull "$ROOT/android_evidence" ci-artifacts/android-t3/ || true
+          adb pull /sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture/android_evidence ci-artifacts/android-t1/ || true
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
             tail -n 120 ci-artifacts/android-t3/connected-tests.log >> "$GITHUB_STEP_SUMMARY"
@@ -503,6 +534,7 @@ jobs:
             test -s ci-artifacts/android-t3/android_evidence/transition_probe.json
             test -s ci-artifacts/android-t3/android_evidence/source_execution_matrix.json
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
+            python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_full_t1_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] and len(r["decoded_shot_midpoints"]) in (12,14) for r in rows.values()); print("Full Android T1 renders passed:", ", ".join(sorted(rows)))'
           fi
           set +e
           ./gradlew :vitrine-video-app:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
@@ -544,10 +576,10 @@ jobs:
         with:
           api-level: 35
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
           pre-emulator-launch-script: bash "$RUNNER_TEMP/prepare-emulator-wrapper.sh"
           script: |
@@ -613,8 +645,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-t3-render-evidence
-          path: ci-artifacts/android-t3/**
+          name: android-t1-t3-render-evidence
+          path: |
+            ci-artifacts/android-t1/**
+            ci-artifacts/android-t3/**
           if-no-files-found: warn
 
   render:
