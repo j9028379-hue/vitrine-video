@@ -6,6 +6,8 @@ import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.graphics.TextFieldResolver
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.security.InternalMusicLibrary
+import com.vitrinevideo.engine.timeline.Media3SourceClipWindowCalculator
+import com.vitrinevideo.engine.timeline.TimelineEngine
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -102,6 +104,46 @@ class BeautyT1ContractTest {
         assertEquals("horizontal_mask_reveal", group.motionName)
         assertEquals(12, group.revealEndFrame - group.startFrame)
         assertEquals(6, text.motionGroups.first { it.id == text.windows.first { w -> w.fieldKey == "service" && w.startFrame == 792 }.motionGroupId }.startFrame - 792)
+    }
+
+    @Test
+    fun beautyAbsoluteSourceWindowsUseFullMedia3SourceDurationAndStayWithinFourCaptures() {
+        val validated = BeautyT1ContractParser.validate(
+            JSONObject(source("config/t1-beaute.json")),
+            JSONObject(source("ingenierie/plan.json"))
+        )
+        val timeline = TimelineEngine(validated.plan)
+        val windows = validated.plan.scenes.flatMap { scene ->
+            val sourceDurationUs = requireNotNull(scene.minCaptureDurationUs) + 250_000L
+            scene.shots.map { shot ->
+                shot to Media3SourceClipWindowCalculator.forShot(shot, timeline, sourceDurationUs)
+            }
+        }
+
+        assertEquals(12, windows.size)
+        for ((shot, window) in windows) {
+            assertEquals("Media3 item duration must describe the full camera source",
+                validated.plan.scenes.first { it.id == shot.sceneId }.minCaptureDurationUs!! + 250_000L,
+                window.sourceDurationUs)
+            assertTrue(window.clipStartMs >= 0L)
+            assertTrue(window.clipEndMs > window.clipStartMs)
+            assertTrue(window.clipEndMs * 1_000L <= window.sourceDurationUs)
+            val outputAfterRateUs = (window.clippedSourceDurationUs / shot.playbackSpeed).toLong()
+            assertTrue(
+                "${shot.shotId} source clip does not map to its planned output duration",
+                kotlin.math.abs(outputAfterRateUs - window.plannedOutputDurationUs) <= 50_000L
+            )
+        }
+
+        val p10 = windows.first { it.first.shotId == "P10" }.second
+        assertEquals(7_250_000L, p10.sourceDurationUs)
+        assertEquals(5_200L, p10.clipStartMs)
+        assertEquals(6_721L, p10.clipEndMs)
+        assertEquals(3_166_667L, p10.plannedOutputDurationUs)
+        // Regression proof: the former output-duration value was shorter than this absolute
+        // source end; Media3 1.5.1 rejects that clipping window for the item.
+        assertTrue(p10.clipEndMs * 1_000L > p10.plannedOutputDurationUs)
+        assertTrue(p10.clipEndMs * 1_000L <= p10.sourceDurationUs)
     }
 
     @Test

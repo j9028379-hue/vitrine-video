@@ -19,6 +19,7 @@ import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
 import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
 import com.vitrinevideo.engine.interpreter.AudioMixConfig
 import com.vitrinevideo.engine.interpreter.RenderPlan
+import com.vitrinevideo.engine.timeline.Media3SourceClipWindowCalculator
 import com.vitrinevideo.engine.timeline.PreFlightReport
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import com.vitrinevideo.engine.video.LowRamEncoderFactory
@@ -27,7 +28,6 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.min
 
 /**
  * Orchestrates Media3 Transformer with a single EditedMediaItemSequence (1 hardware decoder at a time):
@@ -81,32 +81,17 @@ class Media3RenderPipeline(
                     outEndFrameExcluded = sc.endFrameExcluded
                 )
             )
-            val maxAvailMs = if (cap.durationUs > 0L) (cap.durationUs / 1000L) else Long.MAX_VALUE
             shots.map { shot ->
-                val durUs = timeline.frameToUs(shot.outEndFrameExcluded) - timeline.frameToUs(shot.outStartFrame)
-                // For rate-remapped shots, clip only the source frames that are sampled by
-                // the declared output-frame mapping. The SpeedChangeEffect below restores
-                // the source plan's output cadence without changing the shared timeline.
-                if (shot.playbackSpeed != 1.0) {
-                    val requiredSourceEnd = shot.requiredSourceOutFrameExclusive()
-                    require(requiredSourceEnd <= shot.sourceOutFrame) {
-                        "Plan ${shot.shotId} échantillonne au-delà de sa fenêtre source: " +
-                            "$requiredSourceEnd > ${shot.sourceOutFrame}"
-                    }
-                }
-                val clipStartMs = (timeline.frameToUs(shot.sourceInFrame) / 1000L).coerceAtLeast(0L)
-                val rawEndMs = if (shot.playbackSpeed == 1.0) {
-                    timeline.frameToUs(shot.sourceOutFrame) / 1000L
-                } else {
-                    // End the encoded-source clip at exactly output-duration × rate.
-                    // The 1 ms ceiling is required by MediaItem's millisecond clipping API.
-                    clipStartMs + kotlin.math.ceil(durUs * shot.playbackSpeed / 1_000.0).toLong()
-                }.coerceAtLeast(clipStartMs + 1L)
-                val clipEndMs = min(rawEndMs, maxAvailMs).coerceAtLeast(clipStartMs + 1L)
-
+                // Media3 requires EditedMediaItem.durationUs to describe the whole source when
+                // its clipping window uses absolute source timestamps. Supplying the shot's
+                // output duration here made later Beauty source windows (notably P10–P12) exceed
+                // the declared item duration and left the slow-motion input/output durations
+                // inconsistent. The shared calculator keeps clip timing in source time and the
+                // full probed capture duration in the EditedMediaItem.
+                val clipWindow = Media3SourceClipWindowCalculator.forShot(shot, timeline, cap.durationUs)
                 val clipCfg = MediaItem.ClippingConfiguration.Builder()
-                    .setStartPositionMs(clipStartMs)
-                    .setEndPositionMs(clipEndMs)
+                    .setStartPositionMs(clipWindow.clipStartMs)
+                    .setEndPositionMs(clipWindow.clipEndMs)
                     .build()
                 val item = MediaItem.Builder()
                     .setUri(Uri.fromFile(cap.file))
@@ -116,7 +101,7 @@ class Media3RenderPipeline(
                     SpeedChangeEffect(shot.playbackSpeed.toFloat())
                 )
                 EditedMediaItem.Builder(item)
-                    .setDurationUs(durUs)
+                    .setDurationUs(clipWindow.sourceDurationUs)
                     .setFrameRate(plan.fps)
                     .setRemoveAudio(!effectiveMixConfig.includeCaptureVoice)
                     .setEffects(Effects(emptyList<AudioProcessor>(), rateEffects))
