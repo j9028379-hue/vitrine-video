@@ -130,6 +130,23 @@ def fetch_verified_track(track: dict, temp_dir: Path) -> Path:
     )
 
 
+def measure_source_duration(path: Path) -> float:
+    cmd = [
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(path)
+    ]
+    run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    if run.returncode != 0:
+        raise RuntimeError(f"ffprobe duration measurement failed for {path.name}: {run.stderr[-2000:]}")
+    try:
+        duration = float(run.stdout.strip())
+    except ValueError as exc:
+        raise RuntimeError(f"ffprobe returned no valid duration for {path.name}: {run.stdout!r}") from exc
+    if not (duration > 0.0 and duration < 24 * 60 * 60):
+        raise RuntimeError(f"Implausible source duration for {path.name}: {duration}")
+    return duration
+
+
 def measure_source_lufs(path: Path) -> tuple[float, float]:
     cmd = [
         "ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
@@ -174,8 +191,8 @@ def main() -> None:
     recipe_rows = recipe["pistes"]
     adapted_rows = adaptation["tracks"]
     assert [r["id"] for r in source_rows] == [r["id"] for r in recipe_rows] == [r["id"] for r in adapted_rows]
-    if shutil.which("ffmpeg") is None:
-        raise SystemExit("ffmpeg is required on the GitHub runner for truthful LUFS/true-peak source measurement")
+    if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
+        raise SystemExit("ffmpeg and ffprobe are required on the GitHub runner for source duration and LUFS/true-peak measurement")
 
     with tempfile.TemporaryDirectory(prefix="beauty-t1-fma-") as tmp:
         temp_dir = Path(tmp)
@@ -190,6 +207,21 @@ def main() -> None:
                     raise RuntimeError("music IDs/order differ between source, recipe, and Android adaptation")
                 path = fetch_verified_track(source_row, temp_dir)
                 downloaded[source_row["id"]] = path
+                source_duration = measure_source_duration(path)
+                used_start = float(adapted["source_start_sec"])
+                used_duration = float(adapted["duration_sec"])
+                used_end = used_start + used_duration
+                if used_end > source_duration + 0.050:
+                    raise RuntimeError(
+                        f"Declared render window exceeds source duration: end={used_end:.6f}s source={source_duration:.6f}s"
+                    )
+                print(
+                    f"::notice::FMA_DURATION id={source_row['id']} source_duration_sec={source_duration:.6f} "
+                    f"source_sha256={source_row['sha256']} source_start_sec={used_start:.6f} "
+                    f"render_window_sec={used_duration:.3f} render_end_sec={used_end:.6f} "
+                    f"unused_tail_sec={max(0.0, source_duration - used_end):.6f}",
+                    flush=True
+                )
                 measurements[source_row["id"]] = measure_source_lufs(path)
                 print(f"FMA_MEASURED {source_row['id']} source_lufs_i={measurements[source_row['id']][0]:.2f} source_true_peak_dbtp={measurements[source_row['id']][1]:.2f}", flush=True)
             except Exception as exc:
