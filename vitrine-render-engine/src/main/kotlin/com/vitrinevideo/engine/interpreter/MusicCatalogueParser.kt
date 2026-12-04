@@ -15,7 +15,8 @@ object MusicCatalogueParser {
         val sha256: String,
         val bytes: Long,
         val startSec: Double,
-        val sourceLufs: Double? = null
+        val sourceLufs: Double? = null,
+        val sourceTruePeakDbtp: Double? = null
     )
 
     fun canParse(catalogue: JSONObject, voices: JSONObject?): Boolean =
