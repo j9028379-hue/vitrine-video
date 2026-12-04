@@ -33,6 +33,17 @@ jobs:
           mkdir -p ci-logs
           python3 -u tools/prepare_beauty_t1_music.py --out vitrine-video-app/src/main/assets/music 2>&1 | tee ci-logs/beauty-t1-music-preparation.log
 
+      - name: Surface exact-source music failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f ci-logs/beauty-t1-music-preparation.log ]; then
+            tail -n 40 ci-logs/beauty-t1-music-preparation.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Beauty T1 music preparation::$safe"
+            done
+          fi
+
       - name: Upload music preparation diagnostics
         if: always()
         uses: actions/upload-artifact@v4
