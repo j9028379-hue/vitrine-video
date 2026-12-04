@@ -31,7 +31,7 @@ class RestaurationT3AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported(TemplateCatalogue.RESTAURATION_T3))
         assertEquals("Coulisses de préparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, true))
         assertEquals("Behind the preparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, false))
-        assertEquals(17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals(18, TemplateCatalogue.SUPPORTED_IDS.size)
         assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         assertFalse(TemplateCatalogue.SUPPORTED_IDS.contains("RESTAURATION-T4"))
         val repository = File(

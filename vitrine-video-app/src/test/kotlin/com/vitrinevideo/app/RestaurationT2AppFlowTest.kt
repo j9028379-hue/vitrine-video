@@ -34,7 +34,7 @@ class RestaurationT2AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T3"))
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T4"))
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T2"))
-        assertEquals(17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals(18, TemplateCatalogue.SUPPORTED_IDS.size)
         assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T3"))
         assertEquals(
