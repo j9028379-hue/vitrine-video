@@ -1,6 +1,6 @@
 # Diagnostic comparatif — Commerce T1, Restauration T1 et Beauté T1
 
-État du diagnostic : **source et code examinés; correction CTA et journalisation intégrées; APK fraîche et validation CI à renseigner après le run de livraison.** Le dépôt source Beauté T1 sous `test-fixtures/beauty-t1-source/T1/` et les ZIP de production n'ont pas été modifiés pendant cette analyse.
+État du diagnostic : **comparaison terminée; correction CTA vérifiée par la suite JVM; nouvelle APK Release construite, auditée et publiée dans GitHub Actions.** Le dépôt source Beauté T1 sous `test-fixtures/beauty-t1-source/T1/` et les ZIP de production n'ont pas été modifiés pendant cette analyse.
 
 ## Comparaison des contrats et des packages livrés
 
@@ -36,10 +36,24 @@ La pipeline remonte l'`ExportException` au moteur, qui écrit `erreur_detail.jso
 
 Les packages extraits sont validés par manifest; pour les fichiers audio matérialisés, le moteur compare taille et SHA-256 et régénère un dérivé non conforme depuis le coffre authentifié. Le dépôt indique aussi un point d'attention : la copie initiale du coffre vers le répertoire privé ne remplace pas toute cible non vide, mais la matérialisation audio refait ensuite la validation cryptographique/hash avant usage. Aucun écart concret de cache sur le téléphone du fondateur n'est établi; rien ne justifie d'effacer ou de contourner le preflight.
 
-La préparation CI T1 doit vérifier les quatre MP3 sources approuvés par leurs hash épinglés, dériver uniquement les fenêtres déclarées de 30 s et sceller les dérivés dans le coffre runtime versionné. Les hashes source autorisés et fenêtres sont dans `tools/beauty_t1_android_audio_v1.json`; les originaux, dérivés, `.vault` et MP4 de référence sont des objets distincts. La rotation demeure A-B-C-D-A après succès vérifié; aucun substitut n'est autorisé.
+La préparation du nouveau run CI (`47398475805`, commit `5eefaa1356fdf237f5f44a9c68892eacb32ee0af`) a réussi : les quatre origines ont été téléchargées et leurs SHA-256 ont correspondu aux pins. Les fenêtres dérivées sont de 30 s chacune; les hashes ci-dessous portent sur les dérivés avant scellement, et leurs tailles totalisent 3 941 198 octets.
 
-## Livraison et limites de validation
+| Piste approuvée | SHA-256 source vérifié | Début source | Dérivé 30 s (octets; SHA-256) |
+|---|---|---:|---|
+| fma-279236 | `b0996cc536147f63826b3f553b40d0d3b31a4153493314328aba91f6a3192b73` | 0 s | 995 468; `c178123f082aacebb693821e9f78a912d737bb343edabdbc783ff2ed26399434` |
+| fma-279237 | `266685af0cb09f076f1b5815b640e61db3426796df113e90122e5097021589f1` | 0 s | 979 916; `fdf09f6d433641228f2d3a96d757296bdedc2dc7bc84f1e05d57c34c0d255a4b` |
+| fma-279239 | `e4b9a4b972f48a1060624bee6bf7e63e09fb718c7dcc76001b81dd28e3a4eff4` | 0 s | 1 069 772; `31b7f62ec3ae82a2faebcd37761b7159c8a061028bc10c39f1946d60fb475d1b` |
+| fma-265362 | `2fd9095484f813ae5fd78426b61f70f3fdc8633e58935d01d95be3d99dc1e3a7` | 9.837249 s | 896 042; `5f74a021f91a930257e4a0b4d03d8aa7e1a69f2ef57d2925a7614f067e1a684c` |
 
-À compléter avec le nouveau run CI lancé depuis le commit correctif : numéro du run, statut des suites JVM, statut build/audit/signature, taille et SHA-256 de l'APK, versions app/package, lien d'artifact `release-apk-transfer`, et distinction explicite entre signature de vérification CI et signature Google Play. Le précédent run sur `68725a7` ne constitue pas cette livraison : ses 174 tests JVM et son build Release avaient réussi, mais son APK est antérieure au correctif. L'émulateur n'a pas démarré sur ce run (`Timeout waiting for emulator to boot`, aucun appareil adb), donc aucun test instrumenté n'a réellement eu lieu.
+L'adaptation se trouve dans `tools/beauty_t1_android_audio_v1.json`; les originaux, dérivés MP3, `.vault` et MP4 de référence sont des objets distincts. La rotation demeure A-B-C-D-A et n'est commitée qu'après succès vérifié; aucun substitut n'a été utilisé.
 
-La nouvelle compilation et les contrôles CI ne constituent pas un essai physique. Le fondateur devra tester lui-même le parcours Français et English ainsi que le montage T1 sur son téléphone. La mission attendra ensuite son feu vert; Beauté T2/T4 et toute autre intégration restent hors périmètre.
+## Livraison fraîche et limites de validation
+
+- Commit livré : `5eefaa1356fdf237f5f44a9c68892eacb32ee0af` sur `arena/dd66abee-vitrine-video`.
+- Run GitHub Actions : [47398475805](https://github.com/j9028379-hue/vitrine-video/actions/runs/47398475805). Tests JVM Engine + App réussis, **174 tests / 0 échec / 0 erreur / 0 ignoré**. Préparation audio FMA, audit d'intégrité/signature APK, audit APK des packages, build Debug/Release, paquet de transfert et rendus synthétiques réussis.
+- APK Release : `VitrineVideo-release.apk` dans l'artifact de transfert; **76 433 869 octets (76,43 MB décimaux)**; SHA-256 `41b2637f36e10b9f2d569a6b2ac8d30f6d6094119dc6a3c027d6cddeef988444`. Le certificat est la signature éphémère de vérification CI `CN=Vitrine CI verification only`, pas une signature de production Google Play; le workflow confirme `apksigner verify`.
+- Versions : `applicationId=com.vitrinevideo.app`, `versionCode=1`, `versionName=1.0.0`; package métier `BEAUTE-T1` version `1.0.1`.
+- **Téléchargement direct** : [artifact `release-apk-transfer` · ID 15876882604](https://github.com/j9028379-hue/vitrine-video/actions/runs/47398475805/artifacts/15876882604). Archive artifact : 75 209 721 octets, non expirée lors de la vérification, rétention jusqu'au 3 janvier 2027. Le job transfère l'APK standalone, le manifeste de livraison, les sommes SHA-256 et les audits de package. Le téléchargement du blob vers le sandbox a été refusé par sa politique réseau; l'artifact GitHub est néanmoins publié et le job de transfert a terminé avec succès.
+- Le run global est `failure` uniquement parce que le job émulateur a été **annulé avant d'obtenir un runner** (`The job was not acquired by Runner of type hosted even after multiple attempts`). Aucun test instrumental n'a commencé; ce résultat ne contredit pas le build ni la signature, mais ne fournit pas de QA Android réelle.
+
+La nouvelle compilation et les contrôles CI ne constituent pas un essai physique. Le fondateur devra tester lui-même le parcours Français et English ainsi que le montage T1 sur son téléphone. La cause du message de frame-processing reste inconnue faute de diagnostic du téléphone; les logs enrichis aideront à relever l'exception précise lors d'une éventuelle nouvelle tentative. Après remise de l'APK et du rapport, la mission attend le feu vert du fondateur; Beauté T2/T4 et toute autre intégration restent hors périmètre.
