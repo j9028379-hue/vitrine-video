@@ -430,6 +430,7 @@ data class ApprovedTrack(
     val preMeasuredLufs: Double? = null,
     val preMeasuredTruePeakDbtp: Double? = null,
     val sourceStartSec: Double = 0.0,
+    val originalSourceStartSec: Double = sourceStartSec,
     val targetLufs: Double? = null,
     val truePeakLimitDbtp: Double? = null,
     val fadeInMs: Int = 0,

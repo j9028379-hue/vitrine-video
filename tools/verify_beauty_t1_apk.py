@@ -150,17 +150,38 @@ def main() -> None:
         if any(name.startswith(beauty_music_root) and name.lower().endswith((".mp3", ".wav", ".m4a")) for name in names):
             fail("un fichier musical FMA en clair fuit dans la bibliothèque Beauté")
 
+        music_source_bytes = 0
+        music_derived_bytes = 0
         for position, (track, item, adapted) in enumerate(zip(tracks, library_tracks, adaptation["tracks"]), start=1):
             if len({track.get("numero"), item.get("numero"), adapted.get("numero")}) != 1:
                 fail(f"numéro bibliothèque/catalogue incohérent #{position}")
             expected_id = EXPECTED_MEDIA[position - 1]
             if len({track.get("id"), item.get("candidate_id"), adapted.get("id")}) != 1:
                 fail(f"ID bibliothèque/catalogue incohérent #{position}")
-            expected_sha = adapted["source_sha256"]
-            if track.get("sha256") != expected_sha or item.get("sha256") != expected_sha:
-                fail(f"SHA source non aligné pour {expected_id}")
+            expected_source_sha = adapted["source_sha256"]
+            if track.get("sha256") != expected_source_sha or item.get("source_sha256") != expected_source_sha:
+                fail(f"SHA de l’original source non aligné pour {expected_id}")
+            if item.get("sha256") != item.get("derived_sha256"):
+                fail(f"SHA de l’extrait dérivé non aligné pour {expected_id}")
             if item.get("source_debut_s") != track.get("source_debut_s") or item.get("source_debut_s") != adapted.get("source_start_sec"):
-                fail(f"départ de recette non aligné pour {expected_id}")
+                fail(f"départ original de recette non aligné pour {expected_id}")
+            if item.get("resource_debut_s") != 0.0:
+                fail(f"l’extrait utilisé ne commence pas au début de sa ressource pour {expected_id}")
+            if item.get("duration_s") != adapted.get("duration_sec") or item.get("duration_s") != 30.0:
+                fail(f"fenêtre musicale utilisée différente de 30 s pour {expected_id}")
+            source_duration = item.get("source_duration_s")
+            used_end = item.get("source_debut_s", 0.0) + item.get("duration_s", 0.0)
+            if not isinstance(source_duration, (int, float)) or source_duration < used_end:
+                fail(f"fenêtre dérivée dépasse la durée originale pour {expected_id}")
+            derivation = item.get("derivation", {})
+            if derivation.get("codec") != "MP3/libmp3lame" or derivation.get("quality_mode") != "VBR q=0" or not derivation.get("encoder"):
+                fail(f"paramètres d’encodage dérivé non documentés pour {expected_id}")
+            if not isinstance(derivation.get("sample_rate_hz"), int) or derivation["sample_rate_hz"] <= 0:
+                fail(f"fréquence d’échantillonnage dérivée invalide pour {expected_id}")
+            if derivation.get("channels") not in (1, 2):
+                fail(f"nombre de canaux dérivé invalide pour {expected_id}")
+            if not (29.94 <= item.get("derived_duration_s", 0.0) <= 30.12):
+                fail(f"durée encodée de l’extrait inattendue pour {expected_id}")
             if track.get("target_lufs_i") != adapted.get("target_lufs_i") or item.get("target_lufs_i") != adapted.get("target_lufs_i"):
                 fail(f"niveau LUFS de recette non aligné pour {expected_id}")
             if track.get("true_peak_dbtp") != adapted.get("true_peak_dbtp") or item.get("target_true_peak_dbtp") != adapted.get("true_peak_dbtp"):
@@ -184,8 +205,28 @@ def main() -> None:
                 fail(f"fichier scellé absent: {item['vault']}")
             iv = base64.b64decode(item["iv_b64"], validate=True)
             clear = open_vault(outer.read(vault_path), VERSION, item["numero"], iv)
-            if len(clear) != item["bytes"] or sha(clear) != expected_sha:
-                fail(f"SHA/bytes piste originale non vérifiés #{position}")
+            derived_sha = item["derived_sha256"]
+            if len(clear) != item["bytes"] or sha(clear) != derived_sha:
+                fail(f"SHA/bytes extrait dérivé non vérifiés #{position}")
+            if not isinstance(item.get("source_bytes"), int) or item["source_bytes"] <= len(clear):
+                fail(f"taille/provenance originale invalide ou extrait non réduit #{position}")
+            original_lufs = item.get("original_source_lufs_i")
+            original_tp = item.get("original_source_true_peak_dbtp")
+            if not isinstance(original_lufs, (int, float)) or not math.isfinite(original_lufs):
+                fail(f"LUFS original non mesuré pour {expected_id}")
+            if not isinstance(original_tp, (int, float)) or not math.isfinite(original_tp):
+                fail(f"true peak original non mesuré pour {expected_id}")
+            music_source_bytes += item["source_bytes"]
+            music_derived_bytes += len(clear)
+            print(
+                f"FMA_DERIVATION_AUDIT id={expected_id} source_bytes={item['source_bytes']} "
+                f"source_duration_sec={source_duration:.6f} source_start_sec={item['source_debut_s']:.6f} "
+                f"used_sec={item['duration_s']:.3f} derived_bytes={len(clear)} "
+                f"derived_sha256={derived_sha} measured_lufs_i={source_lufs:.2f} "
+                f"measured_true_peak_dbtp={source_tp:.2f} target_lufs_i={item['target_lufs_i']} "
+                f"target_true_peak_dbtp={item['target_true_peak_dbtp']} fade_in_ms={track['fade_in_ms']} "
+                f"fade_out_ms={track['fade_out_ms']}"
+            )
             if not (clear.startswith(b"ID3") or (len(clear) > 2 and clear[0] == 0xFF and clear[1] & 0xE0 == 0xE0)):
                 fail(f"ressource scellée #{position} n'est pas un MP3")
 
@@ -201,7 +242,8 @@ def main() -> None:
     print("render_plan=720x1280, 30 fps, 900 frames, 12 shots, 11 raccords, 4 CameraX scenes")
     print("merchant_fields=salon,service,ville,contact,prix; required=salon,service")
     print("android_audio_profile=beauty_t1_fma_rotation_v1; source Web no_stream preserved")
-    print("fma_tracks=" + ",".join(EXPECTED_MEDIA) + "; original SHA-256, MP3 frames, vault HMAC verified")
+    print(f"fma_original_bytes={music_source_bytes}; sealed_derived_bytes={music_derived_bytes}; reduced={music_source_bytes - music_derived_bytes}")
+    print("fma_tracks=" + ",".join(EXPECTED_MEDIA) + "; original + derived SHA-256, MP3 frames, vault HMAC verified")
     print("rotation=A-B-C-D-A after successful verified render; capture audio retained; no generated voice")
     print("music_mix=AAC; stereo 48 kHz target; source measurement and recipe LUFS/true-peak metadata checked")
     print("content_id=non-verifie")

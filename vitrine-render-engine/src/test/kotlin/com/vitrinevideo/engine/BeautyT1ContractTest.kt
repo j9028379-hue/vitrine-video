@@ -5,6 +5,7 @@ import com.vitrinevideo.engine.interpreter.BeautyT1PlanParser
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.graphics.TextFieldResolver
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
+import com.vitrinevideo.engine.security.InternalMusicLibrary
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -144,9 +145,16 @@ class BeautyT1ContractTest {
         assertEquals(listOf(1, 2, 3, 4), pkg.audioProfile!!.approvedNumbers)
         assertEquals(listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362"),
             pkg.audioProfile!!.tracks.map { it.externalId })
-        assertEquals(listOf(0.0, 0.0, 0.0, 9.837249376906318),
+        assertEquals(listOf(0.0, 0.0, 0.0, 0.0),
             pkg.audioProfile!!.tracks.map { it.sourceStartSec })
+        assertEquals(listOf(0.0, 0.0, 0.0, 9.837249376906318),
+            pkg.audioProfile!!.tracks.map { it.originalSourceStartSec })
         assertEquals(listOf(5, 5, 5, 35), pkg.audioProfile!!.tracks.map { it.fadeInMs })
+        val sealedLibrary = InternalMusicLibrary.read(musicLibrary(), "BEAUTE-T1", "1.0.1")!!
+        assertEquals(listOf(0.0, 0.0, 0.0, 0.0), sealedLibrary.entries.map { it.startSec })
+        assertEquals(listOf(0.0, 0.0, 0.0, 9.837249376906318), sealedLibrary.entries.map { it.originalStartSec })
+        assertTrue(sealedLibrary.entries.all { it.sourceSha256?.matches(Regex("^[0-9a-f]{64}$")) == true })
+        assertTrue(sealedLibrary.entries.all { it.sha256 != it.sourceSha256 })
         assertEquals(listOf(-20.06, -19.14, -19.77, -20.05), pkg.audioProfile!!.tracks.map { it.targetLufs })
         assertEquals(listOf(-7.21, -4.11, -6.58, -4.55), pkg.audioProfile!!.tracks.map { it.truePeakLimitDbtp })
         assertTrue(pkg.audioProfile!!.tracks.all { it.preMeasuredLufs != null })

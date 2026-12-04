@@ -29,6 +29,8 @@ object InternalMusicLibrary {
         val sha256: String,
         val bytes: Long,
         val startSec: Double,
+        val sourceSha256: String? = null,
+        val originalStartSec: Double? = null,
         val sourceLufs: Double? = null,
         val sourceTruePeakDbtp: Double? = null
     )
@@ -55,7 +57,9 @@ object InternalMusicLibrary {
                 iv = Base64.getDecoder().decode(o.getString("iv_b64")),
                 sha256 = o.getString("sha256").lowercase(),
                 bytes = o.getLong("bytes"),
-                startSec = o.optDouble("source_debut_s", 0.0),
+                startSec = o.optDouble("resource_debut_s", o.optDouble("source_debut_s", 0.0)),
+                sourceSha256 = o.optString("source_sha256", "").takeIf { it.isNotBlank() },
+                originalStartSec = if (o.has("source_debut_s")) o.getDouble("source_debut_s") else null,
                 sourceLufs = if (o.has("source_lufs_i")) o.getDouble("source_lufs_i") else null,
                 sourceTruePeakDbtp = if (o.has("source_true_peak_dbtp")) o.getDouble("source_true_peak_dbtp") else null
             )
@@ -104,7 +108,9 @@ object InternalMusicLibrary {
                 bytes = plain.size.toLong(),
                 startSec = entry.startSec,
                 sourceLufs = entry.sourceLufs,
-                sourceTruePeakDbtp = entry.sourceTruePeakDbtp
+                sourceTruePeakDbtp = entry.sourceTruePeakDbtp,
+                sourceSha256 = entry.sourceSha256,
+                originalStartSec = entry.originalStartSec
             )
         }
         return out

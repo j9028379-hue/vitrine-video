@@ -16,7 +16,9 @@ object MusicCatalogueParser {
         val bytes: Long,
         val startSec: Double,
         val sourceLufs: Double? = null,
-        val sourceTruePeakDbtp: Double? = null
+        val sourceTruePeakDbtp: Double? = null,
+        val sourceSha256: String? = null,
+        val originalStartSec: Double? = null
     )
 
     fun canParse(catalogue: JSONObject, voices: JSONObject?): Boolean =
@@ -41,16 +43,30 @@ object MusicCatalogueParser {
             val resource = resources[number]
                 ?: throw IllegalArgumentException("Ressource musicale #$number absente du catalogue interne")
             val declaredBytes = p.optLong("octets", resource.bytes)
-            require(resource.sha256.equals(declaredSha, ignoreCase = true)) {
-                "SHA-256 déclaré #$number ($declaredSha) != ressource interne (${resource.sha256})"
+            val originalSha = resource.sourceSha256?.lowercase()
+            if (originalSha != null) {
+                require(originalSha == declaredSha) {
+                    "SHA-256 source déclaré #$number ($declaredSha) != source d’ingénierie (${resource.sourceSha256})"
+                }
+            } else {
+                require(resource.sha256.equals(declaredSha, ignoreCase = true)) {
+                    "SHA-256 déclaré #$number ($declaredSha) != ressource interne (${resource.sha256})"
+                }
             }
             require(resource.bytes == declaredBytes) {
                 "Taille déclarée #$number ($declaredBytes) != ressource interne (${resource.bytes})"
             }
-            val sourceStartSec = p.optDouble("source_debut_s", resource.startSec)
+            val sourceStartSec = p.optDouble("source_debut_s", resource.originalStartSec ?: resource.startSec)
             require(sourceStartSec >= 0.0 && sourceStartSec.isFinite()) { "Départ source invalide pour la piste #$number" }
-            require(kotlin.math.abs(sourceStartSec - resource.startSec) < 0.000001) {
-                "Départ source du catalogue différent de la bibliothèque pour la piste #$number"
+            resource.originalStartSec?.let { originalStart ->
+                require(kotlin.math.abs(sourceStartSec - originalStart) < 0.000001) {
+                    "Départ source original #$number ($sourceStartSec) != recette ($originalStart)"
+                }
+            }
+            val resourceStartSec = p.optDouble("resource_debut_s", resource.startSec)
+            require(resourceStartSec >= 0.0 && resourceStartSec.isFinite()) { "Départ ressource invalide pour la piste #$number" }
+            require(kotlin.math.abs(resourceStartSec - resource.startSec) < 0.000001) {
+                "Départ ressource du catalogue différent de la bibliothèque pour la piste #$number"
             }
             val sourcePage = p.optString("page", "")
             val sourceIdentity = if (p.has("pixabay_id")) {
@@ -68,10 +84,11 @@ object MusicCatalogueParser {
                     .filter { it.isNotBlank() }.joinToString(" | "),
                 credit = p.optString("credit", generatedCredit),
                 relativePath = resource.relativePath,
-                sha256 = declaredSha,
+                sha256 = resource.sha256,
                 preMeasuredLufs = resource.sourceLufs ?: if (p.has("lufs")) p.getDouble("lufs") else null,
                 preMeasuredTruePeakDbtp = resource.sourceTruePeakDbtp,
-                sourceStartSec = sourceStartSec,
+                sourceStartSec = resourceStartSec,
+                originalSourceStartSec = sourceStartSec,
                 targetLufs = if (p.has("target_lufs_i")) p.getDouble("target_lufs_i") else null,
                 truePeakLimitDbtp = if (p.has("true_peak_dbtp")) p.getDouble("true_peak_dbtp") else null,
                 fadeInMs = p.optInt("fade_in_ms", 0),

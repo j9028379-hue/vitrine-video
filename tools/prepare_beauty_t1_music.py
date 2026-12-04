@@ -147,6 +147,41 @@ def measure_source_duration(path: Path) -> float:
     return duration
 
 
+def probe_audio_stream(path: Path) -> tuple[int, int]:
+    cmd = [
+        "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+        "stream=sample_rate,channels", "-of", "json", str(path)
+    ]
+    run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    if run.returncode != 0:
+        raise RuntimeError(f"ffprobe stream probe failed for {path.name}: {run.stderr[-2000:]}")
+    try:
+        stream = json.loads(run.stdout)["streams"][0]
+        sample_rate, channels = int(stream["sample_rate"]), int(stream["channels"])
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError(f"ffprobe returned invalid audio stream metadata for {path.name}") from exc
+    if sample_rate <= 0 or channels not in (1, 2):
+        raise RuntimeError(f"Unsupported FMA source audio format: {sample_rate} Hz, {channels} channels")
+    return sample_rate, channels
+
+
+def derive_render_clip(source: Path, target: Path, start_sec: float, duration_sec: float) -> tuple[float, int, int]:
+    sample_rate, channels = probe_audio_stream(source)
+    cmd = [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+        "-ss", f"{start_sec:.9f}", "-t", f"{duration_sec:.9f}", "-map", "0:a:0", "-vn",
+        "-map_metadata", "-1", "-ar", str(sample_rate), "-ac", str(channels),
+        "-c:a", "libmp3lame", "-q:a", "0", "-write_xing", "1", str(target)
+    ]
+    run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    if run.returncode != 0 or not target.is_file() or target.stat().st_size == 0:
+        raise RuntimeError(f"FFmpeg clip derivation failed for {source.name}: {run.stderr[-2000:]}")
+    derived_duration = measure_source_duration(target)
+    if not (duration_sec - 0.060 <= derived_duration <= duration_sec + 0.120):
+        raise RuntimeError(f"Derived clip duration outside MP3 frame tolerance: {derived_duration:.6f}s")
+    return derived_duration, sample_rate, channels
+
+
 def measure_source_lufs(path: Path) -> tuple[float, float]:
     cmd = [
         "ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
@@ -196,8 +231,12 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix="beauty-t1-fma-") as tmp:
         temp_dir = Path(tmp)
-        downloaded: dict[str, Path] = {}
+        originals: dict[str, Path] = {}
+        derived: dict[str, Path] = {}
         measurements: dict[str, tuple[float, float]] = {}
+        original_measurements: dict[str, tuple[float, float]] = {}
+        source_durations: dict[str, float] = {}
+        derived_meta: dict[str, dict] = {}
         failures: list[str] = []
         for source_row, recipe_row, adapted in zip(source_rows, recipe_rows, adapted_rows):
             try:
@@ -206,8 +245,10 @@ def main() -> None:
                 if source_row["id"] != recipe_row["id"] or source_row["id"] != adapted["id"]:
                     raise RuntimeError("music IDs/order differ between source, recipe, and Android adaptation")
                 path = fetch_verified_track(source_row, temp_dir)
-                downloaded[source_row["id"]] = path
+                track_id = source_row["id"]
+                originals[track_id] = path
                 source_duration = measure_source_duration(path)
+                source_durations[track_id] = source_duration
                 used_start = float(adapted["source_start_sec"])
                 used_duration = float(adapted["duration_sec"])
                 used_end = used_start + used_duration
@@ -215,15 +256,33 @@ def main() -> None:
                     raise RuntimeError(
                         f"Declared render window exceeds source duration: end={used_end:.6f}s source={source_duration:.6f}s"
                     )
+                original_measurements[track_id] = measure_source_lufs(path)
+                clip_path = temp_dir / f"{track_id}-render-window.mp3"
+                clip_duration, sample_rate, channels = derive_render_clip(path, clip_path, used_start, used_duration)
+                derived[track_id] = clip_path
+                measurements[track_id] = measure_source_lufs(clip_path)
+                derived_meta[track_id] = {
+                    "source_start_sec": used_start,
+                    "duration_sec": used_duration,
+                    "encoded_duration_sec": clip_duration,
+                    "sample_rate_hz": sample_rate,
+                    "channels": channels,
+                    "codec": "MP3/libmp3lame",
+                    "quality_mode": "VBR q=0",
+                    "encoder": "ffmpeg -ss after input, -t exact window, -map 0:a:0 -vn -map_metadata -1 -ar source_rate -ac source_channels -c:a libmp3lame -q:a 0",
+                }
+                used_lufs, used_tp = measurements[track_id]
                 print(
-                    f"::notice::FMA_DURATION id={source_row['id']} source_duration_sec={source_duration:.6f} "
-                    f"source_sha256={source_row['sha256']} source_start_sec={used_start:.6f} "
-                    f"render_window_sec={used_duration:.3f} render_end_sec={used_end:.6f} "
-                    f"unused_tail_sec={max(0.0, source_duration - used_end):.6f}",
+                    f"::notice::FMA_DERIVED id={track_id} source_sha256={source_row['sha256']} "
+                    f"source_bytes={len(path.read_bytes())} source_duration_sec={source_duration:.6f} "
+                    f"source_start_sec={used_start:.6f} used_duration_sec={used_duration:.3f} "
+                    f"unused_tail_sec={max(0.0, source_duration - used_end):.6f} "
+                    f"derived_sha256={sha(clip_path.read_bytes())} derived_bytes={clip_path.stat().st_size} "
+                    f"derived_duration_sec={clip_duration:.6f} sample_rate_hz={sample_rate} channels={channels} "
+                    f"source_lufs_i={original_measurements[track_id][0]:.2f} source_tp_dbtp={original_measurements[track_id][1]:.2f} "
+                    f"derived_lufs_i={used_lufs:.2f} derived_tp_dbtp={used_tp:.2f}",
                     flush=True
                 )
-                measurements[source_row["id"]] = measure_source_lufs(path)
-                print(f"FMA_MEASURED {source_row['id']} source_lufs_i={measurements[source_row['id']][0]:.2f} source_true_peak_dbtp={measurements[source_row['id']][1]:.2f}", flush=True)
             except Exception as exc:
                 failures.append(f"{source_row['id']}: {exc}")
         if failures:
@@ -243,22 +302,34 @@ def main() -> None:
         for source_row, recipe_row, adapted in zip(source_rows, recipe_rows, adapted_rows):
             number = int(adapted["numero"])
             filename = f"{number:02d}.mp3"
-            plain = downloaded[source_row["id"]].read_bytes()
+            source_id = source_row["id"]
+            original = originals[source_id].read_bytes()
+            original_sha = sha(original)
+            if original_sha != adapted["source_sha256"]:
+                raise SystemExit(f"Original source hash changed after verification for {source_id}")
+            plain = derived[source_id].read_bytes()
             actual = sha(plain)
-            if actual != adapted["source_sha256"]:
-                raise SystemExit(f"Source hash changed after verification for {source_row['id']}")
             iv = hashlib.sha256(f"{TEMPLATE_ID}|{VERSION}|{filename}|iv".encode()).digest()[:12]
             vault_name = filename + ".vault"
             (library_dir / vault_name).write_bytes(seal(plain, number, iv))
-            source_lufs, source_tp = measurements[source_row["id"]]
+            source_lufs, source_tp = measurements[source_id]
+            original_lufs, original_tp = original_measurements[source_id]
+            metadata = derived_meta[source_id]
             library_tracks.append({
-                "numero": number, "candidate_id": source_row["id"],
+                "numero": number, "candidate_id": source_id,
                 "resource": f"audio/pistes/{filename}", "vault": vault_name,
                 "iv_b64": base64.b64encode(iv).decode("ascii"),
-                "sha256": actual, "bytes": len(plain),
+                "sha256": actual, "derived_sha256": actual, "bytes": len(plain),
+                "source_sha256": original_sha, "source_bytes": len(original),
+                "source_duration_s": source_durations[source_id],
                 "source_debut_s": adapted["source_start_sec"],
+                "resource_debut_s": 0.0,
                 "duration_s": adapted["duration_sec"],
+                "derived_duration_s": metadata["encoded_duration_sec"],
+                "derivation": metadata,
                 "source_lufs_i": source_lufs, "source_true_peak_dbtp": source_tp,
+                "original_source_lufs_i": original_lufs,
+                "original_source_true_peak_dbtp": original_tp,
                 "target_lufs_i": adapted["target_lufs_i"],
                 "target_true_peak_dbtp": adapted["true_peak_dbtp"],
                 "titre": source_row["titre"], "artiste": source_row["auteur"],
@@ -271,14 +342,21 @@ def main() -> None:
             "audio_profile": adaptation["audio_profile"],
             "adaptation_version": adaptation["adaptation_version"],
             "cipher": "HMAC_SHA256_CTR_V1",
-            "note": "Beauty-only sealed FMA library; no plaintext MP3 is packaged.",
+            "note": "Beauty-only sealed FMA render-window clips; original FMA MP3 hashes and full-source measurements are retained as provenance; no plaintext MP3 is packaged.",
+            "derivation_policy": "verified FMA original -> exact declared start and 30-second window -> MP3 libmp3lame VBR q=0 at original sample rate/channels -> derived hash and segment loudness/true-peak measurement -> seal derived clip only",
             "rotation": "A-B-C-D-A; commit only after verified successful render",
             "tracks": library_tracks
         }
         (library_dir / "library.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"BEAUTY_T1_MUSIC_LIBRARY_READY {library_dir} tracks={len(library_tracks)}")
         for row in library_tracks:
-            print(f"SEALED {row['candidate_id']} source_sha256={row['sha256']} bytes={row['bytes']} start={row['source_debut_s']} target_lufs={row['target_lufs_i']} target_dbtp={row['target_true_peak_dbtp']}")
+            print(
+                f"SEALED {row['candidate_id']} source_sha256={row['source_sha256']} "
+                f"derived_sha256={row['sha256']} bytes={row['bytes']} "
+                f"source_start={row['source_debut_s']} resource_start={row['resource_debut_s']} "
+                f"duration={row['duration_s']} derived_lufs={row['source_lufs_i']} "
+                f"target_lufs={row['target_lufs_i']} target_dbtp={row['target_true_peak_dbtp']}"
+            )
 
 
 if __name__ == "__main__":
