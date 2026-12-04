@@ -189,12 +189,13 @@ object BeautyT1PlanParser {
             transitions = transitions,
             textOverlay = textOverlay,
             colorMode = "source_native",
-            // The source plan explicitly disables audio (`no_stream`); keep the historic
-            // catalogue/profile name in sourcePlanJson, but do not activate a playable track.
+            // Keep the source plan unchanged and leave its unavailable music profile inactive.
+            // The Android production request nevertheless retains the real CameraX audio tracks,
+            // per the app contract; no reference MP4 or unverified substitute becomes a soundtrack.
             audioProfileId = "",
             requiredCapabilities = required,
             unknownCapabilities = unknown,
-            includeCaptureAudio = false,
+            includeCaptureAudio = true,
             sourcePlanJson = json.toString()
         )
     }

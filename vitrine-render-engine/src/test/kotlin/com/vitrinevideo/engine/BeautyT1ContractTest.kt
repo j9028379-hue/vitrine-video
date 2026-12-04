@@ -40,7 +40,7 @@ class BeautyT1ContractTest {
         assertEquals(JSONObject(planRaw).toString(), JSONObject(validated.plan.sourcePlanJson).toString())
         assertTrue(validated.plan.unknownCapabilities.isEmpty())
         assertTrue(validated.plan.textOverlay != null)
-        assertFalse(validated.plan.includeCaptureAudio)
+        assertTrue(validated.plan.includeCaptureAudio)
         assertEquals("", validated.plan.audioProfileId)
         assertEquals(listOf("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12"),
             validated.plan.scenes.flatMap { it.shots }.map { it.shotId })
@@ -134,7 +134,7 @@ class BeautyT1ContractTest {
         val actionChoice = overlay.windows.first { it.fieldKey == "contact_or_city" }
         assertEquals("Kandi", TextFieldResolver.resolveFieldText(actionChoice, overlay, merchant))
         assertEquals("+229 01 00 00 00", TextFieldResolver.resolveFieldText(actionChoice, overlay, withContact))
-        assertFalse(pkg.renderPlan.includeCaptureAudio)
+        assertTrue(pkg.renderPlan.includeCaptureAudio)
         assertEquals(null, pkg.audioProfile)
         assertTrue(pkg.resolvePackageRelative("ingenierie/plan.json").isFile)
         assertTrue(pkg.resolvePackageRelative("assets/fonts/PinyonScript-Regular.ttf").isFile)
