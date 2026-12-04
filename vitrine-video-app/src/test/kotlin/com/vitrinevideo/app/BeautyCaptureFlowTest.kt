@@ -210,7 +210,7 @@ class BeautyCaptureFlowTest {
         assertTrue(bridge.contains("service: val(\"q-produit\")"))
         assertFalse(bridge.substring(bridge.indexOf("if ([\"b1\", \"b2\", \"b4\"]"), bridge.indexOf("if (activeTemplateFormat === \"t4\")")).contains("demonstration:"))
         val beautySelectionStart = bridge.indexOf("if (fmt.startsWith(\"b\"))")
-        val beautySelectionEnd = bridge.indexOf("\n          }\n        },\n        true\n      );", beautySelectionStart)
+        val beautySelectionEnd = bridge.indexOf("} else {", beautySelectionStart)
         assertTrue(beautySelectionStart >= 0 && beautySelectionEnd > beautySelectionStart)
         assertFalse(bridge.substring(beautySelectionStart, beautySelectionEnd).contains("getSavedResponsesJson"))
         assertTrue(hostCss.contains("object-fit: contain !important"))
