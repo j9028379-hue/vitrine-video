@@ -353,7 +353,7 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun officialWebFlowUsesNativeCaptureAndDoesNotLaunchBeautyMontage() {
+    fun officialWebFlowUsesNativeCaptureAndRoutesBeautyT1ToUniversalMontage() {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
@@ -368,9 +368,12 @@ class BeautyCaptureFlowTest {
         assertTrue(html.contains("b4-commun"))
         assertTrue(bridge.contains("sector !== \"beaute\""))
         assertTrue(bridge.contains("window.VitrineAndroid.openSceneCamera(sceneIdx)"))
-        assertTrue(bridge.contains("BEAUTE-\${String(window.__vitrineFlow"))
+        assertTrue(bridge.contains("BEAUTE-T1"))
         assertTrue(mainActivity.contains("TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)"))
         assertTrue(mainActivity.contains("setBeautyCaptureComplete()"))
         assertTrue(mainActivity.contains("openSceneCamera(sceneIndex)"))
+        assertTrue(mainActivity.contains("launchRealMontageRender()"))
+        assertTrue(mainActivity.contains("engine.renderPackage("))
+        assertFalse(TemplateCatalogue.isBeautyCaptureOnly(TemplateCatalogue.BEAUTY_COIFFEUR_T1))
     }
 }
