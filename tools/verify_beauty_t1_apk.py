@@ -108,6 +108,20 @@ def main() -> None:
         source_rushes = json_entry(package, "ingenierie/media-hashes.json")["files"]
         if [row["id"] for row in source_rushes] != EXPECTED_MEDIA:
             fail("les quatre MP4 de référence ne correspondent pas aux IDs sources")
+        reference_catalog = json_entry(package, "audio/catalogue-reference.json")
+        reference_tracks = reference_catalog.get("tracks", [])
+        if reference_catalog.get("render_policy") != "reference_only_not_a_music_source" or reference_catalog.get("media_embedded") is not False:
+            fail("le catalogue de référence doit rester metadata-only et no-stream")
+        if [row.get("id") for row in reference_tracks] != EXPECTED_MEDIA or len(reference_tracks) != 4:
+            fail("le catalogue metadata-only ne contient pas les quatre sources attendues")
+        for row, proof in zip(reference_tracks, source_rushes):
+            expected_source = f"test-fixtures/beauty-t1-source/T1/media/afrobeat/{row['id']}.mp4"
+            if row.get("source_file") != expected_source or row.get("usage") != "reference_only_no_stream":
+                fail(f"provenance/usage incorrecte pour {row.get('id')}")
+            if row.get("sha256") != proof.get("sha256") or row.get("bytes") != proof.get("bytes"):
+                fail(f"hash/taille de référence incorrects pour {row.get('id')}")
+        if any(name.startswith("audio/reference/") and name.lower().endswith(".mp4") for name in package.namelist()):
+            fail("un master MP4 reference-only fuit dans le package de production")
 
         adaptation = json_entry(package, "ingenierie/android-audio-adaptation-v1.json")
         if adaptation.get("schema") != "vv.android.beaute.t1.audio-adaptation/1":

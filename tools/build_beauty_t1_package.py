@@ -229,20 +229,22 @@ def build_files() -> dict[str, bytes]:
         assert sha(raw) == expected["sha256"] == recipe_row["video_sha256"]
         assert track["licence"] == expected["license"] == "https://creativecommons.org/licenses/by/4.0/"
         assert track["content_id"] == expected["content_id"] == "non-verifie"
-        rel = f"audio/reference/{track_id}.mp4"
-        files[rel] = raw
+        # Keep the complete, hash-verified source masters in the engineering fixture tree,
+        # but package only their provenance. They are explicitly not runtime music inputs.
         media_catalog.append({
             "id": track_id, "titre": track["titre"], "auteur": track["auteur"],
             "source": track["source"], "licence": track["licence"],
             "content_id": track["content_id"], "sha256": expected["sha256"],
-            "bytes": expected["bytes"], "resource": rel,
+            "bytes": expected["bytes"],
+            "source_file": f"test-fixtures/beauty-t1-source/T1/media/afrobeat/{track_id}.mp4",
             "usage": "reference_only_no_stream", "video_sha256": recipe_row["video_sha256"]
         })
     files["audio/catalogue-reference.json"] = dump({
         "schema": "vitrine.beaute.t1.music-reference/1",
         "template_id": "BEAUTE-T1", "version": VERSION,
-        "status": "reference MP4 catalogue only; playable FMA audio is declared separately; Content ID remains unverified",
+        "status": "provenance metadata only; source MP4 masters stay in engineering fixtures; playable FMA audio is declared separately; Content ID remains unverified",
         "rotation_enabled": False, "render_policy": "reference_only_not_a_music_source",
+        "media_embedded": False,
         "tracks": media_catalog
     })
 

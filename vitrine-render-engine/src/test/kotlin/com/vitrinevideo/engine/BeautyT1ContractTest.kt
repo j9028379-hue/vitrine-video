@@ -160,9 +160,17 @@ class BeautyT1ContractTest {
         assertTrue(pkg.audioProfile!!.voiceApproved)
         assertTrue(pkg.resolvePackageRelative("ingenierie/plan.json").isFile)
         assertTrue(pkg.resolvePackageRelative("assets/fonts/PinyonScript-Regular.ttf").isFile)
-        listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362").forEach { id ->
-            val media = pkg.resolvePackageRelative("audio/reference/$id.mp4")
-            assertTrue(media.isFile && media.length() > 0L)
+        val referenceCatalog = JSONObject(pkg.resolvePackageRelative("audio/catalogue-reference.json").readText())
+        assertEquals("reference_only_not_a_music_source", referenceCatalog.getString("render_policy"))
+        assertFalse(referenceCatalog.getBoolean("media_embedded"))
+        val referenceTracks = referenceCatalog.getJSONArray("tracks")
+        assertEquals(listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362"),
+            (0 until referenceTracks.length()).map { referenceTracks.getJSONObject(it).getString("id") })
+        for (i in 0 until referenceTracks.length()) {
+            val row = referenceTracks.getJSONObject(i)
+            assertEquals("reference_only_no_stream", row.getString("usage"))
+            assertEquals("test-fixtures/beauty-t1-source/T1/media/afrobeat/${row.getString("id")}.mp4", row.getString("source_file"))
+            assertFalse(pkg.resolvePackageRelative("audio/reference/${row.getString("id")}.mp4").exists())
         }
         listOf("BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUSE-T1", "BEAUTE-ESTHETICIENNE-T1").forEach { sessionId ->
             assertTrue(BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionId))
