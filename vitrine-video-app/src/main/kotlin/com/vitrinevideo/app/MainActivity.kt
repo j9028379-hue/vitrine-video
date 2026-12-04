@@ -1409,7 +1409,7 @@ class MainActivity : AppCompatActivity() {
                                 // Internal stage/code stays in the diagnostics log.
                                 android.util.Log.e(
                                     "VitrineRender",
-                                    "[${error.error.stage}/${error.error.code}] ${error.error.message}"
+                                    "[${error.error.stage}/${error.error.code}] ${error.error.message}; errorCode=${error.error.errorCode}; causeClass=${error.error.causeClass}; causeChain=${error.error.causeChain}"
                                 )
                                 showRenderError(error.error.message)
                             }
@@ -1421,7 +1421,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         android.util.Log.e(
                             "VitrineRender",
-                            "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}"
+                            "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}; errorCode=${outcome.error.errorCode}; causeClass=${outcome.error.causeClass}; causeChain=${outcome.error.causeChain}"
                         )
                         showRenderError(outcome.error.message)
                     }

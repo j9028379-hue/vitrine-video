@@ -255,6 +255,10 @@ body {
 /* The source already contains its CTA. Keep only an invisible hit target aligned
    over it; never paint a second button or caption over the reference. */
 #s-intro:not(.is-english) .home-start-group {
+  /* Keep the invisible hit target anchored to the full intro screen. The shared
+     English layout makes this group a relative flex item; without this explicit
+     absolute positioning the French button's percentage geometry collapses. */
+  position: absolute !important;
   inset: 0 !important;
   z-index: 7 !important;
   gap: 0 !important;
@@ -356,8 +360,9 @@ body {
   min-height: clamp(54px, 7.6vh, 66px) !important;
   padding: 13px 16px !important;
   gap: 10px !important;
-  background: #14265D !important;
-  color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  color: #F05B00 !important;
+  box-shadow: 0 8px 18px rgba(255, 106, 0, .20), 0 3px 8px rgba(20, 38, 93, .16) !important;
 }
 
 .home-start-group .home-start-button span,
@@ -366,7 +371,12 @@ body {
   line-height: 1.18 !important;
   white-space: normal !important;
   text-align: center !important;
-  color: #FFFFFF !important;
+  color: #F05B00 !important;
+}
+
+.home-start-group .home-start-button .arrow,
+#s-intro.is-english .home-start-group .home-start-button .arrow {
+  color: #F05B00 !important;
 }
 
 .home-start-subline {
