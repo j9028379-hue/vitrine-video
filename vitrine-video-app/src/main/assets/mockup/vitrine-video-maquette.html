@@ -1913,7 +1913,7 @@ body{
   };
 
   /* ---------- 2. État de l'application -------------------- */
-  const state = { lang: "fr", sector: null, specialty: null, format: "t1", selectedFormat: null, answers: {} };
+  const state = { lang: "fr", sector: null, specialty: null, format: null, selectedFormat: null, answers: {} };
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1991,8 +1991,8 @@ body{
         goTo("s-formats", false);
       } else if (state.sector === "beaute") {
         state.specialty = state.specialty || "coiffeuse";
-        state.format = "b1";
-        state.selectedFormat = "b1";
+        state.format = null;
+        state.selectedFormat = null;
         applyFormatCardSelection();
         syncBeautySpecialtySelection();
         goTo("s-specialty", false);
@@ -2007,7 +2007,7 @@ body{
   });
   $("#specialty-back").addEventListener("click",()=>goTo("s-sector",true));
   $$("#s-specialty .beauty-specialty").forEach(card=>card.addEventListener("click",()=>{
-    if(state.specialty!==card.dataset.specialty){state.format="b1";state.selectedFormat="b1";applyFormatCardSelection();}
+    if(state.specialty!==card.dataset.specialty){state.format=null;state.selectedFormat=null;applyFormatCardSelection();}
     state.specialty=card.dataset.specialty;
     syncBeautySpecialtySelection();
   }));

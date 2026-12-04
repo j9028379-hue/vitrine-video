@@ -6,17 +6,27 @@ import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.CaptureSource
 import com.vitrinevideo.app.flow.MockupResponseMapper
 import com.vitrinevideo.app.flow.TemplateCatalogue
+import com.vitrinevideo.engine.capture.CaptureDurationPolicy
+import com.vitrinevideo.engine.capture.SceneCaptureDescriptor
+import com.vitrinevideo.engine.form.TemplateJobAssembler
+import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.FileInputStream
 import java.security.MessageDigest
 
 /** Beauty T1 shared-package routing; T2/T4 remain capture-only. */
 class BeautyCaptureFlowTest {
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
     private fun assetsRoot(): File {
         val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
         return candidates.firstOrNull { it.isDirectory }
@@ -74,6 +84,98 @@ class BeautyCaptureFlowTest {
 
         val alreadyCanonical = linkedMapOf("salon" to "Atelier", "service" to "Soin", "prix" to "")
         assertEquals(alreadyCanonical, MockupResponseMapper.normalizeRawResponses(alreadyCanonical, TemplateCatalogue.BEAUTY_COIFFEUR_T1))
+        assertEquals(
+            mapOf("salon" to "Atelier", "service" to "Soin"),
+            MockupResponseMapper.normalizeRawResponses(
+                mapOf("salon" to "Atelier", "demonstration" to "Soin"),
+                TemplateCatalogue.BEAUTY_COIFFEUR_T1
+            )
+        )
+        assertEquals(
+            "Prestation explicite",
+            MockupResponseMapper.normalizeRawResponses(
+                mapOf("service" to "Prestation explicite", "demonstration" to "alias obsolète"),
+                TemplateCatalogue.BEAUTY_COIFFEUR_T1
+            )["service"]
+        )
+    }
+
+    @Test
+    fun beautyT1FormAnswersAssembleThroughTheSharedPackageAndUniversalRenderJob() {
+        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        val pkg = FileInputStream(pkgFile).use {
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-package"))
+        }
+        val formAnswers = """{
+            "nom":"Studio Kandi",
+            "produit":"Nattes collées",
+            "quartier":"Kandi",
+            "whatsapp":"",
+            "prix":""
+        }""".trimIndent()
+        val responses = MockupResponseMapper.parseFromWebJson(formAnswers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), responses.keys)
+        assertEquals("Studio Kandi", responses["salon"])
+        assertEquals("Nattes collées", responses["service"])
+        assertEquals("", responses["contact"])
+        assertEquals("", responses["prix"])
+
+        val sessionId = "beauty-t1-session"
+        val captures = pkg.renderPlan.scenes.mapIndexed { index, scene ->
+            val file = tempFolder.newFile("beauty-s${index + 1}.mp4").apply { writeText("capture-$index") }
+            SceneCaptureDescriptor(
+                sessionId = sessionId,
+                templateId = pkg.templateId,
+                templateVersion = pkg.version,
+                sceneId = scene.id,
+                localVideoPath = file.absolutePath,
+                durationUs = CaptureDurationPolicy.requiredDurationUs(scene, pkg.renderPlan.fps) + 1_000_000L,
+                width = 720,
+                height = 1280,
+                rotation = 0,
+                audioPresent = true,
+                validatedByMerchant = true
+            )
+        }
+        val assembled = TemplateJobAssembler.assemble(
+            pkg = pkg,
+            sessionId = sessionId,
+            rawResponses = responses,
+            captures = captures,
+            outputDir = tempFolder.newFolder("beauty-render-output"),
+            rotationDbFile = tempFolder.newFile("beauty-rotation.db")
+        )
+        assertEquals(listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
+        val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
+        assertEquals("Studio Kandi", merchantPayload.getString("salon"))
+        assertEquals("Nattes collées", merchantPayload.getString("service"))
+        assertEquals("", merchantPayload.getString("contact"))
+        assertEquals("", merchantPayload.getString("prix"))
+        assertFalse(merchantPayload.has("demonstration"))
+        assertEquals(12, pkg.renderPlan.scenes.sumOf { it.shots.size })
+        assertEquals(responses, assembled.renderRequest.responses)
+    }
+
+    @Test
+    fun beautyFormKeepsOnlySalonAndServiceRequiredAndDoesNotPreselectB1() {
+        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
+        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
+        val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
+        assertTrue(html.contains("const state = { lang: \"fr\", sector: null, specialty: null, format: null, selectedFormat: null"))
+        assertFalse(html.contains("state.format = \"b1\";state.selectedFormat=\"b1\""))
+        assertTrue(html.contains("{id:\"q-nom\",fr:\"Quel est le nom de ton salon ou de ton activité ?\""))
+        assertTrue(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
+        assertTrue(html.contains("id:\"q-quartier\",fr:\"Dans quelle ville se trouve ton salon ?\",en:\"Dans quelle ville se trouve ton salon ?\",placeholder:\"Cotonou\",required:false"))
+        assertTrue(html.contains("id:\"q-whatsapp\",fr:\"Quel est ton numéro WhatsApp ou téléphone ?\",en:\"Quel est ton numéro WhatsApp ou téléphone ?\",placeholder:\"+229 XX XX XX XX\",required:false"))
+        assertTrue(html.contains("id:\"q-prix\",fr:\"Quel prix souhaites-tu afficher pour cette prestation ?\",en:\"Quel prix souhaites-tu afficher pour cette prestation ?\",placeholder:\"À partir de 2 500 FCFA\",required:false"))
+        assertTrue(bridge.contains("salon: val(\"q-nom\")"))
+        assertTrue(bridge.contains("service: val(\"q-produit\")"))
+        assertFalse(bridge.substring(bridge.indexOf("if ([\"b1\", \"b2\", \"b4\"]"), bridge.indexOf("if (activeTemplateFormat === \"t4\")")).contains("demonstration:"))
+        assertTrue(hostCss.contains("object-fit: contain !important"))
+        assertFalse(hostCss.contains("#s-intro .intro-reference-image {\n  display: none !important;"))
+        assertTrue(hostCss.contains("--safe-top"))
+        assertTrue(hostCss.contains("--safe-bottom"))
+        assertTrue(hostCss.contains("--kb-bottom"))
     }
 
     @Test

@@ -236,15 +236,53 @@ body {
   background: #F65A00 !important;
 }
 
-#s-intro .intro-reference-image {
-  display: none !important;
-}
-
-#s-intro .intro-refresh-bg {
+/* Keep the supplied French reference intact on Android. The entire source image
+   stays visible; any small aspect-ratio remainder uses its orange edge color. */
+#s-intro:not(.is-english) .intro-reference-image {
   display: block !important;
 }
 
-#s-intro .intro-refresh-scroll {
+#s-intro:not(.is-english) .intro-reference-image img {
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+#s-intro:not(.is-english) .intro-refresh-bg,
+#s-intro:not(.is-english) .intro-refresh-scroll {
+  display: none !important;
+}
+
+/* The source already contains its CTA. Keep only an invisible hit target aligned
+   over it; never paint a second button or caption over the reference. */
+#s-intro:not(.is-english) .home-start-group {
+  inset: 0 !important;
+  z-index: 7 !important;
+  gap: 0 !important;
+}
+
+#s-intro:not(.is-english) .home-start-group .home-start-subline {
+  display: none !important;
+}
+
+#s-intro:not(.is-english) .home-start-group .home-start-button {
+  position: absolute !important;
+  left: 6% !important;
+  bottom: 5.7% !important;
+  width: 88% !important;
+  height: 9% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: transparent !important;
+  box-shadow: none !important;
+}
+
+#s-intro:not(.is-english) .home-start-group .home-start-button span,
+#s-intro:not(.is-english) .home-start-group .home-start-button .arrow {
+  display: none !important;
+}
+
+#s-intro.is-english .intro-refresh-scroll {
   display: flex !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;

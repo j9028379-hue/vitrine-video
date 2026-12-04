@@ -15,7 +15,8 @@
     error: ""
   };
   let guideAudioListener = null;
-  let activeTemplateFormat = "t1";
+  // A template becomes active only after an explicit card choice.
+  let activeTemplateFormat = "";
 
   function applyGuideAudioSnapshot(raw) {
     if (!raw || typeof raw !== "object") return;
@@ -168,6 +169,13 @@
       const el = document.getElementById(id);
       return el ? String(el.value) : "";
     };
+    if (["b1", "b2", "b4"].includes(activeTemplateFormat)) return {
+      salon: val("q-nom"),
+      service: val("q-produit"),
+      ville: val("q-quartier"),
+      contact: val("q-whatsapp"),
+      prix: val("q-prix")
+    };
     if (activeTemplateFormat === "t4") return {
       commerce: val("q-nom"),
       produit: val("q-produit"),
@@ -237,14 +245,14 @@
         el.value = v;
       }
     };
-    setVal("q-nom", resp.nom || resp.commerce || "");
-    setVal("q-produit", resp.produit || resp.offre || "");
+    setVal("q-nom", resp.salon || resp.nom || resp.commerce || "");
+    setVal("q-produit", resp.service || resp.produit || resp.offre || resp.demonstration || "");
     setVal("q-prix", resp.prix || resp.habituel || "");
     setVal("q-promo", resp.promo || "");
     setVal("q-fin", resp.fin || "");
     setVal("q-accroche", resp.accroche || resp.contenu || resp.demonstration || "");
-    setVal("q-quartier", resp.quartier || resp.localisation || "");
-    setVal("q-whatsapp", resp.whatsapp || "");
+    setVal("q-quartier", resp.ville || resp.quartier || resp.localisation || "");
+    setVal("q-whatsapp", resp.contact || resp.whatsapp || "");
   }
 
   function syncGuideBadge() {
@@ -512,6 +520,7 @@
       } catch (_) {}
     },
     resetSessionToBlank: function (targetScreenId) {
+      activeTemplateFormat = "";
       clearFormInputs();
       const audio = document.getElementById("guide-audio");
       if (audio) {

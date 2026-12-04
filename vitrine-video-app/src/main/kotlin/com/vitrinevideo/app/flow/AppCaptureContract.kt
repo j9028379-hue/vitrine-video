@@ -134,6 +134,13 @@ object MockupResponseMapper {
                     val value = out.remove(legacy)
                     if (!out.containsKey(contract) && value != null) out[contract] = value
                 }
+                // `demonstration` is not a Beauty T1 merchant question. Accept it only
+                // as a legacy/internal alias for service, and never let it override the
+                // actual service answer supplied by the five-field form.
+                val legacyDemonstration = out.remove("demonstration")
+                if (!out.containsKey("service") && legacyDemonstration != null) {
+                    out["service"] = legacyDemonstration
+                }
             }
         }
         return out
