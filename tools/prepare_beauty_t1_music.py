@@ -195,7 +195,13 @@ def main() -> None:
             except Exception as exc:
                 failures.append(f"{source_row['id']}: {exc}")
         if failures:
-            raise SystemExit("Beauty T1 FMA resource preparation failed; no substitute tracks used:\n" + "\n".join(failures))
+            report = "Beauty T1 FMA resource preparation failed; no substitute tracks used:\n" + "\n".join(failures)
+            print(f"::error title=Beauty T1 exact FMA source verification::{report.replace(chr(10), '%0A')}", flush=True)
+            summary = Path(__import__("os").environ.get("GITHUB_STEP_SUMMARY", "/dev/null"))
+            if str(summary) != "/dev/null":
+                with summary.open("a", encoding="utf-8") as stream:
+                    stream.write("## Beauty T1 FMA source verification failed\\n\\n```text\\n" + report + "\\n```\\n")
+            raise SystemExit(report)
 
         library_dir = args.out / TEMPLATE_ID / VERSION
         if library_dir.exists():
