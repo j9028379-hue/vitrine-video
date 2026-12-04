@@ -1683,13 +1683,7 @@ class MainActivity : AppCompatActivity() {
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
-                if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(templateId) &&
-                    sessionManager.templateId == templateId && sessionManager.progression.isAllScenesValidated()
-                ) {
-                    sessionManager.startNewBlankSession(templateId)
-                } else {
-                    sessionManager.selectTemplate(templateId)
-                }
+                sessionManager.selectTemplate(templateId)
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }

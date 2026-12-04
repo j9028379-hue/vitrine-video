@@ -154,6 +154,15 @@ class BeautyT1ContractTest {
         }
         val catalogue = JSONObject(source("ingenierie/afrobeat.json"))
         val recipe = JSONObject(source("ingenierie/recette-sonore.json"))
+        val rushManifest = JSONObject(source("ingenierie/manifest-rushs.json"))
+        val rushes = rushManifest.getJSONArray("prises")
+        assertEquals(listOf("S1", "S2", "S3", "S4"), (0 until rushes.length()).map { rushes.getJSONObject(it).getString("id") })
+        assertEquals(listOf(6, 7, 7, 7), (0 until rushes.length()).map { rushes.getJSONObject(it).getInt("duree") })
+        for (i in 0 until rushes.length()) {
+            val rush = rushes.getJSONObject(i)
+            assertTrue(rush.getString("sha256").matches(Regex("^[0-9a-f]{64}$")))
+            assertTrue(rush.getJSONObject("source").getString("licence").contains("pexels.com/license"))
+        }
         val entries = catalogue.getJSONArray("pistes")
         val recipeTracks = recipe.getJSONArray("pistes")
         val mediaHashes = JSONObject(source("ingenierie/media-hashes.json")).getJSONArray("files")

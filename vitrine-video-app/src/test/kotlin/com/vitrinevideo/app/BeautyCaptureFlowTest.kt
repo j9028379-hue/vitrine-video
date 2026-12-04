@@ -5,6 +5,7 @@ import com.vitrinevideo.app.flow.CaptureProgressionStateMachine
 import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.CaptureSource
 import com.vitrinevideo.app.flow.MockupResponseMapper
+import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.engine.capture.CaptureDurationPolicy
 import com.vitrinevideo.engine.capture.SceneCaptureDescriptor
@@ -59,6 +60,21 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
+    fun explicitBeautyFormatSelectionStartsFreshEvenWhenTheSameTemplateWasPreviouslyUsed() {
+        val manager = SessionLifecycleManager(tempFolder.newFolder("beauty-session-lifecycle"))
+        manager.initialize()
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        val previousCreationId = manager.creationId
+        manager.updateResponses(mapOf("salon" to "Ancien salon", "service" to "Ancienne prestation"))
+
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+
+        assertEquals(TemplateCatalogue.BEAUTY_COIFFEUR_T1, manager.templateId)
+        assertTrue(previousCreationId != manager.creationId)
+        assertTrue(manager.responses.isEmpty())
+    }
+
+    @Test
     fun beautyT1MapsSharedFormAliasesToTheFiveOfficialContractKeysWithoutInventingValues() {
         val sharedForm = linkedMapOf(
             "nom" to "Studio",
@@ -98,6 +114,28 @@ class BeautyCaptureFlowTest {
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
             )["service"]
         )
+    }
+
+    @Test
+    fun demonstrationCompatibilityAliasReachesServiceThroughPackageValidationWithoutAnExtraField() {
+        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        val pkg = FileInputStream(pkgFile).use {
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"))
+        }
+        val aliasOnly = MockupResponseMapper.normalizeRawResponses(
+            mapOf("salon" to "Studio", "demonstration" to "Tresses"),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1
+        )
+        val validatedAlias = TemplateJobAssembler.validateResponses(pkg, aliasOnly)
+        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), validatedAlias.keys)
+        assertEquals("Tresses", validatedAlias["service"])
+        assertFalse("demonstration" in validatedAlias)
+
+        val explicitService = MockupResponseMapper.normalizeRawResponses(
+            mapOf("salon" to "Studio", "service" to "Coupe explicite", "demonstration" to "Ancienne valeur"),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1
+        )
+        assertEquals("Coupe explicite", TemplateJobAssembler.validateResponses(pkg, explicitService)["service"])
     }
 
     @Test
@@ -171,6 +209,10 @@ class BeautyCaptureFlowTest {
         assertTrue(bridge.contains("salon: val(\"q-nom\")"))
         assertTrue(bridge.contains("service: val(\"q-produit\")"))
         assertFalse(bridge.substring(bridge.indexOf("if ([\"b1\", \"b2\", \"b4\"]"), bridge.indexOf("if (activeTemplateFormat === \"t4\")")).contains("demonstration:"))
+        val beautySelectionStart = bridge.indexOf("if (fmt.startsWith(\"b\"))")
+        val beautySelectionEnd = bridge.indexOf("\n          }\n        },\n        true\n      );", beautySelectionStart)
+        assertTrue(beautySelectionStart >= 0 && beautySelectionEnd > beautySelectionStart)
+        assertFalse(bridge.substring(beautySelectionStart, beautySelectionEnd).contains("getSavedResponsesJson"))
         assertTrue(hostCss.contains("object-fit: contain !important"))
         assertFalse(hostCss.contains("#s-intro .intro-reference-image {\n  display: none !important;"))
         assertTrue(hostCss.contains("--safe-top"))

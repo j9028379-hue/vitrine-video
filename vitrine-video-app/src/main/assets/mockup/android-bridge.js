@@ -389,14 +389,21 @@
               : fmt.startsWith("b") ? `BEAUTE-${String(window.__vitrineFlow && window.__vitrineFlow.getSpecialty ? window.__vitrineFlow.getSpecialty() : "coiffeur").toUpperCase()}-${({ b1: "T1", b2: "T2", b4: "T4" })[fmt]}`
               : "COMMERCE-T3";
             window.VitrineAndroid.onTemplateSelected(packageId);
-            try {
-              const saved = JSON.parse(window.VitrineAndroid.getSavedResponsesJson() || "{}");
-              if (Object.keys(saved).length > 0) {
-                setTimeout(() => applyResponsesToDom(saved), 0);
-              } else {
-                setTimeout(clearFormInputs, 0);
-              }
-            } catch (_) {}
+            if (fmt.startsWith("b")) {
+              // An explicit Beauty format choice is a fresh creation, not a resume action.
+              // Do not read saved answers here: onTemplateSelected is marshalled to Android's
+              // main thread, so a synchronous read could race and expose the previous session.
+              setTimeout(clearFormInputs, 0);
+            } else {
+              try {
+                const saved = JSON.parse(window.VitrineAndroid.getSavedResponsesJson() || "{}");
+                if (Object.keys(saved).length > 0) {
+                  setTimeout(() => applyResponsesToDom(saved), 0);
+                } else {
+                  setTimeout(clearFormInputs, 0);
+                }
+              } catch (_) {}
+            }
           }
         },
         true

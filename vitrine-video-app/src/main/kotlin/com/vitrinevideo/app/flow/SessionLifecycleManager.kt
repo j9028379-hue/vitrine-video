@@ -85,10 +85,16 @@ class SessionLifecycleManager(
 
     fun getConsumedCaptureHashes(): Set<String> = consumedCaptureHashes.toSet()
 
-    /** Starts an isolated blank session when the merchant changes between supported templates. */
+    /**
+     * Starts a blank session when the merchant explicitly selects a different template.
+     * Beauty format cards always start fresh, even when the same specialty/format was used
+     * before; a previous beauty session must never repopulate the new form or capture flow.
+     */
     fun selectTemplate(newTemplateId: String) {
         require(TemplateCatalogue.isSupported(newTemplateId)) { "Gabarit non pris en charge: $newTemplateId" }
-        if (templateId != newTemplateId) startNewBlankSession(newTemplateId)
+        if (templateId != newTemplateId || newTemplateId in TemplateCatalogue.BEAUTY_IDS) {
+            startNewBlankSession(newTemplateId)
+        }
     }
 
     /**
