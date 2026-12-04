@@ -136,7 +136,7 @@
       beautyCard.removeAttribute("data-soon-label");
       beautyCard.classList.remove("is-soon");
     }
-    // Active templates: Commerce, capture-only Beauty T1/T2/T4, and Restauration.
+    // Active templates: Commerce, renderable Beauty T1 plus capture-only Beauty T2/T4, and Restauration.
     document.querySelectorAll('.format-card[data-format="t1"], .format-card[data-format="t2"], .format-card[data-format="t3"], .format-card[data-format="t4"], .format-card[data-format="b1"], .format-card[data-format="b2"], .format-card[data-format="b4"], .format-card[data-format="r1"], .format-card[data-format="r2"], .format-card[data-format="r3"], .format-card[data-format="r4"]').forEach((card) => {
       card.removeAttribute("data-coming-soon");
       card.removeAttribute("data-soon-label");
@@ -334,6 +334,19 @@
       });
     }
 
+    // On Android, make the overlaid poster CTA an explicit screen transition instead of
+    // relying only on the mockup's generic next-index handler (which can drift after reset).
+    const introNext = document.getElementById("intro-next");
+    if (introNext) {
+      introNext.addEventListener("click", (e) => {
+        if (!hasBridge()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (window.__vitrineFlow) window.__vitrineFlow.goTo("s-sector", false);
+        notifyActiveScreen();
+      }, true);
+    }
+
     // Keep only sectors with an official app flow enabled; Beauty now routes to capture.
     document.querySelectorAll("#s-sector .card").forEach((card) => {
       card.addEventListener(
@@ -356,58 +369,49 @@
       );
     });
 
-    // Keep unsupported templates gated; Beauty T1/T2/T4 route to capture only (not rendering).
-    const formatsWrap = document.querySelector("#s-formats .formats");
-    if (formatsWrap) {
-      formatsWrap.addEventListener(
-        "click",
-        (e) => {
-          const card = e.target.closest(".format-card");
-          if (!card) return;
-          const fmt = card.dataset.format || card.id.replace(/^format-/, "");
-          if (!["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "b1", "b2", "b4"].includes(fmt)) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            const fr = getCurrentLang() === "fr";
-            showToast(
-              "format-toast",
-              fr
-                ? "Ce gabarit sera ajouté prochainement. Choisis un gabarit disponible dans ce secteur."
-                : "This template will be added soon. Choose an available template in this sector."
-            );
-            return;
-          }
-          activeTemplateFormat = fmt;
-          if (hasBridge()) {
-            const packageId = fmt === "r1" ? "RESTAURATION-T1"
-              : fmt === "r2" ? "RESTAURATION-T2"
-              : fmt === "r3" ? "RESTAURATION-T3"
-              : fmt === "r4" ? "RESTAURATION-T5"
-              : fmt === "t1" ? "COMMERCE-T1"
-              : fmt === "t2" ? "COMMERCE-T2"
-              : fmt === "t4" ? "COMMERCE-T4"
-              : fmt.startsWith("b") ? `BEAUTE-${String(window.__vitrineFlow && window.__vitrineFlow.getSpecialty ? window.__vitrineFlow.getSpecialty() : "coiffeur").toUpperCase()}-${({ b1: "T1", b2: "T2", b4: "T4" })[fmt]}`
-              : "COMMERCE-T3";
-            window.VitrineAndroid.onTemplateSelected(packageId);
-            if (fmt.startsWith("b")) {
-              // An explicit Beauty format choice is a fresh creation, not a resume action.
-              // Do not read saved answers here: onTemplateSelected is marshalled to Android's
-              // main thread, so a synchronous read could race and expose the previous session.
-              setTimeout(clearFormInputs, 0);
-            } else {
-              try {
-                const saved = JSON.parse(window.VitrineAndroid.getSavedResponsesJson() || "{}");
-                if (Object.keys(saved).length > 0) {
-                  setTimeout(() => applyResponsesToDom(saved), 0);
-                } else {
-                  setTimeout(clearFormInputs, 0);
-                }
-              } catch (_) {}
-            }
-          }
-        },
-        true
-      );
+    // Selection must be recorded before the form's bubbling handler navigates. Beauty's
+    // tappable reference-image hotspots do not live inside .formats, so delegate at #s-formats.
+    const formatsScreen = document.getElementById("s-formats");
+    if (formatsScreen) {
+      formatsScreen.addEventListener("click", (e) => {
+        const target = e.target.closest(".format-card, .beauty-hotspot[data-format]");
+        if (!target) return;
+        const fmt = target.dataset.format || target.id.replace(/^format-/, "");
+        if (!["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "b1", "b2", "b4"].includes(fmt)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const fr = getCurrentLang() === "fr";
+          showToast("format-toast", fr
+            ? "Ce gabarit sera ajouté prochainement. Choisis un gabarit disponible dans ce secteur."
+            : "This template will be added soon. Choose an available template in this sector.");
+          return;
+        }
+        activeTemplateFormat = fmt;
+        if (!hasBridge()) return;
+        const specialty = String(window.__vitrineFlow && window.__vitrineFlow.getSpecialty
+          ? window.__vitrineFlow.getSpecialty() : "coiffeur").toLowerCase();
+        const packageId = fmt === "r1" ? "RESTAURATION-T1"
+          : fmt === "r2" ? "RESTAURATION-T2"
+          : fmt === "r3" ? "RESTAURATION-T3"
+          : fmt === "r4" ? "RESTAURATION-T5"
+          : fmt === "t1" ? "COMMERCE-T1"
+          : fmt === "t2" ? "COMMERCE-T2"
+          : fmt === "t4" ? "COMMERCE-T4"
+          : fmt === "b1" ? "BEAUTE-T1"
+          : fmt.startsWith("b") ? `BEAUTE-${specialty.toUpperCase()}-${({ b2: "T2", b4: "T4" })[fmt]}`
+          : "COMMERCE-T3";
+        window.VitrineAndroid.onTemplateSelected(packageId);
+        if (fmt.startsWith("b")) {
+          // This is always a fresh Beauty creation. Never restore another session's answers.
+          setTimeout(clearFormInputs, 0);
+        } else {
+          try {
+            const saved = JSON.parse(window.VitrineAndroid.getSavedResponsesJson() || "{}");
+            if (Object.keys(saved).length > 0) setTimeout(() => applyResponsesToDom(saved), 0);
+            else setTimeout(clearFormInputs, 0);
+          } catch (_) {}
+        }
+      }, true);
     }
 
     // Forward merchant-entered answer text to Android when continuing from #s-questions
@@ -475,6 +479,7 @@
           clearFormInputs();
         }
       } catch (_) {}
+      window.VitrineAndroid.setLanguage(getCurrentLang());
       window.VitrineAndroid.onWebReady();
     }
   }

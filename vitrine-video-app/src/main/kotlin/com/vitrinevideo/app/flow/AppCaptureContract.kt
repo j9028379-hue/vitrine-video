@@ -120,7 +120,8 @@ object MockupResponseMapper {
             }
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 -> {
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
+            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.PACKAGE_ID -> {
                 // The shared merchant form still emits its established UI keys. Convert only
                 // those aliases to the official T1 contract names; values (including blank
                 // optional answers) remain byte-for-byte merchant text and no channel is inferred.
@@ -141,6 +142,10 @@ object MockupResponseMapper {
                 if (!out.containsKey("service") && legacyDemonstration != null) {
                     out["service"] = legacyDemonstration
                 }
+                // Beauty T1's public contract has exactly five business fields. Silently
+                // discard unrelated shared-form residue rather than weakening package validation.
+                val businessKeys = setOf("salon", "service", "ville", "contact", "prix")
+                out.keys.retainAll(businessKeys)
             }
         }
         return out

@@ -54,6 +54,11 @@ class BeautyCaptureFlowTest {
         )
         assertEquals(expected, TemplateCatalogue.BEAUTY_IDS)
         expected.forEach { assertTrue(TemplateCatalogue.isSupported(it)) }
+        assertTrue(TemplateCatalogue.isSupported("BEAUTE-T1"))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-COIFFEUR-T1"))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-COIFFEUSE-T1"))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-ESTHETICIENNE-T1"))
+        assertFalse(TemplateCatalogue.resolvesToBeautyT1("COMMERCE-T2"))
         TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.forEach {
             assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
             assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
@@ -104,7 +109,8 @@ class BeautyCaptureFlowTest {
         listOf(
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
+            "BEAUTE-T1"
         ).forEach { id ->
             assertEquals(expected, MockupResponseMapper.parseFromWebJson(JSONObject(sharedForm).toString(), id))
         }
@@ -118,12 +124,18 @@ class BeautyCaptureFlowTest {
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
             )
         )
+        val explicitService = MockupResponseMapper.normalizeRawResponses(
+            mapOf("service" to "Prestation explicite", "demonstration" to "alias obsolète", "junk" to "ignore"),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1
+        )
+        assertEquals("Prestation explicite", explicitService["service"])
+        assertEquals(setOf("service"), explicitService.keys)
         assertEquals(
-            "Prestation explicite",
+            mapOf("salon" to "Studio", "service" to ""),
             MockupResponseMapper.normalizeRawResponses(
-                mapOf("service" to "Prestation explicite", "demonstration" to "alias obsolète"),
+                mapOf("salon" to "Studio", "service" to "", "demonstration" to "must not replace explicit blank"),
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
-            )["service"]
+            )
         )
     }
 
@@ -217,15 +229,23 @@ class BeautyCaptureFlowTest {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
-        assertTrue(html.contains("const state = { lang: \"fr\", sector: null, specialty: null, format: null, selectedFormat: null"))
+        assertTrue(html.contains("localStorage.getItem(\"vitrine-language\")"))
+        assertTrue(html.contains("localStorage.setItem(\"vitrine-language\", state.lang)"))
+        assertTrue(html.contains("const state = { lang: (() =>"))
         assertFalse(html.contains("state.format = \"b1\";state.selectedFormat=\"b1\""))
         assertTrue(html.contains("{id:\"q-nom\",fr:\"Quel est le nom de ton salon ou de ton activité ?\""))
         assertTrue(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
-        assertTrue(html.contains("id:\"q-quartier\",fr:\"Dans quelle ville se trouve ton salon ?\",en:\"Dans quelle ville se trouve ton salon ?\",placeholder:\"Cotonou\",required:false"))
-        assertTrue(html.contains("id:\"q-whatsapp\",fr:\"Quel est ton numéro WhatsApp ou téléphone ?\",en:\"Quel est ton numéro WhatsApp ou téléphone ?\",placeholder:\"+229 XX XX XX XX\",required:false"))
-        assertTrue(html.contains("id:\"q-prix\",fr:\"Quel prix souhaites-tu afficher pour cette prestation ?\",en:\"Quel prix souhaites-tu afficher pour cette prestation ?\",placeholder:\"À partir de 2 500 FCFA\",required:false"))
+        assertTrue(html.contains("id:\"q-quartier\",fr:\"Dans quelle ville se trouve ton salon ?\",en:\"Which city is your salon in?\"))
+        assertTrue(html.contains("id:\"q-whatsapp\",fr:\"Quel est ton numéro WhatsApp ou téléphone ?\",en:\"What is your WhatsApp or phone number?\"))
+        assertTrue(html.contains("id:\"q-prix\",fr:\"Quel prix souhaites-tu afficher pour cette prestation ?\",en:\"What price would you like to display for this service?\"))
+        assertTrue(html.contains("object-fit:contain;object-position:center"))
+        assertTrue(html.contains("home-start-button:focus-visible"))
         assertTrue(bridge.contains("salon: val(\"q-nom\")"))
         assertTrue(bridge.contains("service: val(\"q-produit\")"))
+        assertTrue(bridge.contains("const formatsScreen = document.getElementById(\"s-formats\")"))
+        assertTrue(bridge.contains(".beauty-hotspot[data-format]"))
+        assertTrue(bridge.contains("fmt === \"b1\" ? \"BEAUTE-T1\""))
+        assertTrue(bridge.indexOf("activeTemplateFormat = fmt;") < bridge.indexOf("window.VitrineAndroid.onTemplateSelected(packageId)"))
         assertFalse(bridge.substring(bridge.indexOf("if ([\"b1\", \"b2\", \"b4\"]"), bridge.indexOf("if (activeTemplateFormat === \"t4\")")).contains("demonstration:"))
         val beautySelectionStart = bridge.indexOf("if (fmt.startsWith(\"b\"))")
         val beautySelectionEnd = bridge.indexOf("} else {", beautySelectionStart)

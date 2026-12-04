@@ -921,7 +921,7 @@ body{
 
 /* Use the supplied full welcome-screen reference as-is in French. */
 .intro-reference-image{position:absolute;inset:0;z-index:1;overflow:hidden;background:#F35A00;}
-.intro-reference-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
+.intro-reference-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
 #s-intro .intro-refresh-bg,#s-intro .intro-refresh-scroll{display:none;}
 .home-start-button{position:absolute;z-index:5;left:6%;bottom:5.7%;width:88%;height:9%;border:0;border-radius:999px;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:20px;font-weight:800;line-height:1;}
 .home-start-button span{font-size:0;}
@@ -994,20 +994,20 @@ body{
 .review-player{width:246px;height:438px;aspect-ratio:9 / 16;}
 @media (max-height:820px){.review-player{width:228px;height:405px;}}
 
-/* Promesse d'accueil : nouveau CTA et bénéfice, superposés à la référence. */
-.home-start-group{position:absolute;z-index:6;left:6%;right:6%;bottom:3.5%;display:flex;flex-direction:column;align-items:center;gap:5px;}
-.home-start-button{position:static;width:100%;height:70px;min-height:0;border:0;border-radius:999px;background:#fff;color:#F05B00;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 12px;box-shadow:0 9px 20px rgba(126,38,0,.24);font-family:inherit;font-size:18px;font-weight:800;line-height:1;cursor:pointer;}
+/* Native, accessible tap target placed over the CTA printed in the reference poster. */
+.home-start-group{position:absolute;z-index:6;left:8%;right:8%;bottom:5.4%;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.home-start-button{position:static;width:100%;height:clamp(56px,7.2cqh,72px);min-height:56px;border:0;border-radius:999px;background:#14265D;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 12px;box-shadow:0 5px 12px rgba(20,38,93,.18);font-family:inherit;font-size:18px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;}
+.home-start-button:focus-visible{outline:3px solid #FFE331;outline-offset:3px;}
 .home-start-button span{font-size:18px;white-space:nowrap;}
-.home-start-button .arrow{opacity:1;color:#F05B00;width:22px;height:22px;flex:0 0 auto;}
-.home-start-subline{margin:0;color:#fff;font-family:inherit;font-size:12px;line-height:1.2;font-weight:600;text-align:center;text-shadow:0 1px 4px rgba(120,30,0,.25);}
-#s-intro.is-english .home-start-group{bottom:3.5%;}
-#s-intro.is-english .home-start-button{position:static;left:auto;bottom:auto;width:100%;height:70px;}
+.home-start-button .arrow{opacity:1;color:#fff;width:22px;height:22px;flex:0 0 auto;}
+.home-start-subline{display:none;}
+#s-intro.is-english .home-start-group{bottom:5.4%;}
+#s-intro.is-english .home-start-button{position:static;left:auto;bottom:auto;width:100%;height:clamp(56px,7.2cqh,72px);}
 #s-intro.is-english .home-start-button span{font-size:18px;}
 @media (max-height:820px){
- .home-start-group{bottom:3.5%;}
- .home-start-button{height:58px;font-size:16px;}
+ .home-start-group{bottom:5.4%;}
+ .home-start-button{font-size:16px;}
  .home-start-button span{font-size:16px;}
- .home-start-subline{font-size:11px;}
 }
 
 /* Couleur choisie pour toutes les actions principales de Vitrine Vidéo. */
@@ -1913,7 +1913,7 @@ body{
   };
 
   /* ---------- 2. État de l'application -------------------- */
-  const state = { lang: "fr", sector: null, specialty: null, format: null, selectedFormat: null, answers: {} };
+  const state = { lang: (() => { try { const saved=localStorage.getItem("vitrine-language"); return saved==="en"?"en":"fr"; } catch (_) { return "fr"; } })(), sector: null, specialty: null, format: null, selectedFormat: null, answers: {} };
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1924,6 +1924,7 @@ body{
 
   function applyLang() {
     document.documentElement.lang = state.lang;
+    try { localStorage.setItem("vitrine-language", state.lang); } catch (_) {}
     $("#s-intro").classList.toggle("is-english", state.lang === "en");
     const homeStart = $("#intro-next");
     if (homeStart) homeStart.setAttribute("aria-label", t("intro.cta"));
@@ -2134,11 +2135,11 @@ body{
     ];
     if(isBeauty){
       const beautyFields=state.format==="b1"?[
-        {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"Quel est le nom de ton salon ou de ton activité ?",placeholder:"Studio Vitrine",required:true},
-        {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Quelle prestation veux-tu présenter dans ta vidéo ?",placeholder:"Ex. Coupe homme",required:true},
-        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Dans quelle ville se trouve ton salon ?",placeholder:"Cotonou",required:false},
-        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"Quel est ton numéro WhatsApp ou téléphone ?",placeholder:"+229 XX XX XX XX",required:false},
-        {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"Quel prix souhaites-tu afficher pour cette prestation ?",placeholder:"À partir de 2 500 FCFA",required:false}
+        {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"What is the name of your salon or business?",placeholder:"Studio Vitrine",placeholderEn:"Your salon name",required:true},
+        {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Which service would you like to feature in your video?",placeholder:"Ex. Coupe homme",placeholderEn:"e.g. Haircut",required:true},
+        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",placeholder:"Cotonou",placeholderEn:"Cotonou",required:false},
+        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",placeholder:"+229 XX XX XX XX",placeholderEn:"+229 XX XX XX XX",required:false},
+        {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"What price would you like to display for this service?",placeholder:"À partir de 2 500 FCFA",placeholderEn:"From 2,500 FCFA",required:false}
       ]:[
         {id:"q-nom",fr:"Comment s’appelle ton activité ?",en:"Comment s’appelle ton activité ?",placeholder:"",required:true},
         {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Dans quelle ville travailles-tu ?",placeholder:"",required:true},
@@ -2146,7 +2147,7 @@ body{
         {id:"q-prix",fr:"À partir de combien coûtent vos services ?",en:"À partir de combien coûtent vos services ?",placeholder:"Nos services commencent à partir de...",required:false}
       ];
       const wrap=$(".fields");
-      beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=f.placeholder;input.required=f.required;});
+      beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=fr?f.placeholder:(f.placeholderEn||f.placeholder);input.required=f.required;});
     } else {
       fields.forEach(f=>{const input=$("#"+f.id),label=input.closest(".field").querySelector("label");label.textContent=fr?f.fr:f.en;input.placeholder=fr?f.pfr:f.pen;input.required=f.required!==false;input.removeAttribute("minlength");input.removeAttribute("maxlength");input.removeAttribute("pattern");});
     }

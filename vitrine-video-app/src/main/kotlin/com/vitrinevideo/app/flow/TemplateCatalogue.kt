@@ -3,8 +3,8 @@ package com.vitrinevideo.app.flow
 /**
  * One authoritative list of template IDs shipped in this APK. Commerce T1-T4
  * remain unchanged. Restauration T1/T2/T3/T5 are independent packages; there is
- * no Restauration T4 testimonial. Beauty IDs below only unlock the existing
- * CameraX capture path; they intentionally have no template packages or renderer.
+ * no Restauration T4 testimonial. Beauty T1 resolves to the shared BEAUTE-T1
+ * renderer; the other currently shipped Beauty cards only unlock CameraX capture.
  */
 object TemplateCatalogue {
     const val RESTAURATION_T1 = "RESTAURATION-T1"
@@ -30,6 +30,7 @@ object TemplateCatalogue {
         RESTAURATION_T2,
         RESTAURATION_T3,
         RESTAURATION_T5,
+        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.PACKAGE_ID,
         BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUR_T4,
         BEAUTY_COIFFEUSE_T1, BEAUTY_COIFFEUSE_T2, BEAUTY_COIFFEUSE_T4,
         BEAUTY_ESTHETICIENNE_T1, BEAUTY_ESTHETICIENNE_T2, BEAUTY_ESTHETICIENNE_T4
@@ -46,6 +47,12 @@ object TemplateCatalogue {
         BEAUTY_ESTHETICIENNE_T2, BEAUTY_ESTHETICIENNE_T4
     )
 
+    val BEAUTY_RENDERABLE_T1_IDS: Set<String> = setOf(
+        BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1
+    )
+
+    fun resolvesToBeautyT1(templateId: String): Boolean = templateId in BEAUTY_RENDERABLE_T1_IDS
+
     fun isBeautyCaptureOnly(templateId: String): Boolean = templateId in BEAUTY_CAPTURE_ONLY_IDS
 
     fun isSupported(templateId: String): Boolean = templateId in SUPPORTED_IDS
@@ -60,6 +67,7 @@ object TemplateCatalogue {
         RESTAURATION_T2 -> if (french) "Avant / Après" else "Before / After"
         RESTAURATION_T3 -> if (french) "Coulisses de préparation" else "Behind the preparation"
         RESTAURATION_T5 -> "Formule, combo et offre"
+        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.PACKAGE_ID,
         BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1 -> if (french) "Ma vidéo beauté" else "My beauty video"
         in BEAUTY_CAPTURE_ONLY_IDS -> if (french) "Guide de capture beauté" else "Beauty capture guide"
         else -> if (french) "Votre vidéo" else "Your video"
