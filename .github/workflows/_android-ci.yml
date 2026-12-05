@@ -1031,9 +1031,10 @@ jobs:
           diagnostics = Path("android-render-diagnostic")
           copied = diagnostics / "source"
           summary = [f"# Android render evidence from run {os.environ['SOURCE_RUN_ID']}", ""]
+          evidence_notices = []
+          media_log_notices = []
           for path in selected:
               rel = path.relative_to(root)
-              print(f"::notice title=Android evidence file::{rel}")
               destination = copied / rel
               destination.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(path, destination)
@@ -1043,26 +1044,47 @@ jobs:
                   rendered = json.dumps(parsed, ensure_ascii=False, indent=2)
                   if path.name == "render-failure.json":
                       progress = parsed.get("render_progress", [])
-                      compact_value = {key: value for key, value in parsed.items() if key != "render_progress"}
-                      compact_value["render_progress_count"] = len(progress)
-                      compact_value["render_progress_last_30"] = progress[-30:]
                       milestones = []
                       for event in progress:
                           label = (event.get("stage"), event.get("message"))
                           if not milestones or (milestones[-1].get("stage"), milestones[-1].get("message")) != label:
                               milestones.append(event)
-                      compact_value["render_progress_milestones"] = milestones[-30:]
+                      compact_value = {key: value for key, value in parsed.items() if key != "render_progress"}
+                      compact_value["render_progress_count"] = len(progress)
+                      compact_value["progress_first"] = progress[:6]
+                      compact_value["progress_milestones_last_20"] = milestones[-20:]
+                      compact_value["progress_last_12"] = progress[-12:]
+                  elif path.name in {"comparison.json", "comparison-result.json"}:
+                      renders = parsed.get("renders", [parsed])
+                      compact_value = {
+                          "evidence_kind": parsed.get("evidence_kind", "comparison-result"),
+                          "renders": [{key: row.get(key) for key in (
+                              "template_id", "template_version", "render_status", "stage", "code", "cause_chain",
+                              "frames", "fps", "width", "height", "duration_s", "audio_stream_present",
+                              "selected_music_number", "audio_profile", "audio_rotation_policy", "output_bytes", "output_sha256"
+                          ) if key in row} for row in renders]
+                      }
+                  elif path.name == "job.json":
+                      compact_value = {
+                          key: parsed.get(key) for key in (
+                              "template_id", "template_version", "session_id", "merchant_payload", "ecrans", "captures"
+                          ) if key in parsed
+                      }
+                      if isinstance(compact_value.get("captures"), dict):
+                          compact_value["captures"] = {key: {k: value for k, value in item.items() if k in {"validation", "prise", "uri"}}
+                                                       for key, item in compact_value["captures"].items() if isinstance(item, dict)}
                   else:
                       compact_value = parsed
                   compact = json.dumps(compact_value, ensure_ascii=False, separators=(",", ":"))
               except Exception as exc:
                   rendered = f"Unable to parse JSON: {exc}\n" + path.read_text(errors="replace")
                   compact = rendered
-              escaped = compact.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-              for index, offset in enumerate(range(0, len(escaped), 1800), start=1):
-                  print(f"::notice title=Evidence {rel} part {index}::{escaped[offset:offset + 1800]}")
+              safe = compact.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              evidence_notices.append(f"{rel}: {safe}")
               summary.extend(rendered.splitlines())
               summary.extend(["```", ""])
+          for notice in evidence_notices:
+              print(f"::notice title=Android render evidence::{notice[:1700]}")
 
           log_files = sorted(path for path in root.rglob("*") if path.is_file() and (
               "logcat" in path.name.lower() or "emulator" in path.name.lower() or "connected-tests" in path.name.lower()
@@ -1082,10 +1104,12 @@ jobs:
               destination = copied / rel
               destination.parent.mkdir(parents=True, exist_ok=True)
               destination.write_text("\n".join(lines) + "\n")
-              for line in lines:
-                  safe = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                  print(f"::notice title=Android media log {rel}::{safe}")
+              safe_log = " | ".join(line.replace("%", "%25").replace("\r", "").replace("\n", "") for line in lines)
+              media_log_notices.append(f"{rel}: {safe_log}")
               summary.extend([f"## Log excerpt: `{rel}`", "```text", *lines, "```", ""])
+          if media_log_notices:
+              joined_logs = " || ".join(media_log_notices)
+              print(f"::notice title=Android Media3 log excerpts::{joined_logs[:1700]}")
 
           transfer = Path("release-apk")
           delivery_manifest = transfer / "DELIVERY_MANIFEST.txt"
@@ -1095,9 +1119,8 @@ jobs:
           if delivery_manifest.is_file():
               manifest_lines = delivery_manifest.read_text(errors="replace").splitlines()
               summary.extend(manifest_lines)
-              for line in manifest_lines:
-                  safe = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                  print(f"::notice title=Release APK delivery manifest::{safe}")
+              safe_manifest = " | ".join(line.replace("%", "%25").replace("\r", "").replace("\n", "") for line in manifest_lines)
+              print(f"::notice title=Release APK delivery manifest::{safe_manifest[:1700]}")
               destination = copied / "release-transfer/DELIVERY_MANIFEST.txt"
               destination.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(delivery_manifest, destination)
@@ -1112,7 +1135,9 @@ jobs:
               with release_apk.open("rb") as apk_stream:
                   for chunk in iter(lambda: apk_stream.read(1024 * 1024), b""):
                       digest.update(chunk)
-              summary.extend([f"verified_apk_file={release_apk.name}", f"verified_apk_bytes={release_apk.stat().st_size}", f"verified_apk_sha256={digest.hexdigest()}"])
+              apk_record = f"verified_apk_file={release_apk.name}; verified_apk_bytes={release_apk.stat().st_size}; verified_apk_sha256={digest.hexdigest()}"
+              summary.append(apk_record)
+              print(f"::notice title=Release APK artifact verification::{apk_record}")
           summary.extend(["```", ""])
           rendered = "\n".join(summary)
           (diagnostics / "android-render-diagnostic.md").write_text(rendered)
