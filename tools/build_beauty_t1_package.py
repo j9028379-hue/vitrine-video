@@ -225,7 +225,9 @@ def build_files() -> dict[str, bytes]:
     })
     files["templates/beauty/beauty-t1/schemas/template.json"] = dump({
         "type": "object",
-        "required": ["schema", "template_id", "version", "merchant_input", "capture", "renderer"]
+        # This schema validates the derived shared-runtime contract, not the
+        # source-side web template document (which remains preserved verbatim).
+        "required": ["id", "template_id", "version", "schema_version", "scenes", "plans", "raccords", "calques", "audio_profile"]
     })
     files["templates/beauty/beauty-t1/schemas/render-result.json"] = dump({
         "type": "object", "required": ["template_id", "template_version", "output", "sha256"],
