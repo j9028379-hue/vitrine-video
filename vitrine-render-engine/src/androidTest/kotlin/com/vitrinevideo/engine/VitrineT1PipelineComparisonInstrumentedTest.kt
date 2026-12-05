@@ -36,6 +36,30 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         val engine = VitrineRenderEngine(context)
         val summaries = JSONArray()
 
+        // Run the target T2 export first so its complete success/failure diagnostics are
+        // captured before unrelated legacy T1 encodes can consume emulator resources.
+        val beautyT2 = attempt("BEAUTE-T2") {
+            renderOne(
+                engine = engine,
+                root = root,
+                musicRoot = musicRoot,
+                outputRoot = outputRoot,
+                packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
+                captureDirectory = "captures/ci-beaute-t2",
+                expectedTemplateId = "BEAUTE-T2",
+                responses = mapOf(
+                    "salon" to "Fixture Salon",
+                    "ville" to "Kandi",
+                    "contact" to "+229 01 00 00 00 00",
+                    "canal" to "whatsapp",
+                    "contactConfirme" to "true",
+                    "prix" to ""
+                ),
+                outputDirectoryName = "beauty-t2"
+            )
+        }
+        summaries.put(beautyT2)
+
         val restoration = attempt("RESTAURATION-T1") {
             renderOne(
                 engine = engine,
@@ -78,28 +102,6 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             )
         }
         summaries.put(beauty)
-
-        val beautyT2 = attempt("BEAUTE-T2") {
-            renderOne(
-                engine = engine,
-                root = root,
-                musicRoot = musicRoot,
-                outputRoot = outputRoot,
-                packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
-                captureDirectory = "captures/ci-beaute-t2",
-                expectedTemplateId = "BEAUTE-T2",
-                responses = mapOf(
-                    "salon" to "Fixture Salon",
-                    "ville" to "Kandi",
-                    "contact" to "+229 01 00 00 00 00",
-                    "canal" to "whatsapp",
-                    "contactConfirme" to "true",
-                    "prix" to ""
-                ),
-                outputDirectoryName = "beauty-t2"
-            )
-        }
-        summaries.put(beautyT2)
 
         File(outputRoot, "comparison.json").writeText(JSONObject().apply {
             put("evidence_kind", "android_emulator_full_t1_t2_render_comparison")
@@ -157,6 +159,12 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 pkg.audioProfile!!.tracks.map { it.externalId }
             )
         }
+        val t2MinimumCaptureUs = mapOf("S1" to 6_000_000L, "S2" to 8_000_000L,
+            "S3" to 7_000_000L, "S4" to 9_000_000L)
+        if (expectedTemplateId == "BEAUTE-T2") {
+            assertEquals("coiffure-en-etapes", pkg.audioProfile!!.id)
+            assertEquals(18, pkg.layeredMontageSpec?.segments?.size)
+        }
         assertEquals(900, pkg.renderPlan.totalFrames)
         assertEquals(30, pkg.renderPlan.fps)
         assertEquals(720, pkg.renderPlan.width)
@@ -171,6 +179,12 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             assertTrue("No video stream for $expectedTemplateId/$sceneId", probe.hasVideo)
             assertTrue("No audio test stream for $expectedTemplateId/$sceneId", probe.hasAudio)
             assertTrue("Fixture must be portrait for $expectedTemplateId/$sceneId", probe.height > probe.width)
+            (if (expectedTemplateId == "BEAUTE-T2") t2MinimumCaptureUs[sceneId] else null)?.let { minimum ->
+                assertTrue(
+                    "$expectedTemplateId $sceneId fixture shorter than T2 capture contract: ${probe.durationUs}us < ${minimum}us",
+                    probe.durationUs >= minimum
+                )
+            }
             SceneCaptureDescriptor(
                 sessionId = sessionId,
                 templateId = pkg.templateId,
@@ -306,6 +320,9 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     put("height", capture.height)
                     put("rotation", capture.rotation)
                     put("duration_us", capture.durationUs)
+                    if (expectedTemplateId == "BEAUTE-T2") {
+                        put("contract_minimum_duration_us", t2MinimumCaptureUs.getValue(capture.sceneId))
+                    }
                     put("audio_present", capture.audioPresent)
                     put("sha256", capture.sha256)
                 }) }
