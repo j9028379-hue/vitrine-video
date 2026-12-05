@@ -86,7 +86,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 musicRoot = musicRoot,
                 outputRoot = outputRoot,
                 packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
-                captureDirectory = "captures/ci-beaute-t1",
+                captureDirectory = "captures/ci-beaute-t2",
                 expectedTemplateId = "BEAUTE-T2",
                 responses = mapOf(
                     "salon" to "Fixture Salon",

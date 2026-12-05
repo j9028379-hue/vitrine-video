@@ -56,8 +56,9 @@ def render(output: Path, duration: float, scene_number: int, source: Path | None
 
 def main() -> None:
     beauty_durations = {"S1": 6, "S2": 7, "S3": 7, "S4": 7}
+    beauty_t2_durations = {"S1": 6, "S2": 8, "S3": 7, "S4": 9}
     restoration_durations = {"S1": 6, "S2": 8, "S3": 7, "S4": 9}
-    manifest = {"evidence_kind": "ci_only_camera_compatible_t1_inputs",
+    manifest = {"evidence_kind": "ci_only_camera_compatible_t1_t2_inputs",
                 "camera_claim": False, "audio": "synthetic tone for mix-path exercise",
                 "beauty_picture": "official T1 source sample rushes, cropped/re-encoded for the capture contract",
                 "restauration_picture": "FFmpeg test patterns; not Restauration production media",
@@ -75,8 +76,16 @@ def main() -> None:
         manifest["scenes"][f"beauty/{scene}"] = {"expected_min_duration_s": duration,
             "fixture_duration_s": duration + 0.30, "source": f"test-fixtures/beauty-t1-source/T1/media/{scene}.mp4",
             "video_sha256": __import__("hashlib").sha256(output.read_bytes()).hexdigest()}
+    for index, (scene, duration) in enumerate(beauty_t2_durations.items(), start=1):
+        source = BEAUTY_SOURCE / f"{scene}.mp4"
+        assert source.is_file(), f"Official Beauty source fixture missing: {source}"
+        output = OUT / "captures/ci-beaute-t2" / f"{scene}.mp4"
+        render(output, duration + 0.30, index + 4, source)
+        manifest["scenes"][f"beauty_t2/{scene}"] = {"expected_min_duration_s": duration,
+            "fixture_duration_s": duration + 0.30, "source": f"test-fixtures/beauty-t1-source/T1/media/{scene}.mp4",
+            "video_sha256": __import__("hashlib").sha256(output.read_bytes()).hexdigest()}
     (OUT / "fixture-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-    print(f"Generated 8 portrait H.264/AAC 30 fps CameraX-compatible T1 test MP4s at {OUT}")
+    print(f"Generated 12 portrait H.264/AAC 30 fps CameraX-compatible T1/T2 test MP4s at {OUT}")
 
 
 if __name__ == "__main__":
