@@ -543,11 +543,22 @@ jobs:
           DEVICE_ABI=$(adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abi | tr -d '\r')
           echo "Android instrumentation device ready: abi=$DEVICE_ABI"
           case "$DEVICE_ABI" in x86_64|x86) ;; *) echo "Unexpected emulator ABI: $DEVICE_ABI" >&2; exit 1 ;; esac
-          STEP_NAME=push_t1_fixtures
-          ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture
-          adb shell mkdir -p "$ROOT"
-          adb push ci-artifacts/android-t1/t1_render_fixture/. "$ROOT/"
-          adb shell ls -l "$ROOT/packages"
+          run_logged_android_command() {
+            label="$1"
+            log="ci-artifacts/android-t3/${label}.log"
+            shift
+            set +e
+            "$@" 2>&1 | tee "$log"
+            command_status=${PIPESTATUS[0]}
+            set -e
+            if [ "$command_status" -ne 0 ]; then
+              while IFS= read -r line; do
+                safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+                echo "::error title=Android $label::$safe"
+              done < "$log"
+              exit "$command_status"
+            fi
+          }
           STEP_NAME=install_engine_android_test_apk
           set +e
           ./gradlew :vitrine-render-engine:installDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/install-test-apk.log
@@ -557,6 +568,11 @@ jobs:
             tail -n 100 ci-artifacts/android-t3/install-test-apk.log | sed 's/^/::error::/'
             exit "$INSTALL_STATUS"
           fi
+          STEP_NAME=push_t1_fixtures
+          ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture
+          run_logged_android_command fixture-target-directory adb -s "$ANDROID_SERIAL" shell mkdir -p "$ROOT"
+          run_logged_android_command fixture-transfer adb -s "$ANDROID_SERIAL" push ci-artifacts/android-t1/t1_render_fixture/. "$ROOT/"
+          run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell ls -l "$ROOT/packages"
           ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t3_fixture
           adb shell mkdir -p "$ROOT/captures" "$ROOT/music/RESTAURATION-T3/1.0.0"
           adb push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$ROOT/RESTAURATION-T3-1.0.0.zip"
