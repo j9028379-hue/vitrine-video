@@ -88,6 +88,16 @@ def main() -> None:
         entries = catalog.get("entries", [])
         if len(entries) != 1 or entries[0].get("template_id") != TEMPLATE_ID:
             fail("le catalogue n'embarque pas un runtime Beauty partagé unique")
+        runtime_contract_path = "templates/beauty/beauty-t1/montage/contrat-candidat.json"
+        if entries[0].get("contrat") != runtime_contract_path:
+            fail("le catalogue ne référence pas le contrat runtime commun Beauty")
+        runtime_contract = json_entry(package, runtime_contract_path)
+        if runtime_contract.get("template_id") != TEMPLATE_ID or runtime_contract.get("version") != VERSION:
+            fail("identité/version du contrat runtime commun incorrecte")
+        if [scene.get("id") for scene in runtime_contract.get("scenes", [])] != EXPECTED_SCENES:
+            fail("le contrat runtime partagé ne contient pas les quatre scènes de capture")
+        if [shot.get("id") for shot in runtime_contract.get("plans", [])] != EXPECTED_SHOTS:
+            fail("le contrat runtime partagé ne contient pas P01–P12")
         contract = json_entry(package, "config/t1-beaute.json")
         fields = [row["id"] for row in contract["merchant_input"]["fields"]]
         if fields != EXPECTED_FIELDS or len(fields) != 5:
@@ -102,7 +112,7 @@ def main() -> None:
             fail("dimensions/cadence/durée du contrat RenderPlan inattendues")
         if plan.get("audio", {}).get("enabled") is not False or plan.get("audio", {}).get("policy") != "no_stream":
             fail("le JSON Web source no_stream a été altéré")
-        guide = json_entry(package, "capture-guide/ecrans.json")
+        guide = json_entry(package, "templates/beauty/beauty-t1/capture-guide/ecrans.json")
         if [row.get("numero") for row in guide] != list(range(1, 13)):
             fail("guide de capture incomplet")
         source_rushes = json_entry(package, "ingenierie/media-hashes.json")["files"]
