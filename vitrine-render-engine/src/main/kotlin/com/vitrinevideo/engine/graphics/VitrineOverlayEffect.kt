@@ -599,15 +599,11 @@ class VitrineBitmapTextOverlay(
     }
 
     override fun release() {
+        // A GL upload can outlive the effect callback by a short interval. Returned glyph and
+        // frame bitmaps are reclaimed by GC with the effect, not recycled while Media3 may use them.
         super.release()
-        if (!bandBitmap.isRecycled) bandBitmap.recycle()
-        retiredBandBitmaps.forEach { if (!it.isRecycled) it.recycle() }
-        retiredBandBitmaps.clear()
-        if (!emptyBitmap.isRecycled) emptyBitmap.recycle()
-        glyphCache.values.forEach { g ->
-            if (!g.bitmap.isRecycled) g.bitmap.recycle()
-        }
         glyphCache.clear()
+        retiredBandBitmaps.clear()
     }
 
     companion object {

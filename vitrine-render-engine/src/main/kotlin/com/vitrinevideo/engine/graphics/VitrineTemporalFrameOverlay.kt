@@ -225,10 +225,10 @@ class VitrineTemporalFrameOverlay private constructor(
     )
 
     override fun release() {
+        // Media3 may still have a GL upload queued for the most recently returned overlay
+        // bitmap when release is called. Let the bitmaps become GC-eligible with this effect
+        // rather than recycling backing pixels while the consumer may still reference them.
         super.release()
-        sources.forEach { it.recycle() }
-        if (!frameBitmap.isRecycled) frameBitmap.recycle()
-        if (!emptyBitmap.isRecycled) emptyBitmap.recycle()
     }
 
     companion object {
