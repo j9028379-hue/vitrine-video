@@ -287,6 +287,11 @@ def build_files() -> dict[str, bytes]:
             assert sha(data) == font_hashes[name], f"Font integrity failure: {name}"
         files[f"templates/beauty/beauty-t1/assets/fonts/{name}"] = data
 
+    # The runtime contract's font digests must match the archived font payloads.
+    for name, expected in runtime_contract["font_hashes"].items():
+        font_path = f"templates/beauty/beauty-t1/assets/fonts/{name}"
+        assert sha(files[font_path]) == expected, f"Runtime contract font hash mismatch: {name}"
+
     # Re-hash all official sources after derivation and confirm byte-for-byte copies.
     for relative, expected in SOURCE_SHA256.items():
         original = (SOURCE / relative).read_bytes()
