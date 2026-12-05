@@ -4,9 +4,16 @@ on:
   push:
     branches:
       - '**'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      inspect_android_run_id:
+        description: Optional prior CI run ID whose Android render evidence should be downloaded and inspected
+        required: false
+        type: string
+        default: ""
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -17,3 +24,4 @@ jobs:
     with:
       run_render: true
       allow_apk_delivery: true
+      inspect_android_run_id: ${{ inputs.inspect_android_run_id }}

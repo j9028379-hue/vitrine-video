@@ -11,8 +11,13 @@ on:
         description: "Enable APK transfer packaging only after all visual/audio delivery criteria are accepted"
         type: boolean
         default: false
+      inspect_android_run_id:
+        description: "Download and inspect Android render evidence from a prior run"
+        type: string
+        default: ""
 
 permissions:
+  actions: read
   contents: write
 
 env:
@@ -973,3 +978,120 @@ jobs:
           name: synthetic-t3-t4-render-evidence
           path: render-evidence/synthetic/**
           if-no-files-found: error
+
+  inspect-android-evidence:
+    name: Inspect Android render evidence from prior run
+    if: ${{ inputs.inspect_android_run_id != '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the existing Android render evidence artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-t1-t3-render-evidence
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.inspect_android_run_id }}
+          github-token: ${{ github.token }}
+          path: evidence
+
+      - name: Download the existing standalone Release APK transfer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-apk-transfer
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.inspect_android_run_id }}
+          github-token: ${{ github.token }}
+          path: release-apk
+
+      - name: Extract requested JSON and Android log evidence
+        shell: bash
+        env:
+          SOURCE_RUN_ID: ${{ inputs.inspect_android_run_id }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import shutil
+          from pathlib import Path
+
+          root = Path("evidence")
+          target_names = {
+              "erreur_detail.json", "render-failure.json", "job.json",
+              "comparison-result.json", "comparison.json"
+          }
+          selected = sorted(path for path in root.rglob("*") if path.is_file() and path.name in target_names)
+          if not selected:
+              raise SystemExit("None of the requested JSON evidence files was present in the downloaded artifact")
+          diagnostics = Path("android-render-diagnostic")
+          copied = diagnostics / "source"
+          summary = [f"# Android render evidence from run {os.environ['SOURCE_RUN_ID']}", ""]
+          for path in selected:
+              rel = path.relative_to(root)
+              destination = copied / rel
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(path, destination)
+              summary.extend([f"## `{rel}`", "```json"])
+              try:
+                  rendered = json.dumps(json.loads(path.read_text(errors="replace")), ensure_ascii=False, indent=2)
+              except Exception as exc:
+                  rendered = f"Unable to parse JSON: {exc}\n" + path.read_text(errors="replace")
+              summary.extend(rendered.splitlines())
+              summary.extend(["```", ""])
+
+          log_files = sorted(path for path in root.rglob("*") if path.is_file() and (
+              "logcat" in path.name.lower() or "emulator" in path.name.lower() or "connected-tests" in path.name.lower()
+          ))
+          for path in log_files:
+              lines = path.read_text(errors="replace").splitlines()
+              if "logcat" in path.name.lower():
+                  lines = [line for line in lines if re.search(
+                      r"MediaCodec|MediaMuxer|Muxer|Transformer|VideoFrame|EGL|OpenGL|GL error|CodecException|Encoder|Decoder|EXPORT_7002|no output sample",
+                      line, re.IGNORECASE
+                  )][-250:]
+              else:
+                  lines = lines[-200:]
+              if not lines:
+                  continue
+              rel = path.relative_to(root)
+              destination = copied / rel
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_text("\n".join(lines) + "\n")
+              summary.extend([f"## Log excerpt: `{rel}`", "```text", *lines, "```", ""])
+
+          transfer = Path("release-apk")
+          delivery_manifest = transfer / "DELIVERY_MANIFEST.txt"
+          sums_manifest = transfer / "SHA256SUMS.txt"
+          release_apk = transfer / "VitrineVideo-release.apk"
+          summary.extend(["## Release APK provenance from the same source run", "```text"])
+          if delivery_manifest.is_file():
+              summary.extend(delivery_manifest.read_text(errors="replace").splitlines())
+              destination = copied / "release-transfer/DELIVERY_MANIFEST.txt"
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(delivery_manifest, destination)
+          if sums_manifest.is_file():
+              summary.extend(sums_manifest.read_text(errors="replace").splitlines())
+              destination = copied / "release-transfer/SHA256SUMS.txt"
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(sums_manifest, destination)
+          if release_apk.is_file():
+              import hashlib
+              digest = hashlib.sha256()
+              with release_apk.open("rb") as apk_stream:
+                  for chunk in iter(lambda: apk_stream.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              summary.extend([f"verified_apk_file={release_apk.name}", f"verified_apk_bytes={release_apk.stat().st_size}", f"verified_apk_sha256={digest.hexdigest()}"])
+          summary.extend(["```", ""])
+          rendered = "\n".join(summary)
+          (diagnostics / "android-render-diagnostic.md").write_text(rendered)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              stream.write(rendered)
+          print(f"Inspected {len(selected)} requested JSON files and {len(log_files)} Android log files.")
+          PY
+
+      - name: Upload extracted Android render diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-render-diagnostic-${{ inputs.inspect_android_run_id }}
+          path: android-render-diagnostic/**
+          if-no-files-found: error
+          retention-days: 30
