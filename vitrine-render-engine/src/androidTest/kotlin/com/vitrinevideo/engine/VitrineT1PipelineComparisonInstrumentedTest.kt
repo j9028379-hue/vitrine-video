@@ -29,7 +29,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
     @Test
     fun rendersRestaurationAndBeautyT1ThroughTheSameMedia3Pipeline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val root = File(context.getExternalFilesDir(null), "t1_render_fixture")
+        val root = File(context.filesDir, "t1_render_fixture")
         assertTrue("CI fixture root missing: ${root.path}", root.isDirectory)
         val musicRoot = File(root, "music")
         val outputRoot = File(root, "android_evidence").apply { deleteRecursively(); mkdirs() }

@@ -568,23 +568,59 @@ jobs:
             tail -n 100 ci-artifacts/android-t3/install-test-apk.log | sed 's/^/::error::/'
             exit "$INSTALL_STATUS"
           fi
-          STEP_NAME=push_t1_fixtures
-          ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture
-          run_logged_android_command fixture-target-directory adb -s "$ANDROID_SERIAL" shell mkdir -p "$ROOT"
-          run_logged_android_command fixture-transfer adb -s "$ANDROID_SERIAL" push ci-artifacts/android-t1/t1_render_fixture/. "$ROOT/"
-          run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell ls -l "$ROOT/packages"
-          ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t3_fixture
-          adb shell mkdir -p "$ROOT/captures" "$ROOT/music/RESTAURATION-T3/1.0.0"
-          adb push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$ROOT/RESTAURATION-T3-1.0.0.zip"
-          adb push test-fixtures/t3_fixture/captures/. "$ROOT/captures/"
-          adb push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$ROOT/music/RESTAURATION-T3/1.0.0/"
+          STEP_NAME=stage_engine_test_fixtures
+          INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.engine')
+          TEST_TARGET_PACKAGE=$(printf '%s\n' "$INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
+          if [ -z "$TEST_TARGET_PACKAGE" ]; then
+            echo "Unable to determine the engine test target package from: ${INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
+            exit 1
+          fi
+          echo "::notice::Android engine test target package: $TEST_TARGET_PACKAGE"
+          run_logged_android_command verify-test-target adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" id
+          REMOTE_FIXTURE_ROOT=/data/local/tmp/vitrine-engine-fixtures
+          run_logged_android_command fixture-tmp-directory adb -s "$ANDROID_SERIAL" shell mkdir -p "$REMOTE_FIXTURE_ROOT/t1" "$REMOTE_FIXTURE_ROOT/t3/captures" "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0"
+          run_logged_android_command fixture-transfer-t1 adb -s "$ANDROID_SERIAL" push ci-artifacts/android-t1/t1_render_fixture/. "$REMOTE_FIXTURE_ROOT/t1/"
+          run_logged_android_command fixture-transfer-t3-package adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$REMOTE_FIXTURE_ROOT/t3/RESTAURATION-T3-1.0.0.zip"
+          run_logged_android_command fixture-transfer-t3-captures adb -s "$ANDROID_SERIAL" push test-fixtures/t3_fixture/captures/. "$REMOTE_FIXTURE_ROOT/t3/captures/"
+          run_logged_android_command fixture-transfer-t3-music adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0/"
+          run_logged_android_command fixture-readable-by-test-app adb -s "$ANDROID_SERIAL" shell chmod -R a+rX "$REMOTE_FIXTURE_ROOT"
+          run_logged_android_command fixture-target-t1-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t1_render_fixture
+          run_logged_android_command fixture-copy-t1 adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" cp -R "$REMOTE_FIXTURE_ROOT/t1/." files/t1_render_fixture/
+          run_logged_android_command fixture-target-t3-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t3_fixture
+          run_logged_android_command fixture-copy-t3 adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" cp -R "$REMOTE_FIXTURE_ROOT/t3/." files/t3_fixture/
+          run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" ls -l files/t1_render_fixture/packages
           STEP_NAME=run_engine_connected_android_tests
           set +e
           ./gradlew :vitrine-render-engine:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
           TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          adb pull "$ROOT/android_evidence" ci-artifacts/android-t3/ || true
-          adb pull /sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture/android_evidence ci-artifacts/android-t1/ || true
+          mkdir -p ci-artifacts/android-t3 ci-artifacts/android-t1
+          pull_engine_evidence() {
+            name="$1"
+            root="$2"
+            destination="$3"
+            archive="$RUNNER_TEMP/${name}-android-evidence.tar"
+            log="$destination/evidence-pull.log"
+            if ! adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" test -d "files/$root/android_evidence"; then
+              if [ "$TEST_STATUS" -eq 0 ]; then
+                echo "::error title=$name Android evidence::Evidence directory files/$root/android_evidence is missing."
+                return 1
+              fi
+              echo "::warning title=$name Android evidence::No evidence directory was produced after instrumentation failed."
+              return 0
+            fi
+            set +e
+            adb -s "$ANDROID_SERIAL" exec-out run-as "$TEST_TARGET_PACKAGE" tar -C "files/$root" -cf - android_evidence > "$archive" 2> "$log"
+            pull_status=$?
+            set -e
+            if [ "$pull_status" -ne 0 ]; then
+              sed "s/^/::error title=$name Android evidence pull::/" "$log"
+              return "$pull_status"
+            fi
+            tar -xf "$archive" -C "$destination"
+          }
+          pull_engine_evidence T3 t3_fixture ci-artifacts/android-t3 || { [ "$TEST_STATUS" -ne 0 ] || exit 1; }
+          pull_engine_evidence T1 t1_render_fixture ci-artifacts/android-t1 || { [ "$TEST_STATUS" -ne 0 ] || exit 1; }
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
             tail -n 120 ci-artifacts/android-t3/connected-tests.log >> "$GITHUB_STEP_SUMMARY"

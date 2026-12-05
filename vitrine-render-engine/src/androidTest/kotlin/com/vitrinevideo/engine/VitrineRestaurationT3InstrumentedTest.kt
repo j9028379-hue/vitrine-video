@@ -33,7 +33,7 @@ class VitrineRestaurationT3InstrumentedTest {
     @Test
     fun rendersRestorationT3AndRecordsTransitionAndMotionProbeFrames() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val root = File(context.getExternalFilesDir(null), "t3_fixture")
+        val root = File(context.filesDir, "t3_fixture")
         val zip = File(root, "RESTAURATION-T3-1.0.0.zip")
         val musicRoot = File(root, "music")
         assertTrue("CI T3 package missing", zip.isFile && zip.length() > 0)
