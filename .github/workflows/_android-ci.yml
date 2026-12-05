@@ -179,9 +179,26 @@ jobs:
           exit "$code"
 
       - name: Compile Android engine instrumentation APK
+        shell: bash
         run: |
+          set +e
+          mkdir -p ci-logs
           chmod +x gradlew
-          ./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace
+          ./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/android-test-compile.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            grep -E '^(e:|w:|FAILURE:|.* FAILED|.*error:|.*Unresolved reference|.*Type mismatch|.*Overload resolution ambiguity)' ci-logs/android-test-compile.log | tail -40 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android test compilation::$safe"
+            done
+            {
+              echo '### Android test-APK compile failure tail'
+              echo '```text'
+              tail -n 80 ci-logs/android-test-compile.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
 
       - name: App unit tests
         shell: bash
