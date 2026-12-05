@@ -565,7 +565,15 @@ jobs:
           INSTALL_STATUS=${PIPESTATUS[0]}
           set -e
           if [ "$INSTALL_STATUS" -ne 0 ]; then
-            tail -n 100 ci-artifacts/android-t3/install-test-apk.log | sed 's/^/::error::/'
+            {
+              echo "::error title=Android test APK installation::Gradle exited $INSTALL_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
+              adb devices -l 2>&1 | while IFS= read -r line; do echo "::error title=Android ADB devices::$line"; done
+              grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|No connected devices|device offline|INSTALL_FAILED|Exception|Error|failed|BUILD FAILED' ci-artifacts/android-t3/install-test-apk.log | tail -n 60 | while IFS= read -r line; do
+                safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+                echo "::error title=Android install root cause::$safe"
+              done
+              tail -n 30 ci-artifacts/android-t3/install-test-apk.log | sed 's/^/::error title=Android install tail::/'
+            }
             exit "$INSTALL_STATUS"
           fi
           STEP_NAME=stage_engine_test_fixtures
