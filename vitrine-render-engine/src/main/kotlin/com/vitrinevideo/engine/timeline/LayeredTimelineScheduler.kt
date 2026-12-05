@@ -80,14 +80,14 @@ object LayeredTimelineScheduler {
                     var available = (1 until laneEnd.size).firstOrNull { laneEnd[it] <= outputStart }
                     if (available == null) {
                         available = laneEnd.size
-                        laneEnd += 0
-                        lanes += mutableListOf()
+                        laneEnd.add(0)
+                        lanes.add(mutableListOf())
                     }
                     available
                 }
                 while (lanes.size <= lane) {
-                    lanes += mutableListOf()
-                    laneEnd += 0
+                    lanes.add(mutableListOf())
+                    laneEnd.add(0)
                 }
                 require(laneEnd[lane] <= outputStart) {
                     "Deux couches simultanées ont été placées sur le même compositeur $lane"
