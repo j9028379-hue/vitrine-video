@@ -63,14 +63,14 @@ def main() -> None:
                 "restauration_picture": "FFmpeg test patterns; not Restauration production media",
                 "scenes": {}}
     for index, (scene, duration) in enumerate(restoration_durations.items(), start=1):
-        output = OUT / "captures/restauration-t1" / f"{scene}.mp4"
+        output = OUT / "captures/ci-restauration-t1" / f"{scene}.mp4"
         render(output, duration + 0.30, index)
         manifest["scenes"][f"restauration/{scene}"] = {"expected_min_duration_s": duration,
             "fixture_duration_s": duration + 0.30, "video_sha256": __import__("hashlib").sha256(output.read_bytes()).hexdigest()}
     for index, (scene, duration) in enumerate(beauty_durations.items(), start=1):
         source = BEAUTY_SOURCE / f"{scene}.mp4"
         assert source.is_file(), f"Official Beauty source fixture missing: {source}"
-        output = OUT / "captures/beauty-t1" / f"{scene}.mp4"
+        output = OUT / "captures/ci-beaute-t1" / f"{scene}.mp4"
         render(output, duration + 0.30, index, source)
         manifest["scenes"][f"beauty/{scene}"] = {"expected_min_duration_s": duration,
             "fixture_duration_s": duration + 0.30, "source": f"test-fixtures/beauty-t1-source/T1/media/{scene}.mp4",

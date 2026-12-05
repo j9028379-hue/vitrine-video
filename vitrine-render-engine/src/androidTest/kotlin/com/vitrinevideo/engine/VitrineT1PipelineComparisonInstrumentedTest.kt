@@ -43,7 +43,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 musicRoot = musicRoot,
                 outputRoot = outputRoot,
                 packageRelativePath = "packages/RESTAURATION-T1-1.0.0.zip",
-                captureDirectory = "captures/restauration-t1",
+                captureDirectory = "captures/ci-restauration-t1",
                 expectedTemplateId = "RESTAURATION-T1",
                 responses = mapOf(
                     "nom" to "Fixture Restaurant",
@@ -65,7 +65,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 musicRoot = musicRoot,
                 outputRoot = outputRoot,
                 packageRelativePath = "packages/BEAUTE-T1-1.0.1.zip",
-                captureDirectory = "captures/beauty-t1",
+                captureDirectory = "captures/ci-beaute-t1",
                 expectedTemplateId = "BEAUTE-T1",
                 responses = mapOf(
                     "salon" to "Fixture Salon",
