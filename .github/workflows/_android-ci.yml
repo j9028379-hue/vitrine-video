@@ -531,8 +531,17 @@ jobs:
           else
             HOST_ACCELERATION=UNAVAILABLE
           fi
-          # Keep the reported mode aligned with the launch flag used below.
-          if [ "$HOST_ACCELERATION" = KVM_AVAILABLE ]; then ACCELERATION=KVM; else ACCELERATION=UNAVAILABLE; fi
+          # Select the mode actually passed to Android Emulator. Host capacity varies
+          # across GitHub's ubuntu-24.04 pool; don't request hardware acceleration when
+          # the KVM device is absent or unusable.
+          if [ "$HOST_ACCELERATION" = KVM_AVAILABLE ]; then
+            ACCELERATION=KVM
+            EMULATOR_ACCEL_FLAG=on
+          else
+            ACCELERATION=SOFTWARE
+            EMULATOR_ACCEL_FLAG=off
+          fi
+          echo "EMULATOR_ACCEL_FLAG=$EMULATOR_ACCEL_FLAG" >> "$GITHUB_ENV"
           CPU_COUNT=$(nproc)
           MEMORY_MIB=$(awk '/MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
           FREE_DISK=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
@@ -782,7 +791,7 @@ jobs:
           "$AVDMANAGER" list avd | tee ci-artifacts/android-t3/avd-list.log
           "$ANDROID_HOME/emulator/emulator" -list-avds | tee ci-artifacts/android-t3/emulator-avd-list.log
           grep -Fxq vitrine-t1-ci ci-artifacts/android-t3/emulator-avd-list.log
-          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on > ci-artifacts/android-t3/emulator-console.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel "$EMULATOR_ACCEL_FLAG" > ci-artifacts/android-t3/emulator-console.log 2>&1 &
           EMULATOR_PID=$!
           cleanup_emulator() {
             status=$?

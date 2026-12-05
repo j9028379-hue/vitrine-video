@@ -103,8 +103,7 @@ class SessionLifecycleManager(
      * "4 scenes ready" button can never appear on an unrenderable session.
      */
     fun configureForPackage(pkg: LoadedTemplatePackage) {
-        if (pkg.templateId != templateId &&
-            !com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, templateId)) return
+        if (!pkg.acceptsSessionTemplateId(templateId)) return
         progression.configureRequirements(pkg)
         val invalid = progression.invalidReadySceneIndexes()
         if (invalid.isNotEmpty()) {

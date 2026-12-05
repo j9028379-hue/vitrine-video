@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import java.io.File
@@ -26,10 +25,10 @@ object TemplatePackageRepository {
         TemplateCatalogue.RESTAURATION_T2 to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0", "RESTAURATION-T2"),
         TemplateCatalogue.RESTAURATION_T3 to Asset("packages/RESTAURATION-T3-1.0.0.zip", "1.0.0", "RESTAURATION-T3"),
         TemplateCatalogue.RESTAURATION_T5 to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5"),
-        BeautyT1ContractParser.PACKAGE_ID to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-COIFFEUR-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-COIFFEUSE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-ESTHETICIENNE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID)
+        TemplateCatalogue.BEAUTY_T1_PACKAGE_ID to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_COIFFEUR_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_COIFFEUSE_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
     )
 
     /** Resolves the APK asset through the same registry used by ensureLoaded. */

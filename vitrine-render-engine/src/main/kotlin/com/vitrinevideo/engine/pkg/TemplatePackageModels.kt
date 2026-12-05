@@ -21,7 +21,9 @@ data class TemplatePackageManifest(
     val packageId: String,
     val version: String,
     val generatedAt: String,
-    val files: List<TemplateManifestFileEntry>
+    val files: List<TemplateManifestFileEntry>,
+    /** Capture/session identities explicitly accepted by this package manifest. */
+    val compatibleTemplateIds: List<String> = emptyList()
 )
 
 data class TemplateCatalogueEntry(
@@ -76,6 +78,11 @@ data class LoadedTemplatePackage(
     val version: String get() = catalogueEntry.version
     val sector: String get() = catalogueEntry.sector
     val title: String get() = catalogueEntry.title
+    val compatibleCaptureTemplateIds: Set<String>
+        get() = (manifest.compatibleTemplateIds + templateId).toSet()
+
+    fun acceptsSessionTemplateId(sessionTemplateId: String): Boolean =
+        sessionTemplateId == templateId || sessionTemplateId in compatibleCaptureTemplateIds
 
     fun resolvePackageRelative(relPath: String): File {
         if (File(relPath).isAbsolute || relPath.contains("..")) {

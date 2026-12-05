@@ -14,9 +14,6 @@ object UniversalJsonInterpreter {
     fun parsePartitionJson(rawJson: String, supportingFiles: Map<String, String> = emptyMap()): RenderPlan {
         val json = JSONObject(rawJson)
         val plan = when {
-            BeautyT1PlanParser.canParse(json) -> BeautyT1PlanParser.parse(
-                json, supportingFiles["config/t1-beaute.json"]?.let(::JSONObject)
-            )
             ContratCandidatParser.canParse(json) -> ContratCandidatParser.parse(json)
             PartitionV1Parser.canParse(json) -> PartitionV1Parser.parse(json)
             EngineeringSpecParser.canParse(json) -> EngineeringSpecParser.parse(json)

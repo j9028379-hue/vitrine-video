@@ -3,13 +3,23 @@
 from __future__ import annotations
 import hashlib, json, zipfile
 from pathlib import Path
+from convert_beauty_t1_contract import convert as convert_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "test-fixtures/beauty-t1-source/T1"
 ASSETS = ROOT / "vitrine-video-app/src/main/assets"
 OUT = ASSETS / "packages/BEAUTE-T1-1.0.1.zip"
+OUT_CONTRACT = ROOT / "docs/derived/BEAUTE-T1-1.0.1/montage/contrat-candidat.json"
 PKG = "templates/beauty/beauty-t1/"
 VERSION = "1.0.1"
+SOURCE_SHA256 = {
+    "config/t1-beaute.json": "1e0b83c02189ef8df7f0bbcb2d66b6cf7e3702b476f69e73be19343543e88d7d",
+    "ingenierie/plan.json": "3fe0735002bdcb2025305322a3a577821e46557d2fd5291fc81075196fc37dc7",
+    "ingenierie/manifest-rushs.json": "2c026f43472354ab7b07fee73f4b86d77192c4ea36200fcdc0658efbc99e03a0",
+    "ingenierie/afrobeat.json": "f0c03b1ae2979420242b97ba3d3b6068ecaa1baac2043b66e6b87b26ff650302",
+    "ingenierie/recette-sonore.json": "89c334f383a057121652d7b0d6b728aafc638381a827cd0cb0e34fa5f4cb0aa1",
+    "ingenierie/recette-video.json": "1ca65eca9ad9d2cfcc805bbfadda7572c4c080932b3156bdec195250f06206a1",
+}
 
 
 def sha(data: bytes) -> str:
@@ -21,10 +31,17 @@ def dump(value) -> bytes:
 
 
 def build_files() -> dict[str, bytes]:
-    contract_bytes = (SOURCE / "config/t1-beaute.json").read_bytes()
-    plan_bytes = (SOURCE / "ingenierie/plan.json").read_bytes()
+    source_bytes = {relative: (SOURCE / relative).read_bytes() for relative in SOURCE_SHA256}
+    for relative, expected in SOURCE_SHA256.items():
+        actual = sha(source_bytes[relative])
+        assert actual == expected, f"Official source SHA-256 changed before conversion: {relative} ({actual})"
+    contract_bytes = source_bytes["config/t1-beaute.json"]
+    plan_bytes = source_bytes["ingenierie/plan.json"]
     contract = json.loads(contract_bytes)
     plan = json.loads(plan_bytes)
+    runtime_contract = convert_contract(contract, plan)
+    runtime_contract["source_sha256"] = dict(SOURCE_SHA256)
+    runtime_contract_bytes = dump(runtime_contract)
     catalogue = json.loads((SOURCE / "ingenierie/afrobeat.json").read_text())
     recipe = json.loads((SOURCE / "ingenierie/recette-sonore.json").read_text())
     media_hashes = json.loads((SOURCE / "ingenierie/media-hashes.json").read_text())
@@ -123,19 +140,24 @@ def build_files() -> dict[str, bytes]:
                 "template_id": "BEAUTE-T1", "version": VERSION,
                 "secteur": "Beauté", "titre": "Ma vidéo beauté", "statut": "production",
                 "duree_s": 30.0, "format": "9:16",
-                "contrat": "config/t1-beaute.json",
-                "audio": "audio/profil.json",
-                "formulaire": "form/questions.json",
-                "cartes": "capture-guide/ecrans.json",
-                "schema_job": "schemas/render-job.json",
+                "contrat": "templates/beauty/beauty-t1/montage/contrat-candidat.json",
+                "audio_profile": android_audio["audio_profile"],
+                "formulaire": "templates/beauty/beauty-t1/form/questions.json",
+                "cartes": "templates/beauty/beauty-t1/capture-guide/ecrans.json",
+                "schema_job": "templates/beauty/beauty-t1/schemas/render-job.json",
                 "validation": "approvals/validation.json",
                 "tag": "beaute-t1-universel-v1.0.1"
             }]
         }),
+        # Immutable source artifacts stay byte-for-byte intact; Android reads only
+        # the derived common candidate contract below.
         "config/t1-beaute.json": contract_bytes,
         "ingenierie/plan.json": plan_bytes,
-        "ingenierie/afrobeat.json": (SOURCE / "ingenierie/afrobeat.json").read_bytes(),
-        "ingenierie/recette-sonore.json": (SOURCE / "ingenierie/recette-sonore.json").read_bytes(),
+        "templates/beauty/beauty-t1/montage/contrat-candidat.json": runtime_contract_bytes,
+        "ingenierie/afrobeat.json": source_bytes["ingenierie/afrobeat.json"],
+        "ingenierie/recette-sonore.json": source_bytes["ingenierie/recette-sonore.json"],
+        "ingenierie/manifest-rushs.json": source_bytes["ingenierie/manifest-rushs.json"],
+        "ingenierie/recette-video.json": source_bytes["ingenierie/recette-video.json"],
         "ingenierie/media-hashes.json": (SOURCE / "ingenierie/media-hashes.json").read_bytes(),
         "ingenierie/android-audio-adaptation-v1.json": dump(android_audio),
         "audio/catalogue.json": dump(audio_catalogue),
@@ -143,14 +165,14 @@ def build_files() -> dict[str, bytes]:
     }
 
     fields = contract["merchant_input"]["fields"]
-    files["form/questions.json"] = dump({
+    files["templates/beauty/beauty-t1/form/questions.json"] = dump({
         "titre": "Informations de ton activité",
         "champs": [{
             "cle": f["id"], "question": f["question"], "exemple": f["example"],
             "obligatoire": f["required"], "type": "telephone" if f["type"] == "tel" else "texte"
         } for f in fields]
     })
-    files["form/schema.json"] = dump({
+    files["templates/beauty/beauty-t1/form/schema.json"] = dump({
         "type": "object", "additionalProperties": False,
         "required": [f["id"] for f in fields if f["required"]],
         "properties": {f["id"]: {"type": "string"} for f in fields}
@@ -174,7 +196,7 @@ def build_files() -> dict[str, bytes]:
             }
         }
         screen_rows.append(row)
-    files["capture-guide/ecrans.json"] = dump(screen_rows)
+    files["templates/beauty/beauty-t1/capture-guide/ecrans.json"] = dump(screen_rows)
 
     captures = {f"S{i}": {
         "type": "object", "required": ["uri", "sha256"],
@@ -185,7 +207,7 @@ def build_files() -> dict[str, bytes]:
         }
     } for i in range(1, 5)}
     screen_enum = list(range(1, 13))
-    files["schemas/render-job.json"] = dump({
+    files["templates/beauty/beauty-t1/schemas/render-job.json"] = dump({
         "type": "object",
         "required": ["template_id", "template_version", "merchant_payload", "captures", "ecrans"],
         "properties": {
@@ -201,11 +223,11 @@ def build_files() -> dict[str, bytes]:
                 "items": {"type": "integer", "enum": screen_enum}}
         }
     })
-    files["schemas/template.json"] = dump({
+    files["templates/beauty/beauty-t1/schemas/template.json"] = dump({
         "type": "object",
         "required": ["schema", "template_id", "version", "merchant_input", "capture", "renderer"]
     })
-    files["schemas/render-result.json"] = dump({
+    files["templates/beauty/beauty-t1/schemas/render-result.json"] = dump({
         "type": "object", "required": ["template_id", "template_version", "output", "sha256"],
         "properties": {"template_id": {"const": "BEAUTE-T1"}, "template_version": {"const": VERSION}}
     })
@@ -261,11 +283,13 @@ def build_files() -> dict[str, bytes]:
         data = (fonts / name).read_bytes()
         if name in font_hashes:
             assert sha(data) == font_hashes[name], f"Font integrity failure: {name}"
-        files[f"assets/fonts/{name}"] = data
+        files[f"templates/beauty/beauty-t1/assets/fonts/{name}"] = data
 
-    # The source contract + historical Web plan stay byte-for-byte unchanged.
-    assert files["config/t1-beaute.json"] == (SOURCE / "config/t1-beaute.json").read_bytes()
-    assert files["ingenierie/plan.json"] == (SOURCE / "ingenierie/plan.json").read_bytes()
+    # Re-hash all official sources after derivation and confirm byte-for-byte copies.
+    for relative, expected in SOURCE_SHA256.items():
+        original = (SOURCE / relative).read_bytes()
+        assert sha(original) == expected, f"Official source SHA-256 changed during conversion: {relative}"
+        assert files[relative] == original, f"Official source bytes changed in package: {relative}"
     return files
 
 
@@ -274,6 +298,7 @@ def write_package(files: dict[str, bytes]) -> None:
         "template_id": "BEAUTE-T1", "version": VERSION,
         "schema_version": "1.0.0", "package_id": f"BEAUTE-T1-{VERSION}",
         "runtime_bundle": True, "production_only": True,
+        "compatible_template_ids": ["BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUSE-T1", "BEAUTE-ESTHETICIENNE-T1"],
         "source_identity": "T1_BEAUTE; historical technical_renderer_id T2; isolated Android package ID BEAUTE-T1",
         "files": [{"path": p, "role": "runtime contract, source plan, licensed font, music reference, or schema",
                    "bytes": len(data), "sha256": sha(data)} for p, data in sorted(files.items())]
@@ -294,7 +319,11 @@ def write_package(files: dict[str, bytes]) -> None:
 def main() -> None:
     files = build_files()
     write_package(files)
+    contract_path = "templates/beauty/beauty-t1/montage/contrat-candidat.json"
+    OUT_CONTRACT.parent.mkdir(parents=True, exist_ok=True)
+    OUT_CONTRACT.write_bytes(files[contract_path])
     print(f"created {OUT.relative_to(ROOT)} ({OUT.stat().st_size} bytes, {len(files)} verified files)")
+    print(f"contract {OUT_CONTRACT.relative_to(ROOT)} ({OUT_CONTRACT.stat().st_size} bytes)")
     print(f"sha256 {sha(OUT.read_bytes())}")
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import com.vitrinevideo.engine.capabilities.CapabilityId
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** Parser for the capture/render contract used by COMMERCE-T1 2.x packages. */
 object ContratCandidatParser {
@@ -31,6 +32,14 @@ object ContratCandidatParser {
         val scenes = mutableListOf<SceneSpec>()
         val textWindows = mutableListOf<TextWindowSpec>()
         val fieldBindings = linkedMapOf<String, List<String>>()
+        json.optJSONObject("field_bindings")?.let { declared ->
+            val keys = declared.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = declared.optJSONArray(key)
+                if (value != null) fieldBindings[key] = (0 until value.length()).map { value.getString(it) }
+            }
+        }
         val sourceEnds = mutableListOf<Int>()
         var cursor = 0
 
@@ -57,16 +66,27 @@ object ContratCandidatParser {
                     val zoom = p.optJSONObject("zoom")
                     val zoomStart = zoom?.optDouble("start", 1.0) ?: 1.0
                     val zoomEnd = zoom?.optDouble("end", zoomStart) ?: zoomStart
+                    val easing = zoom?.optString("easing", "smoothstep") ?: "smoothstep"
+                    MotionEasing.apply(easing, 0.5) // reject unsupported curves while loading the package
                     val motion = if (kotlin.math.abs(zoomEnd - zoomStart) > 0.0001) {
-                        MotionSpec("zoom_in", startScale = zoomStart, endScale = zoomEnd,
-                            easing = zoom?.optString("easing", "easeInOutSine") ?: "easeInOutSine")
-                    } else MotionSpec("none")
+                        MotionSpec("zoom_in", startScale = zoomStart, endScale = zoomEnd, easing = easing)
+                    } else MotionSpec("none", easing = easing)
+                    val playbackSpeed = p.optDouble("playback_speed", p.optDouble("speed", 1.0))
+                    require(playbackSpeed.isFinite() && playbackSpeed > 0.0) { "Vitesse invalide pour ${p.optString("id")}" }
+                    if (playbackSpeed != 1.0) required += CapabilityId.VIDEO_SOURCE_SPEED
+                    val sourceIn = p.getInt("source_in_f")
+                    val sourceOut = p.getInt("source_out_f_exclusive")
+                    val expectedSourceOut = sourceIn + kotlin.math.floor((p.getInt("out_end_f_exclusive") - p.getInt("out_start_f") - 1) * playbackSpeed).toInt() + 1
+                    require(sourceOut == expectedSourceOut) {
+                        "Fenêtre source incohérente avec vitesse pour ${p.optString("id")}: $sourceOut != $expectedSourceOut"
+                    }
                     shots += CutSegmentSpec(
                         shotId = p.getString("id"), sceneId = id,
-                        sourceInFrame = p.getInt("source_in_f"), sourceOutFrame = p.getInt("source_out_f_exclusive"),
+                        sourceInFrame = sourceIn, sourceOutFrame = sourceOut,
                         outStartFrame = p.getInt("out_start_f"), outEndFrameExcluded = p.getInt("out_end_f_exclusive"),
+                        playbackSpeed = playbackSpeed,
                         viewport = ViewportSpec(anchor?.optDouble(0, 0.5) ?: 0.5, anchor?.optDouble(1, 0.5) ?: 0.5, 1.0),
-                        motion = motion
+                        motion = motion, maxZoom = maxOf(zoomStart, zoomEnd)
                     )
                 }
                 require(shots.isNotEmpty()) { "Scène $id sans plans explicites" }
@@ -93,7 +113,18 @@ object ContratCandidatParser {
                     )
                 }
             }
-            scenes += SceneSpec(id, start, end, role = s.optString("titre", s.optString("prise", "")), shots = shots)
+            val captureSeconds = s.optDouble("capture_s", 0.0)
+            require(captureSeconds >= 0.0 && captureSeconds.isFinite()) { "Durée de capture invalide pour $id" }
+            val sourceLimit = (source.getDouble(1) * fps).roundToInt()
+            shots.forEach { shot ->
+                require(shot.sourceInFrame >= srcIn && shot.requiredSourceOutFrameExclusive() <= sourceLimit) {
+                    "Fenêtre source hors de source_s pour ${shot.shotId}"
+                }
+            }
+            scenes += SceneSpec(
+                id, start, end, role = s.optString("titre", s.optString("prise", "")), shots = shots,
+                minCaptureDurationUs = captureSeconds.takeIf { it > 0.0 }?.let { (it * 1_000_000.0).roundToLong() }
+            )
             cursor = end
         }
 
@@ -124,6 +155,9 @@ object ContratCandidatParser {
                 // Declared by the Restauration T5 montage adapter. Both gestures
                 // use the engine's full-frame directional wipe primitive.
                 "T5L", "T5LF", "T5R" -> TransitionType.WIPE_DIRECTIONNEL
+                "SPLIT_SLIDE" -> TransitionType.SPLIT_SLIDE
+                "RADIAL_IRIS" -> TransitionType.RADIAL_IRIS
+                "DIAGONAL_PUSH" -> TransitionType.DIAGONAL_PUSH
                 else -> throw IllegalArgumentException("Motif de transition inconnu: $motif")
             }
             required += type.capability
@@ -131,7 +165,7 @@ object ContratCandidatParser {
                 startFrame = start,
                 durationFrames = end - start,
                 type = type,
-                motifId = motif.uppercase(),
+                motifId = effect.optString("source_id", "").ifBlank { motif.uppercase() },
                 direction = effect.optString("direction", if (motif.uppercase() == "T5R") "right" else "left"),
                 // Data-driven only: a contract that declares the reference
                 // travel (dish swipe / camera whip) gets the sliding primitive;
@@ -139,19 +173,47 @@ object ContratCandidatParser {
                 slideWhip = effect.optBoolean("full_frame_travel", false),
                 whipBlurPx = effect.optDouble("motion_blur_px", 5.0),
                 sourceFamily = effect.optString("source_family", ""),
-                sourceVariant = effect.optString("source_variant", ""),
+                sourceVariant = effect.optString("source_variant", effect.optString("source_id", "")),
                 sourceProfile = effect.optString("source_profile", ""),
                 sourceScene = effect.optString("source_scene", ""),
                 sourceFramesInclusive = effect.optJSONArray("source_frames_inclusive")?.let { frames ->
                     (0 until frames.length()).map { frames.getInt(it) }
                 }.orEmpty(),
-                sourceDurationFrames = effect.optInt("source_duration_frames", 0),
+                sourceDurationFrames = effect.optInt("source_duration_f", effect.optInt("source_duration_frames", 0)),
+                geometryParameters = effect.optJSONArray("geometry_parameters")?.let { values ->
+                    (0 until values.length()).map { values.getDouble(it) }
+                }.orEmpty(),
+                primaryColorHex = effect.optString("primary_color_hex", ""),
+                secondaryColorHex = effect.optString("secondary_color_hex", ""),
+                accentColorHex = effect.optString("accent_color_hex", ""),
                 // Use the adapter's ordered source serialization when available;
                 // JSONObject.toString() may reorder property keys on Android.
                 sourceParametersJson = effect.optString("source_parameters_json", "").ifBlank {
                     effect.optJSONObject("source_parameters")?.toString().orEmpty()
                 }
             )
+        }
+
+        // All source raccords are retained. Effectful raccords above carry their
+        // full geometry; zero-duration named raccords are exact hard cuts, not fades.
+        val raccords = json.optJSONArray("raccords")
+        if (raccords != null) {
+            for (i in 0 until raccords.length()) {
+                val raccord = raccords.getJSONObject(i)
+                val duration = raccord.getInt("duration_f")
+                if (duration == 0) {
+                    val id = raccord.getString("id")
+                    val at = raccord.getInt("at_f")
+                    require(at in 1 until totalFrames) { "Raccord $id hors timeline" }
+                    transitions += TransitionSpec(
+                        startFrame = at, durationFrames = 0, type = TransitionType.CUT,
+                        motifId = id, sourceFamily = raccord.optString("source_family", ""), sourceVariant = id,
+                        sourceFramesInclusive = emptyList(), sourceDurationFrames = 0,
+                        sourceParametersJson = raccord.toString()
+                    )
+                    required += TransitionType.CUT.capability
+                }
+            }
         }
 
         val fontRoot = json.optString("asset_root", assetRoot).trimEnd('/')
@@ -208,6 +270,21 @@ object ContratCandidatParser {
                 )
             }
         }.orEmpty()
+        if (motionGroups.isNotEmpty()) required += CapabilityId.TEXT_MOTION_GROUP_REVEAL
+        val decorations = json.optJSONArray("decorations")?.let { source ->
+            (0 until source.length()).map { index ->
+                val item = source.getJSONObject(index)
+                TextDecorationSpec(
+                    id = item.getString("id"), startFrame = item.getInt("start_f"),
+                    endFrameExcluded = item.getInt("end_f_exclusive"),
+                    xPx = item.getDouble("x"), yPx = item.getDouble("y"),
+                    widthPx = item.getDouble("width"), heightPx = item.getDouble("height"),
+                    colorHex = item.getString("color"),
+                    alternateColorHex = item.optString("alternate_color").takeIf { it.isNotBlank() },
+                    colorSwitchFrame = if (item.has("switch_frame")) item.getInt("switch_frame") else null
+                )
+            }
+        }.orEmpty()
         val layers = json.optJSONArray("calques") ?: JSONArray()
 
         for (i in 0 until layers.length()) {
@@ -215,7 +292,10 @@ object ContratCandidatParser {
             val layerText = layer.optString("texte", "")
             val placeholder = Regex("\\{([a-zA-Z0-9_]+)\\}").find(layerText)?.groupValues?.get(1)
             val token = placeholder ?: layerText.takeIf { it.isNotBlank() }?.let { "__literal_${layer.optString("id", i.toString())}" } ?: continue
-            fieldBindings.putIfAbsent(token, listOf(token))
+            val layerBindings = layer.optJSONArray("binding_fields")?.let { values ->
+                (0 until values.length()).map { values.getString(it) }
+            } ?: listOf(token)
+            fieldBindings.putIfAbsent(token, layerBindings)
             val images = layer.optJSONArray("images") ?: JSONArray()
             require(images.length() == 2) { "Calque ${layer.optString("id")}: images doit contenir début et fin" }
             val fontAlias = layer.optString("police", "serif")
@@ -244,14 +324,20 @@ object ContratCandidatParser {
                 startFrame = images.getInt(0), endFrameExcluded = images.getInt(1),
                 fieldKey = token, templateLines = if (placeholder == null) listOf(layerText) else null, entryAnim = animation,
                 enterFrames = layer.optInt("entree", 0), exitFadeFrames = layer.optInt("sortie", 0),
-                centerX = layer.optJSONArray("centre")?.optDouble(0),
+                centerX = layer.optJSONArray("centre")?.optDouble(0)?.takeIf {
+                    !layer.has("centered") || layer.optBoolean("centered", true)
+                },
+                leftXPx = if (layer.has("left_x") && !layer.isNull("left_x")) layer.optDouble("left_x") else null,
                 customY = layer.optJSONArray("centre")?.optDouble(1),
-                maxLines = layer.optInt("lignes_max", 2), maxHeightPx = layer.optDouble("maxHeightPx", 132.0),
+                maxLines = layer.optInt("lignes_max", 2),
+                maxHeightPx = layer.optDouble("max_height_px", layer.optDouble("maxHeightPx", 132.0)),
                 fontRelativePath = fontPath,
                 fallbackFontRelativePath = if (layer.optString("id") == "offre") fallbackFont else null,
                 fontSha256 = fontHash(declaredFont),
                 inkColorHex = layer.optString("couleur", ink), reliefColorHex = reliefHex,
                 skipAutoWhatsappPrefix = layer.optBoolean("sans_prefixe_whatsapp", layer.optString("id") == "numero"),
+                firstNonEmptyBinding = layer.optBoolean("first_non_empty_binding", false),
+                joinSeparator = layer.optString("join_separator", "\\n"),
                 // Declared variable-font weight (Playfair 800/900 for T5). Absent
                 // in T1–T4 layers, so their rendering is unchanged.
                 declaredWeight = layer.optInt("poids", layer.optInt("graisse", 0)).takeIf { it in 100..900 } ?: 0,
@@ -262,7 +348,7 @@ object ContratCandidatParser {
                 overrideStyle = TextStyleSpec(
                     fontSizePx = layer.optDouble("taille_px", 60.0),
                     maxWidthPx = layer.optDouble("largeur_max", 606.0),
-                    lineSpacingPx = layer.optDouble("taille_px", 60.0) * layer.optDouble("interligne_ratio", 1.08),
+                    lineSpacingPx = layer.optDouble("taille_px", 60.0) * layer.optDouble("line_spacing_ratio", layer.optDouble("interligne_ratio", 1.08)),
                     twoLineBaseY = layer.optJSONArray("centre")?.optDouble(1) ?: height * 0.5,
                     singleLineBaseY = layer.optJSONArray("centre")?.optDouble(1) ?: height * 0.5,
                     emRefPx = layer.optDouble("taille_px", 60.0)
@@ -280,6 +366,7 @@ object ContratCandidatParser {
             required += textWindows.map { it.entryAnim.capability }
         }
         val overlaySerif = fontFile("serif")
+        val defaultStyle = typography.optJSONObject("default_style") ?: JSONObject()
         val textSpec = if (textWindows.isEmpty()) null else TextOverlaySpec(
             fontFamily = "sans-serif",
             // Template-level weight = the heaviest declared layer weight. T5 declares
@@ -290,7 +377,15 @@ object ContratCandidatParser {
             extraFontPaths = extraFontPaths,
             extraFontSha256s = extraFontHashes,
             colorHex = ink,
-            defaultStyle = TextStyleSpec(68.0, 606.0, 74.0, height * 0.5, height * 0.5, 68.0),
+            alignment = typography.optString("alignment", "centre"),
+            defaultStyle = TextStyleSpec(
+                defaultStyle.optDouble("font_size_px", 68.0),
+                defaultStyle.optDouble("max_width_px", 606.0),
+                defaultStyle.optDouble("line_spacing_px", 74.0),
+                defaultStyle.optDouble("two_line_base_y", height * 0.5),
+                defaultStyle.optDouble("single_line_base_y", height * 0.5),
+                defaultStyle.optDouble("em_ref_px", 68.0)
+            ),
             endSectionStyle = null, endSectionStartFrame = null,
             exportBand = BandExportSpec(0, height),
             relief = TextReliefSpec(
@@ -303,7 +398,7 @@ object ContratCandidatParser {
             ),
             wave = null, fieldBindings = fieldBindings, maxLinesByField = emptyMap(), windows = textWindows,
             fadeFrames = json.optInt("fade_frames", 0),
-            motionGroups = motionGroups
+            motionGroups = motionGroups, decorations = decorations
         )
 
         val audioProfile = json.optString("audio_profile", "")
@@ -317,7 +412,7 @@ object ContratCandidatParser {
         return RenderPlan(
             templateId = json.getString("template_id"), version = json.optString("version", "1.0.0"),
             statusLabel = json.optString("etat", ""), fps = fps, width = width, height = height,
-            totalFrames = totalFrames, scenes = scenes, transitions = transitions, textOverlay = textSpec,
+            totalFrames = totalFrames, scenes = scenes, transitions = transitions.sortedBy { it.startFrame }, textOverlay = textSpec,
             colorMode = "source_native", audioProfileId = audioProfile,
             requiredCapabilities = required, unknownCapabilities = emptyList(), visualEffects = visualEffects
         )

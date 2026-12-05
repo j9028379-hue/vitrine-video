@@ -121,7 +121,7 @@ object MockupResponseMapper {
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
-            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.PACKAGE_ID -> {
+            TemplateCatalogue.BEAUTY_T1_PACKAGE_ID -> {
                 // The shared merchant form still emits its established UI keys. Convert only
                 // those aliases to the official T1 contract names; values (including blank
                 // optional answers) remain byte-for-byte merchant text and no channel is inferred.

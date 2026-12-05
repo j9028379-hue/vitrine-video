@@ -108,23 +108,11 @@ object TemplatePackageLoader {
         val templateSchemaRelPath = if (resolveSafe(rootCanonical, catalogueEntry.templateSchemaRelPath).exists()) catalogueEntry.templateSchemaRelPath
             else if (File(contractRoot, "schemas/template.json").exists()) contractRelativePath("schemas/template.json") else catalogueEntry.templateSchemaRelPath
         val renderPlan = try {
-            if (com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.canParse(contractJson)) {
-                val sourcePlanPath = contractJson.getJSONObject("renderer").getString("plan_path")
-                val sourcePlanFile = resolveSafe(contractRoot, sourcePlanPath)
-                if (!sourcePlanFile.isFile) throw TemplatePackageException(
-                    "PARTITION_MISSING", "Plan canonique Beauté T1 introuvable: $sourcePlanPath"
-                )
-                val sourcePlanJson = JSONObject(sourcePlanFile.readText())
-                val plan = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.validate(contractJson, sourcePlanJson).plan
-                com.vitrinevideo.engine.capabilities.EngineCapabilities.assertSupported(plan.requiredCapabilities, plan.unknownCapabilities)
-                plan
-            } else {
-                val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
-                UniversalJsonInterpreter.parsePartition(
-                    partitionFile,
-                    if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
-                )
-            }
+            val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
+            UniversalJsonInterpreter.parsePartition(
+                partitionFile,
+                if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
+            )
         } catch (t: Throwable) {
             throw TemplatePackageException("PARTITION_INVALID", "Partition invalide: ${t.message}")
         }
@@ -410,7 +398,10 @@ object TemplatePackageLoader {
             }
             entries += TemplateManifestFileEntry(rel, sha, bytes)
         }
-        return TemplatePackageManifest(schemaVersion, packageId, version, generatedAt, entries)
+        val compatibleIds = json.optJSONArray("compatible_template_ids")?.let { values ->
+            (0 until values.length()).map { values.getString(it).trim() }.filter { it.isNotEmpty() }
+        }.orEmpty()
+        return TemplatePackageManifest(schemaVersion, packageId, version, generatedAt, entries, compatibleIds)
     }
 
     private fun parseCatalogue(catalogueFile: File): TemplateCatalogueEntry {

@@ -221,8 +221,7 @@ object TemplateJobAssembler {
                     "Capture ${sc.id} appartient à la session ${cap.sessionId} != $expectedSessionId"
                 )
             }
-            if (cap.templateId != pkg.templateId &&
-                !com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, cap.templateId)) {
+            if (!pkg.acceptsSessionTemplateId(cap.templateId)) {
                 throw TemplateFormValidationException(
                     "CAPTURE_TEMPLATE_MISMATCH",
                     "Capture ${sc.id} associée au gabarit ${cap.templateId} != ${pkg.templateId}"

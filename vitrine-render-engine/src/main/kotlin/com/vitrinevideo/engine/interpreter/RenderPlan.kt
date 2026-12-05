@@ -94,8 +94,23 @@ data class MotionSpec(
     val endPanY: Double = 0.0,
     val startAngleDeg: Double = 0.0,
     val endAngleDeg: Double = 0.0,
-    val easing: String = "easeInOutQuad"
+    val easing: String = "smoothstep"
 )
+
+/** Shared, explicit easing registry. Unknown values fail closed instead of becoming smoothstep. */
+object MotionEasing {
+    fun apply(name: String, raw: Double): Double {
+        val t = raw.coerceIn(0.0, 1.0)
+        return when (name) {
+            "linear" -> t
+            "smoothstep" -> t * t * (3.0 - 2.0 * t)
+            "easeInOutSine" -> -(kotlin.math.cos(Math.PI * t) - 1.0) / 2.0
+            "easeInOutQuad" -> if (t < 0.5) 2.0 * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 2.0) / 2.0
+            "easeInOutCubic" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 3.0) / 2.0
+            else -> throw IllegalArgumentException("Easing de mouvement non pris en charge: $name")
+        }
+    }
+}
 
 data class CutSegmentSpec(
     val shotId: String,

@@ -12,6 +12,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -76,34 +77,29 @@ class BeautyT1ContractTest {
     }
 
     @Test
-    fun universalInterpreterMapsFiveFieldsToSourceDefinedPresentationLayers() {
-        val plan = UniversalJsonInterpreter.parsePartitionJson(
-            source("ingenierie/plan.json"),
-            mapOf("config/t1-beaute.json" to source("config/t1-beaute.json"))
-        )
-        assertEquals(BeautyT1PlanParser.PACKAGE_ID, plan.templateId)
-        assertEquals("1.0.1", plan.version)
-        assertTrue(plan.unknownCapabilities.isEmpty())
-        assertEquals(com.vitrinevideo.engine.interpreter.TransitionType.RADIAL_IRIS,
-            plan.transitions.first { it.motifId == "iris_vert" }.type)
-        assertEquals(com.vitrinevideo.engine.interpreter.TransitionType.DIAGONAL_PUSH,
-            plan.transitions.first { it.motifId == "ui_push" }.type)
-        val text = plan.textOverlay!!
-        assertEquals(listOf("service"), text.fieldBindings["geste"])
-        assertEquals(listOf("service"), text.fieldBindings["geste.prestation"])
-        assertEquals(listOf("service"), text.fieldBindings["detail.prestation"])
-        assertEquals(listOf("service"), text.fieldBindings["resultat.prestation"])
-        assertEquals(listOf("service"), text.fieldBindings["detail"])
-        assertEquals(listOf("service"), text.fieldBindings["resultat"])
-        assertEquals(listOf("service"), text.fieldBindings["booking_cta"])
-        assertEquals(listOf("salon"), text.fieldBindings["action_cta"])
-        assertTrue(text.windows.all { it.fieldKey !in setOf("geste", "detail", "resultat", "booking_cta", "action_cta") || it.fieldKey in text.fieldBindings })
-        assertEquals(5, JSONObject(source("config/t1-beaute.json")).getJSONObject("merchant_input").getJSONArray("fields").length())
-        val lockup = text.windows.first { it.fieldKey == "salon" && it.startFrame == 792 }
-        val group = text.motionGroups.first { it.id == lockup.motionGroupId }
-        assertEquals("horizontal_mask_reveal", group.motionName)
-        assertEquals(12, group.revealEndFrame - group.startFrame)
-        assertEquals(6, text.motionGroups.first { it.id == text.windows.first { w -> w.fieldKey == "service" && w.startFrame == 792 }.motionGroupId }.startFrame - 792)
+    fun universalInterpreterUsesOnlyTheGeneratedSharedCandidateContract() {
+        val zip = TestAssetLocator.packageZip("BEAUTE-T1-1.0.1.zip")
+        java.util.zip.ZipFile(zip).use { archive ->
+            val entry = archive.getEntry("templates/beauty/beauty-t1/montage/contrat-candidat.json")!!
+            val raw = archive.getInputStream(entry).bufferedReader().use { it.readText() }
+            val plan = UniversalJsonInterpreter.parsePartitionJson(raw)
+            assertEquals("BEAUTE-T1", plan.templateId)
+            assertEquals("1.0.1", plan.version)
+            assertTrue(plan.unknownCapabilities.isEmpty())
+            assertEquals(12, plan.scenes.flatMap { it.shots }.size)
+            assertEquals(11, plan.transitions.size)
+            assertEquals(listOf(0.48, 0.46, 0.73), plan.scenes.flatMap { it.shots }.takeLast(3).map { it.playbackSpeed })
+            val text = requireNotNull(plan.textOverlay)
+            assertEquals(listOf("service"), text.fieldBindings["geste"])
+            assertEquals(listOf("service"), text.fieldBindings["detail"])
+            assertEquals(listOf("service"), text.fieldBindings["resultat"])
+            assertEquals(listOf("service"), text.fieldBindings["booking_cta"])
+            assertEquals(listOf("salon"), text.fieldBindings["action_cta"])
+            assertEquals(listOf("ville", "prix"), text.fieldBindings["location_price"])
+            assertEquals(24, text.windows.size)
+            assertEquals(24, text.motionGroups.size)
+            assertEquals(3, text.decorations.size)
+        }
     }
 
     @Test
@@ -148,6 +144,10 @@ class BeautyT1ContractTest {
 
     @Test
     fun productionPackageVerifiesItsPlanFontsCatalogAndSingleSharedIdentity() {
+        // The sealed approved FMA library is supplied only by the private audio-preparation step.
+        // In a source-only checkout, keep this integration test explicitly skipped rather than
+        // fabricating playable tracks or substituting unrelated partner audio.
+        assumeTrue(InternalMusicLibrary.read(musicLibrary(), "BEAUTE-T1", "1.0.1") != null)
         val zip = TestAssetLocator.packageZip("BEAUTE-T1-1.0.1.zip")
         val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-package"), musicLibrary())
         assertEquals("BEAUTE-T1", pkg.templateId)
@@ -209,7 +209,7 @@ class BeautyT1ContractTest {
         assertTrue(pkg.audioProfile!!.mixApproved)
         assertTrue(pkg.audioProfile!!.voiceApproved)
         assertTrue(pkg.resolvePackageRelative("ingenierie/plan.json").isFile)
-        assertTrue(pkg.resolvePackageRelative("assets/fonts/PinyonScript-Regular.ttf").isFile)
+        assertTrue(pkg.resolvePackageRelative("templates/beauty/beauty-t1/assets/fonts/PinyonScript-Regular.ttf").isFile)
         val referenceCatalog = JSONObject(pkg.resolvePackageRelative("audio/catalogue-reference.json").readText())
         assertEquals("reference_only_not_a_music_source", referenceCatalog.getString("render_policy"))
         assertFalse(referenceCatalog.getBoolean("media_embedded"))

@@ -936,7 +936,7 @@ class MainActivity : AppCompatActivity() {
             runCatching { TemplatePackageRepository.ensureLoaded(applicationContext, templateId) }
                 .onSuccess { pkg ->
                     if (sessionManager.templateId == templateId ||
-                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionManager.templateId)) {
+                        pkg.acceptsSessionTemplateId(sessionManager.templateId)) {
                         loadedPackage = pkg
                         sessionManager.configureForPackage(pkg)
                     }
@@ -1350,7 +1350,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 val pkg = loadedPackage?.takeIf {
                     it.templateId == sessionManager.templateId ||
-                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId)
+                        it.acceptsSessionTemplateId(sessionManager.templateId)
                 } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
                         loadedPackage = it
                     }
