@@ -176,6 +176,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         )
 
         val output = File(outputRoot, outputDirectoryName).apply { deleteRecursively(); mkdirs() }
+        val progressEvents = mutableListOf<JSONObject>()
         val outcome = engine.renderPackage(
             pkg = pkg,
             sessionId = sessionId,
@@ -183,7 +184,16 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             captures = captures,
             outputDir = output,
             rotationDbFile = File(output, "rotation.db"),
-            visitedScreens = (1..12).toList()
+            visitedScreens = (1..12).toList(),
+            listener = object : com.vitrinevideo.engine.api.RenderListener {
+                override fun onProgress(progress: com.vitrinevideo.engine.api.RenderProgress) {
+                    progressEvents += JSONObject().apply {
+                        put("stage", progress.stage.name)
+                        put("percent", progress.percent)
+                        put("message", progress.message)
+                    }
+                }
+            }
         )
         if (outcome is RenderOutcome.Failure) {
             val failed = JSONObject().apply {
@@ -195,6 +205,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 put("error_code", outcome.error.errorCode ?: JSONObject.NULL)
                 put("cause_class", outcome.error.causeClass ?: JSONObject.NULL)
                 put("cause_chain", outcome.error.causeChain ?: JSONObject.NULL)
+                put("render_progress", JSONArray(progressEvents))
             }
             File(output, "render-failure.json").writeText(failed.toString(2))
             return failed
