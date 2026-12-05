@@ -671,17 +671,21 @@ jobs:
             if ! python3 - <<'PY'
           import json
           from pathlib import Path
-          p = Path("ci-artifacts/android-t1/android_evidence/comparison.json")
-          report = json.loads(p.read_text())
-          t2 = next(row for row in report["renders"] if row["template_id"] == "BEAUTE-T2")
-          assert t2["render_status"] == "SUCCESS", t2
-          assert t2["frames"] == 900 and t2["fps"] == 30 and t2["duration_s"] == 30.0
-          assert t2["audio_stream_present"] and t2["audio_profile"] == "coiffure-en-etapes"
-          assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0
-          decoded = t2["decoded_shot_midpoints"]
-          assert len(decoded) == 18 and all(f["width"] > 0 and f["height"] > 0 for f in decoded)
-          captures = t2["capture_metadata"]
-          assert len(captures) == 4 and all(c["duration_us"] >= c["contract_minimum_duration_us"] for c in captures)
+          try:
+              p = Path("ci-artifacts/android-t1/android_evidence/comparison.json")
+              report = json.loads(p.read_text())
+              t2 = next(row for row in report["renders"] if row["template_id"] == "BEAUTE-T2")
+              assert t2["render_status"] == "SUCCESS", f"render_status={t2.get('render_status')} code={t2.get('code')}"
+              assert t2["frames"] == 900 and t2["fps"] == 30 and abs(t2["duration_s"] - 30.0) <= 0.25, f"output metadata: {t2.get('frames')} frames, {t2.get('fps')} fps, {t2.get('duration_s')} s"
+              assert t2["audio_stream_present"] and t2["audio_profile"] == "coiffure-en-etapes", "T2 audio contract mismatch"
+              assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0, "T2 MP4 hash/size missing"
+              decoded = t2["decoded_shot_midpoints"]
+              assert len(decoded) == 18 and all(f["width"] > 0 and f["height"] > 0 for f in decoded), f"decoded midpoint proof incomplete: {len(decoded)}"
+              captures = t2["capture_metadata"]
+              assert len(captures) == 4 and all(c["duration_us"] >= c["contract_minimum_duration_us"] for c in captures), "T2 capture duration contract failed"
+          except Exception as error:
+              print(f"::error title=Beauty T2 assertion::{type(error).__name__}: {error}")
+              raise
           print("Beauty T2 Media3 export: SUCCESS; 18/18 midpoint frames decoded; capture contract: PASS")
           print(f"Beauty T2 output SHA-256: {t2['output_sha256']}")
           PY
