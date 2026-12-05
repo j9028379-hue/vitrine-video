@@ -607,8 +607,10 @@ jobs:
           printf '%s\n' "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
           echo "SDKMANAGER=$SDKMANAGER AVDMANAGER=$AVDMANAGER ADB=$(command -v adb || true)"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-30;default;x86"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --verbose "platform-tools" "emulator" "system-images;android-30;default;x86"
           test -x "$ANDROID_HOME/emulator/emulator"
+          ls -l "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/platform-tools/adb"
           test -x "$AVDMANAGER"
           echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;default;x86" --device pixel_2
           "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off > ci-artifacts/android-t3/emulator-console.log 2>&1 &
