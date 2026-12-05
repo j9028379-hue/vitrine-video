@@ -122,7 +122,7 @@ class VitrineRestaurationT3InstrumentedTest {
                         })
                     }
                 }
-                transitionProbes.put(JSONObject().apply {
+                put(JSONObject().apply {
                     put("source_family", spec.sourceFamily)
                     put("source_variant", spec.sourceVariant)
                     put("source_profile", spec.sourceProfile)
