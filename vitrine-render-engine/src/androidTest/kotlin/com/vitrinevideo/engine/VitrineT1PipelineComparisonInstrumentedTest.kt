@@ -79,14 +79,37 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         }
         summaries.put(beauty)
 
+        val beautyT2 = attempt("BEAUTE-T2") {
+            renderOne(
+                engine = engine,
+                root = root,
+                musicRoot = musicRoot,
+                outputRoot = outputRoot,
+                packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
+                captureDirectory = "captures/ci-beaute-t1",
+                expectedTemplateId = "BEAUTE-T2",
+                responses = mapOf(
+                    "salon" to "Fixture Salon",
+                    "ville" to "Kandi",
+                    "contact" to "+229 01 00 00 00 00",
+                    "canal" to "whatsapp",
+                    "contactConfirme" to "true",
+                    "prix" to ""
+                ),
+                outputDirectoryName = "beauty-t2"
+            )
+        }
+        summaries.put(beautyT2)
+
         File(outputRoot, "comparison.json").writeText(JSONObject().apply {
-            put("evidence_kind", "android_emulator_full_t1_render_comparison")
+            put("evidence_kind", "android_emulator_full_t1_t2_render_comparison")
             put("fixture_provenance", "CI-only CameraX-compatible test MP4s; no physical capture claim")
             put("engine", "VitrineRenderEngine / Media3 Transformer")
             put("renders", summaries)
         }.toString(2))
         assertTrue("Restauration T1 Android render failed: $restoration", restoration.optString("render_status") == "SUCCESS")
         assertTrue("Beauté T1 Android render failed: $beauty", beauty.optString("render_status") == "SUCCESS")
+        assertTrue("Beauté T2 Android render failed: $beautyT2", beautyT2.optString("render_status") == "SUCCESS")
     }
 
     private fun attempt(templateId: String, block: () -> JSONObject): JSONObject = try {
@@ -229,14 +252,18 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         retriever.setDataSource(mp4.absolutePath)
         val decodedFrames = JSONArray()
         try {
-            pkg.renderPlan.scenes.flatMap { it.shots }.forEach { shot ->
-                val frame = shot.outStartFrame + (shot.outEndFrameExcluded - shot.outStartFrame) / 2
+            val decodeTargets = pkg.layeredMontageSpec?.segments?.map { segment ->
+                segment.id to (segment.outputStartFrame + (segment.outputEndFrameExclusive - segment.outputStartFrame) / 2)
+            } ?: pkg.renderPlan.scenes.flatMap { it.shots }.map { shot ->
+                shot.shotId to (shot.outStartFrame + (shot.outEndFrameExcluded - shot.outStartFrame) / 2)
+            }
+            decodeTargets.forEach { (shotId, frame) ->
                 val timestampUs = frame * 1_000_000L / pkg.renderPlan.fps
                 val bitmap = retriever.getFrameAtTime(timestampUs, MediaMetadataRetriever.OPTION_CLOSEST)
-                    ?: throw AssertionError("$expectedTemplateId output frame decode failed at ${shot.shotId}/$frame")
+                    ?: throw AssertionError("$expectedTemplateId output frame decode failed at $shotId/$frame")
                 assertTrue(bitmap.width > 0 && bitmap.height > 0)
                 decodedFrames.put(JSONObject().apply {
-                    put("shot", shot.shotId)
+                    put("shot", shotId)
                     put("frame", frame)
                     put("timestamp_us", timestampUs)
                     put("width", bitmap.width)
