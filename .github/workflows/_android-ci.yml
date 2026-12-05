@@ -596,12 +596,12 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          disable-linux-hw-accel: false
+          disable-linux-hw-accel: auto
           disable-animations: true
           script: |
             exec bash "$RUNNER_TEMP/android-t3-instrumentation.sh"
