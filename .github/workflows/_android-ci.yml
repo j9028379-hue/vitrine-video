@@ -689,7 +689,7 @@ jobs:
           echo "SDKMANAGER=$SDKMANAGER AVDMANAGER=$AVDMANAGER ADB=$(command -v adb || true) ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           set +e
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --verbose "platform-tools" "emulator" "system-images;android-30;google_apis;x86" 2>&1 | tee ci-artifacts/android-t3/sdkmanager-install.log
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --verbose "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" 2>&1 | tee ci-artifacts/android-t3/sdkmanager-install.log
           SDK_STATUS=${PIPESTATUS[0]}
           set -e
           if [ "$SDK_STATUS" -ne 0 ]; then
@@ -707,7 +707,7 @@ jobs:
           fi
           ls -l "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/platform-tools/adb"
           test -x "$AVDMANAGER"
-          printf 'no\n' | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;google_apis;x86" --device pixel_2 2>&1 | tee ci-artifacts/android-t3/avd-create.log
+          printf 'no\n' | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-35;google_apis;x86_64" --device pixel_2 2>&1 | tee ci-artifacts/android-t3/avd-create.log
           "$AVDMANAGER" list avd | tee ci-artifacts/android-t3/avd-list.log
           "$ANDROID_HOME/emulator/emulator" -list-avds | tee ci-artifacts/android-t3/emulator-avd-list.log
           grep -Fxq vitrine-t1-ci ci-artifacts/android-t3/emulator-avd-list.log
