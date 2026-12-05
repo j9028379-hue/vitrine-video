@@ -634,7 +634,7 @@ jobs:
           "$AVDMANAGER" list avd | tee ci-artifacts/android-t3/avd-list.log
           "$ANDROID_HOME/emulator/emulator" -list-avds | tee ci-artifacts/android-t3/emulator-avd-list.log
           grep -Fxq vitrine-t1-ci ci-artifacts/android-t3/emulator-avd-list.log
-          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off > ci-artifacts/android-t3/emulator-console.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on > ci-artifacts/android-t3/emulator-console.log 2>&1 &
           EMULATOR_PID=$!
           cleanup_emulator() {
             status=$?
