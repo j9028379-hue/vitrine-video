@@ -219,13 +219,14 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p ci-logs
-          ./gradlew :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log
+          ./gradlew :vitrine-video-app:assembleDebug :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log
 
       - name: Stage app instrumentation APK payload
         run: |
           set -euo pipefail
-          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          find vitrine-video-app/build/outputs/apk -type f -name '*.apk' -print
+          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -type f -name '*.apk' -print -quit)
           test -n "$app_apk" && test -s "$app_apk"
           test -n "$test_apk" && test -s "$test_apk"
           mkdir -p ci-test-artifacts/app
