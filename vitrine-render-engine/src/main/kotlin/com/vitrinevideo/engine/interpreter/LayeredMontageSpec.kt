@@ -191,7 +191,7 @@ object LayeredMontageParser {
             segments = segments,
             impacts = impacts,
             sourceSha256 = sha256(sourceBytes),
-            sourceJson = json.toString()
+            sourceJson = sourceText
         )
     }
 
