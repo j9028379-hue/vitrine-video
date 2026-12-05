@@ -214,6 +214,33 @@ jobs:
           fi
           exit "$code"
 
+      - name: Compile app instrumentation APK payload
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          ./gradlew :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log
+
+      - name: Stage app instrumentation APK payload
+        run: |
+          set -euo pipefail
+          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$app_apk" && test -s "$app_apk"
+          test -n "$test_apk" && test -s "$test_apk"
+          mkdir -p ci-test-artifacts/app
+          cp "$app_apk" ci-test-artifacts/app/vitrine-video-app-debug.apk
+          cp "$test_apk" ci-test-artifacts/app/vitrine-video-app-debug-androidTest.apk
+          sha256sum ci-test-artifacts/app/*.apk
+
+      - name: Upload app instrumentation APK payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-android-test-payload
+          path: ci-test-artifacts/app/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Stage engine instrumentation APK artifact
         run: |
           set -euo pipefail
@@ -308,26 +335,6 @@ jobs:
           mkdir -p ci-logs
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
-
-      - name: Stage app instrumentation APK payload
-        run: |
-          set -euo pipefail
-          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test -n "$app_apk" && test -s "$app_apk"
-          test -n "$test_apk" && test -s "$test_apk"
-          mkdir -p ci-test-artifacts/app
-          cp "$app_apk" ci-test-artifacts/app/vitrine-video-app-debug.apk
-          cp "$test_apk" ci-test-artifacts/app/vitrine-video-app-debug-androidTest.apk
-          sha256sum ci-test-artifacts/app/*.apk
-
-      - name: Upload app instrumentation APK payload
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-android-test-payload
-          path: ci-test-artifacts/app/*.apk
-          if-no-files-found: error
-          retention-days: 7
 
       - name: Report Gradle build failure details
         if: failure()
@@ -453,7 +460,7 @@ jobs:
 
   android-render:
     name: Android emulator Restauration/Beauty T1 comparison, T3 render and Beauty screen evidence
-    needs: [tests, build]
+    needs: tests
     # GitHub-hosted Ubuntu exposes KVM for x86_64 Android emulation; macOS arm64/HVF
     # boot was unreliable for this workflow and did not run instrumentation.
     runs-on: ubuntu-24.04
