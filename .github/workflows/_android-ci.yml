@@ -178,6 +178,11 @@ jobs:
           fi
           exit "$code"
 
+      - name: Compile Android engine instrumentation APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace
+
       - name: App unit tests
         shell: bash
         run: |
@@ -573,15 +578,12 @@ jobs:
       - name: Run Android instrumentation on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          cores: 2
-          ram-size: 4096M
-          heap-size: 512M
           disable-linux-hw-accel: false
           disable-animations: true
           script: |

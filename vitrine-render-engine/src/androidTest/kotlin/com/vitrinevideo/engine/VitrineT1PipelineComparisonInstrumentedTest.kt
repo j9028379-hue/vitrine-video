@@ -71,8 +71,8 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     "salon" to "Fixture Salon",
                     "service" to "Prestation de test",
                     "ville" to "Kandi",
-                    "contact" to "",
-                    "prix" to ""
+                    "contact" to "+229 01 00 00 00",
+                    "prix" to "À partir de 5 000 FCFA"
                 ),
                 outputDirectoryName = "beauty-t1"
             )
@@ -129,6 +129,10 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             assertEquals(11, pkg.renderPlan.transitions.size)
             assertEquals(listOf(0.48, 0.46, 0.73), shots.takeLast(3).map { it.playbackSpeed })
             assertEquals("beauty_t1_fma_rotation_v1", pkg.renderPlan.audioProfileId)
+            assertEquals(
+                listOf("fma-279236", "fma-279237", "fma-279239", "fma-265362"),
+                pkg.audioProfile!!.tracks.map { it.externalId }
+            )
         }
         assertEquals(900, pkg.renderPlan.totalFrames)
         assertEquals(30, pkg.renderPlan.fps)
@@ -245,6 +249,16 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             put("audio_stream_present", outputProbe.hasAudio)
             put("selected_music_number", success.result.musicId)
             put("selected_music_credit", success.result.musicCredit)
+            put("audio_profile", pkg.audioProfile?.id)
+            put("audio_rotation_policy", pkg.audioProfile?.rotationMode)
+            put("approved_audio_tracks", JSONArray().apply {
+                pkg.audioProfile?.tracks?.forEach { track -> put(JSONObject().apply {
+                    put("number", track.number)
+                    put("external_id", track.externalId)
+                    put("relative_path", track.relativePath)
+                    put("sha256", track.sha256)
+                }) }
+            })
             put("output_bytes", mp4.length())
             put("output_sha256", PreFlightValidator.sha256File(mp4))
             put("capture_metadata", JSONArray().apply {
