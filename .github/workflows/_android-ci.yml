@@ -631,8 +631,14 @@ jobs:
           pull_engine_evidence T1 t1_render_fixture ci-artifacts/android-t1 || { [ "$TEST_STATUS" -ne 0 ] || exit 1; }
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Android connected tests::Gradle exited $TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
+            adb devices -l 2>&1 | while IFS= read -r line; do echo "::error title=Android ADB devices::$line"; done
+            grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|No connected devices|device offline|INSTALL_FAILED|Exception|Error|failed|BUILD FAILED|Tests on .* failed' ci-artifacts/android-t3/connected-tests.log | tail -n 50 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android instrumentation root cause::$safe"
+            done
             tail -n 120 ci-artifacts/android-t3/connected-tests.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 100 ci-artifacts/android-t3/connected-tests.log | sed 's/^/::error::/'
+            tail -n 40 ci-artifacts/android-t3/connected-tests.log | sed 's/^/::error title=Android instrumentation tail::/'
           fi
           if [ "$TEST_STATUS" -eq 0 ]; then
             test -s ci-artifacts/android-t3/android_evidence/android_decoded_frame_evidence.json
@@ -649,8 +655,14 @@ jobs:
           adb pull /sdcard/Android/data/com.vitrinevideo.app/files/beauty-ui-evidence ci-artifacts/android-t3/ || true
           if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then
             echo "### Beauty screen instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Beauty app instrumentation::Gradle exited $BEAUTY_TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
+            adb devices -l 2>&1 | while IFS= read -r line; do echo "::error title=Android ADB devices::$line"; done
+            grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|No connected devices|device offline|INSTALL_FAILED|Exception|Error|failed|BUILD FAILED|Tests on .* failed' ci-artifacts/android-t3/beauty-app-connected-tests.log | tail -n 50 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Beauty instrumentation root cause::$safe"
+            done
             tail -n 120 ci-artifacts/android-t3/beauty-app-connected-tests.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 100 ci-artifacts/android-t3/beauty-app-connected-tests.log | sed 's/^/::error::/'
+            tail -n 40 ci-artifacts/android-t3/beauty-app-connected-tests.log | sed 's/^/::error title=Beauty instrumentation tail::/'
           else
             test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-specialty.png
             test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-template-presentation.png
