@@ -24,54 +24,6 @@ env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
 
 jobs:
-  beauty-t1-music:
-    name: Verify and seal the four approved Beauty T1 FMA tracks
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install ffmpeg for authoritative FMA LUFS/true-peak measurements
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -version | head -n 1
-
-      - name: Prepare exact-source music library
-        shell: bash
-        run: |
-          set -o pipefail
-          mkdir -p ci-logs
-          python3 -u tools/prepare_beauty_t1_music.py --out vitrine-video-app/src/main/assets/music 2>&1 | tee ci-logs/beauty-t1-music-preparation.log
-
-      - name: Surface exact-source music failure details
-        if: failure()
-        shell: bash
-        run: |
-          if [ -f ci-logs/beauty-t1-music-preparation.log ]; then
-            tail -n 40 ci-logs/beauty-t1-music-preparation.log | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Beauty T1 music preparation::$safe"
-            done
-          fi
-
-      - name: Upload music preparation diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: beauty-t1-music-preparation-diagnostics
-          path: ci-logs/beauty-t1-music-preparation.log
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload Beauty T1 sealed music library
-        uses: actions/upload-artifact@v4
-        with:
-          name: beauty-t1-sealed-music-library
-          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1/**
-          if-no-files-found: error
-          retention-days: 1
-
   t2-package:
     name: T2/T5 packages, SHA and internal music evidence
     runs-on: ubuntu-latest
@@ -116,22 +68,13 @@ jobs:
 
   tests:
     name: JVM test suites
-    needs: [beauty-t1-music]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download verified Beauty T1 sealed music library
-        uses: actions/download-artifact@v4
-        with:
-          name: beauty-t1-sealed-music-library
-          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
-
-      - name: Regenerate deterministic BEAUTE-T1 1.0.1 package
-        run: |
-          python3 tools/build_beauty_t1_package.py
-          git diff --exit-code -- vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip
+      - name: Verify normalized BEAUTE-T1 1.0.1 integrator package
+        run: python3 tools/verify_beauty_t1_package.py
 
       - name: JDK 17
         uses: actions/setup-java@v5
@@ -312,12 +255,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download verified Beauty T1 sealed music library
-        uses: actions/download-artifact@v4
-        with:
-          name: beauty-t1-sealed-music-library
-          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
-
       - name: JDK 17
         uses: actions/setup-java@v5
         with:
@@ -491,12 +428,6 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Download exact Beauty T1 music library for the render comparison
-        uses: actions/download-artifact@v4
-        with:
-          name: beauty-t1-sealed-music-library
-          path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
-
       - name: Download app instrumentation APK payload
         uses: actions/download-artifact@v4
         with:
@@ -509,18 +440,16 @@ jobs:
           name: engine-android-test-apk
           path: ci-artifacts/android-engine-apk
 
-      - name: Rebuild the official-source Beauty T1 package and stage T1 render fixtures
+      - name: Verify the normalized Beauty T1 package and stage T1 render fixtures
         run: |
           set -euo pipefail
-          python3 tools/build_beauty_t1_package.py
-          git diff --exit-code -- vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip
+          python3 tools/verify_beauty_t1_package.py
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg
           mkdir -p ci-artifacts/android-t1/t1_render_fixture/packages ci-artifacts/android-t1/t1_render_fixture/music
           cp vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           cp vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           cp -a vitrine-video-app/src/main/assets/music/RESTAURATION-T1 ci-artifacts/android-t1/t1_render_fixture/music/
-          cp -a vitrine-video-app/src/main/assets/music/BEAUTE-T1 ci-artifacts/android-t1/t1_render_fixture/music/
           python3 tools/generate_android_t1_render_fixtures.py
           find ci-artifacts/android-t1/t1_render_fixture -type f -printf '%P %s bytes\n' | sort
 

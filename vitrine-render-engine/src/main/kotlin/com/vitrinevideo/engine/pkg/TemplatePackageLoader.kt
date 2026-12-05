@@ -130,7 +130,13 @@ object TemplatePackageLoader {
                 throw TemplatePackageException("AUDIO_PROFILE_INVALID", "Profil audio invalide: ${t.message}")
             }
             musicCatalogueFile != null && voicesFile != null -> try {
-                val libraryRoot = musicLibraryRoot
+                // Prefer a sealed library bundled with this normalized package. This keeps the
+                // package's manifest, catalogue, vaults, and render profile one atomic versioned
+                // source. Legacy packages without a bundled `music/` tree continue to use the
+                // app-provided private library root.
+                val bundledLibraryRoot = File(rootCanonical, "music")
+                    .takeIf { File(it, "${catalogueEntry.templateId}/${catalogueEntry.version}/library.json").isFile }
+                val libraryRoot = bundledLibraryRoot ?: musicLibraryRoot
                     ?: throw TemplatePackageException(
                         "AUDIO_LIBRARY_MISSING",
                         "Bibliothèque musicale interne absente pour ${catalogueEntry.templateId}"

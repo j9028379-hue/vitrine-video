@@ -9,15 +9,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.zip.ZipFile
 
-/** Verifies the derived package through the same generic interpreter used by production. */
+/** Verifies the normalized package through the same generic interpreter used by production. */
 class BeautyT1SharedContractTest {
     private fun packageZip() = TestAssetLocator.packageZip("BEAUTE-T1-1.0.1.zip")
 
     @Test
     fun generatedCommonContractRetainsShotWindowsSpeedsTransitionsAndTextComposition() {
         ZipFile(packageZip()).use { zip ->
-            val entry = zip.getEntry("templates/beauty/beauty-t1/montage/contrat-candidat.json")
-                ?: error("Derived common runtime contract missing from package")
+            val entry = zip.getEntry("montage/partition.json")
+                ?: error("Normalized runtime partition missing from package")
             val raw = zip.getInputStream(entry).bufferedReader(Charsets.UTF_8).use { it.readText() }
             val contract = JSONObject(raw)
             assertEquals("BEAUTE-T1", contract.getString("template_id"))
@@ -54,7 +54,7 @@ class BeautyT1SharedContractTest {
             val overlay = requireNotNull(plan.textOverlay)
             assertEquals(listOf("service"), overlay.fieldBindings["geste"])
             assertEquals(listOf("ville", "prix"), overlay.fieldBindings["location_price"])
-            assertEquals("templates/beauty/beauty-t1/assets/fonts/DMSerifDisplay-Regular.ttf", overlay.fontRelativePath)
+            assertEquals("assets/fonts/DMSerifDisplay-Regular.ttf", overlay.fontRelativePath)
             assertEquals(24, overlay.motionGroups.size)
             assertEquals(3, overlay.decorations.size)
             assertEquals("horizontal_mask_reveal", overlay.motionGroups.first().motionName)

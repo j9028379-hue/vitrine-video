@@ -1,4 +1,6 @@
-# Rapport final d’audit et d’allègement APK — Beauté T1
+# Rapport historique d’audit APK — ancienne enveloppe Beauté T1
+
+> Ce rapport concerne l’ancienne enveloppe dérivée et le commit indiqué ci-dessous. Elle a été remplacée par le paquet normalisé fourni `BEAUTE-T1-1.0.1-INTEGRATEUR-AVEC-MUSIQUES.zip`; ses tailles, chemins et APK ne décrivent pas la livraison actuelle. Voir [`BEAUTE_T1_COMPARATIVE_DIAGNOSTIC.md`](BEAUTE_T1_COMPARATIVE_DIAGNOSTIC.md) pour l’intégration courante.
 
 **Branche :** `arena/dd66abee-vitrine-video`  
 **Commit testé pour le code et l’APK :** `781b3b2667ae18704f0f1ceaa3ceb06646556b37`  
