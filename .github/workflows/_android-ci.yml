@@ -34,6 +34,9 @@ jobs:
       - name: Regenerate RESTAURATION-T3 package from official source archive
         run: python3 tools/build_restauration_t3_package.py
 
+      - name: Verify protected baseline packages remain byte-for-byte unchanged
+        run: python3 tools/verify_protected_package_hashes.py
+
       - name: Verify pinned Beauté T2 engineering source and preserve the full layer map
         run: |
           python3 tools/beauty_t2_source_audit.py --out ci-artifacts/beauty-t2-source
