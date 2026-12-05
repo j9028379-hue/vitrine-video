@@ -598,7 +598,10 @@ jobs:
           set -euo pipefail
           mkdir -p ci-artifacts/android-t3
           SDKMANAGER="${SDKMANAGER:-$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager}"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$SDKMANAGER"):$PATH"
+          printf '%s\n' "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+          echo "SDKMANAGER=$SDKMANAGER AVDMANAGER=$AVDMANAGER ADB=$(command -v adb || true)"
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-30;default;x86_64"
           test -x "$ANDROID_HOME/emulator/emulator"
           test -x "$AVDMANAGER"
