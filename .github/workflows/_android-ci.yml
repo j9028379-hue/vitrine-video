@@ -468,15 +468,20 @@ jobs:
           test "$RUNNER_OS" = "Linux"
           CPU_ARCH=$(uname -m)
           test "$CPU_ARCH" = "x86_64"
-          test -c /dev/kvm
-          sudo chmod a+rw /dev/kvm
-          test -r /dev/kvm && test -w /dev/kvm
-          ACCELERATION=KVM
+          if [ -c /dev/kvm ]; then
+            sudo chmod a+rw /dev/kvm
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then HOST_ACCELERATION=KVM_AVAILABLE; else HOST_ACCELERATION=KVM_PERMISSION_DENIED; fi
+          else
+            HOST_ACCELERATION=UNAVAILABLE
+          fi
+          # The hosted KVM device is diagnosed above; CI uses explicit QEMU software
+          # acceleration because nested-KVM boots repeatedly left ADB offline.
+          ACCELERATION=QEMU_SOFTWARE
           CPU_COUNT=$(nproc)
           MEMORY_MIB=$(awk '/MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
           FREE_DISK=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
-          echo "::notice::Android runner diagnostics: host_acceleration=$ACCELERATION arch=$CPU_ARCH CPU=$CPU_COUNT memory_available_mib=$MEMORY_MIB free_disk_mib=$FREE_DISK"
-          ls -l /dev/kvm
+          echo "::notice::Android runner diagnostics: host_acceleration=$HOST_ACCELERATION selected_emulator_acceleration=$ACCELERATION arch=$CPU_ARCH CPU=$CPU_COUNT memory_available_mib=$MEMORY_MIB free_disk_mib=$FREE_DISK"
+          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm is absent; explicit software acceleration remains selected."; fi
           df -h "$RUNNER_TEMP"
 
       - name: Prepare Android instrumentation runner script
@@ -592,7 +597,7 @@ jobs:
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
-      - name: Boot Android emulator with KVM and run instrumentation
+      - name: Boot Android emulator in software mode and run instrumentation
         shell: bash
         run: |
           set -euo pipefail
@@ -602,12 +607,11 @@ jobs:
           printf '%s\n' "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
           echo "SDKMANAGER=$SDKMANAGER AVDMANAGER=$AVDMANAGER ADB=$(command -v adb || true)"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-30;default;x86_64"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-30;default;x86"
           test -x "$ANDROID_HOME/emulator/emulator"
           test -x "$AVDMANAGER"
-          "$ANDROID_HOME/emulator/emulator" -accel-check
-          echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;default;x86_64" --device pixel_2
-          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on > ci-artifacts/android-t3/emulator-console.log 2>&1 &
+          echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;default;x86" --device pixel_2
+          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off > ci-artifacts/android-t3/emulator-console.log 2>&1 &
           EMULATOR_PID=$!
           cleanup_emulator() {
             status=$?
@@ -635,6 +639,16 @@ jobs:
             echo "Emulator failed to reach sys.boot_completed=1 within 600 seconds (state=${ADB_STATE:-missing}, booted=${BOOTED:-empty})." >&2
             adb devices -l >&2 || true
             tail -n 200 ci-artifacts/android-t3/emulator-console.log >&2 || true
+            {
+              echo '### Emulator boot failure console tail'
+              echo '```text'
+              tail -n 200 ci-artifacts/android-t3/emulator-console.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 ci-artifacts/android-t3/emulator-console.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android emulator boot log::$safe"
+            done
             exit 1
           fi
           echo "Android emulator ready via ADB: serial=emulator-5554 abi=$(adb -s emulator-5554 shell getprop ro.product.cpu.abi | tr -d '\r') api=$(adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')"
