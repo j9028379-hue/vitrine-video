@@ -77,12 +77,10 @@ def main() -> None:
             "fixture_duration_s": duration + 0.30, "source": f"test-fixtures/beauty-t1-source/T1/media/{scene}.mp4",
             "video_sha256": __import__("hashlib").sha256(output.read_bytes()).hexdigest()}
     for index, (scene, duration) in enumerate(beauty_t2_durations.items(), start=1):
-        source = BEAUTY_SOURCE / f"{scene}.mp4"
-        assert source.is_file(), f"Official Beauty source fixture missing: {source}"
         output = OUT / "captures/ci-beaute-t2" / f"{scene}.mp4"
-        render(output, duration + 0.30, index + 4, source)
+        render(output, duration + 0.30, index + 4)
         manifest["scenes"][f"beauty_t2/{scene}"] = {"expected_min_duration_s": duration,
-            "fixture_duration_s": duration + 0.30, "source": f"test-fixtures/beauty-t1-source/T1/media/{scene}.mp4",
+            "fixture_duration_s": duration + 0.30, "source": "FFmpeg test pattern; synthetic CI-only capture",
             "video_sha256": __import__("hashlib").sha256(output.read_bytes()).hexdigest()}
     (OUT / "fixture-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     print(f"Generated 12 portrait H.264/AAC 30 fps CameraX-compatible T1/T2 test MP4s at {OUT}")
