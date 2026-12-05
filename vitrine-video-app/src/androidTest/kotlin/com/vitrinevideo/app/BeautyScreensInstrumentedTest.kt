@@ -61,7 +61,7 @@ class BeautyScreensInstrumentedTest {
         val bitmap: Bitmap = instrumentation.uiAutomation.takeScreenshot()
             ?: error("Android UiAutomation returned no screenshot for $name")
         val context = instrumentation.targetContext
-        val directory = File(context.getExternalFilesDir(null), "beauty-ui-evidence")
+        val directory = File(context.filesDir, "beauty-ui-evidence")
         check(directory.mkdirs() || directory.isDirectory)
         File(directory, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
@@ -179,7 +179,7 @@ class BeautyScreensInstrumentedTest {
                     waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-specialty")
                 }
             }
-            val evidence = File(context.getExternalFilesDir(null), "beauty-ui-evidence")
+            val evidence = File(context.filesDir, "beauty-ui-evidence")
             assertTrue(File(evidence, "beauty-specialty.png").length() > 10_000)
             assertTrue(File(evidence, "beauty-template-presentation.png").length() > 10_000)
         } finally {

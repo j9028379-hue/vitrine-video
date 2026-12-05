@@ -214,6 +214,23 @@ jobs:
           fi
           exit "$code"
 
+      - name: Stage engine instrumentation APK artifact
+        run: |
+          set -euo pipefail
+          apk=$(find vitrine-render-engine/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$apk" && test -s "$apk"
+          mkdir -p ci-test-artifacts/engine
+          cp "$apk" ci-test-artifacts/engine/engine-debug-androidTest.apk
+          sha256sum ci-test-artifacts/engine/engine-debug-androidTest.apk
+
+      - name: Upload engine instrumentation APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-android-test-apk
+          path: ci-test-artifacts/engine/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: JUnit XML summary
         if: always()
         run: |
@@ -291,6 +308,26 @@ jobs:
           mkdir -p ci-logs
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
+
+      - name: Stage app instrumentation APK payload
+        run: |
+          set -euo pipefail
+          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$app_apk" && test -s "$app_apk"
+          test -n "$test_apk" && test -s "$test_apk"
+          mkdir -p ci-test-artifacts/app
+          cp "$app_apk" ci-test-artifacts/app/vitrine-video-app-debug.apk
+          cp "$test_apk" ci-test-artifacts/app/vitrine-video-app-debug-androidTest.apk
+          sha256sum ci-test-artifacts/app/*.apk
+
+      - name: Upload app instrumentation APK payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-android-test-payload
+          path: ci-test-artifacts/app/*.apk
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Report Gradle build failure details
         if: failure()
@@ -416,7 +453,7 @@ jobs:
 
   android-render:
     name: Android emulator Restauration/Beauty T1 comparison, T3 render and Beauty screen evidence
-    needs: tests
+    needs: [tests, build]
     # GitHub-hosted Ubuntu exposes KVM for x86_64 Android emulation; macOS arm64/HVF
     # boot was unreliable for this workflow and did not run instrumentation.
     runs-on: ubuntu-24.04
@@ -446,6 +483,18 @@ jobs:
         with:
           name: beauty-t1-sealed-music-library
           path: vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1
+
+      - name: Download app instrumentation APK payload
+        uses: actions/download-artifact@v4
+        with:
+          name: app-android-test-payload
+          path: ci-artifacts/android-app-apks
+
+      - name: Download engine instrumentation APK
+        uses: actions/download-artifact@v4
+        with:
+          name: engine-android-test-apk
+          path: ci-artifacts/android-engine-apk
 
       - name: Rebuild the official-source Beauty T1 package and stage T1 render fixtures
         run: |
@@ -498,7 +547,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -559,21 +608,9 @@ jobs:
               exit "$command_status"
             fi
           }
-          STEP_NAME=assemble_engine_android_test_apk
-          set +e
-          ./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/assemble-test-apk.log
-          ASSEMBLE_STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$ASSEMBLE_STATUS" -ne 0 ]; then
-            grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|Exception|Error|failed|BUILD FAILED' ci-artifacts/android-t3/assemble-test-apk.log | tail -n 50 | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Android test APK build root cause::$safe"
-            done
-            exit "$ASSEMBLE_STATUS"
-          fi
-          ENGINE_TEST_APK=$(find vitrine-render-engine/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test -n "$ENGINE_TEST_APK" && test -s "$ENGINE_TEST_APK"
           STEP_NAME=install_engine_android_test_apk
+          ENGINE_TEST_APK=ci-artifacts/android-engine-apk/engine-debug-androidTest.apk
+          test -s "$ENGINE_TEST_APK"
           run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$ENGINE_TEST_APK"
           STEP_NAME=stage_engine_test_fixtures
           INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.engine')
@@ -648,12 +685,37 @@ jobs:
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
             python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_full_t1_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] and len(r["decoded_shot_midpoints"]) in (12,14) for r in rows.values()); print("Full Android T1 renders passed:", ", ".join(sorted(rows)))'
           fi
-          STEP_NAME=run_beauty_app_connected_android_tests
+          STEP_NAME=install_beauty_app_and_instrumentation
+          APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk
+          APP_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug-androidTest.apk
+          test -s "$APP_DEBUG_APK" && test -s "$APP_TEST_APK"
+          run_logged_android_command install-beauty-app adb -s "$ANDROID_SERIAL" install -r "$APP_DEBUG_APK"
+          run_logged_android_command install-beauty-app-test adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_TEST_APK"
+          APP_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
+          APP_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
+          APP_TEST_TARGET=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
+          if [ -z "$APP_TEST_TARGET" ] || [ -z "$APP_INSTRUMENTATION_COMPONENT" ]; then
+            echo "Unable to determine app instrumentation target from: ${APP_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
+            exit 1
+          fi
+          run_logged_android_command verify-beauty-test-target adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" id
+          STEP_NAME=run_beauty_app_instrumentation
           set +e
-          ./gradlew :vitrine-video-app:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$APP_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
           BEAUTY_TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          adb pull /sdcard/Android/data/com.vitrinevideo.app/files/beauty-ui-evidence ci-artifacts/android-t3/ || true
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/beauty-app-connected-tests.log; then BEAUTY_TEST_STATUS=1; fi
+          APP_EVIDENCE_ARCHIVE="$RUNNER_TEMP/beauty-ui-evidence.tar"
+          if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d files/beauty-ui-evidence; then
+            adb -s "$ANDROID_SERIAL" exec-out run-as "$APP_TEST_TARGET" tar -C files -cf - beauty-ui-evidence > "$APP_EVIDENCE_ARCHIVE"
+            mkdir -p ci-artifacts/android-t3/beauty-ui-evidence
+            tar -xf "$APP_EVIDENCE_ARCHIVE" --strip-components=1 -C ci-artifacts/android-t3/beauty-ui-evidence
+          elif [ "$BEAUTY_TEST_STATUS" -eq 0 ]; then
+            echo "::error title=Beauty app evidence::Instrumentation passed but produced no private screenshot evidence directory."
+            BEAUTY_TEST_STATUS=1
+          else
+            echo "::warning title=Beauty app evidence::No screenshot evidence was produced because instrumentation failed."
+          fi
           if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then
             echo "### Beauty screen instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
             echo "::error title=Beauty app instrumentation::Gradle exited $BEAUTY_TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
