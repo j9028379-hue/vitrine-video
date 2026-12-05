@@ -666,6 +666,34 @@ jobs:
           for row in report.get("renders", []):
               print(f"- {row.get('template_id')}: {row.get('render_status')} frames={row.get('frames', 'n/a')} sha256={row.get('output_sha256', 'n/a')} failure={row.get('code', row.get('error_message', 'none'))}")
           PY
+            # T2 has its own success contract: report it even when a later T1/T3
+            # instrumentation assertion fails, rather than discarding its evidence.
+            if ! python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("ci-artifacts/android-t1/android_evidence/comparison.json")
+          report = json.loads(p.read_text())
+          t2 = next(row for row in report["renders"] if row["template_id"] == "BEAUTE-T2")
+          assert t2["render_status"] == "SUCCESS", t2
+          assert t2["frames"] == 900 and t2["fps"] == 30 and t2["duration_s"] == 30.0
+          assert t2["audio_stream_present"] and t2["audio_profile"] == "coiffure-en-etapes"
+          assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0
+          decoded = t2["decoded_shot_midpoints"]
+          assert len(decoded) == 18 and all(f["width"] > 0 and f["height"] > 0 for f in decoded)
+          captures = t2["capture_metadata"]
+          assert len(captures) == 4 and all(c["duration_us"] >= c["contract_minimum_duration_us"] for c in captures)
+          print("Beauty T2 Media3 export: SUCCESS; 18/18 midpoint frames decoded; capture contract: PASS")
+          print(f"Beauty T2 output SHA-256: {t2['output_sha256']}")
+          PY
+            then
+              echo "::error title=Beauty T2 evidence::T2 render or decoded-frame proof failed."
+              TEST_STATUS=1
+            fi
+          elif [ "$TEST_STATUS" -eq 0 ]; then
+            echo "::error title=Beauty T2 evidence::Android instrumentation passed without its render evidence artifact."
+            TEST_STATUS=1
+          else
+            echo "::warning title=Beauty T2 evidence::No comparison evidence was emitted after instrumentation failure."
           fi
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
