@@ -163,7 +163,11 @@ def main() -> None:
                     "format": "720x1280-30fps",
                     "contrat": "montage/partition.json",
                     "plan_multicouche": "ingenierie/plan.json",
-                    "audio": "audio/catalogue.json",
+                    # Deliberately point at the conventional profile path, which is not
+                    # shipped: TemplatePackageLoader then resolves this catalogue through
+                    # the sealed internal-library path instead of treating it as a legacy
+                    # `audio/profil.json` payload.
+                    "audio": "audio/profil.json",
                     "formulaire": "form/questions.json",
                     "cartes": "capture-guide/ecrans.json",
                     "schema_job": "schemas/render-job.json",
