@@ -608,11 +608,26 @@ jobs:
           AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
           echo "SDKMANAGER=$SDKMANAGER AVDMANAGER=$AVDMANAGER ADB=$(command -v adb || true)"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --verbose "platform-tools" "emulator" "system-images;android-30;default;x86"
-          test -x "$ANDROID_HOME/emulator/emulator"
+          set +e
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --verbose "platform-tools" "emulator" "system-images;android-30;google_apis;x86" 2>&1 | tee ci-artifacts/android-t3/sdkmanager-install.log
+          SDK_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$SDK_STATUS" -ne 0 ]; then
+            tail -n 80 ci-artifacts/android-t3/sdkmanager-install.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android SDK package install::$safe"
+            done
+            exit "$SDK_STATUS"
+          fi
+          if [ ! -x "$ANDROID_HOME/emulator/emulator" ]; then
+            echo "SDK Manager returned success but emulator executable was not installed under $ANDROID_HOME/emulator." >&2
+            find "$ANDROID_HOME" -maxdepth 4 -iname 'emulator' -type f -print >&2 || true
+            tail -n 80 ci-artifacts/android-t3/sdkmanager-install.log >&2 || true
+            exit 1
+          fi
           ls -l "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/platform-tools/adb"
           test -x "$AVDMANAGER"
-          echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;default;x86" --device pixel_2
+          echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;google_apis;x86" --device pixel_2
           "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off > ci-artifacts/android-t3/emulator-console.log 2>&1 &
           EMULATOR_PID=$!
           cleanup_emulator() {
