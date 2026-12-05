@@ -1032,9 +1032,15 @@ jobs:
               shutil.copy2(path, destination)
               summary.extend([f"## `{rel}`", "```json"])
               try:
-                  rendered = json.dumps(json.loads(path.read_text(errors="replace")), ensure_ascii=False, indent=2)
+                  parsed = json.loads(path.read_text(errors="replace"))
+                  rendered = json.dumps(parsed, ensure_ascii=False, indent=2)
+                  compact = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
               except Exception as exc:
                   rendered = f"Unable to parse JSON: {exc}\n" + path.read_text(errors="replace")
+                  compact = rendered
+              escaped = compact.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              for index, offset in enumerate(range(0, len(escaped), 3000), start=1):
+                  print(f"::notice title=Evidence {rel} part {index}::{escaped[offset:offset + 3000]}")
               summary.extend(rendered.splitlines())
               summary.extend(["```", ""])
 
