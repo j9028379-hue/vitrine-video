@@ -559,27 +559,27 @@ jobs:
               exit "$command_status"
             fi
           }
-          STEP_NAME=install_engine_android_test_apk
+          STEP_NAME=assemble_engine_android_test_apk
           set +e
-          ./gradlew :vitrine-render-engine:installDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/install-test-apk.log
-          INSTALL_STATUS=${PIPESTATUS[0]}
+          ./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/assemble-test-apk.log
+          ASSEMBLE_STATUS=${PIPESTATUS[0]}
           set -e
-          if [ "$INSTALL_STATUS" -ne 0 ]; then
-            {
-              echo "::error title=Android test APK installation::Gradle exited $INSTALL_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
-              adb devices -l 2>&1 | while IFS= read -r line; do echo "::error title=Android ADB devices::$line"; done
-              grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|No connected devices|device offline|INSTALL_FAILED|Exception|Error|failed|BUILD FAILED' ci-artifacts/android-t3/install-test-apk.log | tail -n 60 | while IFS= read -r line; do
-                safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-                echo "::error title=Android install root cause::$safe"
-              done
-              tail -n 30 ci-artifacts/android-t3/install-test-apk.log | sed 's/^/::error title=Android install tail::/'
-            }
-            exit "$INSTALL_STATUS"
+          if [ "$ASSEMBLE_STATUS" -ne 0 ]; then
+            grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|Exception|Error|failed|BUILD FAILED' ci-artifacts/android-t3/assemble-test-apk.log | tail -n 50 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android test APK build root cause::$safe"
+            done
+            exit "$ASSEMBLE_STATUS"
           fi
+          ENGINE_TEST_APK=$(find vitrine-render-engine/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$ENGINE_TEST_APK" && test -s "$ENGINE_TEST_APK"
+          STEP_NAME=install_engine_android_test_apk
+          run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$ENGINE_TEST_APK"
           STEP_NAME=stage_engine_test_fixtures
           INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.engine')
+          INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
           TEST_TARGET_PACKAGE=$(printf '%s\n' "$INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
-          if [ -z "$TEST_TARGET_PACKAGE" ]; then
+          if [ -z "$TEST_TARGET_PACKAGE" ] || [ -z "$INSTRUMENTATION_COMPONENT" ]; then
             echo "Unable to determine the engine test target package from: ${INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
             exit 1
           fi
@@ -599,9 +599,10 @@ jobs:
           run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" ls -l files/t1_render_fixture/packages
           STEP_NAME=run_engine_connected_android_tests
           set +e
-          ./gradlew :vitrine-render-engine:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
           TEST_STATUS=${PIPESTATUS[0]}
           set -e
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/connected-tests.log; then TEST_STATUS=1; fi
           mkdir -p ci-artifacts/android-t3 ci-artifacts/android-t1
           pull_engine_evidence() {
             name="$1"
