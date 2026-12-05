@@ -106,7 +106,8 @@ object TemplateJobAssembler {
             rejectedPreviousSessionIds = rejectedPreviousSessionIds,
             rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
             preparsedPlan = pkg.renderPlan,
-            preparsedAudioProfile = pkg.audioProfile
+            preparsedAudioProfile = pkg.audioProfile,
+            layeredMontageSpec = pkg.layeredMontageSpec
         )
 
         val renderRequest = RenderRequest(
@@ -134,7 +135,8 @@ object TemplateJobAssembler {
             rejectedPreviousSessionIds = rejectedPreviousSessionIds,
             rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
             preparsedPlan = pkg.renderPlan,
-            preparsedAudioProfile = pkg.audioProfile
+            preparsedAudioProfile = pkg.audioProfile,
+            layeredMontageSpec = pkg.layeredMontageSpec
         )
 
         return AssembledTemplateJob(jobJson, guidedSession, renderRequest)
@@ -182,6 +184,21 @@ object TemplateJobAssembler {
             // annotations and must never rewrite or reject content; schema still controls
             // payload shape, allowed keys, and which answers are required.
             normalized[key] = rawVal.orEmpty()
+        }
+        schema?.conditionalResponseRules?.forEach { rule ->
+            val triggerValue = normalized[rule.triggerKey].orEmpty()
+            val conditionMatches = if (rule.triggerWhenNonBlank) triggerValue.isNotBlank() else true
+            if (!conditionMatches) return@forEach
+            val value = normalized[rule.requiredKey].orEmpty()
+            val valid = value.isNotBlank() &&
+                (rule.allowedValues.isEmpty() || value in rule.allowedValues) &&
+                (rule.requiredValue == null || value == rule.requiredValue)
+            if (!valid) {
+                throw TemplateFormValidationException(
+                    "CONDITIONAL_RESPONSE_REQUIRED",
+                    "Le champ '${rule.requiredKey}' est requis ou invalide lorsque '${rule.triggerKey}' est renseigné."
+                )
+            }
         }
         return normalized
     }

@@ -7,6 +7,7 @@ import com.vitrinevideo.engine.api.CaptureClip
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.api.RenderRequest
 import com.vitrinevideo.engine.interpreter.AudioProfileSpec
+import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.timeline.PreFlightValidator
@@ -116,7 +117,8 @@ data class GuidedCaptureSession(
     val rejectedPreviousSessionIds: Set<String> = emptySet(),
     val rejectedPreviousCaptureSha256s: Set<String> = emptySet(),
     val preparsedPlan: RenderPlan? = null,
-    val preparsedAudioProfile: AudioProfileSpec? = null
+    val preparsedAudioProfile: AudioProfileSpec? = null,
+    val layeredMontageSpec: LayeredMontageSpec? = null
 )
 
 /**
@@ -187,16 +189,21 @@ object GuidedCaptureGuideParser {
         root.optJSONArray("scenes")?.let { scenes ->
             return (0 until scenes.length()).mapIndexed { index, i ->
                 val scene = scenes.getJSONObject(i)
-                val number = scene.optInt("id", index + 1)
-                val needed = scene.optJSONArray("needed")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-                val avoid = scene.optJSONArray("avoid")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-                val capture = scene.optInt("capture", scene.optInt("captureDurationSec", scene.optInt("capture_s", 0)))
+                val rawId = scene.optString("id", "")
+                val number = rawId.toIntOrNull() ?: Regex("^S([1-4])$").matchEntire(rawId)?.groupValues?.get(1)?.toIntOrNull() ?: index + 1
+                val neededArray = scene.optJSONArray("needed") ?: scene.optJSONArray("a_filmer")
+                val avoidArray = scene.optJSONArray("avoid") ?: scene.optJSONArray("a_eviter")
+                val needed = neededArray?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+                val avoid = avoidArray?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+                val capture = scene.optInt("capture", scene.optInt("captureDurationSec", scene.optInt("capture_s", scene.optInt("secondes", scene.optInt("duration_s", 0)))))
                 val kept = scene.optInt("kept", scene.optInt("keptDurationSec", scene.optInt("kept_s", 0)))
+                val instruction = scene.optString("instruction", scene.optString("consigne", scene.optString("action", "")))
+                val action = scene.optString("action", scene.optString("contexte", instruction))
                 SceneCaptureGuideSpec(
                     sceneNumber = number, sceneId = "S$number", durationSec = capture,
-                    title = scene.optString("title", "SCÈNE $number"),
-                    onScreenPrompt = scene.optString("instruction", scene.optString("action", "")),
-                    whatToFilm = scene.optString("action", scene.optString("instruction", "")),
+                    title = scene.optString("title", scene.optString("titre", "SCÈNE $number")),
+                    onScreenPrompt = instruction,
+                    whatToFilm = action,
                     thingsToFilm = needed, thingsToAvoid = avoid,
                     guideImageRelPath = scene.optString("image", "").ifBlank { null },
                     guideAudioRelPath = scene.optString("audio", "").ifBlank { null },
@@ -533,7 +540,8 @@ object GuidedCaptureValidator {
             rejectedPreviousSessionIds = session.rejectedPreviousSessionIds,
             rejectedPreviousCaptureSha256s = session.rejectedPreviousCaptureSha256s,
             preparsedPlan = session.preparsedPlan,
-            preparsedAudioProfile = session.preparsedAudioProfile
+            preparsedAudioProfile = session.preparsedAudioProfile,
+            layeredMontageSpec = session.layeredMontageSpec
         )
         return plan to request
     }

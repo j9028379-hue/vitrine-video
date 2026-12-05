@@ -4,6 +4,8 @@ import com.vitrinevideo.engine.capture.CaptureDurationPolicy
 import com.vitrinevideo.engine.capture.GuidedCaptureGuideParser
 import com.vitrinevideo.engine.form.TemplateFormParser
 import com.vitrinevideo.engine.interpreter.MusicCatalogueParser
+import com.vitrinevideo.engine.interpreter.LayeredMontageParser
+import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.security.InternalMusicLibrary
 import com.vitrinevideo.engine.timeline.PreFlightValidator
@@ -115,6 +117,29 @@ object TemplatePackageLoader {
             )
         } catch (t: Throwable) {
             throw TemplatePackageException("PARTITION_INVALID", "Partition invalide: ${t.message}")
+        }
+        val layeredMontageSpec: LayeredMontageSpec? = catalogueEntry.layeredPlanRelPath?.let { relPath ->
+            val layeredFile = resolveSafe(rootCanonical, relPath)
+            if (!layeredFile.isFile) {
+                throw TemplatePackageException("LAYERED_PLAN_MISSING", "Plan multicouche absent: $relPath")
+            }
+            try {
+                LayeredMontageParser.parse(layeredFile.readText())
+            } catch (t: Throwable) {
+                throw TemplatePackageException("LAYERED_PLAN_INVALID", "Plan multicouche invalide: ${t.message}")
+            }
+        }
+        layeredMontageSpec?.let { layered ->
+            if (layered.width != renderPlan.width || layered.height != renderPlan.height ||
+                layered.fps != renderPlan.fps || layered.totalFrames != renderPlan.totalFrames) {
+                throw TemplatePackageException(
+                    "LAYERED_PLAN_OUTPUT_MISMATCH",
+                    "Dimensions/cadence/durée du plan multicouche incompatibles avec la partition rendue"
+                )
+            }
+            if (layered.sourceSha256.isBlank()) {
+                throw TemplatePackageException("LAYERED_PLAN_SHA_MISSING", "Empreinte source du plan multicouche absente")
+            }
         }
 
         val contractAudioFile = File(contractRoot, "audio/profil.json")
@@ -311,7 +336,8 @@ object TemplatePackageLoader {
             captureGuides = captureGuides,
             jobSchemaConstraints = jobSchemaConstraints,
             templateSchemaJson = templateSchemaJson,
-            approvalSummary = approvalSummary
+            approvalSummary = approvalSummary,
+            layeredMontageSpec = layeredMontageSpec
         )
     }
 
@@ -452,7 +478,8 @@ object TemplatePackageLoader {
             formRelPath = tplObj.optString("formulaire", "form/questions.json"),
             captureGuideRelPath = tplObj.optString("cartes", "capture-guide/ecrans.json"),
             jobSchemaRelPath = tplObj.optString("schema_job", "schemas/render-job.json"),
-            validationRelPath = tplObj.optString("validation", "approvals/validation.json")
+            validationRelPath = tplObj.optString("validation", "approvals/validation.json"),
+            layeredPlanRelPath = tplObj.optString("plan_multicouche", "").ifBlank { null }
         )
     }
 

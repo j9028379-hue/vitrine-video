@@ -1,6 +1,7 @@
 package com.vitrinevideo.engine.api
 
 import com.vitrinevideo.engine.interpreter.AudioProfileSpec
+import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import java.io.File
 
@@ -31,5 +32,7 @@ data class RenderRequest(
     val rejectedPreviousCaptureSha256s: Set<String> = emptySet(),
     /** Pre-parsed IR from a verified package; avoids re-parsing derived adapters. */
     val preparsedPlan: RenderPlan? = null,
-    val preparsedAudioProfile: AudioProfileSpec? = null
+    val preparsedAudioProfile: AudioProfileSpec? = null,
+    /** Lossless source plan for the generic multi-sequence compositor; null on legacy packages. */
+    val layeredMontageSpec: LayeredMontageSpec? = null
 )

@@ -23,7 +23,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
 
-/** Beauty T1 shared-package routing; T2/T4 remain capture-only. */
+/** Beauty T1 shared-package routing and independent Beauty T2 package selection. */
 class BeautyCaptureFlowTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
@@ -46,7 +46,7 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyT1ResolvesToOneSharedPackageWhileT2AndT4StayCaptureOnly() {
+    fun beautyT1KeepsItsSharedPackageWhileOnlyHairBeautyT2ResolvesToItsOwnPackage() {
         val expected = setOf(
             "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T4",
             "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T2", "BEAUTE-COIFFEUSE-T4",
@@ -71,6 +71,9 @@ class BeautyCaptureFlowTest {
             assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
             assertEquals("packages/BEAUTE-T1-1.0.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
+        assertTrue(TemplateCatalogue.resolvesToBeautyT2(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
+        assertFalse(TemplateCatalogue.isBeautyCaptureOnly(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
+        assertEquals("packages/BEAUTE-T2-2.0.4-rc.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
     }

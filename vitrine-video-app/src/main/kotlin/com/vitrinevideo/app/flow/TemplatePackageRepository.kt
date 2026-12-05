@@ -28,7 +28,9 @@ object TemplatePackageRepository {
         TemplateCatalogue.BEAUTY_T1_PACKAGE_ID to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
         TemplateCatalogue.BEAUTY_COIFFEUR_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
         TemplateCatalogue.BEAUTY_COIFFEUSE_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
-        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
+        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", TemplateCatalogue.BEAUTY_T1_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_T2_PACKAGE_ID to Asset("packages/BEAUTE-T2-2.0.4-rc.1.zip", "2.0.4-rc.1", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_COIFFEUR_T2 to Asset("packages/BEAUTE-T2-2.0.4-rc.1.zip", "2.0.4-rc.1", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID)
     )
 
     /** Resolves the APK asset through the same registry used by ensureLoaded. */

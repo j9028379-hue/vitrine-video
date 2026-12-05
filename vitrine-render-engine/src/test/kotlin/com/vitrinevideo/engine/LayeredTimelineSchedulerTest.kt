@@ -2,6 +2,7 @@ package com.vitrinevideo.engine
 
 import com.vitrinevideo.engine.interpreter.LayeredMontageParser
 import com.vitrinevideo.engine.timeline.LayeredTimelineScheduler
+import com.vitrinevideo.engine.video.LayeredFrameGeometryEvaluator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,6 +29,25 @@ class LayeredTimelineSchedulerTest {
         val overlapped = schedule.lanes.flatten().filter { it.segmentId == "geste-en-cadres" }
         assertEquals(3, overlapped.size)
         assertEquals(3, overlapped.map { it.lane }.distinct().size)
+    }
+
+    @Test
+    fun rectKeyframesPanZoomAndAllSevenImpactsAreEvaluatedOnTheirDeclaredFrames() {
+        val schedule = LayeredTimelineScheduler.schedule(spec())
+        val panel = schedule.lanes.flatten().single { it.segmentId == "geste-en-cadres" && it.layerId.endsWith("#1") }
+        val initial = LayeredFrameGeometryEvaluator.evaluate(panel, 0, 30, 720, 1280)
+        assertEquals(728.0, initial.x, 0.00001)
+        val moved = LayeredFrameGeometryEvaluator.evaluate(panel, 5, 30, 720, 1280)
+        assertEquals(302.0, moved.x, 0.00001)
+        assertEquals(418.0, moved.width, 0.00001)
+        assertEquals(1.035, moved.zoom, 0.00001)
+
+        val closing = schedule.lanes.first().single { it.segmentId == "resultat-dos" }
+        val impactAt = LayeredFrameGeometryEvaluator.evaluate(closing, 0, 30, 720, 1280, schedule.impacts, applyImpact = true)
+        assertEquals(0.25, impactAt.impactPower, 0.00001)
+        assertEquals(0.50, impactAt.impactPivotX, 0.00001)
+        val after = LayeredFrameGeometryEvaluator.evaluate(closing, 6, 30, 720, 1280, schedule.impacts, applyImpact = true)
+        assertEquals(0.0, after.impactPower, 0.00001)
     }
 
     @Test

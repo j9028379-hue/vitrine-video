@@ -155,7 +155,8 @@ object PartitionV1Parser {
                 endFrameExcluded = finExclue,
                 role = role,
                 raccordMode = raccordModeByStartFrame[debut].orEmpty(),
-                shots = sceneCuts
+                shots = sceneCuts,
+                minCaptureDurationUs = s.optDouble("capture_min_s", 0.0).takeIf { it > 0.0 }?.let { (it * 1_000_000.0).toLong() }
             )
         }
 
@@ -207,7 +208,8 @@ object PartitionV1Parser {
             requiredCapabilities = required,
             unknownCapabilities = unknown,
             frameStyleCuts = frameStyleCuts,
-            cutMode = cutMode
+            cutMode = cutMode,
+            includeCaptureAudio = json.optJSONObject("audio")?.optBoolean("include_capture_audio", true) ?: true
         )
     }
 

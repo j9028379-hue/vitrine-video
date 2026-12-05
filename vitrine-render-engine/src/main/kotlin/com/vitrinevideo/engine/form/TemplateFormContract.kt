@@ -26,6 +26,14 @@ data class TemplateFormSpec(
  * are intentionally ignored; only required keys, payload key shape, allowed keys and captures
  * constrain the render job.
  */
+data class ConditionalResponseRule(
+    val triggerKey: String,
+    val requiredKey: String,
+    val triggerWhenNonBlank: Boolean = true,
+    val allowedValues: Set<String> = emptySet(),
+    val requiredValue: String? = null
+)
+
 data class RenderJobSchemaConstraints(
     val expectedTemplateId: String?,
     val expectedTemplateVersion: String?,
@@ -41,7 +49,8 @@ data class RenderJobSchemaConstraints(
     val responsePatterns: Map<String, Regex> = emptyMap(),
     val responsePayloadKey: String = "reponses",
     val capturesAsObject: Boolean = false,
-    val captureUris: Map<String, String> = emptyMap()
+    val captureUris: Map<String, String> = emptyMap(),
+    val conditionalResponseRules: List<ConditionalResponseRule> = emptyList()
 )
 
 object TemplateFormParser {
@@ -71,7 +80,23 @@ object TemplateFormParser {
             return TemplateFormSpec("Formulaire gabarit", questions)
         }
         val root = JSONObject(rawJson)
-        val title = root.optString("titre", "").ifBlank { "Formulaire gabarit" }
+        val title = root.optString("titre", root.optString("title", "")).ifBlank { "Formulaire gabarit" }
+        root.optJSONArray("fields")?.let { fields ->
+            if (fields.length() == 0) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans fields")
+            val questions = (0 until fields.length()).map { index ->
+                val field = fields.getJSONObject(index)
+                val key = field.optString("id", "").trim()
+                if (key.isEmpty()) throw TemplateFormValidationException("FORM_INVALID_KEY", "Identifiant vide dans fields[$index]")
+                TemplateFormQuestion(
+                    key = key,
+                    prompt = field.optString("question", key),
+                    example = field.optString("example", ""),
+                    required = field.optBoolean("required", true),
+                    valueType = field.optString("type", "text")
+                )
+            }
+            return TemplateFormSpec(title, questions)
+        }
         if (!root.has("champs") && !root.has("questions")) {
             val questions = mutableListOf<TemplateFormQuestion>()
             val keys = root.keys()
@@ -157,6 +182,21 @@ object TemplateFormParser {
             if (minScreens > 0) (1..minScreens).toList() else emptyList()
         }
 
+        val conditionalRules = root.optJSONArray("x-vitrine-conditional-responses")?.let { rules ->
+            (0 until rules.length()).map { index ->
+                val rule = rules.getJSONObject(index)
+                val condition = rule.getJSONObject("if")
+                val then = rule.getJSONObject("then")
+                val allowed = then.optJSONArray("one_of")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
+                ConditionalResponseRule(
+                    triggerKey = condition.getString("key"),
+                    requiredKey = then.getString("key"),
+                    triggerWhenNonBlank = condition.optBoolean("non_blank", false),
+                    allowedValues = allowed,
+                    requiredValue = then.optString("equals", "").ifBlank { null }
+                )
+            }
+        }.orEmpty()
         return RenderJobSchemaConstraints(
             expectedTemplateId = expectedTemplateId,
             expectedTemplateVersion = expectedTemplateVersion,
@@ -171,7 +211,8 @@ object TemplateFormParser {
             responsePatterns = emptyMap(),
             responsePayloadKey = payloadKey,
             capturesAsObject = capturesAsObject,
-            captureUris = captureUris
+            captureUris = captureUris,
+            conditionalResponseRules = conditionalRules
         )
     }
 }

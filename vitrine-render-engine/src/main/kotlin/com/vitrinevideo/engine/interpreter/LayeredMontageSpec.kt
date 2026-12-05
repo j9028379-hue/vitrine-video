@@ -142,6 +142,9 @@ object LayeredMontageParser {
             val layers = (0 until layerArray.length()).map { layerIndex ->
                 parseLayer(layerArray.getJSONObject(layerIndex), "$id#$layerIndex", segmentDuration, sourceScenes)
             }
+            require(layers.first().activeStartFrame == null && layers.first().rectKeyframes.isEmpty()) {
+                "La première couche de $id doit fournir le fond opaque continu du segment"
+            }
             segments += LayeredMontageSegmentSpec(id, start, end, layers)
             cursor = end
         }

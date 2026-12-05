@@ -609,7 +609,10 @@ body{
 }
 .field input:focus{ border-color:#FF8A00; box-shadow:0 0 0 4px rgba(255,138,0,.15); }
 .field input::placeholder{ color:#9AA3C7; }
-.field.is-error input{ border-color:#E02424; box-shadow:0 0 0 4px rgba(224,36,36,.12); }
+.field select{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:1.5px solid #F0DBCF;background:#fff;font-family:inherit;font-size:15px;color:#101B52;}
+.field-check label{display:flex;align-items:flex-start;gap:10px;color:var(--navy);background:none;padding:0;margin:0;font-size:14px;line-height:1.4;}
+.field-check input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:#F45100;}
+.field.is-error input,.field.is-error select{ border-color:#E02424; box-shadow:0 0 0 4px rgba(224,36,36,.12); }
 
 /* ============================================================
    7 · CAPTURE VIDÉO
@@ -1609,6 +1612,20 @@ body{
             <label for="q-whatsapp" data-i18n="q.q6">Quel est ton numéro WhatsApp ?</label>
             <input id="q-whatsapp" data-i18n-placeholder="ph.q6" required type="text" placeholder="+229 XX XX XX XX" autocomplete="off">
           </div>
+          <div class="field" id="field-q-contact-channel" hidden>
+            <label for="q-contact-channel">Canal de contact à afficher</label>
+            <select id="q-contact-channel">
+              <option value="">Choisir un canal</option>
+              <option value="telephone">Téléphone</option>
+              <option value="whatsapp">WhatsApp</option>
+            </select>
+          </div>
+          <div class="field field-check" id="field-q-contact-consent" hidden>
+            <label><input id="q-contact-consent" type="checkbox"> J’autorise l’affichage de ce numéro.</label>
+          </div>
+          <div class="field field-check" id="field-q-prix-consent" hidden>
+            <label><input id="q-prix-consent" type="checkbox"> Je confirme ce prix de départ et sa monnaie.</label>
+          </div>
         </div>
       </div>
       <div class="footer">
@@ -2063,6 +2080,7 @@ body{
     const fr=state.lang==="fr",t2=state.format==="t2",t3=state.format==="t3",t4=state.format==="t4";
     const isResto=["r1","r2","r3","r4"].includes(state.format);
     const isBeauty=["b1","b2","b4"].includes(state.format);
+    ["field-q-contact-channel","field-q-contact-consent","field-q-prix-consent"].forEach(id=>$("#"+id).hidden=true);
     $("#q-produit").closest(".field").hidden=false;
     const title=$("#questions-title");
     if(isBeauty){
@@ -2148,6 +2166,11 @@ body{
       ];
       const wrap=$(".fields");
       beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=fr?f.placeholder:(f.placeholderEn||f.placeholder);input.required=f.required;});
+      const t2Contract=state.format==="b2";
+      const channelField=$("#field-q-contact-channel"),contactConsentField=$("#field-q-contact-consent"),priceConsentField=$("#field-q-prix-consent");
+      channelField.hidden=!t2Contract;contactConsentField.hidden=!t2Contract;
+      const syncPriceConsent=()=>{const show=t2Contract&&!!$("#q-prix").value.trim();priceConsentField.hidden=!show;if(!show)$("#q-prix-consent").checked=false;};
+      syncPriceConsent();$("#q-prix").addEventListener("input",syncPriceConsent);
     } else {
       fields.forEach(f=>{const input=$("#"+f.id),label=input.closest(".field").querySelector("label");label.textContent=fr?f.fr:f.en;input.placeholder=fr?f.pfr:f.pen;input.required=f.required!==false;input.removeAttribute("minlength");input.removeAttribute("maxlength");input.removeAttribute("pattern");});
     }
@@ -2183,8 +2206,13 @@ body{
   $("#questions-back").addEventListener("click",()=>goTo("s-formats",true));
   $("#questions-next").addEventListener("click",()=>{
     let ok=true;
-    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
-    if(!ok){const i=$("#s-questions .field.is-error input");if(i)i.focus();return;}
+    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden||i.type==="checkbox")return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
+    if(state.format==="b2"){
+      const channelField=$("#field-q-contact-channel"),contactConsentField=$("#field-q-contact-consent"),priceConsentField=$("#field-q-prix-consent");
+      const channelBad=!["telephone","whatsapp"].includes($("#q-contact-channel").value),contactConsentBad=!$("#q-contact-consent").checked,priceConsentBad=!!$("#q-prix").value.trim()&&!$("#q-prix-consent").checked;
+      [[channelField,channelBad],[contactConsentField,contactConsentBad],[priceConsentField,priceConsentBad]].forEach(([field,bad])=>{field.classList.toggle("is-error",bad);if(bad)ok=false;});
+    }
+    if(!ok){const field=$("#s-questions .field.is-error");const i=field&&field.querySelector("input,select");if(i)i.focus();return;}
     state.answers=Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
     flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);
   });

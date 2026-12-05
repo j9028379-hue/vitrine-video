@@ -4,6 +4,7 @@ import com.vitrinevideo.engine.capture.SceneCaptureGuideSpec
 import com.vitrinevideo.engine.form.RenderJobSchemaConstraints
 import com.vitrinevideo.engine.form.TemplateFormSpec
 import com.vitrinevideo.engine.interpreter.AudioProfileSpec
+import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import org.json.JSONObject
 import java.io.File
@@ -41,7 +42,9 @@ data class TemplateCatalogueEntry(
     val jobSchemaRelPath: String,
     val validationRelPath: String,
     val templateSchemaRelPath: String = "schemas/template.json",
-    val renderResultSchemaRelPath: String = "schemas/render-result.json"
+    val renderResultSchemaRelPath: String = "schemas/render-result.json",
+    /** Optional source-authored multi-layer montage plan; retained losslessly beside the render IR. */
+    val layeredPlanRelPath: String? = null
 )
 
 data class TemplateApprovalSummary(
@@ -72,7 +75,8 @@ data class LoadedTemplatePackage(
     val captureGuides: List<SceneCaptureGuideSpec>,
     val jobSchemaConstraints: RenderJobSchemaConstraints?,
     val templateSchemaJson: JSONObject?,
-    val approvalSummary: TemplateApprovalSummary?
+    val approvalSummary: TemplateApprovalSummary?,
+    val layeredMontageSpec: LayeredMontageSpec? = null
 ) {
     val templateId: String get() = catalogueEntry.templateId
     val version: String get() = catalogueEntry.version

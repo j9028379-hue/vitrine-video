@@ -264,11 +264,13 @@ class VitrineRenderEngine(
                 resourcesDir = request.resourcesDir,
                 musicPcmFile = musicPcmFile,
                 mixConfig = mixConfig,
-                tempMp4Out = tempMp4
-            ) { pct ->
-                val scaled = 30 + (pct * 58) / 100
-                listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, scaled, "Encodage MP4 ($pct%)"))
-            }
+                tempMp4Out = tempMp4,
+                onProgressPercent = { pct ->
+                    val scaled = 30 + (pct * 58) / 100
+                    listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, scaled, "Encodage MP4 ($pct%)"))
+                },
+                layeredMontageSpec = request.layeredMontageSpec
+            )
 
             listener?.onProgress(RenderProgress(RenderStage.POST_VERIFY, 90, "Vérification du MP4 produit"))
             val priceDisplayed = !request.responses["prix"].isNullOrBlank()
