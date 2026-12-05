@@ -657,6 +657,16 @@ jobs:
           }
           pull_engine_evidence T3 t3_fixture ci-artifacts/android-t3 || { [ "$TEST_STATUS" -ne 0 ] || exit 1; }
           pull_engine_evidence T1 t1_render_fixture ci-artifacts/android-t1 || { [ "$TEST_STATUS" -ne 0 ] || exit 1; }
+          if [ -s ci-artifacts/android-t1/android_evidence/comparison.json ]; then
+            echo '### Android package-render results' >> "$GITHUB_STEP_SUMMARY"
+            python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("ci-artifacts/android-t1/android_evidence/comparison.json").read_text())
+          for row in report.get("renders", []):
+              print(f"- {row.get('template_id')}: {row.get('render_status')} frames={row.get('frames', 'n/a')} sha256={row.get('output_sha256', 'n/a')} failure={row.get('code', row.get('error_message', 'none'))}")
+          PY
+          fi
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
             echo "::error title=Android connected tests::Gradle exited $TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"

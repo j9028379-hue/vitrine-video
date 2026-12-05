@@ -27,7 +27,7 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class VitrineT1PipelineComparisonInstrumentedTest {
     @Test
-    fun rendersRestaurationAndBeautyT1ThroughTheSameMedia3Pipeline() {
+    fun rendersRestaurationBeautyT1AndT2ThroughTheSameMedia3Pipeline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val root = File(context.filesDir, "t1_render_fixture")
         assertTrue("CI fixture root missing: ${root.path}", root.isDirectory)
@@ -107,9 +107,9 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             put("engine", "VitrineRenderEngine / Media3 Transformer")
             put("renders", summaries)
         }.toString(2))
+        assertTrue("Beauté T2 Android render failed: $beautyT2", beautyT2.optString("render_status") == "SUCCESS")
         assertTrue("Restauration T1 Android render failed: $restoration", restoration.optString("render_status") == "SUCCESS")
         assertTrue("Beauté T1 Android render failed: $beauty", beauty.optString("render_status") == "SUCCESS")
-        assertTrue("Beauté T2 Android render failed: $beautyT2", beautyT2.optString("render_status") == "SUCCESS")
     }
 
     private fun attempt(templateId: String, block: () -> JSONObject): JSONObject = try {
