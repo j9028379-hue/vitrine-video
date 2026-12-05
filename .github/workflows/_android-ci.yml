@@ -463,9 +463,11 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           mkdir -p ci-artifacts/android-t3
+          STEP_NAME=runner_bootstrap
           capture_live_emulator_failure() {
             status=$?
             if [ "$status" -ne 0 ]; then
+              echo "Android instrumentation stopped in step: $STEP_NAME (exit=$status)" >&2
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
@@ -492,21 +494,29 @@ jobs:
           }
           trap capture_live_emulator_failure EXIT
           chmod +x gradlew
-          adb wait-for-device
-          test "$(adb get-state)" = "device"
-          for attempt in $(seq 1 60); do
-            BOOTED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+          STEP_NAME=wait_for_adb_transport
+          for attempt in $(seq 1 90); do
+            ADB_STATE=$(adb get-state 2>/dev/null || true)
+            [ "$ADB_STATE" = "device" ] && break
+            sleep 2
+          done
+          test "${ADB_STATE:-}" = "device"
+          STEP_NAME=wait_for_android_boot_complete
+          for attempt in $(seq 1 180); do
+            BOOTED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
             [ "$BOOTED" = "1" ] && break
             sleep 2
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          test "${BOOTED:-}" = "1"
           DEVICE_ABI=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
           echo "Android instrumentation device ready: abi=$DEVICE_ABI"
           case "$DEVICE_ABI" in x86_64|x86) ;; *) echo "Unexpected emulator ABI: $DEVICE_ABI" >&2; exit 1 ;; esac
+          STEP_NAME=push_t1_fixtures
           ROOT=/sdcard/Android/data/com.vitrinevideo.engine/files/t1_render_fixture
           adb shell mkdir -p "$ROOT"
           adb push ci-artifacts/android-t1/t1_render_fixture/. "$ROOT/"
           adb shell ls -l "$ROOT/packages"
+          STEP_NAME=install_engine_android_test_apk
           set +e
           ./gradlew :vitrine-render-engine:installDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/install-test-apk.log
           INSTALL_STATUS=${PIPESTATUS[0]}
@@ -520,6 +530,7 @@ jobs:
           adb push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$ROOT/RESTAURATION-T3-1.0.0.zip"
           adb push test-fixtures/t3_fixture/captures/. "$ROOT/captures/"
           adb push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$ROOT/music/RESTAURATION-T3/1.0.0/"
+          STEP_NAME=run_engine_connected_android_tests
           set +e
           ./gradlew :vitrine-render-engine:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
           TEST_STATUS=${PIPESTATUS[0]}
@@ -538,6 +549,7 @@ jobs:
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
             python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_full_t1_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] and len(r["decoded_shot_midpoints"]) in (12,14) for r in rows.values()); print("Full Android T1 renders passed:", ", ".join(sorted(rows)))'
           fi
+          STEP_NAME=run_beauty_app_connected_android_tests
           set +e
           ./gradlew :vitrine-video-app:connectedDebugAndroidTest --stacktrace 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
           BEAUTY_TEST_STATUS=${PIPESTATUS[0]}
