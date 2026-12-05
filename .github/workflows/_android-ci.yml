@@ -589,7 +589,7 @@ jobs:
           run_logged_android_command fixture-tmp-directory adb -s "$ANDROID_SERIAL" shell mkdir -p "$REMOTE_FIXTURE_ROOT/t1" "$REMOTE_FIXTURE_ROOT/t3/captures" "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0"
           run_logged_android_command fixture-transfer-t1 adb -s "$ANDROID_SERIAL" push ci-artifacts/android-t1/t1_render_fixture/. "$REMOTE_FIXTURE_ROOT/t1/"
           run_logged_android_command fixture-transfer-t3-package adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$REMOTE_FIXTURE_ROOT/t3/RESTAURATION-T3-1.0.0.zip"
-          run_logged_android_command fixture-transfer-t3-captures adb -s "$ANDROID_SERIAL" push test-fixtures/t3_fixture/captures/. "$REMOTE_FIXTURE_ROOT/t3/captures/"
+          run_logged_android_command fixture-transfer-t3-assets adb -s "$ANDROID_SERIAL" push test-fixtures/t3_fixture/. "$REMOTE_FIXTURE_ROOT/t3/"
           run_logged_android_command fixture-transfer-t3-music adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0/"
           run_logged_android_command fixture-readable-by-test-app adb -s "$ANDROID_SERIAL" shell chmod -R a+rX "$REMOTE_FIXTURE_ROOT"
           run_logged_android_command fixture-target-t1-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t1_render_fixture
