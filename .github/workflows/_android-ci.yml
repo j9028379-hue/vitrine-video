@@ -1020,13 +1020,20 @@ jobs:
               "comparison-result.json", "comparison.json"
           }
           selected = sorted(path for path in root.rglob("*") if path.is_file() and path.name in target_names)
-          if not selected:
-              raise SystemExit("None of the requested JSON evidence files was present in the downloaded artifact")
+          required_suffixes = [
+              "beauty-t1/erreur_detail.json", "beauty-t1/render-failure.json", "beauty-t1/job.json",
+              "restauration-t1/comparison-result.json", "comparison.json"
+          ]
+          found = {path.as_posix().lower() for path in selected}
+          missing = [suffix for suffix in required_suffixes if not any(path.endswith(suffix) for path in found)]
+          if missing:
+              raise SystemExit("Required Android evidence files missing: " + ", ".join(missing))
           diagnostics = Path("android-render-diagnostic")
           copied = diagnostics / "source"
           summary = [f"# Android render evidence from run {os.environ['SOURCE_RUN_ID']}", ""]
           for path in selected:
               rel = path.relative_to(root)
+              print(f"::notice title=Android evidence file::{rel}")
               destination = copied / rel
               destination.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(path, destination)
@@ -1034,13 +1041,26 @@ jobs:
               try:
                   parsed = json.loads(path.read_text(errors="replace"))
                   rendered = json.dumps(parsed, ensure_ascii=False, indent=2)
-                  compact = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+                  if path.name == "render-failure.json":
+                      progress = parsed.get("render_progress", [])
+                      compact_value = {key: value for key, value in parsed.items() if key != "render_progress"}
+                      compact_value["render_progress_count"] = len(progress)
+                      compact_value["render_progress_last_30"] = progress[-30:]
+                      milestones = []
+                      for event in progress:
+                          label = (event.get("stage"), event.get("message"))
+                          if not milestones or (milestones[-1].get("stage"), milestones[-1].get("message")) != label:
+                              milestones.append(event)
+                      compact_value["render_progress_milestones"] = milestones[-30:]
+                  else:
+                      compact_value = parsed
+                  compact = json.dumps(compact_value, ensure_ascii=False, separators=(",", ":"))
               except Exception as exc:
                   rendered = f"Unable to parse JSON: {exc}\n" + path.read_text(errors="replace")
                   compact = rendered
               escaped = compact.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-              for index, offset in enumerate(range(0, len(escaped), 3000), start=1):
-                  print(f"::notice title=Evidence {rel} part {index}::{escaped[offset:offset + 3000]}")
+              for index, offset in enumerate(range(0, len(escaped), 1800), start=1):
+                  print(f"::notice title=Evidence {rel} part {index}::{escaped[offset:offset + 1800]}")
               summary.extend(rendered.splitlines())
               summary.extend(["```", ""])
 
@@ -1053,15 +1073,18 @@ jobs:
                   lines = [line for line in lines if re.search(
                       r"MediaCodec|MediaMuxer|Muxer|Transformer|VideoFrame|EGL|OpenGL|GL error|CodecException|Encoder|Decoder|EXPORT_7002|no output sample",
                       line, re.IGNORECASE
-                  )][-250:]
+                  )][-80:]
               else:
-                  lines = lines[-200:]
+                  lines = lines[-40:]
               if not lines:
                   continue
               rel = path.relative_to(root)
               destination = copied / rel
               destination.parent.mkdir(parents=True, exist_ok=True)
               destination.write_text("\n".join(lines) + "\n")
+              for line in lines:
+                  safe = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::notice title=Android media log {rel}::{safe}")
               summary.extend([f"## Log excerpt: `{rel}`", "```text", *lines, "```", ""])
 
           transfer = Path("release-apk")
@@ -1070,7 +1093,11 @@ jobs:
           release_apk = transfer / "VitrineVideo-release.apk"
           summary.extend(["## Release APK provenance from the same source run", "```text"])
           if delivery_manifest.is_file():
-              summary.extend(delivery_manifest.read_text(errors="replace").splitlines())
+              manifest_lines = delivery_manifest.read_text(errors="replace").splitlines()
+              summary.extend(manifest_lines)
+              for line in manifest_lines:
+                  safe = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::notice title=Release APK delivery manifest::{safe}")
               destination = copied / "release-transfer/DELIVERY_MANIFEST.txt"
               destination.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(delivery_manifest, destination)
