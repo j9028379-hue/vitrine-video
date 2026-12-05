@@ -50,6 +50,12 @@ jobs:
           node tools/test-reponses-motion.mjs
           node tools/test-liaison-outil.mjs
 
+      - name: Rebuild and verify the four sealed BEAUTE-T2 music resources
+        run: |
+          python3 tools/build_beauty_t2_music_library.py
+          (cd tools && python3 -m unittest test_beauty_t2_music_library.py)
+          git diff --exit-code -- vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1
+
       - name: Verify COMMERCE-T2 package, manifest, vault and mix
         run: python3 tools/verify_t2_integrity.py
 

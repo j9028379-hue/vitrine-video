@@ -215,14 +215,14 @@ object LayeredMontageParser {
         val whenArray = json.optJSONArray("when")
         val activeStart = whenArray?.getInt(0)
         val activeEnd = whenArray?.getInt(1)
-        require(whenArray == null || (whenArray.length() == 2 && activeStart!! >= 0 && activeEnd!! <= segmentDuration && activeEnd - activeStart >= 2)) {
+        require(whenArray == null || (whenArray.length() == 2 && activeStart!! >= 0 && activeEnd!! <= segmentDuration && activeEnd!! - activeStart!! >= 2)) {
             "Fenêtre conditionnelle invalide dans $id"
         }
         val activeDuration = (activeEnd ?: segmentDuration) - (activeStart ?: 0)
         require(from + floor((activeDuration - 1) * rate + 1e-8).toInt() < sourceFrames) { "Fenêtre source dépasse $scene dans $id" }
 
         val rect = json.optJSONArray("rect")?.let { array ->
-            val keys = (0 until array.length()).map { index ->
+            (0 until array.length()).map { index ->
                 val item = array.getJSONArray(index)
                 require(item.length() == 5) { "Clé de rectangle invalide dans $id" }
                 LayerRectKeyframeSpec(item.getInt(0), item.getDouble(1), item.getDouble(2), item.getDouble(3), item.getDouble(4))
