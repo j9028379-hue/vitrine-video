@@ -592,19 +592,53 @@ jobs:
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
-      - name: Run Android instrumentation on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          disable-linux-hw-accel: auto
-          disable-animations: true
-          script: |
-            exec bash "$RUNNER_TEMP/android-t3-instrumentation.sh"
+      - name: Boot Android emulator with KVM and run instrumentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts/android-t3
+          SDKMANAGER="${SDKMANAGER:-$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager}"
+          AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-30;default;x86_64"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          test -x "$AVDMANAGER"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          echo no | "$AVDMANAGER" create avd --force -n vitrine-t1-ci -k "system-images;android-30;default;x86_64" --device pixel_2
+          "$ANDROID_HOME/emulator/emulator" -avd vitrine-t1-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on > ci-artifacts/android-t3/emulator-console.log 2>&1 &
+          EMULATOR_PID=$!
+          cleanup_emulator() {
+            status=$?
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$EMULATOR_PID" 2>/dev/null || true
+            wait "$EMULATOR_PID" 2>/dev/null || true
+            if [ "$status" -ne 0 ]; then
+              echo "Emulator/Android step failed (exit=$status); final ADB status:" >&2
+              adb devices -l >&2 || true
+              tail -n 120 ci-artifacts/android-t3/emulator-console.log >&2 || true
+            fi
+            return "$status"
+          }
+          trap cleanup_emulator EXIT
+          adb start-server
+          BOOTED=
+          for attempt in $(seq 1 300); do
+            ADB_STATE=$(adb -s emulator-5554 get-state 2>/dev/null || true)
+            if [ "$ADB_STATE" = "device" ]; then
+              BOOTED=$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              [ "$BOOTED" = "1" ] && break
+            fi
+            sleep 2
+          done
+          if [ "$BOOTED" != "1" ]; then
+            echo "Emulator failed to reach sys.boot_completed=1 within 600 seconds (state=${ADB_STATE:-missing}, booted=${BOOTED:-empty})." >&2
+            adb devices -l >&2 || true
+            tail -n 200 ci-artifacts/android-t3/emulator-console.log >&2 || true
+            exit 1
+          fi
+          echo "Android emulator ready via ADB: serial=emulator-5554 abi=$(adb -s emulator-5554 shell getprop ro.product.cpu.abi | tr -d '\r') api=$(adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')"
+          adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+          bash "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
       - name: Capture Android emulator boot or instrumentation diagnostics
         if: failure()
