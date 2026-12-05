@@ -359,6 +359,7 @@ jobs:
           python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt
           python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt
           python3 tools/verify_beauty_t1_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T1_APK_AUDIT.txt
+          python3 tools/verify_beauty_t2_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T2_APK_AUDIT.txt
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4
@@ -399,6 +400,7 @@ jobs:
           cp ci-delivery/source/RESTAURATION_T3_APK_AUDIT.txt ci-delivery/release-only/
           cp ci-delivery/source/RESTAURATION_T1_APK_AUDIT.txt ci-delivery/release-only/
           cp ci-delivery/source/BEAUTE_T1_APK_AUDIT.txt ci-delivery/release-only/
+          cp ci-delivery/source/BEAUTE_T2_APK_AUDIT.txt ci-delivery/release-only/
           {
             echo "workflow_run=$GITHUB_RUN_ID"
             echo "commit=$GITHUB_SHA"
@@ -415,6 +417,17 @@ jobs:
           sha256sum ci-delivery/release-only/VitrineVideo-release.apk > ci-delivery/release-only/SHA256SUMS.txt
           cat ci-delivery/release-only/DELIVERY_MANIFEST.txt
           cat ci-delivery/release-only/SHA256SUMS.txt
+          {
+            echo '### Downloadable signed Release APK'
+            echo ''
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo '- Artifact: `release-apk-transfer`'
+            echo '- File: `VitrineVideo-release.apk`'
+            echo "- SHA-256: \`$(sha256sum ci-delivery/release-only/VitrineVideo-release.apk | cut -d' ' -f1)\`"
+            echo ''
+            cat ci-delivery/release-only/BEAUTE_T2_APK_AUDIT.txt
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload standalone Release APK transfer artifact
         uses: actions/upload-artifact@v4
