@@ -474,9 +474,8 @@ jobs:
           else
             HOST_ACCELERATION=UNAVAILABLE
           fi
-          # The hosted KVM device is diagnosed above; CI uses explicit QEMU software
-          # acceleration because nested-KVM boots repeatedly left ADB offline.
-          ACCELERATION=QEMU_SOFTWARE
+          # Keep the reported mode aligned with the launch flag used below.
+          if [ "$HOST_ACCELERATION" = KVM_AVAILABLE ]; then ACCELERATION=KVM; else ACCELERATION=UNAVAILABLE; fi
           CPU_COUNT=$(nproc)
           MEMORY_MIB=$(awk '/MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
           FREE_DISK=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
@@ -495,6 +494,7 @@ jobs:
             status=$?
             if [ "$status" -ne 0 ]; then
               echo "Android instrumentation stopped in step: $STEP_NAME (exit=$status)" >&2
+              echo "::error title=Android instrumentation bootstrap::$STEP_NAME failed (exit=$status)"
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
@@ -521,21 +521,26 @@ jobs:
           }
           trap capture_live_emulator_failure EXIT
           chmod +x gradlew
+          export ANDROID_SERIAL=emulator-5554
           STEP_NAME=wait_for_adb_transport
-          for attempt in $(seq 1 90); do
-            ADB_STATE=$(adb get-state 2>/dev/null || true)
-            [ "$ADB_STATE" = "device" ] && break
+          for attempt in $(seq 1 300); do
+            ADB_STATE=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || true)
+            if [ "$ADB_STATE" = "device" ]; then break; fi
+            if [ "$((attempt % 15))" -eq 0 ]; then
+              echo "Waiting for $ANDROID_SERIAL (attempt=$attempt/300, state=${ADB_STATE:-missing}); attached devices:"
+              adb devices -l || true
+            fi
             sleep 2
           done
           test "${ADB_STATE:-}" = "device"
           STEP_NAME=wait_for_android_boot_complete
-          for attempt in $(seq 1 180); do
-            BOOTED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+          for attempt in $(seq 1 300); do
+            BOOTED=$(adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
             [ "$BOOTED" = "1" ] && break
             sleep 2
           done
           test "${BOOTED:-}" = "1"
-          DEVICE_ABI=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
+          DEVICE_ABI=$(adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abi | tr -d '\r')
           echo "Android instrumentation device ready: abi=$DEVICE_ABI"
           case "$DEVICE_ABI" in x86_64|x86) ;; *) echo "Unexpected emulator ABI: $DEVICE_ABI" >&2; exit 1 ;; esac
           STEP_NAME=push_t1_fixtures
@@ -597,7 +602,7 @@ jobs:
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
-      - name: Boot Android emulator in software mode and run instrumentation
+      - name: Boot Android emulator with KVM and run instrumentation
         shell: bash
         run: |
           set -euo pipefail
