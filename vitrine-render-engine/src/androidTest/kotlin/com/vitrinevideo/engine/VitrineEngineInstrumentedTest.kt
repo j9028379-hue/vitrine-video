@@ -19,8 +19,8 @@ class VitrineEngineInstrumentedTest {
     fun rendersFullCommerceT3TemplateOnDeviceWhenFixturesPresent() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val fixtureRoot = File(context.filesDir, "t3_fixture")
-        if (!fixtureRoot.exists()) {
-            // Fixture bundle not pushed to device external/app storage; verify engine boots & lists capabilities
+        if (!File(fixtureRoot, "job_fixture.json").isFile) {
+            // The dedicated RESTAURATION-T3 test stages only its inputs; render the optional full Commerce T3 fixture only when explicitly marked.
             val engine = VitrineRenderEngine(context)
             assertTrue(engine.supportedCapabilities().isNotEmpty())
             return
