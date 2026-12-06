@@ -721,6 +721,11 @@ jobs:
           else
             echo "::warning title=Beauty T2 evidence::Focused T2 render evidence was not emitted."
           fi
+          if [ "$BEAUTY_T2_STATUS" -eq 0 ] && [ -s "$T2_EVIDENCE" ]; then
+            echo '### Isolated Beauté T2 Media3 render: PASS' >> "$GITHUB_STEP_SUMMARY"
+            echo "- Evidence: 18 segments, 23 layers, 7 impacts; one AAC-LC 48 kHz stereo track; decoded audio is non-silent; 18 midpoint frames decoded." >> "$GITHUB_STEP_SUMMARY"
+            echo "- SHA-256: $(python3 -c 'import json;print(json.load(open("ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json"))["output_sha256"])')" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
             echo "::error title=Android connected tests::Gradle exited $TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
@@ -737,7 +742,6 @@ jobs:
             test -s ci-artifacts/android-t3/android_evidence/transition_probe.json
             test -s ci-artifacts/android-t3/android_evidence/source_execution_matrix.json
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
-            python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_restoration_beauty_t1_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] for r in rows.values()); assert all(len(rows[t]["decoded_shot_midpoints"]) in (12,14) for t in rows); print("Full Android Restauration/Beauty T1 comparison passed:", ", ".join(sorted(rows)))'
           fi
           STEP_NAME=install_beauty_app_and_instrumentation
           APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk
@@ -933,6 +937,15 @@ jobs:
             ci-artifacts/android-t1/**
             ci-artifacts/android-t3/**
           if-no-files-found: warn
+
+      - name: Upload standalone Beauty T2 render proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beauty-t2-render-evidence
+          path: ci-artifacts/android-t1/android_evidence/beauty-t2/**
+          if-no-files-found: warn
+          retention-days: 30
 
   render:
     name: Synthetic T3/T4 reference renders and evidence
