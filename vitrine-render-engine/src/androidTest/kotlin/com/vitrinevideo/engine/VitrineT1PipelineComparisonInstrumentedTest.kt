@@ -486,10 +486,10 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             // Tone references match the synthetic CameraX source tones, not the
             // speed-adjusted visual track. Voice sampling is a natural-time stem.
             val audioEvidence = decodeAudioEvidence(mp4, audioFormat, mapOf(
-                "S4_primary" to (590 * 1_600 to 732),
-                "S1_primary" to (70 * 1_600 to 513),
-                "S2_primary" to (230 * 1_600 to 586),
-                "S3_primary" to (350 * 1_600 to 659)
+                "S4_primary" to (590 * 1_600 to 1_024),
+                "S1_primary" to (70 * 1_600 to 805),
+                "S2_primary" to (230 * 1_600 to 878),
+                "S3_primary" to (350 * 1_600 to 951)
             ))
             audioPcmPeak = audioEvidence.peak
             captureVoiceToneRms = audioEvidence.toneRms
