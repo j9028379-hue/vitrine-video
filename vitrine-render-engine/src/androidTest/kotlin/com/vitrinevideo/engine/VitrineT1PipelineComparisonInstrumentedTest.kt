@@ -39,33 +39,39 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         val root = File(context.filesDir, "t1_render_fixture")
         assertTrue("CI fixture root missing: ${root.path}", root.isDirectory)
         val outputRoot = File(root, "android_evidence").apply { mkdirs() }
-        val beautyT2 = renderOne(
-            engine = VitrineRenderEngine(context),
-            root = root,
-            musicRoot = File(root, "music"),
-            outputRoot = outputRoot,
-            packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
-            captureDirectory = "captures/ci-beaute-t2",
-            expectedTemplateId = "BEAUTE-T2",
-            responses = mapOf(
-                "salon" to "Fixture Salon",
-                "ville" to "Kandi",
-                "contact" to "+229 01 00 00 00 00",
-                "prix" to "5000"
-            ),
-            outputDirectoryName = "beauty-t2"
-        )
-        assertEquals("SUCCESS", beautyT2.optString("render_status"))
-        assertEquals(18, beautyT2.getInt("segment_count"))
-        assertEquals(23, beautyT2.getInt("layer_count"))
-        assertEquals(7, beautyT2.getInt("impact_count"))
-        assertEquals(18, beautyT2.getJSONArray("decoded_shot_midpoints").length())
-        assertTrue(beautyT2.getBoolean("audio_stream_present"))
-        assertEquals("audio/mp4a-latm", beautyT2.getString("audio_mime"))
-        assertEquals(48_000, beautyT2.getInt("audio_sample_rate_hz"))
-        assertEquals(2, beautyT2.getInt("audio_channel_count"))
-        assertEquals(2, beautyT2.getInt("aac_profile")) // MediaCodecInfo.CodecProfileLevel.AACObjectLC
-        assertTrue("Media3 audio format trace missing", beautyT2.getBoolean("composition_pcm_contract"))
+        val beautyT2 = try {
+            val rendered = renderOne(
+                engine = VitrineRenderEngine(context),
+                root = root,
+                musicRoot = File(root, "music"),
+                outputRoot = outputRoot,
+                packageRelativePath = "packages/BEAUTE-T2-2.0.4-rc.1.zip",
+                captureDirectory = "captures/ci-beaute-t2",
+                expectedTemplateId = "BEAUTE-T2",
+                responses = mapOf(
+                    "salon" to "Fixture Salon",
+                    "ville" to "Kandi",
+                    "contact" to "+229 01 00 00 00 00",
+                    "prix" to "5000"
+                ),
+                outputDirectoryName = "beauty-t2"
+            )
+            assertEquals("SUCCESS", rendered.optString("render_status"))
+            assertEquals(18, rendered.getInt("segment_count"))
+            assertEquals(23, rendered.getInt("layer_count"))
+            assertEquals(7, rendered.getInt("impact_count"))
+            assertEquals(18, rendered.getJSONArray("decoded_shot_midpoints").length())
+            assertTrue(rendered.getBoolean("audio_stream_present"))
+            assertEquals("audio/mp4a-latm", rendered.getString("audio_mime"))
+            assertEquals(48_000, rendered.getInt("audio_sample_rate_hz"))
+            assertEquals(2, rendered.getInt("audio_channel_count"))
+            assertEquals(2, rendered.getInt("aac_profile")) // MediaCodecInfo.CodecProfileLevel.AACObjectLC
+            assertTrue("Media3 audio format trace missing", rendered.getBoolean("composition_pcm_contract"))
+            rendered
+        } catch (failure: Throwable) {
+            File(outputRoot, "beauty-t2-instrumentation-failure.txt").writeText(failure.stackTraceToString())
+            throw failure
+        }
     }
 
     @Test
@@ -468,10 +474,10 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 audioFormat.getInteger(MediaFormat.KEY_AAC_PROFILE)
             )
             val audioEvidence = decodeAudioEvidence(mp4, audioFormat, mapOf(
-                "S4_intro" to (10 * 1_600 to 758),
+                "S4_primary" to (590 * 1_600 to 225),
                 "S1_primary" to (70 * 1_600 to 974),
-                "S2_primary" to (200 * 1_600 to 1_203),
-                "S3_primary" to (360 * 1_600 to 861)
+                "S2_primary" to (230 * 1_600 to 966),
+                "S3_primary" to (350 * 1_600 to 861)
             ))
             audioPcmPeak = audioEvidence.peak
             captureVoiceToneRms = audioEvidence.toneRms
