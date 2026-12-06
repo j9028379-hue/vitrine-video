@@ -1,0 +1,169 @@
+name: Beauté T2 targeted Release delivery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  t2-release:
+    name: T2-only checks + Release APK + static protected-package audit
+    if: github.ref == 'refs/heads/arena/dd66abee-vitrine-video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK Platform 35 + Build Tools
+        uses: ./.github/actions/setup-android
+
+      - name: local.properties
+        run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+
+      - name: Gradle wrapper + cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Audit pinned T2 source and four approved music assets
+        run: |
+          set -euo pipefail
+          mkdir -p ci-final
+          python3 tools/beauty_t2_source_audit.py --out ci-final/source-audit
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import zipfile
+          root=Path('vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1')
+          expected=[
+              ('fma-279239','e6c9f21e2d9dd3b66156197eb491f6a3767e7597f0f49abc38e3662827865c0e'),
+              ('fma-277070','6a05fe7670a0f8c32c3aa07e6ea00a13198a1bdeffbfbdbbfc8925a3d6b09fe9'),
+              ('fma-228953','592680399f40d785ea70649838612ea4343b6cd24c1dc14ed2051d943a9a7f25'),
+              ('fma-224058','92b80ae9456c2d7793abbdf383e584166c9ebaf207c8830fc45c752e617bcdac'),
+          ]
+          lib=json.loads((root/'library.json').read_text())
+          assert [(x['candidate_id'],x['sha256']) for x in lib['tracks']]==expected
+          for item in lib['tracks']:
+              data=(root/item['vault']).read_bytes()
+              assert data[:4]==b'VMP1' and len(data)>48, item['vault']
+          print('T2 sealed library: four ordered approved IDs; vault headers present')
+          PY
+
+      - name: Record protected package policy and historical mockup state
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee ci-final/protected-rotation-policies.txt
+          import glob, json, zipfile
+          protected={'COMMERCE-T1','COMMERCE-T2','COMMERCE-T3','COMMERCE-T4','RESTAURATION-T1','RESTAURATION-T2','RESTAURATION-T3','RESTAURATION-T5'}
+          def walk(value, path=''):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key.lower() in {'rotation','rotation_mode','runtime_mode','automatic_algorithm'} and isinstance(child,str):
+                          yield f'{path}/{key}={child}'
+                      yield from walk(child, f'{path}/{key}')
+              elif isinstance(value,list):
+                  for i,child in enumerate(value): yield from walk(child,f'{path}[{i}]')
+          for path in sorted(glob.glob('vitrine-video-app/src/main/assets/packages/*.zip')):
+              with zipfile.ZipFile(path) as archive:
+                  manifest=json.loads(archive.read('MANIFEST.json'))
+                  template=manifest.get('template_id','')
+                  version=manifest.get('version','')
+                  if template not in protected: continue
+                  print(f'[{template}@{version}]')
+                  for member in archive.namelist():
+                      if not member.endswith('.json') or not any(x in member.lower() for x in ('audio','catalog','profil')): continue
+                      try: rows=list(walk(json.loads(archive.read(member)),member))
+                      except (ValueError,KeyError): continue
+                      for row in rows: print(row)
+          PY
+          {
+            echo 'Current mockup files have not been changed since the historical a4f438d commit:'
+            sha256sum vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
+            git diff --stat a4f438d^ a4f438d -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
+            if git diff --quiet a4f438d HEAD -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js; then
+              echo 'No later changes after a4f438d; no restoration or new mockup edits performed.'
+            else
+              echo 'WARNING: mockup changed after a4f438d; inspect before attributing historical differences.'
+              exit 1
+            fi
+            echo 'Historical a4f438d delta: deleted channel/contact-consent/price-consent controls and their JS checks; current content is preserved pending founder decision.'
+          } | tee ci-final/mockup-history.txt
+
+      - name: Run T2-only and synthetic generic rotation JVM tests
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :vitrine-render-engine:testDebugUnitTest \
+            --tests com.vitrinevideo.engine.BeautyT2RuntimePackageTest \
+            --tests com.vitrinevideo.engine.BeautyT2MusicLibraryTest \
+            --tests com.vitrinevideo.engine.LayeredCaptureAudioComposerTest \
+            --tests com.vitrinevideo.engine.LayeredMontageParserTest \
+            --tests com.vitrinevideo.engine.LayeredTimelineSchedulerTest \
+            --tests com.vitrinevideo.engine.RotationPolicyEngineTest \
+            --no-daemon --stacktrace
+
+      - name: Compile Release APK
+        run: |
+          set -euo pipefail
+          ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace
+
+      - name: Sign CI verification APK, audit package hashes and T2 payload
+        run: |
+          set -euo pipefail
+          mkdir -p ci-final
+          release_apk=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$release_apk" && test -s "$release_apk"
+          apk=ci-final/VitrineVideo-release.apk
+          cp "$release_apk" "$apk"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          if [[ "$release_apk" == *unsigned* ]]; then
+            keytool -genkeypair -keystore ci-final/ci-only.jks \
+              -storepass vitrine-ci-only -keypass vitrine-ci-only -alias ci-only \
+              -keyalg RSA -keysize 2048 -validity 1 \
+              -dname "CN=Vitrine CI verification only" >/dev/null 2>&1
+            "$signer" sign --ks ci-final/ci-only.jks \
+              --ks-pass pass:vitrine-ci-only --key-pass pass:vitrine-ci-only "$apk"
+            rm -f ci-final/ci-only.jks
+            echo 'signature=temporary CI verification key; not a Play Store production signature' > ci-final/SIGNATURE.txt
+          else
+            echo 'signature=release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
+          fi
+          "$signer" verify --verbose "$apk"
+          python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/protected-packages.txt
+          python3 tools/verify_beauty_t2_apk.py "$apk" | tee ci-final/beauty-t2-apk-audit.txt
+          {
+            echo "branch=$GITHUB_REF_NAME"
+            echo "commit=$GITHUB_SHA"
+            echo "apk_name=$(basename "$apk")"
+            stat -c 'apk_bytes=%s' "$apk"
+            sha256sum "$apk" | awk '{print "apk_sha256="$1}'
+            cat ci-final/SIGNATURE.txt
+          } | tee ci-final/DELIVERY_MANIFEST.txt
+          sha256sum "$apk" > ci-final/SHA256SUMS.txt
+          {
+            echo '### Beauté T2 Release candidate'
+            echo ''
+            cat ci-final/DELIVERY_MANIFEST.txt
+            echo ''
+            echo 'Static protected-package audit and T2 APK audit are attached to the artifact.'
+            echo 'The Android package loading/render campaign for the eight protected templates was not run.'
+            echo 'This build has not been physically tested on the founder phone.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Release APK and audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: beauty-t2-release-candidate
+          path: ci-final/*
+          if-no-files-found: error
+          retention-days: 30
