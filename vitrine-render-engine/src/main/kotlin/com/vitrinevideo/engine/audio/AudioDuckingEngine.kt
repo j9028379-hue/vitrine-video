@@ -114,7 +114,11 @@ class AudioDuckingEngine(
                 val stepMs = 10.0
                 val durationMs = if (targetDuck > duckEnvelope) config.attackMs else config.releaseMs
                 val step = (stepMs / max(1.0, durationMs.toDouble())).coerceIn(0.0, 1.0)
-                duckEnvelope + (targetDuck - duckEnvelope) * step
+                if (targetDuck > duckEnvelope) {
+                    min(targetDuck, duckEnvelope + step)
+                } else {
+                    max(targetDuck, duckEnvelope - step)
+                }
             } else {
                 val coeff = if (targetDuck > duckEnvelope) attackCoeff else releaseCoeff
                 targetDuck + coeff * (duckEnvelope - targetDuck)

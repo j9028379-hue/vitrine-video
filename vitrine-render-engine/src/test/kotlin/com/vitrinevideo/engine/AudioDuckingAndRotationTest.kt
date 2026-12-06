@@ -75,6 +75,25 @@ class AudioDuckingAndRotationTest {
     }
 
     @Test
+    fun linearDbAttackAndReleaseReachTheirDeclaredEndpointsOnTime() {
+        val engine = AudioDuckingEngine(48_000, 2, AudioMixConfig(
+            profileId = "linear-db-ramp-contract", includeCaptureVoice = true,
+            bgGainDb = -3.0, underSpeechGainDb = -10.0,
+            attackMs = 120, releaseMs = 450, peakLimitDb = -2.0,
+            attackCurve = "linear_db", releaseCurve = "linear_db", voiceHoldMs = 0
+        ))
+        val (_, _) = renderScenario(engine, durationSec = 1.2) { t ->
+            if (t < 0.12) Pair(0.20, 0.30) else Pair(0.0, 0.30)
+        }
+
+        assertEquals("Linear-dB ramp must reach the declared 7 dB duck depth", 7.0,
+            AudioDuckingEngine.linearToDb(engine.maxAppliedMusicGain.toDouble()) -
+                AudioDuckingEngine.linearToDb(engine.minAppliedMusicGain.toDouble()), 0.01)
+        assertEquals("Release must return exactly to the open-bed gain", -3.0,
+            AudioDuckingEngine.linearToDb(engine.maxAppliedMusicGain.toDouble()), 0.01)
+    }
+
+    @Test
     fun t3QuietSpeechUsesTheCommerceDuckLevelInsteadOfDrivingMusicTowardSilence() {
         val engine = t3AudioEngine()
         val (measuredMarginDb, outRms) = renderScenario(engine, durationSec = 1.2) { t ->
