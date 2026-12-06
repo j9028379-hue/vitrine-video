@@ -1,6 +1,9 @@
 name: Beauté T2 targeted Release delivery
 
 on:
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
   workflow_dispatch:
 
 permissions:
