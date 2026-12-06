@@ -683,8 +683,9 @@ jobs:
           # capture/render cases in the full instrumentation invocation.
           T2_FAILURE=ci-artifacts/android-t1/android_evidence/beauty-t2-instrumentation-failure.txt
           if [ -s "$T2_FAILURE" ]; then
-            echo "::error title=Beauty T2 focused test failure::See job summary for the full stack trace."
+            echo "### Beauty T2 focused-test stack trace" >> "$GITHUB_STEP_SUMMARY"
             cat "$T2_FAILURE" >> "$GITHUB_STEP_SUMMARY"
+            awk 'NR <= 80 { gsub(/\r/, ""); print "::error title=Beauty T2 stack trace::" $0 }' "$T2_FAILURE"
           fi
           T2_EVIDENCE=ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json
           if [ -s "$T2_EVIDENCE" ]; then
