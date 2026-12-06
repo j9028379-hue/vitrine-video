@@ -490,7 +490,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             captureVoiceToneRms = audioEvidence.toneRms
             captureVoiceToneCoverage = audioEvidence.toneCoverage
             assertTrue("T2 AAC decodes to silence; approved music mix is missing (peak=$audioPcmPeak)", audioPcmPeak > 100)
-            for (scene in listOf("S4_intro", "S1_primary", "S2_primary", "S3_primary")) {
+            for (scene in listOf("S4_primary", "S1_primary", "S2_primary", "S3_primary")) {
                 val tone = captureVoiceToneRms[scene] ?: 0.0
                 assertTrue("CameraX capture tone $scene is absent from final MP4 (tone RMS=$tone)", tone > 0.004)
                 assertTrue("Decoded tone coverage is incomplete for $scene: ${captureVoiceToneCoverage[scene]}",
