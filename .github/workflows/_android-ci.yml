@@ -629,12 +629,19 @@ jobs:
           run_logged_android_command fixture-target-t3-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t3_fixture
           run_logged_android_command fixture-copy-t3 adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" cp -R "$REMOTE_FIXTURE_ROOT/t3/." files/t3_fixture/
           run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" ls -l files/t1_render_fixture/packages
+          STEP_NAME=run_beauty_t2_standalone_android_test
+          set +e
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.engine.VitrineT1PipelineComparisonInstrumentedTest#rendersBeautyT2WithDedicatedMedia3AudioSequence' "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t1/beauty-t2-focused-tests.log
+          BEAUTY_T2_STATUS=${PIPESTATUS[0]}
+          set -e
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t1/beauty-t2-focused-tests.log; then BEAUTY_T2_STATUS=1; fi
           STEP_NAME=run_engine_connected_android_tests
           set +e
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
           TEST_STATUS=${PIPESTATUS[0]}
           set -e
           if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/connected-tests.log; then TEST_STATUS=1; fi
+          if [ "$BEAUTY_T2_STATUS" -ne 0 ]; then TEST_STATUS=1; fi
           mkdir -p ci-artifacts/android-t3 ci-artifacts/android-t1
           pull_engine_evidence() {
             name="$1"
@@ -671,19 +678,29 @@ jobs:
           for row in report.get("renders", []):
               print(f"- {row.get('template_id')}: {row.get('render_status')} frames={row.get('frames', 'n/a')} sha256={row.get('output_sha256', 'n/a')} failure={row.get('code', row.get('error_message', 'none'))}")
           PY
-            # T2 has its own success contract: report it even when a later T1/T3
-            # instrumentation assertion fails, rather than discarding its evidence.
+          fi
+          # Beauty T2 has a focused test and evidence file independent of the other
+          # capture/render cases in the full instrumentation invocation.
+          T2_EVIDENCE=ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json
+          if [ -s "$T2_EVIDENCE" ]; then
             if ! python3 - <<'PY'
           import json
           from pathlib import Path
           try:
-              p = Path("ci-artifacts/android-t1/android_evidence/comparison.json")
-              report = json.loads(p.read_text())
-              t2 = next(row for row in report["renders"] if row["template_id"] == "BEAUTE-T2")
+              t2 = json.loads(Path("ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json").read_text())
               assert t2["render_status"] == "SUCCESS", f"render_status={t2.get('render_status')} code={t2.get('code')}"
               assert t2["frames"] == 900 and t2["fps"] == 30 and abs(t2["duration_s"] - 30.0) <= 0.25, f"output metadata: {t2.get('frames')} frames, {t2.get('fps')} fps, {t2.get('duration_s')} s"
               assert t2["audio_stream_present"] and t2["audio_profile"] == "coiffure-en-etapes", "T2 audio contract mismatch"
+              assert t2["capture_audio_included"] is False, "T2 must not mix CameraX capture audio"
+              assert t2["audio_mime"] == "audio/mp4a-latm" and t2["audio_sample_rate_hz"] == 48000 and t2["audio_channel_count"] == 2 and t2["aac_profile"] == 2, "T2 AAC-LC 48 kHz stereo contract mismatch"
+              assert t2["composition_pcm_contract"], "T2 Media3 composition PCM contract failed"
+              assert t2["decoded_audio_pcm_peak"] > 100, "T2 decoded AAC audio is silent"
               assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0, "T2 MP4 hash/size missing"
+              assert t2["segment_count"] == 18 and t2["layer_count"] == 23 and t2["impact_count"] == 7, "T2 montage contract mismatch"
+              assert t2["editorial_text_window_count"] > 0, "T2 progressive editorial text windows missing"
+              assert set(t2["commercial_response_keys"]) == {"salon", "ville", "contact", "prix"}, "T2 commercial response set mismatch"
+              assert t2["selected_music_number"] in (1, 2, 3, 4), "T2 selected approved music missing"
+              assert t2["editorial_variant"] == "ABCD"[t2["selected_music_number"] - 1], "T2 music/editorial variant mismatch"
               decoded = t2["decoded_shot_midpoints"]
               assert len(decoded) == 18 and all(f["width"] > 0 and f["height"] > 0 for f in decoded), f"decoded midpoint proof incomplete: {len(decoded)}"
               captures = t2["capture_metadata"]
@@ -691,18 +708,18 @@ jobs:
           except Exception as error:
               print(f"::error title=Beauty T2 assertion::{type(error).__name__}: {error}")
               raise
-          print("Beauty T2 Media3 export: SUCCESS; 18/18 midpoint frames decoded; capture contract: PASS")
+          print("Beauty T2 standalone Media3 export: SUCCESS; 18 segments, 23 layers, 7 impacts; 18/18 decoded midpoints; AAC-LC 48 kHz stereo")
           print(f"Beauty T2 output SHA-256: {t2['output_sha256']}")
           PY
             then
-              echo "::error title=Beauty T2 evidence::T2 render or decoded-frame proof failed."
+              echo "::error title=Beauty T2 evidence::Standalone T2 render or decoded-frame proof failed."
               TEST_STATUS=1
             fi
-          elif [ "$TEST_STATUS" -eq 0 ]; then
-            echo "::error title=Beauty T2 evidence::Android instrumentation passed without its render evidence artifact."
+          elif [ "$BEAUTY_T2_STATUS" -eq 0 ]; then
+            echo "::error title=Beauty T2 evidence::Focused Android test passed without its render evidence artifact."
             TEST_STATUS=1
           else
-            echo "::warning title=Beauty T2 evidence::No comparison evidence was emitted after instrumentation failure."
+            echo "::warning title=Beauty T2 evidence::Focused T2 render evidence was not emitted."
           fi
           if [ "$TEST_STATUS" -ne 0 ]; then
             echo "### Android instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
@@ -720,7 +737,7 @@ jobs:
             test -s ci-artifacts/android-t3/android_evidence/transition_probe.json
             test -s ci-artifacts/android-t3/android_evidence/source_execution_matrix.json
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
-            python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_full_t1_t2_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1","BEAUTE-T2"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] for r in rows.values()); assert all(len(rows[t]["decoded_shot_midpoints"]) in (12,14) for t in ("RESTAURATION-T1","BEAUTE-T1")); assert len(rows["BEAUTE-T2"]["decoded_shot_midpoints"])==18; assert rows["BEAUTE-T2"]["audio_profile"]=="coiffure-en-etapes"; assert len(rows["BEAUTE-T2"]["capture_metadata"])==4; assert all(c["duration_us"]>=c["contract_minimum_duration_us"] for c in rows["BEAUTE-T2"]["capture_metadata"]); print("Full Android T1/T2 renders and 18 T2 decoded midpoints passed:", ", ".join(sorted(rows)))'
+            python3 -c 'import json,pathlib; p=pathlib.Path("ci-artifacts/android-t1/android_evidence/comparison.json"); d=json.loads(p.read_text()); assert d["evidence_kind"]=="android_emulator_restoration_beauty_t1_render_comparison"; rows={r["template_id"]:r for r in d["renders"]}; assert set(rows)=={"RESTAURATION-T1","BEAUTE-T1"}; assert all(r["render_status"]=="SUCCESS" and r["frames"]==900 and r["fps"]==30 and r["duration_s"]==30.0 and r["audio_stream_present"] for r in rows.values()); assert all(len(rows[t]["decoded_shot_midpoints"]) in (12,14) for t in rows); print("Full Android Restauration/Beauty T1 comparison passed:", ", ".join(sorted(rows)))'
           fi
           STEP_NAME=install_beauty_app_and_instrumentation
           APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk

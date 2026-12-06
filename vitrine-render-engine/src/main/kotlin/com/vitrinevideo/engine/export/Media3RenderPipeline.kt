@@ -19,6 +19,7 @@ import com.vitrinevideo.engine.video.LayeredClipGlEffect
 import com.vitrinevideo.engine.video.LayeredVideoCompositorSettings
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
+import com.vitrinevideo.engine.audio.SilentPcmWav
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
 import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
@@ -323,11 +324,45 @@ class Media3RenderPipeline(
             EditedMediaItemSequence.Builder(items).build()
         }
 
+        val isBeautyT2 = plan.templateId == "BEAUTE-T2"
+        if (isBeautyT2) {
+            require(config.audioSampleRateHz == 48_000 && config.audioChannels == 2) {
+                "Beauté T2 exige une entrée PCM 16 bits 48 kHz stéréo"
+            }
+        }
+        val audioSilenceFile = if (isBeautyT2) {
+            // Every visual lane is intentionally video-only. Media3 1.5.1 otherwise requests a
+            // forced synthetic audio consumer for each lane, while the composition can own only
+            // one final mixed audio output. Give T2 exactly one explicit audio-only sequence.
+            // Its stereo PCM16 silence feeds the composition VitrineAudioProcessor, which mixes
+            // approved music into the final 48 kHz stereo output. CameraX audio cannot enter it.
+            File(tempMp4Out.parentFile, "${tempMp4Out.nameWithoutExtension}_audio_silence.wav").also { file ->
+                val durationUs = plan.totalFrames.toLong() * 1_000_000L / plan.fps
+                SilentPcmWav.write(file, durationUs, config.audioSampleRateHz, config.audioChannels)
+            }
+        } else null
+        val compositionSequences = if (audioSilenceFile != null) {
+            val audioItem = EditedMediaItem.Builder(
+                MediaItem.Builder().setUri(Uri.fromFile(audioSilenceFile)).build()
+            ).setRemoveVideo(true).build()
+            val audioSequence = EditedMediaItemSequence.Builder(listOf(audioItem)).build()
+            sequences + audioSequence
+        } else sequences
+        if (isBeautyT2) {
+            check(compositionSequences.count { sequence ->
+                sequence.editedMediaItems.any { !it.removeAudio }
+            } == 1) { "La composition Beauté T2 doit avoir une seule séquence audio propriétaire" }
+        }
         val effectiveMixConfig = mixConfig.copy(
-            includeCaptureVoice = mixConfig.includeCaptureVoice && plan.includeCaptureAudio
+            includeCaptureVoice = if (isBeautyT2) false else mixConfig.includeCaptureVoice && plan.includeCaptureAudio
         )
         val audioProcessors = listOf<AudioProcessor>(
-            VitrineAudioProcessor(musicPcmFile, effectiveMixConfig, config.audioSampleRateHz)
+            VitrineAudioProcessor(
+                musicPcmFile,
+                effectiveMixConfig,
+                config.audioSampleRateHz,
+                requireStereo48kPcm = isBeautyT2
+            )
         )
         val compositionVideoEffects = mutableListOf<Effect>()
         VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { compositionVideoEffects += it }
@@ -335,18 +370,18 @@ class Media3RenderPipeline(
             compositionVideoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir)
         }
         VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { compositionVideoEffects += it }
-        val composition = Composition.Builder(sequences)
+        val compositionBuilder = Composition.Builder(compositionSequences)
             .setVideoCompositorSettings(LayeredVideoCompositorSettings(schedule))
             .setEffects(Effects(audioProcessors, compositionVideoEffects))
-            .experimentalSetForceAudioTrack(true)
-            .build()
+        if (!isBeautyT2) compositionBuilder.experimentalSetForceAudioTrack(true)
+        val composition = compositionBuilder.build()
 
         val thread = HandlerThread("VitrineMedia3LayeredRender").apply { start() }
         val latch = CountDownLatch(1)
         val errorRef = AtomicReference<Throwable?>(null)
         val fallbackUsed = AtomicBoolean(false)
         try {
-            val encoderFactory = LowRamEncoderFactory.create(context, config)
+            val encoderFactory = LowRamEncoderFactory.create(context, config, requireAacLc = isBeautyT2)
             val transformer = Transformer.Builder(context)
                 .setLooper(thread.looper)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -394,6 +429,7 @@ class Media3RenderPipeline(
         } finally {
             activeTransformer.set(null)
             thread.quitSafely()
+            audioSilenceFile?.delete()
         }
     }
 }

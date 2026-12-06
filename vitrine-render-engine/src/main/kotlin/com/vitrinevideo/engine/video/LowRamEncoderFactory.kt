@@ -21,7 +21,7 @@ data class CodecProbeSummary(
 @OptIn(UnstableApi::class)
 object LowRamEncoderFactory {
 
-    fun create(context: Context, config: EngineConfig): DefaultEncoderFactory {
+    fun create(context: Context, config: EngineConfig, requireAacLc: Boolean = false): DefaultEncoderFactory {
         val videoBuilder = VideoEncoderSettings.Builder()
             .setBitrate(config.videoBitrateBps)
             .setiFrameIntervalSeconds(1.0f)
@@ -35,9 +35,12 @@ object LowRamEncoderFactory {
             )
         }
 
-        val audioSettings = AudioEncoderSettings.Builder()
+        val audioSettingsBuilder = AudioEncoderSettings.Builder()
             .setBitrate(config.audioBitrateBps)
-            .build()
+        if (requireAacLc) {
+            audioSettingsBuilder.setProfile(MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+        }
+        val audioSettings = audioSettingsBuilder.build()
 
         return DefaultEncoderFactory.Builder(context)
             .setVideoEncoderSelector(EncoderSelector.DEFAULT)

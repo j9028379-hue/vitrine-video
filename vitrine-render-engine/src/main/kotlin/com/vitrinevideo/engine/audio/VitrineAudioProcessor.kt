@@ -21,7 +21,8 @@ import kotlin.math.min
 class VitrineAudioProcessor(
     private val musicPcmFile: File?,
     private val mixConfig: AudioMixConfig,
-    private val musicPcmSampleRateHz: Int = 48_000
+    private val musicPcmSampleRateHz: Int = 48_000,
+    private val requireStereo48kPcm: Boolean = false
 ) : BaseAudioProcessor() {
 
     private var duckingEngine: AudioDuckingEngine? = null
@@ -47,6 +48,14 @@ class VitrineAudioProcessor(
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.sampleRate <= 0 || inputAudioFormat.channelCount <= 0) {
             throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
+        }
+        if (requireStereo48kPcm) {
+            require(inputAudioFormat.sampleRate == 48_000 && inputAudioFormat.channelCount == 2) {
+                "Beauté T2 exige une piste PCM 16 bits 48 kHz stéréo, reçue: $inputAudioFormat"
+            }
+            require(musicPcmSampleRateHz == 48_000) {
+                "Beauté T2 exige une sortie PCM du mixeur à 48 kHz, reçue: $musicPcmSampleRateHz"
+            }
         }
         sourceAudioFormat = inputAudioFormat
         captureResampler = if (inputAudioFormat.sampleRate == musicPcmSampleRateHz && inputAudioFormat.channelCount == 2) {
