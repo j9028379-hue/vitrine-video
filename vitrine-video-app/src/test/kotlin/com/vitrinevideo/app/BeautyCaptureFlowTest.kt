@@ -79,6 +79,20 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
+    fun beautyT2MapperEmitsOnlyFourAnswersAndDoesNotRequireAnOptionalPrice() {
+        val responses = MockupResponseMapper.normalizeRawResponses(
+            linkedMapOf(
+                "salon" to "Beauté Awa", "ville" to "Kandi", "contact" to "+229 01 00 00 00 00",
+                "prix" to "", "canal" to "whatsapp", "contactConfirme" to "true",
+                "prixConfirme" to "true", "prixMode" to "minimum", "unexpected" to "value"
+            ),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T2
+        )
+        assertEquals(listOf("salon", "ville", "contact", "prix"), responses.keys.toList())
+        assertEquals("", responses["prix"])
+    }
+
+    @Test
     fun explicitBeautyFormatSelectionStartsFreshEvenWhenTheSameTemplateWasPreviouslyUsed() {
         val manager = SessionLifecycleManager(tempFolder.newFolder("beauty-session-lifecycle"))
         manager.initialize()
@@ -238,6 +252,13 @@ class BeautyCaptureFlowTest {
         assertFalse(html.contains("state.format = \"b1\";state.selectedFormat=\"b1\""))
         assertTrue(html.contains("{id:\"q-nom\",fr:\"Quel est le nom de ton salon ou de ton activité ?\""))
         assertTrue(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
+        assertTrue(html.contains("state.format===\"b2\"?(fr?\"PRÉPARE TON SERVICE\""))
+        assertTrue(html.contains("Comment s'appelle ton activité ?"))
+        assertTrue(html.contains("Quel est ton numéro WhatsApp ou téléphone ?"))
+        assertTrue(html.contains("À partir de combien coûtent vos services ?"))
+        assertFalse(html.contains("q-contact-channel"))
+        assertFalse(html.contains("q-contact-consent"))
+        assertFalse(html.contains("q-prix-consent"))
         assertTrue(html.contains("Which city is your salon in?"))
         assertTrue(html.contains("What is your WhatsApp or phone number?"))
         assertTrue(html.contains("What price would you like to display for this service?"))

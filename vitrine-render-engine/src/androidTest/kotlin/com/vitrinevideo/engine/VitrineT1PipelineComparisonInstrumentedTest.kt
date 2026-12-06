@@ -51,8 +51,6 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     "salon" to "Fixture Salon",
                     "ville" to "Kandi",
                     "contact" to "+229 01 00 00 00 00",
-                    "canal" to "whatsapp",
-                    "contactConfirme" to "true",
                     "prix" to ""
                 ),
                 outputDirectoryName = "beauty-t2"

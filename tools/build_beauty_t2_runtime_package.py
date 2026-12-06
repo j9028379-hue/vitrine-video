@@ -57,26 +57,29 @@ def main() -> None:
 
         with tempfile.TemporaryDirectory(prefix="beauty-t2-package-") as tmp:
             package = Path(tmp)
-            # Keep the source contract and every rendering input byte-for-byte. Videos are
-            # intentionally absent from the source ZIP; real CameraX captures fill these slots.
+            # Retain the pinned plan and editorial source data. The runtime form below is
+            # deliberately normalized to its four visible answers; CameraX supplies the captures.
             members = {
                 "T2/ingenierie/plan.json": "ingenierie/plan.json",
                 "T2/capture/guide.json": "capture-guide/ecrans.json",
-                "T2/formulaire/questions.json": "form/questions.json",
                 "T2/formulaire/habillage.json": "formulaire/habillage.json",
-                "T2/formulaire/habillage-onglerie.json": "formulaire/habillage-onglerie.json",
-                "T2/config/template.json": "config/source-template.json",
-                "T2/assets/texte/police.json": "assets/texte/police.json",
-                "T2/assets/texte/modele-visuel.mjs": "assets/texte/modele-visuel.mjs",
-                "T2/assets/texte/lettrage.mjs": "assets/texte/lettrage.mjs",
-                "T2/INTEGRATION.md": "docs/INTEGRATION-source.md",
                 "T2/CREDITS.md": "docs/CREDITS-source.md",
             }
             for src_name, target in members.items():
                 copy_member(src, src_name, package, target)
-            for source_path in ("T2/assets/texte/DancingScript-Variable.ttf", "T2/assets/texte/OFL-DancingScript.txt"):
-                copy_member(src, source_path, package, source_path.removeprefix("T2/"))
-
+            source_questions = json.loads(src.read("T2/formulaire/questions.json"))
+            fields = source_questions["fields"]
+            runtime_fields = [{
+                key: field[key]
+                for key in ("id", "group", "question", "required", "min", "max", "example", "render_targets", "type")
+                if key in field
+            } for field in fields]
+            dump(package / "form/questions.json", {
+                "schema": source_questions["schema"],
+                "revision": source_questions["revision"],
+                "language": source_questions["language"],
+                "fields": runtime_fields,
+            })
             # The ordinary RenderPlan describes the existing four capture slots and their
             # independent minimum capture durations. The official montage stays in the
             # separate lossless plan above and is dispatched through the multilayer path.
@@ -107,8 +110,6 @@ def main() -> None:
                 "effets": {"type": "coupe_franche"},
                 "scenes": scenes,
             }
-            dump(package / "montage/partition.json", partition)
-
             (package / "audio").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(MUSIC_BUILD / "catalogue.json", package / "audio/catalogue.json")
             shutil.copyfile(MUSIC_BUILD / "voix.json", package / "audio/voix.json")
@@ -118,12 +119,53 @@ def main() -> None:
             base_keys = [f["id"] for f in fields]
             if base_keys != ["salon", "ville", "contact", "prix"]:
                 raise SystemExit(f"T2 official question set changed unexpectedly: {base_keys}")
-            conditional_rules = [
-                {"if": {"key": "contact", "non_blank": True}, "then": {"key": "canal", "one_of": ["telephone", "whatsapp"]}},
-                {"if": {"key": "contact", "non_blank": True}, "then": {"key": "contactConfirme", "equals": "true"}},
-                {"if": {"key": "prix", "non_blank": True}, "then": {"key": "prixConfirme", "equals": "true"}},
-                {"if": {"key": "prix", "non_blank": True}, "then": {"key": "prixMode", "equals": "minimum"}},
-            ]
+            editorial = json.loads(src.read("T2/formulaire/habillage.json"))
+            variants = editorial["variants"]
+            common = editorial["common"]
+            windows = []
+            for index in range(4):
+                windows.append({
+                    "champ": f"editorial_intro_{index}",
+                    "debut": min(variant["beats"]["intro"][index] for variant in variants.values()),
+                    "fin_exclue": common["introEnd"],
+                    "debut_par_edition": {key: variant["beats"]["intro"][index] for key, variant in variants.items()},
+                    "editions": {key: variant["hook"][index] for key, variant in variants.items()},
+                    "entree": "coupe",
+                    "y": [1018, 1082, 1138, 1180][index],
+                })
+            for source_key, end_key, y in (("before", "beforeEnd", 990), ("work", "workEnd", 965),
+                                           ("detail", "detailEnd", 965), ("reveal", "revealEnd", 965)):
+                windows.append({
+                    "champ": f"editorial_{source_key}",
+                    "debut": min(variant["beats"][source_key] for variant in variants.values()),
+                    "fin_exclue": common[end_key],
+                    "debut_par_edition": {key: variant["beats"][source_key] for key, variant in variants.items()},
+                    "editions": {key: variant[source_key] for key, variant in variants.items()},
+                    "entree": "fondu",
+                    "y": y,
+                })
+            windows.extend([
+                {"champ": "editorial_closing", "debut": 735, "fin_exclue": common["end"],
+                 "editions": {key: variant["closing"] for key, variant in variants.items()}, "entree": "fondu", "y": 952},
+                {"champ": "signature", "debut": 745, "fin_exclue": common["end"], "entree": "fondu", "y": 1030,
+                 "separateur": " · "},
+                {"champ": "prix", "debut": 753, "fin_exclue": common["end"], "entree": "fondu", "y": 1080,
+                 "prefixe_prix_absent": "À partir de", "devise_absente": "FCFA", "grouper_prix": True},
+                {"champ": "contact", "debut": 761, "fin_exclue": common["end"], "entree": "fondu", "y": 1132,
+                 "sans_prefixe_whatsapp": True},
+            ])
+            partition["texte"] = {
+                "famille": "sans-serif", "graisse": 700, "couleur": "#FFFFFF", "alignement": "centre",
+                "taille_px": 44, "largeur_max_px": 650, "interligne_px": 52,
+                "y": 1060, "entree_images": editorial["common"]["captionAnimation"]["entryFrames"],
+                "sortie_images": editorial["common"]["captionAnimation"]["releaseFrames"],
+                "bande_export": {"haut": 850, "hauteur": 390},
+                "relief": {"ombre": "rgba(20,17,26,0.76)", "decalage_y_px": 2.4, "flou_px": 6.5,
+                           "liseré": "rgba(20,17,26,0.82)", "largeur_trait_px": 2.5},
+                "liaison_champs": {"signature": ["salon", "ville"], "contact": ["contact"], "prix": ["prix"]},
+                "fenetres": windows,
+            }
+            dump(package / "montage/partition.json", partition)
             dump(package / "schemas/render-job.json", {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
@@ -135,7 +177,7 @@ def main() -> None:
                         "type": "object",
                         "required": ["salon", "ville", "contact"],
                         "additionalProperties": False,
-                        "properties": {key: {"type": "string"} for key in [*base_keys, "canal", "contactConfirme", "prixConfirme", "prixMode"]},
+                        "properties": {key: {"type": "string"} for key in base_keys},
                     },
                     "captures": {
                         "type": "object",
@@ -148,7 +190,6 @@ def main() -> None:
                     },
                     "ecrans": {"type": "array", "items": {"type": "integer", "enum": list(range(1, 13))}, "minItems": 12, "maxItems": 12},
                 },
-                "x-vitrine-conditional-responses": conditional_rules,
             })
             dump(package / "form/schema.json", {"required": ["salon", "ville", "contact"]})
             dump(package / "schemas/template.json", {"required": ["template_id", "version", "dimensions", "fps", "images", "scenes"]})

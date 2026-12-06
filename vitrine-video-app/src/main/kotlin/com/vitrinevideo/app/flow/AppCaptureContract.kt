@@ -120,9 +120,9 @@ object MockupResponseMapper {
             }
             TemplateCatalogue.BEAUTY_COIFFEUR_T2,
             TemplateCatalogue.BEAUTY_T2_PACKAGE_ID -> {
-                // The T2 package's four original business fields stay distinct from its
-                // conditional publication consent/channel metadata. No alias or value is inferred.
-                val allowed = setOf("salon", "ville", "contact", "prix", "canal", "contactConfirme", "prixConfirme", "prixMode")
+                // Beauté T2 is intentionally a four-answer contract; no hidden consent,
+                // channel, or price-mode response can enter its RenderJob.
+                val allowed = setOf("salon", "ville", "contact", "prix")
                 out.keys.retainAll(allowed)
             }
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,

@@ -173,11 +173,7 @@
       salon: val("q-nom"),
       ville: val("q-quartier"),
       contact: val("q-whatsapp"),
-      prix: val("q-prix"),
-      canal: val("q-contact-channel"),
-      contactConfirme: document.getElementById("q-contact-consent")?.checked ? "true" : "false",
-      prixConfirme: document.getElementById("q-prix-consent")?.checked ? "true" : "false",
-      prixMode: val("q-prix").trim() ? "minimum" : ""
+      prix: val("q-prix")
     };
     if (["b1", "b4"].includes(activeTemplateFormat)) return {
       salon: val("q-nom"),
@@ -265,12 +261,6 @@
     setVal("q-accroche", resp.accroche || resp.contenu || resp.demonstration || "");
     setVal("q-quartier", resp.ville || resp.quartier || resp.localisation || "");
     setVal("q-whatsapp", resp.contact || resp.whatsapp || "");
-    const channel = document.getElementById("q-contact-channel");
-    if (channel && typeof resp.canal === "string") channel.value = resp.canal;
-    const contactConsent = document.getElementById("q-contact-consent");
-    if (contactConsent) contactConsent.checked = resp.contactConfirme === "true";
-    const priceConsent = document.getElementById("q-prix-consent");
-    if (priceConsent) priceConsent.checked = resp.prixConfirme === "true";
   }
 
   function syncGuideBadge() {

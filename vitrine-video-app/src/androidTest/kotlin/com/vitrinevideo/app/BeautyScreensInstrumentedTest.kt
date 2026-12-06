@@ -113,6 +113,8 @@ class BeautyScreensInstrumentedTest {
         val webView = webViewField.get(activity) as WebView
         try {
             waitFor(webView, "String(!!window.__vitrineFlow)", "true")
+            evaluate(webView, "window.__vitrineFlow.goTo('s-lang',false);document.querySelector('.lang-card[data-lang=\\\"fr\\\"]').click();document.querySelector('#lang-next').click();'ok'")
+            waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-intro")
             Thread.sleep(2_900) // Let the official splash auto-advance finish before entering the test flow.
             assertEquals("s-sector", evaluate(webView, "(window.__vitrineFlow.goTo('s-sector',false), 's-sector')"))
             evaluate(webView, "document.querySelector('#s-sector .card[data-sector=\\\"beaute\\\"]').click(); 'ok'")
@@ -149,6 +151,14 @@ class BeautyScreensInstrumentedTest {
                         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
                         while (templateField.get(manager) != "BEAUTE-T1" && System.nanoTime() < deadline) Thread.sleep(50)
                         assertEquals("BEAUTE-T1", templateField.get(manager))
+                    } else if (format == "b2") {
+                        assertEquals("PRÉPARE TON SERVICE", evaluate(webView, "document.querySelector('#questions-title').textContent"))
+                        assertEquals("Comment s'appelle ton activité ?|Dans quelle ville travailles-tu ?|Quel est ton numéro WhatsApp ou téléphone ?|À partir de combien coûtent vos services ?", evaluate(webView, "['q-nom','q-quartier','q-whatsapp','q-prix'].map(id=>document.querySelector('#'+id).closest('.field').querySelector('label').textContent).join('|')"))
+                        assertEquals("q-nom|q-quartier|q-whatsapp|q-prix", evaluate(webView, "[...document.querySelectorAll('#s-questions .fields > .field:not([hidden]) input')].map(i=>i.id).join('|')"))
+                        assertEquals("Réponds à ces questions pour personnaliser ta publicité.", evaluate(webView, "document.querySelector('#s-questions .h-sub').textContent"))
+                        assertEquals("||Nos services commencent à partir de...", evaluate(webView, "['q-nom','q-quartier','q-whatsapp','q-prix'].map(id=>document.getElementById(id).placeholder).join('|')"))
+                        assertEquals("true|true|true|false", evaluate(webView, "['q-nom','q-quartier','q-whatsapp','q-prix'].map(id=>document.getElementById(id).required).join('|')"))
+                        assertEquals("true", evaluate(webView, "['q-contact-channel','q-contact-consent','q-prix-consent'].every(id=>document.getElementById(id)===null)"))
                     }
                     if (format == "b1") {
                         evaluate(webView, "document.querySelector('#q-nom').value='Studio Kandi';document.querySelector('#q-produit').value='Tresses';document.querySelector('#q-quartier').value='';document.querySelector('#q-whatsapp').value='';document.querySelector('#q-prix').value='';document.querySelector('#questions-next').click();'ok'")
@@ -167,6 +177,17 @@ class BeautyScreensInstrumentedTest {
                         assertEquals("Tresses", saved["service"])
                         assertEquals("", saved["ville"])
                         assertEquals("", saved["contact"])
+                        assertEquals("", saved["prix"])
+                    } else if (format == "b2") {
+                        val manager = MainActivity::class.java.getDeclaredField("sessionManager").apply { isAccessible = true }.get(activity)
+                        val responsesField = manager.javaClass.getDeclaredField("responses").apply { isAccessible = true }
+                        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+                        while ((responsesField.get(manager) as Map<*, *>).keys != setOf("salon", "ville", "contact", "prix") && System.nanoTime() < deadline) Thread.sleep(50)
+                        val saved = responsesField.get(manager) as Map<*, *>
+                        assertEquals(setOf("salon", "ville", "contact", "prix"), saved.keys)
+                        assertEquals("Salon test", saved["salon"])
+                        assertEquals("Salon test", saved["ville"])
+                        assertEquals("Salon test", saved["contact"])
                         assertEquals("", saved["prix"])
                     }
                     assertEquals(specialty, evaluate(webView, "window.__vitrineFlow.getState().specialty"))

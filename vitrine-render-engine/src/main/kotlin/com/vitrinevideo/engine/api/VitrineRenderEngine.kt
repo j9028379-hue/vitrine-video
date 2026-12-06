@@ -252,6 +252,9 @@ class VitrineRenderEngine(
                 )
             }
 
+            val renderResponses = if (request.templateId == "BEAUTE-T2" && selectedTrackNumber?.let { it in 1..4 } == true) {
+                request.responses + ("__editorial_variant" to "ABCD"[selectedTrackNumber!! - 1].toString())
+            } else request.responses
             val tempMp4 = File(workDir, "export_tmp.mp4")
             val pipeline = Media3RenderPipeline(context, config)
             activePipeline = pipeline
@@ -260,7 +263,7 @@ class VitrineRenderEngine(
             val usedHardware = pipeline.execute(
                 plan = plan,
                 preFlight = preFlight,
-                responses = request.responses,
+                responses = renderResponses,
                 resourcesDir = request.resourcesDir,
                 musicPcmFile = musicPcmFile,
                 mixConfig = mixConfig,

@@ -309,7 +309,12 @@ data class TextWindowSpec(
     /** Merchant-facing prefix for a price when the source policy calls for one and it is absent. */
     val pricePrefixWhenAbsent: String? = null,
     /** Field joiner declared by a layout window (e.g. city · price); defaults to a new line. */
-    val joinSeparator: String = "\n"
+    val joinSeparator: String = "\n",
+    /** Fixed editorial copy keyed by the selected package music variant (A/B/C/D). */
+    val editorialVariants: Map<String, String> = emptyMap(),
+    /** Optional per-variant source beats; they never alter capture durations. */
+    val variantStartFrames: Map<String, Int> = emptyMap(),
+    val variantEndFrames: Map<String, Int> = emptyMap()
 )
 
 data class ColorGradingSpec(

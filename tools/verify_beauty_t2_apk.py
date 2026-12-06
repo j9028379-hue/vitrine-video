@@ -59,6 +59,22 @@ def verify_package(package_bytes: bytes) -> dict[str, object]:
         provenance = json.loads(package.read("provenance/source.json"))
         if provenance.get("source_archive_sha256") != ARCHIVE_SHA:
             raise ValueError("pinned source archive hash not embedded")
+        form = json.loads(package.read("form/questions.json"))
+        response_fields = form.get("fields", [])
+        if "conditional" in form or "engine_fields" in form:
+            raise ValueError("Beauté T2 runtime question file contains hidden fields/conditional metadata")
+        if [field.get("id") for field in response_fields] != ["salon", "ville", "contact", "prix"]:
+            raise ValueError("Beauté T2 commercial question order/keys mismatch")
+        if [field.get("required") for field in response_fields] != [True, True, True, False]:
+            raise ValueError("Beauté T2 required/optional question contract mismatch")
+        job_schema = json.loads(package.read("schemas/render-job.json"))
+        responses = job_schema["properties"]["reponses"]
+        if list(responses.get("properties", {})) != ["salon", "ville", "contact", "prix"]:
+            raise ValueError("Beauté T2 RenderJob must allow exactly four response keys")
+        if responses.get("required") != ["salon", "ville", "contact"] or responses.get("additionalProperties") is not False:
+            raise ValueError("Beauté T2 RenderJob required/optional response shape mismatch")
+        if "x-vitrine-conditional-responses" in job_schema:
+            raise ValueError("Beauté T2 RenderJob unexpectedly has conditional commercial metadata")
         plan_bytes = package.read("ingenierie/plan.json")
         if sha(plan_bytes) != PLAN_SHA:
             raise ValueError("official layered plan hash mismatch")

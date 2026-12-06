@@ -25,6 +25,7 @@ object TextFieldResolver {
         spec: TextOverlaySpec,
         responses: Map<String, String>
     ): String {
+        window.editorialVariants[responses["__editorial_variant"]?.uppercase(Locale.ROOT) ?: "A"]?.let { return it }
         if (window.whiteTextTemplate != null || window.accentTextTemplate != null) {
             fun render(template: String?): String = template.orEmpty().replace(Regex("\\{([a-zA-Z0-9_]+)\\}")) { m ->
                 responses[m.groupValues[1]]?.trim().orEmpty()
@@ -96,37 +97,42 @@ object TextFieldResolver {
         responses: Map<String, String>,
         measureWidth: (text: String, fontSizePx: Float) -> Float
     ): ResolvedTextWindow? {
-        val text = resolveFieldText(window, spec, responses)
+        val variant = responses["__editorial_variant"]?.uppercase(Locale.ROOT) ?: "A"
+        val selectedWindow = window.copy(
+            startFrame = window.variantStartFrames[variant] ?: window.startFrame,
+            endFrameExcluded = window.variantEndFrames[variant] ?: window.endFrameExcluded
+        )
+        val text = resolveFieldText(selectedWindow, spec, responses)
         if (text.isBlank()) return null
 
         val useEndStyle = spec.endSectionStyle != null &&
             spec.endSectionStartFrame != null &&
-            window.startFrame >= spec.endSectionStartFrame
-        val style = window.overrideStyle ?: if (useEndStyle) spec.endSectionStyle!! else spec.defaultStyle
+            selectedWindow.startFrame >= spec.endSectionStartFrame
+        val style = selectedWindow.overrideStyle ?: if (useEndStyle) spec.endSectionStyle!! else spec.defaultStyle
 
-        val maxLines = window.maxLines ?: spec.maxLinesByField[window.fieldKey] ?: 2
+        val maxLines = selectedWindow.maxLines ?: spec.maxLinesByField[selectedWindow.fieldKey] ?: 2
         val maxW = style.maxWidthPx.toFloat()
         var sz = style.fontSizePx.toFloat()
-        val minimumSize = maxOf(14f, window.minFontSizePx?.toFloat() ?: 14f)
+        val minimumSize = maxOf(14f, selectedWindow.minFontSizePx?.toFloat() ?: 14f)
 
         var lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         while (sz > minimumSize && lines.any { measureWidth(it, sz) > maxW }) {
             sz -= 1f
             lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         }
-        val maxHeight = window.maxHeightPx?.toFloat() ?: Float.POSITIVE_INFINITY
-        val lineSpacing = window.overrideStyle?.lineSpacingPx?.toFloat()
+        val maxHeight = selectedWindow.maxHeightPx?.toFloat() ?: Float.POSITIVE_INFINITY
+        val lineSpacing = selectedWindow.overrideStyle?.lineSpacingPx?.toFloat()
             ?: spec.defaultStyle.lineSpacingPx.toFloat() * (sz / spec.defaultStyle.fontSizePx.toFloat())
         while (sz > 14f && lines.size * lineSpacing > maxHeight) sz -= 1f
 
         val baseY = when {
-            window.customY != null -> window.customY.toFloat()
+            selectedWindow.customY != null -> selectedWindow.customY.toFloat()
             lines.size == 1 -> style.singleLineBaseY.toFloat()
             else -> style.twoLineBaseY.toFloat()
         }
 
         return ResolvedTextWindow(
-            spec = window,
+            spec = selectedWindow,
             lines = lines,
             fontSizePx = sz,
             baseY = baseY

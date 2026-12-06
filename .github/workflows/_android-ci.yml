@@ -54,7 +54,8 @@ jobs:
         run: |
           python3 tools/build_beauty_t2_music_library.py
           (cd tools && python3 -m unittest test_beauty_t2_music_library.py)
-          git diff --exit-code -- vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1
+          python3 tools/build_beauty_t2_runtime_package.py
+          git diff --exit-code -- vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1 vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip
 
       - name: Verify COMMERCE-T2 package, manifest, vault and mix
         run: python3 tools/verify_t2_integrity.py
