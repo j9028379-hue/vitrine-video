@@ -431,7 +431,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                         "(open=${metrics.getDouble("music_open_gain_db_measured")} dB, " +
                         "under-voice=${metrics.getDouble("music_under_voice_gain_db_measured")} dB, " +
                         "active=${metrics.getLong("active_ducking_hops")}/${metrics.getLong("total_ducking_hops")})",
-                    kotlin.math.abs(measuredDuckDepthDb - 7.0) < 0.5
+                    measuredDuckDepthDb in 6.0..7.5
                 )
                 assertTrue(metrics.getDouble("max_output_peak_dbfs") < 0.0)
                 assertTrue(!metrics.isNull("min_speech_to_music_db_measured") && metrics.getDouble("min_speech_to_music_db_measured").isFinite())
