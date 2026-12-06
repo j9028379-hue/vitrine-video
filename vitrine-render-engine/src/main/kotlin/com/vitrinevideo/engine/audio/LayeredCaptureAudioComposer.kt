@@ -93,7 +93,10 @@ internal object LayeredCaptureAudioComposer {
         val outputFrames = (layer.outputEndFrameExclusive - layer.outputStartFrame) * samplesPerVideoFrame
         if (outputFrames <= 0) return
         val sourceStart = layer.sourceStartFrame.toDouble() * sampleRateHz / fps
-        val sourceEnd = sourceStart + (outputFrames - 1) * layer.sourceRate
+        // Voice is an independent stem: visual playback speed belongs only to the
+        // image track. Sampling at sourceRate changes speech duration and pitch.
+        // Keep a natural 1:1 source-sample clock for every output audio sample.
+        val sourceEnd = sourceStart + (outputFrames - 1)
         val firstSourceFrame = floor(sourceStart).toLong().coerceAtLeast(0L)
         val lastSourceFrameExclusive = (floor(sourceEnd).toLong() + 2L).coerceAtMost(sourceFrameCount)
         if (firstSourceFrame >= sourceFrameCount || lastSourceFrameExclusive <= firstSourceFrame) return
@@ -107,7 +110,7 @@ internal object LayeredCaptureAudioComposer {
         val chunk = ByteArray(16 * 1024)
         var chunkBytes = 0
         for (i in 0 until outputFrames) {
-            val position = sourceStart + i * layer.sourceRate
+            val position = sourceStart + i
             val base = floor(position).toLong()
             val fraction = (position - base).toFloat()
             val local0 = (base - firstSourceFrame).coerceAtLeast(0L)

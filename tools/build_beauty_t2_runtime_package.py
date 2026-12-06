@@ -118,14 +118,15 @@ def main() -> None:
             base_keys = [f["id"] for f in fields]
             if base_keys != ["salon", "ville", "contact", "prix"]:
                 raise SystemExit(f"T2 official question set changed unexpectedly: {base_keys}")
-            # Runtime copy is merchant-entered only: separate windows, in the approved
-            # RenderJob order. The editorial source remains byte-identical in the pinned ZIP.
+            # Runtime copy is merchant-entered only: reveal identity early, location
+            # after the opening, and optional price/contact only in their own late
+            # beats. The official engineering plan remains byte-identical in the ZIP.
+            # Never synthesize a price prefix/currency or a WhatsApp label.
             windows = [
-                {"champ": "salon", "debut": 745, "fin_exclue": 785, "entree": "vague", "y": 1018},
-                {"champ": "ville", "debut": 785, "fin_exclue": 820, "entree": "vague", "y": 1068},
-                {"champ": "prix", "debut": 820, "fin_exclue": 858, "entree": "vague", "y": 1118,
-                 "prefixe_prix_absent": "À partir de", "devise_absente": "FCFA"},
-                {"champ": "contact", "debut": 858, "fin_exclue": 900, "entree": "vague", "y": 1168,
+                {"champ": "salon", "debut": 0, "fin_exclue": 75, "entree": "vague", "y": 1018},
+                {"champ": "ville", "debut": 78, "fin_exclue": 176, "entree": "vague", "y": 1068},
+                {"champ": "prix", "debut": 635, "fin_exclue": 780, "entree": "vague", "y": 1118},
+                {"champ": "contact", "debut": 780, "fin_exclue": 900, "entree": "vague", "y": 1168,
                  "sans_prefixe_whatsapp": True},
             ]
             partition["texte"] = {

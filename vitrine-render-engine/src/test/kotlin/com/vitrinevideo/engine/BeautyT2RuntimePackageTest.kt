@@ -56,9 +56,10 @@ class BeautyT2RuntimePackageTest {
         assertTrue(t2Windows.all { it.editorialVariants.isEmpty() && it.variantStartFrames.isEmpty() && it.variantEndFrames.isEmpty() })
         assertTrue(t2Windows.all { it.entryAnim == com.vitrinevideo.engine.interpreter.TextEntryAnim.VAGUE })
         assertEquals(mapOf("salon" to listOf("salon"), "ville" to listOf("ville"), "prix" to listOf("prix"), "contact" to listOf("contact")), pkg.renderPlan.textOverlay?.fieldBindings)
-        assertEquals(listOf(745, 785, 820, 858), t2Windows.map { it.startFrame })
-        assertEquals("À partir de", t2Windows.first { it.fieldKey == "prix" }.pricePrefixWhenAbsent)
-        assertEquals("FCFA", t2Windows.first { it.fieldKey == "prix" }.appendCurrencyWhenAbsent)
+        assertEquals(listOf(0, 78, 635, 780), t2Windows.map { it.startFrame })
+        assertEquals(listOf(75, 176, 780, 900), t2Windows.map { it.endFrameExcluded })
+        assertEquals(null, t2Windows.first { it.fieldKey == "prix" }.pricePrefixWhenAbsent)
+        assertEquals(null, t2Windows.first { it.fieldKey == "prix" }.appendCurrencyWhenAbsent)
         assertTrue(pkg.renderPlan.textOverlay?.wave?.keyframes?.isNotEmpty() == true)
         assertEquals(setOf("salon", "ville", "contact", "prix"), pkg.jobSchemaConstraints?.allowedResponseKeys)
         assertTrue(pkg.jobSchemaConstraints?.conditionalResponseRules.isNullOrEmpty())
@@ -85,14 +86,16 @@ class BeautyT2RuntimePackageTest {
                 window, overlay, mapOf(key to "Réponse $key", "__editorial_variant" to "D")
             )
             if (key == "prix") {
-                assertTrue(resolved.startsWith("À partir de Réponse prix") && resolved.endsWith("FCFA"))
+                assertEquals("Réponse prix", resolved)
             } else {
                 assertEquals("Réponse $key", if (key == "contact") resolved.removePrefix("WhatsApp\n") else resolved)
             }
         }
         val price = overlay.windows.first { it.fieldKey == "prix" }
         assertTrue(com.vitrinevideo.engine.graphics.TextFieldResolver.resolveFieldText(price, overlay, mapOf("prix" to "")).isEmpty())
-        assertEquals("À partir de 2500 FCFA", com.vitrinevideo.engine.graphics.TextFieldResolver.resolveFieldText(
+        val contact = overlay.windows.first { it.fieldKey == "contact" }
+        assertEquals(null, com.vitrinevideo.engine.graphics.TextFieldResolver.layoutWindow(contact, overlay, mapOf("contact" to "")) { text, size -> text.length * size })
+        assertEquals("2500", com.vitrinevideo.engine.graphics.TextFieldResolver.resolveFieldText(
             price, overlay, mapOf("prix" to "2500")
         ))
         assertEquals("À partir de 1 250 FCFA", com.vitrinevideo.engine.graphics.TextFieldResolver.resolveFieldText(
