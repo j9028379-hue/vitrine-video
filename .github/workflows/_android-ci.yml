@@ -681,6 +681,11 @@ jobs:
           fi
           # Beauty T2 has a focused test and evidence file independent of the other
           # capture/render cases in the full instrumentation invocation.
+          T2_FAILURE=ci-artifacts/android-t1/android_evidence/beauty-t2-instrumentation-failure.txt
+          if [ -s "$T2_FAILURE" ]; then
+            echo "::error title=Beauty T2 focused test failure::$(tr '\\n' ' ' < "$T2_FAILURE" | cut -c1-4000)"
+            cat "$T2_FAILURE" >> "$GITHUB_STEP_SUMMARY"
+          fi
           T2_EVIDENCE=ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json
           if [ -s "$T2_EVIDENCE" ]; then
             if ! python3 - <<'PY'
