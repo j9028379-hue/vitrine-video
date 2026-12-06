@@ -252,9 +252,8 @@ class VitrineRenderEngine(
                 )
             }
 
-            val renderResponses = if (request.templateId == "BEAUTE-T2" && selectedTrackNumber?.let { it in 1..4 } == true) {
-                request.responses + ("__editorial_variant" to "ABCD"[selectedTrackNumber!! - 1].toString())
-            } else request.responses
+            // Music selection is deliberately independent of merchant-facing text.
+            val renderResponses = request.responses
             val tempMp4 = File(workDir, "export_tmp.mp4")
             val pipeline = Media3RenderPipeline(context, config)
             activePipeline = pipeline
@@ -286,6 +285,15 @@ class VitrineRenderEngine(
                 usedHardwareEncoder = usedHardware,
                 renderDurationMs = System.currentTimeMillis() - startMs
             )
+            if (request.templateId == "BEAUTE-T2") {
+                val telemetry = pipeline.lastAudioMixTelemetry
+                    ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
+                require(telemetry.sampleRateHz == 48_000 && telemetry.channels == 2 &&
+                    telemetry.totalDuckingHops > 0L && telemetry.activeDuckingHops > 0L) {
+                    "Métriques de mix Beauté T2 incomplètes"
+                }
+                File(request.outputDir, "audio-mix-telemetry.json").writeText(telemetry.toJson().toString(2))
+            }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 96, "Finalisation atomique"))
             val finalFileName = "Film.mp4"

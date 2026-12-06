@@ -52,6 +52,13 @@ data class LayeredFrameGeometry(
 )
 
 object LayeredFrameGeometryEvaluator {
+    /** Media3 sequence timestamps are absolute on the composed timeline; source keyframes are shot-local. */
+    fun localFrameAtPresentationTimeUs(layer: ScheduledVideoLayer, presentationTimeUs: Long, fps: Int): Int {
+        require(fps > 0) { "Cadence vidéo invalide" }
+        val timelineFrame = floor(presentationTimeUs * fps / 1_000_000.0 + 1e-4).toInt()
+        return timelineFrame - layer.outputStartFrame
+    }
+
     fun evaluate(
         layer: ScheduledVideoLayer,
         localFrame: Int,
@@ -131,7 +138,7 @@ private class LayeredClipShaderProgram(
 
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         val shader = program ?: throw VideoFrameProcessingException("Shader multicouche non initialisé")
-        val localFrame = floor(presentationTimeUs * fps / 1_000_000.0 + 1e-7).toInt()
+        val localFrame = LayeredFrameGeometryEvaluator.localFrameAtPresentationTimeUs(layer, presentationTimeUs, fps)
         val state = LayeredFrameGeometryEvaluator.evaluate(
             layer, localFrame, fps, canvasWidth, canvasHeight, impacts, applyImpact
         )

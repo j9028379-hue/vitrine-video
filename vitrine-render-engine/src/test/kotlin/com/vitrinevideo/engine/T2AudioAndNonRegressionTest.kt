@@ -67,6 +67,44 @@ class T2AudioAndNonRegressionTest {
     }
 
     @Test
+    fun beautyT2ProfileMeasuresDeclaredOpenAndUnderVoiceMusicGains() {
+        val pkg = TemplatePackageLoader.importZip(
+            TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip"),
+            kotlin.io.path.createTempDirectory("beauty-t2-audio-profile").toFile(),
+            TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
+        )
+        val sourceMix = pkg.audioProfile!!.mix
+        val mix = sourceMix.copy(sourceMusicLufs = sourceMix.targetLufs)
+        val engine = AudioDuckingEngine(48_000, 2, mix)
+        val framesPerHop = 480
+        val capture = ShortArray(framesPerHop * 2)
+        val music = ShortArray(framesPerHop * 2)
+        val output = ShortArray(framesPerHop * 2)
+        var frameCursor = 0
+        repeat(600) { hop ->
+            val speaking = hop in 100 until 400
+            for (frame in 0 until framesPerHop) {
+                val t = (frameCursor + frame) / 48_000.0
+                val bed = (kotlin.math.sin(2.0 * Math.PI * 220.0 * t) * 12_000).toInt().toShort()
+                val voice = if (speaking) (kotlin.math.sin(2.0 * Math.PI * 330.0 * t) * 9_000).toInt().toShort() else 0
+                music[frame * 2] = bed; music[frame * 2 + 1] = bed
+                capture[frame * 2] = voice; capture[frame * 2 + 1] = voice
+            }
+            engine.processInterleavedPcm16(capture, music, framesPerHop, output)
+            frameCursor += framesPerHop
+        }
+        val openGain = AudioDuckingEngine.dbToLinear(-3.0).toFloat()
+        val underVoiceGain = AudioDuckingEngine.dbToLinear(-10.0).toFloat()
+        assertEquals(openGain, engine.maxAppliedMusicGain, 0.0001f)
+        assertEquals(underVoiceGain, engine.minAppliedMusicGain, 0.0001f)
+        assertTrue(engine.totalDuckingHops == 600L && engine.activeDuckingHops > 250L)
+        assertTrue(engine.minMeasuredSpeechToMusicDb.isFinite())
+        assertEquals(0.0, mix.voiceGainDb, 0.0001)
+        assertEquals(120, mix.attackMs)
+        assertEquals(450, mix.releaseMs)
+    }
+
+    @Test
     fun declaredEffectCurvesAreFrameExact() {
         val keys = listOf(EffectKeyframe(100, 0.0), EffectKeyframe(108, 0.36), EffectKeyframe(123, 0.0))
         assertEquals(0.18, EffectCurveEvaluator.valueAt(keys, 104), 0.0001)

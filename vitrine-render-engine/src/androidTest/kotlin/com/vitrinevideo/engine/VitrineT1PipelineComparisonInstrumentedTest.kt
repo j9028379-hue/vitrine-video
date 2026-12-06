@@ -17,7 +17,6 @@ import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -144,9 +143,23 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         }
     }
 
-    private fun decodeAudioPeak(mp4: File, audioFormat: MediaFormat): Int {
+    private data class ToneWindow(val startFrame: Int, val frequencyHz: Int) {
+        val samples = ShortArray(48_000)
+        var collected = 0
+    }
+
+    private data class DecodedAudioEvidence(val peak: Int, val toneRms: Map<String, Double>, val toneCoverage: Map<String, Int>)
+
+    private fun decodeAudioEvidence(
+        mp4: File,
+        audioFormat: MediaFormat,
+        toneWindows: Map<String, Pair<Int, Int>> = emptyMap()
+    ): DecodedAudioEvidence {
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
+        val windows = toneWindows.mapValues { ToneWindow(it.value.first, it.value.second) }
+        val channels = audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        val sampleRate = audioFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         try {
             extractor.setDataSource(mp4.absolutePath)
             val audioTrack = (0 until extractor.trackCount).first { index ->
@@ -161,8 +174,19 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             var inputDone = false
             var outputDone = false
             var peak = 0
+            var sequentialOutputFrame = 0L
             val info = MediaCodec.BufferInfo()
             val deadline = System.currentTimeMillis() + 60_000L
+            fun acceptFrame(frameIndex: Long, monoSample: Int) {
+                peak = maxOf(peak, kotlin.math.abs(monoSample))
+                for (window in windows.values) {
+                    val offset = frameIndex - window.startFrame
+                    if (offset in window.samples.indices) {
+                        window.samples[offset.toInt()] = monoSample.toShort()
+                        window.collected++
+                    }
+                }
+            }
             while (!outputDone && System.currentTimeMillis() < deadline) {
                 if (!inputDone) {
                     val inputIndex = decoder.dequeueInputBuffer(10_000)
@@ -191,14 +215,29 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                         val pcmEncoding = if (outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                             outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
                         } else 2
+                        // Decoded AAC output buffers are consumed in stream order; accumulate
+                        // by decoded frame count so encoder priming timestamps cannot create gaps.
+                        val firstFrame = sequentialOutputFrame
                         if (pcmEncoding == 4) {
                             val samples = output.slice().order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-                            while (samples.hasRemaining()) {
-                                peak = maxOf(peak, (kotlin.math.abs(samples.get()) * 32767f).toInt())
+                            var frame = 0
+                            while (samples.remaining() >= channels) {
+                                var sum = 0f
+                                repeat(channels) { sum += samples.get() }
+                                acceptFrame(firstFrame + frame, (sum / channels * 32767f).toInt().coerceIn(-32768, 32767))
+                                frame++
                             }
+                            sequentialOutputFrame = firstFrame + frame
                         } else {
                             val samples = output.slice().order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-                            while (samples.hasRemaining()) peak = maxOf(peak, kotlin.math.abs(samples.get().toInt()))
+                            var frame = 0
+                            while (samples.remaining() >= channels) {
+                                var sum = 0
+                                repeat(channels) { sum += samples.get().toInt() }
+                                acceptFrame(firstFrame + frame, (sum / channels).coerceIn(-32768, 32767))
+                                frame++
+                            }
+                            sequentialOutputFrame = firstFrame + frame
                         }
                     }
                     outputDone = (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
@@ -206,12 +245,32 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 }
             }
             assertTrue("AAC audio decode did not reach end-of-stream", outputDone)
-            return peak
+            val rmsByKey = windows.mapValues { (_, window) -> toneRms(window.samples, window.frequencyHz, sampleRate) }
+            return DecodedAudioEvidence(peak, rmsByKey, windows.mapValues { it.value.collected })
         } finally {
             runCatching { decoder?.stop() }
             decoder?.release()
             extractor.release()
         }
+    }
+
+    private fun toneRms(samples: ShortArray, frequencyHz: Int, sampleRateHz: Int): Double {
+        var real = 0.0
+        var imaginary = 0.0
+        val omega = 2.0 * Math.PI * frequencyHz / sampleRateHz
+        var cosValue = 1.0
+        var sinValue = 0.0
+        val cosStep = kotlin.math.cos(omega)
+        val sinStep = kotlin.math.sin(omega)
+        for (sample in samples) {
+            val value = sample / 32768.0
+            real += value * cosValue
+            imaginary -= value * sinValue
+            val nextCos = cosValue * cosStep - sinValue * sinStep
+            sinValue = sinValue * cosStep + cosValue * sinStep
+            cosValue = nextCos
+        }
+        return kotlin.math.sqrt(2.0 * (real * real + imaginary * imaginary)) / samples.size
     }
 
     private fun renderOne(
@@ -251,15 +310,16 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             "S3" to 7_000_000L, "S4" to 9_000_000L)
         if (expectedTemplateId == "BEAUTE-T2") {
             assertEquals("coiffure-en-etapes", pkg.audioProfile!!.id)
-            assertFalse("T2 capture audio must not be mixed", pkg.renderPlan.includeCaptureAudio)
+            assertTrue("T2 CameraX audio must be mixed", pkg.renderPlan.includeCaptureAudio)
             assertEquals(18, pkg.layeredMontageSpec?.segments?.size)
             assertEquals(23, pkg.layeredMontageSpec?.layerCount)
             assertEquals(7, pkg.layeredMontageSpec?.impacts?.size)
             val overlay = pkg.renderPlan.textOverlay!!
-            assertTrue("T2 text overlay has no progressive windows", overlay.windows.isNotEmpty())
+            assertEquals(listOf("salon", "ville", "prix", "contact"), overlay.windows.map { it.fieldKey })
             assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys)
-            assertTrue(TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "signature" }, overlay, responses).contains("Fixture Salon"))
-            assertTrue(TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "signature" }, overlay, responses).contains("Kandi"))
+            assertTrue(overlay.windows.all { it.editorialVariants.isEmpty() })
+            assertEquals("Fixture Salon", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "salon" }, overlay, responses))
+            assertEquals("Kandi", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "ville" }, overlay, responses))
             assertTrue(TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "contact" }, overlay, responses).contains("+229"))
             val priceWindow = overlay.windows.first { it.fieldKey == "prix" }
             val renderedPrice = TextFieldResolver.resolveFieldText(priceWindow, overlay, responses)
@@ -351,6 +411,19 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         val success = outcome as RenderOutcome.Success
         val mp4 = File(success.result.outputPath)
         assertTrue("$expectedTemplateId output MP4 missing", mp4.isFile && mp4.length() > 0L)
+        val audioMixTelemetry = if (expectedTemplateId == "BEAUTE-T2") {
+            val file = File(output, "audio-mix-telemetry.json")
+            assertTrue("T2 audio mix telemetry missing", file.isFile && file.length() > 0L)
+            JSONObject(file.readText()).also { metrics ->
+                assertEquals(48_000, metrics.getInt("sample_rate_hz"))
+                assertEquals(2, metrics.getInt("channels"))
+                assertTrue(metrics.getLong("total_ducking_hops") > 0L)
+                assertTrue(metrics.getLong("active_ducking_hops") > 0L)
+                assertTrue(kotlin.math.abs(metrics.getDouble("duck_depth_measured_db") - 7.0) < 0.5)
+                assertTrue(metrics.getDouble("max_output_peak_dbfs") < 0.0)
+                assertTrue(!metrics.isNull("min_speech_to_music_db_measured") && metrics.getDouble("min_speech_to_music_db_measured").isFinite())
+            }
+        } else null
         assertEquals(expectedTemplateId, success.report.templateId)
         assertEquals(900, success.report.frames)
         assertEquals(30, success.report.fps)
@@ -359,15 +432,10 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         assertEquals(30.0, success.report.durationSec, 0.25)
         assertTrue("Music selection missing for $expectedTemplateId", success.result.musicId?.let { it in 1..4 } == true)
         assertTrue("Music credit missing for $expectedTemplateId", !success.result.musicCredit.isNullOrBlank())
-        val t2EditorialVariant = if (expectedTemplateId == "BEAUTE-T2") {
+        val t2MusicNumber = if (expectedTemplateId == "BEAUTE-T2") {
             val track = success.result.musicId ?: throw AssertionError("T2 selected music missing")
             assertTrue("T2 selected unapproved music number $track", track in 1..4)
-            val variant = "ABCD"[track - 1].toString()
-            val overlay = pkg.renderPlan.textOverlay!!
-            val work = overlay.windows.first { it.fieldKey == "editorial_work" }
-            val resolved = TextFieldResolver.resolveFieldText(work, overlay, mapOf("__editorial_variant" to variant))
-            assertEquals(work.editorialVariants[variant], resolved)
-            variant
+            track
         } else null
 
         val outputProbe = AndroidMediaExtractorProbe.probe(mp4)
@@ -387,6 +455,8 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             outputExtractor.release()
         }
         var audioPcmPeak = 0
+        var captureVoiceToneRms: Map<String, Double> = emptyMap()
+        var captureVoiceToneCoverage: Map<String, Int> = emptyMap()
         if (expectedTemplateId == "BEAUTE-T2") {
             assertEquals("T2 must mux exactly one audio track", 1, audioFormats.size)
             val audioFormat = audioFormats.single()
@@ -397,12 +467,28 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 MediaCodecInfo.CodecProfileLevel.AACObjectLC,
                 audioFormat.getInteger(MediaFormat.KEY_AAC_PROFILE)
             )
-            audioPcmPeak = decodeAudioPeak(mp4, audioFormat)
+            val audioEvidence = decodeAudioEvidence(mp4, audioFormat, mapOf(
+                "S4_intro" to (10 * 1_600 to 758),
+                "S1_primary" to (70 * 1_600 to 974),
+                "S2_primary" to (200 * 1_600 to 1_203),
+                "S3_primary" to (360 * 1_600 to 861)
+            ))
+            audioPcmPeak = audioEvidence.peak
+            captureVoiceToneRms = audioEvidence.toneRms
+            captureVoiceToneCoverage = audioEvidence.toneCoverage
             assertTrue("T2 AAC decodes to silence; approved music mix is missing (peak=$audioPcmPeak)", audioPcmPeak > 100)
+            for (scene in listOf("S4_intro", "S1_primary", "S2_primary", "S3_primary")) {
+                val tone = captureVoiceToneRms[scene] ?: 0.0
+                assertTrue("CameraX capture tone $scene is absent from final MP4 (tone RMS=$tone)", tone > 0.004)
+                assertTrue("Decoded tone coverage is incomplete for $scene: ${captureVoiceToneCoverage[scene]}",
+                    (captureVoiceToneCoverage[scene] ?: 0) >= 43_200)
+            }
         }
         val retriever = MediaMetadataRetriever()
         retriever.setDataSource(mp4.absolutePath)
         val decodedFrames = JSONArray()
+        val decodedTextFrames = JSONArray()
+        val decodedFrameDir = File(output, "decoded-frames").apply { mkdirs() }
         try {
             val decodeTargets = pkg.layeredMontageSpec?.segments?.map { segment ->
                 segment.id to (segment.outputStartFrame + (segment.outputEndFrameExclusive - segment.outputStartFrame) / 2)
@@ -414,14 +500,75 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 val bitmap = retriever.getFrameAtTime(timestampUs, MediaMetadataRetriever.OPTION_CLOSEST)
                     ?: throw AssertionError("$expectedTemplateId output frame decode failed at $shotId/$frame")
                 assertTrue(bitmap.width > 0 && bitmap.height > 0)
+                val frameFile = File(decodedFrameDir, "segment-${shotId}-frame-$frame.png")
+                frameFile.outputStream().use { stream ->
+                    assertTrue("Could not extract decoded MP4 frame $shotId/$frame", bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream))
+                }
                 decodedFrames.put(JSONObject().apply {
                     put("shot", shotId)
                     put("frame", frame)
                     put("timestamp_us", timestampUs)
                     put("width", bitmap.width)
                     put("height", bitmap.height)
+                    put("decoded_image", "decoded-frames/${frameFile.name}")
                 })
                 bitmap.recycle()
+            }
+            if (expectedTemplateId == "BEAUTE-T2") {
+                val overlay = pkg.renderPlan.textOverlay!!
+                for (window in overlay.windows) {
+                    val frame = (window.startFrame + window.endFrameExcluded) / 2
+                    val timestampUs = frame * 1_000_000L / pkg.renderPlan.fps
+                    val bitmap = retriever.getFrameAtTime(timestampUs, MediaMetadataRetriever.OPTION_CLOSEST)
+                        ?: throw AssertionError("T2 text window frame decode failed at ${window.fieldKey}/$frame")
+                    val frameFile = File(decodedFrameDir, "text-${window.fieldKey}-frame-$frame.png")
+                    frameFile.outputStream().use { stream ->
+                        assertTrue("Could not extract progressive text frame ${window.fieldKey}", bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream))
+                    }
+                    decodedTextFrames.put(JSONObject().apply {
+                        put("field", window.fieldKey)
+                        put("frame", frame)
+                        put("window_start", window.startFrame)
+                        put("window_end_exclusive", window.endFrameExcluded)
+                        put("resolved_text", TextFieldResolver.resolveFieldText(window, overlay, responses))
+                        put("decoded_image", "decoded-frames/${frameFile.name}")
+                    })
+                    bitmap.recycle()
+                }
+                val montage = pkg.layeredMontageSpec!!
+                File(output, "timeline-audit.json").writeText(JSONObject().apply {
+                    put("source_plan_sha256", montage.sourceSha256)
+                    put("schema", montage.schema)
+                    put("revision", montage.revision)
+                    put("fps", montage.fps)
+                    put("total_frames", montage.totalFrames)
+                    put("decoded_mp4_midpoints", decodedFrames)
+                    put("segments", JSONArray().apply {
+                        montage.segments.forEach { segment -> put(JSONObject().apply {
+                            put("id", segment.id)
+                            put("output_start_frame", segment.outputStartFrame)
+                            put("output_end_frame_exclusive", segment.outputEndFrameExclusive)
+                            put("decoded_midpoint_frame", segment.outputStartFrame + (segment.outputEndFrameExclusive - segment.outputStartFrame) / 2)
+                            put("layers", JSONArray().apply {
+                                segment.layers.forEach { layer -> put(JSONObject().apply {
+                                    put("source_scene", layer.sourceSceneId)
+                                    put("source_start_frame", layer.sourceStartFrame)
+                                    put("source_rate", layer.sourceRate)
+                                    put("active_start_frame", layer.activeStartFrame ?: JSONObject.NULL)
+                                    put("active_end_frame_exclusive", layer.activeEndFrameExclusive ?: JSONObject.NULL)
+                                    put("anchor", JSONArray().put(layer.anchorX).put(layer.anchorY))
+                                    put("zoom", JSONArray().put(layer.zoomStart).put(layer.zoomEnd))
+                                    put("rect_keyframes", JSONArray().apply { layer.rectKeyframes.forEach { rect -> put(JSONArray().put(rect.frame).put(rect.x).put(rect.y).put(rect.width).put(rect.height)) } })
+                                    put("source_layer_json", JSONObject(layer.sourceJson))
+                                }) }
+                            })
+                        }) }
+                    })
+                    put("global_impacts", JSONArray().apply { montage.impacts.forEach { impact -> put(JSONObject().apply {
+                        put("frame", impact.atFrame); put("before_frames", impact.beforeFrames); put("after_frames", impact.afterFrames)
+                        put("power", impact.power); put("pivot", JSONArray().put(impact.pivotX).put(impact.pivotY))
+                    }) } })
+                }.toString(2))
             }
         } finally {
             retriever.release()
@@ -447,17 +594,30 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT) == 2 &&
                     audioFormat.getInteger(MediaFormat.KEY_AAC_PROFILE) == MediaCodecInfo.CodecProfileLevel.AACObjectLC)
                 put("decoded_audio_pcm_peak", audioPcmPeak)
+                put("captured_voice_tone_rms", JSONObject(captureVoiceToneRms))
+                put("captured_voice_tone_coverage_frames", JSONObject(captureVoiceToneCoverage))
+                put("audio_mix_telemetry", audioMixTelemetry)
+                put("mix_profile", JSONObject().apply {
+                    put("music_open_db", pkg.audioProfile!!.mix.bgGainDb)
+                    put("music_under_voice_db", pkg.audioProfile!!.mix.underSpeechGainDb)
+                    put("attack_ms", pkg.audioProfile!!.mix.attackMs)
+                    put("release_ms", pkg.audioProfile!!.mix.releaseMs)
+                    put("voice_gain_db", pkg.audioProfile!!.mix.voiceGainDb)
+                })
                 put("segment_count", pkg.layeredMontageSpec?.segments?.size ?: 0)
                 put("layer_count", pkg.layeredMontageSpec?.layerCount ?: 0)
                 put("impact_count", pkg.layeredMontageSpec?.impacts?.size ?: 0)
-                put("editorial_text_window_count", pkg.renderPlan.textOverlay?.windows?.size ?: 0)
+                put("progressive_text_window_count", pkg.renderPlan.textOverlay?.windows?.size ?: 0)
+                put("progressive_text_keys", JSONArray(pkg.renderPlan.textOverlay?.windows?.map { it.fieldKey }.orEmpty()))
                 put("commercial_response_keys", JSONArray(responses.keys.sorted()))
+                put("progressive_text_frames", decodedTextFrames)
+                put("decoded_mp4_frames", "decoded-frames/")
+                put("timeline_audit", "timeline-audit.json")
             }
-            put("selected_music_number", success.result.musicId)
-            if (t2EditorialVariant != null) put("editorial_variant", t2EditorialVariant)
-                put("selected_music_credit", success.result.musicCredit)
-                put("capture_audio_included", pkg.renderPlan.includeCaptureAudio)
-                put("audio_profile", pkg.audioProfile?.id)
+            put("selected_music_credit", success.result.musicCredit)
+            put("capture_audio_included", pkg.renderPlan.includeCaptureAudio)
+            put("audio_profile", pkg.audioProfile?.id)
+            if (t2MusicNumber != null) put("selected_music_number", t2MusicNumber)
             put("audio_rotation_policy", pkg.audioProfile?.rotationMode)
             put("approved_audio_tracks", JSONArray().apply {
                 pkg.audioProfile?.tracks?.forEach { track -> put(JSONObject().apply {

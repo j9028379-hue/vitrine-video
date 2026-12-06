@@ -147,21 +147,21 @@ def main() -> None:
         }
         voices = {
             "schema_version": "1.0.0",
-            "voice_mode": "optional_merchant_voice_off_only",
+            "voice_mode": "captured_camera_x_voice_enabled",
             "synthetic_voice": False,
-            "clips": [{"scene": f"S{i}", "source": "captured_scene_audio_review_only"} for i in range(1, 5)],
+            "clips": [{"scene": f"S{i}", "source": "camera_x_capture_audio"} for i in range(1, 5)],
             "mix": {
-                "music_open_gain_db": 0.0,
-                "music_under_voice_gain_db": -13.0,
+                "music_open_gain_db": -3.0,
+                "music_under_voice_gain_db": -10.0,
                 "duck_attack_ms": 120,
-                "duck_release_ms": 285,
+                "duck_release_ms": 450,
                 "duck_attack_curve": "linear_db",
                 "duck_release_curve": "linear_db",
                 "voice_gain_db": 0.0,
                 "music_fade_out_ms": 550,
                 "master_target_lufs": -20.0,
                 "master_true_peak_dbtp_max": -2.0,
-                "delivery_audio": "stereo 48 kHz",
+                "delivery_audio": "AAC-LC stereo 48 kHz",
             },
             "gates": {"exact_music_variant_count": 4, "duration_s": 30.0, "content_id": "non-verifie"},
         }
@@ -173,7 +173,7 @@ def main() -> None:
             "cipher": "HMAC_SHA256_CTR_V1",
             "note": "Four source-supplied T2 AAC-LC beds sealed as deterministic Android library vaults; no T1 or shared/partner catalogue entries.",
             "rotation": "A-B-C-D-A; commit only after verified successful render",
-            "source_audio_policy": "review_only; excluded from the production mix by the normalized plan",
+            "source_audio_policy": "CameraX captured voice is mixed only from each segment's primary source layer; silent captures contribute silence",
             "tracks": library_tracks,
         }
         (DEST / "library.json").write_text(json.dumps(library, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

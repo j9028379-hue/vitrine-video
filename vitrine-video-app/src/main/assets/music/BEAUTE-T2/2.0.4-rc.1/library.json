@@ -6,7 +6,7 @@
   "cipher": "HMAC_SHA256_CTR_V1",
   "note": "Four source-supplied T2 AAC-LC beds sealed as deterministic Android library vaults; no T1 or shared/partner catalogue entries.",
   "rotation": "A-B-C-D-A; commit only after verified successful render",
-  "source_audio_policy": "review_only; excluded from the production mix by the normalized plan",
+  "source_audio_policy": "CameraX captured voice is mixed only from each segment's primary source layer; silent captures contribute silence",
   "tracks": [
     {
       "numero": 1,

@@ -21,7 +21,7 @@ class LayeredVideoCompositorSettings(
     override fun getOverlaySettings(inputId: Int, presentationTimeUs: Long): OverlaySettings {
         val lane = schedule.lanes.getOrNull(inputId)
             ?: throw IllegalArgumentException("Compositeur Media3 a demandé une voie inconnue: $inputId")
-        val frame = floor(presentationTimeUs * schedule.fps / 1_000_000.0 + 1e-7).toInt()
+        val frame = floor(presentationTimeUs * schedule.fps / 1_000_000.0 + 1e-4).toInt()
         val active = lane.any { frame in it.outputStartFrame until it.outputEndFrameExclusive }
         if (inputId == 0 && !active) {
             throw IllegalStateException("La voie vidéo de base n'a pas de couverture à l'image $frame")

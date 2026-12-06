@@ -89,8 +89,24 @@ def verify_package(package_bytes: bytes) -> dict[str, object]:
         audio = json.loads(package.read("audio/catalogue.json"))
         if [row.get("id") for row in audio.get("pistes", [])] != TRACK_IDS:
             raise ValueError("T2 audio catalogue IDs/order mismatch")
-        if json.loads(package.read("montage/partition.json"))["audio"]["include_capture_audio"] is not False:
-            raise ValueError("source capture audio is not disabled in the production plan")
+        partition = json.loads(package.read("montage/partition.json"))
+        if partition["audio"]["include_capture_audio"] is not True:
+            raise ValueError("CameraX capture audio must be included in the derived T2 runtime plan")
+        windows = partition["texte"]["fenetres"]
+        if [window.get("champ") for window in windows] != ["salon", "ville", "prix", "contact"]:
+            raise ValueError("T2 progressive response windows are not in the required order")
+        if any(window.get("entree") != "vague" for window in windows) or any(
+            key in window for window in windows for key in ("editions", "debut_par_edition", "fin_par_edition")
+        ):
+            raise ValueError("T2 runtime text still contains fixed editorial variants or lacks vague entry")
+        if "formulaire/habillage.json" in names:
+            raise ValueError("T2 runtime package must not ship fixed editorial source text")
+        voice = json.loads(package.read("audio/voix.json"))
+        mix = voice.get("mix", {})
+        if voice.get("voice_mode") != "captured_camera_x_voice_enabled" or [clip.get("source") for clip in voice.get("clips", [])] != ["camera_x_capture_audio"] * 4:
+            raise ValueError("T2 CameraX voice source contract is not enabled")
+        if (mix.get("music_open_gain_db"), mix.get("music_under_voice_gain_db"), mix.get("duck_attack_ms"), mix.get("duck_release_ms"), mix.get("voice_gain_db"), mix.get("delivery_audio")) != (-3.0, -10.0, 120, 450, 0.0, "AAC-LC stereo 48 kHz"):
+            raise ValueError("T2 voice/music mix contract mismatch")
         return {"package_sha256": sha(package_bytes), "package_bytes": len(package_bytes), "manifest_files": len(entries)}
 
 
@@ -131,7 +147,7 @@ def main() -> None:
     print(f"sealed_music_tracks={len(tracks)}")
     print(f"verified_decrypted_audio_bytes={decrypted_bytes}")
     print("plan=720x1280@30fps, 900 frames, 18 segments, 23 layers, 7 impacts")
-    print("capture_audio=disabled; source_plan=official pinned SHA-256 verified")
+    print("capture_audio=CameraX primary-layer voice enabled; four progressive merchant text windows; source_plan=official pinned SHA-256 verified")
 
 
 if __name__ == "__main__":

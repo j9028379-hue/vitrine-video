@@ -43,6 +43,8 @@ class LayeredTimelineSchedulerTest {
         assertEquals(1.0360480841472577, moved.zoom, 0.00001)
 
         val closing = schedule.lanes.first().single { it.segmentId == "resultat-dos" }
+        assertEquals(0, LayeredFrameGeometryEvaluator.localFrameAtPresentationTimeUs(closing, 581L * 1_000_000L / 30L, 30))
+        assertEquals(6, LayeredFrameGeometryEvaluator.localFrameAtPresentationTimeUs(closing, 587L * 1_000_000L / 30L, 30))
         val impactAt = LayeredFrameGeometryEvaluator.evaluate(closing, 0, 30, 720, 1280, schedule.impacts, applyImpact = true)
         assertEquals(0.25, impactAt.impactPower, 0.00001)
         assertEquals(0.50, impactAt.impactPivotX, 0.00001)

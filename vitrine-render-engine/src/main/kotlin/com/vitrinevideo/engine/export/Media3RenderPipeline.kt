@@ -19,7 +19,8 @@ import com.vitrinevideo.engine.video.LayeredClipGlEffect
 import com.vitrinevideo.engine.video.LayeredVideoCompositorSettings
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
-import com.vitrinevideo.engine.audio.SilentPcmWav
+import com.vitrinevideo.engine.audio.AudioMixTelemetry
+import com.vitrinevideo.engine.audio.LayeredCaptureAudioComposer
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
 import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
@@ -50,6 +51,8 @@ class Media3RenderPipeline(
 ) {
     private val activeTransformer = AtomicReference<Transformer?>(null)
     private val cancelled = AtomicBoolean(false)
+    @Volatile var lastAudioMixTelemetry: AudioMixTelemetry? = null
+        private set
 
     fun cancel() {
         cancelled.set(true)
@@ -71,6 +74,7 @@ class Media3RenderPipeline(
         layeredMontageSpec: LayeredMontageSpec? = null
     ): Boolean {
         cancelled.set(false)
+        lastAudioMixTelemetry = null
         if (layeredMontageSpec != null) {
             return executeLayered(
                 plan, preFlight, responses, resourcesDir, layeredMontageSpec,
@@ -313,7 +317,9 @@ class Media3RenderPipeline(
                     outputEndFrameExclusive = layer.outputEndFrameExclusive,
                     sourceRate = layer.sourceRate,
                     layer = layer,
-                    applyImpact = laneIndex == 0
+                    // Impacts are global source-plan events. Apply the same global-frame
+                    // transform to every simultaneously composited visual lane.
+                    applyImpact = true
                 )
                 cursor = layer.outputEndFrameExclusive
             }
@@ -330,20 +336,23 @@ class Media3RenderPipeline(
                 "Beauté T2 exige une entrée PCM 16 bits 48 kHz stéréo"
             }
         }
-        val audioSilenceFile = if (isBeautyT2) {
-            // Every visual lane is intentionally video-only. Media3 1.5.1 otherwise requests a
-            // forced synthetic audio consumer for each lane, while the composition can own only
-            // one final mixed audio output. Give T2 exactly one explicit audio-only sequence.
-            // Its stereo PCM16 silence feeds the composition VitrineAudioProcessor, which mixes
-            // approved music into the final 48 kHz stereo output. CameraX audio cannot enter it.
-            File(tempMp4Out.parentFile, "${tempMp4Out.nameWithoutExtension}_audio_silence.wav").also { file ->
-                val durationUs = plan.totalFrames.toLong() * 1_000_000L / plan.fps
-                SilentPcmWav.write(file, durationUs, config.audioSampleRateHz, config.audioChannels)
+        val captureVoiceWav = if (isBeautyT2) {
+            // All visual sequences remain video-only to preserve the single-owner Media3
+            // audio composition. Build one plan-timed PCM stem from primary CameraX source
+            // layers; overlays and inactive intervals are silent by construction.
+            File(tempMp4Out.parentFile, "${tempMp4Out.nameWithoutExtension}_capture_voice.wav").also { file ->
+                LayeredCaptureAudioComposer.writeVoiceWav(
+                    output = file,
+                    workDir = tempMp4Out.parentFile ?: context.cacheDir,
+                    schedule = schedule,
+                    preFlight = preFlight,
+                    sampleRateHz = config.audioSampleRateHz
+                )
             }
         } else null
-        val compositionSequences = if (audioSilenceFile != null) {
+        val compositionSequences = if (captureVoiceWav != null) {
             val audioItem = EditedMediaItem.Builder(
-                MediaItem.Builder().setUri(Uri.fromFile(audioSilenceFile)).build()
+                MediaItem.Builder().setUri(Uri.fromFile(captureVoiceWav)).build()
             ).setRemoveVideo(true).build()
             val audioSequence = EditedMediaItemSequence.Builder(listOf(audioItem)).build()
             sequences + audioSequence
@@ -354,16 +363,15 @@ class Media3RenderPipeline(
             } == 1) { "La composition Beauté T2 doit avoir une seule séquence audio propriétaire" }
         }
         val effectiveMixConfig = mixConfig.copy(
-            includeCaptureVoice = if (isBeautyT2) false else mixConfig.includeCaptureVoice && plan.includeCaptureAudio
+            includeCaptureVoice = if (isBeautyT2) true else mixConfig.includeCaptureVoice && plan.includeCaptureAudio
         )
-        val audioProcessors = listOf<AudioProcessor>(
-            VitrineAudioProcessor(
-                musicPcmFile,
-                effectiveMixConfig,
-                config.audioSampleRateHz,
-                requireStereo48kPcm = isBeautyT2
-            )
+        val mixer = VitrineAudioProcessor(
+            musicPcmFile,
+            effectiveMixConfig,
+            config.audioSampleRateHz,
+            requireStereo48kPcm = isBeautyT2
         )
+        val audioProcessors = listOf<AudioProcessor>(mixer)
         val compositionVideoEffects = mutableListOf<Effect>()
         VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { compositionVideoEffects += it }
         plan.textOverlay?.let { textSpec ->
@@ -425,11 +433,12 @@ class Media3RenderPipeline(
             latch.await()
             if (cancelled.get()) throw InterruptedException("Rendu multicouche annulé par l'appelant")
             errorRef.get()?.let { throw it }
+            if (isBeautyT2) lastAudioMixTelemetry = mixer.telemetrySnapshot()
             return !fallbackUsed.get()
         } finally {
             activeTransformer.set(null)
             thread.quitSafely()
-            audioSilenceFile?.delete()
+            captureVoiceWav?.delete()
         }
     }
 }

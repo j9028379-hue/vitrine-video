@@ -55,9 +55,40 @@ class BeautyT2MusicLibraryTest(unittest.TestCase):
         self.assertEqual([x["candidate_id"] for x in library["tracks"]], EXPECTED_IDS)
         self.assertEqual(voice["mix"]["master_target_lufs"], -20.0)
         self.assertEqual(voice["mix"]["master_true_peak_dbtp_max"], -2.0)
-        self.assertEqual(voice["voice_mode"], "optional_merchant_voice_off_only")
+        self.assertEqual(voice["voice_mode"], "captured_camera_x_voice_enabled")
+        self.assertEqual([clip["source"] for clip in voice["clips"]], ["camera_x_capture_audio"] * 4)
+        self.assertEqual(voice["mix"]["music_open_gain_db"], -3.0)
+        self.assertEqual(voice["mix"]["music_under_voice_gain_db"], -10.0)
+        self.assertEqual(voice["mix"]["duck_attack_ms"], 120)
+        self.assertEqual(voice["mix"]["duck_release_ms"], 450)
+        self.assertEqual(voice["mix"]["voice_gain_db"], 0.0)
+        self.assertEqual(voice["mix"]["delivery_audio"], "AAC-LC stereo 48 kHz")
         self.assertFalse(any("T1" in str(track) for track in library["tracks"]))
         self.assertFalse(any("commun" in track["resource"] for track in library["tracks"]))
+
+    def test_runtime_package_is_response_only_and_keeps_the_official_plan_verbatim(self):
+        package = ROOT / "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip"
+        with zipfile.ZipFile(SOURCE) as source, zipfile.ZipFile(package) as runtime:
+            plan = source.read("T2/ingenierie/plan.json")
+            self.assertEqual(hashlib.sha256(plan).hexdigest(), "a4bcb1974da1bebb095a4e4b8b9edbbb7f3a889bf2adc7ad75a51afbe212054d")
+            self.assertEqual(runtime.read("ingenierie/plan.json"), plan)
+            self.assertNotIn("formulaire/habillage.json", runtime.namelist())
+            partition = json.loads(runtime.read("montage/partition.json"))
+            self.assertTrue(partition["audio"]["include_capture_audio"])
+            windows = partition["texte"]["fenetres"]
+            self.assertEqual([w["champ"] for w in windows], ["salon", "ville", "prix", "contact"])
+            self.assertEqual([w["entree"] for w in windows], ["vague"] * 4)
+            self.assertEqual([w["debut"] for w in windows], sorted(w["debut"] for w in windows))
+            self.assertTrue(all(not any(k in w for k in ("editions", "debut_par_edition", "fin_par_edition")) for w in windows))
+            self.assertTrue(all(w["fin_exclue"] <= n["debut"] for w, n in zip(windows, windows[1:])))
+            self.assertEqual(partition["texte"]["liaison_champs"], {k: [k] for k in ("salon", "ville", "prix", "contact")})
+            self.assertEqual(len(partition["texte"]["vague"]["echantillons"]), 3)
+            questions = json.loads(runtime.read("form/questions.json"))
+            self.assertEqual([f["id"] for f in questions["fields"]], ["salon", "ville", "contact", "prix"])
+            self.assertEqual([f["id"] for f in questions["fields"] if f["required"]], ["salon", "ville", "contact"])
+            schema = json.loads(runtime.read("schemas/render-job.json"))
+            self.assertEqual(schema["properties"]["reponses"]["required"], ["salon", "ville", "contact"])
+            self.assertNotIn("Chaque geste compte", runtime.read("montage/partition.json").decode())
 
     def test_each_vault_decrypts_to_the_exact_pinned_active_track(self):
         with zipfile.ZipFile(SOURCE) as source:

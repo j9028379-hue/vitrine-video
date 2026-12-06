@@ -57,12 +57,11 @@ def main() -> None:
 
         with tempfile.TemporaryDirectory(prefix="beauty-t2-package-") as tmp:
             package = Path(tmp)
-            # Retain the pinned plan and editorial source data. The runtime form below is
-            # deliberately normalized to its four visible answers; CameraX supplies the captures.
+            # Retain the pinned plan and capture guide. The derived runtime form is
+            # deliberately normalized to merchant answers; fixed editorial copy is not shipped.
             members = {
                 "T2/ingenierie/plan.json": "ingenierie/plan.json",
                 "T2/capture/guide.json": "capture-guide/ecrans.json",
-                "T2/formulaire/habillage.json": "formulaire/habillage.json",
                 "T2/CREDITS.md": "docs/CREDITS-source.md",
             }
             for src_name, target in members.items():
@@ -106,7 +105,7 @@ def main() -> None:
                 "fps": 30,
                 "images": 900,
                 "audio_profile": "coiffure-en-etapes",
-                "audio": {"include_capture_audio": False},
+                "audio": {"include_capture_audio": True},
                 "effets": {"type": "coupe_franche"},
                 "scenes": scenes,
             }
@@ -119,50 +118,31 @@ def main() -> None:
             base_keys = [f["id"] for f in fields]
             if base_keys != ["salon", "ville", "contact", "prix"]:
                 raise SystemExit(f"T2 official question set changed unexpectedly: {base_keys}")
-            editorial = json.loads(src.read("T2/formulaire/habillage.json"))
-            variants = editorial["variants"]
-            common = editorial["common"]
-            windows = []
-            for index in range(4):
-                windows.append({
-                    "champ": f"editorial_intro_{index}",
-                    "debut": min(variant["beats"]["intro"][index] for variant in variants.values()),
-                    "fin_exclue": common["introEnd"],
-                    "debut_par_edition": {key: variant["beats"]["intro"][index] for key, variant in variants.items()},
-                    "editions": {key: variant["hook"][index] for key, variant in variants.items()},
-                    "entree": "coupe",
-                    "y": [1018, 1082, 1138, 1180][index],
-                })
-            for source_key, end_key, y in (("before", "beforeEnd", 990), ("work", "workEnd", 965),
-                                           ("detail", "detailEnd", 965), ("reveal", "revealEnd", 965)):
-                windows.append({
-                    "champ": f"editorial_{source_key}",
-                    "debut": min(variant["beats"][source_key] for variant in variants.values()),
-                    "fin_exclue": common[end_key],
-                    "debut_par_edition": {key: variant["beats"][source_key] for key, variant in variants.items()},
-                    "editions": {key: variant[source_key] for key, variant in variants.items()},
-                    "entree": "fondu",
-                    "y": y,
-                })
-            windows.extend([
-                {"champ": "editorial_closing", "debut": 735, "fin_exclue": common["end"],
-                 "editions": {key: variant["closing"] for key, variant in variants.items()}, "entree": "fondu", "y": 952},
-                {"champ": "signature", "debut": 745, "fin_exclue": common["end"], "entree": "fondu", "y": 1030,
-                 "separateur": " · "},
-                {"champ": "prix", "debut": 753, "fin_exclue": common["end"], "entree": "fondu", "y": 1080,
-                 "prefixe_prix_absent": "À partir de", "devise_absente": "FCFA", "grouper_prix": True},
-                {"champ": "contact", "debut": 761, "fin_exclue": common["end"], "entree": "fondu", "y": 1132,
+            # Runtime copy is merchant-entered only: separate windows, in the approved
+            # RenderJob order. The editorial source remains byte-identical in the pinned ZIP.
+            windows = [
+                {"champ": "salon", "debut": 745, "fin_exclue": 785, "entree": "vague", "y": 1018},
+                {"champ": "ville", "debut": 785, "fin_exclue": 820, "entree": "vague", "y": 1068},
+                {"champ": "prix", "debut": 820, "fin_exclue": 858, "entree": "vague", "y": 1118,
+                 "prefixe_prix_absent": "À partir de", "devise_absente": "FCFA"},
+                {"champ": "contact", "debut": 858, "fin_exclue": 900, "entree": "vague", "y": 1168,
                  "sans_prefixe_whatsapp": True},
-            ])
+            ]
             partition["texte"] = {
                 "famille": "sans-serif", "graisse": 700, "couleur": "#FFFFFF", "alignement": "centre",
                 "taille_px": 44, "largeur_max_px": 650, "interligne_px": 52,
-                "y": 1060, "entree_images": editorial["common"]["captionAnimation"]["entryFrames"],
-                "sortie_images": editorial["common"]["captionAnimation"]["releaseFrames"],
+                "y": 1060, "entree_images": 16,
+                "sortie_images": 0,
                 "bande_export": {"haut": 850, "hauteur": 390},
                 "relief": {"ombre": "rgba(20,17,26,0.76)", "decalage_y_px": 2.4, "flou_px": 6.5,
                            "liseré": "rgba(20,17,26,0.82)", "largeur_trait_px": 2.5},
-                "liaison_champs": {"signature": ["salon", "ville"], "contact": ["contact"], "prix": ["prix"]},
+                "liaison_champs": {"salon": ["salon"], "ville": ["ville"], "prix": ["prix"], "contact": ["contact"]},
+                "vague": {
+                    "echantillons": [[0, 0, 24, -10, 0.20], [2, 0, -7, 5, 0.72], [5, 0, 0, 0, 1.0]],
+                    "intervalle_lettres_images_ref": 0.77,
+                    "pause_interligne_images_ref": 1.0,
+                    "adaptation_temps": 1.35,
+                },
                 "fenetres": windows,
             }
             dump(package / "montage/partition.json", partition)
