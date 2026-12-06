@@ -309,6 +309,10 @@ jobs:
           if [ -f ci-logs/gradle-build.log ]; then
             echo "### Gradle build failure details" >> "$GITHUB_STEP_SUMMARY"
             tail -n 120 ci-logs/gradle-build.log >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(FAILURE:|\* What went wrong:|Execution failed for task|Could not |e: |.*: error:|Caused by:|\* Exception is:)' ci-logs/gradle-build.log | tail -n 40 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Gradle failure root::$safe"
+            done
             tail -n 80 ci-logs/gradle-build.log | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Gradle build log::$safe"
