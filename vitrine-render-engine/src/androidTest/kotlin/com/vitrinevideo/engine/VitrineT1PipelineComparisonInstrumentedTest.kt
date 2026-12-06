@@ -329,8 +329,11 @@ class VitrineT1PipelineComparisonInstrumentedTest {
             assertTrue(TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "contact" }, overlay, responses).contains("+229"))
             val priceWindow = overlay.windows.first { it.fieldKey == "prix" }
             val renderedPrice = TextFieldResolver.resolveFieldText(priceWindow, overlay, responses)
-            assertTrue(renderedPrice.startsWith("À partir de"))
-            assertTrue(renderedPrice.contains("5") && renderedPrice.contains("FCFA"))
+            assertEquals("5000", renderedPrice)
+            assertTrue(TextFieldResolver.layoutWindow(
+                overlay.windows.first { it.fieldKey == "contact" }, overlay,
+                responses + ("contact" to "")
+            ) { text, size -> text.length * size } == null)
         }
         assertEquals(900, pkg.renderPlan.totalFrames)
         assertEquals(30, pkg.renderPlan.fps)
