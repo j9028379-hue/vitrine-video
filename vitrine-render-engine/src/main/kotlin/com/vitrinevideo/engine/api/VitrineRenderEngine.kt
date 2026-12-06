@@ -357,6 +357,19 @@ class VitrineRenderEngine(
                 depth++
             }
             exportEx?.codecInfo?.let { append(" | codec=").append(it.toString()) }
+            append(" | stack=")
+            cur = t
+            depth = 0
+            while (cur != null && depth < 6) {
+                if (depth > 0) append(" || ")
+                append(cur.javaClass.simpleName).append("[")
+                append(cur.stackTrace.take(8).joinToString(" <- ") { frame ->
+                    "${frame.className}.${frame.methodName}(${frame.fileName}:${frame.lineNumber})"
+                })
+                append("]")
+                cur = cur.cause
+                depth++
+            }
         }
         return fail(
             outputDir = outputDir,
