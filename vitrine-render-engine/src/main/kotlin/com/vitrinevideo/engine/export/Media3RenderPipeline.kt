@@ -21,6 +21,7 @@ import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
 import com.vitrinevideo.engine.audio.AudioMixTelemetry
 import com.vitrinevideo.engine.audio.LayeredCaptureAudioComposer
+import com.vitrinevideo.engine.audio.UniversalCaptureAudioComposer
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
 import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
@@ -126,13 +127,35 @@ class Media3RenderPipeline(
                 EditedMediaItem.Builder(item)
                     .setDurationUs(clipWindow.sourceDurationUs)
                     .setFrameRate(plan.fps)
-                    .setRemoveAudio(!effectiveMixConfig.includeCaptureVoice)
+                    .setRemoveAudio(isBeautyT2 || !effectiveMixConfig.includeCaptureVoice)
                     .setEffects(Effects(emptyList<AudioProcessor>(), rateEffects))
                     .build()
             }
         }
 
         val sequence = EditedMediaItemSequence.Builder(editedItems).build()
+        val captureVoiceWav = if (isBeautyT2) {
+            File(tempMp4Out.parentFile, "${tempMp4Out.nameWithoutExtension}_capture_voice.wav").also { file ->
+                UniversalCaptureAudioComposer.writeVoiceWav(
+                    output = file,
+                    workDir = tempMp4Out.parentFile ?: context.cacheDir,
+                    plan = plan,
+                    preFlight = preFlight,
+                    sampleRateHz = config.audioSampleRateHz
+                )
+            }
+        } else null
+        val compositionSequences = if (captureVoiceWav != null) {
+            val audioItem = EditedMediaItem.Builder(
+                MediaItem.Builder().setUri(Uri.fromFile(captureVoiceWav)).build()
+            ).setRemoveVideo(true).build()
+            listOf(sequence, EditedMediaItemSequence.Builder(listOf(audioItem)).build())
+        } else listOf(sequence)
+        if (isBeautyT2) {
+            check(compositionSequences.count { audioSequence ->
+                audioSequence.editedMediaItems.any { !it.removeAudio }
+            } == 1) { "La composition Beauté T2 doit avoir une seule séquence audio propriétaire" }
+        }
 
         val videoEffects = mutableListOf<Effect>(
             VitrineSceneGlEffect(plan)
@@ -151,10 +174,10 @@ class Media3RenderPipeline(
         )
         val audioProcessors = listOf<AudioProcessor>(mixer)
 
-        val composition = Composition.Builder(sequence)
+        val compositionBuilder = Composition.Builder(compositionSequences)
             .setEffects(Effects(audioProcessors, videoEffects))
-            .experimentalSetForceAudioTrack(true)
-            .build()
+        if (!isBeautyT2) compositionBuilder.experimentalSetForceAudioTrack(true)
+        val composition = compositionBuilder.build()
 
         val thread = HandlerThread("VitrineMedia3Render").apply { start() }
         val looper = thread.looper
@@ -236,6 +259,7 @@ class Media3RenderPipeline(
         } finally {
             activeTransformer.set(null)
             thread.quitSafely()
+            captureVoiceWav?.delete()
         }
     }
 
