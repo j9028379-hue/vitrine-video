@@ -78,12 +78,23 @@ jobs:
           else
             echo 'signature=Release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
           fi
-          "$signer" verify --verbose "$apk"
-          python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/PROTECTED_PACKAGES_APK_AUDIT.txt
-          python3 tools/verify_beaute_t4_adaptation.py "$apk" | tee ci-final/BEAUTE_T4_APK_AUDIT.txt
-          python3 tools/verify_beauty_t1_t2_adaptation.py "$apk" | tee ci-final/BEAUTE_T1_APK_AUDIT.txt
-          python3 tools/verify_beauty_t2_t3_adaptation.py "$apk" | tee ci-final/BEAUTE_T2_APK_AUDIT.txt
-          python3 tools/verify_restauration_t1_integrity.py "$apk" | tee ci-final/RESTAURATION_T1_APK_AUDIT.txt
+          audit() {
+            label=$1; report=$2; shift 2
+            if "$@" > "$report" 2>&1; then
+              cat "$report"
+            else
+              cat "$report"
+              detail=$(tail -n 1 "$report")
+              echo "::error title=$label::$detail"
+              return 1
+            fi
+          }
+          audit 'APK signature' ci-final/APKSIGNER_VERIFY.txt "$signer" verify --verbose "$apk"
+          audit 'Protected package APK audit' ci-final/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$apk"
+          audit 'Beauty T4 APK audit' ci-final/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$apk"
+          audit 'Beauty T1 APK audit' ci-final/BEAUTE_T1_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$apk"
+          audit 'Beauty T2 APK audit' ci-final/BEAUTE_T2_APK_AUDIT.txt python3 tools/verify_beauty_t2_t3_adaptation.py "$apk"
+          audit 'Restauration T1 APK audit' ci-final/RESTAURATION_T1_APK_AUDIT.txt python3 tools/verify_restauration_t1_integrity.py "$apk"
 
       - name: Record downloadable artifact provenance
         run: |

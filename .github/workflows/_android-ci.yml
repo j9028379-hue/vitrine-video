@@ -362,12 +362,21 @@ jobs:
           set -euo pipefail
           RELEASE_DELIVERY=$(find ci-artifacts -maxdepth 1 -name 'VitrineVideo-release*.apk' -type f | head -n 1)
           test -n "$RELEASE_DELIVERY"
-          python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt
-          python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt
-          python3 tools/verify_beauty_t1_t2_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T1_ADAPTATION_APK_AUDIT.txt
-          python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T2_APK_AUDIT.txt
-          python3 tools/verify_beaute_t4_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T4_APK_AUDIT.txt
-          python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt
+          audit() {
+            label=$1; report=$2; shift 2
+            if "$@" > "$report" 2>&1; then cat "$report"; else
+              cat "$report"
+              detail=$(tail -n 1 "$report")
+              echo "::error title=$label::$detail"
+              return 1
+            fi
+          }
+          audit 'Restauration T3 APK audit' ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY"
+          audit 'Restauration T1 APK audit' ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY"
+          audit 'Beauty T1 APK audit' ci-artifacts/BEAUTE_T1_ADAPTATION_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$RELEASE_DELIVERY"
+          audit 'Beauty T2 APK audit' ci-artifacts/BEAUTE_T2_APK_AUDIT.txt python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY"
+          audit 'Beauty T4 APK audit' ci-artifacts/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$RELEASE_DELIVERY"
+          audit 'Protected package APK audit' ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY"
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4
