@@ -140,7 +140,7 @@ class BeautyT2RuntimePackageTest {
             visitedScreens = (1..12).toList()
         )
         assertNull(assembled.renderRequest.layeredMontageSpec)
-        val responses = assembled.jobJson.getJSONObject("reponses")
+        val responses = assembled.jobJson.getJSONObject("merchant_payload")
         assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys().asSequence().toSet())
         assertEquals("", responses.getString("prix"))
         assertEquals("BEAUTE-T2", assembled.renderRequest.templateId)
