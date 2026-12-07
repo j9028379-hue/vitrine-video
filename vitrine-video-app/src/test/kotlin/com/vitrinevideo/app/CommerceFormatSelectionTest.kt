@@ -29,12 +29,13 @@ class CommerceFormatSelectionTest {
         assertFalse(Regex("<button class=\"format-card[^\"]*is-selected").containsMatchIn(html))
         assertTrue(html.contains("selectedFormat: null"))
         assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\", card.dataset.format===state.selectedFormat)"))
+        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
+        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
         assertTrue(html.contains(".format-card.is-selected"))
         assertTrue(html.contains("state.selectedFormat=selectedFormat"))
         assertFalse(css.contains("[data-format=\"t3\"]"))
         listOf("t1", "t2", "t3", "t4").forEach { selected ->
-            assertTrue(html.contains("selectedFormat===\"$selected\""))
+            assertTrue(html.contains("data-format=\"$selected\""))
             val active = cardTags.filter { it.first == selected }.map { it.first }
             assertEquals(listOf(selected), active)
         }

@@ -1,4 +1,4 @@
-name: Beauté T2 targeted Release delivery
+name: Beauty T1 adaptation + protected-package Release candidate
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   t2-release:
-    name: T2-only checks + Release APK + static protected-package audit
+    name: Beauty T1 adaptation checks + Release APK + static protected-package audit
     if: github.ref == 'refs/heads/arena/dd66abee-vitrine-video'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -20,6 +20,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Build and verify independent Beauty T1 adaptation package
+        run: |
+          set -euo pipefail
+          python3 tools/build_beauty_t1_t2_adaptation.py
+          python3 tools/verify_beauty_t1_t2_adaptation.py
+          python3 tools/verify_protected_package_hashes.py
 
       - name: JDK 17
         uses: actions/setup-java@v5
@@ -77,14 +84,15 @@ jobs:
             sha256sum vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
             git diff --stat -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
             grep -n 'restoreSessionState\|restoreSessionUi' vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
-            echo 'Only navigation/session restoration and touch-highlight host CSS are changed; visual layout and the four existing Beauty T2 questions remain in place.'
+            echo 'Beauty T1 changes: first specialty visit and format cards have no preselection, chosen specialty survives Back, only chosen format gets an outline, and corner backing matches the warm screen background. Founder artwork, capture guide, and the four existing Beauty T2 questions remain in place.'
           } | tee ci-final/mockup-history.txt
 
-      - name: Run T2-only and synthetic generic rotation JVM tests
+      - name: Run Beauty T1 adaptation and scoped engine/app JVM tests
         run: |
           set -euo pipefail
           chmod +x gradlew
           ./gradlew :vitrine-render-engine:testDebugUnitTest \
+            --tests com.vitrinevideo.engine.BeautyT1CommerceT2AdaptationTest \
             --tests com.vitrinevideo.engine.BeautyT2RuntimePackageTest \
             --tests com.vitrinevideo.engine.BeautyT2MusicLibraryTest \
             --tests com.vitrinevideo.engine.LayeredCaptureAudioComposerTest \
@@ -125,6 +133,7 @@ jobs:
           fi
           "$signer" verify --verbose "$apk"
           python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/protected-packages.txt
+          python3 tools/verify_beauty_t1_t2_adaptation.py "$apk" | tee ci-final/beauty-t1-adaptation-apk-audit.txt
           python3 tools/verify_beauty_t2_t3_adaptation.py "$apk" | tee ci-final/beauty-t2-apk-audit.txt
           {
             echo "branch=$GITHUB_REF_NAME"
@@ -136,11 +145,11 @@ jobs:
           } | tee ci-final/DELIVERY_MANIFEST.txt
           sha256sum "$apk" > ci-final/SHA256SUMS.txt
           {
-            echo '### Beauté T2 Release candidate'
+            echo '### Vitrine Video Release candidate — Beauté T1 adaptation'
             echo ''
             cat ci-final/DELIVERY_MANIFEST.txt
             echo ''
-            echo 'Static protected-package audit and T2 APK audit are attached to the artifact.'
+            echo 'Static protected-package, Beauty T1 adaptation, and Beauty T2 APK audits are attached to the artifact.'
             echo 'The Android package loading/render campaign for the eight protected templates was not run.'
             echo 'This build has not been physically tested on the founder phone.'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -148,7 +157,7 @@ jobs:
       - name: Upload Release APK and audit reports
         uses: actions/upload-artifact@v4
         with:
-          name: beauty-t2-release-candidate
+          name: vitrine-video-beaute-t1-release-candidate
           path: ci-final/*
           if-no-files-found: error
           retention-days: 30

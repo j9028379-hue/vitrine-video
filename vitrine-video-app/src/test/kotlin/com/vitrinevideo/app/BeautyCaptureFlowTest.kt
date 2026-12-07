@@ -52,9 +52,12 @@ class BeautyCaptureFlowTest {
             "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T2", "BEAUTE-COIFFEUSE-T4",
             "BEAUTE-ESTHETICIENNE-T1", "BEAUTE-ESTHETICIENNE-T2", "BEAUTE-ESTHETICIENNE-T4"
         )
-        assertEquals(expected, TemplateCatalogue.BEAUTY_IDS)
+        assertEquals(expected + TemplateCatalogue.BEAUTY_T1_PACKAGE_ID, TemplateCatalogue.BEAUTY_IDS)
         expected.forEach { assertTrue(TemplateCatalogue.isSupported(it)) }
-        assertTrue(TemplateCatalogue.isSupported("BEAUTE-T1"))
+        assertTrue(TemplateCatalogue.isSupported("BEAUTE-T1-ADAPTE"))
+        assertFalse(TemplateCatalogue.isSupported("BEAUTE-T1"))
+        assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath("BEAUTE-T1"))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT1(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID))
         assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-COIFFEUR-T1"))
         assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-COIFFEUSE-T1"))
         assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-ESTHETICIENNE-T1"))
@@ -69,7 +72,7 @@ class BeautyCaptureFlowTest {
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
         ).forEach {
             assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
-            assertEquals("packages/BEAUTE-T1-1.0.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
+            assertEquals("packages/BEAUTE-T1-ADAPTE-1.0.0.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
         listOf(
             TemplateCatalogue.BEAUTY_COIFFEUR_T2,
@@ -111,6 +114,13 @@ class BeautyCaptureFlowTest {
         assertEquals(TemplateCatalogue.BEAUTY_COIFFEUR_T1, manager.templateId)
         assertTrue(previousCreationId != manager.creationId)
         assertTrue(manager.responses.isEmpty())
+
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
+        val adaptedCreationId = manager.creationId
+        manager.updateResponses(mapOf("salon" to "Nouveau salon", "service" to "Soin"))
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
+        assertTrue(adaptedCreationId != manager.creationId)
+        assertTrue(manager.responses.isEmpty())
     }
 
     @Test
@@ -133,7 +143,7 @@ class BeautyCaptureFlowTest {
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
-            "BEAUTE-T1"
+            TemplateCatalogue.BEAUTY_T1_PACKAGE_ID
         ).forEach { id ->
             assertEquals(expected, MockupResponseMapper.parseFromWebJson(JSONObject(sharedForm).toString(), id))
         }
@@ -395,6 +405,13 @@ class BeautyCaptureFlowTest {
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
         assertTrue(html.contains("id=\"s-specialty\""))
+        assertFalse(html.contains("class=\"beauty-specialty is-selected\""))
+        assertTrue(html.contains("id=\"specialty-next\" type=\"button\" disabled"))
+        assertTrue(html.contains("sector: null, specialty: null, format: null, selectedFormat: null"))
+        assertTrue(html.contains("next.disabled=!Boolean(state.specialty)"))
+        assertTrue(hostCss.contains("#s-formats .format-card:not(.is-selected)"))
+        assertTrue(hostCss.contains("background-color: #FFF9F6 !important"))
+        assertTrue(hostCss.contains("border-color: transparent !important"))
         listOf("coiffeur", "coiffeuse", "estheticienne").forEach { assertTrue(html.contains("data-specialty=\"$it\"")) }
         assertTrue(html.contains("data-format=\"b1\""))
         assertTrue(html.contains("data-format=\"b2\""))

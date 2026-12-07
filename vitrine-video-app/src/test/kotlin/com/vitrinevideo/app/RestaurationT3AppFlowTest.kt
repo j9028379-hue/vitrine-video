@@ -32,7 +32,7 @@ class RestaurationT3AppFlowTest {
         assertEquals("Coulisses de préparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, true))
         assertEquals("Behind the preparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, false))
         assertEquals(19, TemplateCatalogue.SUPPORTED_IDS.size)
-        assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
+        assertEquals(10, TemplateCatalogue.BEAUTY_IDS.size)
         assertFalse(TemplateCatalogue.SUPPORTED_IDS.contains("RESTAURATION-T4"))
         val repository = File(
             listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },

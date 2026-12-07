@@ -405,7 +405,7 @@
           : fmt === "t1" ? "COMMERCE-T1"
           : fmt === "t2" ? "COMMERCE-T2"
           : fmt === "t4" ? "COMMERCE-T4"
-          : fmt === "b1" ? "BEAUTE-T1"
+          : fmt === "b1" ? "BEAUTE-T1-ADAPTE"
           : fmt.startsWith("b") ? `BEAUTE-${specialty.toUpperCase()}-${({ b2: "T2", b4: "T4" })[fmt]}`
           : "COMMERCE-T3";
         window.VitrineAndroid.onTemplateSelected(packageId);

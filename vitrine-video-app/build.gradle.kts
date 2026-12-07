@@ -38,6 +38,11 @@ android {
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
     }
+
+    // Keep the hash-pinned founder source package in the repository/tests, but do not
+    // embed its superseded resources in the APK: the active Beauty T1 route uses the
+    // separately versioned BEAUTE-T1-ADAPTE package exclusively.
+    sourceSets.getByName("main").assets.exclude("packages/BEAUTE-T1-1.0.1.zip")
 }
 
 dependencies {

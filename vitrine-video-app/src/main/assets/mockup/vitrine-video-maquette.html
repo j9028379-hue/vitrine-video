@@ -1415,7 +1415,7 @@ body{
               <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeur.png" alt="">
               <span class="beauty-specialty-name">Coiffeur<br><small>(Homme)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
             </button>
-            <button class="beauty-specialty is-selected" data-specialty="coiffeuse" type="button" aria-pressed="true">
+            <button class="beauty-specialty" data-specialty="coiffeuse" type="button" aria-pressed="false">
               <img class="beauty-specialty-portrait" src="assets/images/beauty-ui/specialty-coiffeuse.png" alt="Portrait Coiffeuse (Femme)">
               <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeuse.png" alt="">
               <span class="beauty-specialty-name">Coiffeuse<br><small>(Femme)</small></span><span class="beauty-specialty-state" aria-hidden="true">✓</span>
@@ -1426,7 +1426,7 @@ body{
               <span class="beauty-specialty-name">Esthéticienne<br><small>(Beauté &amp; Soins)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
             </button>
           </div>
-          <button class="beauty-specialty-next" id="specialty-next" type="button">Suivant <span aria-hidden="true">→</span></button>
+          <button class="beauty-specialty-next" id="specialty-next" type="button" disabled>Suivant <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
@@ -1994,10 +1994,8 @@ body{
         applyFormatCards();
         goTo("s-formats", false);
       } else if (state.sector === "beaute") {
-        state.specialty = state.specialty || "coiffeuse";
-        state.format = null;
-        state.selectedFormat = null;
-        applyFormatCardSelection();
+        // Do not silently pick a specialty: returning to this screen keeps a real prior choice,
+        // while a first visit remains unselected until the user taps a card.
         syncBeautySpecialtySelection();
         goTo("s-specialty", false);
       } else {
@@ -2029,7 +2027,10 @@ body{
       const indicator=card.querySelector(".beauty-specialty-state");
       if(indicator)indicator.textContent=selected?"✓":"›";
     });
+    const next=$("#specialty-next");
+    if(next)next.disabled=!Boolean(state.specialty);
   }
+  syncBeautySpecialtySelection();
 
   /* Filtre les cartes de format selon le secteur sélectionné. */
   function applyFormatCards(){
@@ -2056,7 +2057,9 @@ body{
   /* L'état actif n'est jamais précoché : il suit uniquement un clic utilisateur. */
   function applyFormatCardSelection(){
     document.querySelectorAll(".format-card").forEach((card)=>{
-      card.classList.toggle("is-selected", card.dataset.format===state.selectedFormat);
+      const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;
+      card.classList.toggle("is-selected",selected);
+      card.setAttribute("aria-pressed",selected?"true":"false");
     });
   }
 

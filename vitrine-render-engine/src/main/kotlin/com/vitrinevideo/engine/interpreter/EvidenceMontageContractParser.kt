@@ -75,11 +75,15 @@ object EvidenceMontageContractParser {
                         sourceOutFrame = src.getInt(1),
                         outStartFrame = start,
                         outEndFrameExcluded = end,
+                        playbackSpeed = s.optDouble("vitesse_source_par_sortie", 1.0),
                         viewport = ViewportSpec(keys.firstOrNull()?.cx ?: 0.5, 0.5, 1.0),
                         viewportKeyframes = keys,
                         maxZoom = zoomMax
                     )
-                )
+                ),
+                minCaptureDurationUs = s.optDouble("duree_capture_min_s", 0.0)
+                    .takeIf { it > 0.0 }
+                    ?.let { (it * 1_000_000.0).toLong() }
             )
         }
 
@@ -168,6 +172,7 @@ object EvidenceMontageContractParser {
             textOverlay = textOverlay,
             colorMode = "source_native",
             audioProfileId = json.optString("audio_profile", ""),
+            includeCaptureAudio = json.optJSONObject("audio")?.optBoolean("include_capture_audio", true) ?: true,
             requiredCapabilities = required,
             unknownCapabilities = unknown,
             visualEffects = effects

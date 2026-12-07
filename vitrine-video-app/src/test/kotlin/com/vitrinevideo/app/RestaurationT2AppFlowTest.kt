@@ -35,7 +35,7 @@ class RestaurationT2AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T4"))
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T2"))
         assertEquals(19, TemplateCatalogue.SUPPORTED_IDS.size)
-        assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
+        assertEquals(10, TemplateCatalogue.BEAUTY_IDS.size)
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T3"))
         assertEquals(
             setOf("RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5"),
@@ -98,7 +98,8 @@ class RestaurationT2AppFlowTest {
         assertFalse("No card may be preselected in markup", html.contains("format-card--featured"))
         assertTrue(html.contains("selectedFormat: null"))
         assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\", card.dataset.format===state.selectedFormat)"))
+        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
+        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
         assertTrue(html.contains("state.selectedFormat=selectedFormat"))
         assertTrue(html.contains(".format-card.is-selected"))
         assertTrue(html.contains("state.selectedFormat=null"))

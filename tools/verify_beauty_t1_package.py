@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the founder-supplied normalized Beauty T1 package used by the Android app."""
+"""Verify the preserved founder-supplied Beauty T1 source fixture (protected normalized source/runtime package)."""
 from __future__ import annotations
 
 import base64

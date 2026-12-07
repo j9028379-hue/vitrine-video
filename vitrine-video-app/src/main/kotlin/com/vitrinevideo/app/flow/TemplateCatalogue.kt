@@ -3,15 +3,15 @@ package com.vitrinevideo.app.flow
 /**
  * One authoritative list of template IDs shipped in this APK. Commerce T1-T4
  * remain unchanged. Restauration T1/T2/T3/T5 are independent packages; there is
- * no Restauration T4 testimonial. Beauty T1 resolves to the shared BEAUTE-T1
- * renderer; the other currently shipped Beauty cards only unlock CameraX capture.
+ * no Restauration T4 testimonial. All three Beauty T1 specialties resolve to the
+ * independent BEAUTE-T1-ADAPTE renderer; Beauty T4 remains outside this adaptation.
  */
 object TemplateCatalogue {
     const val RESTAURATION_T1 = "RESTAURATION-T1"
     const val RESTAURATION_T2 = "RESTAURATION-T2"
     const val RESTAURATION_T3 = "RESTAURATION-T3"
     const val RESTAURATION_T5 = "RESTAURATION-T5"
-    const val BEAUTY_T1_PACKAGE_ID = "BEAUTE-T1"
+    const val BEAUTY_T1_PACKAGE_ID = "BEAUTE-T1-ADAPTE"
     const val BEAUTY_T2_PACKAGE_ID = "BEAUTE-T2"
     const val BEAUTY_COIFFEUR_T1 = "BEAUTE-COIFFEUR-T1"
     const val BEAUTY_COIFFEUR_T2 = "BEAUTE-COIFFEUR-T2"
@@ -39,6 +39,7 @@ object TemplateCatalogue {
     )
 
     val BEAUTY_IDS: Set<String> = setOf(
+        BEAUTY_T1_PACKAGE_ID,
         BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUR_T4,
         BEAUTY_COIFFEUSE_T1, BEAUTY_COIFFEUSE_T2, BEAUTY_COIFFEUSE_T4,
         BEAUTY_ESTHETICIENNE_T1, BEAUTY_ESTHETICIENNE_T2, BEAUTY_ESTHETICIENNE_T4
@@ -52,7 +53,7 @@ object TemplateCatalogue {
     )
 
     val BEAUTY_RENDERABLE_T1_IDS: Set<String> = setOf(
-        BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1
+        BEAUTY_T1_PACKAGE_ID, BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1
     )
 
     fun resolvesToBeautyT1(templateId: String): Boolean = templateId in BEAUTY_RENDERABLE_T1_IDS

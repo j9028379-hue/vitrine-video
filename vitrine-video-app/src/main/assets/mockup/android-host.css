@@ -705,3 +705,26 @@ body {
 
 /* The 3-2-1 / ON FILME ! sequence is drawn by the native RecordingCountdown
    component (one owner for every template), never by the web layer. */
+
+/* Adaptation UI Beauté T1: réserves d'écran arrondies et état de sélection explicite. */
+html,
+body,
+.stage,
+.phone-holder,
+.device {
+  background-color: #FFF9F6 !important;
+}
+
+#s-formats .format-card:not(.is-selected) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#s-formats .format-card.is-selected {
+  border-color: #FF8A00 !important;
+}
+
+#s-specialty .beauty-specialty-next:disabled {
+  opacity: .55;
+  cursor: default;
+}

@@ -82,7 +82,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify normalized BEAUTE-T1 1.0.1 integrator package
+      - name: Build and verify the independent Beauty T1 adaptation
+        run: |
+          python3 tools/build_beauty_t1_t2_adaptation.py
+          python3 tools/verify_beauty_t1_t2_adaptation.py
+
+      - name: Verify normalized BEAUTE-T1 1.0.1 founder source package
         run: python3 tools/verify_beauty_t1_package.py
 
       - name: JDK 17
@@ -281,6 +286,11 @@ jobs:
         with:
           gradle-version: wrapper
 
+      - name: Build and verify the independent Beauty T1 adaptation
+        run: |
+          python3 tools/build_beauty_t1_t2_adaptation.py
+          python3 tools/verify_beauty_t1_t2_adaptation.py
+
       - name: assembleDebug + assembleRelease
         run: |
           set -o pipefail
@@ -348,7 +358,7 @@ jobs:
           test -n "$RELEASE_DELIVERY"
           python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt
           python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt
-          python3 tools/verify_beauty_t1_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T1_APK_AUDIT.txt
+          python3 tools/verify_beauty_t1_t2_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T1_ADAPTATION_APK_AUDIT.txt
           python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T2_APK_AUDIT.txt
 
       - name: Upload APKs and integrity report
@@ -466,7 +476,7 @@ jobs:
           name: engine-android-test-apk
           path: ci-artifacts/android-engine-apk
 
-      - name: Verify the normalized Beauty T1 package and stage T1 render fixtures
+      - name: Verify the protected normalized Beauty T1 package and stage render fixtures
         run: |
           set -euo pipefail
           python3 tools/verify_beauty_t1_package.py
