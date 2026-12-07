@@ -708,7 +708,7 @@ jobs:
               assert set(tones) == {"S4_primary", "S1_primary", "S2_primary", "S3_primary"} and all(v > 0.004 for v in tones.values()), f"CameraX speech-tone decode evidence missing: {tones}"
               assert all(v >= 43200 for v in t2["captured_voice_tone_coverage_frames"].values()), "CameraX tone windows were only partially decoded"
               decoded = t2["decoded_shot_midpoints"]
-              assert len(decoded) == 4 and all(f["width"] > 0 and f["height"] > 0 and f.get("decoded_image") for f in decoded), f"decoded scene midpoint proof incomplete: {len(decoded)}"
+              assert len(decoded) == t2["shot_count"] and all(f["width"] > 0 and f["height"] > 0 and f.get("decoded_image") for f in decoded), f"decoded shot midpoint proof incomplete: {len(decoded)} of {t2['shot_count']}"
               assert all((proof_dir / row["decoded_image"]).is_file() for row in decoded), "T2 decoded MP4 midpoint PNGs missing"
               audit = json.loads((Path("ci-artifacts/android-t1/android_evidence/beauty-t2") / t2["timeline_audit"]).read_text())
               assert audit["plan_source"] == "BEAUTE-T2-3.0.0-adapted-contract" and audit["source_plan_sha256"] == "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8" and len(audit["scenes"]) == 4, "T2 decoded MP4 scene timeline audit mismatch"
