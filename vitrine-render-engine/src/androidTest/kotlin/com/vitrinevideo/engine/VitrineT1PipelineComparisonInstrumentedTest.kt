@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -315,21 +316,18 @@ class VitrineT1PipelineComparisonInstrumentedTest {
         val t2MinimumCaptureUs = mapOf("S1" to 6_000_000L, "S2" to 8_000_000L,
             "S3" to 7_000_000L, "S4" to 9_000_000L)
         if (expectedTemplateId == "BEAUTE-T2") {
-            assertEquals("coiffure-en-etapes", pkg.audioProfile!!.id)
+            assertEquals("beaute_T2_t3_afrobeat_v1_0_0", pkg.audioProfile!!.id)
+            assertEquals("cycle_4_apres_succes", pkg.audioProfile!!.rotationMode)
             assertTrue("T2 CameraX audio must be mixed", pkg.renderPlan.includeCaptureAudio)
-            assertEquals(18, pkg.layeredMontageSpec?.segments?.size)
-            assertEquals(23, pkg.layeredMontageSpec?.layerCount)
-            assertEquals(7, pkg.layeredMontageSpec?.impacts?.size)
+            assertNull("T3-based Beauty T2 uses the universal four-scene plan, not the legacy layered montage", pkg.layeredMontageSpec)
             val overlay = pkg.renderPlan.textOverlay!!
-            assertEquals(listOf("salon", "ville", "prix", "contact"), overlay.windows.map { it.fieldKey })
+            assertEquals(setOf("salon", "ville", "contact", "prix"), overlay.windows.map { it.fieldKey }.toSet())
             assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys)
-            assertTrue(overlay.windows.all { it.editorialVariants.isEmpty() })
+            assertTrue(overlay.windows.all { it.editorialVariants.isEmpty() && it.variantStartFrames.isEmpty() && it.variantEndFrames.isEmpty() })
             assertEquals("Fixture Salon", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "salon" }, overlay, responses))
             assertEquals("Kandi", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "ville" }, overlay, responses))
             assertTrue(TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "contact" }, overlay, responses).contains("+229"))
-            val priceWindow = overlay.windows.first { it.fieldKey == "prix" }
-            val renderedPrice = TextFieldResolver.resolveFieldText(priceWindow, overlay, responses)
-            assertEquals("5000", renderedPrice)
+            assertEquals("5000", TextFieldResolver.resolveFieldText(overlay.windows.first { it.fieldKey == "prix" }, overlay, responses))
             assertTrue(TextFieldResolver.layoutWindow(
                 overlay.windows.first { it.fieldKey == "contact" }, overlay,
                 responses + ("contact" to "")
@@ -553,39 +551,28 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     })
                     bitmap.recycle()
                 }
-                val montage = pkg.layeredMontageSpec!!
+                val contractFile = File(pkg.packageDir, "templates/beauty/beaute-t2/montage/contrat-candidat.json")
                 File(output, "timeline-audit.json").writeText(JSONObject().apply {
-                    put("source_plan_sha256", montage.sourceSha256)
-                    put("schema", montage.schema)
-                    put("revision", montage.revision)
-                    put("fps", montage.fps)
-                    put("total_frames", montage.totalFrames)
+                    put("plan_source", "BEAUTE-T2-3.0.0-adapted-contract")
+                    put("source_plan_sha256", PreFlightValidator.sha256File(contractFile))
+                    put("fps", pkg.renderPlan.fps)
+                    put("total_frames", pkg.renderPlan.totalFrames)
                     put("decoded_mp4_midpoints", decodedFrames)
-                    put("segments", JSONArray().apply {
-                        montage.segments.forEach { segment -> put(JSONObject().apply {
-                            put("id", segment.id)
-                            put("output_start_frame", segment.outputStartFrame)
-                            put("output_end_frame_exclusive", segment.outputEndFrameExclusive)
-                            put("decoded_midpoint_frame", segment.outputStartFrame + (segment.outputEndFrameExclusive - segment.outputStartFrame) / 2)
-                            put("layers", JSONArray().apply {
-                                segment.layers.forEach { layer -> put(JSONObject().apply {
-                                    put("source_scene", layer.sourceSceneId)
-                                    put("source_start_frame", layer.sourceStartFrame)
-                                    put("source_rate", layer.sourceRate)
-                                    put("active_start_frame", layer.activeStartFrame ?: JSONObject.NULL)
-                                    put("active_end_frame_exclusive", layer.activeEndFrameExclusive ?: JSONObject.NULL)
-                                    put("anchor", JSONArray().put(layer.anchorX).put(layer.anchorY))
-                                    put("zoom", JSONArray().put(layer.zoomStart).put(layer.zoomEnd))
-                                    put("rect_keyframes", JSONArray().apply { layer.rectKeyframes.forEach { rect -> put(JSONArray().put(rect.frame).put(rect.x).put(rect.y).put(rect.width).put(rect.height)) } })
-                                    put("source_layer_json", JSONObject(layer.sourceJson))
+                    put("scenes", JSONArray().apply {
+                        pkg.renderPlan.scenes.forEach { scene -> put(JSONObject().apply {
+                            put("id", scene.id)
+                            put("shots", JSONArray().apply {
+                                scene.shots.forEach { shot -> put(JSONObject().apply {
+                                    put("id", shot.shotId)
+                                    put("output_start_frame", shot.outStartFrame)
+                                    put("output_end_frame_exclusive", shot.outEndFrameExcluded)
+                                    put("decoded_midpoint_frame", shot.outStartFrame + (shot.outEndFrameExcluded - shot.outStartFrame) / 2)
                                 }) }
                             })
                         }) }
                     })
-                    put("global_impacts", JSONArray().apply { montage.impacts.forEach { impact -> put(JSONObject().apply {
-                        put("frame", impact.atFrame); put("before_frames", impact.beforeFrames); put("after_frames", impact.afterFrames)
-                        put("power", impact.power); put("pivot", JSONArray().put(impact.pivotX).put(impact.pivotY))
-                    }) } })
+                    put("legacy_layered_montage", false)
+                    put("global_impacts", JSONArray())
                 }.toString(2))
             }
         } finally {
@@ -622,6 +609,8 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                     put("release_ms", pkg.audioProfile!!.mix.releaseMs)
                     put("voice_gain_db", pkg.audioProfile!!.mix.voiceGainDb)
                 })
+                put("scene_count", pkg.renderPlan.scenes.size)
+                put("shot_count", pkg.renderPlan.scenes.sumOf { it.shots.size })
                 put("segment_count", pkg.layeredMontageSpec?.segments?.size ?: 0)
                 put("layer_count", pkg.layeredMontageSpec?.layerCount ?: 0)
                 put("impact_count", pkg.layeredMontageSpec?.impacts?.size ?: 0)

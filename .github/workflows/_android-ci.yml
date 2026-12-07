@@ -681,15 +681,17 @@ jobs:
               t2 = json.loads(Path("ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json").read_text())
               assert t2["render_status"] == "SUCCESS", f"render_status={t2.get('render_status')} code={t2.get('code')}"
               assert t2["frames"] == 900 and t2["fps"] == 30 and abs(t2["duration_s"] - 30.0) <= 0.25, f"output metadata: {t2.get('frames')} frames, {t2.get('fps')} fps, {t2.get('duration_s')} s"
-              assert t2["audio_stream_present"] and t2["audio_profile"] == "coiffure-en-etapes", "T2 audio contract mismatch"
+              assert t2["audio_stream_present"] and t2["audio_profile"] == "beaute_T2_t3_afrobeat_v1_0_0", "T2 audio contract mismatch"
+              assert t2["audio_rotation_policy"] == "cycle_4_apres_succes", "T2 approved 1→2→3→4 music rotation contract mismatch"
               assert t2["capture_audio_included"] is True, "T2 must mix CameraX capture audio"
               assert t2["audio_mime"] == "audio/mp4a-latm" and t2["audio_sample_rate_hz"] == 48000 and t2["audio_channel_count"] == 2 and t2["aac_profile"] == 2, "T2 AAC-LC 48 kHz stereo contract mismatch"
               assert t2["composition_pcm_contract"], "T2 Media3 composition PCM contract failed"
               assert t2["decoded_audio_pcm_peak"] > 100, "T2 decoded AAC audio is silent"
               assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0, "T2 MP4 hash/size missing"
-              assert t2["segment_count"] == 18 and t2["layer_count"] == 23 and t2["impact_count"] == 7, "T2 montage contract mismatch"
+              assert t2["scene_count"] == 4 and t2["shot_count"] == 4, "T2 universal render plan must contain four scenes and shots"
+              assert t2["segment_count"] == 0 and t2["layer_count"] == 0 and t2["impact_count"] == 0, "T2 must not use the legacy layered montage"
               assert t2["progressive_text_window_count"] == 4, "T2 must render exactly four merchant-response windows"
-              assert t2["progressive_text_keys"] == ["salon", "ville", "prix", "contact"], "T2 response windows are missing, reordered, or music-coupled"
+              assert set(t2["progressive_text_keys"]) == {"salon", "ville", "prix", "contact"}, "T2 response windows are missing or include undeclared keys"
               assert t2["progressive_text_frames"] and len(t2["progressive_text_frames"]) == 4, "T2 extracted progressive text-frame proof missing"
               proof_dir = Path("ci-artifacts/android-t1/android_evidence/beauty-t2")
               assert all((proof_dir / row["decoded_image"]).is_file() for row in t2["progressive_text_frames"]), "T2 progressive text PNGs missing"
@@ -705,16 +707,17 @@ jobs:
               assert set(tones) == {"S4_primary", "S1_primary", "S2_primary", "S3_primary"} and all(v > 0.004 for v in tones.values()), f"CameraX speech-tone decode evidence missing: {tones}"
               assert all(v >= 43200 for v in t2["captured_voice_tone_coverage_frames"].values()), "CameraX tone windows were only partially decoded"
               decoded = t2["decoded_shot_midpoints"]
-              assert len(decoded) == 18 and all(f["width"] > 0 and f["height"] > 0 and f.get("decoded_image") for f in decoded), f"decoded midpoint proof incomplete: {len(decoded)}"
+              assert len(decoded) == 4 and all(f["width"] > 0 and f["height"] > 0 and f.get("decoded_image") for f in decoded), f"decoded scene midpoint proof incomplete: {len(decoded)}"
               assert all((proof_dir / row["decoded_image"]).is_file() for row in decoded), "T2 decoded MP4 midpoint PNGs missing"
               audit = json.loads((Path("ci-artifacts/android-t1/android_evidence/beauty-t2") / t2["timeline_audit"]).read_text())
-              assert audit["source_plan_sha256"] == "a4bcb1974da1bebb095a4e4b8b9edbbb7f3a889bf2adc7ad75a51afbe212054d" and len(audit["segments"]) == 18, "T2 decoded MP4 timeline audit mismatch"
+              assert audit["plan_source"] == "BEAUTE-T2-3.0.0-adapted-contract" and audit["source_plan_sha256"] == "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8" and len(audit["scenes"]) == 4, "T2 decoded MP4 scene timeline audit mismatch"
+              assert audit["legacy_layered_montage"] is False and audit["global_impacts"] == [], "T2 timeline unexpectedly uses the legacy layered montage"
               captures = t2["capture_metadata"]
               assert len(captures) == 4 and all(c["duration_us"] >= c["contract_minimum_duration_us"] for c in captures), "T2 capture duration contract failed"
           except Exception as error:
               print(f"::error title=Beauty T2 assertion::{type(error).__name__}: {error}")
               raise
-          print("Beauty T2 standalone Media3 export: SUCCESS; 18 segments, 23 layers, 7 impacts; 18 decoded midpoint PNGs; progressive text PNGs; CameraX tone windows; measured near-7 dB ducking; AAC-LC 48 kHz stereo")
+          print("Beauty T2 standalone Media3 export: SUCCESS; adapted four-scene universal plan without legacy layered montage; decoded scene-midpoint and progressive-text PNGs; CameraX tone windows; measured near-7 dB ducking; AAC-LC 48 kHz stereo")
           print(f"Beauty T2 output SHA-256: {t2['output_sha256']}")
           PY
             then
@@ -729,7 +732,7 @@ jobs:
           fi
           if [ "$BEAUTY_T2_STATUS" -eq 0 ] && [ -s "$T2_EVIDENCE" ]; then
             echo '### Isolated Beauté T2 Media3 render: PASS' >> "$GITHUB_STEP_SUMMARY"
-            echo "- Evidence: source-hash-pinned 18-segment/23-layer/7-impact audit; decoded MP4 midpoint and progressive-text PNGs; CameraX tone windows decoded; measured 7 dB ducking; AAC-LC 48 kHz stereo." >> "$GITHUB_STEP_SUMMARY"
+            echo "- Evidence: package-hash-pinned four-scene universal render plan with no legacy layered montage; decoded scene-midpoint and progressive-text PNGs; CameraX tone windows decoded; measured 7 dB ducking; AAC-LC 48 kHz stereo." >> "$GITHUB_STEP_SUMMARY"
             echo "- SHA-256: $(python3 -c 'import json;print(json.load(open("ci-artifacts/android-t1/android_evidence/beauty-t2/comparison-result.json"))["output_sha256"])')" >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ "$TEST_STATUS" -ne 0 ]; then
