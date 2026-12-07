@@ -19,6 +19,7 @@ import com.vitrinevideo.engine.video.LayeredClipGlEffect
 import com.vitrinevideo.engine.video.LayeredVideoCompositorSettings
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
+import com.vitrinevideo.engine.audio.BeautyT1CaptureAudioComposer
 import com.vitrinevideo.engine.audio.AudioMixTelemetry
 import com.vitrinevideo.engine.audio.LayeredCaptureAudioComposer
 import com.vitrinevideo.engine.audio.UniversalCaptureAudioComposer
