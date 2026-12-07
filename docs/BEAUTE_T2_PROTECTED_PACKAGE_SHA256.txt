@@ -1,4 +1,4 @@
-290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5  vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip
+290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5  test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip
 e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24  vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip
 2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
 8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip

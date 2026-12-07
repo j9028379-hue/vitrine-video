@@ -1,5 +1,7 @@
 # Diagnostic Beauté T1 — paquet intégrateur normalisé et état du rendu
 
+> Note de livraison actuelle : le ZIP normalisé SHA-256 `290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5` est conservé dans `test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip` pour les tests et le contrôle de provenance. Il est volontairement absent des assets Release; les routes Beauté T1 utilisent `BEAUTE-T1-ADAPTE-1.0.0.zip`.
+
 ## Source adoptée
 
 Le paquet fourni `BEAUTE-T1-1.0.1-INTEGRATEUR-AVEC-MUSIQUES.zip` a été trouvé dans Drive, puis intégré sous le chemin runtime unique `vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip`. Les octets correspondent exactement au ZIP fourni (SHA-256 `99c45221b411cde088c68aaa4c2e7fdee50febc1ae6e4db975aa2b2ed408f878`, taille 4 174 055 octets).

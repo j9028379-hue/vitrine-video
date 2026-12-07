@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip"
+PACKAGE = ROOT / "test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip"
 INTEGRATOR_SOURCE = ROOT / "test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1-INTEGRATEUR-AVEC-MUSIQUES.zip"
 INTEGRATOR_SOURCE_SHA256 = "99c45221b411cde088c68aaa4c2e7fdee50febc1ae6e4db975aa2b2ed408f878"
 SOURCE_ROOT = ROOT / "test-fixtures/beauty-t1-source/T1"

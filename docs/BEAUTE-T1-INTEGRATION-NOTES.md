@@ -1,5 +1,7 @@
 # Beauté T1 — paquet intégrateur normalisé
 
+> Mise à jour de livraison : cette archive source reste conservée avec ses octets d’origine dans `test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip` et demeure vérifiée en CI. Elle n’est pas incluse dans l’APK Release; le package runtime actif est la version indépendante `BEAUTE-T1-ADAPTE-1.0.0.zip`.
+
 ## Source runtime unique
 
 L’application référence désormais le ZIP intégrateur normalisé `BEAUTE-T1-1.0.1.zip`, correspondant octet pour octet au paquet fourni `BEAUTE-T1-1.0.1-INTEGRATEUR-AVEC-MUSIQUES.zip`. SHA-256 du ZIP : `99c45221b411cde088c68aaa4c2e7fdee50febc1ae6e4db975aa2b2ed408f878` (4 174 055 octets). Son `MANIFEST.json` couvre ses 32 autres fichiers et toutes les empreintes/taille ont été vérifiées.

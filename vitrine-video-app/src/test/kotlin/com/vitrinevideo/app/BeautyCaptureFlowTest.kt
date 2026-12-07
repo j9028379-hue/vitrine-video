@@ -37,6 +37,15 @@ class BeautyCaptureFlowTest {
 
     private fun musicLibraryRoot(): File = File(assetsRoot(), "music")
 
+    private fun beautyT1SourcePackage(): File {
+        val candidates = listOf(
+            File("test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip"),
+            File("../test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip")
+        )
+        return candidates.firstOrNull { it.isFile }
+            ?: error("Protected Beauty T1 source package fixture not found")
+    }
+
     private fun beautySourceRoot(): File {
         val candidates = listOf(
             File("test-fixtures/beauty-t1-source/T1"),
@@ -239,7 +248,7 @@ class BeautyCaptureFlowTest {
 
     @Test
     fun demonstrationCompatibilityAliasReachesServiceThroughPackageValidationWithoutAnExtraField() {
-        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        val pkgFile = beautyT1SourcePackage()
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"), musicLibraryRoot())
         }
@@ -261,7 +270,7 @@ class BeautyCaptureFlowTest {
 
     @Test
     fun beautyT1FormAnswersAssembleThroughTheSharedPackageAndUniversalRenderJob() {
-        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        val pkgFile = beautyT1SourcePackage()
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-package"), musicLibraryRoot())
         }

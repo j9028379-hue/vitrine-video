@@ -10,6 +10,6 @@ Mesurées sur le checkout `e6215ebd751090a500ec24fc9db3ab273c901b18`, avant tout
 - Restauration T2: `15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c` — 1948598 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip`
 - Restauration T3: `b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99` — 472737 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip`
 - Restauration T5: `6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a` — 329868 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip`
-- Beauté T1 (source approuvée): `290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5` — 4174110 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip`
+- Beauté T1 (source approuvée): `290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5` — 4174110 octets — `test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip`
 - Beauté T1 (paquet APK adapté): `79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427` — 210629 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip`
 - Beauté T2: `05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c` — 468874 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip`
