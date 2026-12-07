@@ -14,14 +14,14 @@ class BeautyT2MusicLibraryTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @Test
-    fun allFourPinnedT2AacBedsDecryptAndRotateWithoutT1Tracks() {
+    fun allFourIndependentT3SourceTracksDecryptAndRotateWithoutCrossTemplateState() {
         val musicRoot = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
-        val manifest = requireNotNull(InternalMusicLibrary.read(musicRoot, "BEAUTE-T2", "2.0.4-rc.1"))
-        assertEquals("coiffure-en-etapes", manifest.audioProfile)
+        val manifest = requireNotNull(InternalMusicLibrary.read(musicRoot, "BEAUTE-T2", "3.0.0"))
+        assertEquals("beaute_T2_t3_afrobeat_v1_0_0", manifest.audioProfile)
         assertEquals("HMAC_SHA256_CTR_V1", manifest.cipher)
         assertEquals(listOf(1, 2, 3, 4), manifest.entries.map { it.number })
         assertEquals(
-            listOf("e6c9f21e2d9dd3b66156197eb491f6a3767e7597f0f49abc38e3662827865c0e", "6a05fe7670a0f8c32c3aa07e6ea00a13198a1bdeffbfbdbbfc8925a3d6b09fe9", "592680399f40d785ea70649838612ea4343b6cd24c1dc14ed2051d943a9a7f25", "92b80ae9456c2d7793abbdf383e584166c9ebaf207c8830fc45c752e617bcdac"),
+            listOf("f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21", "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc", "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf", "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87"),
             manifest.entries.map { it.sha256 }
         )
         val materializedRoot = tmp.newFolder("t2-audio")
@@ -33,7 +33,7 @@ class BeautyT2MusicLibraryTest {
             assertTrue("decrypted audio resource missing", file.isFile)
             assertEquals(resource.bytes, file.length())
             assertEquals(resource.sha256, sha256(file.readBytes()))
-            assertEquals("ftyp", file.readBytes().copyOfRange(4, 8).toString(Charsets.US_ASCII))
+            assertEquals("ID3", file.readBytes().copyOfRange(0, 3).toString(Charsets.US_ASCII))
             assertTrue("unexpected source track", manifest.entries[index].sourceSha256 == resource.sha256)
         }
 

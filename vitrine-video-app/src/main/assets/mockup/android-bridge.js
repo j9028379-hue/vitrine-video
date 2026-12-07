@@ -558,6 +558,24 @@
       }
       notifyActiveScreen();
     },
+    restoreSessionUi: function (jsonStr) {
+      try {
+        const saved = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+        const templateId = String(saved && saved.templateId || "");
+        activeTemplateFormat = templateId.startsWith("BEAUTE-")
+          ? (templateId.endsWith("-T1") ? "b1" : templateId.endsWith("-T4") ? "b4" : "b2")
+          : templateId.startsWith("RESTAURATION-")
+            ? (templateId.endsWith("-T1") ? "r1" : templateId.endsWith("-T2") ? "r2" : templateId.endsWith("-T5") ? "r4" : "r3")
+            : (templateId.endsWith("-T1") ? "t1" : templateId.endsWith("-T2") ? "t2" : templateId.endsWith("-T4") ? "t4" : "t3");
+        if (window.__vitrineFlow && typeof window.__vitrineFlow.restoreSessionState === "function") {
+          window.__vitrineFlow.restoreSessionState(saved);
+        }
+        if (saved && saved.responses) {
+          window.VitrineNativeCallback.restoreResponses(JSON.stringify(saved.responses));
+        }
+        notifyActiveScreen();
+      } catch (_) {}
+    },
     restoreResponses: function (jsonStr) {
       try {
         const parsed = JSON.parse(jsonStr);

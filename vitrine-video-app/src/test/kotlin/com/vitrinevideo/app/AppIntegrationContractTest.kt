@@ -788,4 +788,38 @@ class AppIntegrationContractTest {
             assertEquals("CROSS_SESSION_FILE_OWNERSHIP_VIOLATION", expected.code)
         }
     }
+
+    @Test
+    fun restoredUiCheckpointKeepsBeautyScreenAnswersSessionSceneAndValidatedTake() {
+        val filesDir = tempFolder.newFolder("beauty_ui_restore")
+        val manager = SessionLifecycleManager(filesDir)
+        manager.initialize()
+        manager.selectTemplate("BEAUTE-COIFFEUR-T2")
+        val id = manager.creationId
+        manager.updateResponses(mapOf("salon" to "Studio Awa", "ville" to "Kandi", "contact" to "+229 01 23 45 67 89", "prix" to ""))
+        val take = createTakeInDir(manager.currentSessionCaptureDir(), 0, 6, "beauty-ui-restore-scene")
+        manager.onSceneRecordingCompleted(take)
+        manager.acceptScene(0)
+        manager.recordUiScreen("s-capture")
+        manager.recordUiScene(2)
+
+        val resumed = SessionLifecycleManager(filesDir)
+        assertTrue(resumed.initialize())
+        assertEquals(id, resumed.creationId)
+        assertEquals("BEAUTE-COIFFEUR-T2", resumed.templateId)
+        assertEquals("s-capture", resumed.lastUiScreenId)
+        assertEquals(2, resumed.lastSceneIndex)
+        assertEquals("Studio Awa", resumed.responses["salon"])
+        assertTrue(resumed.progression.hasValidatedScene(0))
+        assertTrue(resumed.hasRestorableUiState)
+
+        // Ignore transient WebView's default route until native restoration dispatch completes.
+        resumed.recordUiScreen("s-intro")
+        assertEquals("s-capture", resumed.lastUiScreenId)
+        resumed.markUiRestoreComplete()
+        resumed.recordUiScreen("s-questions")
+        assertEquals("s-questions", resumed.lastUiScreenId)
+        assertEquals(id, resumed.creationId)
+        assertEquals("Studio Awa", resumed.responses["salon"])
+    }
 }

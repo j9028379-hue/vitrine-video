@@ -46,7 +46,7 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyT1KeepsItsSharedPackageWhileOnlyHairBeautyT2ResolvesToItsOwnPackage() {
+    fun beautyT1KeepsItsSharedPackageAndAllBeautyT2SpecialtiesUseTheStandaloneT3BasedPackage() {
         val expected = setOf(
             "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T4",
             "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T2", "BEAUTE-COIFFEUSE-T4",
@@ -71,9 +71,15 @@ class BeautyCaptureFlowTest {
             assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
             assertEquals("packages/BEAUTE-T1-1.0.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
-        assertTrue(TemplateCatalogue.resolvesToBeautyT2(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
-        assertFalse(TemplateCatalogue.isBeautyCaptureOnly(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
-        assertEquals("packages/BEAUTE-T2-2.0.4-rc.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(TemplateCatalogue.BEAUTY_COIFFEUR_T2))
+        listOf(
+            TemplateCatalogue.BEAUTY_COIFFEUR_T2,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2
+        ).forEach {
+            assertTrue(TemplateCatalogue.resolvesToBeautyT2(it))
+            assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
+            assertEquals("packages/BEAUTE-T2-3.0.0.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
+        }
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
     }

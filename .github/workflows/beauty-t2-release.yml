@@ -38,31 +38,14 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Audit pinned T2 source and four approved music assets
+      - name: Generate and verify the standalone Beauté T2 adaptation
         run: |
           set -euo pipefail
           mkdir -p ci-final
-          python3 tools/beauty_t2_source_audit.py --out ci-final/source-audit
-          python3 - <<'PY'
-          import hashlib, json
-          from pathlib import Path
-          import zipfile
-          root=Path('vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1')
-          expected=[
-              ('fma-279239','e6c9f21e2d9dd3b66156197eb491f6a3767e7597f0f49abc38e3662827865c0e'),
-              ('fma-277070','6a05fe7670a0f8c32c3aa07e6ea00a13198a1bdeffbfbdbbfc8925a3d6b09fe9'),
-              ('fma-228953','592680399f40d785ea70649838612ea4343b6cd24c1dc14ed2051d943a9a7f25'),
-              ('fma-224058','92b80ae9456c2d7793abbdf383e584166c9ebaf207c8830fc45c752e617bcdac'),
-          ]
-          lib=json.loads((root/'library.json').read_text())
-          assert [(x['candidate_id'],x['sha256']) for x in lib['tracks']]==expected
-          for item in lib['tracks']:
-              data=(root/item['vault']).read_bytes()
-              assert data[:4]==b'VMP1' and len(data)>48, item['vault']
-          print('T2 sealed library: four ordered approved IDs; vault headers present')
-          PY
+          python3 tools/build_beauty_t2_t3_adaptation.py | tee ci-final/adaptation-build.txt
+          python3 tools/verify_beauty_t2_t3_adaptation.py | tee ci-final/adaptation-audit.txt
 
-      - name: Record protected package policy and historical mockup state
+      - name: Record protected package policy and scoped mockup preservation evidence
         run: |
           set -euo pipefail
           python3 - <<'PY' | tee ci-final/protected-rotation-policies.txt
@@ -90,16 +73,11 @@ jobs:
                       for row in rows: print(row)
           PY
           {
-            echo 'Current mockup files have not been changed since the historical a4f438d commit:'
-            sha256sum vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
-            git diff --stat a4f438d^ a4f438d -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
-            if git diff --quiet a4f438d HEAD -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js; then
-              echo 'No later changes after a4f438d; no restoration or new mockup edits performed.'
-            else
-              echo 'WARNING: mockup changed after a4f438d; inspect before attributing historical differences.'
-              exit 1
-            fi
-            echo 'Historical a4f438d delta: deleted channel/contact-consent/price-consent controls and their JS checks; current content is preserved pending founder decision.'
+            echo 'Mockup assets and current four Beauty T2 questions:'
+            sha256sum vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
+            git diff --stat -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
+            grep -n 'restoreSessionState\|restoreSessionUi' vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
+            echo 'Only navigation/session restoration and touch-highlight host CSS are changed; visual layout and the four existing Beauty T2 questions remain in place.'
           } | tee ci-final/mockup-history.txt
 
       - name: Run T2-only and synthetic generic rotation JVM tests
@@ -113,6 +91,10 @@ jobs:
             --tests com.vitrinevideo.engine.LayeredMontageParserTest \
             --tests com.vitrinevideo.engine.LayeredTimelineSchedulerTest \
             --tests com.vitrinevideo.engine.RotationPolicyEngineTest \
+            --no-daemon --stacktrace
+          ./gradlew :vitrine-video-app:testDebugUnitTest \
+            --tests com.vitrinevideo.app.BeautyCaptureFlowTest \
+            --tests com.vitrinevideo.app.AppIntegrationContractTest \
             --no-daemon --stacktrace
 
       - name: Compile Release APK
@@ -143,7 +125,7 @@ jobs:
           fi
           "$signer" verify --verbose "$apk"
           python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/protected-packages.txt
-          python3 tools/verify_beauty_t2_apk.py "$apk" | tee ci-final/beauty-t2-apk-audit.txt
+          python3 tools/verify_beauty_t2_t3_adaptation.py "$apk" | tee ci-final/beauty-t2-apk-audit.txt
           {
             echo "branch=$GITHUB_REF_NAME"
             echo "commit=$GITHUB_SHA"

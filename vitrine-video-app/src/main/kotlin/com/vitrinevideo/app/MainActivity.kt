@@ -397,7 +397,7 @@ class MainActivity : AppCompatActivity() {
 
         // Centered 9:16 portrait PreviewView container
         val previewBox = FrameLayout(this).apply {
-            background = pillDrawable("#0B0B10", "#33FFFFFF", radiusDp = 18)
+            background = pillDrawable("#FFF9F6", "#330A1550", radiusDp = 18)
             clipToOutline = true
         }
         camPreviewView = PreviewView(this).apply {
@@ -572,7 +572,7 @@ class MainActivity : AppCompatActivity() {
 
         // Responsive 9:16 Video Preview Card
         val playerFrame = FrameLayout(this).apply {
-            background = pillDrawable("#030303", radiusDp = 22)
+            background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
             clipToOutline = true
         }
         revTextureView = TextureView(this)
@@ -794,7 +794,7 @@ class MainActivity : AppCompatActivity() {
         finBodyContainer.addView(finTitle)
 
         val playerFrame = FrameLayout(this).apply {
-            background = pillDrawable("#030303", radiusDp = 22)
+            background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
             clipToOutline = true
         }
         finTextureView = TextureView(this)
@@ -950,6 +950,24 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.restoreResponses($quoted);", null)
     }
 
+    private fun restoreSessionUiInWeb() {
+        if (!sessionManager.hasRestorableUiState) {
+            sessionManager.markUiRestoreComplete()
+            return
+        }
+        val state = JSONObject().apply {
+            put("screenId", sessionManager.lastUiScreenId)
+            put("sceneIndex", sessionManager.lastSceneIndex)
+            put("templateId", sessionManager.templateId)
+            put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
+            put("responses", JSONObject(sessionManager.responses as Map<*, *>))
+        }
+        val quoted = JSONObject.quote(state.toString())
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quoted);"
+        ) { sessionManager.markUiRestoreComplete() }
+    }
+
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
         val pkg = loadedPackage
         if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
@@ -970,10 +988,10 @@ class MainActivity : AppCompatActivity() {
                 "APPROCHE-TOI ET RESTE STABLE.",
                 "LAISSE DE LA PLACE POUR LE TEXTE DE FIN."
             ) else if (sessionManager.templateId.endsWith("-T2")) listOf(
-                "MONTRE LE POINT DE DÉPART DE LA PRESTATION.",
-                "FILME UN SEUL GESTE QUE L’ON PEUT BIEN SUIVRE.",
-                "MONTRE DE PRÈS LE DÉTAIL À FAIRE REMARQUER.",
-                "MONTRE LE RÉSULTAT SUR LA MÊME PERSONNE ET LA MÊME ZONE."
+                "MONTRE TON SALON OU TON ESPACE DE BEAUTÉ.",
+                "FILME NATURELLEMENT UN GESTE DE LA PRESTATION.",
+                "MONTRE UN DÉTAIL DE TON TRAVAIL SANS ACCÉLÉRER.",
+                "MONTRE LE RÉSULTAT ET GARDE LE TÉLÉPHONE STABLE."
             ) else listOf(
                 "AVANT DE COMMENCER, MONTRE LA PERSONNE OU LA ZONE CONCERNÉE.",
                 "FILME TES MAINS PENDANT LA PRESTATION.",
@@ -989,7 +1007,7 @@ class MainActivity : AppCompatActivity() {
         val beautyTitles = when {
             !beautyCaptureOnly -> null
             beautyT4 -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
-            sessionManager.templateId.endsWith("-T2") -> listOf("DÉPART", "GESTE", "DÉTAIL", "RÉSULTAT")
+            sessionManager.templateId.endsWith("-T2") -> listOf("LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
             else -> listOf("AVANT LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
         }
         return SceneCaptureGuideSpec(
@@ -1019,6 +1037,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         activeSceneIndex = sceneIndex
+        sessionManager.recordUiScreen("s-capture")
+        sessionManager.recordUiScene(sceneIndex)
         sessionManager.onGuideVisited(sceneIndex)
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
@@ -1227,6 +1247,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         activeSceneIndex = sceneIndex
+        sessionManager.recordUiScreen("s-capture")
+        sessionManager.recordUiScene(sceneIndex)
         guideAudioPlayer.stopAndReset()
         cameraRecorder.unbind()
         showOverlay(OverlayState.REVIEW)
@@ -1320,6 +1342,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun returnToSceneGuide(sceneIndex: Int) {
+        activeSceneIndex = sceneIndex.coerceIn(0, 3)
+        sessionManager.recordUiScreen("s-capture")
+        sessionManager.recordUiScene(activeSceneIndex)
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         mediaPlayer.release()
         cameraRecorder.unbind()
@@ -1624,6 +1649,7 @@ class MainActivity : AppCompatActivity() {
             mainHandler.post {
                 pushSystemInsetsToWeb()
                 pushSavedResponsesToWeb()
+                restoreSessionUiInWeb()
                 guideAudioPlayer.onHostResume()
             }
         }
@@ -1632,6 +1658,7 @@ class MainActivity : AppCompatActivity() {
         fun onScreenChanged(screenId: String) {
             mainHandler.post {
                 currentWebScreenId = screenId
+                sessionManager.recordUiScreen(screenId)
                 if (screenId != "s-capture") {
                     guideAudioPlayer.stopAndReset()
                 }

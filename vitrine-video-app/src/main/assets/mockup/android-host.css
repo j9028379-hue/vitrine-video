@@ -13,6 +13,16 @@
   box-sizing: border-box;
 }
 
+/* Remove WebView's default blue flash on touch; explicit focus-visible outlines remain intact. */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html,
 body {
   width: 100% !important;

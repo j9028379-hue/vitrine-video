@@ -69,7 +69,7 @@ class T2AudioAndNonRegressionTest {
     @Test
     fun beautyT2ProfileMeasuresDeclaredOpenAndUnderVoiceMusicGains() {
         val pkg = TemplatePackageLoader.importZip(
-            TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip"),
+            TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip"),
             kotlin.io.path.createTempDirectory("beauty-t2-audio-profile").toFile(),
             TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
         )

@@ -43,12 +43,12 @@ object TemplateCatalogue {
         BEAUTY_COIFFEUSE_T1, BEAUTY_COIFFEUSE_T2, BEAUTY_COIFFEUSE_T4,
         BEAUTY_ESTHETICIENNE_T1, BEAUTY_ESTHETICIENNE_T2, BEAUTY_ESTHETICIENNE_T4
     )
-    val BEAUTY_RENDERABLE_T2_IDS: Set<String> = setOf(BEAUTY_COIFFEUR_T2)
+    val BEAUTY_RENDERABLE_T2_IDS: Set<String> = setOf(
+        BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUSE_T2, BEAUTY_ESTHETICIENNE_T2
+    )
 
     val BEAUTY_CAPTURE_ONLY_IDS: Set<String> = setOf(
-        BEAUTY_COIFFEUR_T4,
-        BEAUTY_COIFFEUSE_T2, BEAUTY_COIFFEUSE_T4,
-        BEAUTY_ESTHETICIENNE_T2, BEAUTY_ESTHETICIENNE_T4
+        BEAUTY_COIFFEUR_T4, BEAUTY_COIFFEUSE_T4, BEAUTY_ESTHETICIENNE_T4
     )
 
     val BEAUTY_RENDERABLE_T1_IDS: Set<String> = setOf(
@@ -75,7 +75,8 @@ object TemplateCatalogue {
         RESTAURATION_T5 -> "Formule, combo et offre"
         BEAUTY_T1_PACKAGE_ID,
         BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1,
-        BEAUTY_COIFFEUR_T2 -> if (french) "Ma vidéo beauté" else "My beauty video"
+        BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUSE_T2, BEAUTY_ESTHETICIENNE_T2 ->
+            if (french) "Ma vidéo beauté" else "My beauty video"
         in BEAUTY_CAPTURE_ONLY_IDS -> if (french) "Guide de capture beauté" else "Beauty capture guide"
         else -> if (french) "Votre vidéo" else "Your video"
     }

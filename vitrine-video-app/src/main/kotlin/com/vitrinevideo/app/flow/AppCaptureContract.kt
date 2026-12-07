@@ -119,6 +119,8 @@ object MockupResponseMapper {
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
             TemplateCatalogue.BEAUTY_COIFFEUR_T2,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2,
             TemplateCatalogue.BEAUTY_T2_PACKAGE_ID -> {
                 // Beauté T2 is intentionally a four-answer contract; no hidden consent,
                 // channel, or price-mode response can enter its RenderJob.

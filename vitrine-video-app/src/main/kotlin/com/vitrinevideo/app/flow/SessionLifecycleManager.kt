@@ -53,6 +53,13 @@ class SessionLifecycleManager(
         private set
     var status: CreationSessionStatus = CreationSessionStatus.DRAFT
         private set
+    var lastUiScreenId: String = "s-intro"
+        private set
+    var lastSceneIndex: Int = 0
+        private set
+    var hasRestorableUiState: Boolean = false
+        private set
+    private var uiRestorePending: Boolean = false
 
     val responses: MutableMap<String, String> = linkedMapOf()
     val progression: CaptureProgressionStateMachine =
@@ -74,6 +81,7 @@ class SessionLifecycleManager(
         legacyCheckpointFile.delete()
 
         val restored = tryRestoreUnfinishedCheckpoint()
+        uiRestorePending = restored && hasRestorableUiState
         sweepOrphanedTempSessions(keepSessionId = if (restored) creationId else null)
         if (!restored) {
             startNewBlankSession(templateId)
@@ -84,6 +92,27 @@ class SessionLifecycleManager(
     fun getClosedSessionIds(): Set<String> = closedSessionIds.toSet()
 
     fun getConsumedCaptureHashes(): Set<String> = consumedCaptureHashes.toSet()
+
+    /** Persist the visible mockup screen without changing answers, captures, or session identity. */
+    fun recordUiScreen(screenId: String) {
+        if (uiRestorePending) return
+        if (screenId !in setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture")) return
+        lastUiScreenId = screenId
+        hasRestorableUiState = true
+        persistActiveCheckpoint()
+    }
+
+    /** Native camera/review overlays are restored safely to this scene's guide, never to an active recording. */
+    fun recordUiScene(sceneIndex: Int) {
+        if (uiRestorePending) return
+        lastSceneIndex = sceneIndex.coerceIn(0, 3)
+        hasRestorableUiState = true
+        persistActiveCheckpoint()
+    }
+
+    fun markUiRestoreComplete() {
+        uiRestorePending = false
+    }
 
     /**
      * Starts a blank session when the merchant explicitly selects a different template.
@@ -264,6 +293,10 @@ class SessionLifecycleManager(
         responses.clear()
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
+        lastUiScreenId = "s-intro"
+        lastSceneIndex = 0
+        hasRestorableUiState = false
+        uiRestorePending = false
         return completedId
     }
 
@@ -283,6 +316,10 @@ class SessionLifecycleManager(
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
+        lastUiScreenId = "s-intro"
+        lastSceneIndex = 0
+        hasRestorableUiState = false
+        uiRestorePending = false
     }
 
     fun persistActiveCheckpoint() {
@@ -304,6 +341,8 @@ class SessionLifecycleManager(
                 put("creation_id", creationId)
                 put("template_id", templateId)
                 put("status", status.name)
+                put("screen_id", lastUiScreenId)
+                put("scene_index", lastSceneIndex)
                 put("session_state", mappedState.name)
                 put("responses", JSONObject().apply {
                     for ((k, v) in responses) put(k, v)
@@ -350,6 +389,11 @@ class SessionLifecycleManager(
 
             creationId = savedId
             templateId = obj.optString("template_id", "COMMERCE-T3")
+            lastUiScreenId = obj.optString("screen_id", "s-intro")
+                .takeIf { it in setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture") }
+                ?: "s-intro"
+            lastSceneIndex = obj.optInt("scene_index", 0).coerceIn(0, 3)
+            hasRestorableUiState = obj.has("screen_id")
             status = runCatching { CreationSessionStatus.valueOf(savedStatus) }
                 .getOrDefault(CreationSessionStatus.DRAFT)
 

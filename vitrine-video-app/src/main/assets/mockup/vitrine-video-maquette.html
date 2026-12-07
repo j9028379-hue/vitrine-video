@@ -2596,6 +2596,28 @@ body{
       state.selectedFormat = null;
       applyFormatCards();
       applyQuestionTemplate();
+    },
+    restoreSessionState: (saved) => {
+      if (!saved || typeof saved !== "object") return;
+      const id = String(saved.templateId || "");
+      const beauty = id.startsWith("BEAUTE-");
+      const restoration = id.startsWith("RESTAURATION-");
+      const format = beauty ? (id.endsWith("-T1") ? "b1" : id.endsWith("-T4") ? "b4" : "b2")
+        : restoration ? (id.endsWith("-T1") ? "r1" : id.endsWith("-T2") ? "r2" : id.endsWith("-T5") ? "r4" : "r3")
+        : (id.endsWith("-T1") ? "t1" : id.endsWith("-T2") ? "t2" : id.endsWith("-T4") ? "t4" : "t3");
+      state.sector = beauty ? "beaute" : restoration ? "restauration" : "commerce";
+      state.specialty = id.includes("COIFFEUSE") ? "coiffeuse" : id.includes("ESTHETICIENNE") ? "estheticienne" : "coiffeur";
+      state.format = format;
+      state.selectedFormat = format;
+      applyFormatCards();
+      syncBeautySpecialtySelection();
+      applyQuestionTemplate();
+      if (saved.screenId === "s-capture") {
+        if (saved.allScenesValidated) window.__vitrineFlow.setBeautyCaptureComplete();
+        else window.__vitrineFlow.setSceneStage(Number(saved.sceneIndex) || 0, "guide");
+      } else if (ORDER.includes(saved.screenId)) {
+        goTo(saved.screenId, true);
+      }
     }
   };
 })();

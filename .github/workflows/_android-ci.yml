@@ -37,25 +37,10 @@ jobs:
       - name: Verify protected baseline packages remain byte-for-byte unchanged
         run: python3 tools/verify_protected_package_hashes.py
 
-      - name: Verify pinned Beauté T2 engineering source and preserve the full layer map
+      - name: Rebuild and verify the independent T3-based Beauté T2 runtime package and music
         run: |
-          python3 tools/beauty_t2_source_audit.py --out ci-artifacts/beauty-t2-source
-          (cd tools && python3 -m unittest test_beauty_t2_source_audit.py)
-          mkdir -p "$RUNNER_TEMP/beauty-t2-source"
-          unzip -q integration-sources/beauty-t2/T2-ingenierie-sans-videos.zip -d "$RUNNER_TEMP/beauty-t2-source"
-          cd "$RUNNER_TEMP/beauty-t2-source/T2"
-          python3 -m pip install --quiet -r tools/qa-requirements.txt
-          python3 tools/verify-contracts.py
-          node tools/test-production.mjs
-          node tools/test-reponses-motion.mjs
-          node tools/test-liaison-outil.mjs
-
-      - name: Rebuild and verify the four sealed BEAUTE-T2 music resources
-        run: |
-          python3 tools/build_beauty_t2_music_library.py
-          (cd tools && python3 -m unittest test_beauty_t2_music_library.py)
-          python3 tools/build_beauty_t2_runtime_package.py
-          git diff --exit-code -- vitrine-video-app/src/main/assets/music/BEAUTE-T2/2.0.4-rc.1 vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip
+          python3 tools/build_beauty_t2_t3_adaptation.py
+          python3 tools/verify_beauty_t2_t3_adaptation.py
 
       - name: Verify COMMERCE-T2 package, manifest, vault and mix
         run: python3 tools/verify_t2_integrity.py
@@ -364,7 +349,7 @@ jobs:
           python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt
           python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY" | tee ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt
           python3 tools/verify_beauty_t1_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T1_APK_AUDIT.txt
-          python3 tools/verify_beauty_t2_apk.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T2_APK_AUDIT.txt
+          python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY" | tee ci-artifacts/BEAUTE_T2_APK_AUDIT.txt
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4
@@ -492,7 +477,7 @@ jobs:
           cp vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           cp -a vitrine-video-app/src/main/assets/music/RESTAURATION-T1 ci-artifacts/android-t1/t1_render_fixture/music/
           python3 tools/generate_android_t1_render_fixtures.py
-          cp vitrine-video-app/src/main/assets/packages/BEAUTE-T2-2.0.4-rc.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
+          cp vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           mkdir -p ci-artifacts/android-t1/t1_render_fixture/music
           cp -a vitrine-video-app/src/main/assets/music/BEAUTE-T2 ci-artifacts/android-t1/t1_render_fixture/music/
           find ci-artifacts/android-t1/t1_render_fixture -type f -printf '%P %s bytes\n' | sort
