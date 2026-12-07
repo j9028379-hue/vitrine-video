@@ -57,7 +57,7 @@ class VitrineT1PipelineComparisonInstrumentedTest {
                 ),
                 outputDirectoryName = "beauty-t2"
             )
-            assertEquals("SUCCESS", rendered.optString("render_status"))
+            assertEquals("Beauté T2 render failed: $rendered", "SUCCESS", rendered.optString("render_status"))
             assertTrue(rendered.getInt("segment_count") > 0)
             assertTrue(rendered.getInt("layer_count") > 0)
             assertTrue(rendered.getInt("impact_count") >= 0)
