@@ -67,34 +67,89 @@ def main():
             "no_generated_contact_or_price": True,
         },
     })
-    c["scenes"] = [
-        {"id":"S1", "prise":"capture_validee_S1", "titre":"Découvrir", "sortie_s":[0.0,6.0], "capture_s":5.0, "source_s":[0.0,5.0], "textes":["{salon}","VOTRE ACTIVITÉ"]},
-        {"id":"S2", "prise":"capture_validee_S2", "titre":"Présenter", "sortie_s":[6.0,14.0], "capture_s":12.0, "source_s":[0.0,12.0], "textes":["{prix}"]},
-        {"id":"S3", "prise":"capture_validee_S3", "titre":"Détail", "sortie_s":[14.0,21.0], "capture_s":7.0, "source_s":[0.0,7.0], "textes":["{ville}"]},
-        {"id":"S4", "prise":"capture_validee_S4", "titre":"Terminer", "sortie_s":[21.0,30.0], "capture_s":6.0, "source_s":[0.0,6.0], "textes":["{salon}","{contact}"]},
-    ]
-    # Keep the reference package's 30 s composition and shot cadence. The full 5/12/7/6 s
-    # camera takes map to the 6/8/7/9 s picture beats with picture-only rate changes; the
-    # independent audio composer below always lays speech at its captured 1x sample clock.
-    ranges = [(0,180,150,5,6),(180,420,360,12,8),(420,630,210,7,7),(630,900,180,6,9)]
-    plans=[]
-    for i,(out_a,out_b,src_frames,capture_s,output_s) in enumerate(ranges,1):
-        speed=capture_s/output_s
-        source_out=int((out_b-out_a-1)*speed)//1+1
-        plans.append({"id":f"B4_P{i:02d}","scene":f"S{i}","out_start_f":out_a,"out_end_f_exclusive":out_b,
-                      "source_in_f":0,"source_out_f_exclusive":int(source_out),"playback_speed":speed,
-                      "zoom":{"start":1.0,"end":1.035,"easing":"easeInOutSine"},
-                      "anchor_normalized":[0.5,0.5]})
+    # Keep every scene's voice and picture on that scene's own CameraX clock. The
+    # approved guide takes are 5/12/7/6 s, so the Beauty copy uses those same output
+    # durations; this preserves the 30 s overall cadence without speed-changing speech
+    # or requiring longer/shorter camera takes. Retiming maps the source's 14 shot beats
+    # and its declared effect timeline piecewise into those four scene windows.
+    source_bounds = [0, 180, 420, 630, 900]  # Restauration T1's approved 6/8/7/9 s scene boundaries at 30 fps
+    capture_frames = [150, 360, 210, 180]
+    output_bounds = [0]
+    for duration in capture_frames:
+        output_bounds.append(output_bounds[-1] + duration)
+
+    def retime_frame(frame: int) -> int:
+        frame = max(0, min(900, int(frame)))
+        for scene_index in range(4):
+            src_a, src_b = source_bounds[scene_index:scene_index + 2]
+            if frame <= src_b or scene_index == 3:
+                dst_a, dst_b = output_bounds[scene_index:scene_index + 2]
+                return round(dst_a + (frame - src_a) * (dst_b - dst_a) / (src_b - src_a))
+        return 900
+
+    scene_titles = ["Découvrir", "Présenter", "Détail", "Terminer"]
+    c["scenes"] = []
+    for i, title in enumerate(scene_titles):
+        start, end = output_bounds[i] / 30.0, output_bounds[i + 1] / 30.0
+        duration = capture_frames[i] / 30.0
+        c["scenes"].append({"id": f"S{i + 1}", "prise": f"capture_validee_S{i + 1}",
+            "titre": title, "sortie_s": [start, end], "capture_s": duration,
+            "source_s": [0.0, duration], "textes": ["{salon}", "{prix}", "{ville}", "{contact}"]})
+
+    original_plans = c["plans"]
+    plans = []
+    for original in original_plans:
+        scene_index = int(original["scene"][1:]) - 1
+        src_scene_start = source_bounds[scene_index]
+        out_scene_start = output_bounds[scene_index]
+        src_scene_duration = source_bounds[scene_index + 1] - src_scene_start
+        out_scene_duration = capture_frames[scene_index]
+        out_start = round(out_scene_start + (original["out_start_f"] - src_scene_start) * out_scene_duration / src_scene_duration)
+        out_end = round(out_scene_start + (original["out_end_f_exclusive"] - src_scene_start) * out_scene_duration / src_scene_duration)
+        local_in = out_start - out_scene_start
+        local_out = out_end - out_scene_start
+        plans.append({**original, "id": f"B4_{original['id']}",
+            "out_start_f": out_start, "out_end_f_exclusive": out_end,
+            "source_in_f": local_in, "source_out_f_exclusive": local_out,
+            "playback_speed": 1.0})
     c["plans"] = plans
+
+    def retime_effect(effect):
+        mapped = dict(effect)
+        for key in ("start_f", "end_f_exclusive"):
+            if key in mapped:
+                mapped[key] = retime_frame(mapped[key])
+        for key in ("opacity_keyframes", "alpha_keyframes"):
+            if key in mapped:
+                mapped[key] = [[retime_frame(point[0]), *point[1:]] for point in mapped[key]]
+        mapped["end_f_exclusive"] = max(mapped.get("start_f", 0) + 1, mapped.get("end_f_exclusive", 1))
+        return mapped
+
+    # All 32 declared composite effects from the source remain declarative and are
+    # retimed with their reference scenes. Their actual renderer coverage is separately
+    # reported by the package verifier; unsupported source-only effects are not invented.
     c["effets"] = []
-    c["visual_effects"] = []
-    c["source_effect_events"] = []
+    c["visual_effects"] = [retime_effect(effect) for effect in c.get("visual_effects", [])]
+    def retime_source_event(event):
+        mapped = dict(event)
+        cut = event["cut_f"]
+        scene_index = next((i for i in range(4) if cut <= source_bounds[i + 1]), 3)
+        scale = capture_frames[scene_index] / (source_bounds[scene_index + 1] - source_bounds[scene_index])
+        mapped["cut_f"] = retime_frame(cut)
+        for key in ("pre_frames", "post_frames"):
+            if key in mapped:
+                mapped[key] = max(1, round(mapped[key] * scale))
+        if "stable_after_f" in mapped:
+            mapped["stable_after_f"] = retime_frame(mapped["stable_after_f"])
+        return mapped
+
+    c["source_effect_events"] = [retime_source_event(event) for event in c.get("source_effect_events", [])]
     c["text_motion_source"] = {"graphics":[
         {"id":"B4_ACTIVITY","motion":"left_to_right_mask_plus_soft_rise","start_f":20,"reveal_end_f":40,"end_f_exclusive":150},
-                {"id":"B4_STARTING_PRICE","motion":"left_to_right_mask_plus_soft_rise","start_f":205,"reveal_end_f":225,"end_f_exclusive":380},
-        {"id":"B4_CITY","motion":"left_to_right_mask_plus_soft_rise","start_f":450,"reveal_end_f":470,"end_f_exclusive":610},
-        {"id":"B4_BUSINESS","motion":"left_to_right_mask_plus_soft_rise","start_f":660,"reveal_end_f":680,"end_f_exclusive":880},
-        {"id":"B4_CONTACT","motion":"left_to_right_mask_plus_soft_rise","start_f":660,"reveal_end_f":680,"end_f_exclusive":880}],"legibility":{"scrims":{}}}
+        {"id":"B4_STARTING_PRICE","motion":"left_to_right_mask_plus_soft_rise","start_f":185,"reveal_end_f":215,"end_f_exclusive":480},
+        {"id":"B4_CITY","motion":"left_to_right_mask_plus_soft_rise","start_f":540,"reveal_end_f":560,"end_f_exclusive":700},
+        {"id":"B4_BUSINESS","motion":"left_to_right_mask_plus_soft_rise","start_f":740,"reveal_end_f":760,"end_f_exclusive":887},
+        {"id":"B4_CONTACT","motion":"left_to_right_mask_plus_soft_rise","start_f":740,"reveal_end_f":760,"end_f_exclusive":887}],"legibility":{"scrims":{}}}
     # Reusable typography and measured font hashes remain from the source; only dynamic text
     # bindings are rebuilt to exclude restaurant fields and empty optional contact/price values.
     layers=[]
@@ -106,11 +161,11 @@ def main():
             "interligne_ratio":0.98,"police":font,"poids":400,"id":ident,"texte":text,
             "centre":[360.0,y]})
     layer("S1", 20, 150, "B4_ACTIVITY", "{salon}", 382, 76)
-    layer("S2", 205, 380, "B4_STARTING_PRICE", "{prix}", 810, 84)
+    layer("S2", 185, 480, "B4_STARTING_PRICE", "{prix}", 810, 84)
     layers[-1]["first_non_empty_binding"]=True
-    layer("S3", 450, 610, "B4_CITY", "{ville}", 930, 52, "#FBF7EE", "display_serif", 1)
-    layer("S4", 660, 880, "B4_BUSINESS", "{salon}", 800, 60)
-    layer("S4", 660, 880, "B4_CONTACT", "{contact}", 910, 34, "#FBF7EE", "light_sans", 2)
+    layer("S3", 540, 700, "B4_CITY", "{ville}", 930, 52, "#FBF7EE", "display_serif", 1)
+    layer("S4", 740, 887, "B4_BUSINESS", "{salon}", 800, 60)
+    layer("S4", 740, 887, "B4_CONTACT", "{contact}", 910, 34, "#FBF7EE", "light_sans", 2)
     layers[-1]["sans_prefixe_whatsapp"]=True
     c["calques"] = layers
     c["capture_stable_screens"] = []

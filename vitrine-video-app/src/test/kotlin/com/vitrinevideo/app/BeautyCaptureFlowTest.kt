@@ -144,9 +144,14 @@ class BeautyCaptureFlowTest {
         assertTrue(loaded.acceptsSessionTemplateId(TemplateCatalogue.BEAUTY_COIFFEUSE_T4))
         assertTrue(loaded.acceptsSessionTemplateId(TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4))
         assertEquals(listOf(5, 12, 7, 6), loaded.captureGuides.map { it.durationSec })
-        assertEquals(listOf(6, 8, 7, 9), loaded.renderPlan.scenes.map {
+        assertEquals(listOf(5, 12, 7, 6), loaded.renderPlan.scenes.map {
             (it.endFrameExcluded - it.startFrame) / loaded.renderPlan.fps
         })
+        assertEquals(listOf(3, 4, 3, 4), loaded.renderPlan.scenes.map { it.shots.size })
+        assertEquals(14, loaded.renderPlan.scenes.sumOf { it.shots.size })
+        assertEquals(32, loaded.renderPlan.visualEffects.size)
+        assertEquals(setOf("ZOOM", "VEIL", "BLURRED_OVERLAY"), loaded.renderPlan.visualEffects.map { it.kind.name }.toSet())
+        assertTrue(loaded.renderPlan.visualEffects.all { it.startFrame < it.endFrameExcluded })
         assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
         assertEquals(listOf(1, 2, 3, 4), loaded.audioProfile?.tracks?.map { it.number })
         assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.keys())

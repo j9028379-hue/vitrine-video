@@ -63,18 +63,80 @@ def audit(raw: bytes) -> tuple[str, int]:
             raise ValueError("Beauty scene titles changed")
         if [s.get("capture_s") for s in scenes] != [5.0, 12.0, 7.0, 6.0]:
             raise ValueError("capture durations must stay 5/12/7/6 seconds")
-        if [s.get("sortie_s") for s in scenes] != [[0.0,6.0],[6.0,14.0],[14.0,21.0],[21.0,30.0]]:
-            raise ValueError("T1-derived 6/8/7/9 output timing changed")
+        expected_ranges = [[0.0,5.0],[5.0,17.0],[17.0,24.0],[24.0,30.0]]
+        if [s.get("sortie_s") for s in scenes] != expected_ranges:
+            raise ValueError("scene picture windows must match each complete 5/12/7/6 s capture voice take")
+        if any(round(s["sortie_s"][1] - s["sortie_s"][0], 6) != s["capture_s"] for s in scenes):
+            raise ValueError("each image scene duration must equal its source capture duration")
         plans = contract.get("plans", [])
-        if len(plans) != 4:
-            raise ValueError("expected one continuous source shot per T4 scene")
-        for i, (plan, capture, output) in enumerate(zip(plans, [5,12,7,6], [6,8,7,9]), 1):
-            out_frames = output * 30
-            expected_source = int((out_frames - 1) * (capture / output)) + 1
-            if plan.get("scene") != f"S{i}" or plan.get("source_in_f") != 0:
-                raise ValueError(f"scene {i} source mapping is not continuous")
-            if plan.get("source_out_f_exclusive") != expected_source:
-                raise ValueError(f"scene {i} source-frame window doesn't cover its capture at picture-only speed")
+        source_plan_ids = [f"B4_P{i:02d}" for i in range(1,15)]
+        if len(plans) != 14 or [p.get("id") for p in plans] != source_plan_ids:
+            raise ValueError("Beauty T4 must retain the source's 14 ordered shot beats")
+        with zipfile.ZipFile(SOURCE) as source_zip:
+            source_contract = json.loads(source_zip.read("templates/restauration/restauration-t1/montage/contrat-candidat.json"))
+        for adapted, original in zip(plans, source_contract["plans"]):
+            if adapted.get("zoom") != original.get("zoom") or adapted.get("anchor_normalized") != original.get("anchor_normalized"):
+                raise ValueError(f"reference shot framing/motion changed: {original['id']}")
+        expected_shots_per_scene = [3,4,3,4]
+        for i, count in enumerate(expected_shots_per_scene, 1):
+            scene_plans = [p for p in plans if p.get("scene") == f"S{i}"]
+            if len(scene_plans) != count:
+                raise ValueError(f"scene {i} no longer follows the reference's {count}-shot rhythm")
+            cursor = 0
+            for plan in scene_plans:
+                duration = plan["out_end_f_exclusive"] - plan["out_start_f"]
+                if plan.get("source_in_f") != cursor or plan.get("source_out_f_exclusive") - plan.get("source_in_f") != duration:
+                    raise ValueError(f"scene {i} has a discontinuous or rate-changed source shot")
+                if plan.get("playback_speed") != 1.0:
+                    raise ValueError(f"scene {i} changes picture capture speed")
+                cursor += duration
+            if cursor != round(scenes[i-1]["capture_s"] * 30):
+                raise ValueError(f"scene {i} does not cover its full capture window")
+        effects = contract.get("visual_effects", [])
+        if len(effects) != 32:
+            raise ValueError(f"expected all 32 reference effect declarations, got {len(effects)}")
+        supported_kinds = {"ZOOM", "VEIL", "GLOW", "FREEZE_CROSSFADE", "BLURRED_OVERLAY", "SCRIM", "FINAL_FADE"}
+        unsupported = [e.get("id") for e in effects if e.get("kind") not in supported_kinds]
+        if unsupported:
+            raise ValueError(f"declared effects unsupported by the shared render contract: {unsupported}")
+        source_effects = source_contract.get("visual_effects", [])
+        if [e.get("id") for e in effects] != [e.get("id") for e in source_effects]:
+            raise ValueError("Beauty T4 changed the source's 32 named effect declarations")
+        frame_fields = {"start_f", "end_f_exclusive", "opacity_keyframes", "alpha_keyframes"}
+        for adapted, original in zip(effects, source_effects):
+            if {k: v for k, v in adapted.items() if k not in frame_fields} != {
+                k: v for k, v in original.items() if k not in frame_fields
+            }:
+                raise ValueError(f"effect appearance/curve properties changed: {original['id']}")
+        if [e.get("name") for e in contract.get("source_effect_events", [])] != [
+            e.get("name") for e in source_contract.get("source_effect_events", [])
+        ]:
+            raise ValueError("source effect-event names/order changed")
+        if contract.get("polices") != source_contract.get("polices") or contract.get("font_hashes") != source_contract.get("font_hashes"):
+            raise ValueError("approved reference typography/font identities changed")
+        for effect in effects:
+            if effect.get("start_f", -1) < 0 or effect.get("end_f_exclusive", 0) > 900 or effect.get("end_f_exclusive", 0) <= effect.get("start_f", 0):
+                raise ValueError(f"retimed effect has invalid frame window: {effect.get('id')}")
+            for key in ("opacity_keyframes", "alpha_keyframes"):
+                for point in effect.get(key, []):
+                    if point[0] < 0 or point[0] >= 900:
+                        raise ValueError(f"retimed effect keyframe outside output: {effect.get('id')}")
+        # Mirror the shared renderer's active-effect selection (first active item per
+        # EffectKind) to distinguish declarations that can reach a rendered frame from
+        # those shadowed by another same-kind effect. This is code-path coverage, not a
+        # claim of visually inspecting the resulting pixels on an emulator/device.
+        selected_frames = {e["id"]: 0 for e in effects}
+        for frame in range(900):
+            active = [e for e in effects if e["start_f"] <= frame < e["end_f_exclusive"]]
+            selected_by_kind = set()
+            for effect in active:
+                if effect["kind"] not in selected_by_kind:
+                    selected_frames[effect["id"]] += 1
+                    selected_by_kind.add(effect["kind"])
+        unreachable = [effect_id for effect_id, frames in selected_frames.items() if frames == 0]
+        if unreachable:
+            raise ValueError(f"declared effects shadowed for their entire duration: {unreachable}")
+        print(f"EFFECT_AUDIT=32 declared; {len(selected_frames) - len(unreachable)} reach the shared renderer's per-kind frame selector; GL output still needs emulator/frame review")
         fields = json.loads(z.read(f"{root}/form/questions.json"))["champs"]
         if [x.get("cle") for x in fields] != ["salon","ville","contact","prix"] or [x.get("obligatoire") for x in fields] != [True,True,True,False]:
             raise ValueError("form must have only business/city/contact required and price optional")
@@ -153,7 +215,7 @@ def main() -> int:
             if audit(embedded)!=(digest,size): raise ValueError("embedded package audit mismatch")
             print(f"APK_BYTES={apk.stat().st_size} APK_SHA256={sha(apk.read_bytes())}")
         print(f"BEAUTE_T4_PACKAGE_BYTES={size} BEAUTE_T4_PACKAGE_SHA256={digest}")
-        print("FOUR_SCENES=5/12/7/6 capture -> 6/8/7/9 picture; merchant voice 1x; four shared music tracks; no duplicated vaults")
+        print("FOUR_SCENES=5/12/7/6 capture -> matching 5/12/7/6 picture; 14 inherited shot beats; merchant voice 1x; four shared music tracks; no duplicated vaults")
         print("BEAUTE T4 PACKAGE AUDIT PASSED (static package check only)")
         return 0
     except (OSError, ValueError, KeyError, json.JSONDecodeError, zipfile.BadZipFile) as exc:

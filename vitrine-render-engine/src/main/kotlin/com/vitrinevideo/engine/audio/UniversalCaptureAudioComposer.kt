@@ -69,10 +69,10 @@ internal object UniversalCaptureAudioComposer {
 
             RandomAccessFile(output, "rw").use { wav ->
                 if (isBeautyT4) {
-                    // T4 capture prompts total exactly 30 s (5/12/7/6), while its picture beats
-                    // retain the reusable 6/8/7/9 s source montage. Keep the CameraX voice track
-                    // on a continuous 1x capture-time clock so no speaker is pitch-shifted or
-                    // truncated merely to force voice to follow picture-only speed changes.
+                    // Beauty T4's picture scenes are retimed to the four approved 5/12/7/6 s
+                    // capture guides. Lay each CameraX voice take into the same scene window at
+                    // its captured sample clock (1x); no speech stretching or guide-duration edits
+                    // are needed to synchronize the scene's complete voice and images.
                     val sceneDurations = plan.scenes.map { scene ->
                         val captureUs = scene.minCaptureDurationUs
                             ?: throw IllegalArgumentException("Durée de prise absente pour ${scene.id}")
@@ -138,7 +138,7 @@ internal object UniversalCaptureAudioComposer {
         }
     }
 
-    /** 1x sequential voice windows, independent of picture edit durations; testable without Media3. */
+    /** Scene-local 1x voice windows; testable without Media3. */
     internal fun beautyT4VoiceOutputWindows(sceneDurationFrames: List<Int>, totalFrames: Int): List<IntRange> {
         require(sceneDurationFrames.isNotEmpty() && sceneDurationFrames.all { it > 0 }) {
             "Durées de prises Beauté T4 absentes ou invalides"

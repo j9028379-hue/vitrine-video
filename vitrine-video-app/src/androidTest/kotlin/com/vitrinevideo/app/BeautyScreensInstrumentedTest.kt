@@ -64,6 +64,16 @@ class BeautyScreensInstrumentedTest {
     private fun capture(name: String) {
         val bitmap: Bitmap = instrumentation.uiAutomation.takeScreenshot()
             ?: error("Android UiAutomation returned no screenshot for $name")
+        for ((x, y) in listOf(
+            4 to 4, bitmap.width - 5 to 4,
+            4 to bitmap.height - 5, bitmap.width - 5 to bitmap.height - 5
+        )) {
+            val pixel = bitmap.getPixel(x, y)
+            assertFalse(
+                "$name has a near-black visible display corner at ($x,$y): ${Color.red(pixel)},${Color.green(pixel)},${Color.blue(pixel)}",
+                Color.red(pixel) < 40 && Color.green(pixel) < 40 && Color.blue(pixel) < 40
+            )
+        }
         val context = instrumentation.targetContext
         val directory = File(context.filesDir, "beauty-ui-evidence")
         check(directory.mkdirs() || directory.isDirectory)
@@ -86,6 +96,9 @@ class BeautyScreensInstrumentedTest {
             assertEquals(original.width, derivative.width)
             assertEquals(original.height, derivative.height)
             assertEquals("Only the Android derivative rounds the screen corners", 0, Color.alpha(derivative.getPixel(0, 0)))
+            for ((x, y) in listOf(0 to 0, 860 to 0, 0 to 1826, 860 to 1826, 10 to 10, 850 to 10, 10 to 1816, 850 to 1816)) {
+                assertEquals("Android image corner must reveal the host background at ($x,$y)", 0, Color.alpha(derivative.getPixel(x, y)))
+            }
             assertEquals(255, Color.alpha(derivative.getPixel(430, 900)))
             for ((x, y) in listOf(46 to 700, 46 to 800, 46 to 900, 46 to 1000)) {
                 val color = derivative.getPixel(x, y)
@@ -147,6 +160,8 @@ class BeautyScreensInstrumentedTest {
             evaluate(webView, "window.__vitrineFlow.goTo('s-lang',false);document.querySelector('.lang-card[data-lang=\\\"fr\\\"]').click();document.querySelector('#lang-next').click();'ok'")
             waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-intro")
             Thread.sleep(2_900) // Let the official splash auto-advance finish before entering the test flow.
+            assertEquals("s-intro", evaluate(webView, "window.__vitrineFlow.getState().screenId"))
+            capture("beauty-home-intro.png")
             assertEquals("s-sector", evaluate(webView, "(window.__vitrineFlow.goTo('s-sector',false), 's-sector')"))
             evaluate(webView, "document.querySelector('#s-sector .card[data-sector=\\\"beaute\\\"]').click(); 'ok'")
             waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-specialty")
