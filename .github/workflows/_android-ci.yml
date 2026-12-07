@@ -409,17 +409,29 @@ jobs:
       - name: Prepare standalone Release APK and provenance
         run: |
           set -euo pipefail
-          RELEASE_APK=$(find ci-delivery/source -maxdepth 1 -type f -name 'VitrineVideo-release*.apk' -print -quit)
+          echo "Downloaded APK evidence files:"
+          find ci-delivery/source -type f -printf '%P %s bytes\\n' | sort
+          RELEASE_APK=$(find ci-delivery/source -type f -name 'VitrineVideo-release*.apk' -print -quit)
           test -n "$RELEASE_APK" && test -s "$RELEASE_APK"
           mkdir -p ci-delivery/release-only
           cp "$RELEASE_APK" ci-delivery/release-only/VitrineVideo-release.apk
-          cp ci-delivery/source/SHA256SUMS.txt ci-delivery/release-only/SHA256SUMS-all-apks.txt
-          cp ci-delivery/source/RESTAURATION_T3_APK_AUDIT.txt ci-delivery/release-only/
-          cp ci-delivery/source/RESTAURATION_T1_APK_AUDIT.txt ci-delivery/release-only/
-          cp ci-delivery/source/BEAUTE_T1_APK_AUDIT.txt ci-delivery/release-only/
-          cp ci-delivery/source/BEAUTE_T2_APK_AUDIT.txt ci-delivery/release-only/
-          cp ci-delivery/source/BEAUTE_T4_APK_AUDIT.txt ci-delivery/release-only/
-          cp ci-delivery/source/PROTECTED_PACKAGES_APK_AUDIT.txt ci-delivery/release-only/
+          copy_evidence() {
+            local name=$1 source
+            source=$(find ci-delivery/source -type f -name "$name" -print -quit)
+            if [[ -z "$source" || ! -s "$source" ]]; then
+              echo "Required APK evidence file missing: $name" >&2
+              return 1
+            fi
+            cp "$source" "ci-delivery/release-only/$name"
+          }
+          copy_evidence SHA256SUMS.txt
+          mv ci-delivery/release-only/SHA256SUMS.txt ci-delivery/release-only/SHA256SUMS-all-apks.txt
+          copy_evidence RESTAURATION_T3_APK_AUDIT.txt
+          copy_evidence RESTAURATION_T1_APK_AUDIT.txt
+          copy_evidence BEAUTE_T1_APK_AUDIT.txt
+          copy_evidence BEAUTE_T2_APK_AUDIT.txt
+          copy_evidence BEAUTE_T4_APK_AUDIT.txt
+          copy_evidence PROTECTED_PACKAGES_APK_AUDIT.txt
           {
             echo "workflow_run=$GITHUB_RUN_ID"
             echo "commit=$GITHUB_SHA"
@@ -505,7 +517,7 @@ jobs:
           sudo apt-get install --yes --no-install-recommends ffmpeg
           mkdir -p ci-artifacts/android-t1/t1_render_fixture/packages ci-artifacts/android-t1/t1_render_fixture/music
           cp vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
-          cp vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
+          cp test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           cp -a vitrine-video-app/src/main/assets/music/RESTAURATION-T1 ci-artifacts/android-t1/t1_render_fixture/music/
           python3 tools/generate_android_t1_render_fixtures.py
           cp vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
