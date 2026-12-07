@@ -81,6 +81,12 @@ class Media3RenderPipeline(
                 musicPcmFile, mixConfig, tempMp4Out, onProgressPercent
             )
         }
+        val isBeautyT2 = plan.templateId == "BEAUTE-T2"
+        if (isBeautyT2) {
+            require(config.audioSampleRateHz == 48_000 && config.audioChannels == 2) {
+                "Beauté T2 exige une sortie audio PCM 16 bits 48 kHz stéréo"
+            }
+        }
         val timeline = TimelineEngine(plan)
         val effectiveMixConfig = mixConfig.copy(
             includeCaptureVoice = mixConfig.includeCaptureVoice && plan.includeCaptureAudio
@@ -137,9 +143,13 @@ class Media3RenderPipeline(
         }
         VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { videoEffects += it }
 
-        val audioProcessors = listOf<AudioProcessor>(
-            VitrineAudioProcessor(musicPcmFile, effectiveMixConfig, config.audioSampleRateHz)
+        val mixer = VitrineAudioProcessor(
+            musicPcmFile,
+            effectiveMixConfig,
+            config.audioSampleRateHz,
+            requireStereo48kPcm = isBeautyT2
         )
+        val audioProcessors = listOf<AudioProcessor>(mixer)
 
         val composition = Composition.Builder(sequence)
             .setEffects(Effects(audioProcessors, videoEffects))
@@ -153,7 +163,7 @@ class Media3RenderPipeline(
         val fallbackUsed = AtomicBoolean(false)
 
         try {
-            val encoderFactory = LowRamEncoderFactory.create(context, config)
+            val encoderFactory = LowRamEncoderFactory.create(context, config, requireAacLc = isBeautyT2)
             val transformer = Transformer.Builder(context)
                 .setLooper(looper)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -213,6 +223,15 @@ class Media3RenderPipeline(
                 throw InterruptedException("Rendu annulé par l'appelant")
             }
             errorRef.get()?.let { throw it }
+            if (isBeautyT2) {
+                val telemetry = mixer.telemetrySnapshot()
+                    ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
+                require(telemetry.sampleRateHz == 48_000 && telemetry.channels == 2 &&
+                    telemetry.totalDuckingHops > 0L && telemetry.activeDuckingHops > 0L) {
+                    "Métriques de mix Beauté T2 incomplètes"
+                }
+                lastAudioMixTelemetry = telemetry
+            }
             return !fallbackUsed.get()
         } finally {
             activeTransformer.set(null)
