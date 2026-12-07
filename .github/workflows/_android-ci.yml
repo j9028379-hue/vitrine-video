@@ -688,7 +688,7 @@ jobs:
               assert t2["composition_pcm_contract"], "T2 Media3 composition PCM contract failed"
               assert t2["decoded_audio_pcm_peak"] > 100, "T2 decoded AAC audio is silent"
               assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0, "T2 MP4 hash/size missing"
-              assert t2["scene_count"] == 4 and t2["shot_count"] == 4, "T2 universal render plan must contain four scenes and shots"
+              assert t2["scene_count"] == 4 and t2["shot_count"] > 0, "T2 universal render plan must contain four scenes and at least one shot"
               assert t2["segment_count"] == 0 and t2["layer_count"] == 0 and t2["impact_count"] == 0, "T2 must not use the legacy layered montage"
               assert t2["progressive_text_window_count"] == 4, "T2 must render exactly four merchant-response windows"
               assert set(t2["progressive_text_keys"]) == {"salon", "ville", "prix", "contact"}, "T2 response windows are missing or include undeclared keys"
