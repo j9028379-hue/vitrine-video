@@ -403,6 +403,7 @@ class BeautyCaptureFlowTest {
     fun officialWebFlowUsesNativeCaptureAndRoutesBeautyT1ToUniversalMontage() {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
+        val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
         val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
         assertTrue(html.contains("id=\"s-specialty\""))
         assertFalse(html.contains("class=\"beauty-specialty is-selected\""))
