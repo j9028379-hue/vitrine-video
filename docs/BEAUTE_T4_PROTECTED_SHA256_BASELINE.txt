@@ -1,6 +1,6 @@
 # Empreintes SHA-256 de référence — avant intégration Beauté T4
 
-Mesurées sur le checkout `e6215ebd751090a500ec24fc9db3ab273c901b18`, avant toute modification du code et des paquets. Les dix paquets de la liste protégée sont présents; les deux variantes T1 sont consignées pour éviter toute ambiguïté entre source approuvée et ZIP chargé dans l’APK.
+Mesurées sur le checkout `e6215ebd751090a500ec24fc9db3ab273c901b18`, avant toute modification du code et des paquets. Le baseline consigne onze archives de référence. Dix sont des assets runtime attendus dans l’APK (les huit Commerce/Restauration, Beauté T1 adapté et Beauté T2). L’archive source approuvée BEAUTE-T1-1.0.1.zip reste vérifiée dans le dépôt mais est volontairement exclue de l’APK par le contrôle T1, qui interdit de livrer cette archive remplacée.
 
 - Commerce T1: `e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24` — 2696573 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip`
 - Commerce T2: `2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e` — 64342 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip`
