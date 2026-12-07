@@ -151,8 +151,10 @@ jobs:
             echo "commit=$GITHUB_SHA"
             echo "apk_name=$(basename "$apk")"
             stat -c 'apk_bytes=%s' "$apk"
-            sha256sum "$apk" | awk '{print "apk_sha256="$1}'
+            apk_sha256=$(sha256sum "$apk" | awk '{print $1}')
+            echo "apk_sha256=$apk_sha256"
             cat ci-final/SIGNATURE.txt
+            echo "::notice::apk_name=$(basename "$apk") apk_bytes=$(stat -c '%s' "$apk") apk_sha256=$apk_sha256 $(cat ci-final/SIGNATURE.txt)"
           } | tee ci-final/DELIVERY_MANIFEST.txt
           sha256sum "$apk" > ci-final/SHA256SUMS.txt
           {
