@@ -31,7 +31,8 @@ class RestaurationT1AppFlowTest {
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(TemplateCatalogue.RESTAURATION_T1))
         assertEquals("packages/COMMERCE-T1-2.0.0.zip",
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
-        assertEquals(16,TemplateCatalogue.SUPPORTED_IDS.count { id ->
+        // Three package-backed Beauty T4 specialty aliases extend the supported registry.
+        assertEquals(19,TemplateCatalogue.SUPPORTED_IDS.count { id ->
             val path=com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(id) ?: return@count false
             File(assets(),path).isFile
         })
