@@ -110,7 +110,7 @@ jobs:
           set -euo pipefail
           ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace
 
-      - name: Sign CI verification APK, audit package hashes and T2 payload
+      - name: Sign and verify CI Release APK
         run: |
           set -euo pipefail
           mkdir -p ci-final
@@ -132,9 +132,20 @@ jobs:
             echo 'signature=release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
           fi
           "$signer" verify --verbose "$apk"
-          python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/protected-packages.txt
-          python3 tools/verify_beauty_t1_t2_adaptation.py "$apk" | tee ci-final/beauty-t1-adaptation-apk-audit.txt
-          python3 tools/verify_beauty_t2_t3_adaptation.py "$apk" | tee ci-final/beauty-t2-apk-audit.txt
+
+      - name: Audit protected package hashes in Release APK
+        run: python3 tools/verify_protected_packages_in_apk.py ci-final/VitrineVideo-release.apk | tee ci-final/protected-packages.txt
+
+      - name: Audit active Beauty T1 adaptation in Release APK
+        run: python3 tools/verify_beauty_t1_t2_adaptation.py ci-final/VitrineVideo-release.apk | tee ci-final/beauty-t1-adaptation-apk-audit.txt
+
+      - name: Audit protected Beauty T2 adaptation in Release APK
+        run: python3 tools/verify_beauty_t2_t3_adaptation.py ci-final/VitrineVideo-release.apk | tee ci-final/beauty-t2-apk-audit.txt
+
+      - name: Write Release delivery manifest and limitations
+        run: |
+          set -euo pipefail
+          apk=ci-final/VitrineVideo-release.apk
           {
             echo "branch=$GITHUB_REF_NAME"
             echo "commit=$GITHUB_SHA"
