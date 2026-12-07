@@ -2,10 +2,10 @@
 """Build the independent Beauty T1 adaptation using Commerce T2's declared visual/audio source.
 
 The founder package inputs are read-only. This emits a new versioned Beauty package and
-its separately keyed, authenticated music vaults; no plaintext audio is persisted.
+its own music rotation profile referencing Commerce T2's already-sealed tracks; audio bytes are not duplicated.
 """
 from __future__ import annotations
-import base64, hashlib, hmac, json, shutil, tempfile, zipfile
+import base64, hashlib, json, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,8 +15,6 @@ BEAUTY_SOURCE = ROOT / "test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1-INTEGRATE
 COMMERCE_SOURCE = PACKAGES / "COMMERCE-T2-1.0.0.zip"
 OUT_ID, OUT_VERSION, PROFILE = "BEAUTE-T1-ADAPTE", "1.0.0", "beauty_t1_commerce_t2_cycle_v1"
 DEST = PACKAGES / f"{OUT_ID}-{OUT_VERSION}.zip"
-MUSIC_DEST = ROOT / "build/beauty-t1-adaptation-music"
-KDF_LABEL = "vitrine-internal-music-v1"
 
 
 def sha(data: bytes) -> str:
@@ -26,32 +24,6 @@ def sha(data: bytes) -> str:
 def jread(z: zipfile.ZipFile, name: str):
     return json.loads(z.read(name))
 
-
-def key_for(tpl: str, ver: str, num: int, suffix: str = "") -> bytes:
-    return hashlib.sha256(f"{KDF_LABEL}|{tpl}|{ver}|{num}|{suffix}".encode()).digest()
-
-
-def xor_stream(data: bytes, key: bytes, iv: bytes) -> bytes:
-    out = bytearray(len(data))
-    for offset in range(0, len(data), 32):
-        counter = offset // 32
-        block = hmac.new(key, counter.to_bytes(4, "big") + iv, hashlib.sha256).digest()
-        for i, value in enumerate(data[offset:offset + 32]):
-            out[offset + i] = value ^ block[i]
-    return bytes(out)
-
-
-def decrypt(sealed: bytes, tpl: str, ver: str, num: int, iv: bytes) -> bytes:
-    assert sealed[:4] == b"VMP1" and sealed[4:16] == iv
-    body, tag = sealed[:-32], sealed[-32:]
-    assert hmac.compare_digest(tag, hmac.new(key_for(tpl, ver, num, "hmac"), body, hashlib.sha256).digest())
-    return xor_stream(sealed[16:-32], key_for(tpl, ver, num), iv)
-
-
-def seal(plain: bytes, num: int, iv: bytes) -> bytes:
-    header = b"VMP1" + iv
-    cipher = xor_stream(plain, key_for(OUT_ID, OUT_VERSION, num), iv)
-    return header + cipher + hmac.new(key_for(OUT_ID, OUT_VERSION, num, "hmac"), header + cipher, hashlib.sha256).digest()
 
 
 def main() -> None:
@@ -95,8 +67,8 @@ def main() -> None:
                          "audio_profile": PROFILE, "format_propose": effect_data["format_propose"],
                          "scenes": scenes, "effets": effect_data["effets"], "cadrage": effect_data["cadrage"]})
         contract["formulaire"]["champs_requis"] = ["salon", "service"]
-        contract["audio"] = {"include_capture_audio": False,
-                              "note": "Pas de voix de démonstration T2; les fichiers voix caméra ne sont pas réutilisés."}
+        contract["audio"] = {"include_capture_audio": True,
+                              "note": "Voix réellement enregistrée pendant les scènes Beauté, alignée au montage et mixée avec la musique; aucune narration de démonstration Commerce T2."}
         for legacy_key in ("plans", "raccords", "calques", "typographie", "polices", "font_hashes",
                            "text_motion_source", "decorations", "metadata_source_plan", "source_sha256"):
             contract.pop(legacy_key, None)
@@ -134,39 +106,31 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
             "cartes": "capture-guide/ecrans.json", "schema_job": "schemas/render-job.json",
             "validation": "approvals/validation.json"}]}
 
-        # Build a new library keyed to the Beauty adaptation, preserving commerce T2 hashes,
-        # music order, original start offsets and published credits.
+        # Beauty owns its own profile/rotation state but references the exact sealed Commerce
+        # T2 vaults already shipped in the app. No second ciphertext or MP3 is emitted.
         metadata = {p["numero"]: p for p in commerce_catalogue["pistes"]}
         library_tracks, tracks = [], []
-        MUSIC_DEST.mkdir(parents=True, exist_ok=True)
         for entry in source_library["tracks"]:
             n = entry["numero"]
-            iv = hashlib.sha256(f"{OUT_ID}|{OUT_VERSION}|{n}|commerce-t2-approved-track".encode()).digest()[:12]
-            plain = decrypt((ASSETS / "music/COMMERCE-T2/1.0.0" / entry["vault"]).read_bytes(),
-                            "COMMERCE-T2", "1.0.0", n, base64.b64decode(entry["iv_b64"]))
-            assert sha(plain) == entry["sha256"] and len(plain) == entry["bytes"]
-            vault_name = f"{n:02d}.mp3.vault"
-            sealed = seal(plain, n, iv)
-            (MUSIC_DEST / vault_name).write_bytes(sealed)
             source_track = metadata[n]
             library_tracks.append({"numero": n, "resource": f"audio/pistes/{n:02d}.mp3",
-                "vault": vault_name, "iv_b64": base64.b64encode(iv).decode(), "sha256": sha(plain),
-                "bytes": len(plain), "source_debut_s": entry["source_debut_s"],
+                "vault": entry["vault"], "vault_template_id": "COMMERCE-T2", "vault_version": "1.0.0",
+                "iv_b64": entry["iv_b64"], "sha256": entry["sha256"],
+                "bytes": entry["bytes"], "source_debut_s": entry["source_debut_s"],
                 "resource_debut_s": 0.0})
             tracks.append({"numero": n, "id": str(source_track.get("pixabay_id", n)),
                 "titre": source_track["titre"], "artiste": source_track.get("artiste", ""),
                 "page": source_track.get("page", ""), "source": source_track.get("page", ""),
-                "source_mp3": source_track.get("source_mp3", ""), "sha256": sha(plain),
-                "octets": len(plain), "licence": "Pixabay Content License",
+                "source_mp3": source_track.get("source_mp3", ""), "sha256": entry["sha256"],
+                "octets": entry["bytes"], "licence": "Pixabay Content License",
                 "licence_affichee": source_track.get("licence_affichee", "Free for use under the Pixabay Content License"),
                 "licence_url": source_track.get("page", "https://pixabay.com/service/license-summary/"),
                 "credit": f"{source_track['titre']} — {source_track.get('artiste','')} | {source_track.get('page','')} | {source_track.get('licence_affichee','Pixabay Content License')} | source approved in COMMERCE-T2-1.0.0; Content ID not independently verified.",
                 "source_debut_s": entry["source_debut_s"], "resource_debut_s": 0.0,
                 "fade_in_ms": 0, "fade_out_ms": 0})
         library = {"template_id": OUT_ID, "version": OUT_VERSION, "audio_profile": PROFILE,
-                   "cipher": "HMAC_SHA256_CTR_V1", "note": "Beauty-only keyed vault; derived from Commerce T2's four selected tracks.",
+                   "cipher": "HMAC_SHA256_CTR_V1", "note": "Independent Beauty T1 rotation profile; reuses the original Commerce T2 sealed vaults without copying or re-keying.",
                    "tracks": library_tracks}
-        (MUSIC_DEST / "library.json").write_text(json.dumps(library, ensure_ascii=False, indent=2) + "\n")
 
         audio_catalogue = {"schema_version": "1.0.0", "pack_version": OUT_VERSION,
             "audio_profile": PROFILE, "rotation": "cycle_4_apres_succes",
@@ -177,8 +141,8 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
                     "duck_attack_curve": "linear_db", "duck_release_curve": "linear_db",
                     "voice_gain_db": 0.0, "master_target_lufs": -16.0,
                     "master_true_peak_dbtp_max": -2.0, "delivery_audio": "stereo 48 kHz",
-                    "capture_audio": "capture audio only; no synthetic or reused voiceover"}}
-        voices = {"schema_version": "1.0.0", "voice_mode": "merchant_captured_scene_audio_only",
+                    "capture_audio": "captured Beauty scene audio retained; no synthetic or reused voiceover"}}
+        voices = {"schema_version": "1.0.0", "voice_mode": "beauty_captured_scene_audio_only",
             "synthetic_voice": False,
             "clips": [{"scene": f"S{i}", "source": "captured_scene_audio"} for i in range(1, 5)],
             "mix": audio_catalogue["mix"], "gates": {"exact_music_variant_count": 4,
@@ -186,7 +150,7 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
         validation = {"template_id": OUT_ID, "version": OUT_VERSION,
                       "decision": "independent Beauty T1 adaptation; track choices linked from Commerce T2",
                       "music_ids": [t["id"] for t in tracks],
-                      "audio_note": "No T2 demo narration included; Beauty-specific physical founder review required."}
+                      "audio_note": "Beauty camera voice retained; no T2 demo narration included; physical founder review required."}
 
         # Keep only runtime visual guidance, capture assets, form/schema, fonts and approvals;
         # remove the old Beauty T1 music library and unrelated founder engineering material.
@@ -217,11 +181,9 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
                       "render/film.py": script.encode(),
                       "README-INTEGRATION.txt": ("Beauty T1 is a versioned independent adaptation of the Commerce T2 visual contract. "
                           "It keeps the founder's five-field Beauty form and capture guide, does not carry the Commerce demo narration, "
-                          "and uses a separately keyed music profile with four credited tracks rotating only after successful render. "
+                          "and uses an independent four-track rotation profile referencing the already-bundled Commerce T2 vaults. "
                           "The creative audio mix still requires founder listening and physical-device validation.\n").encode(),
                       f"music/{OUT_ID}/{OUT_VERSION}/library.json": json.dumps(library, ensure_ascii=False, indent=2).encode()+b"\n"})
-        for track in library_tracks:
-            files[f"music/{OUT_ID}/{OUT_VERSION}/{track['vault']}"] = (MUSIC_DEST / track["vault"]).read_bytes()
         manifest_files = [{"path": n, "bytes": len(data), "sha256": sha(data), "role": n.split("/", 1)[0]}
                           for n, data in sorted(files.items())]
         manifest = {"template_id": OUT_ID, "version": OUT_VERSION, "schema_version": "1.0.0",
@@ -243,6 +205,6 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
             for name, data in sorted(files.items()): zip_write(out, name, data)
             zip_write(out, "MANIFEST.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode()+b"\n")
     print(f"Built {DEST} ({DEST.stat().st_size} bytes), {len(manifest_files)} manifest files")
-    print(f"Music vaults in {MUSIC_DEST}")
+    print("Beauty T1 references Commerce T2 sealed vaults; no duplicate music payload emitted")
 
 if __name__ == "__main__": main()

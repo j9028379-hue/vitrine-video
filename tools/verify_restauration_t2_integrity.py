@@ -148,7 +148,8 @@ def main() -> None:
     check("format cards neutral at rest, active only on click",
           "format-card--featured" not in html and "function applyFormatCardSelection()" in html
           and "state.selectedFormat=selectedFormat" in html
-          and 'card.classList.toggle("is-selected", card.dataset.format===state.selectedFormat)' in html)
+          and 'const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;' in html
+          and 'card.classList.toggle("is-selected",selected);' in html)
     css = CSS.read_text()
     check("no template-specific active styling in host CSS", '[data-format="t3"]' not in css)
     commerce_formats = ["t1", "t2", "t3", "t4"]

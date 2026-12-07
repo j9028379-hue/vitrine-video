@@ -93,6 +93,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :vitrine-render-engine:testDebugUnitTest \
             --tests com.vitrinevideo.engine.BeautyT1CommerceT2AdaptationTest \
+            --tests com.vitrinevideo.engine.BeautyT1VoiceStemTest \
             --tests com.vitrinevideo.engine.BeautyT2RuntimePackageTest \
             --tests com.vitrinevideo.engine.BeautyT2MusicLibraryTest \
             --tests com.vitrinevideo.engine.LayeredCaptureAudioComposerTest \

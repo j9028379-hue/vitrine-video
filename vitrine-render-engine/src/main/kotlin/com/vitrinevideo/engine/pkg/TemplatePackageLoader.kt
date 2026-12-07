@@ -174,7 +174,10 @@ object TemplatePackageLoader {
                     "AUDIO_LIBRARY_MISSING",
                     "Manifeste de bibliothèque musicale introuvable pour ${catalogueEntry.templateId}/${catalogueEntry.version}"
                 )
-                val resources = InternalMusicLibrary.materialize(manifest, libraryRoot, rootCanonical)
+                val resources = InternalMusicLibrary.materialize(
+                    manifest, libraryRoot, rootCanonical,
+                    sharedVaultRoot = musicLibraryRoot
+                )
                 val catalogueJson = JSONObject(musicCatalogueFile.readText())
                 val voicesJson = JSONObject(voicesFile.readText())
                 MusicCatalogueParser.parse(catalogueJson, voicesJson, resources)

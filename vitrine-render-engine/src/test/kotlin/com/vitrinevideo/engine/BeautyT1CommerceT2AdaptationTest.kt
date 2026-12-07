@@ -1,6 +1,8 @@
 package com.vitrinevideo.engine
 
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
+import com.vitrinevideo.engine.audio.RotationPersistence
+import com.vitrinevideo.engine.audio.TrackRotationCoordinator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -17,7 +19,8 @@ class BeautyT1CommerceT2AdaptationTest {
     @Test
     fun beautyAdaptationLoadsT2VisualContractAndBeautyFiveFieldGuide() {
         val zip = TestAssetLocator.packageZip("BEAUTE-T1-ADAPTE-1.0.0.zip")
-        val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-t1-adapted"))
+        val sharedMusicRoot = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
+        val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-t1-adapted"), sharedMusicRoot)
 
         assertEquals("BEAUTE-T1-ADAPTE", pkg.templateId)
         assertEquals("1.0.0", pkg.version)
@@ -41,7 +44,7 @@ class BeautyT1CommerceT2AdaptationTest {
         assertEquals(900, pkg.renderPlan.totalFrames)
         assertEquals(13, pkg.renderPlan.visualEffects.count { it.operation != "ombre_portee_texte" })
         assertEquals("beauty_t1_commerce_t2_cycle_v1", pkg.renderPlan.audioProfileId)
-        assertFalse(pkg.renderPlan.includeCaptureAudio)
+        assertTrue(pkg.renderPlan.includeCaptureAudio)
         assertTrue(pkg.renderPlan.unknownCapabilities.isEmpty())
         assertEquals(4, pkg.captureGuides.size)
 
@@ -53,6 +56,8 @@ class BeautyT1CommerceT2AdaptationTest {
         val audio = pkg.audioProfile
         assertNotNull(audio)
         assertEquals("beauty_t1_commerce_t2_cycle_v1", audio!!.id)
+        assertTrue("Rotation state is namespaced by the Beauty profile, not Commerce T2's afrobeat_arrivage_commerce",
+            audio.id != "afrobeat_arrivage_commerce")
         assertEquals("cycle_4_apres_succes", audio.rotationMode)
         assertEquals(listOf(1, 2, 3, 4), audio.approvedNumbers)
         assertEquals(listOf("162190", "303023", "260353", "300338"), audio.tracks.map { it.externalId })
@@ -62,6 +67,30 @@ class BeautyT1CommerceT2AdaptationTest {
             val materialized = pkg.resolvePackageRelative(track.relativePath)
             assertTrue("missing decrypted private track ${track.number}", materialized.isFile)
             assertEquals(track.sha256, sha256(materialized.readBytes()))
+        }
+
+        // Rotation persistence keys on AudioProfileSpec.id: shared vault bytes do not share state.
+        val commerceProfileId = "afrobeat_arrivage_commerce"
+        val commerceProfile = audio.copy(id = commerceProfileId)
+        val rotation = InMemoryRotation()
+        val coordinator = TrackRotationCoordinator(rotation, pkg.packageDir)
+        val failedCandidate = coordinator.selectTrackForRender(audio, "beauty-failed").first.number
+        assertEquals(1, failedCandidate)
+        assertEquals(1, coordinator.selectTrackForRender(audio, "beauty-retry").first.number)
+        coordinator.commitAfterVerifiedRender(audio.id, "beauty-success", 1, audio.approvedNumbers, audio.rotationMode)
+        assertEquals("Commerce has its own fresh cycle despite Beauty success", 1,
+            coordinator.selectTrackForRender(commerceProfile, "commerce-first").first.number)
+        assertEquals("Beauty advances only after the committed successful render", 2,
+            coordinator.selectTrackForRender(audio, "beauty-next").first.number)
+    }
+
+    private class InMemoryRotation : RotationPersistence {
+        private val successes = linkedMapOf<String, MutableList<Pair<String, Int>>>()
+        override fun findTrackForJob(profileId: String, runId: String): Int? =
+            successes[profileId]?.firstOrNull { it.first == runId }?.second
+        override fun getLastTrack(profileId: String): Int? = successes[profileId]?.lastOrNull()?.second
+        override fun recordSuccess(profileId: String, runId: String, trackNumber: Int) {
+            successes.getOrPut(profileId) { mutableListOf() }.add(runId to trackNumber)
         }
     }
 

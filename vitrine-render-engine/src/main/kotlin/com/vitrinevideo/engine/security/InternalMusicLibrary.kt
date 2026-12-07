@@ -32,7 +32,9 @@ object InternalMusicLibrary {
         val sourceSha256: String? = null,
         val originalStartSec: Double? = null,
         val sourceLufs: Double? = null,
-        val sourceTruePeakDbtp: Double? = null
+        val sourceTruePeakDbtp: Double? = null,
+        val vaultTemplateId: String? = null,
+        val vaultVersion: String? = null
     )
 
     data class Manifest(
@@ -61,7 +63,9 @@ object InternalMusicLibrary {
                 sourceSha256 = o.optString("source_sha256", "").takeIf { it.isNotBlank() },
                 originalStartSec = if (o.has("source_debut_s")) o.getDouble("source_debut_s") else null,
                 sourceLufs = if (o.has("source_lufs_i")) o.getDouble("source_lufs_i") else null,
-                sourceTruePeakDbtp = if (o.has("source_true_peak_dbtp")) o.getDouble("source_true_peak_dbtp") else null
+                sourceTruePeakDbtp = if (o.has("source_true_peak_dbtp")) o.getDouble("source_true_peak_dbtp") else null,
+                vaultTemplateId = o.optString("vault_template_id", "").takeIf { it.isNotBlank() },
+                vaultVersion = o.optString("vault_version", "").takeIf { it.isNotBlank() }
             )
         }
         return Manifest(
@@ -77,14 +81,22 @@ object InternalMusicLibrary {
     fun materialize(
         manifest: Manifest,
         libraryRoot: File,
-        resourcesDir: File
+        resourcesDir: File,
+        sharedVaultRoot: File? = null
     ): Map<Int, MusicCatalogueParser.DeclaredResource> {
         require(manifest.cipher == "HMAC_SHA256_CTR_V1") { "Coffre musical non pris en charge: ${manifest.cipher}" }
         val out = linkedMapOf<Int, MusicCatalogueParser.DeclaredResource>()
         for (entry in manifest.entries) {
-            val vaultFile = File(libraryRoot, manifest.templateId + "/" + manifest.version + "/" + entry.vaultRelativePath)
-            require(vaultFile.isFile) { "Fichier coffre absent: ${entry.vaultRelativePath}" }
-            val plain = decrypt(vaultFile.readBytes(), manifest.templateId, manifest.version, entry.number, entry.iv)
+            val vaultTemplateId = entry.vaultTemplateId ?: manifest.templateId
+            val vaultVersion = entry.vaultVersion ?: manifest.version
+            val vaultRoot = if (vaultTemplateId == manifest.templateId && vaultVersion == manifest.version) {
+                libraryRoot
+            } else sharedVaultRoot ?: throw IllegalArgumentException(
+                "Racine des coffres partagés absente pour $vaultTemplateId/$vaultVersion"
+            )
+            val vaultFile = safeResolve(vaultRoot, "$vaultTemplateId/$vaultVersion/${entry.vaultRelativePath}")
+            require(vaultFile.isFile) { "Fichier coffre absent: ${vaultFile.path}" }
+            val plain = decrypt(vaultFile.readBytes(), vaultTemplateId, vaultVersion, entry.number, entry.iv)
             val actualSha = sha256Hex(plain)
             require(actualSha.equals(entry.sha256, ignoreCase = true)) {
                 "SHA-256 du coffre invalide pour #${entry.number}: $actualSha"

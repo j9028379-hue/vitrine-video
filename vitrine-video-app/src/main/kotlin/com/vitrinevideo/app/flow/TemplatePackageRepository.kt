@@ -43,6 +43,11 @@ object TemplatePackageRepository {
         val asset = supported[templateId] ?: throw IllegalArgumentException("Gabarit non pris en charge: $templateId")
         val storageRoot = File(context.filesDir, "template_packages")
         val musicLibraryRoot = File(context.filesDir, "music_libraries")
+        if (asset.packageId == TemplateCatalogue.BEAUTY_T1_PACKAGE_ID) {
+            // Beauty T1 has its own rotation identity but points at these existing Commerce T2
+            // sealed bytes. Stage the source vault once in private storage; never duplicate it in APK.
+            ensureMusicLibrary(context, "COMMERCE-T2", "1.0.0", musicLibraryRoot)
+        }
         ensureMusicLibrary(context, asset.packageId, asset.version, musicLibraryRoot)
         val existingDir = File(File(storageRoot, asset.packageId), asset.version)
         if (existingDir.exists() && File(existingDir, "MANIFEST.json").exists()) {
