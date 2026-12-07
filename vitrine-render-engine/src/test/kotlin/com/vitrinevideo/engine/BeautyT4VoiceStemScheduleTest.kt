@@ -2,7 +2,7 @@ package com.vitrinevideo.engine
 
 import com.vitrinevideo.engine.audio.UniversalCaptureAudioComposer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFailsWith
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class BeautyT4VoiceStemScheduleTest {
@@ -18,13 +18,13 @@ class BeautyT4VoiceStemScheduleTest {
 
     @Test
     fun voiceScheduleRejectsAnyPlanThatWouldNeedToStretchOrCutCaptureSpeech() {
-        assertFailsWith<IllegalArgumentException> {
+        assertThrows(IllegalArgumentException::class.java) {
             UniversalCaptureAudioComposer.beautyT4VoiceOutputWindows(
                 sceneDurationFrames = listOf(150, 360, 210, 179),
                 totalFrames = 900
             )
         }
-        assertFailsWith<IllegalArgumentException> {
+        assertThrows(IllegalArgumentException::class.java) {
             UniversalCaptureAudioComposer.beautyT4VoiceOutputWindows(
                 sceneDurationFrames = listOf(150, 0, 210, 180),
                 totalFrames = 540
