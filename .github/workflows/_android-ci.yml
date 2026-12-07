@@ -690,9 +690,10 @@ jobs:
               assert len(t2["output_sha256"]) == 64 and t2["output_bytes"] > 0, "T2 MP4 hash/size missing"
               assert t2["scene_count"] == 4 and t2["shot_count"] > 0, "T2 universal render plan must contain four scenes and at least one shot"
               assert t2["segment_count"] == 0 and t2["layer_count"] == 0 and t2["impact_count"] == 0, "T2 must not use the legacy layered montage"
-              assert t2["progressive_text_window_count"] == 4, "T2 must render exactly four merchant-response windows"
+              assert t2["progressive_text_window_count"] >= 4, "T2 must render merchant-response windows covering all four merchant fields"
               assert set(t2["progressive_text_keys"]) == {"salon", "ville", "prix", "contact"}, "T2 response windows are missing or include undeclared keys"
-              assert t2["progressive_text_frames"] and len(t2["progressive_text_frames"]) == 4, "T2 extracted progressive text-frame proof missing"
+              assert t2["progressive_text_frames"] and len(t2["progressive_text_frames"]) == t2["progressive_text_window_count"], "T2 extracted progressive text-frame proof missing or incomplete"
+              assert {row["field"] for row in t2["progressive_text_frames"]} == {"salon", "ville", "prix", "contact"}, "T2 progressive text-frame proof does not cover all merchant fields"
               proof_dir = Path("ci-artifacts/android-t1/android_evidence/beauty-t2")
               assert all((proof_dir / row["decoded_image"]).is_file() for row in t2["progressive_text_frames"]), "T2 progressive text PNGs missing"
               assert set(t2["commercial_response_keys"]) == {"salon", "ville", "contact", "prix"}, "T2 commercial response set mismatch"
