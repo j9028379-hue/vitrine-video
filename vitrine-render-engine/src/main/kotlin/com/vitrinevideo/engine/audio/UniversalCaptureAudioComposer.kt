@@ -37,8 +37,11 @@ internal object UniversalCaptureAudioComposer {
             )
         }
         require(shots.isNotEmpty()) { "Le plan universel ne contient aucune prise voix" }
-        require(shots.all { it.playbackSpeed == 1.0 }) {
-            "Le stem voix universel Beauté T2 ne prend pas en charge la vitesse vidéo variable"
+        val isBeautyT4 = plan.templateId == "BEAUTE-T4-ADAPTE"
+        if (!isBeautyT4) {
+            require(shots.all { it.playbackSpeed == 1.0 }) {
+                "Le stem voix universel ne prend pas en charge la vitesse vidéo variable"
+            }
         }
         workDir.mkdirs()
         SilentPcmWav.write(
@@ -65,6 +68,41 @@ internal object UniversalCaptureAudioComposer {
             }
 
             RandomAccessFile(output, "rw").use { wav ->
+                if (isBeautyT4) {
+                    // T4 capture prompts total exactly 30 s (5/12/7/6), while its picture beats
+                    // retain the reusable 6/8/7/9 s source montage. Keep the CameraX voice track
+                    // on a continuous 1x capture-time clock so no speaker is pitch-shifted or
+                    // truncated merely to force voice to follow picture-only speed changes.
+                    val sceneDurations = plan.scenes.map { scene ->
+                        val captureUs = scene.minCaptureDurationUs
+                            ?: throw IllegalArgumentException("Durée de prise absente pour ${scene.id}")
+                        ((captureUs * plan.fps + 500_000L) / 1_000_000L).toInt()
+                    }
+                    val windows = beautyT4VoiceOutputWindows(sceneDurations, plan.totalFrames)
+                    plan.scenes.zip(windows).forEach { (scene, window) ->
+                        val source = rawByScene[scene.id] ?: return@forEach
+                        require(source.isFile && source.length() % 4L == 0L) {
+                            "PCM de capture invalide pour ${scene.id}"
+                        }
+                        val outputSampleStart = window.first.toLong() * samplesPerVideoFrame
+                        val outputSampleCount = window.count().toLong() * samplesPerVideoFrame
+                        val copyBytes = minOf(outputSampleCount, source.length() / 4L) * 4L
+                        if (copyBytes <= 0L) return@forEach
+                        RandomAccessFile(source, "r").use { pcm ->
+                            wav.seek(44L + outputSampleStart * 4L)
+                            val buffer = ByteArray(16 * 1024)
+                            var remaining = copyBytes
+                            while (remaining > 0L) {
+                                val count = minOf(remaining, buffer.size.toLong()).toInt()
+                                pcm.readFully(buffer, 0, count)
+                                wav.write(buffer, 0, count)
+                                remaining -= count
+                            }
+                        }
+                    }
+                    wav.fd.sync()
+                    return@use
+                }
                 for (shot in shots) {
                     val source = rawByScene[shot.sceneId] ?: continue
                     require(source.isFile && source.length() % 4L == 0L) {
@@ -97,6 +135,23 @@ internal object UniversalCaptureAudioComposer {
             }
         } finally {
             rawByScene.values.forEach { it.delete() }
+        }
+    }
+
+    /** 1x sequential voice windows, independent of picture edit durations; testable without Media3. */
+    internal fun beautyT4VoiceOutputWindows(sceneDurationFrames: List<Int>, totalFrames: Int): List<IntRange> {
+        require(sceneDurationFrames.isNotEmpty() && sceneDurationFrames.all { it > 0 }) {
+            "Durées de prises Beauté T4 absentes ou invalides"
+        }
+        require(sceneDurationFrames.sum() == totalFrames) {
+            "Les prises CameraX Beauté T4 (${sceneDurationFrames.sum()} images) doivent couvrir " +
+                "la durée musicale (${totalFrames} images) sans étirement ni coupe"
+        }
+        var cursor = 0
+        return sceneDurationFrames.map { duration ->
+            val start = cursor
+            cursor += duration
+            start until cursor
         }
     }
 }

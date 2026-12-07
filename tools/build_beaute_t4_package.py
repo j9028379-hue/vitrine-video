@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Build the independent Beauté T4 runtime package from the verified Restauration T1 runtime source.
+
+No Restauration T1 package or asset is modified. The T4 ZIP intentionally contains no encrypted
+music vaults; the Android repository stages the already-approved shared T1 vaults privately.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip"
+OUT = ROOT / "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip"
+TEMPLATE = "BEAUTE-T4-ADAPTE"
+VERSION = "1.0.0"
+SPECIALTIES = ["BEAUTE-COIFFEUR-T4", "BEAUTE-COIFFEUSE-T4", "BEAUTE-ESTHETICIENNE-T4"]
+BASE = "templates/beauty/beaute-t4"
+PROFILE = "beaute_t4_t1_music_cycle_v1"
+
+def dump(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+def main():
+    with zipfile.ZipFile(SRC) as source:
+        original = {name: source.read(name) for name in source.namelist() if not name.endswith('/')}
+    c = json.loads(original[f"templates/restauration/restauration-t1/montage/contrat-candidat.json"])
+    source_form = json.loads(original["templates/restauration/restauration-t1/form/questions.json"])
+    source_schema = json.loads(original["templates/restauration/restauration-t1/form/schema.json"])
+    source_audio = json.loads(original["audio/catalogue.json"])
+    source_voice = json.loads(original["audio/voix.json"])
+
+    # Copy only reusable typography/runtime files. Restaurant examples/provenance and source
+    # restaurant documents are not carried into the Beauty package.
+    files: dict[str, bytes] = {}
+    font_src = "templates/restauration/restauration-t1/assets/fonts/"
+    for name, data in original.items():
+        if name.startswith(font_src) and name.endswith((".ttf", ".txt")):
+            files[name.replace("templates/restauration/restauration-t1", BASE)] = data
+
+    c.update({
+        "id": "BEAUTE-T4-ADAPTE-1.0.0",
+        "template_id": TEMPLATE,
+        "version": VERSION,
+        "etat": "adaptation indépendante — Beauté T4",
+        "schema_version": "1.0.0",
+        "source_templates": ["RESTAURATION-T1-1.0.0 (structure de montage réinterprétée)"],
+        "asset_root": f"{BASE}/assets/fonts",
+        "guide": {"path": "capture-guide/ecrans.json"},
+        "formulaire": {
+            "schema": "form/schema.json",
+            "questions": "form/questions.json",
+            "champs_requis": ["salon", "ville", "contact"],
+        },
+        "audio_profile": PROFILE,
+        "audio": {
+            **c["audio"],
+            "source": "Audio de capture CameraX du commerçant, à vitesse naturelle; paroles facultatives.",
+            "speech_optional": True,
+            "silence_policy": "L'absence de voix garde une piste musicale sans narration ajoutée.",
+            "voice_timing": "Les prises CameraX sont assemblées dans l'ordre, à vitesse 1x; la voix n'est ni étirée ni coupée.",
+        },
+        "visual_policy": {
+            "scope": "Beauté T4 uniquement",
+            "empty_optional_values": "omit_layer",
+            "no_generated_contact_or_price": True,
+        },
+    })
+    c["scenes"] = [
+        {"id":"S1", "prise":"capture_validee_S1", "titre":"Découvrir", "sortie_s":[0.0,6.0], "capture_s":5.0, "source_s":[0.0,5.0], "textes":["{salon}","VOTRE ACTIVITÉ"]},
+        {"id":"S2", "prise":"capture_validee_S2", "titre":"Présenter", "sortie_s":[6.0,14.0], "capture_s":12.0, "source_s":[0.0,12.0], "textes":["{prix}"]},
+        {"id":"S3", "prise":"capture_validee_S3", "titre":"Détail", "sortie_s":[14.0,21.0], "capture_s":7.0, "source_s":[0.0,7.0], "textes":["{ville}"]},
+        {"id":"S4", "prise":"capture_validee_S4", "titre":"Terminer", "sortie_s":[21.0,30.0], "capture_s":6.0, "source_s":[0.0,6.0], "textes":["{salon}","{contact}"]},
+    ]
+    # Keep the reference package's 30 s composition and shot cadence. The full 5/12/7/6 s
+    # camera takes map to the 6/8/7/9 s picture beats with picture-only rate changes; the
+    # independent audio composer below always lays speech at its captured 1x sample clock.
+    ranges = [(0,180,150,5,6),(180,420,360,12,8),(420,630,210,7,7),(630,900,180,6,9)]
+    plans=[]
+    for i,(out_a,out_b,src_frames,capture_s,output_s) in enumerate(ranges,1):
+        speed=capture_s/output_s
+        source_out=int((out_b-out_a-1)*speed)//1+1
+        plans.append({"id":f"B4_P{i:02d}","scene":f"S{i}","out_start_f":out_a,"out_end_f_exclusive":out_b,
+                      "source_in_f":0,"source_out_f_exclusive":int(source_out),"playback_speed":speed,
+                      "zoom":{"start":1.0,"end":1.035,"easing":"easeInOutSine"},
+                      "anchor_normalized":[0.5,0.5]})
+    c["plans"] = plans
+    c["effets"] = []
+    c["visual_effects"] = []
+    c["source_effect_events"] = []
+    c["text_motion_source"] = {"graphics":[
+        {"id":"B4_ACTIVITY","motion":"left_to_right_mask_plus_soft_rise","start_f":20,"reveal_end_f":40,"end_f_exclusive":150},
+                {"id":"B4_STARTING_PRICE","motion":"left_to_right_mask_plus_soft_rise","start_f":205,"reveal_end_f":225,"end_f_exclusive":380},
+        {"id":"B4_CITY","motion":"left_to_right_mask_plus_soft_rise","start_f":450,"reveal_end_f":470,"end_f_exclusive":610},
+        {"id":"B4_BUSINESS","motion":"left_to_right_mask_plus_soft_rise","start_f":660,"reveal_end_f":680,"end_f_exclusive":880},
+        {"id":"B4_CONTACT","motion":"left_to_right_mask_plus_soft_rise","start_f":660,"reveal_end_f":680,"end_f_exclusive":880}],"legibility":{"scrims":{}}}
+    # Reusable typography and measured font hashes remain from the source; only dynamic text
+    # bindings are rebuilt to exclude restaurant fields and empty optional contact/price values.
+    layers=[]
+    def layer(scene, start, end, ident, text, y, size, color="#FBF7EE", font="display_serif", maxlines=2):
+        layers.append({"scene":scene,"images":[start,end],"entree":18,"sortie":0,
+            "mouvement":"left_to_right_mask_plus_soft_rise","motion_group_id":ident,
+            "maxHeightPx":size*2.4,"lignes_max":maxlines,"tracking_px":0.0,"couleur":color,
+            "taille_min_px":max(24,int(size*.55)),"taille_px":size,"largeur_max":580,
+            "interligne_ratio":0.98,"police":font,"poids":400,"id":ident,"texte":text,
+            "centre":[360.0,y]})
+    layer("S1", 20, 150, "B4_ACTIVITY", "{salon}", 382, 76)
+    layer("S2", 205, 380, "B4_STARTING_PRICE", "{prix}", 810, 84)
+    layers[-1]["first_non_empty_binding"]=True
+    layer("S3", 450, 610, "B4_CITY", "{ville}", 930, 52, "#FBF7EE", "display_serif", 1)
+    layer("S4", 660, 880, "B4_BUSINESS", "{salon}", 800, 60)
+    layer("S4", 660, 880, "B4_CONTACT", "{contact}", 910, 34, "#FBF7EE", "light_sans", 2)
+    layers[-1]["sans_prefixe_whatsapp"]=True
+    c["calques"] = layers
+    c["capture_stable_screens"] = []
+
+    questions = {
+        "schema_version":"1.0.0", "template_id":TEMPLATE, "version":VERSION,
+        "titre":"Ma boutique & mon service — informations Beauté",
+        "champs":[
+            {"cle":"salon","question":"Nom de l’activité","obligatoire":True,"type":"texte"},
+            {"cle":"ville","question":"Ville","obligatoire":True,"type":"texte"},
+            {"cle":"contact","question":"Téléphone / WhatsApp","obligatoire":True,"type":"texte"},
+            {"cle":"prix","question":"Prix de départ (facultatif)","obligatoire":False,"type":"texte"},
+        ]}
+    schema={"type":"object","additionalProperties":False,"required":["salon","ville","contact"],"properties":{
+        "salon":{"type":"string","minLength":1},"ville":{"type":"string","minLength":1},
+        "contact":{"type":"string","minLength":1},"prix":{"type":"string"}}}
+    # The form schema contains no hidden channel, consent, specialty, or inferred data.
+    capture_props={f"S{i}":{"type":"object","required":["uri","sha256"],"properties":{
+        "uri":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}} for i in range(1,5)}
+    render_job={"type":"object","required":["template_id","template_version","merchant_payload","captures","ecrans"],"properties":{
+        "template_id":{"const":TEMPLATE},"template_version":{"const":VERSION},
+        "merchant_payload":{"type":"object","required":["salon","ville","contact"],"additionalProperties":False,
+            "properties":{"salon":{"type":"string"},"ville":{"type":"string"},"contact":{"type":"string"},"prix":{"type":"string"}}},
+        "captures":{"type":"object","required":["S1","S2","S3","S4"],"properties":capture_props},
+        "ecrans":{"type":"array","minItems":12,"maxItems":12}}}
+    ecrans=[]
+    guide=[
+        ("Découvrir",5,"Montre ton espace ou ton installation dans un cadre assez large, avec une image lumineuse et stable.",
+         ["Ton espace de travail.","L’ambiance générale.","Un plan large et clair."],["Un mouvement brusque.","Un cadrage trop serré."]),
+        ("Présenter",12,"Filme naturellement une prestation ou un geste de travail, du début à la fin de la prise.",
+         ["Un geste représentatif de ton activité.","Tes mains et ton espace.","Un rythme régulier."],["Accélérer le geste.","Cacher ce que tu fais."]),
+        ("Détail",7,"Approche-toi doucement pour montrer une finition, un outil ou un détail du service, sans masquer l’image.",
+         ["Un détail bien net.","Une lumière suffisante.","Un téléphone stable."],["Filmer de trop près.","Bouger trop vite."]),
+        ("Terminer",6,"Montre le résultat et termine sur un plan propre de ton espace ou de ton activité.",
+         ["Le résultat ou l’espace.","Un cadre simple.","Une image stable jusqu’à la fin."],["Filmer vers une zone sombre.","Arrêter avant la fin de la prise."]),
+    ]
+    screen=1
+    for i,(title,duration,instruction,needed,avoid) in enumerate(guide,1):
+        base_entry={"scene":i,"scene_id":f"S{i}","duree_s":duration,"titre":title.upper(),
+            "parole":"Tu peux parler naturellement pendant ta prise. La parole est facultative.","etat":"guide",
+            "blocs":{"CE QUE TU VAS FILMER":instruction,"À FILMER":needed,"À ÉVITER":avoid}}
+        ecrans.append({**base_entry,"numero":screen});screen+=1
+        ecrans.append({"scene":i,"scene_id":f"S{i}","duree_s":duration,"titre":title.upper(),
+            "parole":base_entry["parole"],"numero":screen,"etat":"enregistrement","indication":instruction});screen+=1
+        ecrans.append({"scene":i,"scene_id":f"S{i}","duree_s":duration,"titre":title.upper(),
+            "parole":base_entry["parole"],"numero":screen,"etat":"verification",
+            "consigne":"Vérifie que ta prise est bien enregistrée.",
+            "bouton":"VOIR MON MONTAGE" if i==4 else "SCÈNE SUIVANTE"});screen+=1
+    files[f"{BASE}/montage/contrat-candidat.json"] = dump(c)
+    files[f"{BASE}/form/questions.json"] = dump(questions)
+    files[f"{BASE}/form/schema.json"] = dump(schema)
+    files[f"{BASE}/schemas/render-job.json"] = dump(render_job)
+    files[f"{BASE}/capture-guide/ecrans.json"] = dump({"template_id":TEMPLATE,"version":VERSION,
+        "source_contract":f"{BASE}/capture-guide/ecrans.json","ecrans":ecrans})
+
+    audio = dict(source_audio)
+    audio["audio_profile"] = PROFILE
+    audio["source_contract"] = "shared approved Restauration T1 music catalogue (vaults referenced, not copied)"
+    audio["approbation"] = "Four approved music items reused without duplicate encrypted assets; private T4 rotation is Go Down → ALONE → PAUSE → Match Out and commits only after a verified successful render."
+    audio["rotation"]={"mode":"strict","scope":"BEAUTE-T4-ADAPTE only","state_update_policy":"after_success_only",
+        "failed_render_state_policy":"unchanged","first_render_variant_id":"t1_music_239426"}
+    voice = dict(source_voice)
+    voice["template_id"]=TEMPLATE
+    voice["source_contract_sha256"]=""
+    voice["voice_mode"]="merchant_captured_scene_audio_only"
+    voice["voice_capture"]={"source":"CameraX microphone capture","source_speed":1.0,"pitch_shift":0,
+        "speech_optional":True,"automatic_subtitles":False,"fixed_exemplar_clips_used":False,
+        "preserve_full_capture_voice":True,"audio_scene_order":["S1","S2","S3","S4"]}
+    voice["mix"]={"master_target_lufs":-16.0,"master_true_peak_dbtp_max":-2.0,"music_open_gain_db":-3.0,
+        "music_under_voice_gain_db":-10.0,"duck_depth_db":-7.0,"duck_attack_ms":120,"duck_release_ms":450,
+        "duck_attack_curve":"linear_db","duck_release_curve":"linear_db","voice_gain_db":0.0,
+        "minimum_active_speech_to_music_db":4.0,"delivery_audio":"stereo 48 kHz","sfx":"none"}
+    voice["gates"]=dict(source_voice["gates"])
+    for i in range(1,5):
+        voice["clips"][i-1]={"scene":f"S{i}","source":"captured_scene_audio","capture_slot":f"captures.S{i}.uri","source_speed":1.0}
+    files["audio/catalogue.json"]=dump(audio)
+    files["audio/voix.json"]=dump(voice)
+    catalogue={"schema_version":"1.0.0","entries":[{"template_id":TEMPLATE,"version":VERSION,
+        "secteur":"Beauté","titre":"Ma boutique & mon service","audio_profile":PROFILE,
+        "contrat":f"{BASE}/montage/contrat-candidat.json","paquet":"BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "formulaire":f"{BASE}/form/questions.json","cartes":f"{BASE}/capture-guide/ecrans.json",
+        "schema_job":f"{BASE}/schemas/render-job.json","tag":"beaute-t4-independent-1.0.0",
+        "profil":"Android / moteur universel"}]}
+    files["catalogue/catalogue.json"]=dump(catalogue)
+    manifest={"template_id":TEMPLATE,"version":VERSION,"schema_version":"1.0.0",
+        "package_id":f"{TEMPLATE}-{VERSION}","runtime_bundle":True,"production_only":True,
+        "independent_adaptation":True,"source_package":"RESTAURATION-T1-1.0.0",
+        "source_package_sha256":hashlib.sha256(SRC.read_bytes()).hexdigest(),
+        "compatible_template_ids":SPECIALTIES,"files":[]}
+    for path,data in sorted(files.items()):
+        manifest["files"].append({"path":path,"role":"Beauté T4 runtime contract or reusable licensed font",
+                                  "bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+    files["MANIFEST.json"]=dump(manifest)
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(OUT,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+        for path,data in sorted(files.items()):
+            info=zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
+            info.compress_type=zipfile.ZIP_DEFLATED
+            info.external_attr=0o100644 << 16
+            z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    print(f"Wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size} bytes, sha256 {hashlib.sha256(OUT.read_bytes()).hexdigest()})")
+    print(f"Included {len(files)-1} manifest-verified files; music vault files included: 0")
+
+if __name__ == "__main__": main()

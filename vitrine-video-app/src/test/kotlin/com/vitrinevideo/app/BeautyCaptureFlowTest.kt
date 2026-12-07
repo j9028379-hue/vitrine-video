@@ -22,6 +22,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
+import java.util.zip.ZipFile
 
 /** Beauty T1 shared-package routing and independent Beauty T2 package selection. */
 class BeautyCaptureFlowTest {
@@ -62,9 +63,11 @@ class BeautyCaptureFlowTest {
         assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-COIFFEUSE-T1"))
         assertTrue(TemplateCatalogue.resolvesToBeautyT1("BEAUTE-ESTHETICIENNE-T1"))
         assertFalse(TemplateCatalogue.resolvesToBeautyT1("COMMERCE-T2"))
-        TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.forEach {
-            assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
-            assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
+        assertTrue(TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.isEmpty())
+        TemplateCatalogue.BEAUTY_RENDERABLE_T4_IDS.forEach {
+            assertTrue(TemplateCatalogue.resolvesToBeautyT4(it))
+            assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
+            assertEquals("packages/BEAUTE-T4-ADAPTE-1.0.0.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
         listOf(
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
@@ -85,6 +88,68 @@ class BeautyCaptureFlowTest {
         }
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
+    }
+
+    @Test
+    fun beautyT4KeepsOnlyItsFourFounderApprovedFormAnswers() {
+        val response = MockupResponseMapper.normalizeRawResponses(
+            linkedMapOf("salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to "", "service" to "", "whatsapp" to "ignored"),
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T4
+        )
+        assertEquals(linkedSetOf("salon", "ville", "contact", "prix"), response.keys)
+        assertEquals("", response["prix"])
+        assertTrue(TemplateCatalogue.resolvesToBeautyT4(TemplateCatalogue.BEAUTY_COIFFEUR_T4))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT4(TemplateCatalogue.BEAUTY_COIFFEUSE_T4))
+        assertTrue(TemplateCatalogue.resolvesToBeautyT4(TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4))
+    }
+
+    @Test
+    fun beautyT4PackageLoadsWithFourScenesOptionalPriceAndSharedNonDuplicatedMusic() {
+        val sourceLibrary = File(musicLibraryRoot(), "RESTAURATION-T1/1.0.0")
+        val musicRoot = tempFolder.newFolder("beauty-t4-music-root")
+        val sharedSource = File(musicRoot, "RESTAURATION-T1/1.0.0")
+        sourceLibrary.copyRecursively(sharedSource, overwrite = true)
+        assertTrue(File(sharedSource, "library.json").isFile)
+        val sharedManifest = JSONObject(File(sharedSource, "library.json").readText())
+        val tracks = sharedManifest.getJSONArray("tracks")
+        for (index in 0 until tracks.length()) {
+            tracks.getJSONObject(index).apply {
+                put("vault_template_id", "RESTAURATION-T1")
+                put("vault_version", "1.0.0")
+            }
+        }
+        sharedManifest.put("template_id", "BEAUTE-T4-ADAPTE")
+        sharedManifest.put("audio_profile", "beaute_t4_t1_music_cycle_v1")
+        val privateBeautyLibrary = File(musicRoot, "BEAUTE-T4-ADAPTE/1.0.0/library.json")
+        privateBeautyLibrary.parentFile!!.mkdirs()
+        privateBeautyLibrary.writeText(sharedManifest.toString())
+
+        val packageFile = File(assetsRoot(), "packages/BEAUTE-T4-ADAPTE-1.0.0.zip")
+        ZipFile(packageFile).use { zip ->
+            assertTrue(zip.entries().asSequence().none { it.name.endsWith(".vault") || it.name.startsWith("music/") })
+        }
+        val loaded = FileInputStream(packageFile).use {
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t4-package"), musicRoot)
+        }
+        assertTrue(loaded.acceptsSessionTemplateId(TemplateCatalogue.BEAUTY_COIFFEUR_T4))
+        assertTrue(loaded.acceptsSessionTemplateId(TemplateCatalogue.BEAUTY_COIFFEUSE_T4))
+        assertTrue(loaded.acceptsSessionTemplateId(TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4))
+        assertEquals(listOf(5, 12, 7, 6), loaded.captureGuides.map { it.durationSec })
+        assertEquals(listOf(6, 8, 7, 9), loaded.renderPlan.scenes.map {
+            (it.endFrameExcluded - it.startFrame) / loaded.renderPlan.fps
+        })
+        assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
+        assertEquals(listOf(1, 2, 3, 4), loaded.audioProfile?.tracks?.map { it.number })
+        assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.keys())
+        assertEquals(setOf("salon", "ville", "contact"), loaded.formSpec.requiredKeys())
+        val normalized = MockupResponseMapper.normalizeRawResponses(
+            mapOf("salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to ""),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T4
+        )
+        val validated = TemplateJobAssembler.validateResponses(loaded, normalized)
+        assertEquals("", validated["prix"])
+        assertEquals(setOf("salon", "ville", "contact", "prix"), validated.keys)
+        assertTrue(loaded.manifest.files.none { it.relativePath.startsWith("music/") })
     }
 
     @Test
@@ -362,6 +427,8 @@ class BeautyCaptureFlowTest {
     fun referenceArtRemainsTheExactValidatedBeautyScreenImage() {
         val image = File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png")
         assertTrue("Validated Beauty reference image is missing", image.isFile)
+        val androidDerivative = File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png")
+        assertTrue("Android-only derivative is missing", androidDerivative.isFile)
         val actualSha = MessageDigest.getInstance("SHA-256").digest(image.readBytes())
             .joinToString("") { "%02x".format(it.toInt() and 0xff) }
         assertEquals("8da873fdd33eaf62c00658e86f9045cda3437399287862fd8e691bd8ace5191a", actualSha)
@@ -375,7 +442,7 @@ class BeautyCaptureFlowTest {
             "images/beauty-ui/specialty-coiffeur.png", "images/beauty-ui/specialty-coiffeuse.png",
             "images/beauty-ui/specialty-estheticienne.png", "images/beauty-ui/icon-specialty-banner.png", "images/beauty-ui/icon-coiffeur.png",
             "images/beauty-ui/icon-coiffeuse.png", "images/beauty-ui/icon-estheticienne.png",
-            "images/beauty-ui/ecran-des-presentation-gabarit-reference.png"
+            "images/beauty-ui/ecran-des-presentation-gabarit-android.png"
         )
         referenceArt.forEach {
             assertTrue("Missing reference crop $it", File(root, it).isFile)
@@ -386,6 +453,7 @@ class BeautyCaptureFlowTest {
         }
         assertTrue(html.contains("id=\"beauty-reference-screen\""))
         assertTrue(html.contains("object-fit:contain"))
+        assertTrue(html.contains("background:linear-gradient(180deg,#FD5D01 0%,#FD5D01 88%,#FD8D01 100%)"))
         assertTrue(html.contains("beauty-hotspot--t1"))
         assertTrue(html.contains("beauty-hotspot--t2"))
         assertTrue(html.contains("beauty-hotspot--t3"))

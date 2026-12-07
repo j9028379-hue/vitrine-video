@@ -175,7 +175,13 @@
       contact: val("q-whatsapp"),
       prix: val("q-prix")
     };
-    if (["b1", "b4"].includes(activeTemplateFormat)) return {
+    if (activeTemplateFormat === "b4") return {
+      salon: val("q-nom"),
+      ville: val("q-quartier"),
+      contact: val("q-whatsapp"),
+      prix: val("q-prix")
+    };
+    if (activeTemplateFormat === "b1") return {
       salon: val("q-nom"),
       service: val("q-produit"),
       ville: val("q-quartier"),

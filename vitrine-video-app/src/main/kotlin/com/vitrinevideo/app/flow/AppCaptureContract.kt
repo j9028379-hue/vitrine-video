@@ -118,6 +118,14 @@ object MockupResponseMapper {
                 val legacyUiValue = out.remove("demonstration")
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
+            TemplateCatalogue.BEAUTY_COIFFEUR_T4,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T4,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4,
+            "BEAUTE-T4-ADAPTE" -> {
+                // Ma boutique & mon service is exactly the verified four-field form;
+                // the optional price remains empty when omitted, never synthesized.
+                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
+            }
             TemplateCatalogue.BEAUTY_COIFFEUR_T2,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2,

@@ -1,4 +1,4 @@
-name: Beauty T1 adaptation + protected-package Release candidate
+name: Beauté T4 — vérifications et APK Release téléchargeable
 
 on:
   push:
@@ -11,21 +11,21 @@ permissions:
   contents: read
 
 jobs:
-  t2-release:
-    name: Beauty T1 adaptation checks + Release APK + static protected-package audit
+  beaute-t4-release:
+    name: Beauté T4 package checks, full JVM tests and signed CI APK
     if: github.ref == 'refs/heads/arena/dd66abee-vitrine-video'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Build and verify independent Beauty T1 adaptation package
+      - name: Build and statically verify the independent Beauté T4 package
         run: |
           set -euo pipefail
-          python3 tools/build_beauty_t1_t2_adaptation.py
-          python3 tools/verify_beauty_t1_t2_adaptation.py
+          python3 tools/build_beaute_t4_package.py
+          python3 tools/verify_beaute_t4_adaptation.py
           python3 tools/verify_protected_package_hashes.py
 
       - name: JDK 17
@@ -45,73 +45,19 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Generate and verify the standalone Beauté T2 adaptation
-        run: |
-          set -euo pipefail
-          mkdir -p ci-final
-          python3 tools/build_beauty_t2_t3_adaptation.py | tee ci-final/adaptation-build.txt
-          python3 tools/verify_beauty_t2_t3_adaptation.py | tee ci-final/adaptation-audit.txt
-
-      - name: Record protected package policy and scoped mockup preservation evidence
-        run: |
-          set -euo pipefail
-          python3 - <<'PY' | tee ci-final/protected-rotation-policies.txt
-          import glob, json, zipfile
-          protected={'COMMERCE-T1','COMMERCE-T2','COMMERCE-T3','COMMERCE-T4','RESTAURATION-T1','RESTAURATION-T2','RESTAURATION-T3','RESTAURATION-T5'}
-          def walk(value, path=''):
-              if isinstance(value, dict):
-                  for key, child in value.items():
-                      if key.lower() in {'rotation','rotation_mode','runtime_mode','automatic_algorithm'} and isinstance(child,str):
-                          yield f'{path}/{key}={child}'
-                      yield from walk(child, f'{path}/{key}')
-              elif isinstance(value,list):
-                  for i,child in enumerate(value): yield from walk(child,f'{path}[{i}]')
-          for path in sorted(glob.glob('vitrine-video-app/src/main/assets/packages/*.zip')):
-              with zipfile.ZipFile(path) as archive:
-                  manifest=json.loads(archive.read('MANIFEST.json'))
-                  template=manifest.get('template_id','')
-                  version=manifest.get('version','')
-                  if template not in protected: continue
-                  print(f'[{template}@{version}]')
-                  for member in archive.namelist():
-                      if not member.endswith('.json') or not any(x in member.lower() for x in ('audio','catalog','profil')): continue
-                      try: rows=list(walk(json.loads(archive.read(member)),member))
-                      except (ValueError,KeyError): continue
-                      for row in rows: print(row)
-          PY
-          {
-            echo 'Mockup assets and current four Beauty T2 questions:'
-            sha256sum vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
-            git diff --stat -- vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js vitrine-video-app/src/main/assets/mockup/android-host.css
-            grep -n 'restoreSessionState\|restoreSessionUi' vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html vitrine-video-app/src/main/assets/mockup/android-bridge.js
-            echo 'Beauty T1 changes: first specialty visit and format cards have no preselection, chosen specialty survives Back, only chosen format gets an outline, and corner backing matches the warm screen background. Founder artwork, capture guide, and the four existing Beauty T2 questions remain in place.'
-          } | tee ci-final/mockup-history.txt
-
-      - name: Run Beauty T1 adaptation and scoped engine/app JVM tests
+      - name: Run complete engine JVM test suite
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :vitrine-render-engine:testDebugUnitTest \
-            --tests com.vitrinevideo.engine.BeautyT1CommerceT2AdaptationTest \
-            --tests com.vitrinevideo.engine.BeautyT1VoiceStemTest \
-            --tests com.vitrinevideo.engine.BeautyT2RuntimePackageTest \
-            --tests com.vitrinevideo.engine.BeautyT2MusicLibraryTest \
-            --tests com.vitrinevideo.engine.LayeredCaptureAudioComposerTest \
-            --tests com.vitrinevideo.engine.LayeredMontageParserTest \
-            --tests com.vitrinevideo.engine.LayeredTimelineSchedulerTest \
-            --tests com.vitrinevideo.engine.RotationPolicyEngineTest \
-            --no-daemon --stacktrace
-          ./gradlew :vitrine-video-app:testDebugUnitTest \
-            --tests com.vitrinevideo.app.BeautyCaptureFlowTest \
-            --tests com.vitrinevideo.app.AppIntegrationContractTest \
-            --no-daemon --stacktrace
+          ./gradlew :vitrine-render-engine:testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Compile Release APK
-        run: |
-          set -euo pipefail
-          ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace
+      - name: Run complete app JVM test suite
+        run: ./gradlew :vitrine-video-app:testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Sign and verify CI Release APK
+      - name: Assemble Release APK
+        run: ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace
+
+      - name: Sign, verify and audit the APK
         run: |
           set -euo pipefail
           mkdir -p ci-final
@@ -130,20 +76,16 @@ jobs:
             rm -f ci-final/ci-only.jks
             echo 'signature=temporary CI verification key; not a Play Store production signature' > ci-final/SIGNATURE.txt
           else
-            echo 'signature=release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
+            echo 'signature=Release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
           fi
           "$signer" verify --verbose "$apk"
+          python3 tools/verify_protected_packages_in_apk.py "$apk" | tee ci-final/PROTECTED_PACKAGES_APK_AUDIT.txt
+          python3 tools/verify_beaute_t4_adaptation.py "$apk" | tee ci-final/BEAUTE_T4_APK_AUDIT.txt
+          python3 tools/verify_beauty_t1_t2_adaptation.py "$apk" | tee ci-final/BEAUTE_T1_APK_AUDIT.txt
+          python3 tools/verify_beauty_t2_t3_adaptation.py "$apk" | tee ci-final/BEAUTE_T2_APK_AUDIT.txt
+          python3 tools/verify_restauration_t1_integrity.py "$apk" | tee ci-final/RESTAURATION_T1_APK_AUDIT.txt
 
-      - name: Audit protected package hashes in Release APK
-        run: python3 tools/verify_protected_packages_in_apk.py ci-final/VitrineVideo-release.apk | tee ci-final/protected-packages.txt
-
-      - name: Audit active Beauty T1 adaptation in Release APK
-        run: python3 tools/verify_beauty_t1_t2_adaptation.py ci-final/VitrineVideo-release.apk | tee ci-final/beauty-t1-adaptation-apk-audit.txt
-
-      - name: Audit protected Beauty T2 adaptation in Release APK
-        run: python3 tools/verify_beauty_t2_t3_adaptation.py ci-final/VitrineVideo-release.apk | tee ci-final/beauty-t2-apk-audit.txt
-
-      - name: Write Release delivery manifest and limitations
+      - name: Record downloadable artifact provenance
         run: |
           set -euo pipefail
           apk=ci-final/VitrineVideo-release.apk
@@ -152,26 +94,25 @@ jobs:
             echo "commit=$GITHUB_SHA"
             echo "apk_name=$(basename "$apk")"
             stat -c 'apk_bytes=%s' "$apk"
-            apk_sha256=$(sha256sum "$apk" | awk '{print $1}')
-            echo "apk_sha256=$apk_sha256"
+            digest=$(sha256sum "$apk" | awk '{print $1}')
+            echo "apk_sha256=$digest"
             cat ci-final/SIGNATURE.txt
-            echo "::notice::apk_name=$(basename "$apk") apk_bytes=$(stat -c '%s' "$apk") apk_sha256=$apk_sha256 $(cat ci-final/SIGNATURE.txt)"
           } | tee ci-final/DELIVERY_MANIFEST.txt
           sha256sum "$apk" > ci-final/SHA256SUMS.txt
           {
-            echo '### Vitrine Video Release candidate — Beauté T1 adaptation'
+            echo '### Beauté T4 Release candidate'
             echo ''
             cat ci-final/DELIVERY_MANIFEST.txt
             echo ''
-            echo 'Static protected-package, Beauty T1 adaptation, and Beauty T2 APK audits are attached to the artifact.'
-            echo 'The Android package loading/render campaign for the eight protected templates was not run.'
-            echo 'This build has not been physically tested on the founder phone.'
+            echo 'The APK is signed with a temporary CI verification key when the Gradle output is unsigned; it is not a Play Store production signature.'
+            echo 'Static package checks and both JVM suites are included above. No physical-phone test or human audio listening is claimed.'
+            echo 'The Android emulator job is an independent diagnostic and is not hidden or substituted by this artifact workflow.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Release APK and audit reports
+      - name: Upload the standalone Beauté T4 Release candidate and audits
         uses: actions/upload-artifact@v4
         with:
-          name: vitrine-video-beaute-t1-release-candidate
+          name: vitrine-video-beaute-t4-release-candidate
           path: ci-final/*
           if-no-files-found: error
           retention-days: 30

@@ -3,8 +3,8 @@ package com.vitrinevideo.app.flow
 /**
  * One authoritative list of template IDs shipped in this APK. Commerce T1-T4
  * remain unchanged. Restauration T1/T2/T3/T5 are independent packages; there is
- * no Restauration T4 testimonial. All three Beauty T1 specialties resolve to the
- * independent BEAUTE-T1-ADAPTE renderer; Beauty T4 remains outside this adaptation.
+ * no Restauration T4 testimonial. Beauty T1 and T4 specialties resolve to their
+ * own independent, package-backed renderers.
  */
 object TemplateCatalogue {
     const val RESTAURATION_T1 = "RESTAURATION-T1"
@@ -48,9 +48,11 @@ object TemplateCatalogue {
         BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUSE_T2, BEAUTY_ESTHETICIENNE_T2
     )
 
-    val BEAUTY_CAPTURE_ONLY_IDS: Set<String> = setOf(
+    val BEAUTY_RENDERABLE_T4_IDS: Set<String> = setOf(
         BEAUTY_COIFFEUR_T4, BEAUTY_COIFFEUSE_T4, BEAUTY_ESTHETICIENNE_T4
     )
+
+    val BEAUTY_CAPTURE_ONLY_IDS: Set<String> = emptySet()
 
     val BEAUTY_RENDERABLE_T1_IDS: Set<String> = setOf(
         BEAUTY_T1_PACKAGE_ID, BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1
@@ -59,6 +61,8 @@ object TemplateCatalogue {
     fun resolvesToBeautyT1(templateId: String): Boolean = templateId in BEAUTY_RENDERABLE_T1_IDS
 
     fun resolvesToBeautyT2(templateId: String): Boolean = templateId in BEAUTY_RENDERABLE_T2_IDS
+
+    fun resolvesToBeautyT4(templateId: String): Boolean = templateId in BEAUTY_RENDERABLE_T4_IDS
 
     fun isBeautyCaptureOnly(templateId: String): Boolean = templateId in BEAUTY_CAPTURE_ONLY_IDS
 
@@ -78,6 +82,7 @@ object TemplateCatalogue {
         BEAUTY_COIFFEUR_T1, BEAUTY_COIFFEUSE_T1, BEAUTY_ESTHETICIENNE_T1,
         BEAUTY_COIFFEUR_T2, BEAUTY_COIFFEUSE_T2, BEAUTY_ESTHETICIENNE_T2 ->
             if (french) "Ma vidéo beauté" else "My beauty video"
+        in BEAUTY_RENDERABLE_T4_IDS -> if (french) "Ma boutique & mon service" else "My shop & service"
         in BEAUTY_CAPTURE_ONLY_IDS -> if (french) "Guide de capture beauté" else "Beauty capture guide"
         else -> if (french) "Votre vidéo" else "Your video"
     }

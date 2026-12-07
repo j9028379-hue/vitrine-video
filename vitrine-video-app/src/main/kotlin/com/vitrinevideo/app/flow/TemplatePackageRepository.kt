@@ -32,7 +32,10 @@ object TemplatePackageRepository {
         TemplateCatalogue.BEAUTY_T2_PACKAGE_ID to Asset("packages/BEAUTE-T2-3.0.0.zip", "3.0.0", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID),
         TemplateCatalogue.BEAUTY_COIFFEUR_T2 to Asset("packages/BEAUTE-T2-3.0.0.zip", "3.0.0", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID),
         TemplateCatalogue.BEAUTY_COIFFEUSE_T2 to Asset("packages/BEAUTE-T2-3.0.0.zip", "3.0.0", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID),
-        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2 to Asset("packages/BEAUTE-T2-3.0.0.zip", "3.0.0", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID)
+        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2 to Asset("packages/BEAUTE-T2-3.0.0.zip", "3.0.0", TemplateCatalogue.BEAUTY_T2_PACKAGE_ID),
+        TemplateCatalogue.BEAUTY_COIFFEUR_T4 to Asset("packages/BEAUTE-T4-ADAPTE-1.0.0.zip", "1.0.0", "BEAUTE-T4-ADAPTE"),
+        TemplateCatalogue.BEAUTY_COIFFEUSE_T4 to Asset("packages/BEAUTE-T4-ADAPTE-1.0.0.zip", "1.0.0", "BEAUTE-T4-ADAPTE"),
+        TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4 to Asset("packages/BEAUTE-T4-ADAPTE-1.0.0.zip", "1.0.0", "BEAUTE-T4-ADAPTE")
     )
 
     /** Resolves the APK asset through the same registry used by ensureLoaded. */
@@ -48,6 +51,9 @@ object TemplatePackageRepository {
             // sealed bytes. Stage the source vault once in private storage; never duplicate it in APK.
             ensureMusicLibrary(context, "COMMERCE-T2", "1.0.0", musicLibraryRoot)
         }
+        if (asset.packageId == "BEAUTE-T4-ADAPTE") {
+            ensureBeautyT4MusicLibrary(context, musicLibraryRoot)
+        }
         ensureMusicLibrary(context, asset.packageId, asset.version, musicLibraryRoot)
         val existingDir = File(File(storageRoot, asset.packageId), asset.version)
         if (existingDir.exists() && File(existingDir, "MANIFEST.json").exists()) {
@@ -58,6 +64,54 @@ object TemplatePackageRepository {
         }
         return context.assets.open(asset.path).use {
             TemplatePackageLoader.importZipStream(it, storageRoot, musicLibraryRoot)
+        }
+    }
+
+    /**
+     * Beauty T4 has a separate rotation namespace but reuses the already-shipped T1 vault bytes.
+     * The APK contains one copy only, under RESTAURATION-T1; this private manifest points back to
+     * those vaults without copying or resealing them into the Beauty package.
+     */
+    private fun ensureBeautyT4MusicLibrary(context: Context, storageRoot: File) {
+        val sourceId = TemplateCatalogue.RESTAURATION_T1
+        val sourceVersion = "1.0.0"
+        ensureMusicLibrary(context, sourceId, sourceVersion, storageRoot)
+        val targetDir = File(File(storageRoot, "BEAUTE-T4-ADAPTE"), "1.0.0")
+        val target = File(targetDir, "library.json")
+        val cachedIsValid = runCatching {
+            val cached = org.json.JSONObject(target.readText())
+            val tracks = cached.getJSONArray("tracks")
+            cached.optString("template_id") == "BEAUTE-T4-ADAPTE" &&
+                cached.optString("version") == "1.0.0" &&
+                cached.optString("audio_profile") == "beaute_t4_t1_music_cycle_v1" &&
+                tracks.length() == 4 && (0 until tracks.length()).all { index ->
+                    val track = tracks.getJSONObject(index)
+                    track.optString("vault_template_id") == sourceId &&
+                        track.optString("vault_version") == sourceVersion &&
+                        track.optInt("numero") == index + 1
+                }
+        }.getOrDefault(false)
+        if (cachedIsValid) return
+        target.delete()
+        targetDir.mkdirs()
+        val json = context.assets.open("music/$sourceId/$sourceVersion/library.json").bufferedReader().use {
+            org.json.JSONObject(it.readText())
+        }
+        json.put("template_id", "BEAUTE-T4-ADAPTE")
+        json.put("version", "1.0.0")
+        json.put("audio_profile", "beaute_t4_t1_music_cycle_v1")
+        val tracks = json.getJSONArray("tracks")
+        for (index in 0 until tracks.length()) {
+            tracks.getJSONObject(index).apply {
+                put("vault_template_id", sourceId)
+                put("vault_version", sourceVersion)
+            }
+        }
+        val temp = File(targetDir, "library.json.tmp")
+        temp.writeText(json.toString(2))
+        if (!temp.renameTo(target)) {
+            temp.copyTo(target, overwrite = true)
+            temp.delete()
         }
     }
 

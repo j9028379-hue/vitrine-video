@@ -923,7 +923,7 @@ body{
 }
 
 /* Use the supplied full welcome-screen reference as-is in French. */
-.intro-reference-image{position:absolute;inset:0;z-index:1;overflow:hidden;background:#F35A00;}
+.intro-reference-image{position:absolute;inset:0;z-index:1;overflow:hidden;background:linear-gradient(180deg,#FD5D01 0%,#FD5D01 88%,#FD8D01 100%);}
 .intro-reference-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
 #s-intro .intro-refresh-bg,#s-intro .intro-refresh-scroll{display:none;}
 .home-start-button{position:absolute;z-index:5;left:6%;bottom:5.7%;width:88%;height:9%;border:0;border-radius:999px;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:20px;font-weight:800;line-height:1;}
@@ -1279,7 +1279,7 @@ body{
          ============================================================ -->
     <section class="screen" id="s-intro">
       <div class="intro-reference-image" id="intro-reference-image">
-        <img src="assets/images/home-reference.webp" alt="Écran d'accueil Vitrine Vidéo avec commerçants, logo et bouton commencer à filmer">
+        <img src="assets/images/home-reference-android.png" alt="Écran d'accueil Vitrine Vidéo avec commerçants, logo et bouton commencer à filmer">
       </div>
       <div class="intro-refresh-bg" aria-hidden="true"></div>
       <div class="intro-refresh-scroll">
@@ -1443,7 +1443,7 @@ body{
 
       <div class="beauty-reference-screen" id="beauty-reference-screen" aria-label="Présentation des trois gabarits Beauté">
         <div class="beauty-reference-art">
-          <img class="beauty-reference-image" src="assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png" alt="Écran de présentation Beauté : Vitrine simple, Avant / Après et Ma boutique &amp; mon service">
+          <img class="beauty-reference-image" src="assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png" alt="Écran de présentation Beauté : Vitrine simple, Avant / Après et Ma boutique &amp; mon service">
           <button class="beauty-hotspot beauty-hotspot--back" type="button" aria-label="Retour au choix de spécialité" data-beauty-back></button>
           <button class="beauty-hotspot beauty-hotspot--t1" type="button" aria-label="Vitrine simple" data-format="b1"></button>
           <button class="beauty-hotspot beauty-hotspot--t2" type="button" aria-label="Avant / Après" data-format="b2"></button>
@@ -2196,7 +2196,7 @@ body{
     let ok=true;
     $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden||i.type==="checkbox")return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
     if(!ok){const field=$("#s-questions .field.is-error");const i=field&&field.querySelector("input,select");if(i)i.focus();return;}
-    state.answers=state.format==="b2"
+    state.answers=(state.format==="b2"||state.format==="b4")
       ? {salon:$("#q-nom").value,ville:$("#q-quartier").value,contact:$("#q-whatsapp").value,prix:$("#q-prix").value}
       : Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
     flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);

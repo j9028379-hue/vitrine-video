@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static byte-for-byte audit of the eight protected package assets in a built APK.
+"""Static byte-for-byte audit of the eleven founder-protected template package assets in an APK.
 
 Does not load packages through the application engine and does not render them.
 """
@@ -23,6 +23,9 @@ PROTECTED_NAMES = {
     "RESTAURATION-T2-1.0.0.zip": ("RESTAURATION-T2", "1.0.0"),
     "RESTAURATION-T3-1.0.0.zip": ("RESTAURATION-T3", "1.0.0"),
     "RESTAURATION-T5-1.0.0.zip": ("RESTAURATION-T5", "1.0.0"),
+    "BEAUTE-T1-1.0.1.zip": ("BEAUTE-T1", "1.0.1"),
+    "BEAUTE-T1-ADAPTE-1.0.0.zip": ("BEAUTE-T1-ADAPTE", "1.0.0"),
+    "BEAUTE-T2-3.0.0.zip": ("BEAUTE-T2", "3.0.0"),
 }
 
 
@@ -41,7 +44,7 @@ def expected_hashes() -> dict[str, str]:
             entries[name] = digest
     if set(entries) != set(PROTECTED_NAMES):
         missing = sorted(set(PROTECTED_NAMES) - set(entries))
-        raise ValueError(f"Protected baseline does not contain exactly the eight expected packages; missing={missing}")
+        raise ValueError(f"Protected baseline does not contain all eleven APK-protected packages; missing={missing}")
     return entries
 
 

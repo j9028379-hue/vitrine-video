@@ -1,0 +1,15 @@
+# Empreintes SHA-256 de référence — avant intégration Beauté T4
+
+Mesurées sur le checkout `e6215ebd751090a500ec24fc9db3ab273c901b18`, avant toute modification du code et des paquets. Les dix paquets de la liste protégée sont présents; les deux variantes T1 sont consignées pour éviter toute ambiguïté entre source approuvée et ZIP chargé dans l’APK.
+
+- Commerce T1: `e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24` — 2696573 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip`
+- Commerce T2: `2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e` — 64342 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip`
+- Commerce T3: `8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871` — 2768692 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip`
+- Commerce T4: `7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98` — 2468176 octets — `vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip`
+- Restauration T1: `ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76` — 490351 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip`
+- Restauration T2: `15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c` — 1948598 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip`
+- Restauration T3: `b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99` — 472737 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip`
+- Restauration T5: `6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a` — 329868 octets — `vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip`
+- Beauté T1 (source approuvée): `290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5` — 4174110 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip`
+- Beauté T1 (paquet APK adapté): `79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427` — 210629 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip`
+- Beauté T2: `05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c` — 468874 octets — `vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip`

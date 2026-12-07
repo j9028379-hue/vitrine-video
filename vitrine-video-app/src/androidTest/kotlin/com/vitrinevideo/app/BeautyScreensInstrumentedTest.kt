@@ -3,12 +3,16 @@ package com.vitrinevideo.app
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.webkit.WebView
+import com.vitrinevideo.app.flow.TemplateCatalogue
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +72,33 @@ class BeautyScreensInstrumentedTest {
     }
 
     @Test
+    fun androidBeautyArtworkKeepsOriginalAndUsesUnselectedRoundedDerivative() {
+        val context = instrumentation.targetContext
+        val original = context.assets.open("mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png").use {
+            BitmapFactory.decodeStream(it)
+        }
+        val derivative = context.assets.open("mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png").use {
+            BitmapFactory.decodeStream(it)
+        }
+        try {
+            assertEquals(861, original.width)
+            assertEquals(1827, original.height)
+            assertEquals(original.width, derivative.width)
+            assertEquals(original.height, derivative.height)
+            assertEquals("Only the Android derivative rounds the screen corners", 0, Color.alpha(derivative.getPixel(0, 0)))
+            assertEquals(255, Color.alpha(derivative.getPixel(430, 900)))
+            for ((x, y) in listOf(46 to 700, 46 to 800, 46 to 900, 46 to 1000)) {
+                val color = derivative.getPixel(x, y)
+                assertFalse("Vitrine simple still has a permanent orange border at ($x,$y)",
+                    Color.red(color) > 205 && Color.green(color) < 180 && Color.blue(color) < 130)
+            }
+        } finally {
+            original.recycle()
+            derivative.recycle()
+        }
+    }
+
+    @Test
     fun frenchAndEnglishLanguageChoicesPersistAndBothTouchPathsReachSector() {
         val context = instrumentation.targetContext
         val activity = instrumentation.startActivitySync(
@@ -122,6 +153,8 @@ class BeautyScreensInstrumentedTest {
             waitFor(webView, "String([...document.querySelectorAll('#s-specialty img')].every(i=>i.complete&&i.naturalWidth>0))", "true")
             assertEquals("Quelle est votre spécialité ?", evaluate(webView, "document.querySelector('.beauty-specialty-title').textContent"))
             assertEquals("3", evaluate(webView, "String(document.querySelectorAll('#s-specialty .beauty-specialty').length)"))
+            assertEquals("false|false|false", evaluate(webView, "[...document.querySelectorAll('#s-specialty .beauty-specialty')].map(e=>e.getAttribute('aria-pressed')).join('|')"))
+            assertEquals("true", evaluate(webView, "document.querySelector('#specialty-next').disabled"))
             Thread.sleep(450)
             capture("beauty-specialty.png")
 
@@ -141,7 +174,8 @@ class BeautyScreensInstrumentedTest {
                 if (specialty == "coiffeuse") capture("beauty-template-presentation.png")
 
                 for (format in formats) {
-                    evaluate(webView, "document.querySelector('#beauty-reference-screen .beauty-hotspot[data-format=\\\"$format\\\"]').click(); 'ok'")
+                    val hotspotClass = when (format) { "b1" -> "t1"; "b2" -> "t2"; else -> "t3" }
+                    tap(webView, "#beauty-reference-screen .beauty-hotspot--$hotspotClass")
                     waitFor(webView, "window.__vitrineFlow.getState().screenId", "s-questions")
                     assertEquals("$specialty/$format", "$specialty/${evaluate(webView, "window.__vitrineFlow.getState().format")}")
                     assertEquals(specialty, evaluate(webView, "window.__vitrineFlow.getState().specialty"))
@@ -151,6 +185,24 @@ class BeautyScreensInstrumentedTest {
                         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
                         while (templateField.get(manager) != "BEAUTE-T1" && System.nanoTime() < deadline) Thread.sleep(50)
                         assertEquals("BEAUTE-T1", templateField.get(manager))
+                    } else if (format == "b4") {
+                        val manager = MainActivity::class.java.getDeclaredField("sessionManager").apply { isAccessible = true }.get(activity)
+                        val expectedTemplateId = when (specialty) {
+                            "coiffeur" -> TemplateCatalogue.BEAUTY_COIFFEUR_T4
+                            "coiffeuse" -> TemplateCatalogue.BEAUTY_COIFFEUSE_T4
+                            else -> TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4
+                        }
+                        val templateField = manager.javaClass.getDeclaredField("templateId").apply { isAccessible = true }
+                        val packageField = MainActivity::class.java.getDeclaredField("loadedPackage").apply { isAccessible = true }
+                        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+                        while ((templateField.get(manager) != expectedTemplateId || packageField.get(activity) == null) && System.nanoTime() < deadline) Thread.sleep(50)
+                        assertEquals(expectedTemplateId, templateField.get(manager))
+                        val loaded = packageField.get(activity) as? com.vitrinevideo.engine.pkg.LoadedTemplatePackage
+                            ?: error("The app did not load its Beauty T4 package for $expectedTemplateId")
+                        assertEquals("BEAUTE-T4-ADAPTE", loaded.templateId)
+                        assertTrue(loaded.acceptsSessionTemplateId(expectedTemplateId))
+                        assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
+                        assertEquals(listOf(5, 12, 7, 6), loaded.captureGuides.map { it.durationSec })
                     } else if (format == "b2") {
                         assertEquals("PRÉPARE TON SERVICE", evaluate(webView, "document.querySelector('#questions-title').textContent"))
                         assertEquals("Comment s'appelle ton activité ?|Dans quelle ville travailles-tu ?|Quel est ton numéro WhatsApp ou téléphone ?|À partir de combien coûtent vos services ?", evaluate(webView, "['q-nom','q-quartier','q-whatsapp','q-prix'].map(id=>document.querySelector('#'+id).closest('.field').querySelector('label').textContent).join('|')"))
@@ -178,7 +230,7 @@ class BeautyScreensInstrumentedTest {
                         assertEquals("", saved["ville"])
                         assertEquals("", saved["contact"])
                         assertEquals("", saved["prix"])
-                    } else if (format == "b2") {
+                    } else if (format == "b2" || format == "b4") {
                         val manager = MainActivity::class.java.getDeclaredField("sessionManager").apply { isAccessible = true }.get(activity)
                         val responsesField = manager.javaClass.getDeclaredField("responses").apply { isAccessible = true }
                         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)

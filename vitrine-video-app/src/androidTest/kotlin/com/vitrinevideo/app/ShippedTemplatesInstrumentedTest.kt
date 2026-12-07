@@ -3,6 +3,7 @@ package com.vitrinevideo.app
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vitrinevideo.app.flow.TemplateCatalogue
+import com.vitrinevideo.app.flow.TemplatePackageRepository
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +54,42 @@ class ShippedTemplatesInstrumentedTest {
             assertTrue("$templateId must declare a render plan", pkg.renderPlan.totalFrames > 0)
             assertTrue(TemplateCatalogue.isSupported(templateId))
         }
+    }
+
+    @Test
+    fun beautyT4IsActuallyLoadedByTheAppRepositoryForEachSpecialtyWithItsOwnRotationAndSharedTracks() {
+        val specialties = listOf(
+            TemplateCatalogue.BEAUTY_COIFFEUR_T4,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T4,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4
+        )
+        val beauty = specialties.map { specialty ->
+            val loaded = TemplatePackageRepository.ensureLoaded(context, specialty)
+            assertEquals("BEAUTE-T4-ADAPTE", loaded.templateId)
+            assertTrue(loaded.acceptsSessionTemplateId(specialty))
+            assertEquals(listOf(5, 12, 7, 6), loaded.captureGuides.map { it.durationSec })
+            assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.keys())
+            assertEquals(setOf("salon", "ville", "contact"), loaded.formSpec.requiredKeys())
+            assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
+            assertEquals(listOf(1, 2, 3, 4), loaded.audioProfile?.tracks?.map { it.number })
+            val tracks = requireNotNull(loaded.audioProfile).tracks
+            assertTrue(tracks.all { track ->
+                val materialized = loaded.resolvePackageRelative(track.relativePath)
+                materialized.isFile && materialized.length() > 0L
+            })
+            loaded
+        }
+        assertEquals(1, beauty.map { it.packageDir.canonicalPath }.toSet().size)
+
+        val restauration = TemplatePackageRepository.ensureLoaded(context, TemplateCatalogue.RESTAURATION_T1)
+        val beautyProfile = requireNotNull(beauty.first().audioProfile)
+        val sourceProfile = requireNotNull(restauration.audioProfile)
+        assertTrue("Beauté T4 must rotate independently of Restauration T1", beautyProfile.id != sourceProfile.id)
+        assertEquals(sourceProfile.tracks.map { it.sha256 }, beautyProfile.tracks.map { it.sha256 })
+        assertEquals(sourceProfile.tracks.map { it.relativePath }, beautyProfile.tracks.map { it.relativePath })
+        val stagedVaults = File(context.filesDir, "music_libraries/RESTAURATION-T1/1.0.0")
+            .listFiles().orEmpty().filter { it.name.endsWith(".vault") }
+        assertEquals("one staged source copy of each approved track", 4, stagedVaults.size)
     }
 
     @Test
