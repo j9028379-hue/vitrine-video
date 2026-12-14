@@ -88,6 +88,8 @@ jobs:
           python3 tools/verify_beauty_t1_t2_adaptation.py
           python3 tools/build_beaute_t4_package.py
           python3 tools/verify_beaute_t4_adaptation.py
+          python3 tools/build_global_music_catalog.py
+          python3 tools/verify_global_music_catalog.py
           python3 tools/verify_protected_package_hashes.py
 
       - name: Verify normalized BEAUTE-T1 1.0.1 founder source package
@@ -295,6 +297,8 @@ jobs:
           python3 tools/verify_beauty_t1_t2_adaptation.py
           python3 tools/build_beaute_t4_package.py
           python3 tools/verify_beaute_t4_adaptation.py
+          python3 tools/build_global_music_catalog.py
+          python3 tools/verify_global_music_catalog.py
           python3 tools/verify_protected_package_hashes.py
 
       - name: assembleDebug + assembleRelease
@@ -376,6 +380,7 @@ jobs:
           audit 'Beauty T1 APK audit' ci-artifacts/BEAUTE_T1_ADAPTATION_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$RELEASE_DELIVERY"
           audit 'Beauty T2 APK audit' ci-artifacts/BEAUTE_T2_APK_AUDIT.txt python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY"
           audit 'Beauty T4 APK audit' ci-artifacts/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$RELEASE_DELIVERY"
+          audit 'Global music catalogue APK audit' ci-artifacts/GLOBAL_MUSIC_CATALOG_APK_AUDIT.txt python3 tools/verify_global_music_catalog.py "$RELEASE_DELIVERY"
           audit 'Protected package APK audit' ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY"
 
       - name: Upload APKs and integrity report

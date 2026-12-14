@@ -82,11 +82,13 @@ object InternalMusicLibrary {
         manifest: Manifest,
         libraryRoot: File,
         resourcesDir: File,
-        sharedVaultRoot: File? = null
+        sharedVaultRoot: File? = null,
+        selectedNumbers: Set<Int>? = null
     ): Map<Int, MusicCatalogueParser.DeclaredResource> {
         require(manifest.cipher == "HMAC_SHA256_CTR_V1") { "Coffre musical non pris en charge: ${manifest.cipher}" }
         val out = linkedMapOf<Int, MusicCatalogueParser.DeclaredResource>()
         for (entry in manifest.entries) {
+            if (selectedNumbers != null && entry.number !in selectedNumbers) continue
             val vaultTemplateId = entry.vaultTemplateId ?: manifest.templateId
             val vaultVersion = entry.vaultVersion ?: manifest.version
             val vaultRoot = if (vaultTemplateId == manifest.templateId && vaultVersion == manifest.version) {

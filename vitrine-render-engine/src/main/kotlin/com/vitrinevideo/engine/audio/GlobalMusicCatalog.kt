@@ -1,0 +1,160 @@
+package com.vitrinevideo.engine.audio
+
+import android.content.Context
+import com.vitrinevideo.engine.interpreter.ApprovedTrack
+import com.vitrinevideo.engine.security.InternalMusicLibrary
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+import java.util.zip.ZipInputStream
+
+/** Reference-only index of music already shipped in template ZIPs or sealed music vaults. */
+class GlobalMusicCatalog private constructor(
+    val catalogHash: String,
+    val tracks: List<Track>
+) {
+    data class Version(
+        val sourceTemplate: String,
+        val sha256: String,
+        val startSec: Double,
+        val originalStartSec: Double,
+        val durationSec: Double,
+        val lufs: Double?,
+        val truePeakDbtp: Double?,
+        val targetLufs: Double?,
+        val trackPeakLimitDbtp: Double?,
+        val fadeInMs: Int,
+        val fadeOutMs: Int,
+        val source: JSONObject
+    )
+    data class Track(
+        val number: Int,
+        val stableId: String,
+        val title: String,
+        val artist: String,
+        val credit: String,
+        val license: String,
+        val versions: List<Version>
+    ) {
+        fun approvedTrack(relativePath: String, version: Version) = ApprovedTrack(
+            number = number,
+            title = title,
+            artist = artist,
+            licence = license,
+            credit = credit,
+            relativePath = relativePath,
+            sha256 = version.sha256,
+            preMeasuredLufs = version.lufs,
+            preMeasuredTruePeakDbtp = version.truePeakDbtp,
+            sourceStartSec = version.startSec,
+            originalSourceStartSec = version.originalStartSec,
+            targetLufs = version.targetLufs,
+            truePeakLimitDbtp = version.trackPeakLimitDbtp,
+            fadeInMs = version.fadeInMs,
+            fadeOutMs = version.fadeOutMs,
+            externalId = stableId
+        )
+    }
+
+    companion object {
+        fun load(context: Context): GlobalMusicCatalog {
+            val raw = context.assets.open("music/global-catalog.json").use { it.readBytes() }
+            val root = JSONObject(raw.toString(Charsets.UTF_8))
+            val rows = root.getJSONArray("tracks")
+            val tracks = (0 until rows.length()).map { i ->
+                val row = rows.getJSONObject(i)
+                val versionsJson = row.getJSONArray("versions")
+                val versions = (0 until versionsJson.length()).map { v ->
+                    val item = versionsJson.getJSONObject(v)
+                    Version(
+                        sourceTemplate = item.getString("source_template"),
+                        sha256 = item.getString("sha256").lowercase(),
+                        startSec = item.optDouble("start_sec", 0.0),
+                        originalStartSec = item.optDouble("original_start_sec", item.optDouble("start_sec", 0.0)),
+                        durationSec = item.optDouble("duration_sec", 30.0),
+                        lufs = item.optDouble("lufs").takeIf { !it.isNaN() },
+                        truePeakDbtp = item.optDouble("true_peak_dbtp").takeIf { !it.isNaN() },
+                        targetLufs = item.optDouble("target_lufs_i").takeIf { !it.isNaN() },
+                        trackPeakLimitDbtp = item.optDouble("track_peak_limit_dbtp").takeIf { !it.isNaN() },
+                        fadeInMs = item.optInt("fade_in_ms", 0),
+                        fadeOutMs = item.optInt("fade_out_ms", 0),
+                        source = item.getJSONObject("source")
+                    )
+                }
+                require(versions.isNotEmpty()) { "Morceau sans version audio exploitable: ${row.optString("track_id")}" }
+                Track(row.getInt("rotation_number"), row.getString("track_id"), row.optString("title"),
+                    row.optString("artist"), row.optString("credit"), row.optString("license"), versions)
+            }
+            require(root.getInt("song_count") == tracks.size && tracks.map { it.stableId }.distinct().size == tracks.size) {
+                "Catalogue musical global incohérent ou dupliqué"
+            }
+            require(root.getInt("audio_version_count") == tracks.sumOf { it.versions.size }) {
+                "Nombre de versions audio du catalogue incorrect"
+            }
+            val hash = MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it) }
+            return GlobalMusicCatalog(hash, tracks.sortedBy { it.number })
+        }
+    }
+
+    /** Materializes one existing source version. Version choice is deterministic for retries of the same job. */
+    fun materialize(context: Context, track: Track, workDir: File, runId: String): Pair<ApprovedTrack, File> {
+        val remainder = runId.hashCode() % track.versions.size
+        val versionIndex = (remainder + track.versions.size) % track.versions.size
+        val version = track.versions[versionIndex]
+        val source = version.source
+        val file = when (source.getString("kind")) {
+            "package_asset" -> extractPackageEntry(context, source.getString("asset"), source.getString("member"), workDir)
+            "vault" -> decryptOneVault(context, source, workDir)
+            else -> throw IllegalArgumentException("Type de source musicale inconnu pour ${track.stableId}")
+        }
+        val actual = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+        require(actual.equals(version.sha256, ignoreCase = true)) {
+            "La piste ${track.title} est illisible ou son empreinte a changé (attendu ${version.sha256}, reçu $actual)"
+        }
+        val approved = track.approvedTrack(file.absolutePath, version)
+        return approved to file
+    }
+
+    private fun extractPackageEntry(context: Context, zipAsset: String, member: String, workDir: File): File {
+        val out = File(workDir, "selected_music.mp3")
+        out.parentFile?.mkdirs()
+        context.assets.open(zipAsset).use { raw ->
+            ZipInputStream(raw).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    if (entry.name == member && !entry.isDirectory) {
+                        out.outputStream().use { output -> zip.copyTo(output, 32 * 1024) }
+                        return out
+                    }
+                    zip.closeEntry()
+                }
+            }
+        }
+        throw IllegalStateException("Fichier musical introuvable dans le package: $zipAsset!/$member")
+    }
+
+    private fun decryptOneVault(context: Context, source: JSONObject, workDir: File): File {
+        val templateId = source.getString("template_id")
+        val version = source.getString("version")
+        val number = source.getInt("number")
+        val root = File(workDir, "selected_vault").apply { mkdirs() }
+        val libraryAsset = source.getString("library_asset")
+        val libraryDir = File(File(root, templateId), version).apply { mkdirs() }
+        val libraryFile = File(libraryDir, "library.json")
+        context.assets.open(libraryAsset).use { input -> libraryFile.outputStream().use { input.copyTo(it) } }
+        val libraryJson = JSONObject(libraryFile.readText())
+        val tracks = libraryJson.getJSONArray("tracks")
+        val row = (0 until tracks.length()).map { tracks.getJSONObject(it) }.first { it.getInt("numero") == number }
+        val vaultName = row.getString("vault")
+        require(!vaultName.contains("..") && !vaultName.startsWith("/")) { "Chemin coffre musical invalide" }
+        context.assets.open("music/$templateId/$version/$vaultName").use { input ->
+            File(libraryDir, vaultName).outputStream().use { input.copyTo(it) }
+        }
+        val manifest = InternalMusicLibrary.read(root, templateId, version)
+            ?: throw IllegalStateException("Manifeste musical absent: $templateId/$version")
+        val resourcesRoot = File(workDir, "selected_vault_plain")
+        InternalMusicLibrary.materialize(manifest, root, resourcesRoot, selectedNumbers = setOf(number))
+        val entry = manifest.entries.first { it.number == number }
+        return File(resourcesRoot, entry.resourceRelativePath)
+    }
+}

@@ -3,9 +3,9 @@ package com.vitrinevideo.engine.api
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.ExportException
-import com.vitrinevideo.engine.audio.AndroidSqliteRotationStore
+import com.vitrinevideo.engine.audio.GlobalMusicCatalog
 import com.vitrinevideo.engine.audio.PcmTrackDecoder
-import com.vitrinevideo.engine.audio.TrackRotationCoordinator
+import com.vitrinevideo.engine.audio.SharedMusicRotationStore
 import com.vitrinevideo.engine.capabilities.EngineCapabilities
 import com.vitrinevideo.engine.capabilities.UnsupportedCapabilityException
 import com.vitrinevideo.engine.capture.GuidedCaptureSession
@@ -196,6 +196,8 @@ class VitrineRenderEngine(
         }
         val workDir = File(request.outputDir, ".vitrine_work_${UUID.randomUUID()}")
         workDir.mkdirs()
+        var sharedRotationStore: SharedMusicRotationStore? = null
+        var sharedReservationRunId: String? = null
 
         try {
             listener?.onProgress(RenderProgress(RenderStage.INTERPRETER, 5, "Interprétation de la partition JSON"))
@@ -215,9 +217,8 @@ class VitrineRenderEngine(
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 12, "Validation intégrité captures et stockage"))
             val preFlight = PreFlightValidator.validate(context, request, plan, audioProfile, config)
 
-            val rotationStore = AndroidSqliteRotationStore(context, request.rotationDbFile)
-            val rotationCoordinator = TrackRotationCoordinator(rotationStore, request.resourcesDir)
-
+            // Keep the old per-template rotation tables intact. All packaged templates now
+            // reserve from one new durable shuffle-bag state in the same SQLite database.
             var musicPcmFile: File? = null
             var selectedTrackNumber: Int? = null
             var selectedTrackCredit: String? = null
@@ -228,18 +229,29 @@ class VitrineRenderEngine(
 
             if (audioProfile != null) {
                 listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
-                val (track, trackFile) = rotationCoordinator.selectTrackForRender(audioProfile, preFlight.runId)
+                val globalCatalog = GlobalMusicCatalog.load(context)
+                val cycleStore = SharedMusicRotationStore(context, request.rotationDbFile)
+                sharedRotationStore = cycleStore
+                val globalRunId = "${request.templateId}:${preFlight.runId}"
+                sharedReservationRunId = globalRunId
+                val reservation = cycleStore.reserve(
+                    runId = globalRunId,
+                    catalogHash = globalCatalog.catalogHash,
+                    songNumbers = globalCatalog.tracks.map { it.number }
+                )
+                val selectedSong = globalCatalog.tracks.firstOrNull { it.number == reservation.trackNumber }
+                    ?: throw IllegalStateException("La piste réservée ${reservation.trackNumber} n'existe pas dans le catalogue global")
+                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId)
                 selectedTrackNumber = track.number
                 selectedTrackCredit = track.credit
                 mixConfig = mixConfig.copy(
-                    sourceMusicLufs = track.preMeasuredLufs,
-                    sourceMusicTruePeakDbtp = track.preMeasuredTruePeakDbtp,
+                    sourceMusicLufs = track.preMeasuredLufs ?: mixConfig.sourceMusicLufs,
+                    sourceMusicTruePeakDbtp = track.preMeasuredTruePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
                     targetLufs = track.targetLufs ?: mixConfig.targetLufs,
                     truePeakMaxDbtp = mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
                     peakLimitDb = mixConfig.peakLimitDb,
                     musicFadeInMs = track.fadeInMs,
-                    musicFadeOutMs = track.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs,
-                    musicDurationMs = (plan.durationSec * 1_000.0).toInt()
+                    musicFadeOutMs = track.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
                 )
                 musicPcmFile = File(workDir, "music_48k_stereo.pcm")
                 PcmTrackDecoder.decodeTo48kStereoPcm(
@@ -303,13 +315,6 @@ class VitrineRenderEngine(
                 tempMp4.copyTo(finalMp4, overwrite = true)
             }
 
-            if (audioProfile != null && selectedTrackNumber != null) {
-                rotationCoordinator.commitAfterVerifiedRender(
-                    audioProfile.id, preFlight.runId, selectedTrackNumber,
-                    audioProfile.approvedNumbers.sorted(), audioProfile.rotationMode
-                )
-            }
-
             val result = RenderResult(
                 templateId = plan.templateId,
                 templateVersion = plan.version,
@@ -323,6 +328,18 @@ class VitrineRenderEngine(
             File(request.outputDir, "resultat.json").writeText(result.toSchemaResultJson().toString(2))
             File(request.outputDir, "controle.json").writeText(report.toJson().toString(2))
             selectedTrackCredit?.let { File(request.outputDir, "CREDITS.txt").writeText(it) }
+
+            // Commit only after render verification, final MP4 placement, and delivery metadata succeed.
+            if (audioProfile != null && selectedTrackNumber != null && sharedReservationRunId != null) {
+                val globalCatalog = GlobalMusicCatalog.load(context)
+                sharedRotationStore!!.commit(
+                    runId = sharedReservationRunId!!,
+                    catalogHash = globalCatalog.catalogHash,
+                    songNumbers = globalCatalog.tracks.map { it.number },
+                    trackNumber = selectedTrackNumber!!
+                )
+                sharedReservationRunId = null
+            }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 100, "Rendu terminé"))
             val outcome = RenderOutcome.Success(result, report)
@@ -339,6 +356,8 @@ class VitrineRenderEngine(
         } catch (t: Throwable) {
             return failFromThrowable(request.outputDir, t, listener)
         } finally {
+            sharedReservationRunId?.let { runId -> runCatching { sharedRotationStore?.release(runId) } }
+            sharedRotationStore?.close()
             activePipeline = null
             workDir.deleteRecursively()
         }
