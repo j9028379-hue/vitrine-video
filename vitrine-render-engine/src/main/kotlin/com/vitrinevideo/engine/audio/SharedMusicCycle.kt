@@ -7,20 +7,19 @@ import org.json.JSONArray
 import java.io.File
 import java.util.UUID
 
-/** Shuffle-bag policy: every distinct song once per cycle, with no cycle-boundary repeat. */
+/** Stable 1 -> 2 -> ... -> N order, persisted and advanced only on verified delivery. */
 object SharedMusicCycleAlgorithm {
-    fun nextOrder(songNumbers: List<Int>, previous: Int?, shuffle: (List<Int>) -> List<Int> = { it.shuffled() }): List<Int> {
-        val distinct = songNumbers.distinct()
-        require(distinct.isNotEmpty() && distinct.size == songNumbers.size) { "Catalogue musical vide ou avec identifiants dupliqués" }
-        val order = shuffle(distinct).toMutableList()
-        require(order.size == distinct.size && order.toSet() == distinct.toSet()) { "Le mélange doit contenir chaque morceau exactement une fois" }
-        if (order.size > 1 && previous != null && order.first() == previous) {
-            val swapAt = order.indexOfFirst { it != previous }
-            val first = order[0]
-            order[0] = order[swapAt]
-            order[swapAt] = first
+    fun nextOrder(songNumbers: List<Int>, previous: Int?): List<Int> {
+        require(songNumbers.isNotEmpty() && songNumbers.distinct().size == songNumbers.size) {
+            "Catalogue musical vide ou avec identifiants dupliqués"
         }
-        return order
+        require(songNumbers == (1..songNumbers.size).toList()) {
+            "Le cycle partagé exige les numéros stables contigus 1..N"
+        }
+        val order = songNumbers.toList()
+        // Normally N is followed by 1. On a migrated/partial state ending at 1, rotate
+        // once to keep the boundary distinct while retaining sequential circular order.
+        return if (order.size > 1 && previous == order.first()) order.drop(1) + order.first() else order
     }
 }
 

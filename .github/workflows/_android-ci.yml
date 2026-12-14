@@ -89,6 +89,7 @@ jobs:
           python3 tools/build_beaute_t4_package.py
           python3 tools/verify_beaute_t4_adaptation.py
           python3 tools/build_global_music_catalog.py
+          python3 tools/test_global_music_catalog.py
           python3 tools/verify_global_music_catalog.py
           python3 tools/verify_protected_package_hashes.py
 
@@ -298,6 +299,7 @@ jobs:
           python3 tools/build_beaute_t4_package.py
           python3 tools/verify_beaute_t4_adaptation.py
           python3 tools/build_global_music_catalog.py
+          python3 tools/test_global_music_catalog.py
           python3 tools/verify_global_music_catalog.py
           python3 tools/verify_protected_package_hashes.py
 

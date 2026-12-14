@@ -241,7 +241,7 @@ class VitrineRenderEngine(
                 )
                 val selectedSong = globalCatalog.tracks.firstOrNull { it.number == reservation.trackNumber }
                     ?: throw IllegalStateException("La piste réservée ${reservation.trackNumber} n'existe pas dans le catalogue global")
-                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
+                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId, plan.durationSec, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
                 selectedTrackNumber = track.number
                 selectedTrackCredit = track.credit
                 mixConfig = mixConfig.copy(

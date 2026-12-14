@@ -20,6 +20,7 @@ class GlobalMusicCatalog private constructor(
         val startSec: Double,
         val originalStartSec: Double,
         val durationSec: Double,
+        val playableDurationSec: Double,
         val lufs: Double?,
         val truePeakDbtp: Double?,
         val targetLufs: Double?,
@@ -97,6 +98,7 @@ class GlobalMusicCatalog private constructor(
                         startSec = item.optDouble("start_sec", 0.0),
                         originalStartSec = item.optDouble("original_start_sec", item.optDouble("start_sec", 0.0)),
                         durationSec = item.optDouble("duration_sec", 30.0),
+                        playableDurationSec = item.optDouble("playable_duration_sec", item.optDouble("duration_sec", 30.0) - item.optDouble("start_sec", 0.0)),
                         lufs = item.optDouble("lufs").takeIf { !it.isNaN() },
                         truePeakDbtp = item.optDouble("true_peak_dbtp").takeIf { !it.isNaN() },
                         targetLufs = item.optDouble("target_lufs_i").takeIf { !it.isNaN() },
@@ -116,16 +118,22 @@ class GlobalMusicCatalog private constructor(
             require(root.getInt("audio_version_count") == tracks.sumOf { it.versions.size }) {
                 "Nombre de versions audio du catalogue incorrect"
             }
+            require(tracks.all { song -> song.versions.all { it.durationSec.isFinite() && it.startSec.isFinite() && it.playableDurationSec.isFinite() && it.startSec >= 0.0 && it.playableDurationSec > 0.0 } }) {
+                "Le catalogue contient une durée ou un point de lecture audio invalide"
+            }
             val hash = MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it) }
             return GlobalMusicCatalog(hash, tracks.sortedBy { it.number })
         }
     }
 
     /** Materializes one existing source version. Version choice is deterministic for retries of the same job. */
-    fun materialize(context: Context, track: Track, workDir: File, runId: String, fallbackAssetRoot: File? = null): Pair<ApprovedTrack, File> {
+    fun materialize(context: Context, track: Track, workDir: File, runId: String, requiredDurationSec: Double, fallbackAssetRoot: File? = null): Pair<ApprovedTrack, File> {
         val remainder = runId.hashCode() % track.versions.size
         val versionIndex = (remainder + track.versions.size) % track.versions.size
         val version = track.versions[versionIndex]
+        require(requiredDurationSec.isFinite() && requiredDurationSec > 0.0 && version.playableDurationSec + 0.001 >= requiredDurationSec) {
+            "Durée audio disponible insuffisante pour ${track.title}: ${version.playableDurationSec}s < ${requiredDurationSec}s"
+        }
         val source = version.source
         val file = when (source.getString("kind")) {
             "package_asset" -> extractPackageEntry(context, source.getString("asset"), source.getString("member"), workDir, fallbackAssetRoot)
