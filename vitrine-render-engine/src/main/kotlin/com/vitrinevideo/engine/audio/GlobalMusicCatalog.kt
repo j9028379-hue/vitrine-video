@@ -5,6 +5,7 @@ import com.vitrinevideo.engine.interpreter.ApprovedTrack
 import com.vitrinevideo.engine.security.InternalMusicLibrary
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
@@ -57,8 +58,32 @@ class GlobalMusicCatalog private constructor(
     }
 
     companion object {
-        fun load(context: Context): GlobalMusicCatalog {
-            val raw = context.assets.open("music/global-catalog.json").use { it.readBytes() }
+        private fun openAsset(context: Context, assetPath: String, fallbackAssetRoot: File?): java.io.InputStream {
+            try {
+                return context.assets.open(assetPath)
+            } catch (missing: IOException) {
+                val relative = File(assetPath)
+                require(!relative.isAbsolute && assetPath.split('/').none { it == ".." }) {
+                    "Chemin de ressource musicale invalide"
+                }
+                val file = fallbackAssetRoot?.let { File(it, relative.path) }
+                if (file?.isFile == true) return file.inputStream()
+                throw missing
+            }
+        }
+
+        fun findFallbackAssetRoot(startDir: File): File? {
+            var current: File? = startDir
+            repeat(8) {
+                val candidate = current ?: return null
+                if (File(candidate, "music/global-catalog.json").isFile) return candidate
+                current = candidate.parentFile
+            }
+            return null
+        }
+
+        fun load(context: Context, fallbackAssetRoot: File? = null): GlobalMusicCatalog {
+            val raw = openAsset(context, "music/global-catalog.json", fallbackAssetRoot).use { it.readBytes() }
             val root = JSONObject(raw.toString(Charsets.UTF_8))
             val rows = root.getJSONArray("tracks")
             val tracks = (0 until rows.length()).map { i ->
@@ -97,14 +122,14 @@ class GlobalMusicCatalog private constructor(
     }
 
     /** Materializes one existing source version. Version choice is deterministic for retries of the same job. */
-    fun materialize(context: Context, track: Track, workDir: File, runId: String): Pair<ApprovedTrack, File> {
+    fun materialize(context: Context, track: Track, workDir: File, runId: String, fallbackAssetRoot: File? = null): Pair<ApprovedTrack, File> {
         val remainder = runId.hashCode() % track.versions.size
         val versionIndex = (remainder + track.versions.size) % track.versions.size
         val version = track.versions[versionIndex]
         val source = version.source
         val file = when (source.getString("kind")) {
-            "package_asset" -> extractPackageEntry(context, source.getString("asset"), source.getString("member"), workDir)
-            "vault" -> decryptOneVault(context, source, workDir)
+            "package_asset" -> extractPackageEntry(context, source.getString("asset"), source.getString("member"), workDir, fallbackAssetRoot)
+            "vault" -> decryptOneVault(context, source, workDir, fallbackAssetRoot)
             else -> throw IllegalArgumentException("Type de source musicale inconnu pour ${track.stableId}")
         }
         val actual = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
@@ -115,10 +140,10 @@ class GlobalMusicCatalog private constructor(
         return approved to file
     }
 
-    private fun extractPackageEntry(context: Context, zipAsset: String, member: String, workDir: File): File {
+    private fun extractPackageEntry(context: Context, zipAsset: String, member: String, workDir: File, fallbackAssetRoot: File?): File {
         val out = File(workDir, "selected_music.mp3")
         out.parentFile?.mkdirs()
-        context.assets.open(zipAsset).use { raw ->
+        openAsset(context, zipAsset, fallbackAssetRoot).use { raw ->
             ZipInputStream(raw).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
@@ -133,7 +158,7 @@ class GlobalMusicCatalog private constructor(
         throw IllegalStateException("Fichier musical introuvable dans le package: $zipAsset!/$member")
     }
 
-    private fun decryptOneVault(context: Context, source: JSONObject, workDir: File): File {
+    private fun decryptOneVault(context: Context, source: JSONObject, workDir: File, fallbackAssetRoot: File?): File {
         val templateId = source.getString("template_id")
         val version = source.getString("version")
         val number = source.getInt("number")
@@ -141,13 +166,13 @@ class GlobalMusicCatalog private constructor(
         val libraryAsset = source.getString("library_asset")
         val libraryDir = File(File(root, templateId), version).apply { mkdirs() }
         val libraryFile = File(libraryDir, "library.json")
-        context.assets.open(libraryAsset).use { input -> libraryFile.outputStream().use { input.copyTo(it) } }
+        openAsset(context, libraryAsset, fallbackAssetRoot).use { input -> libraryFile.outputStream().use { input.copyTo(it) } }
         val libraryJson = JSONObject(libraryFile.readText())
         val tracks = libraryJson.getJSONArray("tracks")
         val row = (0 until tracks.length()).map { tracks.getJSONObject(it) }.first { it.getInt("numero") == number }
         val vaultName = row.getString("vault")
         require(!vaultName.contains("..") && !vaultName.startsWith("/")) { "Chemin coffre musical invalide" }
-        context.assets.open("music/$templateId/$version/$vaultName").use { input ->
+        openAsset(context, "music/$templateId/$version/$vaultName", fallbackAssetRoot).use { input ->
             File(libraryDir, vaultName).outputStream().use { input.copyTo(it) }
         }
         val manifest = InternalMusicLibrary.read(root, templateId, version)

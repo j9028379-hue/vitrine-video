@@ -229,7 +229,7 @@ class VitrineRenderEngine(
 
             if (audioProfile != null) {
                 listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
-                val globalCatalog = GlobalMusicCatalog.load(context)
+                val globalCatalog = GlobalMusicCatalog.load(context, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
                 val cycleStore = SharedMusicRotationStore(context, request.rotationDbFile)
                 sharedRotationStore = cycleStore
                 val globalRunId = "${request.templateId}:${preFlight.runId}"
@@ -241,7 +241,7 @@ class VitrineRenderEngine(
                 )
                 val selectedSong = globalCatalog.tracks.firstOrNull { it.number == reservation.trackNumber }
                     ?: throw IllegalStateException("La piste réservée ${reservation.trackNumber} n'existe pas dans le catalogue global")
-                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId)
+                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
                 selectedTrackNumber = track.number
                 selectedTrackCredit = track.credit
                 mixConfig = mixConfig.copy(
@@ -331,7 +331,7 @@ class VitrineRenderEngine(
 
             // Commit only after render verification, final MP4 placement, and delivery metadata succeed.
             if (audioProfile != null && selectedTrackNumber != null && sharedReservationRunId != null) {
-                val globalCatalog = GlobalMusicCatalog.load(context)
+                val globalCatalog = GlobalMusicCatalog.load(context, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
                 sharedRotationStore!!.commit(
                     runId = sharedReservationRunId!!,
                     catalogHash = globalCatalog.catalogHash,

@@ -502,6 +502,12 @@ jobs:
           cp vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip ci-artifacts/android-t1/t1_render_fixture/packages/
           mkdir -p ci-artifacts/android-t1/t1_render_fixture/music
           cp -a vitrine-video-app/src/main/assets/music/BEAUTE-T2 ci-artifacts/android-t1/t1_render_fixture/music/
+          # The isolated engine test APK has its own AssetManager, so stage the same
+          # reference-only global index and every pre-shipped source asset it references.
+          cp -a vitrine-video-app/src/main/assets/music/. ci-artifacts/android-t1/t1_render_fixture/music/
+          for package in COMMERCE-T1-2.0.0 COMMERCE-T2-1.0.0 COMMERCE-T3-1.0.0 COMMERCE-T4-1.0.0 RESTAURATION-T1-1.0.0 RESTAURATION-T2-1.0.0 RESTAURATION-T3-1.0.0 RESTAURATION-T5-1.0.0; do
+            cp "vitrine-video-app/src/main/assets/packages/${package}.zip" ci-artifacts/android-t1/t1_render_fixture/packages/
+          done
           find ci-artifacts/android-t1/t1_render_fixture -type f -printf '%P %s bytes\n' | sort
 
       - name: Check Android runner acceleration and capacity
