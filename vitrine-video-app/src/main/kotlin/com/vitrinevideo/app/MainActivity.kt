@@ -46,6 +46,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.vitrinevideo.app.audio.GuideAudioController
 import com.vitrinevideo.app.audio.GuideAudioPlayer
 import com.vitrinevideo.app.audio.GuideAudioState
 import com.vitrinevideo.app.bridge.AssetWebViewClient
@@ -129,6 +130,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revTimeText: TextView
     private lateinit var revSoundBtn: Button
     private lateinit var revPauseBtn: Button
+    private lateinit var revRecapBtn: Button
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
@@ -236,6 +238,7 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer = VitrineMediaPlayer(this)
         guideAudioPlayer = GuideAudioPlayer(this) { state ->
             pushGuideAudioStateToWeb(state)
+            updateRecapAudioButton(state)
         }
 
         buildLayout()
@@ -716,6 +719,21 @@ class MainActivity : AppCompatActivity() {
         mediaRow.addView(revSoundBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         mediaRow.addView(revPauseBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         body.addView(mediaRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+
+        revRecapBtn = Button(this).apply {
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#111E52"))
+            background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
+            isAllCaps = false
+            text = if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
+            setOnClickListener { playSceneOneRecap() }
+            visibility = View.GONE
+        }
+        body.addView(
+            revRecapBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
+        )
 
         revValidationNote = TextView(this).apply {
             textSize = 13f
@@ -1348,6 +1366,8 @@ class MainActivity : AppCompatActivity() {
         }
         revSoundBtn.text = if (fr()) "🔊 Revoir avec le son" else "🔊 Watch with sound"
         revPauseBtn.text = if (fr()) "⏸ Pause" else "⏸ Pause"
+        revRecapBtn.visibility = if (sceneIndex == 0) View.VISIBLE else View.GONE
+        revRecapBtn.text = if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
         revValidationNote.text = if (fr()) {
             "En continuant, tu valides cette prise."
         } else {
@@ -1394,6 +1414,46 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.togglePlayPause()
     }
 
+    private fun sceneOneRecapAssetPath(): String = if (fr()) {
+        "assets/audio/vo-recap-scene1.mp3"
+    } else {
+        "assets/audio/en/vo-recap-scene1.mp3"
+    }
+
+    private fun playSceneOneRecap() {
+        if (activeSceneIndex != 0 || overlayState != OverlayState.REVIEW) return
+        val assetPath = sceneOneRecapAssetPath()
+        val normalizedPath = GuideAudioController.normalizeAssetPath(assetPath)
+        val current = guideAudioPlayer.currentState()
+        if (current.assetPath == normalizedPath && current.isPlaying) {
+            guideAudioPlayer.pause()
+        } else {
+            if (current.assetPath != normalizedPath || !current.isPrepared) {
+                guideAudioPlayer.prepare(assetPath)
+            }
+            val state = guideAudioPlayer.play()
+            if (state.errorMessage != null) {
+                revValidationNote.text = state.errorMessage
+            }
+        }
+        updateRecapAudioButton(guideAudioPlayer.currentState())
+    }
+
+    private fun updateRecapAudioButton(state: GuideAudioState) {
+        val update = {
+            if (::revRecapBtn.isInitialized && overlayState == OverlayState.REVIEW && activeSceneIndex == 0) {
+                val recapPath = GuideAudioController.normalizeAssetPath(sceneOneRecapAssetPath())
+                val isRecap = state.assetPath == recapPath
+                revRecapBtn.text = when {
+                    isRecap && state.isPlaying -> if (fr()) "⏸ PAUSE LE RÉCAPITULATIF" else "⏸ PAUSE RECAP"
+                    isRecap && state.isEnded -> if (fr()) "↻ RÉÉCOUTER LE RÉCAPITULATIF" else "↻ REPLAY THE RECAP"
+                    else -> if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
+                }
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) update() else mainHandler.post { update() }
+    }
+
     private fun handleReviewBack() {
         mediaPlayer.release()
         returnToSceneGuide(activeSceneIndex)
@@ -1406,6 +1466,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onAcceptCurrentScene() {
+        guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         sessionManager.acceptScene(activeSceneIndex)
         if (activeSceneIndex < 3) {
@@ -1428,6 +1489,7 @@ class MainActivity : AppCompatActivity() {
         sessionManager.recordUiScreen("s-capture")
         sessionManager.recordUiScene(activeSceneIndex)
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
+        guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
         showOverlay(OverlayState.NONE)

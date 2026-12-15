@@ -464,11 +464,12 @@
   if (captureRoot) captureRoot.addEventListener("click", (event) => {
     const btn = event.target.closest("#flow-start, #flow-next");
     if (!btn) return;
-    if (btn.id === "flow-start" && state.preRollSeen) {
-      // The mockup's subsequent-scene handler switches to a timer-only recording
-      // screen. Once the optional first-take intro has been seen, always enter the
-      // real CameraX overlay instead; never allow that simulation to advance.
+    if (btn.id === "flow-start") {
+      // Every guide start uses native CameraX, including the very first scene.
+      // Never let the mockup's optional pre-roll or timer-only recorder advance.
       event.preventDefault(); event.stopImmediatePropagation();
+      state.preRollSeen = true;
+      state.resumeRecord = false;
       if (has("openSceneCamera")) bridge.openSceneCamera(flow.scene);
       else showOutputStatus(state.lang === "en"
         ? "Camera is unavailable. No recording was started."
