@@ -358,7 +358,15 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging ci-artifacts/VitrineVideo-test-candidate.apk | grep -F "package: name='com.vitrinevideo.app.candidate'"
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          ZIPALIGN="$ANDROID_HOME/build-tools/35.0.0/zipalign"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
+          # Remove only the superseded mockup payload, then restore alignment and
+          # sign with the same runner-local debug key used for this candidate.
+          python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-test-candidate.apk
+          "$ZIPALIGN" -f -p 4 ci-artifacts/VitrineVideo-test-candidate.apk ci-artifacts/VitrineVideo-test-candidate-aligned.apk
+          mv ci-artifacts/VitrineVideo-test-candidate-aligned.apk ci-artifacts/VitrineVideo-test-candidate.apk
+          test -s "$HOME/.android/debug.keystore"
+          "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey ci-artifacts/VitrineVideo-test-candidate.apk
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk
           candidate_size=$(stat -c '%s' ci-artifacts/VitrineVideo-test-candidate.apk)
           if [ "$candidate_size" -gt 100000000 ]; then
