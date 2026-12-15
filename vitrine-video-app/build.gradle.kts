@@ -3,20 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Stage a filtered copy so the source tree stays intact while the APK only ships
-// the active v10 WebView tree (plus packages/music and other production assets).
-val filteredMainAssets = layout.buildDirectory.dir("generated/filteredMainAssets")
-val stageProductionAssets = tasks.register<Sync>("stageProductionAssets") {
-    from(layout.projectDirectory.dir("src/main/assets")) {
-        exclude("**/BEAUTE-T1-1.0.1.zip")
-        exclude("mockup/assets/**", "**/mockup/assets/**")
-        exclude("mockup/vitrine-video-maquette.html", "**/mockup/vitrine-video-maquette.html")
-        exclude("mockup/android-bridge.js", "**/mockup/android-bridge.js")
-        exclude("mockup/android-host.css", "**/mockup/android-host.css")
-    }
-    into(layout.buildDirectory.dir("generated/filteredMainAssets"))
-}
-
 android {
     namespace = "com.vitrinevideo.app"
     compileSdk = 35
@@ -51,17 +37,9 @@ android {
 
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
-    }
-
-    // Use the Sync task as the source so Gradle carries its output dependency into
-    // every Android variant's merge-assets task.
-    sourceSets.getByName("main").assets.setSrcDirs(listOf(filteredMainAssets.get().asFile))
-    // The source set points at a generated directory, so ensure each variant stages
-    // the filtered files before its asset merger inspects that path.
-    tasks.configureEach {
-        if (name.startsWith("merge") && name.endsWith("Assets")) {
-            dependsOn(stageProductionAssets)
-        }
+        // Keep historical mockup sources available to tests and developers without
+        // packaging them; v10 is the sole runtime WebView entry point.
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*~:!*.scc:.*:CVS:thumbs.db:picasa.ini:mockup/assets/**:mockup/vitrine-video-maquette.html:mockup/android-bridge.js:mockup/android-host.css:packages/BEAUTE-T1-1.0.1.zip"
     }
 }
 
