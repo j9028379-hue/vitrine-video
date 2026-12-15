@@ -45,10 +45,10 @@ android {
     // GuideAudioPlayer's old mockup paths are no longer reached by the v10 page.
     sourceSets.getByName("main").assets.exclude(
         "**/BEAUTE-T1-1.0.1.zip",
-        "mockup/assets/**",
-        "mockup/vitrine-video-maquette.html",
-        "mockup/android-bridge.js",
-        "mockup/android-host.css"
+        "**/mockup/assets/**",
+        "**/mockup/vitrine-video-maquette.html",
+        "**/mockup/android-bridge.js",
+        "**/mockup/android-host.css"
     )
 }
 
