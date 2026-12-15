@@ -20,6 +20,14 @@ android {
         release {
             isMinifyEnabled = false
         }
+        create("candidate") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".candidate"
+            versionNameSuffix = "-candidate"
+            isDebuggable = true
+            matchingFallbacks += listOf("debug")
+            resValue("string", "app_name", "Vitrine Vidéo — candidat")
+        }
     }
 
     compileOptions {

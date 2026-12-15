@@ -3828,9 +3828,10 @@ html.is-native-app .caption{display:none;}
       deviceEl.style.height = fit.safeH.toFixed(2) + "px";
       deviceEl.style.borderRadius = "0";
       deviceEl.style.transform = "translate(-50%, -50%)";
-      const visualOffsetX = window.visualViewport ? window.visualViewport.offsetLeft + viewportWidth / 2 - window.innerWidth / 2 : 0;
-      const visualOffsetY = window.visualViewport ? window.visualViewport.offsetTop + viewportHeight / 2 - window.innerHeight / 2 : 0;
-      stageEl.style.transform = "translate(" + (fit.offsetX + visualOffsetX).toFixed(2) + "px, " + (fit.offsetY + visualOffsetY).toFixed(2) + "px)";
+      // The stage is centered inside the safe viewport already. Applying
+      // visualViewport offsets here double-counts mobile emulation/browser zoom
+      // and can push the whole native canvas off the left edge.
+      stageEl.style.transform = "translate(" + fit.offsetX.toFixed(2) + "px, " + fit.offsetY.toFixed(2) + "px)";
     } else {
       /* Desktop preview keeps its framed 412x892 presentation. */
       holderEl.style.setProperty("--r", (30 * fit.scale).toFixed(1) + "px");

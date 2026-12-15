@@ -11,16 +11,19 @@ const mockupDir = path.join(root, "vitrine-video-app/src/main/assets/mockup/v10"
 const htmlPath = path.join(mockupDir, "index.html");
 const bridgePath = path.join(mockupDir, "android-v10-bridge.js");
 const adaptivePath = path.join(mockupDir, "adaptive-v10-ui.js");
+const adaptiveCssPath = path.join(mockupDir, "adaptive-v10-ui.css");
 const bridgeSource = fs.readFileSync(bridgePath, "utf8");
 const adaptiveSource = fs.readFileSync(adaptivePath, "utf8");
+const adaptiveCssSource = fs.readFileSync(adaptiveCssPath, "utf8");
 const bridgeTag = '<script src="android-v10-bridge.js" defer></script>';
 const adaptiveTag = '<script src="adaptive-v10-ui.js" defer></script>';
 let html = fs.readFileSync(htmlPath, "utf8");
 assert.ok(html.includes(bridgeTag), "the official page must include the Android bridge");
 assert.ok(html.includes(adaptiveTag), "the official page must include the adaptive UI controller");
-// Inline the exact production UI adapter and native bridge: resource loading is
-// disabled, while both production scripts execute against the real page DOM.
-html = html.replace(adaptiveTag, () => `<script>${adaptiveSource}</script>`);
+// Snapshot the official controls and source images before responsive hydration;
+// every identified action and visual must still exist inside its screen after it.
+const sourceInventory = `<script>window.__v10SourceInventory = Object.fromEntries(Array.from(document.querySelectorAll(".screen")).map(screen => [screen.id, { controls: Array.from(screen.querySelectorAll("button,input,textarea,select")).map(el => el.id).filter(Boolean), images: Array.from(screen.querySelectorAll("img")).map(img => img.getAttribute("data-img-fr") || img.getAttribute("src")).filter(Boolean) }]));</script>`;
+html = html.replace(adaptiveTag, () => `${sourceInventory}<script>${adaptiveSource}</script>`);
 html = html.replace(bridgeTag, () => `<script>${bridgeSource}</script>`);
 
 const nativeCameraCalls = [];
@@ -193,13 +196,36 @@ async function verifyCaptureFailSafe(nativeBridge) {
       assert.ok(screen.querySelectorAll(".adaptive-option, .adaptive-primary, .adaptive-secondary").length > 0, `${id} must expose visible controls`);
       assert.equal(screen.querySelector(".adaptive-page > img.presentation-img, .adaptive-page > img.load-img, .adaptive-page > img.result-img"), null, `${id} must not show a full-screen screenshot`);
     });
+    Object.entries(window.__v10SourceInventory).forEach(([id, inventory]) => {
+      const screen = document.getElementById(id);
+      const finalControlIds = new Set(Array.from(screen.querySelectorAll("button,input,textarea,select"), (element) => element.id));
+      inventory.controls.forEach((controlId) => assert.ok(finalControlIds.has(controlId), `${id} must retain original control #${controlId}`));
+      const finalImagePaths = Array.from(screen.querySelectorAll("img")).flatMap((image) => [image.getAttribute("src"), image.getAttribute("data-src-armed"), image.getAttribute("data-img-fr"), image.getAttribute("data-img-en")]).filter(Boolean);
+      inventory.images.forEach((source) => {
+        const sourceName = path.basename(source.split("?")[0]);
+        assert.ok(finalImagePaths.some((value) => value.split("?")[0].endsWith(sourceName)), `${id} must retain original visual ${sourceName}`);
+      });
+    });
     assert.ok(document.querySelector("#s-intro .adaptive-hero img[src$='intro-collage.webp'], #s-intro .adaptive-hero img[data-src-armed$='intro-collage.webp']"), "the real intro collage illustration should be retained as a contained visual");
+    const aboAudioButton = document.querySelector("#s-abonnement .adaptive-page #abo-audio");
+    const aboAudioTrack = document.querySelector("#s-abonnement .adaptive-page #abo-track");
+    assert.ok(aboAudioButton, "the rebuilt subscription screen must retain its real audio voice button");
+    assert.equal(aboAudioButton.closest(".adaptive-footer") != null, true, "the subscription audio control must remain in the visible page footer");
+    assert.equal(aboAudioTrack.hidden, true, "subscription transport must start hidden before playback");
+    assert.match(adaptiveCssSource, /\.adaptive-audio\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;/, "hidden audio transports must override the adaptive display:flex rule");
     document.querySelector('.lang-card[data-lang="en"]').click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /General\s*retail/i, "sector cards must update to English");
+    assert.match(document.querySelector("#abo-audio-el").getAttribute("src"), /assets\/audio\/en\/vo-abonnement\.mp3/, "the subscription narration source must switch to English");
+    aboAudioButton.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(aboAudioTrack.hidden, false, "the subscription transport must appear after the voice begins");
+    document.querySelector("#abo-audio-el").dispatchEvent(new window.Event("ended"));
+    assert.equal(aboAudioTrack.hidden, true, "the subscription transport must hide again at end of playback");
     document.querySelector('.lang-card[data-lang="fr"]').click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /Commerce/i, "sector cards must update back to French");
+    assert.match(document.querySelector("#abo-audio-el").getAttribute("src"), /assets\/audio\/vo-abonnement\.mp3/, "the subscription narration source must switch back to French");
     window.VitrineNativeCallback.showCaptureUnavailable();
     assert.ok(document.querySelector("#native-capture-unavailable"), "native camera errors must be surfaced in the UI");
 

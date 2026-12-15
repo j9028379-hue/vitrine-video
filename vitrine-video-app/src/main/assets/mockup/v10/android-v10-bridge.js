@@ -68,12 +68,37 @@
       badge = document.createElement("div");
       badge.id = "vitrine-test-mode-badge";
       badge.setAttribute("role", "status");
-      badge.style.cssText = "position:fixed;z-index:99999;left:8px;top:8px;max-width:calc(100% - 16px);padding:5px 9px;border-radius:8px;background:#4a1700;color:#fff;font:700 11px/1.25 Arial,sans-serif;box-shadow:0 1px 5px #0008;pointer-events:none";
+      badge.style.cssText = "position:static;z-index:4;display:block;width:fit-content;max-width:100%;margin:0 auto 12px;padding:5px 9px;border-radius:8px;background:#4a1700;color:#fff;font:700 10px/1.25 Arial,sans-serif;box-shadow:0 1px 5px #0004;pointer-events:none";
       document.body.appendChild(badge);
     }
     badge.textContent = message || (state.lang === "en"
       ? "TEST SIMULATION · NO PAYMENT · NO COMMERCIAL RIGHTS"
       : "SIMULATION DE TEST · AUCUN PAIEMENT · AUCUN DROIT COMMERCIAL");
+    placeTestBadge();
+  }
+
+  // Keep the mandatory test-only indicator in document flow on the screens
+  // where Passes/credits are discussed; never cover the user's back button,
+  // language choices, camera guide, or primary actions with a fixed overlay.
+  const testEntitlementScreens = new Set(["s-abonnement", "s-pays", "s-abo-choix", "s-payer", "s-active-express", "s-active-pro", "s-echec", "s-fin-abo", "s-result", "s-result-express", "s-result-pro"]);
+  function placeTestBadge() {
+    const badge = bridgeQuery("#vitrine-test-mode-badge");
+    if (!badge) return;
+    const screen = bridgeQuery("#" + activeScreenId());
+    const details = bridgeQuery("#vitrine-test-entitlement-details");
+    if (!screen || !testEntitlementScreens.has(screen.id)) {
+      badge.hidden = true;
+      if (details) details.hidden = true;
+      return;
+    }
+    badge.hidden = false;
+    const target = bridgeQuery(".adaptive-scroll, .scroll, .guide-readable-main", screen) || screen;
+    if (badge.parentElement !== target) target.prepend(badge);
+    if (details) {
+      details.hidden = false;
+      details.style.cssText = "position:static;z-index:4;display:block;width:fit-content;max-width:100%;margin:0 auto 12px;padding:5px 9px;border-radius:8px;background:#fff;color:#4a1700;font:700 10px/1.25 Arial,sans-serif;box-shadow:0 1px 5px #0004;pointer-events:none";
+      if (details.parentElement !== target || badge.nextElementSibling !== details) badge.after(details);
+    }
   }
 
   function updateEntitlementUi(raw) {
@@ -100,6 +125,7 @@
       ? (state.lang === "en" ? " · Hold 1.2 seconds to reset test credits" : " · Maintenir 1,2 s pour réinitialiser les crédits test")
       : "";
     setVisibleTestBadge(label + " · NO REAL PAYMENT / AUCUN PAIEMENT RÉEL" + resetHint);
+    placeTestBadge();
     const badge = bridgeQuery("#vitrine-test-mode-badge");
     if (candidateReset && badge && badge.dataset.resetBound !== "1") {
       badge.dataset.resetBound = "1";
@@ -144,6 +170,7 @@
   }
 
   function notifyNativeScreen() {
+    placeTestBadge();
     if (has("onScreenChanged")) bridge.onScreenChanged(activeScreenId());
     if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr");
     addPassResultSaveButtons();
@@ -442,7 +469,7 @@
     if (!target) return;
 
     const langCard = target.closest(".lang-card");
-    if (langCard) setTimeout(() => { if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr"); addPassResultSaveButtons(); }, 0);
+    if (langCard) setTimeout(() => { if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr"); if (has("getTestEntitlementJson")) updateEntitlementUi(bridge.getTestEntitlementJson()); addPassResultSaveButtons(); }, 0);
 
     if (target.id === "questions-next") setTimeout(persistResponses, 0);
     if (target.id === "nn-retry") {

@@ -23,6 +23,34 @@
     el.innerHTML = translate(key);
     return el;
   };
+  function restoreLocalizedImage(image) {
+    if (!image) return;
+    const english = document.documentElement.lang === "en" || state.lang === "en";
+    const source = english
+      ? (image.dataset.imgEn || image.dataset.srcArmed || image.getAttribute("src"))
+      : (image.dataset.imgFr || image.dataset.srcArmed || image.getAttribute("src"));
+    if (source) image.src = source;
+    const alt = english ? image.dataset.altEn : image.dataset.altFr;
+    if (alt) image.alt = alt;
+    image.loading = "eager";
+    image.decoding = "async";
+  }
+  function setOptionPhoto(photo, image) {
+    if (!photo || !image) return;
+    photo.classList.add("adaptive-option-photo");
+    photo.setAttribute("role", "img");
+    const english = document.documentElement.lang === "en" || state.lang === "en";
+    photo.setAttribute("aria-label", english ? (image.altEn || image.altFr || "") : (image.altFr || image.altEn || ""));
+    photo.dataset.photoFr = image.fr || "";
+    photo.dataset.photoEn = image.en || image.fr || "";
+    photo.dataset.photoSize = image.size || "230px auto";
+    photo.dataset.photoPosition = image.position || "0 0";
+    photo.dataset.photoKind = image.kind || "";
+    const source = document.documentElement.lang === "en" ? photo.dataset.photoEn : photo.dataset.photoFr;
+    photo.style.backgroundImage = `url("${source}")`;
+    photo.style.backgroundSize = photo.dataset.photoSize;
+    photo.style.backgroundPosition = photo.dataset.photoPosition;
+  }
   const icon = (kind) => {
     const paths = {
       shop: '<path d="M4 10v10h16V10M3 7l2-4h14l2 4M3 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>',
@@ -40,6 +68,7 @@
       lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
       bolt: '<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',
       arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+      back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
     };
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -70,7 +99,7 @@
     const back = controls.find((node) => node.id === backId);
     if (back) {
       back.className = "adaptive-back";
-      back.replaceChildren(icon("arrow"));
+      back.replaceChildren(icon("back"));
       back.setAttribute("title", back.dataset.ariaFr || "Retour");
       header.appendChild(back);
     } else {
@@ -115,6 +144,17 @@
     page.append(main, footer);
     return content;
   }
+  function showHeroImage(content, image, position = "center 35%") {
+    if (!content || !image) return null;
+    restoreLocalizedImage(image);
+    image.className = "adaptive-hero-image";
+    image.style.objectPosition = position;
+    const hero = content.main.querySelector(".adaptive-hero") || document.createElement("div");
+    hero.classList.add("adaptive-hero", "adaptive-image-hero");
+    hero.replaceChildren(image);
+    if (!hero.parentElement) content.main.insertBefore(hero, content.main.querySelector(".adaptive-title")?.nextSibling || null);
+    return hero;
+  }
   function addAction(node, parent, style = "adaptive-primary", label) {
     if (!node) return null;
     node.className = `${node.className || ""} ${style}`.trim();
@@ -133,7 +173,8 @@
     node.className = `${node.className || ""} adaptive-option`.trim();
     const iconWrap = document.createElement("span");
     iconWrap.className = "adaptive-option-icon";
-    iconWrap.appendChild(icon(opts.icon || "play"));
+    if (opts.image) setOptionPhoto(iconWrap, opts.image);
+    else iconWrap.appendChild(icon(opts.icon || "play"));
     const copyWrap = document.createElement("span");
     copyWrap.className = "adaptive-option-copy";
     const title = document.createElement("span");
@@ -244,7 +285,7 @@
       sp.heading.dataset.adaptiveKey="specialty.title"; sp.heading.innerHTML=translate("specialty.title");
       const sub=sp.main.querySelector(".adaptive-subtitle"); sub.dataset.adaptiveKey="specialty.sub"; sub.innerHTML=translate("specialty.sub");
       const list=document.createElement("div"); list.className="adaptive-list";
-      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","person"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","person"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","beauty"]].forEach(([value,titleKey,descKey,iconName])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,icon:iconName}));
+      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","specialty-1"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","specialty-2"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","specialty-3"]].forEach(([value,titleKey,descKey,photo])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,image:{fr:`assets/images/adaptive-crops/${photo}.webp`,en:`assets/images/adaptive-crops/${photo}.webp`,size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
       sp.main.appendChild(list);
     }
     const config = [
@@ -261,14 +302,18 @@
       const keyByCode={t1:"t1",t2:"t2",t3:"t3",t4:"t4",r1:"r1",r2:"r2",r3:"r3",r4:"r4",b1:"b1",b2:"b2",b4:"b4"};
       p.controls.filter(x=>x.dataset.format).forEach(btn=>{
         const code=btn.dataset.format; const subKey=keyByCode[code];
-        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),icon:code[0]==="r"?"food":code[0]==="b"?"beauty":"camera"});
+        const category = code[0] === "t" ? "commerce" : code[0] === "r" ? "resto" : "beauty";
+        const ordinal = code === "b4" ? 3 : Number(code.slice(1));
+        const crop = `${category}-${ordinal}`;
+        const title = translate(`formats.${subKey}.title`);
+        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),image:{fr:`assets/images/adaptive-crops/${crop}.webp`,en:`assets/images/adaptive-crops/${crop}.webp`,size:"cover",altFr:title,altEn:title}});
       });
       p.main.appendChild(list);
     });
   }
 
-  // Industry explanation pages keep their official artwork as a small crop,
-  // real, visible audio controls and the original continue/back handlers.
+  // Industry pages retain the full reference mockup artwork beneath the
+  // interactive reconstructed choices, alongside the original audio actions.
   [
     {id:"s-presentation-commerce",back:"com-back",audio:"com-pres-hot",track:"com-track",next:"com-next",fr:"Commerce général",en:"General retail",subFr:"Découvre les idées vidéo adaptées à ta boutique.",subEn:"Explore video ideas tailored to your shop."},
     {id:"s-presentation-resto",back:"resto-back",audio:"resto-pres-hot",track:"resto-track",next:"resto-next",fr:"Restauration",en:"Food & restaurants",subFr:"Mets tes plats et ton savoir-faire en valeur.",subEn:"Showcase your dishes and your craft."},
@@ -276,10 +321,7 @@
   ].forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.fr,cfg.en,cfg.subFr,cfg.subEn,cfg.back,null,null); if(!p)return;
     const image=p.stash.querySelector("img.presentation-img");
-    if(image){
-      const visual=document.createElement("div"); visual.className="adaptive-visual";
-      visual.appendChild(image); p.main.insertBefore(visual,p.heading.nextSibling);
-    }
+    if(image) showHeroImage(p,image,cfg.id==="s-presentation-beaute"?"center 17%":"center 45%");
     const audio=p.controls.find(x=>x.id===cfg.audio);
     if(audio){audio.classList.add("adaptive-primary"); const label=text("span",audio.dataset.ariaFr,audio.dataset.ariaEn); audio.replaceChildren(icon("play"),label); p.footer.appendChild(audio);}
     addTrack(p.controls.find(x=>x.id===cfg.track),p.footer);
@@ -316,7 +358,16 @@
   ];
   genericScreens.forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.titleFr,cfg.titleEn,cfg.subFr,cfg.subEn,cfg.back,{fr:"Essais locaux · aucun paiement",en:"Local tests · no payment"},cfg.id==="s-no-network"?"signal":cfg.id.includes("result")?"play":"lock"); if(!p)return;
+    if(cfg.id!=="s-loading") showHeroImage(p,p.stash.querySelector("img.result-img, img.load-img"),cfg.id.includes("result")?"center 50%":"center 38%");
     if(cfg.note){const note=text("p","SIMULATION DE TEST · aucun paiement réel · aucun droit commercial","TEST SIMULATION · no real payment · no commercial rights","adaptive-test-note");p.main.appendChild(note);}
+    if(cfg.audio){
+      const audioButton=p.controls.find(x=>x.id===cfg.audio);
+      if(audioButton){
+        audioButton.classList.add("adaptive-secondary");
+        audioButton.replaceChildren(icon("play"),text("span","Écouter l’audio","Listen to the audio"));
+        p.footer.appendChild(audioButton);
+      }
+    }
     const actions=document.createElement("div"); actions.className="adaptive-list adaptive-result-actions";
     cfg.actions.forEach(([id,fr,en,iconName])=>{
       const button=p.controls.find(x=>x.id===id); if(button)addCard(button,actions,{titleFr:fr,titleEn:en,icon:iconName});
@@ -334,9 +385,10 @@
   // live price values from the existing local pricing function.
   {
     const p=pageFor("s-pays","Choisis ton pays","Choose your country","Les prix affichés sont indicatifs et simulés pour les essais.","Displayed prices are indicative and simulated for testing.","pays-back",{fr:"Simulation de test",en:"Test simulation"},"globe");
-    if(p){const list=document.createElement("div");list.className="adaptive-list adaptive-country-list";p.controls.filter(x=>x.classList.contains("pays-hot")).forEach(btn=>addCard(btn,list,{titleFr:btn.dataset.ariaFr,titleEn:btn.dataset.ariaEn,icon:"globe"}));p.main.appendChild(list);}
+    if(p){showHeroImage(p,p.stash.querySelector("img.load-img"),"center 48%");const list=document.createElement("div");list.className="adaptive-list adaptive-country-list";p.controls.filter(x=>x.classList.contains("pays-hot")).forEach(btn=>addCard(btn,list,{titleFr:btn.dataset.ariaFr,titleEn:btn.dataset.ariaEn,icon:"globe"}));p.main.appendChild(list);}
     const q=pageFor("s-abo-choix","Choisis un Pass de test","Choose a test Pass","Aucun paiement réel ni droit commercial n’est activé.","No real payment or commercial entitlement is activated.","ac-back",{fr:"Simulation locale",en:"Local simulation"},"star");
     if(q){
+      showHeroImage(q,q.stash.querySelector("img.load-img"),"center 42%");
       const grid=document.createElement("div");grid.className="adaptive-list is-two-col";
       [["express","ac-audio-express","ac-choose-express","ac-track-express","prix-express","PASS EXPRESS","Express Pass","Durée simulée : 24 heures","Simulated duration: 24 hours","bolt"],["pro","ac-audio-pro","ac-choose-pro","ac-track-pro","prix-pro","PASS PRO","PRO Pass","Opérations illimitées, 30 jours simulés","Unlimited operations, 30 simulated days","star"]].forEach((row,index)=>{
         const [,audioId,chooseId,trackId,priceId,titleFr,titleEn,descFr,descEn,iconName]=row;

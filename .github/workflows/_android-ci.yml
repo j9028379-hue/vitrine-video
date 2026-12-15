@@ -322,7 +322,7 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
+          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
 
       - name: Report Gradle build failure details
         if: failure()
@@ -341,6 +341,7 @@ jobs:
           fi
 
       - name: APK integrity, signature and SHA-256
+        id: apk_integrity
         run: |
           set -euo pipefail
           exec > >(tee ci-logs/apk-verification.log) 2>&1
@@ -351,8 +352,34 @@ jobs:
           test -n "$DEBUG_APK" && test -s "$DEBUG_APK"
           test -n "$RELEASE_APK" && test -s "$RELEASE_APK"
           cp "$DEBUG_APK" ci-artifacts/VitrineVideo-debug.apk
+          CANDIDATE_APK=$(find vitrine-video-app/build/outputs/apk/candidate -type f -name '*.apk' | head -n 1)
+          test -n "$CANDIDATE_APK" && test -s "$CANDIDATE_APK"
+          cp "$CANDIDATE_APK" ci-artifacts/VitrineVideo-test-candidate.apk
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$AAPT" dump badging ci-artifacts/VitrineVideo-test-candidate.apk | grep -F "package: name='com.vitrinevideo.app.candidate'"
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
+          "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk
+          candidate_size=$(stat -c '%s' ci-artifacts/VitrineVideo-test-candidate.apk)
+          if [ "$candidate_size" -gt 100000000 ]; then
+            echo "::error title=Test candidate exceeds delivery limit::APK is ${candidate_size} bytes; the hard limit is 100000000 bytes."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs ci-artifacts/VitrineVideo-test-candidate.apk > ci-artifacts/CANDIDATE_APKSIGNER_VERIFY.txt
+          candidate_cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' ci-artifacts/CANDIDATE_APKSIGNER_VERIFY.txt | head -n 1)
+          candidate_sha=$(sha256sum ci-artifacts/VitrineVideo-test-candidate.apk | awk '{print $1}')
+          {
+            echo 'package_id=com.vitrinevideo.app.candidate'
+            echo 'purpose=side-by-side founder test; separate app data sandbox'
+            echo 'signature=CI-generated Android debug signing key; not the existing app signing key'
+            echo "signer_certificate_sha256=$candidate_cert"
+            echo "apk_size_bytes=$candidate_size"
+            echo "apk_sha256=$candidate_sha"
+          } > ci-artifacts/CANDIDATE_MANIFEST.txt
+          sha256sum ci-artifacts/VitrineVideo-test-candidate.apk > ci-artifacts/CANDIDATE_SHA256SUMS.txt
+          cat ci-artifacts/CANDIDATE_MANIFEST.txt
+          echo "candidate_size=$candidate_size" >> "$GITHUB_OUTPUT"
+          echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
             # Strip the superseded mockup payload, then restore ZIP alignment before
             # the CI-only signature. The source assets remain unchanged in the repo.
@@ -388,7 +415,9 @@ jobs:
         run: |
           set -euo pipefail
           RELEASE_DELIVERY=$(find ci-artifacts -maxdepth 1 -name 'VitrineVideo-release*.apk' -type f | head -n 1)
+          CANDIDATE_DELIVERY=ci-artifacts/VitrineVideo-test-candidate.apk
           test -n "$RELEASE_DELIVERY"
+          test -s "$CANDIDATE_DELIVERY"
           audit() {
             label=$1; report=$2; shift 2
             if "$@" > "$report" 2>&1; then cat "$report"; else
@@ -406,6 +435,8 @@ jobs:
           audit 'Global music catalogue APK audit' ci-artifacts/GLOBAL_MUSIC_CATALOG_APK_AUDIT.txt python3 tools/verify_global_music_catalog.py "$RELEASE_DELIVERY"
           audit 'Protected package APK audit' ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY"
           audit 'V10 media integrity APK audit' ci-artifacts/V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$RELEASE_DELIVERY"
+          audit 'Test candidate protected package audit' ci-artifacts/CANDIDATE_PROTECTED_PACKAGES_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$CANDIDATE_DELIVERY"
+          audit 'Test candidate V10 media integrity audit' ci-artifacts/CANDIDATE_V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$CANDIDATE_DELIVERY"
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4
@@ -413,6 +444,17 @@ jobs:
           name: apk-release-evidence
           path: ci-artifacts/*
           if-no-files-found: error
+
+      - name: Upload side-by-side founder test candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: VitrineVideo-candidate-${{ steps.apk_integrity.outputs.candidate_size }}-${{ steps.apk_integrity.outputs.candidate_sha }}
+          path: |
+            ci-artifacts/VitrineVideo-test-candidate.apk
+            ci-artifacts/CANDIDATE_MANIFEST.txt
+            ci-artifacts/CANDIDATE_SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Gradle build log
         if: always()
@@ -436,6 +478,7 @@ jobs:
           path: ci-delivery/source
 
       - name: Prepare standalone Release APK and provenance
+        id: release_meta
         run: |
           set -euo pipefail
           find ci-delivery/source -type f -printf '%P %s bytes\n' | sort
@@ -453,6 +496,10 @@ jobs:
             echo "signature=CI verification signature only; not a Play Store production signature"
           } > ci-delivery/release-only/DELIVERY_MANIFEST.txt
           sha256sum ci-delivery/release-only/VitrineVideo-release.apk > ci-delivery/release-only/SHA256SUMS.txt
+          release_size=$(stat -c '%s' ci-delivery/release-only/VitrineVideo-release.apk)
+          release_sha=$(sha256sum ci-delivery/release-only/VitrineVideo-release.apk | awk '{print $1}')
+          echo "release_size=$release_size" >> "$GITHUB_OUTPUT"
+          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
           cat ci-delivery/release-only/DELIVERY_MANIFEST.txt
           cat ci-delivery/release-only/SHA256SUMS.txt
           {
@@ -460,7 +507,7 @@ jobs:
             echo ''
             echo "- Branch: $GITHUB_REF_NAME"
             echo "- Commit: $GITHUB_SHA"
-            echo '- Artifact: `release-apk-transfer`'
+            echo '- Artifact: `VitrineVideo-release-${{ steps.release_meta.outputs.release_size }}-${{ steps.release_meta.outputs.release_sha }}`'
             echo '- File: `VitrineVideo-release.apk`'
             echo "- SHA-256: `$(sha256sum ci-delivery/release-only/VitrineVideo-release.apk | cut -d' ' -f1)`"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -468,7 +515,7 @@ jobs:
       - name: Upload standalone Release APK transfer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: release-apk-transfer
+          name: VitrineVideo-release-${{ steps.release_meta.outputs.release_size }}-${{ steps.release_meta.outputs.release_sha }}
           path: ci-delivery/release-only/*
           if-no-files-found: error
           retention-days: 30
