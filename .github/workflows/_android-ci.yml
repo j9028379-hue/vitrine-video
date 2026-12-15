@@ -360,8 +360,8 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           ZIPALIGN="$ANDROID_HOME/build-tools/35.0.0/zipalign"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
-          # Remove only the superseded mockup payload, then restore alignment and
-          # sign with the same runner-local debug key used for this candidate.
+          # Remove only the superseded mockup payload, restore alignment, and
+          # sign with a temporary identity used only by this separate package ID.
           if ! python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-test-candidate.apk; then
             echo "::error title=Candidate filtering failed::Could not remove the approved superseded mockup payload."
             exit 1
@@ -371,12 +371,13 @@ jobs:
             exit 1
           fi
           mv ci-artifacts/VitrineVideo-test-candidate-aligned.apk ci-artifacts/VitrineVideo-test-candidate.apk
-          if [ ! -s "$HOME/.android/debug.keystore" ]; then
-            echo "::error title=Candidate debug key missing::Gradle did not create its standard runner-local debug keystore."
+          CANDIDATE_KEYSTORE="$RUNNER_TEMP/vitrine-video-candidate.keystore"
+          if ! keytool -genkeypair -noprompt -keystore "$CANDIDATE_KEYSTORE" -storepass candidate-only -keypass candidate-only -alias candidate-only -dname "CN=Vitrine Video CI Candidate, OU=Test Only, O=Vitrine Video, C=US" -keyalg RSA -keysize 2048 -validity 10000; then
+            echo "::error title=Candidate test key generation failed::Could not create a temporary key for the separate candidate package ID."
             exit 1
           fi
-          if ! "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey ci-artifacts/VitrineVideo-test-candidate.apk; then
-            echo "::error title=Candidate signing failed::The runner-local Android debug key could not sign the separate test package."
+          if ! "$APKSIGNER" sign --ks "$CANDIDATE_KEYSTORE" --ks-pass pass:candidate-only --key-pass pass:candidate-only --ks-key-alias candidate-only ci-artifacts/VitrineVideo-test-candidate.apk; then
+            echo "::error title=Candidate signing failed::The temporary test-only key could not sign the separate package ID."
             exit 1
           fi
           if ! "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk; then
