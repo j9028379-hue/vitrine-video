@@ -110,4 +110,4 @@ if __name__ == "__main__":
     if len(sys.argv) > 1: verify_apk(Path(sys.argv[1]), digest)
     print(f"PASS package={PKG.name} sha256={digest} bytes={PKG.stat().st_size}")
     print(f"PASS manifest files={len(manifest['files'])}; shared Commerce vaults=4 (no duplicate); independent Beauty cycle/order/credits/offsets")
-    if len(sys.argv) > 1: print(f"PASS APK shares the existing Commerce T2 vault assets; no MP4 or duplicate Beauty vault: {sys.argv[1]}")
+    if len(sys.argv) > 1: print(f"PASS APK has the exact SHA-pinned v10 asset bundle, excludes legacy mockup files, and shares Commerce T2 vault assets without duplicate Beauty vaults: {sys.argv[1]}")

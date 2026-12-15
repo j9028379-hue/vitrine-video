@@ -18,18 +18,6 @@ FORBIDDEN_PATH_PARTS = (
     "/screenshots/", "/proofs/", "/reports/", "/rushes/", "/simulation/",
 )
 REPORT = Path("ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt")
-BEAUTY_GUIDE_AUDIO = {
-    f"assets/mockup/assets/audio/b1-{voice}-scene{scene}-guide.mp3"
-    for voice in ("coiffeur", "estheticienne") for scene in range(1, 5)
-} | {
-    f"assets/mockup/assets/audio/b2-coiffeur-scene{scene}-guide.mp3"
-    for scene in range(1, 5)
-} | {
-    f"assets/mockup/assets/audio/b4-commun-scene{scene}-guide-v2.mp3"
-    for scene in range(1, 5)
-}
-
-
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -61,26 +49,20 @@ def main() -> None:
         check("no WAV/PCM or excluded demo, fixture, screenshot, proof or report assets", not forbidden)
         try:
             audit_apk_media(names, bundle.read)
-            official_v10_videos_match = True
+            v10_asset_bundle_matches = True
         except ValueError as exc:
-            print(f"Official v10 demo-video audit: {exc}")
-            official_v10_videos_match = False
-        check("only SHA-pinned official v10 demo MP4s are bundled", official_v10_videos_match)
-        # Audio instructional guides are part of the established merchant guide UX;
-        # approved music is only shipped as authenticated .vault blobs.
-        guide_mp3 = [n for n in names if n.startswith("assets/mockup/assets/audio/") and n.lower().endswith(".mp3")]
-        t3_guide_mp3 = [n for n in guide_mp3 if n.startswith("assets/mockup/assets/audio/r3-")]
-        beauty_guide_mp3 = set(guide_mp3) & BEAUTY_GUIDE_AUDIO
-        approved_v2 = {n for n in guide_mp3 if n.startswith("assets/mockup/assets/audio/b4-commun-scene") and n.endswith("-guide-v2.mp3")}
-        check("all 16 approved Beauty guide audio files are bundled", beauty_guide_mp3 == BEAUTY_GUIDE_AUDIO)
-        check("bundled MP3 files are approved guide audio (including exact T4 v2 names)",
-              all(Path(n).name.endswith("-guide.mp3") or n in BEAUTY_GUIDE_AUDIO for n in guide_mp3)
-              and approved_v2 == {n for n in BEAUTY_GUIDE_AUDIO if "/b4-commun-" in n})
-        check("exactly four T3 guide recordings are present", len(t3_guide_mp3) == 4)
+            print(f"Official v10 asset audit: {exc}")
+            v10_asset_bundle_matches = False
+        check("v10 media and all 241 WebView assets match the before/after SHA ledger", v10_asset_bundle_matches)
+        # The active v10 guide audio is bundled under its own localized asset tree;
+        # legacy mockup audio is excluded and approved music remains in protected vaults.
+        v10_audio_mp3 = [n for n in names if n.startswith("assets/mockup/v10/assets/audio/") and n.lower().endswith(".mp3")]
+        check("all 134 official v10 French/English guide and narration MP3s are bundled", len(v10_audio_mp3) == 134)
+        check("superseded legacy mockup audio is excluded", not any(n.startswith("assets/mockup/assets/audio/") for n in names))
         check("no fixed/candidate voice folders in APK", not any("t3-voice-v1" in n.lower() or "t3-voice-candidates" in n.lower() for n in names))
         check("no source archive or non-production package ZIP", all(not n.lower().endswith(".zip") or n.startswith("assets/packages/") for n in names))
         package_sha = sha(t3_package)
-        asset_listing = [n for n in names if n.startswith(("assets/packages/RESTAURATION-T3", "assets/music/RESTAURATION-T3/1.0.0/", "assets/mockup/assets/images/r3-", "assets/mockup/assets/audio/r3-"))]
+        asset_listing = [n for n in names if n.startswith(("assets/packages/RESTAURATION-T3", "assets/music/RESTAURATION-T3/1.0.0/", "assets/mockup/v10/assets/"))]
 
     build_report = Path("docs/restauration_t3/BUILD_REPORT.txt").read_text(encoding="utf-8")
     expected_line = next((line for line in build_report.splitlines() if line.startswith("PACKAGE=")), "")
@@ -92,8 +74,7 @@ def main() -> None:
         "RESTORATION-T3 RELEASE APK CONTENT AUDIT",
         f"APK={apk.name}", f"APK_BYTES={apk.stat().st_size}", f"APK_SHA256={sha(apk.read_bytes())}",
         f"EMBEDDED_T3_PACKAGE_SHA256={package_sha}", f"EMBEDDED_T3_PACKAGE_BYTES={len(t3_package)}",
-        f"T3_SEALED_VAULT_COUNT={len(vaults)}", f"ALL_TEMPLATE_SCENE_GUIDE_AUDIO_COUNT={len(guide_mp3)}",
-        f"T3_GUIDE_AUDIO_COUNT={len(t3_guide_mp3)}",
+        f"T3_SEALED_VAULT_COUNT={len(vaults)}", f"V10_GUIDE_AND_NARRATION_MP3_COUNT={len(v10_audio_mp3)}",
         "", "[T3_ASSET_INVENTORY]", *sorted(asset_listing), "", "[CHECKS]",
     ]
     lines.extend(f"{'PASS' if ok else 'FAIL'} {label}" for label, ok in checks)

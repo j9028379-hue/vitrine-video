@@ -318,7 +318,7 @@ class AssetWebViewClient(
 
         val rawPath = uri.path?.trimStart('/') ?: return null
         if (rawPath.contains("..")) return null
-        val assetPath = rawPath.ifEmpty { "mockup/vitrine-video-maquette.html" }
+        val assetPath = rawPath.ifEmpty { "mockup/v10/index.html" }
 
         val rangeHeader = request.requestHeaders?.entries
             ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }

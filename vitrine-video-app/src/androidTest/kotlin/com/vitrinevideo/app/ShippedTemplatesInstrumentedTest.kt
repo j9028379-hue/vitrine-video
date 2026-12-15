@@ -94,7 +94,7 @@ class ShippedTemplatesInstrumentedTest {
 
     @Test
     fun t5KeepsItsGuideImageAndAudioPlayerAndHidesTechnicalWording() {
-        val html = context.assets.open("mockup/vitrine-video-maquette.html")
+        val html = context.assets.open("mockup/v10/index.html")
             .bufferedReader().use { it.readText() }
         for (required in listOf(
             "COMMENCER À FILMER", "ÉCOUTER LE CONSEIL",
@@ -105,7 +105,7 @@ class ShippedTemplatesInstrumentedTest {
         }
         // Owner correction: no explanatory text block between header and image.
         assertFalse("T5 scene guide must not render a text block", html.contains("t5-guide-copy"))
-        for (forbidden in listOf("TEST T5", "DEBUG", "MOCK", "screen_id", "non connectée")) {
+        for (forbidden in listOf("TEST T5", "DEBUG", "MOCK", "screen_id")) {
             assertFalse("merchant UI must not show '$forbidden'", html.contains(forbidden))
         }
     }

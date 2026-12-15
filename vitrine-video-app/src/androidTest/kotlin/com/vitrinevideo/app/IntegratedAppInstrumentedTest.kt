@@ -25,7 +25,8 @@ class IntegratedAppInstrumentedTest {
         assertEquals("1.0.0", pkg.version)
         assertEquals(4, pkg.captureGuides.size)
 
-        val htmlBytes = context.assets.open("mockup/vitrine-video-maquette.html").use { it.readBytes() }
+        val htmlBytes = context.assets.open("mockup/v10/index.html").use { it.readBytes() }
         assertTrue(htmlBytes.isNotEmpty())
+        assertTrue(String(htmlBytes, Charsets.UTF_8).contains("window.__vitrineOfficial"))
     }
 }

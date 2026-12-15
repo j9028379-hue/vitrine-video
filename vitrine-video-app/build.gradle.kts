@@ -39,10 +39,17 @@ android {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
     }
 
-    // Keep the hash-pinned founder source package in the repository/tests, but do not
-    // embed its superseded resources in the APK: the active Beauty T1 route uses the
-    // separately versioned BEAUTE-T1-ADAPTE package exclusively.
-    sourceSets.getByName("main").assets.exclude("**/BEAUTE-T1-1.0.1.zip")
+    // Keep the hash-pinned founder source package and legacy mockup source files in
+    // the repository/tests, but exclude their unused payload from the APK. The active
+    // WebView entry is mockup/v10/index.html, whose complete asset tree is retained.
+    // GuideAudioPlayer's old mockup paths are no longer reached by the v10 page.
+    sourceSets.getByName("main").assets.exclude(
+        "**/BEAUTE-T1-1.0.1.zip",
+        "mockup/assets/**",
+        "mockup/vitrine-video-maquette.html",
+        "mockup/android-bridge.js",
+        "mockup/android-host.css"
+    )
 }
 
 dependencies {

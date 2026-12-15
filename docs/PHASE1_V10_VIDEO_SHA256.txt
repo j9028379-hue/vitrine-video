@@ -1,5 +1,5 @@
-# SHA-256 allowlist for the 50 referenced MP4s from the verified official v10 archive.
-# Paths are APK asset paths; sources were compared byte-for-byte with the Drive ZIP.
+# Original SHA-256 values for the 50 referenced MP4s in the verified official v10 archive.
+# Post-optimization SHA-256 values/sizes are recorded in PHASE1_V10_ASSET_OPTIMIZATION.tsv.
 2a3deb5a5b0eda7153cc1bd7115cc5ab8ca79994414fa58651eb33f8229fa8ef  assets/mockup/v10/assets/video/accueil-motion.mp4
 19c6c88bfa47d4c2f831ded46533caa90b3722e0477f8bfc74c6dc1284c922b0  assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.mp4
 abc21ef62fd44ac7d8fef590fddc26ffdc6006322da4c896e060b122c6c33ecb  assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.mp4
