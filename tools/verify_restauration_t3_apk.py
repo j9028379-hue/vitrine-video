@@ -5,7 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from v10_apk_media_audit import audit_apk_media
+from v10_apk_media_audit import RETAINED_NATIVE_AUDIO, audit_apk_media
 
 EXPECTED_TEMPLATE = "assets/packages/RESTAURATION-T3-1.0.0.zip"
 EXPECTED_LIBRARY = "assets/music/RESTAURATION-T3/1.0.0/library.json"
@@ -54,11 +54,12 @@ def main() -> None:
             print(f"Official v10 asset audit: {exc}")
             v10_asset_bundle_matches = False
         check("v10 media and all 241 WebView assets match the before/after SHA ledger", v10_asset_bundle_matches)
-        # The active v10 guide audio is bundled under its own localized asset tree;
-        # legacy mockup audio is excluded and approved music remains in protected vaults.
+        # Active v10 guide audio and only the two native-review recap tracks ship;
+        # every other superseded v1 audio file stays excluded.
         v10_audio_mp3 = [n for n in names if n.startswith("assets/mockup/v10/assets/audio/") and n.lower().endswith(".mp3")]
         check("all 134 official v10 French/English guide and narration MP3s are bundled", len(v10_audio_mp3) == 134)
-        check("superseded legacy mockup audio is excluded", not any(n.startswith("assets/mockup/assets/audio/") for n in names))
+        legacy_audio = {n for n in names if n.startswith("assets/mockup/assets/audio/")}
+        check("only the two approved native scene-one recap tracks remain from legacy audio", legacy_audio == RETAINED_NATIVE_AUDIO)
         check("no fixed/candidate voice folders in APK", not any("t3-voice-v1" in n.lower() or "t3-voice-candidates" in n.lower() for n in names))
         check("no source archive or non-production package ZIP", all(not n.lower().endswith(".zip") or n.startswith("assets/packages/") for n in names))
         package_sha = sha(t3_package)
