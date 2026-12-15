@@ -39,17 +39,27 @@ android {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
     }
 
-    // Keep the hash-pinned founder source package and legacy mockup source files in
-    // the repository/tests, but exclude their unused payload from the APK. The active
-    // WebView entry is mockup/v10/index.html, whose complete asset tree is retained.
-    // GuideAudioPlayer's old mockup paths are no longer reached by the v10 page.
-    sourceSets.getByName("main").assets.exclude(
-        "**/BEAUTE-T1-1.0.1.zip",
-        "**/mockup/assets/**",
-        "**/mockup/vitrine-video-maquette.html",
-        "**/mockup/android-bridge.js",
-        "**/mockup/android-host.css"
-    )
+    // Android's asset merge ignores SourceDirectorySet excludes for nested assets.
+    // Stage a filtered copy so the source tree stays intact while the APK only ships
+    // the active v10 WebView tree (plus packages/music and other production assets).
+    val filteredMainAssets = layout.buildDirectory.dir("generated/filteredMainAssets")
+    val stageProductionAssets = tasks.register<Sync>("stageProductionAssets") {
+        from("src/main/assets") {
+            exclude("**/BEAUTE-T1-1.0.1.zip")
+            exclude("mockup/assets/**", "**/mockup/assets/**")
+            exclude("mockup/vitrine-video-maquette.html", "**/mockup/vitrine-video-maquette.html")
+            exclude("mockup/android-bridge.js", "**/mockup/android-bridge.js")
+            exclude("mockup/android-host.css", "**/mockup/android-host.css")
+        }
+        into(filteredMainAssets)
+    }
+    sourceSets.getByName("main").assets.setSrcDirs(listOf(filteredMainAssets))
+    // Wire the generated asset directory to every Android variant merge task.
+    tasks.configureEach {
+        if (name.startsWith("merge") && name.endsWith("Assets")) {
+            dependsOn(stageProductionAssets)
+        }
+    }
 }
 
 dependencies {
