@@ -3159,6 +3159,7 @@ html.is-native-app .caption{display:none;}
     if(["b1","b2","b4","t1","t2","t3","t4","r1","r2","r3","r4"].includes(selectedFormat)){
       state.format=selectedFormat;
       applyQuestionTemplate();
+      if(window.VitrineNativeCallback&&typeof window.VitrineNativeCallback.onTemplateSelectionCommitted==="function")window.VitrineNativeCallback.onTemplateSelectionCommitted();
       goTo("s-montre",false);
       return;
     }
@@ -3182,14 +3183,7 @@ html.is-native-app .caption{display:none;}
   $("#guide-intro-back").addEventListener("click",()=>goTo("s-questions",true));
 
   /* Ecran obligatoire « Dans cette scène, parle fort ! » avant chaque1er tournage */
-  $("#film-intro-start").addEventListener("click",()=>{
-    if(startNativeSceneCamera())return;
-    state.resumeRecord=false;
-    state.preRollSeen=true;
-    goTo("s-capture",false);
-    flow.stage="record";
-    renderFlow();
-  });
+  $("#film-intro-start").addEventListener("click",()=>startNativeSceneCamera());
   $("#film-intro-back").addEventListener("click",()=>{
     state.resumeRecord=false;
     goTo("s-capture",true);
@@ -3583,12 +3577,34 @@ html.is-native-app .caption{display:none;}
     ]
   };
   const flow={template:"t1",scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
+  function showCaptureUnavailable(){
+    let status=$("#native-capture-unavailable");
+    if(!status){
+      status=document.createElement("div");
+      status.id="native-capture-unavailable";
+      status.setAttribute("role","alert");
+      status.style.cssText="position:fixed;z-index:2147483000;left:16px;right:16px;bottom:92px;padding:12px 14px;border-radius:12px;background:#7A271A;color:#fff;font:700 14px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 3px 12px #0005";
+      document.body.appendChild(status);
+    }
+    status.textContent=state.lang==="en"
+      ? "Native camera is unavailable. Your current answers and approved scenes are unchanged; no mock recording was started. Retry when the native camera is available."
+      : "Caméra native indisponible. Tes réponses à l’écran et scènes validées ne sont pas modifiées ; aucun faux tournage n’a été lancé. Réessaie lorsque la caméra native sera disponible.";
+    status.hidden=false;
+  }
   function startNativeSceneCamera(){
     const nativeBridge=window.VitrineAndroid;
-    if(!nativeBridge||typeof nativeBridge.openSceneCamera!=="function")return false;
-    state.preRollSeen=true;
-    state.resumeRecord=false;
-    nativeBridge.openSceneCamera(flow.scene);
+    if(!nativeBridge||typeof nativeBridge.openSceneCamera!=="function"||!window.VitrineNativeCallback){
+      showCaptureUnavailable();
+      return true;
+    }
+    try{
+      if(nativeBridge.openSceneCamera(flow.scene)===false)throw new Error("Native camera rejected the request");
+      state.preRollSeen=true;
+      state.resumeRecord=false;
+      const status=$("#native-capture-unavailable");if(status)status.hidden=true;
+    }catch(error){
+      showCaptureUnavailable();
+    }
     return true;
   }
   /* Gabarits beauté b1-b4 : les réponses de la fiche sont injectées dans les
@@ -3705,15 +3721,8 @@ html.is-native-app .caption{display:none;}
       }
       const back=$("#flow-back");back.onclick=()=>{if(flow.scene===0)goTo("s-guide-intro",true);else{flow.scene--;flow.stage="review";renderFlow();}};
       $("#flow-start").onclick=()=>{
-        if(startNativeSceneCamera())return;
-        if(!state.preRollSeen){
-          state.resumeRecord=true;
-          if(audio){audio.pause();audio.currentTime=0;}
-          goTo("s-film-intro",false);
-          return;
-        }
         if(audio){audio.pause();audio.currentTime=0;}
-        flow.stage="record";renderFlow();
+        startNativeSceneCamera();
       };
       const sceneImage=imageViewport?imageViewport.querySelector("img"):null;
       if(sceneImage){
@@ -3722,8 +3731,7 @@ html.is-native-app .caption{display:none;}
       }
       return;
     }else if(flow.stage==="record"){
-      flow.elapsed=0;root.innerHTML=`<div class="rec"><div class="rec__view"><div class="rec__portrait"><div class="rec__top"><span class="rec__onfilme"><i class="rec__dot"></i>${fr?"On filme":"Filming"}</span><span class="rec__mic">◖ ${fr?"Micro ouvert":"Mic on"}</span></div><span class="rec__ratio">9:16</span><span class="rec__chrono-label">${fr?"DURÉE DU TOURNAGE":"FILMING TIME"}</span><div class="rec__chrono" id="flow-time">00:00 / 00:${String(s.dur).padStart(2,"0")}</div></div></div><p class="rec__hint">${fr?"Aperçu vertical 9:16 · caméra non connectée dans cette maquette":"Vertical 9:16 preview · camera not connected in this mockup"}</p><div class="cap__foot"><button class="btn btn--primary" id="flow-stop" type="button">${fr?"Terminer l'enregistrement":"Finish recording"}</button></div></div>`;
-      flow.timer=setInterval(()=>{flow.elapsed=Math.min(flow.elapsed+1,s.dur);const el=$("#flow-time");if(el)el.textContent=`00:${String(flow.elapsed).padStart(2,"0")} / 00:${String(s.dur).padStart(2,"0")}`;},1000);
+      clearInterval(flow.timer);flow.timer=null;flow.stage="guide";showCaptureUnavailable();renderFlow();return;
     }else if(flow.stage==="review"){
       const clap=`<svg viewBox="0 0 80 80"><path d="m12 20 50-10 7 14-51 10z" fill="#0A1550"/><path d="m22 18 9-2 8 14-9 2zm19-4 9-2 8 14-9 2z" fill="#fff"/><rect x="16" y="30" width="52" height="38" rx="7" fill="#FF5F00" transform="rotate(-5 16 30)"/><path d="m35 39 17 9-15 10z" fill="#fff"/></svg>`;
       const camera=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg>`;
@@ -3773,8 +3781,8 @@ html.is-native-app .caption{display:none;}
       root.innerHTML=`<div class="end-wrap"><div class="end-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></div><h1 class="end-title">${fr?"Tes 4 scènes sont prêtes !":"Your 4 scenes are ready!"}</h1><p class="end-txt">${fr?`La maquette du parcours ${flow.template.toUpperCase()} est terminée. La caméra et le montage seront connectés par l’ingénieur.`:`The ${flow.template.toUpperCase()} mockup flow is complete. The camera and editing tools will be connected by the engineer.`}</p><button class="btn btn--primary" id="flow-done" type="button">${fr?"TERMINER":"FINISH"}</button></div>`;
       return;
     }
-    const back=$("#flow-back");if(back)back.onclick=()=>{clearInterval(flow.timer);if(flow.stage==="guide"&&flow.scene===0)goTo("s-guide-intro",true);else if(flow.stage==="guide"){flow.scene--;flow.stage="review";renderFlow();}else if(flow.stage==="record"){flow.stage="guide";renderFlow();}else{flow.stage="record";renderFlow();}};
-    const start=$("#flow-start");if(start)start.onclick=()=>{if(startNativeSceneCamera())return;if(!state.preRollSeen){state.resumeRecord=true;goTo("s-film-intro",false);return;}flow.stage="record";renderFlow();};
+    const back=$("#flow-back");if(back)back.onclick=()=>{clearInterval(flow.timer);flow.timer=null;if(flow.scene===0)goTo("s-guide-intro",true);else{flow.scene--;flow.stage="guide";renderFlow();}};
+    const start=$("#flow-start");if(start)start.onclick=()=>startNativeSceneCamera();
     const stop=$("#flow-stop");if(stop)stop.onclick=()=>{clearInterval(flow.timer);flow.stage="review";renderFlow();};
     const redo=$("#flow-redo");if(redo)redo.onclick=()=>{flow.stage="guide";renderFlow();};
     const next=$("#flow-next");if(next)next.onclick=()=>{if(flow.scene<3){flow.scene++;flow.stage="guide";}else{startVideoLoading();return;}renderFlow();};
@@ -3922,7 +3930,7 @@ html.is-native-app .caption{display:none;}
       if(h==="s-capture"){flow.template=state.format;flow.scene=0;flow.stage="guide";renderFlow();}
     }
   });
-  window.__vitrineOfficial = { state, flow, goTo, renderFlow, scene, sceneVideoFor, applyQuestionTemplate };
+  window.__vitrineOfficial = { state, flow, goTo, renderFlow, scene, sceneVideoFor, applyQuestionTemplate, showCaptureUnavailable };
 })();
 </script>
 

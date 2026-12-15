@@ -21,13 +21,30 @@ class V10AndroidBindingContractTest {
 
         assertTrue(html.contains("function startNativeSceneCamera()"))
         assertTrue(html.contains("nativeBridge.openSceneCamera(flow.scene)"))
-        assertTrue(startHandler.contains("if(startNativeSceneCamera())return"))
+        assertTrue(startHandler.contains("startNativeSceneCamera();"))
         assertTrue(html.substringAfter("$(\"#film-intro-start\").addEventListener")
-            .substringBefore("$(\"#film-intro-back\")").contains("if(startNativeSceneCamera())return"))
-        assertFalse(bridge.contains("flow-start"))
+            .substringBefore("$(\"#film-intro-back\")").contains("startNativeSceneCamera()"))
+        assertTrue(html.contains("showCaptureUnavailable();"))
+        assertFalse(html.contains("flow.timer=setInterval"))
+        assertFalse(html.contains("flow.stage=\"record\""))
+        assertTrue(bridge.contains("showCaptureUnavailable: function ()"))
+        assertTrue(bridge.contains("onTemplateSelectionCommitted: function ()"))
         assertFalse(bridge.contains("target.id === \"film-intro-start\""))
         assertTrue(bridge.contains("bridge.launchMontage()"))
         assertFalse(startHandler.contains("event.stopImmediatePropagation"))
+    }
+
+    @Test
+    fun coldStartKeepsRestoredUiCheckpointAndUsesRegisteredBeautyCompletionCallback() {
+        val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()
+        assertTrue(activity.contains("val restoredSession = sessionManager.initialize()"))
+        assertTrue(activity.contains("webScreenPersistenceEnabled = true"))
+        assertTrue(activity.contains("if (!restoredSession) {\n            v10UiCheckpointStore.clear()"))
+        assertTrue(activity.contains("window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete()"))
+        assertFalse(activity.contains("window.__vitrineFlow"))
+        assertTrue(bridge.contains("setBeautyCaptureComplete: function ()"))
+        assertTrue(bridge.contains("state.answers = {}"))
     }
 
     @Test

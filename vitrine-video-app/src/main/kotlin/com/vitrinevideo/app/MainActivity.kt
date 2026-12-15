@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
         configureEdgeToEdgeWindow()
 
         sessionManager = SessionLifecycleManager(filesDir)
-        sessionManager.initialize()
+        val restoredSession = sessionManager.initialize()
         localTestEntitlements = LocalTestEntitlementStore(File(filesDir, "local_test/entitlements.properties"))
         localTestEntitlements.releaseAllPending()
         localInstallEvents = LocalInstallEventStore(filesDir)
@@ -225,11 +225,14 @@ class MainActivity : AppCompatActivity() {
         recordLocalEvent("app.opened")
         latestPrivateVideoStore = LatestPrivateVideoStore(filesDir, getExternalFilesDir("vitrine_exports"))
         v10UiCheckpointStore = V10UiCheckpointStore(filesDir)
-        webScreenPersistenceEnabled = savedInstanceState != null
+        // Persist the v10 screen from the first run, not only after an Activity recreation.
+        // Process death can relaunch with no Bundle while SessionLifecycleManager still has
+        // validated takes and responses on disk.
+        webScreenPersistenceEnabled = true
         latestPrivateVideoStore.latest()?.let { result ->
             lastRenderedMp4 = result.file
         }
-        if (savedInstanceState == null) {
+        if (!restoredSession) {
             v10UiCheckpointStore.clear()
         }
         registerShareChooserReceiver()
@@ -1476,7 +1479,7 @@ class MainActivity : AppCompatActivity() {
             cameraRecorder.unbind()
             showOverlay(OverlayState.NONE)
             webView.evaluateJavascript(
-                "window.__vitrineFlow && window.__vitrineFlow.setBeautyCaptureComplete();",
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete();",
                 null
             )
         } else {
@@ -2226,7 +2229,16 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openSceneCamera(sceneIndex: Int) {
-            mainHandler.post { this@MainActivity.openSceneCamera(sceneIndex) }
+            mainHandler.post {
+                runCatching { this@MainActivity.openSceneCamera(sceneIndex) }
+                    .onFailure { error ->
+                        android.util.Log.e("VitrineCamera", "Could not open native scene camera", error)
+                        webView.evaluateJavascript(
+                            "window.VitrineNativeCallback && window.VitrineNativeCallback.showCaptureUnavailable();",
+                            null
+                        )
+                    }
+            }
         }
 
         @JavascriptInterface

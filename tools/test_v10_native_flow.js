@@ -19,18 +19,22 @@ assert.ok(html.includes(bridgeTag), "the official page must include the Android 
 html = html.replace(bridgeTag, () => `<script>${bridgeSource}</script>`);
 
 const nativeCameraCalls = [];
+const selectedPackages = [];
+const savedResponses = [];
 const jsErrors = [];
 const virtualConsole = new VirtualConsole();
 virtualConsole.on("jsdomError", (error) => jsErrors.push(error));
 
 const dom = new JSDOM(html, {
-  url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-guide-intro",
+  url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-sector",
   runScripts: "dangerously",
   pretendToBeVisual: true,
   virtualConsole,
   beforeParse(window) {
     window.VitrineAndroid = {
       openSceneCamera(sceneIndex) { nativeCameraCalls.push(sceneIndex); },
+      onTemplateSelected(templateId) { selectedPackages.push(templateId); },
+      saveResponses(json) { savedResponses.push(JSON.parse(json)); },
       onWebReady() { window.__nativeWebReady = true; },
     };
     window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
@@ -41,12 +45,129 @@ const dom = new JSDOM(html, {
   },
 });
 
-function assertNoMockRecording() {
-  const { document, __vitrineOfficial: ui } = dom.window;
+function assertNoMockRecording(targetDom = dom) {
+  const { document, __vitrineOfficial: ui } = targetDom.window;
   assert.equal(ui.flow.stage, "guide", "native capture must leave the WebView in guide state");
   assert.equal(ui.flow.timer, null, "the simulated recording interval must not start");
   assert.equal(document.querySelector("#flow-time"), null, "mock recording timer UI must not render");
   assert.equal(document.querySelector(".rec"), null, "mock recording screen must not render");
+}
+
+async function verifyRestoredTemplateAnswers() {
+  const errors = [];
+  const consoleForCase = new VirtualConsole();
+  consoleForCase.on("jsdomError", (error) => errors.push(error));
+  const domWithRestore = new JSDOM(html, {
+    url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-sector",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: consoleForCase,
+    beforeParse(window) {
+      window.CSS = { escape(value) { return String(value); } };
+      window.VitrineAndroid = {
+        onWebReady() {},
+        hasValidatedScene(sceneIndex) { return sceneIndex < 2; },
+        isAllScenesValidated() { return false; },
+        recordUiScene() {},
+      };
+      window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+      window.scrollTo = () => {};
+      window.HTMLMediaElement.prototype.load = function () {};
+      window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+      window.HTMLMediaElement.prototype.pause = function () {};
+    },
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    domWithRestore.window.VitrineNativeCallback.restoreSessionUi({
+      templateId: "BEAUTE-COIFFEUSE-T2",
+      screenId: "s-capture",
+      sceneIndex: 2,
+      allScenesValidated: false,
+      responses: { salon: "Atelier Awa", ville: "Kandi", contact: "12345", prix: "5000" },
+    });
+    const ui = domWithRestore.window.__vitrineOfficial;
+    assert.equal(ui.state.sector, "beaute");
+    assert.equal(ui.state.specialty, "coiffeuse");
+    assert.equal(ui.state.format, "b2");
+    assert.equal(ui.flow.template, "b2");
+    assert.equal(ui.flow.scene, 2, "restoration must return to the saved scene, not reset to scene 1");
+    assert.equal(ui.state.answers["q-nom"], "Atelier Awa");
+    assert.equal(ui.state.answers["q-quartier"], "Kandi");
+    assert.deepEqual(errors, []);
+  } finally {
+    domWithRestore.window.close();
+  }
+}
+
+async function verifyBeautyFormatSelection() {
+  const selected = [];
+  const errors = [];
+  const consoleForCase = new VirtualConsole();
+  consoleForCase.on("jsdomError", (error) => errors.push(error));
+  const testDom = new JSDOM(html, {
+    url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-sector",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: consoleForCase,
+    beforeParse(window) {
+      window.VitrineAndroid = {
+        onTemplateSelected(templateId) { selected.push(templateId); },
+        onWebReady() {},
+      };
+      window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+      window.scrollTo = () => {};
+      window.HTMLMediaElement.prototype.load = function () {};
+      window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+      window.HTMLMediaElement.prototype.pause = function () {};
+    },
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const { document } = testDom.window;
+    document.querySelector('#s-sector [data-sec="beaute"]').click();
+    document.querySelector('#s-specialty [data-specialty="coiffeuse"]').click();
+    document.querySelector("#beaute-pres-next").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const format = document.querySelector('#s-formats-beaute [data-format="b2"]');
+    format.click(); // first tap plays the local format narration, but is not a selection
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(selected, [], "a narration-only tap must not replace the native template package");
+    format.click(); // second tap commits the actual format
+    assert.deepEqual(selected, ["BEAUTE-COIFFEUSE-T2"], `the second beauty tap must commit the selected package (seen ${selected.join(",")}; state ${testDom.window.__vitrineOfficial.state.sector}/${testDom.window.__vitrineOfficial.state.specialty}/${testDom.window.__vitrineOfficial.state.format}; screen ${document.querySelector(".screen.is-active")?.id})`);
+    assert.deepEqual(errors, []);
+  } finally {
+    testDom.window.close();
+  }
+}
+
+async function verifyCaptureFailSafe(nativeBridge) {
+  const errors = [];
+  const consoleForCase = new VirtualConsole();
+  consoleForCase.on("jsdomError", (error) => errors.push(error));
+  const testDom = new JSDOM(html, {
+    url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-capture",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: consoleForCase,
+    beforeParse(window) {
+      if (nativeBridge) window.VitrineAndroid = nativeBridge;
+      window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+      window.scrollTo = () => {};
+      window.HTMLMediaElement.prototype.load = function () {};
+      window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+      window.HTMLMediaElement.prototype.pause = function () {};
+    },
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    testDom.window.document.querySelector("#flow-start").click();
+    assertNoMockRecording(testDom);
+    assert.ok(testDom.window.document.querySelector("#native-capture-unavailable"), "camera failure must be visible without discarding the guide state");
+    assert.deepEqual(errors, [], "missing/failed native bridge must not raise a page exception");
+  } finally {
+    testDom.window.close();
+  }
 }
 
 (async () => {
@@ -59,9 +180,30 @@ function assertNoMockRecording() {
     assert.ok(window.__vitrineOfficial, "the official UI state must be exported from its declaring scope");
     assert.ok(window.VitrineNativeCallback, "the Android bridge must register its callbacks");
     assert.equal(window.__nativeWebReady, true, "the bridge must signal WebView readiness");
+    window.VitrineNativeCallback.showCaptureUnavailable();
+    assert.ok(document.querySelector("#native-capture-unavailable"), "native camera errors must be surfaced in the UI");
 
-    // Enter the actual capture screen from the guide introduction and use its
-    // visible Start button, not a helper function or a source-text assertion.
+    // Select an actual format through the visible v10 UI and verify both its
+    // native package identity and merchant responses cross the JavaScript bridge.
+    document.querySelector('#s-sector [data-sec="commerce"]').click();
+    document.querySelector("#com-next").click();
+    document.querySelector('#s-formats-commerce [data-format="t2"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.ok(selectedPackages.includes("COMMERCE-T2"), `the selected T2 UI must request the matching native package (seen ${selectedPackages.join(",")}; state ${window.__vitrineOfficial.state.sector}/${window.__vitrineOfficial.state.format})`);
+    document.querySelector("#montre-next").click();
+    document.querySelectorAll("#s-questions .field:not([hidden]) input").forEach((input, index) => {
+      input.value = `Valeur ${index + 1}`;
+      input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    document.querySelector("#questions-next").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(document.querySelector(".screen.is-active")?.id, "s-guide-intro", "completed form should reach the guide intro");
+    assert.ok(savedResponses.length > 0, "merchant answers must be saved before capture starts");
+    assert.equal(savedResponses.at(-1).nom, "Valeur 1");
+    assert.equal(savedResponses.at(-1).produit, "Valeur 2");
+
+    // Start through the visible capture screen, not a helper function or a
+    // source-text assertion.
     document.querySelector("#guide-intro-next").click();
     assert.equal(window.__vitrineOfficial.flow.scene, 0);
     document.querySelector("#flow-start").click();
@@ -79,7 +221,12 @@ function assertNoMockRecording() {
     assertNoMockRecording();
     assert.deepEqual(jsErrors, [], "the full two-scene interaction must remain error-free");
 
-    console.log("PASS: UI + Android bridge initialize, scene 1 and scene 2 call native capture, native guide return works, and no mock recording timer/UI appears.");
+    await verifyBeautyFormatSelection();
+    await verifyRestoredTemplateAnswers();
+    await verifyCaptureFailSafe(null);
+    await verifyCaptureFailSafe({ openSceneCamera() { throw new Error("bridge unavailable"); } });
+
+    console.log("PASS: visible UI selects matching Commerce/Beauty packages, saves/restores answers and scene; scenes 1/2 call native capture across native guide return; absent/throwing camera bridges show an error and never start mock recording.");
   } finally {
     dom.window.close();
   }

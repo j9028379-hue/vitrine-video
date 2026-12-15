@@ -20,7 +20,7 @@
   const packageIdForSelection = () => {
     const format = state.format;
     const sector = state.sector;
-    if (sector === "commerce") return `COMMERCE-${format.slice(1).toUpperCase()}`;
+    if (sector === "commerce") return `COMMERCE-${format.toUpperCase()}`;
     if (sector === "resto") return ({ r1: "RESTAURATION-T1", r2: "RESTAURATION-T2", r3: "RESTAURATION-T3", r4: "RESTAURATION-T5" })[format] || "";
     if (sector === "beaute") {
       const specialty = String(state.specialty || "coiffeur").toUpperCase();
@@ -45,8 +45,17 @@
     }
   }
 
+  function cacheQuestionAnswers() {
+    state.answers = {};
+    $$("#s-questions input").forEach((input) => {
+      const field = input.closest(".field");
+      if (field && !field.hidden) state.answers[input.id] = input.value.trim();
+    });
+  }
+
   function persistResponses() {
     if (!has("saveResponses")) return;
+    cacheQuestionAnswers();
     const json = JSON.stringify(collectResponses());
     if (json === lastSavedJson) return;
     lastSavedJson = json;
@@ -157,6 +166,7 @@
       "q-whatsapp": resp.contact || resp.whatsapp || ""
     };
     Object.entries(mapping).forEach(([id, value]) => { const input = $("#" + id); if (input) input.value = String(value || ""); });
+    cacheQuestionAnswers();
     lastSavedJson = JSON.stringify(collectResponses());
   }
 
@@ -315,8 +325,17 @@
       if (typeof window.__vitrineFitDevice === "function") window.__vitrineFitDevice();
     },
     onGuideAudioState: function () {},
+    onTemplateSelectionCommitted: function () {
+      const id = packageIdForSelection();
+      if (id && has("onTemplateSelected")) bridge.onTemplateSelected(id);
+    },
     onOutputResult,
     onEntitlementChanged: updateEntitlementUi,
+    showCaptureUnavailable: function () {
+      if (typeof window.__vitrineOfficial.showCaptureUnavailable === "function") {
+        window.__vitrineOfficial.showCaptureUnavailable();
+      }
+    },
     showFinalResult: function () {
       const target = state.abonne === "express" ? "s-result-express" : state.abonne === "pro" ? "s-result-pro" : state.dejaAbonne ? "s-fin-abo" : "s-result";
       goTo(target, false); notifyNativeScreen();
@@ -385,18 +404,16 @@
     screenObserver = new MutationObserver(notifyNativeScreen);
     $$(".screen").forEach((screen) => screenObserver.observe(screen, { attributes: true, attributeFilter: ["class"] }));
   }
+  document.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.closest("#s-questions")) persistResponses();
+  });
+
   document.addEventListener("click", (event) => {
     const target = event.target.closest("button, [role=button], .format-card, .card");
     if (!target) return;
 
     const langCard = target.closest(".lang-card");
     if (langCard) setTimeout(() => { if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr"); addPassResultSaveButtons(); }, 0);
-
-    const formatCard = target.closest("[data-format]");
-    if (formatCard) setTimeout(() => {
-      const id = packageIdForSelection();
-      if (id && has("onTemplateSelected")) bridge.onTemplateSelected(id);
-    }, 0);
 
     if (target.id === "questions-next") setTimeout(persistResponses, 0);
     if (target.id === "nn-retry") {
