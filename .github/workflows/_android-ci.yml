@@ -340,17 +340,24 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
+            # Strip the superseded mockup payload, then restore ZIP alignment before
+            # the CI-only signature. The source assets remain unchanged in the repo.
+            cp "$RELEASE_APK" ci-artifacts/VitrineVideo-release-ci-signed.apk
+            python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-release-ci-signed.apk
+            "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
+              ci-artifacts/VitrineVideo-release-ci-signed.apk ci-artifacts/VitrineVideo-release-aligned.apk
+            mv ci-artifacts/VitrineVideo-release-aligned.apk ci-artifacts/VitrineVideo-release-ci-signed.apk
             # CI-only verification key: never committed, never used for a store build.
             keytool -genkeypair -keystore ci-artifacts/ci-only.jks \
               -storepass vitrine-ci-only -keypass vitrine-ci-only \
               -alias ci-only -keyalg RSA -keysize 2048 -validity 1 \
               -dname "CN=Vitrine CI verification only" >/dev/null 2>&1
-            cp "$RELEASE_APK" ci-artifacts/VitrineVideo-release-ci-signed.apk
             "$APKSIGNER" sign --ks ci-artifacts/ci-only.jks \
               --ks-pass pass:vitrine-ci-only --key-pass pass:vitrine-ci-only \
               ci-artifacts/VitrineVideo-release-ci-signed.apk >/dev/null 2>&1
           else
-            cp "$RELEASE_APK" ci-artifacts/VitrineVideo-release.apk
+            echo "Release APK must be unsigned before legacy-asset filtering: $RELEASE_APK" >&2
+            exit 1
           fi
           rm -f ci-artifacts/ci-only.jks
           for f in ci-artifacts/*.apk; do

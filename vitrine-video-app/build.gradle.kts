@@ -37,9 +37,6 @@ android {
 
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
-        // Keep historical mockup sources available to tests and developers without
-        // packaging them; v10 is the sole runtime WebView entry point.
-        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*~:!*.scc:.*:CVS:thumbs.db:picasa.ini:mockup/assets/**:mockup/vitrine-video-maquette.html:mockup/android-bridge.js:mockup/android-host.css:packages/BEAUTE-T1-1.0.1.zip"
     }
 }
 

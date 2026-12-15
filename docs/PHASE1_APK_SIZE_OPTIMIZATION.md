@@ -8,7 +8,7 @@
 
 ## Changes applied
 
-1. Kept the old mockup sources in Git for historical tests/reference, but excluded these runtime-dead APK payloads: `mockup/assets/**`, `mockup/vitrine-video-maquette.html`, `mockup/android-bridge.js`, and `mockup/android-host.css`. The sole WebView entry is `mockup/v10/index.html`; its 241 referenced assets remain in the APK. The legacy native guide path remains in source for compatibility/testing but is not invoked by the v10 page.
+1. Kept the old mockup sources in Git for historical tests/reference, but added `tools/strip_legacy_apk_assets.py` to remove these runtime-dead payloads from the unsigned Release APK before zip alignment/signing: `mockup/assets/**`, `mockup/vitrine-video-maquette.html`, `mockup/android-bridge.js`, and `mockup/android-host.css`. The sole WebView entry is `mockup/v10/index.html`; its 241 referenced assets remain in the candidate. The legacy native guide path remains in source for compatibility/testing but is not invoked by the v10 page.
 2. Re-encoded the 134 v10 spoken-guide/narration MP3s with FFmpeg 9.0.2 / libmp3lame to **40 kbit/s CBR, mono, 24 kHz**, retaining MP3 paths/MIME and playback controls. The original voice recordings were not edited or replaced by new speech.
 3. Re-encoded the 50 v10 demonstration MP4s with FFmpeg 9.0.2 / libx264, `-preset slow -crf 30`. 720×1280 clips were downscaled to 480×854; clips originally 360×640 kept their dimensions. Audio tracks were removed because the mockup explicitly uses these videos muted. Frame rates and playback paths remain unchanged.
 4. Left all 57 v10 WebP images byte-for-byte unchanged. The 11 protected packages, package JSON, music vaults/rotation, engine, user-capture/render data and session files were not modified.

@@ -66,18 +66,22 @@ jobs:
           apk=ci-final/VitrineVideo-release.apk
           cp "$release_apk" "$apk"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          if [[ "$release_apk" == *unsigned* ]]; then
-            keytool -genkeypair -keystore ci-final/ci-only.jks \
-              -storepass vitrine-ci-only -keypass vitrine-ci-only -alias ci-only \
-              -keyalg RSA -keysize 2048 -validity 1 \
-              -dname "CN=Vitrine CI verification only" >/dev/null 2>&1
-            "$signer" sign --ks ci-final/ci-only.jks \
-              --ks-pass pass:vitrine-ci-only --key-pass pass:vitrine-ci-only "$apk"
-            rm -f ci-final/ci-only.jks
-            echo 'signature=temporary CI verification key; not a Play Store production signature' > ci-final/SIGNATURE.txt
-          else
-            echo 'signature=Release build signature; see apksigner verification' > ci-final/SIGNATURE.txt
+          zipalign="$ANDROID_HOME/build-tools/35.0.0/zipalign"
+          if [[ "$release_apk" != *unsigned* ]]; then
+            echo "::error::Expected an unsigned Gradle Release APK so approved filtering can happen before signing: $release_apk"
+            exit 1
           fi
+          python3 tools/strip_legacy_apk_assets.py "$apk"
+          "$zipalign" -f -p 4 "$apk" ci-final/VitrineVideo-release-aligned.apk
+          mv ci-final/VitrineVideo-release-aligned.apk "$apk"
+          keytool -genkeypair -keystore ci-final/ci-only.jks \
+            -storepass vitrine-ci-only -keypass vitrine-ci-only -alias ci-only \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Vitrine CI verification only" >/dev/null 2>&1
+          "$signer" sign --ks ci-final/ci-only.jks \
+            --ks-pass pass:vitrine-ci-only --key-pass pass:vitrine-ci-only "$apk"
+          rm -f ci-final/ci-only.jks
+          echo 'signature=temporary CI verification key; not a Play Store production signature' > ci-final/SIGNATURE.txt
           audit() {
             label=$1; report=$2; shift 2
             if "$@" > "$report" 2>&1; then
