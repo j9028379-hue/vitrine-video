@@ -16,6 +16,9 @@ SOURCE_ASSETS = ROOT / "vitrine-video-app/src/main"
 V10_ASSET_PREFIX = "assets/mockup/v10/assets/"
 V10_PAGE = "assets/mockup/v10/index.html"
 V10_BRIDGE = "assets/mockup/v10/android-v10-bridge.js"
+# Kept byte-for-byte in the protected media bundle, but intentionally no longer
+# referenced or played by the app after removal of the animated welcome screen.
+UNREFERENCED_RETAINED_ASSETS = {"assets/video/accueil-motion.mp4"}
 LEGACY_ASSETS_PREFIX = "assets/mockup/assets/"
 LEGACY_ROOT_FILES = {
     "assets/mockup/vitrine-video-maquette.html",
@@ -93,9 +96,11 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
         for raw in re.findall(r'''[\"']((?:assets/)[^\"'\s<>]+)[\"']''', html)
     }
     manifest_refs = {path.removeprefix("assets/mockup/v10/") for path in expected_names}
-    if relative_refs != manifest_refs:
-        missing = sorted(relative_refs - manifest_refs)
-        stale = sorted(manifest_refs - relative_refs)
+    unpinned = relative_refs - manifest_refs
+    unused = manifest_refs - relative_refs
+    if unpinned or unused != UNREFERENCED_RETAINED_ASSETS:
+        missing = sorted(unpinned)
+        stale = sorted(unused)
         raise ValueError(f"v10 HTML/static asset manifest mismatch; unpinned={missing}; unused={stale}")
 
     mp3_expected = {name for name in expected_names if name.lower().endswith(".mp3")}
