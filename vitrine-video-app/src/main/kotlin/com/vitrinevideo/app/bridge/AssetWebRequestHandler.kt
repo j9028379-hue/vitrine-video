@@ -64,14 +64,16 @@ internal class AssetResponseBuilder(
         val encoding = textEncodingForMime(mime)
         val isHead = method.equals("HEAD", ignoreCase = true)
         val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
+        val isVideo = assetPath.endsWith(".mp4", ignoreCase = true)
+        val supportsByteRanges = isAudio || isVideo
 
-        if (!rangeHeader.isNullOrBlank() && isAudio) {
+        if (!rangeHeader.isNullOrBlank() && supportsByteRanges) {
             return buildRangePayload(assetPath, mime, encoding, rangeHeader, isHead)
         }
 
-        val knownLength = if (isAudio) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
+        val knownLength = if (supportsByteRanges) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
         val headers = LinkedHashMap<String, String>()
-        if (isAudio) {
+        if (supportsByteRanges) {
             headers["Accept-Ranges"] = "bytes"
             headers["Cache-Control"] = "no-transform"
         }
@@ -242,6 +244,7 @@ internal class AssetResponseBuilder(
                 lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
                 lower.endsWith(".svg") -> "image/svg+xml"
                 lower.endsWith(".mp3") -> "audio/mpeg"
+                lower.endsWith(".mp4") -> "video/mp4"
                 lower.endsWith(".json") -> "application/json"
                 else -> "application/octet-stream"
             }
@@ -286,7 +289,7 @@ private class BoundedInputStream(
 }
 
 /**
- * Serves bundled mockup HTML/CSS/JS/WebP/MP3 assets securely over https://appassets.vitrinevideo.local/
+ * Serves bundled mockup HTML/CSS/JS/WebP/MP3/MP4 assets securely over https://appassets.vitrinevideo.local/
  * with exact Content-Length on 200 OK, binary encoding=null for media, and RFC-compliant HTTP 206 Range support.
  */
 class AssetWebViewClient(
@@ -300,7 +303,7 @@ class AssetWebViewClient(
 
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
-        const val ENTRY_URL = "https://$HOST/mockup/vitrine-video-maquette.html"
+        const val ENTRY_URL = "https://$HOST/mockup/v10/index.html"
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {

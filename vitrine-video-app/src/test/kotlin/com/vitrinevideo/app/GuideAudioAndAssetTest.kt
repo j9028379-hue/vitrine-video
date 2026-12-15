@@ -272,6 +272,41 @@ class GuideAudioAndAssetTest {
     }
 
     @Test
+    fun assetResponseBuilder_servesMp4WithVideoMimeAndSeekableByteRanges() {
+        val mp4Bytes = ByteArray(192_017) { idx -> ((idx * 19 + 11) and 0xFF).toByte() }
+        val path = "mockup/v10/assets/video/scenes/example.mp4"
+        val source = object : AssetDataSource {
+            override fun openStream(assetPath: String): InputStream {
+                require(assetPath == path)
+                return ByteArrayInputStream(mp4Bytes)
+            }
+
+            override fun getUncompressedLength(assetPath: String): Long? =
+                if (assetPath == path) mp4Bytes.size.toLong() else null
+        }
+        val builder = AssetResponseBuilder(source)
+
+        val full = builder.build(path, "GET")
+        assertEquals(200, full.statusCode)
+        assertEquals("video/mp4", full.mimeType)
+        assertNull(full.encoding)
+        assertEquals(mp4Bytes.size.toString(), full.headers["Content-Length"])
+        assertEquals("bytes", full.headers["Accept-Ranges"])
+        assertArrayEquals(mp4Bytes, full.body.readBytes())
+
+        val seek = builder.build(path, "GET", "bytes=65536-131071")
+        assertEquals(206, seek.statusCode)
+        assertEquals("video/mp4", seek.mimeType)
+        assertEquals("bytes 65536-131071/192017", seek.headers["Content-Range"])
+        assertEquals("65536", seek.headers["Content-Length"])
+        assertArrayEquals(mp4Bytes.copyOfRange(65_536, 131_072), seek.body.readBytes())
+
+        val invalid = builder.build(path, "GET", "bytes=192017-")
+        assertEquals(416, invalid.statusCode)
+        assertEquals("bytes */192017", invalid.headers["Content-Range"])
+    }
+
+    @Test
     fun assetResponseBuilder_servesExactContentLengthAndRfc206RangesForMp3() {
         val mp3Bytes = ByteArray(188_013) { idx -> ((idx * 31 + 7) and 0xFF).toByte() }
         val htmlBytes = "<html><body>ok</body></html>".toByteArray()

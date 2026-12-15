@@ -11,6 +11,8 @@ build/
 *.wav
 *.mp3
 !vitrine-video-app/src/main/assets/mockup/assets/audio/*.mp3
+!vitrine-video-app/src/main/assets/mockup/v10/assets/audio/**/*.mp3
+!vitrine-video-app/src/main/assets/mockup/v10/assets/video/**/*.mp4
 *.db
 *.sqlite
 *.iml

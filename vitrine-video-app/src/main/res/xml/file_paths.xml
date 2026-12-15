@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-files-path name="vitrine_exports" path="vitrine_exports/" />
+    <files-path name="vitrine_exports_private" path="vitrine_exports/" />
+    <external-files-path name="legacy_vitrine_exports" path="vitrine_exports/" />
     <files-path name="vitrine_captures" path="captures/" />
 </paths>

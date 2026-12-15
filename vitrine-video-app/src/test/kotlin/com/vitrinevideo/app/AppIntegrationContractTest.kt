@@ -822,4 +822,5 @@ class AppIntegrationContractTest {
         assertEquals(id, resumed.creationId)
         assertEquals("Studio Awa", resumed.responses["salon"])
     }
+
 }
