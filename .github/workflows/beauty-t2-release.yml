@@ -89,7 +89,7 @@ jobs:
               return 1
             fi
           }
-          audit 'APK signature' ci-final/APKSIGNER_VERIFY.txt "$signer" verify --verbose "$apk"
+          audit 'APK signature' ci-final/APKSIGNER_VERIFY.txt "$signer" verify --verbose --print-certs "$apk"
           audit 'Protected package APK audit' ci-final/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$apk"
           audit 'Beauty T4 APK audit' ci-final/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$apk"
           audit 'Beauty T1 APK audit' ci-final/BEAUTE_T1_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$apk"
@@ -100,6 +100,8 @@ jobs:
         run: |
           set -euo pipefail
           apk=ci-final/VitrineVideo-release.apk
+          cert_sha256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' ci-final/APKSIGNER_VERIFY.txt | head -n 1)
+          test -n "$cert_sha256"
           {
             echo "branch=$GITHUB_REF_NAME"
             echo "commit=$GITHUB_SHA"
@@ -107,8 +109,10 @@ jobs:
             stat -c 'apk_bytes=%s' "$apk"
             digest=$(sha256sum "$apk" | awk '{print $1}')
             echo "apk_sha256=$digest"
+            echo "signer_certificate_sha256=$cert_sha256"
             cat ci-final/SIGNATURE.txt
           } | tee ci-final/DELIVERY_MANIFEST.txt
+          echo "::notice title=RELEASE_CANDIDATE::APK_BYTES=$(stat -c '%s' "$apk") APK_SHA256=$(sha256sum "$apk" | awk '{print $1}') SIGNER_CERT_SHA256=$cert_sha256 $(cat ci-final/SIGNATURE.txt)"
           sha256sum "$apk" > ci-final/SHA256SUMS.txt
           {
             echo '### Beauté T4 Release candidate'
