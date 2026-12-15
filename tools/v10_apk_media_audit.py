@@ -95,13 +95,17 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
     html = (SOURCE_ASSETS / V10_PAGE).read_text(encoding="utf-8")
     if 'href="adaptive-v10-ui.css"' not in html or 'src="adaptive-v10-ui.js"' not in html:
         raise ValueError("v10 entry does not wire the adaptive layout stylesheet and controller")
+    adaptive_sources = []
     for root_file in (V10_ADAPTIVE_CSS, V10_ADAPTIVE_JS):
         source_file = SOURCE_ASSETS / root_file
         if not source_file.is_file() or read_asset(root_file) != source_file.read_bytes():
             raise ValueError(f"APK adaptive UI file differs from source: {root_file}")
+        adaptive_sources.append(source_file.read_text(encoding="utf-8"))
+    # UI controller and stylesheet can reference static media not named in the
+    # HTML itself (e.g. the contained intro collage created by JavaScript).
     relative_refs = {
         raw.split("?", 1)[0]
-        for raw in re.findall(r'''[\"']((?:assets/)[^\"'\s<>]+)[\"']''', html)
+        for raw in re.findall(r'''[\"']((?:assets/)[^\"'\s<>]+)[\"']''', "\n".join((html, *adaptive_sources)))
     }
     manifest_refs = {path.removeprefix("assets/mockup/v10/") for path in expected_names}
     unpinned = relative_refs - manifest_refs
