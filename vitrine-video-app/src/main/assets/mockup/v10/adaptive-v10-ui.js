@@ -285,7 +285,7 @@
       sp.heading.dataset.adaptiveKey="specialty.title"; sp.heading.innerHTML=translate("specialty.title");
       const sub=sp.main.querySelector(".adaptive-subtitle"); sub.dataset.adaptiveKey="specialty.sub"; sub.innerHTML=translate("specialty.sub");
       const list=document.createElement("div"); list.className="adaptive-list";
-      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","specialty-1"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","specialty-2"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","specialty-3"]].forEach(([value,titleKey,descKey,photo])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,image:{fr:`assets/images/adaptive-crops/${photo}.webp`,en:`assets/images/adaptive-crops/${photo}.webp`,size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
+      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","assets/images/adaptive-crops/specialty-1.webp"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","assets/images/adaptive-crops/specialty-2.webp"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","assets/images/adaptive-crops/specialty-3.webp"]].forEach(([value,titleKey,descKey,photo])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,image:{fr:photo,en:photo,size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
       sp.main.appendChild(list);
     }
     const config = [
@@ -300,13 +300,15 @@
       if(!p)return;
       const list=document.createElement("div"); list.className="adaptive-list";
       const keyByCode={t1:"t1",t2:"t2",t3:"t3",t4:"t4",r1:"r1",r2:"r2",r3:"r3",r4:"r4",b1:"b1",b2:"b2",b4:"b4"};
+      const cropByCode={
+        t1:"assets/images/adaptive-crops/commerce-1.webp",t2:"assets/images/adaptive-crops/commerce-2.webp",t3:"assets/images/adaptive-crops/commerce-3.webp",t4:"assets/images/adaptive-crops/commerce-4.webp",
+        r1:"assets/images/adaptive-crops/resto-1.webp",r2:"assets/images/adaptive-crops/resto-2.webp",r3:"assets/images/adaptive-crops/resto-3.webp",r4:"assets/images/adaptive-crops/resto-4.webp",
+        b1:"assets/images/adaptive-crops/beauty-1.webp",b2:"assets/images/adaptive-crops/beauty-2.webp",b4:"assets/images/adaptive-crops/beauty-3.webp",
+      };
       p.controls.filter(x=>x.dataset.format).forEach(btn=>{
         const code=btn.dataset.format; const subKey=keyByCode[code];
-        const category = code[0] === "t" ? "commerce" : code[0] === "r" ? "resto" : "beauty";
-        const ordinal = code === "b4" ? 3 : Number(code.slice(1));
-        const crop = `${category}-${ordinal}`;
         const title = translate(`formats.${subKey}.title`);
-        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),image:{fr:`assets/images/adaptive-crops/${crop}.webp`,en:`assets/images/adaptive-crops/${crop}.webp`,size:"cover",altFr:title,altEn:title}});
+        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),image:{fr:cropByCode[code],en:cropByCode[code],size:"cover",altFr:title,altEn:title}});
       });
       p.main.appendChild(list);
     });
