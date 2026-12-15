@@ -4,6 +4,8 @@ from __future__ import annotations
 import base64, hashlib, hmac, json, sys, zipfile
 from pathlib import Path
 
+from v10_apk_media_audit import audit_apk_media
+
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip"
 ASSETS = ROOT / "vitrine-video-app/src/main/assets"
@@ -91,7 +93,7 @@ def verify_apk(apk_path: Path, expected_sha: str) -> None:
         assert "assets/packages/BEAUTE-T1-1.0.1.zip" not in apk_names, "superseded Beauty T1 archive still shipped"
         duplicate = [name for name in apk_names if name.startswith(f"assets/music/{ID}/") and name.endswith(".vault")]
         assert not duplicate, f"duplicate Beauty T1 vault assets in APK: {duplicate}"
-        assert not any(name.lower().endswith((".mp4", ".pcm")) for name in apk_names), "MP4/PCM asset unexpectedly bundled in APK"
+        audit_apk_media(apk_names, apk.read)
         test_assets = [name for name in apk_names if name.startswith("assets/") and any(
             token in name.lower() for token in ("/test/", "/tests/", "test-fixtures", "fixture-audio")
         )]

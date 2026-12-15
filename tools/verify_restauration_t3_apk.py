@@ -5,12 +5,14 @@ import sys
 import zipfile
 from pathlib import Path
 
+from v10_apk_media_audit import audit_apk_media
+
 EXPECTED_TEMPLATE = "assets/packages/RESTAURATION-T3-1.0.0.zip"
 EXPECTED_LIBRARY = "assets/music/RESTAURATION-T3/1.0.0/library.json"
 EXPECTED_VAULTS = {
     f"assets/music/RESTAURATION-T3/1.0.0/{n:02d}.mp3.vault" for n in range(1, 5)
 }
-FORBIDDEN_EXTENSIONS = (".wav", ".mp4", ".mov", ".avi", ".mkv")
+FORBIDDEN_EXTENSIONS = (".wav", ".pcm", ".mov", ".avi", ".mkv")
 FORBIDDEN_PATH_PARTS = (
     "/fixtures/", "/test-fixtures/", "/golden/", "/demo/", "/demos/",
     "/screenshots/", "/proofs/", "/reports/", "/rushes/", "/simulation/",
@@ -56,7 +58,14 @@ def main() -> None:
         check("no raw MP3 in music asset tree", not any(n.startswith("assets/music/") and n.lower().endswith(".mp3") for n in names))
         forbidden = [n for n in names if n.lower().endswith(FORBIDDEN_EXTENSIONS)
                      or any(part in ("/" + n.lower()) for part in FORBIDDEN_PATH_PARTS)]
-        check("no videos, WAV demos, fixtures, screenshots, proofs or reports", not forbidden)
+        check("no WAV/PCM or excluded demo, fixture, screenshot, proof or report assets", not forbidden)
+        try:
+            audit_apk_media(names, bundle.read)
+            official_v10_videos_match = True
+        except ValueError as exc:
+            print(f"Official v10 demo-video audit: {exc}")
+            official_v10_videos_match = False
+        check("only SHA-pinned official v10 demo MP4s are bundled", official_v10_videos_match)
         # Audio instructional guides are part of the established merchant guide UX;
         # approved music is only shipped as authenticated .vault blobs.
         guide_mp3 = [n for n in names if n.startswith("assets/mockup/assets/audio/") and n.lower().endswith(".mp3")]
