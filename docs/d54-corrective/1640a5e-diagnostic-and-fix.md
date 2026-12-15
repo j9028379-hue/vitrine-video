@@ -51,4 +51,29 @@ Audit local des associations v10 : 17 variantes de gabarit/spécialité, 68 empl
 - CI complète `49584328928`, commit `c576977` : **219 tests JVM, 0 échec/erreur**, audits T2/T5, assemblage et audit APK réussis (incluant le maintien des deux récapitulatifs natifs et l'exclusion du reste des médias legacy). L'étape d'instrumentation a échoué dans `Boot Android emulator with KVM and run instrumentation`; le détail de l'assertion n'est pas disponible dans les logs accessibles. Cela ne concerne pas la capture caméra et ne constitue pas une validation physique.
 - L'archive `49576855011` est conservée dans Actions pour traçabilité uniquement, pas comme build recommandé. L'extraction d'artefacts depuis ce sandbox échoue avec `EOF` sur l'hôte de stockage GitHub; le lien Actions reste accessible à l'utilisateur connecté.
 
-Restent à valider sur téléphone : permissions caméra/micro, décompte réel, prise S1 et aperçu, prise S2 par le chemin corrigé, lecture du récap S1 embarqué, annulation/échec sans faux succès, scène suivante, rendu réel et affichage sur petits/grands écrans. Le build et les tests JVM verts ne remplacent pas ces vérifications.
+## Vérification de l’affichage et base fonctionnelle — commit `81e8eb1`
+
+L’historique de la branche confirme `git merge-base HEAD 223e5e4...` = `223e5e4...` : la candidate descend de l’application de référence, elle n’a pas été reconstruite sur le moteur de caméra fictif de la maquette. `MainActivity` conserve le parcours natif de référence : `openSceneCamera()` → CameraX → fichier de prise réel → aperçu natif → acceptation/refaire → Media3 au montage. Les vidéos de démonstration restent dans les écrans de guide; elles ne sont jamais des prises.
+
+Précision d’architecture : les écrans visuels v10 sont toujours des ressources HTML/CSS/JS embarquées dans la WebView de l’APK de production; ils ne sont pas tous réécrits en widgets Android natifs. En revanche, le bouton `COMMENCER À FILMER` appelle maintenant directement `VitrineAndroid.openSceneCamera(scene)` depuis son gestionnaire normal, sans interception du clic ni passage par les écrans/chrono simulés. Le pont n’intercepte encore que le dernier `flow-next` pour bloquer le faux rendu et demander le montage natif validé. En navigateur autonome sans pont Android, la maquette conserve son mode démo.
+
+Correction du zoom : le profil natif est posé avant le premier rendu et ne dépend plus de la détection `pointer: coarse`; la page prend la surface WebView sans marges/caption, les insets sont retranchés une seule fois, le canevas 412×892 est centré dans la zone sûre et son facteur est plafonné à `1.0` pour interdire tout agrandissement. La WebView garde `loadWithOverviewMode=false` et le zoom browser désactivé.
+
+Mesure testée par `tools/test_v10_canvas_fit.js`, qui exécute la fonction de dimensionnement réellement utilisée par la page et vérifie les quatre bords avec insets :
+
+| Fenêtre WebView simulée | Zone sûre | Résultat calculé |
+|---|---:|---:|
+| 360×800, insets haut/bas 24 | 360×752 | échelle 0,8430; canevas 347,3×752 CSS px |
+| 393×873, insets 28/24 | 393×821 | 0,9204; canevas 379,2×821 |
+| 432×960, cutout horizontal 10, insets 30/28 | 412×902 | 1,0000; canevas 412×892 |
+| 360×640, insets 24/24 | 360×592 | 0,6637; canevas 273,4×592 |
+| rapport WebView erroné 980×2000 | 980×2000 | plafonné à 1,0000; canevas 412×892 (aucun grossissement) |
+
+Ces contrôles prouvent les bornes géométriques du calcul et le non-agrandissement pour ces dimensions; ils ne sont pas des captures d’écran et **ne prouvent pas le rendu pixel par pixel sur le téléphone du fondateur**.
+
+Validation CI du commit `81e8eb1` :
+- Release GitHub Actions `49590731789` réussie (tests JVM, assemble, signature et filtre/audit) : APK **97 814 013 octets**, SHA-256 `32bbc55745c7a02536f8242b5b34a37463046c7fb9d2b0e3facdbba8599391fe`, certificat `4ccd6ed23558f574a5f66254950fb2d32c2c6e3cd9993f9d7581c7d752b870b7` (SHA-256; clé CI temporaire). Artefact `16905322026`, URL de téléchargement : `https://api.github.com/repos/j9028379-hue/vitrine-video/actions/artifacts/16905322026/zip`.
+- Suite JVM de la CI complète : **219 tests, 0 échec/erreur**; la nouvelle matrice responsive a réussi.
+- La CI complète a quand même un statut global en échec : l’émulateur échoue à l’étape `Boot Android emulator with KVM and run instrumentation`; de plus, son autre job Debug/Release n’a pas pu récupérer Maven Central, avec HTTP **429 Too Many Requests** pour Kotlin stdlib 1.9.24, Gson 2.10.1 et SLF4J 1.7.30. Ce job n’a donc pas atteint son audit APK. La livraison Release dédiée a réussi séparément. Ces événements ne constituent pas un test caméra physique.
+
+Reste à valider sur le téléphone : vérifier visuellement les écrans d’entrée/guide et le cadrage natif, permissions caméra/micro, décompte, prise S1 et aperçu, lecture du récap S1, prise S2, annulation/échec sans faux succès, scène suivante et montage. Aucun test physique n’a été réalisé. Ne pas désinstaller l’ancienne application; comparer d’abord le certificat et sauvegarder les données avant toute décision de remplacement.
