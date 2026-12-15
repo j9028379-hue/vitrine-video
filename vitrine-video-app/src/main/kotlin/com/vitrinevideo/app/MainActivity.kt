@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -1729,6 +1730,9 @@ class MainActivity : AppCompatActivity() {
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
+    private fun isCandidateTestBuild(): Boolean =
+        (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     private fun entitlementJson(): JSONObject {
         val snapshot = localTestEntitlements.snapshot()
         return JSONObject().apply {
@@ -2166,11 +2170,11 @@ class MainActivity : AppCompatActivity() {
         fun getTestEntitlementJson(): String = this@MainActivity.entitlementJson().toString()
 
         @JavascriptInterface
-        fun isCandidateTestBuild(): Boolean = BuildConfig.DEBUG
+        fun isCandidateTestBuild(): Boolean = this@MainActivity.isCandidateTestBuild()
 
         @JavascriptInterface
         fun resetTestGiftCredits(): String {
-            if (!BuildConfig.DEBUG) return this@MainActivity.entitlementJson().toString()
+            if (!this@MainActivity.isCandidateTestBuild()) return this@MainActivity.entitlementJson().toString()
             localTestEntitlements.resetGiftCredits()
             recordLocalEvent("test.gift_credits_reset")
             notifyWebEntitlements()
