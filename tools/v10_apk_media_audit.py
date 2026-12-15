@@ -16,6 +16,8 @@ SOURCE_ASSETS = ROOT / "vitrine-video-app/src/main"
 V10_ASSET_PREFIX = "assets/mockup/v10/assets/"
 V10_PAGE = "assets/mockup/v10/index.html"
 V10_BRIDGE = "assets/mockup/v10/android-v10-bridge.js"
+V10_ADAPTIVE_CSS = "assets/mockup/v10/adaptive-v10-ui.css"
+V10_ADAPTIVE_JS = "assets/mockup/v10/adaptive-v10-ui.js"
 # Kept byte-for-byte in the protected media bundle, but intentionally no longer
 # referenced or played by the app after removal of the animated welcome screen.
 UNREFERENCED_RETAINED_ASSETS = {"assets/video/accueil-motion.mp4"}
@@ -54,8 +56,8 @@ def expected_asset_hashes() -> dict[str, tuple[str, int, str, int]]:
             if source_bytes < 0 or app_bytes < 0:
                 raise ValueError(f"Invalid size in v10 asset manifest: {path}")
             expected[path] = (app_sha, app_bytes, source_sha, source_bytes)
-    if len(expected) != 241:
-        raise ValueError(f"Expected 241 referenced v10 assets in manifest, found {len(expected)}")
+    if len(expected) != 242:
+        raise ValueError(f"Expected 242 referenced v10 assets in manifest, found {len(expected)}")
     return expected
 
 
@@ -70,8 +72,8 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
         extra = sorted(actual_v10 - expected_names)
         raise ValueError(f"APK v10 asset inventory mismatch; missing={missing}; extra={extra}")
 
-    if V10_PAGE not in names or V10_BRIDGE not in names:
-        raise ValueError("APK is missing the v10 HTML entry or Android bridge")
+    if V10_PAGE not in names or V10_BRIDGE not in names or V10_ADAPTIVE_CSS not in names or V10_ADAPTIVE_JS not in names:
+        raise ValueError("APK is missing the v10 HTML entry, Android bridge, or adaptive UI assets")
     legacy = sorted(
         name for name in names
         if name not in RETAINED_NATIVE_AUDIO
@@ -91,6 +93,12 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
         raise ValueError(f"v10 source asset inventory mismatch; missing={missing}; extra={extra}")
 
     html = (SOURCE_ASSETS / V10_PAGE).read_text(encoding="utf-8")
+    if 'href="adaptive-v10-ui.css"' not in html or 'src="adaptive-v10-ui.js"' not in html:
+        raise ValueError("v10 entry does not wire the adaptive layout stylesheet and controller")
+    for root_file in (V10_ADAPTIVE_CSS, V10_ADAPTIVE_JS):
+        source_file = SOURCE_ASSETS / root_file
+        if not source_file.is_file() or read_asset(root_file) != source_file.read_bytes():
+            raise ValueError(f"APK adaptive UI file differs from source: {root_file}")
     relative_refs = {
         raw.split("?", 1)[0]
         for raw in re.findall(r'''[\"']((?:assets/)[^\"'\s<>]+)[\"']''', html)

@@ -1334,6 +1334,7 @@ html.is-native-app .caption{display:none;}
 .presentation-track .pres-seek::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; }
 .pres-time { flex: 0 0 auto; color: #fff; font: 800 12px/1 inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
+<link rel="stylesheet" href="adaptive-v10-ui.css">
 </head>
 <body>
 
@@ -3810,19 +3811,37 @@ html.is-native-app .caption{display:none;}
     // Android WebView may report `pointer: coarse` inconsistently. Native mode
     // comes from the injected production bridge and always uses the full safe viewport.
     const isNativeApp = Boolean(window.VitrineAndroid);
+    const viewportWidth = window.visualViewport?.width || window.innerWidth;
+    const viewportHeight = window.visualViewport?.height || window.innerHeight;
     const fit = calculateCanvasFit(
-      window.innerWidth, window.innerHeight, insets,
+      viewportWidth, viewportHeight, insets,
       isNativeApp, window.matchMedia("(pointer: coarse)").matches
     );
 
-    /* Scale the reference canvas once, centered in the system-bar-safe region. */
-    holderEl.style.setProperty("--r", (30 * fit.scale).toFixed(1) + "px");
-    holderEl.style.width = fit.holderWidth.toFixed(2) + "px";
-    holderEl.style.height = fit.holderHeight.toFixed(2) + "px";
-    deviceEl.style.transform = "translate(-50%, -50%) scale(" + fit.scale.toFixed(5) + ")";
-    stageEl.style.transform = fit.isTouch
-      ? "translate(" + fit.offsetX.toFixed(2) + "px, " + fit.offsetY.toFixed(2) + "px)"
-      : "";
+    if (fit.isTouch) {
+      // Native phones use the real safe-area viewport. Components reflow and
+      // scroll; the 412x892 prototype canvas is no longer scaled as a poster.
+      holderEl.style.setProperty("--r", "0px");
+      holderEl.style.width = fit.safeW.toFixed(2) + "px";
+      holderEl.style.height = fit.safeH.toFixed(2) + "px";
+      deviceEl.style.width = fit.safeW.toFixed(2) + "px";
+      deviceEl.style.height = fit.safeH.toFixed(2) + "px";
+      deviceEl.style.borderRadius = "0";
+      deviceEl.style.transform = "translate(-50%, -50%)";
+      const visualOffsetX = window.visualViewport ? window.visualViewport.offsetLeft + viewportWidth / 2 - window.innerWidth / 2 : 0;
+      const visualOffsetY = window.visualViewport ? window.visualViewport.offsetTop + viewportHeight / 2 - window.innerHeight / 2 : 0;
+      stageEl.style.transform = "translate(" + (fit.offsetX + visualOffsetX).toFixed(2) + "px, " + (fit.offsetY + visualOffsetY).toFixed(2) + "px)";
+    } else {
+      /* Desktop preview keeps its framed 412x892 presentation. */
+      holderEl.style.setProperty("--r", (30 * fit.scale).toFixed(1) + "px");
+      holderEl.style.width = fit.holderWidth.toFixed(2) + "px";
+      holderEl.style.height = fit.holderHeight.toFixed(2) + "px";
+      deviceEl.style.width = "";
+      deviceEl.style.height = "";
+      deviceEl.style.borderRadius = "";
+      deviceEl.style.transform = "translate(-50%, -50%) scale(" + fit.scale.toFixed(5) + ")";
+      stageEl.style.transform = "";
+    }
     document.documentElement.classList.toggle("is-touch", fit.isTouch);
     document.documentElement.classList.toggle("is-native-app", isNativeApp);
   }
@@ -3870,11 +3889,12 @@ html.is-native-app .caption{display:none;}
       if(h==="s-capture"){flow.template=state.format;flow.scene=0;flow.stage="guide";renderFlow();}
     }
   });
-  window.__vitrineOfficial = { state, flow, goTo, renderFlow, scene, sceneVideoFor, applyQuestionTemplate, showCaptureUnavailable };
+  window.__vitrineOfficial = { state, flow, goTo, renderFlow, scene, sceneVideoFor, applyQuestionTemplate, showCaptureUnavailable, translate: t, applyLanguage: applyLang };
 })();
 </script>
 
 <div id="build-badge" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#101418;color:#7CFFB2;font:12px/1.4 ui-monospace,monospace;padding:4px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.9;pointer-events:none" data-i18n="badge.build">v4 · questions T2 = T4 · 2 déc</div>
+<script src="adaptive-v10-ui.js" defer></script>
 <script src="android-v10-bridge.js" defer></script>
 </body>
 </html>

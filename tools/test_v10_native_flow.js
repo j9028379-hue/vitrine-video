@@ -10,12 +10,17 @@ const root = path.resolve(__dirname, "..");
 const mockupDir = path.join(root, "vitrine-video-app/src/main/assets/mockup/v10");
 const htmlPath = path.join(mockupDir, "index.html");
 const bridgePath = path.join(mockupDir, "android-v10-bridge.js");
+const adaptivePath = path.join(mockupDir, "adaptive-v10-ui.js");
 const bridgeSource = fs.readFileSync(bridgePath, "utf8");
+const adaptiveSource = fs.readFileSync(adaptivePath, "utf8");
 const bridgeTag = '<script src="android-v10-bridge.js" defer></script>';
+const adaptiveTag = '<script src="adaptive-v10-ui.js" defer></script>';
 let html = fs.readFileSync(htmlPath, "utf8");
 assert.ok(html.includes(bridgeTag), "the official page must include the Android bridge");
-// Inline the exact production bridge in jsdom: resource loading is disabled, but
-// its actual initialization and callbacks still execute against the real page.
+assert.ok(html.includes(adaptiveTag), "the official page must include the adaptive UI controller");
+// Inline the exact production UI adapter and native bridge: resource loading is
+// disabled, while both production scripts execute against the real page DOM.
+html = html.replace(adaptiveTag, () => `<script>${adaptiveSource}</script>`);
 html = html.replace(bridgeTag, () => `<script>${bridgeSource}</script>`);
 
 const nativeCameraCalls = [];
@@ -180,6 +185,21 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.ok(window.__vitrineOfficial, "the official UI state must be exported from its declaring scope");
     assert.ok(window.VitrineNativeCallback, "the Android bridge must register its callbacks");
     assert.equal(window.__nativeWebReady, true, "the bridge must signal WebView readiness");
+    assert.equal(document.querySelector(".screen.is-active")?.id, "s-sector", "the requested sector deep link should remain active after responsive hydration");
+    const adaptiveScreens = ["s-intro", "s-sector", "s-specialty", "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto", "s-presentation-beaute", "s-formats-beaute", "s-montre", "s-abonnement", "s-pays", "s-abo-choix", "s-payer", "s-result", "s-no-network", "s-film-intro"];
+    adaptiveScreens.forEach((id) => {
+      const screen = document.getElementById(id);
+      assert.ok(screen?.querySelector(".adaptive-page"), `${id} must render real responsive content`);
+      assert.ok(screen.querySelectorAll(".adaptive-option, .adaptive-primary, .adaptive-secondary").length > 0, `${id} must expose visible controls`);
+      assert.equal(screen.querySelector(".adaptive-page > img.presentation-img, .adaptive-page > img.load-img, .adaptive-page > img.result-img"), null, `${id} must not show a full-screen screenshot`);
+    });
+    assert.ok(document.querySelector("#s-intro .adaptive-hero img[src$='intro-collage.webp'], #s-intro .adaptive-hero img[data-src-armed$='intro-collage.webp']"), "the real intro collage illustration should be retained as a contained visual");
+    document.querySelector('.lang-card[data-lang="en"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /General\s*retail/i, "sector cards must update to English");
+    document.querySelector('.lang-card[data-lang="fr"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /Commerce/i, "sector cards must update back to French");
     window.VitrineNativeCallback.showCaptureUnavailable();
     assert.ok(document.querySelector("#native-capture-unavailable"), "native camera errors must be surfaced in the UI");
 

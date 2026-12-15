@@ -10,8 +10,8 @@
   const bridge = window.VitrineAndroid;
   if (!ui || !bridge) return;
   const { state, flow, goTo, renderFlow, scene } = ui;
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const bridgeQuery = (selector, root = document) => root.querySelector(selector);
+  const bridgeQueryAll = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const has = (name) => typeof bridge[name] === "function";
   let lastSavedJson = "";
   let screenObserver = null;
@@ -31,7 +31,7 @@
   };
 
   function collectResponses() {
-    const val = (id) => $("#" + id)?.value?.trim?.() || "";
+    const val = (id) => bridgeQuery("#" + id)?.value?.trim?.() || "";
     switch (state.format) {
       case "b1": return { salon: val("q-nom"), service: val("q-produit"), ville: val("q-quartier"), contact: val("q-whatsapp"), prix: val("q-prix") };
       case "b2":
@@ -47,7 +47,7 @@
 
   function cacheQuestionAnswers() {
     state.answers = {};
-    $$("#s-questions input").forEach((input) => {
+    bridgeQueryAll("#s-questions input").forEach((input) => {
       const field = input.closest(".field");
       if (field && !field.hidden) state.answers[input.id] = input.value.trim();
     });
@@ -63,7 +63,7 @@
   }
 
   function setVisibleTestBadge(message) {
-    let badge = $("#vitrine-test-mode-badge");
+    let badge = bridgeQuery("#vitrine-test-mode-badge");
     if (!badge) {
       badge = document.createElement("div");
       badge.id = "vitrine-test-mode-badge";
@@ -82,7 +82,7 @@
       try { data = JSON.parse(raw); } catch (_) { return; }
     }
     if (!data || typeof data !== "object") return;
-    const digit = $("#credit-digit-t");
+    const digit = bridgeQuery("#credit-digit-t");
     if (digit && Number.isFinite(Number(data.creditsRemaining))) digit.textContent = String(data.creditsRemaining);
     if (data.pass === "express" || data.pass === "pro") {
       state.pass = data.pass; state.abonne = data.pass; state.dejaAbonne = true;
@@ -100,7 +100,7 @@
       ? (state.lang === "en" ? " · Hold 1.2 seconds to reset test credits" : " · Maintenir 1,2 s pour réinitialiser les crédits test")
       : "";
     setVisibleTestBadge(label + " · NO REAL PAYMENT / AUCUN PAIEMENT RÉEL" + resetHint);
-    const badge = $("#vitrine-test-mode-badge");
+    const badge = bridgeQuery("#vitrine-test-mode-badge");
     if (candidateReset && badge && badge.dataset.resetBound !== "1") {
       badge.dataset.resetBound = "1";
       badge.style.pointerEvents = "auto";
@@ -125,7 +125,7 @@
         }
       });
     }
-    let details = $("#vitrine-test-entitlement-details");
+    let details = bridgeQuery("#vitrine-test-entitlement-details");
     if (!details) {
       details = document.createElement("div");
       details.id = "vitrine-test-entitlement-details";
@@ -140,7 +140,7 @@
   }
 
   function activeScreenId() {
-    return $(".screen.is-active")?.id || "s-splash";
+    return bridgeQuery(".screen.is-active")?.id || "s-splash";
   }
 
   function notifyNativeScreen() {
@@ -194,7 +194,7 @@
       "q-quartier": resp.ville || resp.quartier || resp.localisation || "",
       "q-whatsapp": resp.contact || resp.whatsapp || ""
     };
-    Object.entries(mapping).forEach(([id, value]) => { const input = $("#" + id); if (input) input.value = String(value || ""); });
+    Object.entries(mapping).forEach(([id, value]) => { const input = bridgeQuery("#" + id); if (input) input.value = String(value || ""); });
     cacheQuestionAnswers();
     lastSavedJson = JSON.stringify(collectResponses());
   }
@@ -208,7 +208,7 @@
     setUiTemplate(saved.templateId);
     restoreResponses(saved.responses || {});
     const id = String(saved.screenId || "s-intro");
-    const known = $("#" + CSS.escape(id));
+    const known = bridgeQuery("#" + CSS.escape(id));
     if (id === "s-capture") {
       flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || 0));
       flow.stage = "guide";
@@ -225,7 +225,7 @@
   function syncCaptureScene() {
     if (activeScreenId() !== "s-capture") return;
     if (has("recordUiScene")) bridge.recordUiScene(flow.scene);
-    const root = $("#capture-root");
+    const root = bridgeQuery("#capture-root");
     if (!root) return;
     if (captureObserver) captureObserver.disconnect();
     captureObserver = new MutationObserver(() => {
@@ -238,8 +238,8 @@
 
   function addLaunchMontageButton() {
     if (!has("isAllScenesValidated") || !bridge.isAllScenesValidated()) return;
-    const footer = $("#capture-root .guide-readable-footer");
-    if (!footer || $("#vitrine-launch-real-montage")) return;
+    const footer = bridgeQuery("#capture-root .guide-readable-footer");
+    if (!footer || bridgeQuery("#vitrine-launch-real-montage")) return;
     const button = document.createElement("button");
     button.id = "vitrine-launch-real-montage";
     button.type = "button";
@@ -251,9 +251,9 @@
 
   function addPassResultSaveButtons() {
     [["s-result-express", "vitrine-save-express"], ["s-result-pro", "vitrine-save-pro"]].forEach(([screenId, id]) => {
-      const screen = $("#" + screenId);
+      const screen = bridgeQuery("#" + screenId);
       if (!screen) return;
-      let button = $("#" + id);
+      let button = bridgeQuery("#" + id);
       if (!button) {
         button = document.createElement("button");
         button.id = id;
@@ -268,10 +268,10 @@
   }
 
   function updateCaptureActions() {
-    const footer = $("#capture-root .guide-readable-footer");
+    const footer = bridgeQuery("#capture-root .guide-readable-footer");
     if (!footer || !has("hasValidatedScene")) return;
     const saved = bridge.hasValidatedScene(flow.scene);
-    let review = $("#vitrine-review-approved-scene");
+    let review = bridgeQuery("#vitrine-review-approved-scene");
     if (saved && !review) {
       review = document.createElement("button");
       review.id = "vitrine-review-approved-scene";
@@ -300,7 +300,7 @@
   }
 
   function showOutputStatus(message) {
-    let box = $("#vitrine-output-status");
+    let box = bridgeQuery("#vitrine-output-status");
     if (!box) {
       box = document.createElement("div");
       box.id = "vitrine-output-status";
@@ -386,7 +386,7 @@
       state.pass = null;
       state.abonne = null;
       state.dejaAbonne = false;
-      ["q-nom", "q-produit", "q-prix", "q-accroche", "q-promo", "q-fin", "q-quartier", "q-whatsapp"].forEach((id) => { const el = $("#" + id); if (el) el.value = ""; });
+      ["q-nom", "q-produit", "q-prix", "q-accroche", "q-promo", "q-fin", "q-quartier", "q-whatsapp"].forEach((id) => { const el = bridgeQuery("#" + id); if (el) el.value = ""; });
       flow.scene = 0; flow.stage = "guide";
       goTo(screenId || "s-intro", false);
     },
@@ -431,7 +431,7 @@
   // follows into CameraX and native review UI.
   if (typeof MutationObserver !== "undefined") {
     screenObserver = new MutationObserver(notifyNativeScreen);
-    $$(".screen").forEach((screen) => screenObserver.observe(screen, { attributes: true, attributeFilter: ["class"] }));
+    bridgeQueryAll(".screen").forEach((screen) => screenObserver.observe(screen, { attributes: true, attributeFilter: ["class"] }));
   }
   document.addEventListener("input", (event) => {
     if (event.target instanceof HTMLInputElement && event.target.closest("#s-questions")) persistResponses();
@@ -494,7 +494,7 @@
   // Suppress the mockup's fake 5-second render. Only the validated native render
   // pipeline is permitted to create the result screen/video.
   const realLaunch = has("launchMontage") ? () => bridge.launchMontage() : null;
-  const captureRoot = $("#capture-root");
+  const captureRoot = bridgeQuery("#capture-root");
   if (captureRoot) captureRoot.addEventListener("click", (event) => {
     const btn = event.target.closest("#flow-next");
     if (!btn) return;

@@ -53,7 +53,7 @@ def main() -> None:
         except ValueError as exc:
             print(f"Official v10 asset audit: {exc}")
             v10_asset_bundle_matches = False
-        check("v10 media and all 241 WebView assets match the before/after SHA ledger", v10_asset_bundle_matches)
+        check("v10 media and all 242 WebView assets match the before/after SHA ledger", v10_asset_bundle_matches)
         # Active v10 guide audio and only the two native-review recap tracks ship;
         # every other superseded v1 audio file stays excluded.
         v10_audio_mp3 = [n for n in names if n.startswith("assets/mockup/v10/assets/audio/") and n.lower().endswith(".mp3")]
