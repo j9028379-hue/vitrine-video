@@ -5,6 +5,7 @@ plugins {
 
 // Stage a filtered copy so the source tree stays intact while the APK only ships
 // the active v10 WebView tree (plus packages/music and other production assets).
+val filteredMainAssets = layout.buildDirectory.dir("generated/filteredMainAssets")
 val stageProductionAssets = tasks.register<Sync>("stageProductionAssets") {
     from(layout.projectDirectory.dir("src/main/assets")) {
         exclude("**/BEAUTE-T1-1.0.1.zip")
@@ -54,7 +55,14 @@ android {
 
     // Use the Sync task as the source so Gradle carries its output dependency into
     // every Android variant's merge-assets task.
-    sourceSets.getByName("main").assets.setSrcDirs(listOf(stageProductionAssets.map { it.destinationDir }))
+    sourceSets.getByName("main").assets.setSrcDirs(listOf(filteredMainAssets.get().asFile))
+    // The source set points at a generated directory, so ensure each variant stages
+    // the filtered files before its asset merger inspects that path.
+    tasks.configureEach {
+        if (name.startsWith("merge") && name.endsWith("Assets")) {
+            dependsOn(stageProductionAssets)
+        }
+    }
 }
 
 dependencies {
