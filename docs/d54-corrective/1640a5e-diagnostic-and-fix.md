@@ -29,12 +29,11 @@ Correctif : désactivation du zoom overview automatique (le canevas garde son un
 
 ## Contrôles réalisés et limites
 
-- `node --check` du bridge v10 : réussi.
-- `git diff --check` : réussi.
-- `verify_phase1_protected_core.py` : 306 fichiers protégés inchangés.
-- `verify_protected_package_hashes.py` : 11 ZIP protégés inchangés.
-- `verify_beauty_t1_t2_adaptation.py` : réussi (manifestes et empreintes conformes).
-- Test Gradle local non lancé : aucun `java`/`JAVA_HOME` n'est présent dans le sandbox. Aucune validation Android instrumentée ou sur appareil n'est revendiquée ici.
-- Un test unitaire de contrat vérifie les gardes CameraX et le dimensionnement par insets; il doit encore être exécuté par Gradle CI. Le run CI précédent avait échoué au démarrage KVM de l'émulateur et ne constitue pas un test caméra.
+- `node --check` du bridge v10 et `git diff --check` : réussis.
+- Vérificateurs protégés : 306 fichiers core et les 11 ZIP protégés inchangés; adaptation beauté T1/T2 conforme.
+- GitHub Actions Release `49550904054` : tests JVM du moteur et de l'application réussis, assemble Release réussi, signature/audits APK réussis. Candidate `VitrineVideo-release.apk` : **97 600 834 octets** (<100 000 000), SHA-256 `3d463a071ebc12d4cc580d388f9f95ab83f16f28bebc560ffb16120dfce1be1c`, certificat SHA-256 `6f7962656738c1657135cf16b160788a232a775d90f9b8d14b4d5a7b035f39e7` (clé temporaire CI, pas la clé de production).
+- GitHub Actions CI `49550904178` : 218 tests JVM, 0 échec/erreur; build APK Release/audit réussi; preuves synthétiques réussies. Le job instrumentation Android **a échoué** dans l'étape `Boot Android emulator with KVM and run instrumentation` (test process `rendersRestaurationAndBeautyT1ThroughTheExistingMedia3Pipeline`, assertion JUnit à `VitrineT1PipelineComparisonInstrumentedTest.kt:140`). Les annotations montrent un `assertTrue` en échec, mais les logs/artefacts détaillant le JSON d'échec n'ont pas pu être récupérés depuis le stockage GitHub Actions (EOF); la cause interne du rendu reste donc non confirmée. Le rapport d'`adb devices` indique `emulator-5554 offline` au diagnostic. Ce job ne valide pas le flux de prise caméra UI.
+- Test Gradle local non lancé : aucun `java`/`JAVA_HOME` dans le sandbox. Le test de contrat ajouté a toutefois été exécuté par les deux suites JVM CI.
+- Aucun téléphone physique n'a été testé. L'APK Release livrée est signée avec une **clé temporaire CI**; la compatibilité de signature avec l'installation du fondateur n'est pas vérifiée. Ne pas tenter une mise à jour par-dessus sans comparaison des certificats; ne pas désinstaller l'ancienne app sans sauvegarde, car cela risque d'effacer les données locales.
 
-La suite de validation de cette correction doit donc être exécutée sur GitHub Actions puis sur téléphone : vraie permission caméra/micro, décompte, prise réelle S1 et aperçu, prise réelle S2 via le chemin corrigé, reprise/annulation sans faux succès, rendu réel et affichage sur petites/grandes tailles d'écran.
+Restent à valider sur téléphone : permissions caméra/micro, décompte réel, prise S1 et aperçu, prise S2 par le chemin corrigé, annulation/échec sans faux succès, scène suivante, rendu réel et affichage sur petits/grands écrans. Le build et les tests JVM verts ne remplacent pas ces vérifications.
