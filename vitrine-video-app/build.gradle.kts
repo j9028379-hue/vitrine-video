@@ -54,7 +54,7 @@ android {
 
     // Use the Sync task as the source so Gradle carries its output dependency into
     // every Android variant's merge-assets task.
-    sourceSets.getByName("main").assets.setSrcDirs(listOf(stageProductionAssets))
+    sourceSets.getByName("main").assets.setSrcDirs(listOf(stageProductionAssets.map { it.destinationDir }))
 }
 
 dependencies {
