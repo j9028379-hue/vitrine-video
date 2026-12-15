@@ -362,12 +362,27 @@ jobs:
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
           # Remove only the superseded mockup payload, then restore alignment and
           # sign with the same runner-local debug key used for this candidate.
-          python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-test-candidate.apk
-          "$ZIPALIGN" -f -p 4 ci-artifacts/VitrineVideo-test-candidate.apk ci-artifacts/VitrineVideo-test-candidate-aligned.apk
+          if ! python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-test-candidate.apk; then
+            echo "::error title=Candidate filtering failed::Could not remove the approved superseded mockup payload."
+            exit 1
+          fi
+          if ! "$ZIPALIGN" -f -p 4 ci-artifacts/VitrineVideo-test-candidate.apk ci-artifacts/VitrineVideo-test-candidate-aligned.apk; then
+            echo "::error title=Candidate alignment failed::zipalign could not prepare the filtered APK."
+            exit 1
+          fi
           mv ci-artifacts/VitrineVideo-test-candidate-aligned.apk ci-artifacts/VitrineVideo-test-candidate.apk
-          test -s "$HOME/.android/debug.keystore"
-          "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey ci-artifacts/VitrineVideo-test-candidate.apk
-          "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk
+          if [ ! -s "$HOME/.android/debug.keystore" ]; then
+            echo "::error title=Candidate debug key missing::Gradle did not create its standard runner-local debug keystore."
+            exit 1
+          fi
+          if ! "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey ci-artifacts/VitrineVideo-test-candidate.apk; then
+            echo "::error title=Candidate signing failed::The runner-local Android debug key could not sign the separate test package."
+            exit 1
+          fi
+          if ! "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk; then
+            echo "::error title=Candidate signature verification failed::The filtered side-by-side APK did not verify."
+            exit 1
+          fi
           candidate_size=$(stat -c '%s' ci-artifacts/VitrineVideo-test-candidate.apk)
           if [ "$candidate_size" -gt 100000000 ]; then
             echo "::error title=Test candidate exceeds delivery limit::APK is ${candidate_size} bytes; the hard limit is 100000000 bytes."

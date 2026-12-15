@@ -21,11 +21,12 @@ android {
             isMinifyEnabled = false
         }
         create("candidate") {
-            initWith(getByName("debug"))
+            initWith(getByName("release"))
             applicationIdSuffix = ".candidate"
             versionNameSuffix = "-candidate"
             isDebuggable = true
-            matchingFallbacks += listOf("debug")
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
         }
     }
