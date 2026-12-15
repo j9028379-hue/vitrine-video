@@ -60,6 +60,28 @@ class LocalTestEntitlementStoreTest {
     }
 
     @Test
+    fun candidateCreditResetRestoresOnlyFictitiousCreditsAndPreservesPassAndHistory() {
+        val dir = Files.createTempDirectory("vitrine-credit-reset").toFile()
+        val store = LocalTestEntitlementStore(dir.resolve("state.properties"))
+        val op = "completed-test-operation-01"
+        assertEquals("reserved", store.beginOperation(op).status)
+        assertTrue(store.finishOperation(op, success = true))
+        store.activatePass("express")
+        repeat(2) { index ->
+            val id = "express-reset-test-$index"
+            assertEquals("reserved", store.beginOperation(id).status)
+            assertTrue(store.finishOperation(id, success = true))
+        }
+        assertEquals(2, store.snapshot().creditsRemaining)
+        val reset = store.resetGiftCredits()
+        assertEquals(3, reset.creditsRemaining)
+        assertEquals("express", reset.pass)
+        assertEquals(4, reset.expressOperationsRemaining)
+        assertEquals("already_completed", store.beginOperation(op).status)
+        assertEquals(3, store.snapshot().creditsRemaining)
+    }
+
+    @Test
     fun installIdIsPersistentRandomAndEventsRemainLocalWithoutHardwareIds() {
         val dir = Files.createTempDirectory("vitrine-install").toFile()
         var now = 50L

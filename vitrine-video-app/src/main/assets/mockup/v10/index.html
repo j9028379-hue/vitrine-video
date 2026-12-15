@@ -1274,7 +1274,6 @@ html.is-native-app .caption{display:none;}
 
 </style>
 <style>
-.splash-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 20; background: #071b52; }
 .presentation-screen { position: absolute; inset: 0; overflow: hidden; background: #fff; }
 .presentation-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .presentation-hot { position: absolute; border: 0; background: transparent; cursor: pointer; z-index: 5; -webkit-tap-highlight-color: transparent; }
@@ -1363,7 +1362,7 @@ html.is-native-app .caption{display:none;}
     <!-- ============================================================
          1. CHARGEMENT
          ============================================================ -->
-    <section class="screen is-active" id="s-splash">
+    <section class="screen" id="s-splash">
       <div class="bg-splash">
         <svg class="decor-top" viewBox="0 0 400 260" preserveAspectRatio="none">
           <path d="M400,0 L400,230 C340,180 300,120 260,54 C250,36 250,20 250,0 Z" fill="url(#gA)"/>
@@ -1375,7 +1374,6 @@ html.is-native-app .caption{display:none;}
           <path d="M0,208 C80,186 140,232 220,226 C300,220 340,190 400,204 L400,240 L0,240 Z" fill="url(#gD)"/>
         </svg>
 
-        <video id="splash-video" class="splash-video" src="assets/video/accueil-motion.mp4?v=1796799186" playsinline preload="auto" autoplay></video>
         <img class="splash-logo" src="assets/images/logo.webp" alt="Vitrine Vidéo">
         <div class="ring-wrap"><div class="ring"></div></div>
         <h1 data-i18n="splash.loading" class="splash-title">Chargement...</h1>
@@ -1386,7 +1384,7 @@ html.is-native-app .caption{display:none;}
     <!-- ============================================================
          2. CHOIX DE LA LANGUE
          ============================================================ -->
-    <section class="screen" id="s-lang">
+    <section class="screen is-active" id="s-lang">
       <svg class="decor-top small" viewBox="0 0 400 260" preserveAspectRatio="none">
         <path d="M400,0 L400,230 C340,180 300,120 260,54 C250,36 250,20 250,0 Z" fill="url(#gA)"/>
       </svg>
@@ -3191,7 +3189,6 @@ html.is-native-app .caption{display:none;}
   });
 
   /* ---------- Fin de parcours : montage (chargement) puis resultat ---------- */
-  let loadRaf=0,loadHold=0;
   /* Une fois un abonnement pris (meme termine), l'ecran gratuit a 0 credit n'existe plus. */
   const versResultat=()=>{
     if(state.abonne) goTo(state.abonne==="express"?"s-result-express":"s-result-pro",false);
@@ -3199,23 +3196,9 @@ html.is-native-app .caption{display:none;}
     else goTo("s-result",false);
   };
   const startVideoLoading=()=>{
-    goTo("s-loading",false);
-    const pct=$("#load-pct"),ring=$("#load-progress");
-    if(!pct||!ring)return;
-    const C=2*Math.PI*308;
-    ring.style.strokeDasharray=String(C);
-    ring.style.strokeDashoffset=String(C);
-    pct.textContent="0%";
-    cancelAnimationFrame(loadRaf);clearTimeout(loadHold);
-    const t0=performance.now();
-    const step=(t)=>{
-      const p=Math.min(1,(t-t0)/5000);
-      pct.textContent=Math.round(p*100)+"%";
-      ring.style.strokeDashoffset=String(C*(1-p));
-      if(p<1){loadRaf=requestAnimationFrame(step);}
-      else{loadHold=setTimeout(()=>{if($("#s-loading").classList.contains("is-active")){state.credits=3;updateCredits();versResultat();}},700);}
-    };
-    loadRaf=requestAnimationFrame(step);
+    // Rendering and its progress are owned by the native render engine. Never
+    // synthesize a percentage or route to a result screen from a timer here.
+    if(has("launchMontage")) bridge.launchMontage();
   };
   const gotoFormats=()=>goTo(state.sector==="resto"?"s-formats-resto":state.sector==="beaute"?"s-formats-beaute":"s-formats-commerce",true);
   const resultToast=(msg)=>{const t=$("#result-toast");if(!t)return;t.textContent=msg;t.classList.add("is-visible");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("is-visible"),1900);};
@@ -3854,53 +3837,10 @@ html.is-native-app .caption{display:none;}
   function boot() {
     lazyImages();
     applyLang();
-    $$(".screen").forEach((s) => s.classList.remove("is-active", "is-back"));
-    current = 0;
-    $("#s-splash").classList.add("is-active");
-    /* Une seule image chargée à la fois au démarrage : l'écran visible. */
-    $$(".screen").forEach((s) => { if (s.id !== "s-splash") disarmScreen(s); });
     fitDevice();
-
-    /* Motion daccueil : lancement AUTOMATIQUE (aucun bouton), son conserve */
-    window.clearTimeout(boot._t);
-    const sv = $("#splash-video");
-    function unlock() {
-      document.removeEventListener("pointerdown", unlock, true);
-      document.removeEventListener("keydown", unlock, true);
-      if (!sv || sv.ended) return;
-      const splash = document.getElementById("s-splash");
-      if (!splash || !splash.classList.contains("active")) return;
-      sv.muted = false;
-      if (sv.paused) sv.play().catch(function () {});
-    }
-    function toLang() {
-      window.clearTimeout(boot._t);
-      document.removeEventListener("pointerdown", unlock, true);
-      document.removeEventListener("keydown", unlock, true);
-      if (sv) { try { sv.pause(); } catch (e2) {} }
-      goTo("s-lang", false);
-    }
-    if (sv) {
-      sv.currentTime = 0;
-      sv.onended = toLang;
-      sv.muted = false;
-      const p1v = sv.play();
-      if (p1v && p1v.catch) p1v.catch(function () {
-        sv.muted = true;
-        const p2v = sv.play();
-        if (p2v && p2v.catch) p2v.catch(function () {});
-      });
-      document.addEventListener("pointerdown", unlock, true);
-      document.addEventListener("keydown", unlock, true);
-      /* L'écran d'accueil ne bloque jamais : on passe à la langue au plus
-         tard après 2,6 s, même si la vidéo ne démarre pas. */
-      boot._t = window.setTimeout(toLang, 2600);
-      /* Un appui sur l'écran d'accueil saute directement à la langue. */
-      const skip = document.getElementById("s-splash");
-      if (skip) skip.addEventListener("pointerdown", toLang, { once: true });
-    } else {
-      boot._t = window.setTimeout(toLang, 2000);
-    }
+    /* No motion intro: first launch goes straight to language selection.
+       Native session restoration runs independently and may restore an in-progress session. */
+    goTo("s-lang", false);
   }
 
   $("#replay").addEventListener("click", boot);

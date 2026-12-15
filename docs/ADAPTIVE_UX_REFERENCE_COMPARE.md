@@ -1,0 +1,162 @@
+# Baseline comparison before adaptive UI work
+
+- Candidate HEAD: `dc9abd4e55a3e9518f64b9f9fbc8b96974cfd932`
+- Reference commit: `223e5e4f54634de645cae9828e5ab7c4498be0be`
+- Protected files fingerprinted at HEAD: **360**
+- Byte-identical with reference among comparable paths: **215**
+- Not present at the reference commit: **140**
+- Present in both but different: **5**
+- Exact SHA-256 inventory: `docs/ADAPTIVE_UX_PROTECTED_BASELINE_dc9abd4.sha256`
+
+## Existing/new relative to reference
+
+The comparison uses repository file bytes and does not claim equivalence of runtime behavior. This is the baseline before any UI work.
+
+### Different
+- `vitrine-video-app/src/main/AndroidManifest.xml`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/T3PackageRepository.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt`
+
+### Missing at reference
+- `vitrine-video-app/src/main/assets/mockup/assets/audio/en/vo-recap-scene1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/assets/audio/vo-recap-scene1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene1-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene2-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene3-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene4-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene1-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene2-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene3-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene4-guide-v2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-abonnement.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-accueil-presentation.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r3.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r4.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t3.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t4.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-pass-express.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-pass-pro.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-beaute.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-coiffeur.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-coiffeuse.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-esth.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-recap-scene1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-secteur-commerce.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-secteur-resto.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene1-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene2-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene3-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene4-guide.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-abonnement.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-accueil-presentation.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r3.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r4.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t2.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t3.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t4.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-pass-express.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-pass-pro.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-beaute.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-coiffeur.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-coiffeuse.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-esth.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-recap-scene1.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-secteur-commerce.mp3`
+- `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-secteur-resto.mp3`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LatestPrivateVideoStore.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalInstallEventStore.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt`
+- `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt`

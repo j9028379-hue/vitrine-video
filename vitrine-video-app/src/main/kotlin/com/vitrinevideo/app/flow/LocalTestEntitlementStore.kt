@@ -66,6 +66,15 @@ class LocalTestEntitlementStore(
         }
     }
 
+    /** Restores only the fictitious gift-credit counter; keeps passes and operation history intact. */
+    @Synchronized
+    fun resetGiftCredits(): Snapshot {
+        val data = read()
+        data.credits = 3
+        write(data)
+        return snapshot()
+    }
+
     /** Test-only local activation; Pass Express is 6 operations/24 simulated hours, Pro 30 days. */
     @Synchronized
     fun activatePass(pass: String): Snapshot {

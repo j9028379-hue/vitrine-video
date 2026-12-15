@@ -95,7 +95,36 @@
     const label = state.lang === "en"
       ? `TEST ONLY · ${active ? (data.pass === "express" ? "EXPRESS PASS" : "PRO PASS") : `${data.creditsRemaining ?? 3} gift credits`} · accelerated clock`
       : `TEST UNIQUEMENT · ${active ? (data.pass === "express" ? "PASS EXPRESS" : "PASS PRO") : `${data.creditsRemaining ?? 3} crédits cadeaux`} · horloge accélérée`;
-    setVisibleTestBadge(label + " · NO REAL PAYMENT / AUCUN PAIEMENT RÉEL");
+    const candidateReset = has("isCandidateTestBuild") && bridge.isCandidateTestBuild();
+    const resetHint = candidateReset
+      ? (state.lang === "en" ? " · Hold 1.2 seconds to reset test credits" : " · Maintenir 1,2 s pour réinitialiser les crédits test")
+      : "";
+    setVisibleTestBadge(label + " · NO REAL PAYMENT / AUCUN PAIEMENT RÉEL" + resetHint);
+    const badge = $("#vitrine-test-mode-badge");
+    if (candidateReset && badge && badge.dataset.resetBound !== "1") {
+      badge.dataset.resetBound = "1";
+      badge.style.pointerEvents = "auto";
+      badge.style.touchAction = "manipulation";
+      badge.tabIndex = 0;
+      badge.setAttribute("role", "button");
+      let holdTimer = 0;
+      const reset = () => {
+        window.clearTimeout(holdTimer);
+        holdTimer = 0;
+        if (has("resetTestGiftCredits")) updateEntitlementUi(bridge.resetTestGiftCredits());
+      };
+      badge.addEventListener("pointerdown", () => {
+        window.clearTimeout(holdTimer);
+        holdTimer = window.setTimeout(reset, 1200);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) =>
+        badge.addEventListener(eventName, () => { window.clearTimeout(holdTimer); holdTimer = 0; }));
+      badge.addEventListener("keydown", (event) => {
+        if ((event.key === "Enter" || event.key === " ") && has("resetTestGiftCredits")) {
+          event.preventDefault(); updateEntitlementUi(bridge.resetTestGiftCredits());
+        }
+      });
+    }
     let details = $("#vitrine-test-entitlement-details");
     if (!details) {
       details = document.createElement("div");
@@ -384,7 +413,7 @@
         "s-formats-commerce": "s-presentation-commerce", "s-presentation-commerce": "s-sector",
         "s-formats-resto": "s-presentation-resto", "s-presentation-resto": "s-sector",
         "s-formats-beaute": "s-presentation-beaute", "s-presentation-beaute": "s-specialty",
-        "s-specialty": "s-sector", "s-sector": "s-intro", "s-intro": "s-lang", "s-lang": "s-splash",
+        "s-specialty": "s-sector", "s-sector": "s-intro", "s-intro": "s-lang",
         "s-abonnement": "s-result", "s-pays": "s-abonnement", "s-abo-choix": "s-pays",
         "s-active-express": "s-abo-choix", "s-active-pro": "s-abo-choix",
         "s-result-express": "s-result", "s-result-pro": "s-result", "s-no-network": state.outputReturnScreen || "s-result"

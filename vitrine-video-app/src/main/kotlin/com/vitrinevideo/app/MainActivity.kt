@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
     // Render overlay views
     private lateinit var rndTitle: TextView
     private lateinit var rndStageText: TextView
-    private lateinit var rndProgressBar: ProgressBar
+    private lateinit var rndProgressRing: RenderProgressRingView
     private lateinit var rndPercentText: TextView
     private lateinit var rndErrorBox: LinearLayout
     private lateinit var rndErrorDetails: TextView
@@ -795,17 +795,16 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0A1550"))
             gravity = Gravity.CENTER
         }
-        rndPercentText = TextView(this).apply {
-            textSize = 36f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FF5F00"))
-            gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, dp(8))
-            text = "0%"
+        rndProgressRing = RenderProgressRingView(this).apply {
+            contentDescription = if (fr()) "Progression réelle du montage" else "Real render progress"
         }
-        rndProgressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
+        rndPercentText = TextView(this).apply {
+            textSize = 34f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#0A1550"))
+            gravity = Gravity.CENTER
+            text = ""
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         rndStageText = TextView(this).apply {
             textSize = 15f
@@ -844,9 +843,20 @@ class MainActivity : AppCompatActivity() {
         rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
         rndErrorBox.addView(rndBackScenesBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
+        val ringFrame = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(224), dp(224)).apply {
+                topMargin = dp(20)
+                bottomMargin = dp(12)
+            }
+            addView(rndProgressRing, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+            addView(rndPercentText, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
+            ))
+        }
         root.addView(rndTitle)
-        root.addView(rndPercentText)
-        root.addView(rndProgressBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(12)))
+        root.addView(ringFrame)
         root.addView(rndStageText)
         root.addView(rndErrorBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return root
@@ -1511,8 +1521,8 @@ class MainActivity : AppCompatActivity() {
         val selectedTemplate = sessionManager.templateId
         val selectedTemplateName = TemplateCatalogue.displayName(selectedTemplate, fr())
         rndTitle.text = if (fr()) "Montage automatique : $selectedTemplateName" else "Automatic editing: $selectedTemplateName"
-        rndPercentText.text = "0%"
-        rndProgressBar.progress = 0
+        rndPercentText.text = ""
+        rndProgressRing.setProgress(-1)
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
         rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
@@ -1554,7 +1564,7 @@ class MainActivity : AppCompatActivity() {
                             android.util.Log.d("VitrineRender", "${progress.stage} ${progress.percent}% ${progress.message}")
                             runOnUiThread {
                                 rndPercentText.text = "${progress.percent}%"
-                                rndProgressBar.progress = progress.percent
+                                rndProgressRing.setProgress(progress.percent)
                                 rndStageText.text = merchantRenderStage(progress)
                             }
                         }
@@ -2154,6 +2164,18 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getTestEntitlementJson(): String = this@MainActivity.entitlementJson().toString()
+
+        @JavascriptInterface
+        fun isCandidateTestBuild(): Boolean = BuildConfig.DEBUG
+
+        @JavascriptInterface
+        fun resetTestGiftCredits(): String {
+            if (!BuildConfig.DEBUG) return this@MainActivity.entitlementJson().toString()
+            localTestEntitlements.resetGiftCredits()
+            recordLocalEvent("test.gift_credits_reset")
+            notifyWebEntitlements()
+            return this@MainActivity.entitlementJson().toString()
+        }
 
         @JavascriptInterface
         fun activateTestPass(pass: String) {
