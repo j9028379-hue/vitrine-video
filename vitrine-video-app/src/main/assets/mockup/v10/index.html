@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (window.VitrineAndroid) document.documentElement.classList.add("is-native-app");</script>
 <title>Vitrine Vidéo — Maquette cliquable</title>
 <!-- version 20261212-1035 · parcours anglais : 82 écrans traduits FR→EN (assets/images/en) · libellés des zones cliquables et images basculent en anglais · les 14 visuels déjà anglais inchangés -->
 <!-- version 20261211-1240 · écran des pays sans prix superposés (conversion à la sélection) · « Recommencer une vidéo » ramène à l’écran précédent · flèche du cercle blanc retirée -->
@@ -515,6 +516,15 @@ body{
   .phone-holder::after{ display:none; }
   .caption{ display:none; }
 }
+
+/* Native WebView has its own production viewport contract; do not depend on
+   Android WebView reporting a coarse pointer for touch hardware. */
+html.is-native-app, html.is-native-app body{
+  width:100%; height:100%; margin:0; padding:0; overflow:hidden;
+  background:#FFF9F6;
+}
+html.is-native-app .phone-holder::after{display:none;}
+html.is-native-app .caption{display:none;}
 
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration:.001s !important; transition-duration:.001s !important; }
@@ -3173,6 +3183,7 @@ body{
 
   /* Ecran obligatoire « Dans cette scène, parle fort ! » avant chaque1er tournage */
   $("#film-intro-start").addEventListener("click",()=>{
+    if(startNativeSceneCamera())return;
     state.resumeRecord=false;
     state.preRollSeen=true;
     goTo("s-capture",false);
@@ -3572,6 +3583,14 @@ body{
     ]
   };
   const flow={template:"t1",scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
+  function startNativeSceneCamera(){
+    const nativeBridge=window.VitrineAndroid;
+    if(!nativeBridge||typeof nativeBridge.openSceneCamera!=="function")return false;
+    state.preRollSeen=true;
+    state.resumeRecord=false;
+    nativeBridge.openSceneCamera(flow.scene);
+    return true;
+  }
   /* Gabarits beauté b1-b4 : les réponses de la fiche sont injectées dans les
      consignes ({service} ← q-produit, {outil} ← q-accroche, {salon}/{nom} ← q-nom,
      {ville}/{lieu} ← q-quartier, {prix} ← q-prix), comme fiche-t2.js du partenaire. */
@@ -3754,7 +3773,7 @@ body{
       return;
     }
     const back=$("#flow-back");if(back)back.onclick=()=>{clearInterval(flow.timer);if(flow.stage==="guide"&&flow.scene===0)goTo("s-guide-intro",true);else if(flow.stage==="guide"){flow.scene--;flow.stage="review";renderFlow();}else if(flow.stage==="record"){flow.stage="guide";renderFlow();}else{flow.stage="record";renderFlow();}};
-    const start=$("#flow-start");if(start)start.onclick=()=>{if(!state.preRollSeen){state.resumeRecord=true;goTo("s-film-intro",false);return;}flow.stage="record";renderFlow();};
+    const start=$("#flow-start");if(start)start.onclick=()=>{if(startNativeSceneCamera())return;if(!state.preRollSeen){state.resumeRecord=true;goTo("s-film-intro",false);return;}flow.stage="record";renderFlow();};
     const stop=$("#flow-stop");if(stop)stop.onclick=()=>{clearInterval(flow.timer);flow.stage="review";renderFlow();};
     const redo=$("#flow-redo");if(redo)redo.onclick=()=>{flow.stage="guide";renderFlow();};
     const next=$("#flow-next");if(next)next.onclick=()=>{if(flow.scene<3){flow.scene++;flow.stage="guide";}else{startVideoLoading();return;}renderFlow();};
@@ -3772,27 +3791,50 @@ body{
   const holderEl = $("#holder");
   const stageEl = $(".stage");
 
-  function fitDevice() {
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    const insets = window.__vitrineAndroidInsets || { top: 0, right: 0, bottom: 0, left: 0 };
-    const safeW = Math.max(1, window.innerWidth - insets.left - insets.right);
-    const safeH = Math.max(1, window.innerHeight - insets.top - insets.bottom);
-    const availW = isTouch ? safeW : safeW - 40;
-    const availH = isTouch ? safeH : safeH - 110;
-    const scale = Math.max(0.01, Math.min(availW / CANVAS_W, availH / CANVAS_H));
-
-    /* le porte-téléphone prend EXACTEMENT la taille du canevas agrandi :
-       le contour du téléphone reste donc aligné au pixel près. Sur Android,
-       on ajuste d'abord dans la zone sûre pour éviter les barres système. */
-    holderEl.style.setProperty("--r", (30 * scale).toFixed(1) + "px");
-    holderEl.style.width  = (CANVAS_W * scale).toFixed(2) + "px";
-    holderEl.style.height = (CANVAS_H * scale).toFixed(2) + "px";
-    deviceEl.style.transform = "translate(-50%, -50%) scale(" + scale.toFixed(5) + ")";
-    stageEl.style.transform = isTouch
-      ? "translate(" + ((insets.left - insets.right) / 2).toFixed(2) + "px, " + ((insets.top - insets.bottom) / 2).toFixed(2) + "px)"
-      : "";
-    document.documentElement.classList.toggle("is-touch", isTouch);
+  function calculateCanvasFit(viewportWidth, viewportHeight, insets, isNativeApp, isCoarsePointer) {
+    const left = Math.max(0, Number(insets.left) || 0);
+    const right = Math.max(0, Number(insets.right) || 0);
+    const top = Math.max(0, Number(insets.top) || 0);
+    const bottom = Math.max(0, Number(insets.bottom) || 0);
+    const isTouch = Boolean(isNativeApp || isCoarsePointer);
+    const safeW = Math.max(1, viewportWidth - left - right);
+    const safeH = Math.max(1, viewportHeight - top - bottom);
+    const availW = Math.max(1, isTouch ? safeW : safeW - 40);
+    const availH = Math.max(1, isTouch ? safeH : safeH - 110);
+    // Never enlarge beyond the 412x892 reference canvas: a wide/incorrect
+    // WebView viewport must not magnify the whole UI on Android.
+    const scale = Math.max(0.01, Math.min(1, availW / CANVAS_W, availH / CANVAS_H));
+    return {
+      isTouch, safeW, safeH, scale,
+      holderWidth: CANVAS_W * scale,
+      holderHeight: CANVAS_H * scale,
+      offsetX: isTouch ? (left - right) / 2 : 0,
+      offsetY: isTouch ? (top - bottom) / 2 : 0
+    };
   }
+
+  function fitDevice() {
+    const insets = window.__vitrineAndroidInsets || { top: 0, right: 0, bottom: 0, left: 0 };
+    // Android WebView may report `pointer: coarse` inconsistently. Native mode
+    // comes from the injected production bridge and always uses the full safe viewport.
+    const isNativeApp = Boolean(window.VitrineAndroid);
+    const fit = calculateCanvasFit(
+      window.innerWidth, window.innerHeight, insets,
+      isNativeApp, window.matchMedia("(pointer: coarse)").matches
+    );
+
+    /* Scale the reference canvas once, centered in the system-bar-safe region. */
+    holderEl.style.setProperty("--r", (30 * fit.scale).toFixed(1) + "px");
+    holderEl.style.width = fit.holderWidth.toFixed(2) + "px";
+    holderEl.style.height = fit.holderHeight.toFixed(2) + "px";
+    deviceEl.style.transform = "translate(-50%, -50%) scale(" + fit.scale.toFixed(5) + ")";
+    stageEl.style.transform = fit.isTouch
+      ? "translate(" + fit.offsetX.toFixed(2) + "px, " + fit.offsetY.toFixed(2) + "px)"
+      : "";
+    document.documentElement.classList.toggle("is-touch", fit.isTouch);
+    document.documentElement.classList.toggle("is-native-app", isNativeApp);
+  }
+  window.__vitrineCalculateCanvasFit = calculateCanvasFit;
   window.__vitrineFitDevice = fitDevice;
 
   window.addEventListener("resize", fitDevice);

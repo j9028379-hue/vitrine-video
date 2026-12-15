@@ -96,6 +96,9 @@ jobs:
       - name: Verify normalized BEAUTE-T1 1.0.1 founder source package
         run: python3 tools/verify_beauty_t1_package.py
 
+      - name: V10 responsive viewport fit matrix (real sizing function)
+        run: node tools/test_v10_canvas_fit.js
+
       - name: JDK 17
         uses: actions/setup-java@v5
         with:

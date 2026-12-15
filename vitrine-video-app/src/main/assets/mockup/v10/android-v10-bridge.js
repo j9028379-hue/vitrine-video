@@ -398,18 +398,6 @@
       if (id && has("onTemplateSelected")) bridge.onTemplateSelected(id);
     }, 0);
 
-    if (target.id === "film-intro-start") {
-      event.preventDefault(); event.stopImmediatePropagation();
-      // Keep the mockup's one-time introduction state in sync because its own
-      // film-intro click handler is intentionally stopped before it can run.
-      state.preRollSeen = true;
-      state.resumeRecord = false;
-      if (has("openSceneCamera")) bridge.openSceneCamera(flow.scene);
-      else showOutputStatus(state.lang === "en"
-        ? "Camera is unavailable. No recording was started."
-        : "La caméra est indisponible. Aucun enregistrement n’a été démarré.");
-      return;
-    }
     if (target.id === "questions-next") setTimeout(persistResponses, 0);
     if (target.id === "nn-retry") {
       event.preventDefault(); event.stopImmediatePropagation(); retryNetwork(); return;
@@ -462,20 +450,8 @@
   const realLaunch = has("launchMontage") ? () => bridge.launchMontage() : null;
   const captureRoot = $("#capture-root");
   if (captureRoot) captureRoot.addEventListener("click", (event) => {
-    const btn = event.target.closest("#flow-start, #flow-next");
+    const btn = event.target.closest("#flow-next");
     if (!btn) return;
-    if (btn.id === "flow-start") {
-      // Every guide start uses native CameraX, including the very first scene.
-      // Never let the mockup's optional pre-roll or timer-only recorder advance.
-      event.preventDefault(); event.stopImmediatePropagation();
-      state.preRollSeen = true;
-      state.resumeRecord = false;
-      if (has("openSceneCamera")) bridge.openSceneCamera(flow.scene);
-      else showOutputStatus(state.lang === "en"
-        ? "Camera is unavailable. No recording was started."
-        : "La caméra est indisponible. Aucun enregistrement n’a été démarré.");
-      return;
-    }
     if (btn.id === "flow-next" && flow.scene >= 3) {
       event.preventDefault(); event.stopImmediatePropagation();
       if (has("launchMontage") && bridge.isAllScenesValidated()) realLaunch();

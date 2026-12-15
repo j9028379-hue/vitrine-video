@@ -13,17 +13,21 @@ class V10AndroidBindingContractTest {
     }
 
     @Test
-    fun everySceneStartRoutesDirectlyToCameraXInsteadOfTheMockRecordingTimer() {
+    fun productionSceneStartCallsCameraXInlineAndDoesNotInterceptMockHandlers() {
+        val html = repositoryFile("src/main/assets/mockup/v10/index.html").readText()
         val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()
-        val captureGuard = bridge.substringAfter("if (captureRoot) captureRoot.addEventListener(\"click\"")
-            .substringBefore("  }, true);")
+        val startHandler = html.substringAfter("const start=$(\"#flow-start\");")
+            .substringBefore("const stop=$(\"#flow-stop\");")
 
-        assertTrue(captureGuard.contains("if (btn.id === \"flow-start\")"))
-        assertFalse(captureGuard.contains("btn.id === \"flow-start\" &&"))
-        assertTrue(captureGuard.contains("event.preventDefault(); event.stopImmediatePropagation();"))
-        assertTrue(captureGuard.contains("bridge.openSceneCamera(flow.scene)"))
-        assertFalse(captureGuard.contains("flow.stage = \"record\""))
-        assertTrue(captureGuard.contains("No recording was started"))
+        assertTrue(html.contains("function startNativeSceneCamera()"))
+        assertTrue(html.contains("nativeBridge.openSceneCamera(flow.scene)"))
+        assertTrue(startHandler.contains("if(startNativeSceneCamera())return"))
+        assertTrue(html.substringAfter("$(\"#film-intro-start\").addEventListener")
+            .substringBefore("$(\"#film-intro-back\")").contains("if(startNativeSceneCamera())return"))
+        assertFalse(bridge.contains("flow-start"))
+        assertFalse(bridge.contains("target.id === \"film-intro-start\""))
+        assertTrue(bridge.contains("bridge.launchMontage()"))
+        assertFalse(startHandler.contains("event.stopImmediatePropagation"))
     }
 
     @Test
@@ -51,8 +55,10 @@ class V10AndroidBindingContractTest {
         val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()
 
         assertTrue(html.contains("window.__vitrineFitDevice = fitDevice"))
-        assertTrue(html.contains("window.innerWidth - insets.left - insets.right"))
-        assertTrue(html.contains("window.innerHeight - insets.top - insets.bottom"))
+        assertTrue(html.contains("function calculateCanvasFit(viewportWidth, viewportHeight, insets, isNativeApp, isCoarsePointer)"))
+        assertTrue(html.contains("Math.min(1, availW / CANVAS_W, availH / CANVAS_H)"))
+        assertTrue(html.contains("const isNativeApp = Boolean(window.VitrineAndroid)"))
+        assertTrue(html.contains("html.is-native-app body"))
         assertTrue(bridge.contains("applySystemInsets: function (top, right, bottom, left, keyboard)"))
         assertTrue(activity.contains("loadWithOverviewMode = false"))
     }
