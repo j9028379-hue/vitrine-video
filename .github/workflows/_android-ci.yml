@@ -405,6 +405,7 @@ jobs:
           audit 'Beauty T4 APK audit' ci-artifacts/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$RELEASE_DELIVERY"
           audit 'Global music catalogue APK audit' ci-artifacts/GLOBAL_MUSIC_CATALOG_APK_AUDIT.txt python3 tools/verify_global_music_catalog.py "$RELEASE_DELIVERY"
           audit 'Protected package APK audit' ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY"
+          audit 'V10 media integrity APK audit' ci-artifacts/V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$RELEASE_DELIVERY"
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4

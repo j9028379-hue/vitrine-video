@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import re
+import sys
+import zipfile
 from pathlib import Path
 from typing import Callable, Iterable
 
@@ -134,3 +136,33 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
         if len(payload) != app_size or sha256(payload) != app_sha:
             raise ValueError(f"APK v10 asset differs from optimization manifest: {asset_name}")
     return tuple(sorted(expected_names))
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("usage: v10_apk_media_audit.py <release.apk>", file=sys.stderr)
+        return 2
+    apk = Path(sys.argv[1])
+    if not apk.is_file() or apk.stat().st_size == 0:
+        print(f"APK is missing or empty: {apk}", file=sys.stderr)
+        return 2
+    try:
+        with zipfile.ZipFile(apk) as archive:
+            corrupt = archive.testzip()
+            if corrupt:
+                raise ValueError(f"APK ZIP entry is corrupt: {corrupt}")
+            names = archive.namelist()
+            assets = audit_apk_media(names, archive.read)
+        mp3 = sum(name.lower().endswith(".mp3") for name in assets)
+        mp4 = sum(name.lower().endswith(".mp4") for name in assets)
+        print(f"V10_APK_MEDIA_AUDIT=PASS assets={len(assets)} mp3={mp3} mp4={mp4} APK_BYTES={apk.stat().st_size} APK_SHA256={sha256(apk.read_bytes())}")
+        print("PASS active v10 HTML, Android bridge, all optimized media SHA/bytes, and retained FR/EN native recap assets")
+        print("PASS no superseded v1 mockup assets or unapproved media extensions in APK")
+        return 0
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        print(f"V10_APK_MEDIA_AUDIT=FAIL: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
