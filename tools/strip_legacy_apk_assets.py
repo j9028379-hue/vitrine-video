@@ -18,10 +18,19 @@ LEGACY_FILES = {
     "assets/mockup/android-bridge.js",
     "assets/mockup/android-host.css",
 }
+# The native review overlay loads this recap through GuideAudioPlayer's stable
+# mockup/assets/audio path. Keep these official v10 voices while removing the
+# superseded Web mockup tree from Release APKs.
+RETAINED_NATIVE_AUDIO = {
+    "assets/mockup/assets/audio/vo-recap-scene1.mp3",
+    "assets/mockup/assets/audio/en/vo-recap-scene1.mp3",
+}
 
 
 def is_legacy(name: str) -> bool:
-    return name.startswith(LEGACY_PREFIX) or name in LEGACY_FILES
+    return name not in RETAINED_NATIVE_AUDIO and (
+        name.startswith(LEGACY_PREFIX) or name in LEGACY_FILES
+    )
 
 
 def strip(apk: Path) -> tuple[int, int]:
@@ -36,6 +45,10 @@ def strip(apk: Path) -> tuple[int, int]:
             if bad:
                 raise ValueError(f"Input APK has corrupt ZIP entry: {bad}")
             infos = source.infolist()
+            source_names = {item.filename for item in infos}
+            missing_native_audio = sorted(RETAINED_NATIVE_AUDIO - source_names)
+            if missing_native_audio:
+                raise ValueError(f"Required native recap audio is absent from the APK: {missing_native_audio}")
             targets = [item for item in infos if is_legacy(item.filename)]
             target_names = {item.filename for item in targets}
             if not LEGACY_FILES.issubset(target_names):
@@ -56,10 +69,14 @@ def strip(apk: Path) -> tuple[int, int]:
             bad = result.testzip()
             if bad:
                 raise ValueError(f"Filtered APK has corrupt ZIP entry: {bad}")
-            leftovers = [name for name in result.namelist() if is_legacy(name)]
+            result_names = set(result.namelist())
+            leftovers = [name for name in result_names if is_legacy(name)]
             if leftovers:
                 raise ValueError(f"Legacy assets remain after filtering: {leftovers[:10]}")
-            if "assets/mockup/v10/index.html" not in result.namelist():
+            missing_native_audio = sorted(RETAINED_NATIVE_AUDIO - result_names)
+            if missing_native_audio:
+                raise ValueError(f"Native recap audio was unexpectedly removed: {missing_native_audio}")
+            if "assets/mockup/v10/index.html" not in result_names:
                 raise ValueError("Filtering unexpectedly removed the active v10 WebView entry")
         os.replace(temp, apk)
     finally:
