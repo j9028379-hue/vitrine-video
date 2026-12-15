@@ -20,6 +20,10 @@ LEGACY_ROOT_FILES = {
     "assets/mockup/android-bridge.js",
     "assets/mockup/android-host.css",
 }
+RETAINED_NATIVE_AUDIO = {
+    "assets/mockup/assets/audio/vo-recap-scene1.mp3",
+    "assets/mockup/assets/audio/en/vo-recap-scene1.mp3",
+}
 FORBIDDEN_MEDIA_SUFFIXES = (".wav", ".pcm", ".mov", ".avi", ".mkv")
 
 
@@ -63,7 +67,11 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
 
     if V10_PAGE not in names or V10_BRIDGE not in names:
         raise ValueError("APK is missing the v10 HTML entry or Android bridge")
-    legacy = sorted(name for name in names if name.startswith(LEGACY_ASSETS_PREFIX) or name in LEGACY_ROOT_FILES)
+    legacy = sorted(
+        name for name in names
+        if name not in RETAINED_NATIVE_AUDIO
+        and (name.startswith(LEGACY_ASSETS_PREFIX) or name in LEGACY_ROOT_FILES)
+    )
     if legacy:
         raise ValueError(f"Superseded v1 mockup files remain in APK: {legacy[:12]}")
 
@@ -92,13 +100,28 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
     mp4_expected = {name for name in expected_names if name.lower().endswith(".mp4")}
     if len(mp3_expected) != 134 or len(mp4_expected) != 50:
         raise ValueError(f"Unexpected optimized media counts: MP3={len(mp3_expected)} MP4={len(mp4_expected)}")
-    if {name for name in names if name.lower().endswith(".mp3")} != mp3_expected:
-        raise ValueError("APK has missing or unapproved MP3 assets outside the pinned v10 tree")
+    expected_apk_mp3 = mp3_expected | RETAINED_NATIVE_AUDIO
+    if {name for name in names if name.lower().endswith(".mp3")} != expected_apk_mp3:
+        raise ValueError("APK has missing or unapproved MP3 assets outside the pinned v10 tree and native recap allowlist")
     if {name for name in names if name.lower().endswith(".mp4")} != mp4_expected:
         raise ValueError("APK has missing or unapproved MP4 assets outside the pinned v10 tree")
     unexpected = sorted(name for name in names if name.lower().endswith(FORBIDDEN_MEDIA_SUFFIXES))
     if unexpected:
         raise ValueError(f"Unexpected WAV/PCM/non-MP4 video assets in APK: {unexpected[:12]}")
+
+    for native_name in sorted(RETAINED_NATIVE_AUDIO):
+        relative = native_name.removeprefix("assets/mockup/assets/")
+        root_source = SOURCE_ASSETS / native_name
+        v10_source = SOURCE_ASSETS / "assets/mockup/v10/assets" / relative
+        if not root_source.is_file() or not v10_source.is_file():
+            raise ValueError(f"Native recap audio source is missing: {native_name}")
+        root_bytes = root_source.read_bytes()
+        v10_bytes = v10_source.read_bytes()
+        if root_bytes != v10_bytes:
+            raise ValueError(f"Native recap audio differs from its official v10 source: {native_name}")
+        payload = read_asset(native_name)
+        if payload != root_bytes:
+            raise ValueError(f"APK native recap audio differs from the official source: {native_name}")
 
     for asset_name, (app_sha, app_size, _source_sha, _source_size) in expected.items():
         source = SOURCE_ASSETS / asset_name
