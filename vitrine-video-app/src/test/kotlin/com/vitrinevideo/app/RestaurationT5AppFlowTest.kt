@@ -145,7 +145,7 @@ class RestaurationT5AppFlowTest {
         for (hidden in listOf("Format vérifié", "Verified format", "Codecs :", "Codecs:")) {
             assertFalse("final screen must not show '$hidden'", activity.contains("\"$hidden"))
         }
-        assertTrue(activity.contains("Ta vidéo est prête et enregistrée sur ton téléphone."))
+        assertTrue(activity.contains("Ta vidéo est prête. La copie privée dans l’application reste disponible hors connexion."))
         // The internal template id must never reach the final screen either.
         assertFalse(activity.contains("Ta publicité \$" + "renderedTemplate"))
         assertTrue(activity.contains("Ta publicité est prête !"))

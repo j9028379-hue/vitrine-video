@@ -14,8 +14,8 @@ class LatestPrivateVideoStoreTest {
     fun latestPointerSurvivesStoreRecreationAndRetainsOlderResults() {
         val files = Files.createTempDirectory("vitrine-private-videos").toFile()
         val root = files.resolve("vitrine_exports")
-        val first = root.resolve("session-00000001/Film.mp4").apply { parentFile.mkdirs(); writeBytes(byteArrayOf(1, 2, 3, 4)) }
-        val second = root.resolve("session-00000002/Film.mp4").apply { parentFile.mkdirs(); writeBytes(byteArrayOf(5, 6, 7)) }
+        val first = root.resolve("session-00000001/Film.mp4").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        val second = root.resolve("session-00000002/Film.mp4").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(5, 6, 7)) }
         val store = LatestPrivateVideoStore(files)
         store.record(first, "session-00000001", "COMMERCE-T1", 100L)
         assertTrue(first.exists())
@@ -35,7 +35,7 @@ class LatestPrivateVideoStoreTest {
         val files = Files.createTempDirectory("vitrine-upgrade").toFile()
         val legacy = files.resolve("external/vitrine_exports").apply { mkdirs() }
         val oldVideo = legacy.resolve("legacy-session-0001/Film.mp4").apply {
-            parentFile.mkdirs()
+            parentFile!!.mkdirs()
             writeBytes(byteArrayOf(4, 3, 2, 1))
         }
         val store = LatestPrivateVideoStore(files, legacy)
