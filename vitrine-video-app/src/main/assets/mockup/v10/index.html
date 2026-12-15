@@ -3705,6 +3705,7 @@ html.is-native-app .caption{display:none;}
       }
       const back=$("#flow-back");back.onclick=()=>{if(flow.scene===0)goTo("s-guide-intro",true);else{flow.scene--;flow.stage="review";renderFlow();}};
       $("#flow-start").onclick=()=>{
+        if(startNativeSceneCamera())return;
         if(!state.preRollSeen){
           state.resumeRecord=true;
           if(audio){audio.pause();audio.currentTime=0;}
@@ -3921,9 +3922,8 @@ html.is-native-app .caption{display:none;}
       if(h==="s-capture"){flow.template=state.format;flow.scene=0;flow.stage="guide";renderFlow();}
     }
   });
-})();
-
   window.__vitrineOfficial = { state, flow, goTo, renderFlow, scene, sceneVideoFor, applyQuestionTemplate };
+})();
 </script>
 
 <div id="build-badge" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#101418;color:#7CFFB2;font:12px/1.4 ui-monospace,monospace;padding:4px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.9;pointer-events:none" data-i18n="badge.build">v4 · questions T2 = T4 · 2 déc</div>

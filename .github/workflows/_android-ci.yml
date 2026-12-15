@@ -96,6 +96,17 @@ jobs:
       - name: Verify normalized BEAUTE-T1 1.0.1 founder source package
         run: python3 tools/verify_beauty_t1_package.py
 
+      - name: Node.js 22 for V10 WebView integration tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: V10 UI + Android bridge native camera flow integration
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:v10-native-flow
+
       - name: V10 responsive viewport fit matrix (real sizing function)
         run: node tools/test_v10_canvas_fit.js
 
