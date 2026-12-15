@@ -989,8 +989,11 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
             allowContentAccess = false
+            // The v10 document declares width=device-width and performs one
+            // uniform 412x892 fit itself. Android's overview scaler would apply
+            // a second, device-wide scale on top of that responsive fit.
             useWideViewPort = true
-            loadWithOverviewMode = true
+            loadWithOverviewMode = false
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false

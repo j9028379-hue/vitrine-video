@@ -306,6 +306,14 @@
   window.VitrineNativeCallback = {
     restoreResponses,
     restoreSessionUi,
+    applySystemInsets: function (top, right, bottom, left, keyboard) {
+      const safe = [top, right, bottom, left, keyboard].map((value) => {
+        const number = Number(value);
+        return Number.isFinite(number) ? Math.max(0, number) : 0;
+      });
+      window.__vitrineAndroidInsets = { top: safe[0], right: safe[1], bottom: safe[2], left: safe[3], keyboard: safe[4] };
+      if (typeof window.__vitrineFitDevice === "function") window.__vitrineFitDevice();
+    },
     onGuideAudioState: function () {},
     onOutputResult,
     onEntitlementChanged: updateEntitlementUi,
@@ -392,7 +400,14 @@
 
     if (target.id === "film-intro-start") {
       event.preventDefault(); event.stopImmediatePropagation();
+      // Keep the mockup's one-time introduction state in sync because its own
+      // film-intro click handler is intentionally stopped before it can run.
+      state.preRollSeen = true;
+      state.resumeRecord = false;
       if (has("openSceneCamera")) bridge.openSceneCamera(flow.scene);
+      else showOutputStatus(state.lang === "en"
+        ? "Camera is unavailable. No recording was started."
+        : "La caméra est indisponible. Aucun enregistrement n’a été démarré.");
       return;
     }
     if (target.id === "questions-next") setTimeout(persistResponses, 0);
@@ -449,6 +464,17 @@
   if (captureRoot) captureRoot.addEventListener("click", (event) => {
     const btn = event.target.closest("#flow-start, #flow-next");
     if (!btn) return;
+    if (btn.id === "flow-start" && state.preRollSeen) {
+      // The mockup's subsequent-scene handler switches to a timer-only recording
+      // screen. Once the optional first-take intro has been seen, always enter the
+      // real CameraX overlay instead; never allow that simulation to advance.
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (has("openSceneCamera")) bridge.openSceneCamera(flow.scene);
+      else showOutputStatus(state.lang === "en"
+        ? "Camera is unavailable. No recording was started."
+        : "La caméra est indisponible. Aucun enregistrement n’a été démarré.");
+      return;
+    }
     if (btn.id === "flow-next" && flow.scene >= 3) {
       event.preventDefault(); event.stopImmediatePropagation();
       if (has("launchMontage") && bridge.isAllScenesValidated()) realLaunch();

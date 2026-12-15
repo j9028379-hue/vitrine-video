@@ -3770,21 +3770,30 @@ body{
   const CANVAS_W = 412, CANVAS_H = 892;
   const deviceEl = $("#device");
   const holderEl = $("#holder");
+  const stageEl = $(".stage");
 
   function fitDevice() {
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    const availW = isTouch ? window.innerWidth  : window.innerWidth  - 40;
-    const availH = isTouch ? window.innerHeight : window.innerHeight - 110;
-    const scale = Math.min(availW / CANVAS_W, availH / CANVAS_H);
+    const insets = window.__vitrineAndroidInsets || { top: 0, right: 0, bottom: 0, left: 0 };
+    const safeW = Math.max(1, window.innerWidth - insets.left - insets.right);
+    const safeH = Math.max(1, window.innerHeight - insets.top - insets.bottom);
+    const availW = isTouch ? safeW : safeW - 40;
+    const availH = isTouch ? safeH : safeH - 110;
+    const scale = Math.max(0.01, Math.min(availW / CANVAS_W, availH / CANVAS_H));
 
     /* le porte-téléphone prend EXACTEMENT la taille du canevas agrandi :
-       le contour du téléphone reste donc aligné au pixel près */
+       le contour du téléphone reste donc aligné au pixel près. Sur Android,
+       on ajuste d'abord dans la zone sûre pour éviter les barres système. */
     holderEl.style.setProperty("--r", (30 * scale).toFixed(1) + "px");
     holderEl.style.width  = (CANVAS_W * scale).toFixed(2) + "px";
     holderEl.style.height = (CANVAS_H * scale).toFixed(2) + "px";
     deviceEl.style.transform = "translate(-50%, -50%) scale(" + scale.toFixed(5) + ")";
+    stageEl.style.transform = isTouch
+      ? "translate(" + ((insets.left - insets.right) / 2).toFixed(2) + "px, " + ((insets.top - insets.bottom) / 2).toFixed(2) + "px)"
+      : "";
     document.documentElement.classList.toggle("is-touch", isTouch);
   }
+  window.__vitrineFitDevice = fitDevice;
 
   window.addEventListener("resize", fitDevice);
   window.addEventListener("orientationchange", () => window.setTimeout(fitDevice, 120));
