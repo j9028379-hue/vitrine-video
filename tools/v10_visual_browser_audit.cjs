@@ -73,7 +73,9 @@ async function main() {
           window.VitrineAndroid = { onWebReady() {}, setLanguage() {}, recordUiScene() {}, getTestEntitlementJson() { return JSON.stringify({ creditsRemaining: 3, testOnly: true }); } };
         });
         const page = await context.newPage();
+        const requestedAudio = [];
         page.on("pageerror", (error) => pageErrors.push(`${size.id}-${language}: ${error.message}`));
+        page.on("request", (request) => { if (/\.mp3(?:\?|$)/.test(request.url())) requestedAudio.push(request.url()); });
         page.on("requestfailed", (request) => failedRequests.push(`${size.id}-${language}: ${request.url()} (${request.failure()?.errorText || "failed"})`));
         await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
         await page.locator(".screen.is-active#s-lang").waitFor();
@@ -153,7 +155,21 @@ async function main() {
         assert.equal(await page.locator("#s-formats-commerce .adaptive-option-photo").evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, "commerce format images must be visible");
         await page.locator('#s-formats-commerce [data-format="t2"]').click();
         assert.equal(await activeId(), "s-montre");
-        await snap("template-preview");
+        await snap("montre");
+        const montrePresenter = page.locator("#s-montre .adaptive-template-presenter");
+        await montrePresenter.evaluate((image) => image.decode());
+        assert.ok(await montrePresenter.evaluate((image) => image.complete && image.naturalWidth > 0), "the rebuilt template-preview screen must show its approved presenter artwork");
+        const montreHeader = page.locator("#s-montre .adaptive-template-header-art");
+        await montreHeader.evaluate((image) => image.decode());
+        assert.ok(await montreHeader.evaluate((image) => image.complete && image.naturalWidth > 0), "the rebuilt preview must use the official isolated brand-header artwork");
+        assert.equal(await page.locator("#s-montre #montre-hot").isVisible(), true, "the original real narration action must remain visible");
+        assert.equal(await page.locator("#s-montre #montre-next").isVisible(), true, "the original real next action must remain visible");
+        assert.equal(await page.locator("#s-montre .presentation-img").isVisible(), false, "the flattened poster and its invisible touch zones must not be rendered");
+        await page.locator("#montre-hot").click();
+        await page.waitForFunction(() => document.querySelector("#montre-track")?.hidden === false, null, { timeout: 10000 });
+        assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-montre-t2.mp3`)), "the official localized template voice must be requested when the real listen button is tapped");
+        results.push(`${size.id}/${language}: real Listen action opened transport and requested the official localized T2 voice`);
+        await page.locator("#montre-toggle").click();
         await page.locator("#montre-next").click();
         assert.equal(await activeId(), "s-questions");
         const questions = page.locator("#s-questions");
@@ -178,9 +194,8 @@ async function main() {
         await page.locator("#questions-next").click();
         assert.equal(await activeId(), "s-guide-intro");
         await snap("guide-intro");
-        const guidePresenter = page.locator("#s-guide-intro .adaptive-guide-presenter");
-        await guidePresenter.evaluate((image) => image.decode());
-        assert.ok(await guidePresenter.evaluate((image) => image.complete && image.naturalWidth > 0), "guide intro must show the cropped official presenter art with live advice and no flattened screen image");
+        assert.equal(await page.locator("#s-guide-intro .guide-intro-speaker").isVisible(), true, "guide intro must preserve the official orange audio-speaker symbol");
+        assert.equal(await page.locator("#s-guide-intro .adaptive-guide-presenter").count(), 0, "guide intro must not replace its official audio symbol with a presenter photo");
         assert.equal(await page.locator("#guide-intro-next").isVisible(), true, "the guide intro must retain its real continue action");
         await page.locator("#guide-intro-next").click();
         assert.equal(await activeId(), "s-capture");
@@ -317,12 +332,19 @@ async function main() {
             window.VitrineAndroid = { onWebReady() {}, setLanguage() {}, recordUiScene() {}, getTestEntitlementJson() { return JSON.stringify({ creditsRemaining: 3, testOnly: true }); } };
           });
           await referencePage.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
-          await referencePage.evaluate(({ lang, target }) => {
-            window.__vitrineOfficial.state.lang = lang;
-            window.__vitrineOfficial.applyLanguage();
-            window.__vitrineOfficial.goTo(target, false);
-          }, { lang: language, target: id });
-          await referencePage.waitForTimeout(40);
+          if(id === "s-montre"){
+            const officialPoster=language === "en" ? "assets/images/en/montre-en.webp" : "assets/images/montre.webp";
+            await referencePage.setContent(`<html><head><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff}img{display:block;width:100%;height:100%;object-fit:fill}</style></head><body><img src="${officialPoster}" alt="Official localized template-preparation mockup"></body></html>`,{waitUntil:"load"});
+            await referencePage.locator("img").evaluate((image)=>image.decode());
+            assert.ok(await referencePage.locator("img").evaluate((image)=>image.complete&&image.naturalWidth>0),`${language} official template mockup must load for the reference comparison`);
+          } else {
+            await referencePage.evaluate(({ lang, target }) => {
+              window.__vitrineOfficial.state.lang = lang;
+              window.__vitrineOfficial.applyLanguage();
+              window.__vitrineOfficial.goTo(target, false);
+            }, { lang: language, target: id });
+            await referencePage.waitForTimeout(40);
+          }
           const referenceFile = `reference-${size.id}-${language}-${id.slice(2)}.png`;
           await referencePage.screenshot({ path: path.join(output, referenceFile), animations: "disabled" });
           screenshots.push(referenceFile);

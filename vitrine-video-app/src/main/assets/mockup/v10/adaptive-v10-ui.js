@@ -73,6 +73,7 @@
       arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
       back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
       headphones: '<path d="M3 13v-1a9 9 0 0 1 18 0v1M5 13h2v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm12 0h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2z"/>',
+      audio: '<path d="M4 9h4l6-5v16l-6-5H4z"/><path d="M17 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12"/>',
     };
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -142,7 +143,10 @@
 
     // Keep all original screenshot sources in the audited package, but remove
     // them from the visible/tappable UI; actual scene examples remain in capture.
-    controls.filter((node) => node.matches("img,audio")).forEach((node) => stash.appendChild(node));
+    controls.filter((node) => node.matches("img,audio")).forEach((node) => {
+      if(node.matches("img"))node.hidden=true;
+      stash.appendChild(node);
+    });
     controls.filter((node) => node.matches(".sector-toast")).forEach((node) => main.appendChild(node));
     screen.replaceChildren(page, stash);
     page.append(main, footer);
@@ -423,16 +427,58 @@
     const next=p.controls.find(x=>x.id===cfg.next); if(next)addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
   });
 
-  // The watch/example step has the selected template name, guide VO controls,
-  // and a visible Continue button instead of a poster with touch zones.
+  // Rebuild the official “listen carefully” template-preparation composition
+  // from the approved standalone presenter crop and live, accessible controls.
+  // The flattened montre poster remains only in the package for provenance;
+  // it is never rendered as a full-screen image with invisible hit areas.
   {
-    const p=pageFor("s-montre","Prévisualise ton gabarit","Preview your video format","Écoute le conseil avant de répondre aux questions.","Listen to the guide before answering the questions.","montre-back",{fr:"Étape de préparation",en:"Get ready"},"play");
+    const p=pageFor("s-montre","Écoute bien !","Listen carefully!","","","montre-back",null,null);
     if(p){
-      const label=text("div","Ton format vidéo","Your video format","adaptive-message");
-      p.main.insertBefore(label,p.main.querySelector(".adaptive-hero"));
-      const listen=p.controls.find(x=>x.id==="montre-hot"); if(listen){listen.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(listen);listen.classList.add("adaptive-primary");listen.replaceChildren(icon("play"),text("span","Écouter le conseil","Listen to the guide"));p.footer.appendChild(listen);}
+      p.page.classList.add("adaptive-template-preview");
+      p.header.classList.add("adaptive-template-header");
+      const headerArt=p.header.querySelector(".adaptive-logo");
+      if(headerArt){
+        headerArt.src="assets/images/adaptive-crops/montre-header.webp";
+        headerArt.alt="Vitrine Vidéo";
+        headerArt.classList.add("adaptive-template-header-art");
+      }
+      p.main.replaceChildren();
+      const stage=document.createElement("section");
+      stage.className="adaptive-template-stage";
+      stage.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen carefully before continuing":"Écoute bien avant de continuer");
+      const presenter=document.createElement("img");
+      presenter.className="adaptive-template-presenter";
+      presenter.src="assets/images/adaptive-crops/montre-presenter.webp";
+      presenter.dataset.altFr="Le présentateur Vitrine Vidéo, à l’écoute";
+      presenter.dataset.altEn="Vitrine Video presenter listening attentively";
+      presenter.alt=document.documentElement.lang==="en"?presenter.dataset.altEn:presenter.dataset.altFr;
+      presenter.loading="eager";
+      presenter.decoding="async";
+      stage.appendChild(presenter);
+      const bubble=document.createElement("div");
+      bubble.className="adaptive-template-bubble";
+      bubble.appendChild(text("span","Écoute","Listen","adaptive-template-bubble-top"));
+      bubble.appendChild(text("strong","bien !","carefully!","adaptive-template-bubble-bottom"));
+      stage.appendChild(bubble);
+      p.main.appendChild(stage);
+      const listen=p.controls.find(x=>x.id==="montre-hot");
+      if(listen){
+        listen.classList.remove("presentation-hot","res-hot");
+        normalizeAdaptiveControl(listen);
+        listen.classList.add("adaptive-primary","adaptive-template-listen");
+        listen.replaceChildren(icon("audio"),text("span","Écouter","Listen"));
+        p.footer.appendChild(listen);
+      }
       addTrack(p.controls.find(x=>x.id==="montre-track"),p.footer);
-      const next=p.controls.find(x=>x.id==="montre-next"); if(next)addAction(next,p.footer,"adaptive-secondary",{fr:"Continuer vers les questions",en:"Continue to the questions"});
+      const next=p.controls.find(x=>x.id==="montre-next");
+      if(next){
+        addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+        next.style.setProperty("position","relative","important");
+        next.style.setProperty("z-index","1","important");
+        next.style.setProperty("width","78%","important");
+        next.style.setProperty("margin-left","auto","important");
+        next.style.setProperty("margin-right","auto","important");
+      }
     }
   }
 
@@ -562,20 +608,8 @@
     }
   }
 
-  // Use a cropped, approved scene illustration in the guide introduction;
-  // keep its advice and continue control as normal accessible HTML.
-  {
-    const speaker=adaptiveQuery("#s-guide-intro .guide-intro-speaker");
-    if(speaker){
-      const portrait=document.createElement("img");
-      portrait.className="adaptive-guide-presenter";
-      portrait.src="assets/images/adaptive-crops/presenter-commerce.webp";
-      portrait.dataset.imgFr="assets/images/adaptive-crops/presenter-commerce.webp";
-      portrait.dataset.imgEn="assets/images/adaptive-crops/presenter-commerce.webp";
-      portrait.alt=document.documentElement.lang==="en"?"Video guide presenter":"Présentateur du guide vidéo";
-      speaker.replaceWith(portrait);
-    }
-  }
+  // Keep the official orange speaker symbol on the pre-filming guide screen.
+  // It is a meaningful illustration, not a placeholder for a presenter photo.
 
   // Payment choice explicitly remains a test-only local simulation.
   {
@@ -601,8 +635,8 @@
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
-    const guidePresenter=adaptiveQuery("#s-guide-intro .adaptive-guide-presenter");
-    if(guidePresenter){restoreLocalizedImage(guidePresenter);guidePresenter.alt=english?"Video guide presenter":"Présentateur du guide vidéo";}
+    const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
+    if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
     if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the audio":"Écouter l’audio");
     const introNext=adaptiveQuery("#s-intro #intro-next");

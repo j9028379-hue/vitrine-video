@@ -218,7 +218,11 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.equal(commerceFormats.querySelector(".adaptive-title").textContent, "Crée des vidéos pour vendre plus !", "commerce template title must match the official French reference exactly");
     assert.deepEqual(Array.from(commerceFormats.querySelectorAll(".adaptive-option-title"), (node) => node.textContent), ["Présente tes produits", "Montre tes nouveaux articles", "Montre comment utiliser ton produit", "Mets en avant tes promotions"], "commerce cards must follow the official French text and order");
     assert.equal(commerceFormats.querySelectorAll(".adaptive-option").length, 4, "commerce cards must remain individually interactive");
-    assert.ok(document.querySelector("#s-guide-intro .adaptive-guide-presenter"), "guide intro must use a standalone presenter image, not a flattened guidance screenshot");
+    assert.ok(document.querySelector("#s-guide-intro .guide-intro-speaker"), "guide intro must preserve the official orange speaker symbol");
+    assert.equal(document.querySelector("#s-guide-intro .adaptive-guide-presenter"), null, "guide intro must not replace its official audio symbol with a presenter photo");
+    assert.ok(document.querySelector("#s-montre .adaptive-template-presenter"), "template preparation must use approved standalone presenter artwork");
+    assert.ok(document.querySelector("#s-montre #montre-hot") && document.querySelector("#s-montre #montre-next"), "template preparation must retain its real listen and next actions");
+    assert.equal(document.querySelector("#s-montre .presentation-img").closest(".adaptive-media-stash") != null, true, "the flattened poster may be retained for provenance but must remain in the hidden asset stash");
     assert.ok(document.querySelector("#s-film-intro .adaptive-film-hero img"), "filming setup must use a standalone presenter visual instead of a full-screen screenshot");
     assert.ok(document.querySelector("#s-abo-choix .adaptive-pass-option") && !document.querySelector("#s-abo-choix .adaptive-hero img"), "Pass options must remain live controls and must not display a flattened mockup");
     assert.ok(document.querySelector("#s-result .adaptive-result-preview-play"), "result page must retain its actual result preview action in the responsive preview frame");

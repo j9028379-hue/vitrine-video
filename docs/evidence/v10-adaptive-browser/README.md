@@ -16,7 +16,7 @@
 - [compact-fr-sector.png](./compact-fr-sector.png)
 - [compact-fr-presentation-commerce.png](./compact-fr-presentation-commerce.png)
 - [compact-fr-formats-commerce.png](./compact-fr-formats-commerce.png)
-- [compact-fr-template-preview.png](./compact-fr-template-preview.png)
+- [compact-fr-montre.png](./compact-fr-montre.png)
 - [compact-fr-questions-top.png](./compact-fr-questions-top.png)
 - [compact-fr-questions-keyboard-scroll.png](./compact-fr-questions-keyboard-scroll.png)
 - [compact-fr-guide-intro.png](./compact-fr-guide-intro.png)
@@ -56,7 +56,7 @@
 - [compact-en-sector.png](./compact-en-sector.png)
 - [compact-en-presentation-commerce.png](./compact-en-presentation-commerce.png)
 - [compact-en-formats-commerce.png](./compact-en-formats-commerce.png)
-- [compact-en-template-preview.png](./compact-en-template-preview.png)
+- [compact-en-montre.png](./compact-en-montre.png)
 - [compact-en-questions-top.png](./compact-en-questions-top.png)
 - [compact-en-questions-keyboard-scroll.png](./compact-en-questions-keyboard-scroll.png)
 - [compact-en-guide-intro.png](./compact-en-guide-intro.png)
@@ -96,7 +96,7 @@
 - [large-fr-sector.png](./large-fr-sector.png)
 - [large-fr-presentation-commerce.png](./large-fr-presentation-commerce.png)
 - [large-fr-formats-commerce.png](./large-fr-formats-commerce.png)
-- [large-fr-template-preview.png](./large-fr-template-preview.png)
+- [large-fr-montre.png](./large-fr-montre.png)
 - [large-fr-questions-top.png](./large-fr-questions-top.png)
 - [large-fr-questions-keyboard-scroll.png](./large-fr-questions-keyboard-scroll.png)
 - [large-fr-guide-intro.png](./large-fr-guide-intro.png)
@@ -136,7 +136,7 @@
 - [large-en-sector.png](./large-en-sector.png)
 - [large-en-presentation-commerce.png](./large-en-presentation-commerce.png)
 - [large-en-formats-commerce.png](./large-en-formats-commerce.png)
-- [large-en-template-preview.png](./large-en-template-preview.png)
+- [large-en-montre.png](./large-en-montre.png)
 - [large-en-questions-top.png](./large-en-questions-top.png)
 - [large-en-questions-keyboard-scroll.png](./large-en-questions-keyboard-scroll.png)
 - [large-en-guide-intro.png](./large-en-guide-intro.png)
@@ -173,6 +173,7 @@
 - [reference-large-en-result.png](./reference-large-en-result.png)
 
 ## Route checks
+- compact/fr: real Listen action opened transport and requested the official localized T2 voice
 - compact/fr: focused question visible with reduced-height keyboard viewport; scrollTop=755
 - compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/fr: s-film-intro visible controls=2
@@ -191,6 +192,7 @@
 - compact/fr: s-result-express visible controls=5
 - compact/fr: s-result-pro visible controls=5
 - compact/fr: s-fin-abo visible controls=4
+- compact/en: real Listen action opened transport and requested the official localized T2 voice
 - compact/en: focused question visible with reduced-height keyboard viewport; scrollTop=703
 - compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/en: s-film-intro visible controls=2
@@ -209,6 +211,7 @@
 - compact/en: s-result-express visible controls=5
 - compact/en: s-result-pro visible controls=5
 - compact/en: s-fin-abo visible controls=4
+- large/fr: real Listen action opened transport and requested the official localized T2 voice
 - large/fr: focused question visible with reduced-height keyboard viewport; scrollTop=529
 - large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/fr: s-film-intro visible controls=2
@@ -227,6 +230,7 @@
 - large/fr: s-result-express visible controls=5
 - large/fr: s-result-pro visible controls=5
 - large/fr: s-fin-abo visible controls=4
+- large/en: real Listen action opened transport and requested the official localized T2 voice
 - large/en: focused question visible with reduced-height keyboard viewport; scrollTop=524
 - large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/en: s-film-intro visible controls=2
