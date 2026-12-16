@@ -216,6 +216,23 @@ async function main() {
             assert.equal(await activeId(), "s-presentation-beaute", "specialty cards must route through the existing selected specialty flow");
           }
         }
+        for (const [specialty, fr, en, expectedPhoto, expectedTemplatePhoto] of [
+          ["coiffeur", "Coiffeur", "Barber", "adaptive-crops/beauty-1.webp", "adaptive-crops/beauty-1.webp"],
+          ["coiffeuse", "Coiffeuse", "Hairdresser", "adaptive-crops/hairdresser-work.webp", "adaptive-crops/hairdresser-work.webp"],
+          ["estheticienne", "Esthéticienne", "Beautician", "adaptive-crops/esthetician-work.webp", "adaptive-crops/esthetician-work.webp"],
+        ]) {
+          await goTo("s-specialty");
+          await page.locator(`#s-specialty [data-specialty="${specialty}"]`).click();
+          assert.equal(await activeId(), "s-presentation-beaute");
+          await page.waitForTimeout(50);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-category-banner").innerText(), language === "fr" ? fr : en, `${specialty} must be named in the selected-language banner`);
+          assert.ok((await page.locator("#s-presentation-beaute .adaptive-showcase-photo").first().evaluate((node) => getComputedStyle(node).backgroundImage)).includes(expectedPhoto), `${specialty} must display its matching example photo`);
+          await snap(`presentation-beaute-${specialty}`);
+          await goTo("s-formats-beaute");
+          assert.equal(await page.locator("#s-formats-beaute .adaptive-category-banner").innerText(), language === "fr" ? fr : en, `${specialty} template screen must retain its selected specialty label`);
+          assert.ok((await page.locator("#s-formats-beaute .adaptive-option-photo").first().evaluate((node) => getComputedStyle(node).backgroundImage)).includes(expectedTemplatePhoto), `${specialty} template cards must use the same specialty’s image set`);
+          await snap(`formats-beaute-${specialty}`);
+        }
 
         await goTo("s-abonnement");
         await pageVisibleControls("s-abonnement");

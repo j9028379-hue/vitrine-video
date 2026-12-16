@@ -48,6 +48,7 @@
     photo.dataset.photoKind = image.kind || "";
     photo.dataset.photoAltFr = image.altFr || "";
     photo.dataset.photoAltEn = image.altEn || image.altFr || "";
+    if(image.specialtySources) Object.entries(image.specialtySources).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
     const source = document.documentElement.lang === "en" ? photo.dataset.photoEn : photo.dataset.photoFr;
     photo.style.backgroundImage = `url("${source}")`;
     photo.style.backgroundSize = photo.dataset.photoSize;
@@ -353,10 +354,17 @@
         r1:"assets/images/adaptive-crops/resto-1.webp",r2:"assets/images/adaptive-crops/resto-2.webp",r3:"assets/images/adaptive-crops/resto-3.webp",r4:"assets/images/adaptive-crops/resto-4.webp",
         b1:"assets/images/adaptive-crops/beauty-1.webp",b2:"assets/images/adaptive-crops/beauty-2.webp",b4:"assets/images/adaptive-crops/beauty-3.webp",
       };
+      const beautyCrops={
+        coiffeur:{b1:"assets/images/adaptive-crops/beauty-1.webp",b2:"assets/images/adaptive-crops/beauty-2.webp",b4:"assets/images/adaptive-crops/beauty-3.webp"},
+        coiffeuse:{b1:"assets/images/adaptive-crops/hairdresser-work.webp",b2:"assets/images/adaptive-crops/hairdresser-salon.webp",b4:"assets/images/adaptive-crops/hairdresser-tour.webp"},
+        estheticienne:{b1:"assets/images/adaptive-crops/esthetician-work.webp",b2:"assets/images/adaptive-crops/esthetician-salon.webp",b4:"assets/images/adaptive-crops/esthetician-tour.webp"},
+      };
       p.controls.filter(x=>x.dataset.format).forEach(btn=>{
         const code=btn.dataset.format; const subKey=keyByCode[code];
         const title = translate(`formats.${subKey}.title`);
-        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image:{fr:cropByCode[code],en:cropByCode[code],size:"cover",altFr:title,altEn:title}});
+        const image={fr:cropByCode[code],en:cropByCode[code],size:"cover",altFr:title,altEn:title};
+        if(code.startsWith("b")) image.specialtySources=Object.fromEntries(Object.entries(beautyCrops).map(([specialty,rows])=>[specialty,rows[code]]));
+        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image});
       });
       p.main.appendChild(list);
     });
@@ -367,7 +375,7 @@
   [
     {id:"s-presentation-commerce",back:"com-back",audio:"com-pres-hot",track:"com-track",next:"com-next",fr:"Commerce général",en:"General retail",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Présente tes produits et montre comment ils s’utilisent.",descEn:"Show your products and how they’re used.",photo:"assets/images/adaptive-crops/commerce-1.webp"},{fr:"Tes nouveautés",en:"Your new items",descFr:"Mets en valeur les nouveautés de ta boutique.",descEn:"Highlight what’s new in your shop.",photo:"assets/images/adaptive-crops/commerce-2.webp"},{fr:"Ta boutique",en:"Your shop",descFr:"Fais découvrir ton espace et tes produits.",descEn:"Let customers discover your shop and products.",photo:"assets/images/adaptive-crops/presenter-commerce.webp"}]},
     {id:"s-presentation-resto",back:"resto-back",audio:"resto-pres-hot",track:"resto-track",next:"resto-next",fr:"Restauration",en:"Food & restaurants",titleFr:"Fais découvrir tes plats et ton savoir-faire !",titleEn:"Showcase your dishes and your craft!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton plat du jour",en:"Today’s special",descFr:"Donne envie avec un plat appétissant.",descEn:"Make people hungry with an appetizing dish.",photo:"assets/images/adaptive-crops/resto-1.webp"},{fr:"Ta préparation",en:"Your preparation",descFr:"Montre les étapes et ton savoir-faire.",descEn:"Show the steps and your expertise.",photo:"assets/images/adaptive-crops/resto-2.webp"},{fr:"Ton restaurant",en:"Your restaurant",descFr:"Présente ton cadre et ton accueil.",descEn:"Show your restaurant and welcome.",photo:"assets/images/adaptive-crops/presenter-resto.webp"}]},
-    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Montre une coiffure ou un soin que tu proposes.",descEn:"Show a hairstyle or treatment you offer.",photo:"assets/images/adaptive-crops/presenter-coiffeur.webp"},{fr:"Ton salon",en:"Your salon",descFr:"Présente ton salon et tes services.",descEn:"Present your salon and services.",photo:"assets/images/adaptive-crops/presenter-coiffeuse.webp"},{fr:"Visite guidée",en:"Guided salon tour",descFr:"Fais visiter ton espace en vidéo.",descEn:"Take customers on a video tour.",photo:"assets/images/adaptive-crops/presenter-esth.webp"}]},
+    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Montre une coiffure ou un soin que tu proposes.",descEn:"Show a hairstyle or treatment you offer.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-1.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-work.webp",estheticienne:"assets/images/adaptive-crops/esthetician-work.webp"}},{fr:"Ton salon",en:"Your salon",descFr:"Présente ton salon et tes services.",descEn:"Present your salon and services.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-2.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-salon.webp",estheticienne:"assets/images/adaptive-crops/esthetician-salon.webp"}},{fr:"Visite guidée",en:"Guided salon tour",descFr:"Fais visiter ton espace en vidéo.",descEn:"Take customers on a video tour.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-3.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-tour.webp",estheticienne:"assets/images/adaptive-crops/esthetician-tour.webp"}}]},
   ].forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.fr,cfg.en,cfg.subFr,cfg.subEn,cfg.back,null,null); if(!p)return;
     p.page.classList.add("adaptive-reference-presentation");
@@ -383,7 +391,11 @@
       card.dataset.showcaseAriaEn=`${item.en}. ${item.descEn}`;
       card.setAttribute("aria-label",document.documentElement.lang==="en"?card.dataset.showcaseAriaEn:card.dataset.showcaseAriaFr);
       card.addEventListener("click",()=>p.controls.find(x=>x.id===cfg.next)?.click());
-      const photo=document.createElement("span"); photo.className="adaptive-showcase-photo"; photo.style.backgroundImage=`url(\"${item.photo}\")`; photo.setAttribute("aria-hidden","true");
+      const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
+      const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
+      photo.style.backgroundImage=`url(\"${photoSource}\")`;
+      if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
+      photo.setAttribute("aria-hidden","true");
       const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
       copyBox.append(text("strong",item.fr,item.en),text("span",item.descFr,item.descEn),text("span","Choisir","Choose","adaptive-option-cta"));
       card.append(photo,copyBox); cards.appendChild(card);
@@ -493,13 +505,20 @@
     if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the audio":"Écouter l’audio");
     const introNext=adaptiveQuery("#s-intro #intro-next");
     if(introNext)introNext.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
-    // The selected specialty and format are reflected in the presentation header.
-    const presentation=adaptiveQuery("#s-presentation-beaute .adaptive-title");
-    if(presentation){
-      const en=document.documentElement.lang==="en";
-      const names={coiffeur:en?"Barber":"Coiffeur",coiffeuse:en?"Hair stylist":"Coiffeuse",estheticienne:en?"Beautician":"Esthéticienne"};
-      presentation.textContent=`${en?"Hair & Beauty":"Beauté & Coiffure"} · ${names[state.specialty]||names.coiffeur}`;
-    }
+    // Keep the selected beauty specialty visible in its category pill and
+    // swap each example crop to the corresponding barber/hairdresser/esthetician scene.
+    const specialtyFr={coiffeur:"Coiffeur",coiffeuse:"Coiffeuse",estheticienne:"Esthéticienne"};
+    const specialtyEn={coiffeur:"Barber",coiffeuse:"Hairdresser",estheticienne:"Beautician"};
+    const selected=state.specialty||"coiffeur";
+    adaptiveQueryAll("#s-presentation-beaute .adaptive-category-banner span, #s-formats-beaute .adaptive-category-banner span").forEach(beautyBanner=>copy(beautyBanner,specialtyFr[selected],specialtyEn[selected]));
+    adaptiveQueryAll("#s-presentation-beaute .adaptive-showcase-photo").forEach(photo=>{
+      const source=photo.dataset[`photo${selected[0].toUpperCase()}${selected.slice(1)}`];
+      if(source)photo.style.backgroundImage=`url(\"${source}\")`;
+    });
+    adaptiveQueryAll("#s-formats-beaute .adaptive-option-photo").forEach(photo=>{
+      const source=photo.dataset[`photo${selected[0].toUpperCase()}${selected.slice(1)}`];
+      if(source){photo.style.backgroundImage=`url(\"${source}\")`;photo.setAttribute("aria-label",english?"Matching beauty example":"Exemple adapté à la spécialité");}
+    });
     const montre=adaptiveQuery("#s-montre .adaptive-message");
     if(montre){
       const key=`formats.${state.format}.title`;

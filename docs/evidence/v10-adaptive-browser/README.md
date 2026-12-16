@@ -1,12 +1,11 @@
 # V10 responsive browser visual audit
 
-- [Open reference ↔ reconstruction comparisons](./comparison.html) for FR/EN welcome, sectors, specialty, and example screens.
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
 - Languages: French and English, each at both sizes.
 - Keyboard: browser has no Android IME; focused-input fit was checked after reducing viewport height to 420 px / 560 px. This is not a physical keyboard test.
 - Camera/render: review/results routes are visual layout evidence only; no physical camera, successful capture, RenderProgress, or render completion is simulated or claimed.
-- Screenshot files: 100
+- Screenshot files: 124
 - JavaScript errors: 0
 - Essential failed requests: 0
 
@@ -28,6 +27,12 @@
 - [compact-fr-formats-resto.png](./compact-fr-formats-resto.png)
 - [compact-fr-presentation-beaute.png](./compact-fr-presentation-beaute.png)
 - [compact-fr-formats-beaute.png](./compact-fr-formats-beaute.png)
+- [compact-fr-presentation-beaute-coiffeur.png](./compact-fr-presentation-beaute-coiffeur.png)
+- [compact-fr-formats-beaute-coiffeur.png](./compact-fr-formats-beaute-coiffeur.png)
+- [compact-fr-presentation-beaute-coiffeuse.png](./compact-fr-presentation-beaute-coiffeuse.png)
+- [compact-fr-formats-beaute-coiffeuse.png](./compact-fr-formats-beaute-coiffeuse.png)
+- [compact-fr-presentation-beaute-estheticienne.png](./compact-fr-presentation-beaute-estheticienne.png)
+- [compact-fr-formats-beaute-estheticienne.png](./compact-fr-formats-beaute-estheticienne.png)
 - [compact-fr-subscription-audio-idle.png](./compact-fr-subscription-audio-idle.png)
 - [compact-fr-subscription-audio-playing.png](./compact-fr-subscription-audio-playing.png)
 - [compact-fr-country-pass.png](./compact-fr-country-pass.png)
@@ -53,6 +58,12 @@
 - [compact-en-formats-resto.png](./compact-en-formats-resto.png)
 - [compact-en-presentation-beaute.png](./compact-en-presentation-beaute.png)
 - [compact-en-formats-beaute.png](./compact-en-formats-beaute.png)
+- [compact-en-presentation-beaute-coiffeur.png](./compact-en-presentation-beaute-coiffeur.png)
+- [compact-en-formats-beaute-coiffeur.png](./compact-en-formats-beaute-coiffeur.png)
+- [compact-en-presentation-beaute-coiffeuse.png](./compact-en-presentation-beaute-coiffeuse.png)
+- [compact-en-formats-beaute-coiffeuse.png](./compact-en-formats-beaute-coiffeuse.png)
+- [compact-en-presentation-beaute-estheticienne.png](./compact-en-presentation-beaute-estheticienne.png)
+- [compact-en-formats-beaute-estheticienne.png](./compact-en-formats-beaute-estheticienne.png)
 - [compact-en-subscription-audio-idle.png](./compact-en-subscription-audio-idle.png)
 - [compact-en-subscription-audio-playing.png](./compact-en-subscription-audio-playing.png)
 - [compact-en-country-pass.png](./compact-en-country-pass.png)
@@ -78,6 +89,12 @@
 - [large-fr-formats-resto.png](./large-fr-formats-resto.png)
 - [large-fr-presentation-beaute.png](./large-fr-presentation-beaute.png)
 - [large-fr-formats-beaute.png](./large-fr-formats-beaute.png)
+- [large-fr-presentation-beaute-coiffeur.png](./large-fr-presentation-beaute-coiffeur.png)
+- [large-fr-formats-beaute-coiffeur.png](./large-fr-formats-beaute-coiffeur.png)
+- [large-fr-presentation-beaute-coiffeuse.png](./large-fr-presentation-beaute-coiffeuse.png)
+- [large-fr-formats-beaute-coiffeuse.png](./large-fr-formats-beaute-coiffeuse.png)
+- [large-fr-presentation-beaute-estheticienne.png](./large-fr-presentation-beaute-estheticienne.png)
+- [large-fr-formats-beaute-estheticienne.png](./large-fr-formats-beaute-estheticienne.png)
 - [large-fr-subscription-audio-idle.png](./large-fr-subscription-audio-idle.png)
 - [large-fr-subscription-audio-playing.png](./large-fr-subscription-audio-playing.png)
 - [large-fr-country-pass.png](./large-fr-country-pass.png)
@@ -103,6 +120,12 @@
 - [large-en-formats-resto.png](./large-en-formats-resto.png)
 - [large-en-presentation-beaute.png](./large-en-presentation-beaute.png)
 - [large-en-formats-beaute.png](./large-en-formats-beaute.png)
+- [large-en-presentation-beaute-coiffeur.png](./large-en-presentation-beaute-coiffeur.png)
+- [large-en-formats-beaute-coiffeur.png](./large-en-formats-beaute-coiffeur.png)
+- [large-en-presentation-beaute-coiffeuse.png](./large-en-presentation-beaute-coiffeuse.png)
+- [large-en-formats-beaute-coiffeuse.png](./large-en-formats-beaute-coiffeuse.png)
+- [large-en-presentation-beaute-estheticienne.png](./large-en-presentation-beaute-estheticienne.png)
+- [large-en-formats-beaute-estheticienne.png](./large-en-formats-beaute-estheticienne.png)
 - [large-en-subscription-audio-idle.png](./large-en-subscription-audio-idle.png)
 - [large-en-subscription-audio-playing.png](./large-en-subscription-audio-playing.png)
 - [large-en-country-pass.png](./large-en-country-pass.png)
