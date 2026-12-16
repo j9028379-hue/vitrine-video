@@ -65,9 +65,11 @@ class V10SpokenAudioPlaybackInstrumentedTest {
         val quotedSelector = org.json.JSONObject.quote(selector)
         val button = "document.querySelector($quotedSelector)"
         assertEquals("true", evaluate(webView, "$button!==null"))
-        evaluate(webView, "$button.click(); 'started'")
         val srcExpression = "$button.dataset.audioSrc||''"
         val startedExpression = "$button.dataset.audioState||''"
+        if (evaluate(webView, "String($startedExpression)") != "playing") {
+            evaluate(webView, "$button.click(); 'started'")
+        }
         waitFor(webView, "String($startedExpression)", "playing", 20)
         assertTrue("Wrong audio source for $selector: ${evaluate(webView, srcExpression)}", evaluate(webView, srcExpression).contains(expectedName))
 
@@ -116,6 +118,7 @@ class V10SpokenAudioPlaybackInstrumentedTest {
             playToEnd(webView, "#resto-toggle", "vo-secteur-resto.mp3", 1)
 
             evaluate(webView, "window.__vitrineOfficial.state.sector='beaute'; window.__vitrineOfficial.state.specialty='coiffeuse'; window.__vitrineOfficial.goTo('s-presentation-beaute',false); 'ok'")
+            evaluate(webView, "document.querySelector('#beaute-pres-hot').click(); 'ok'")
             playToEnd(webView, "#beaute-toggle", "vo-presentation-beaute.mp3", 1)
 
             val beautyVoicePairs = listOf(

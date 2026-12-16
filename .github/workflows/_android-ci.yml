@@ -735,7 +735,8 @@ jobs:
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
           VOICE_TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/voice-playback-instrumentation.log; then VOICE_TEST_STATUS=1; fi
+          VOICE_LOG=ci-artifacts/android-t3/voice-playback-instrumentation.log
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$VOICE_LOG" || grep -Fq 'FAILURES!!!' "$VOICE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$VOICE_LOG"; then VOICE_TEST_STATUS=1; fi
           if [ "$VOICE_TEST_STATUS" -eq 0 ]; then
             echo '### V10 spoken voice playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
             echo '- `V10SpokenAudioPlaybackInstrumentedTest` decoded all 134 packaged MP3 assets, exercised representative French/English sector/model/guide/result/Pass controls to natural `ended`, and tested the visible pause/resume control.' >> "$GITHUB_STEP_SUMMARY"
@@ -780,13 +781,13 @@ jobs:
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.engine.VitrineT1PipelineComparisonInstrumentedTest#rendersBeautyT2WithDedicatedMedia3AudioSequence' "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t1/beauty-t2-focused-tests.log
           BEAUTY_T2_STATUS=${PIPESTATUS[0]}
           set -e
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t1/beauty-t2-focused-tests.log; then BEAUTY_T2_STATUS=1; fi
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t1/beauty-t2-focused-tests.log || grep -Fq 'FAILURES!!!' ci-artifacts/android-t1/beauty-t2-focused-tests.log || ! grep -Eq 'OK \([0-9]+ tests?\)' ci-artifacts/android-t1/beauty-t2-focused-tests.log; then BEAUTY_T2_STATUS=1; fi
           STEP_NAME=run_engine_connected_android_tests
           set +e
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/connected-tests.log
           TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/connected-tests.log; then TEST_STATUS=1; fi
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/connected-tests.log || grep -Fq 'FAILURES!!!' ci-artifacts/android-t3/connected-tests.log || ! grep -Eq 'OK \([0-9]+ tests?\)' ci-artifacts/android-t3/connected-tests.log; then TEST_STATUS=1; fi
           if [ "$BEAUTY_T2_STATUS" -ne 0 ]; then TEST_STATUS=1; fi
           mkdir -p ci-artifacts/android-t3 ci-artifacts/android-t1
           pull_engine_evidence() {
@@ -933,7 +934,7 @@ jobs:
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$APP_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
           BEAUTY_TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/beauty-app-connected-tests.log; then BEAUTY_TEST_STATUS=1; fi
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/beauty-app-connected-tests.log || grep -Fq 'FAILURES!!!' ci-artifacts/android-t3/beauty-app-connected-tests.log || ! grep -Eq 'OK \([0-9]+ tests?\)' ci-artifacts/android-t3/beauty-app-connected-tests.log; then BEAUTY_TEST_STATUS=1; fi
           APP_EVIDENCE_ARCHIVE="$RUNNER_TEMP/beauty-ui-evidence.tar"
           if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d files/beauty-ui-evidence; then
             adb -s "$ANDROID_SERIAL" exec-out run-as "$APP_TEST_TARGET" tar -C files -cf - beauty-ui-evidence > "$APP_EVIDENCE_ARCHIVE"
