@@ -1,6 +1,7 @@
 # Protected-source integrity snapshot after correction
 branch=arena/dd66abee-vitrine-video
-current_head=07e1fb3 (working tree candidate; not committed)
+source_parent_commit=edf34eb86c48834969e5a494eeb05eca1f54928b
+snapshot_state=corrected V10 UI sources; before follow-up APK manifest alignment
 compared_to_before=docs/RECONSTRUCTION_CORRECTION_BEFORE_SHA256.txt
 prior_reference=90cd272728c8e8ca5fddd04ded70e906aef7dd5d
 tested_candidate=269b14cfd2367fb6f03fbac9f03ba0338bc20c50

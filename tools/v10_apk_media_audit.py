@@ -18,9 +18,13 @@ V10_PAGE = "assets/mockup/v10/index.html"
 V10_BRIDGE = "assets/mockup/v10/android-v10-bridge.js"
 V10_ADAPTIVE_CSS = "assets/mockup/v10/adaptive-v10-ui.css"
 V10_ADAPTIVE_JS = "assets/mockup/v10/adaptive-v10-ui.js"
-# Kept byte-for-byte in the protected media bundle, but intentionally no longer
-# referenced or played by the app after removal of the animated welcome screen.
-UNREFERENCED_RETAINED_ASSETS = {"assets/video/accueil-motion.mp4"}
+# Retained package assets that are intentionally not rendered by the current
+# responsive UI. The old collage remains packaged for compatibility, but the
+# welcome screen now uses official illustration-only crops and live HTML copy.
+UNREFERENCED_RETAINED_ASSETS = {
+    "assets/images/intro-collage.webp",
+    "assets/video/accueil-motion.mp4",
+}
 LEGACY_ASSETS_PREFIX = "assets/mockup/assets/"
 LEGACY_ROOT_FILES = {
     "assets/mockup/vitrine-video-maquette.html",
@@ -56,8 +60,8 @@ def expected_asset_hashes() -> dict[str, tuple[str, int, str, int]]:
             if source_bytes < 0 or app_bytes < 0:
                 raise ValueError(f"Invalid size in v10 asset manifest: {path}")
             expected[path] = (app_sha, app_bytes, source_sha, source_bytes)
-    if len(expected) != 259:
-        raise ValueError(f"Expected 259 referenced v10 assets in manifest, found {len(expected)}")
+    if len(expected) != 261:
+        raise ValueError(f"Expected 261 referenced and explicitly retained v10 assets in manifest, found {len(expected)}")
     return expected
 
 
@@ -102,7 +106,7 @@ def audit_apk_media(apk_names: Iterable[str], read_asset: Callable[[str], bytes]
             raise ValueError(f"APK adaptive UI file differs from source: {root_file}")
         adaptive_sources.append(source_file.read_text(encoding="utf-8"))
     # UI controller and stylesheet can reference static media not named in the
-    # HTML itself (e.g. the contained intro collage created by JavaScript).
+    # HTML itself (e.g. official language-specific welcome illustration crops).
     relative_refs = {
         raw.split("?", 1)[0]
         for raw in re.findall(r'''[\"']((?:assets/)[^\"'\s<>]+)[\"']''', "\n".join((html, *adaptive_sources)))
