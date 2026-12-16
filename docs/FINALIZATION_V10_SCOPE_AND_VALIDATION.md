@@ -66,3 +66,31 @@ Le run est globalement marqué **failure** uniquement parce que le job Android a
 - Aucun test fonctionnel n’a abouti sur émulateur ou téléphone physique : l’émulateur CI n’a pas démarré (KVM). Caméra, rendu vidéo, lecture, sauvegarde et partage nécessitent encore une validation sur Android physique. Le job Android raté n’est pas présenté comme un essai réussi.
 - Les Pass n’impliquent aucun paiement, serveur ou droit commercial réel. Leur horloge accélérée est une simulation locale de test.
 - L’APK candidate est une application distincte signée par une clé CI de test, et non une mise à jour de l’application de production. L’ID de package et la signature APK ont été validés par la CI; l’installation côte à côte n’a pas été essayée sur un téléphone et le certificat existant d’une installation précise n’a pas été comparé. Aucune désinstallation ni instruction de remplacement n’est demandée.
+
+## Addendum — correction V10 et CI après le commit `08935ac`
+
+Cet addendum décrit les corrections de maquette/parcours V10 livrées ensuite; il remplace pour l’état du dernier commit les résultats CI de la section précédente. Il ne prétend pas que l’émulateur ou un téléphone a validé le parcours natif.
+
+### Changements livrés
+
+- Libellés métier des formats Beauté et contrôles de narration désormais explicites et indépendants du format sélectionné.
+- Cadrage Commerce adapté au canvas; contrôles restent accessibles sans intercepter l’action « Suivant ».
+- Éligibilité et crédit vérifiés avant l’appel réseau, et retours rendus visibles même lorsque le lecteur natif recouvre la WebView.
+- Les outils de lecture/commande native et la présentation du résultat restent couverts par les tests de flux V10.
+
+### Vérifications
+
+- Audit navigateur V10 réussi : **160 captures, 76 vérifications, 0 erreur JavaScript**; preuves dans `docs/evidence/v10-adaptive-browser/`.
+- Réussi en local : `npm run test:v10-native-flow`, `node tools/test_v10_canvas_fit.js`, `python3 tools/test_global_music_catalog.py`, `python3 tools/verify_global_music_catalog.py`, `python3 tools/verify_protected_package_hashes.py` et `git diff --check`.
+- Le run CI général [49854623965](https://github.com/j9028379-hue/vitrine-video/actions/runs/49854623965) a été relancé sur échec. Cette relance a **réussi** `assembleDebug + assembleRelease`, les audits d’APK, les suites JVM, les vérifications de paquets et la publication de l’artefact APK. Le run demeure globalement **failure** uniquement parce que l’étape de démarrage de l’émulateur KVM a échoué; aucun essai Android fonctionnel n’est donc confirmé.
+- L’échec de build du premier essai venait du téléchargement de `gradle-8.10.2-bin.zip` depuis `services.gradle.org`, interrompu par `java.net.SocketTimeoutException: Read timed out` après 10 secondes. La compilation a réussi lors de la relance grâce au cache; il ne s’agissait pas d’une erreur de compilation source.
+- Les logs/artefacts téléchargés depuis le stockage Azure de GitHub Actions ont répondu `EOF` dans cet environnement. Les métadonnées de run et les annotations API restent consultables; les APK n’ont donc pas été extraits localement.
+
+### Release candidate T4
+
+- Workflow dédié réussi : [run 49854624196](https://github.com/j9028379-hue/vitrine-video/actions/runs/49854624196), commit `08935acfa9c35ad4cb4470c7a9b78a4dfb22751f`.
+- Artefact Actions `vitrine-video-beaute-t4-release-candidate`, ID `17027755536`, taille compressée **98 427 773 octets**, rétention jusqu’au 15 janvier 2027. La notice du job indique un APK de **98 861 901 octets**, SHA-256 `73d7c1afbecc02b13fc99f4e107d42a820387ee3e980d66222cb67284967ce60`.
+- Signé avec une clé temporaire de vérification CI, **pas** avec une clé de production Google Play. Signature/audits et compilation Release réussis dans le workflow; il ne s’agit ni d’une publication Play Store ni d’une validation sur appareil.
+- Un second artefact APK de release est aussi présent dans le run CI général (`apk-release-evidence`, ID `17030410006`); l’artefact principal cité pour les essais Beauté est celui du workflow T4 ci-dessus.
+
+Le code applicatif correspondant est au commit `08935acfa9c35ad4cb4470c7a9b78a4dfb22751f`. Toute validation d’installation, de caméra, de lecteur natif, de partage, de crédit en conditions réelles et de rendu sur appareil reste à faire sur Android réel.
