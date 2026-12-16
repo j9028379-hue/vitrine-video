@@ -33,10 +33,10 @@ Le manifeste historique `docs/RECONSTRUCTION_PROTECTED_SHA256_BASELINE.txt` rép
 |---|---|---|
 | `vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js` | `b5cc16762b4b7ab82f59618153a1b582fcfb0543d89f37fe29c6386b178cc1f0` | `8bc94846dd9398090e4dfb73ccfcab324e86d330a2d0217f540532dadc43c9ff` |
 | `vitrine-video-app/src/main/assets/mockup/v10/index.html` | `3e26097f94c830b95aa6d67c374e86b8e13ef2b80b4c3464e2b19d11c2d1dd46` | `8df96e79ec5fda9077e8cd11800f536f7c710f17dc9e2dbabf1363cbc9ba3f4f` |
-| `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt` | `065f9a68102a4379ab51a623c5992497ccaac258c69dcafa9e0947208efe65a7` | `e50e6e734493704b0b0681da19bee57b5f4b87f6a502d7fd788952656441b2f4` |
+| `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt` | `065f9a68102a4379ab51a623c5992497ccaac258c69dcafa9e0947208efe65a7` | `a4f0d48df37796772576a714d4c3b7b3af6ff3530389ea73141fc76ac8521776` |
 | `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt` | `b9c379154b39f039952be937eb9dd3d1de965b80cbece18a593d41a694622f29` | `71951d2688841f4f6a92fe599db0c878622c0d95b716cd01007659571e48c1bd` |
 | `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt` | `2ed14ce3f781d67ddaac98941ddeb417f24ee2b476f91dc6415ea8fc03d4566f` | `0f95c67cb64fc61fe13e21ed721744a878a1794ba32c2e67146164df9af427fe` |
-| `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt` | `e3e8fbe7e92c8ea6afdcf208ea3ab236e6d0d458120b004f744c83219273a105` | `2f431c5019eb12b8f7a0253072e3bdf25e1eceb5b64597fcc583953de8dac88f` |
+| `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt` | `e3e8fbe7e92c8ea6afdcf208ea3ab236e6d0d458120b004f744c83219273a105` | `dfd4a49c9f4b8183b77058acb45469bd38495dee0db471cf2a847262dfe30f32` |
 
 Aucun ZIP de modèle, JSON de gabarit, moteur, catalogue ou fichier audio protégé n’a été modifié. Le contrôle spécifique des 11 packages ZIP préexistants a réussi; il ne remplace pas le relevé exhaustif de 378 empreintes ci-dessus.
 

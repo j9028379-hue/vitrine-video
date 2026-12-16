@@ -261,7 +261,7 @@ class MainActivity : AppCompatActivity() {
         // Protect ordinary debug and production builds from screenshots and non-secure
         // capture. The separately named candidate build permits founder QA screenshots;
         // neither setting is a defense against a second camera or a compromised device.
-        if (BuildConfig.BUILD_TYPE == "candidate") {
+        if (packageName.endsWith(".candidate")) {
             // The separate founder-test package permits screenshots/screen recordings for QA.
             // Production and ordinary debug builds retain FLAG_SECURE.
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)

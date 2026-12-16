@@ -73,7 +73,7 @@ class V10AndroidBindingContractTest {
         val gradle = repositoryFile("build.gradle.kts").readText()
 
         assertTrue(gradle.contains("applicationIdSuffix = \".candidate\""))
-        assertTrue(activity.contains("BuildConfig.BUILD_TYPE == \"candidate\""))
+        assertTrue(activity.contains("packageName.endsWith(\".candidate\")"))
         assertTrue(activity.contains("window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)"))
         assertTrue(activity.contains("window.setFlags("))
         assertTrue(bridge.contains("if (id === \"s-payer\")"))
