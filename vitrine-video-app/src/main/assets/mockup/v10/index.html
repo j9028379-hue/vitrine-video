@@ -2479,6 +2479,10 @@ html.is-native-app .caption{display:none;}
     const next = $("#" + ORDER[index]);
     if (prev === next) return;
 
+    // Stop and rewind spoken audio only when the user actually leaves a screen.
+    // This includes the dynamically rendered scene guide, which is not an <audio>
+    // player registered by the presentation-screen helpers below.
+    stopSpokenAudio();
     prev.classList.toggle("is-back", !!back);
     prev.classList.remove("is-active");
     next.classList.remove("is-back");
@@ -3767,6 +3771,7 @@ html.is-native-app .caption{display:none;}
       </main><footer class="guide-readable-footer"><button class="guide-readable-start" id="flow-start" type="button">${camIcon}<span>${fr?"COMMENCER À FILMER":"START FILMING"}</span></button></footer></div>`;
       const audio=$("#guide-audio"),toggle=$("#guide-audio-toggle"),label=$("#guide-audio-label"),seek=$("#guide-audio-seek"),audioIcon=$("#guide-audio-icon"),transport=$("#guide-audio-transport");
       const currentTime=$("#guide-audio-current"),durationTime=$("#guide-audio-duration"),imageViewport=$("#guide-scene-image");
+      if(audio)registerSpokenAudio(audio);
       /* Toute la machinerie audio n'est branchée que si la scène a bien une voix off. */
       if(audio&&toggle&&seek&&transport&&label&&audioIcon){
         const formatAudioTime=value=>{if(!Number.isFinite(value)||value<0)return "0:00";const seconds=Math.floor(value);return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;};

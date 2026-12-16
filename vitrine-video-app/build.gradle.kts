@@ -22,7 +22,7 @@ android {
         }
         create("candidate") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".candidate"
+            applicationIdSuffix = ".founderqa"
             versionNameSuffix = "-candidate"
             isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")

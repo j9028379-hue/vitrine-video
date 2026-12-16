@@ -15,6 +15,10 @@ on:
         description: "Download and inspect Android render evidence from a prior run"
         type: string
         default: ""
+      android_voice_only:
+        description: "Run only the targeted Android WebView voice and checkpoint restore tests"
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -356,7 +360,7 @@ jobs:
           test -n "$CANDIDATE_APK" && test -s "$CANDIDATE_APK"
           cp "$CANDIDATE_APK" ci-artifacts/VitrineVideo-test-candidate.apk
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
-          "$AAPT" dump badging ci-artifacts/VitrineVideo-test-candidate.apk | grep -F "package: name='com.vitrinevideo.app.candidate'"
+          "$AAPT" dump badging ci-artifacts/VitrineVideo-test-candidate.apk | grep -F "package: name='com.vitrinevideo.app.founderqa'"
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           ZIPALIGN="$ANDROID_HOME/build-tools/35.0.0/zipalign"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
@@ -393,7 +397,7 @@ jobs:
           candidate_cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' ci-artifacts/CANDIDATE_APKSIGNER_VERIFY.txt | head -n 1)
           candidate_sha=$(sha256sum ci-artifacts/VitrineVideo-test-candidate.apk | awk '{print $1}')
           {
-            echo 'package_id=com.vitrinevideo.app.candidate'
+            echo 'package_id=com.vitrinevideo.app.founderqa'
             echo 'purpose=founder QA capture candidate; separate app data sandbox'
             echo 'screenshots=allowed (candidate variant clears FLAG_SECURE)'
             echo 'signature=fresh per-run CI-only test key; not production; cannot update a candidate signed by a prior run'
@@ -403,7 +407,7 @@ jobs:
           } > ci-artifacts/CANDIDATE_MANIFEST.txt
           sha256sum ci-artifacts/VitrineVideo-test-candidate.apk > ci-artifacts/CANDIDATE_SHA256SUMS.txt
           cat ci-artifacts/CANDIDATE_MANIFEST.txt
-          echo "::notice title=Screenshot-enabled founder candidate::PACKAGE_ID=com.vitrinevideo.app.candidate APK_BYTES=$candidate_size APK_SHA256=$candidate_sha SIGNER_CERT_SHA256=$candidate_cert SIGNATURE=fresh-per-run-CI-key"
+          echo "::notice title=Screenshot-enabled founder candidate::PACKAGE_ID=com.vitrinevideo.app.founderqa APK_BYTES=$candidate_size APK_SHA256=$candidate_sha SIGNER_CERT_SHA256=$candidate_cert SIGNATURE=fresh-per-run-CI-key"
           echo "candidate_size=$candidate_size" >> "$GITHUB_OUTPUT"
           echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
@@ -730,26 +734,6 @@ jobs:
             echo "Unable to determine app voice-test target from: ${VOICE_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
             exit 1
           fi
-          STEP_NAME=run_v10_spoken_voice_playback_instrumented_test
-          set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
-          VOICE_TEST_STATUS=${PIPESTATUS[0]}
-          set -e
-          VOICE_LOG=ci-artifacts/android-t3/voice-playback-instrumentation.log
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$VOICE_LOG" || grep -Fq 'FAILURES!!!' "$VOICE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$VOICE_LOG"; then VOICE_TEST_STATUS=1; fi
-          if [ "$VOICE_TEST_STATUS" -eq 0 ]; then
-            echo '### V10 spoken voice playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
-            echo '- `V10SpokenAudioPlaybackInstrumentedTest` decoded all 134 packaged MP3 assets, exercised representative French/English sector/model/guide/result/Pass controls to natural `ended`, and tested the visible pause/resume control.' >> "$GITHUB_STEP_SUMMARY"
-            echo '::notice title=Android V10 voice playback::V10SpokenAudioPlaybackInstrumentedTest passed on the emulator; this result is separate from the Beauté T1 render comparison.'
-          else
-            echo '### V10 spoken voice playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 120 ci-artifacts/android-t3/voice-playback-instrumentation.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 ci-artifacts/android-t3/voice-playback-instrumentation.log | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Android V10 voice playback::$safe"
-            done
-          fi
-
           # Exercise actual cold-start WebView -> JavascriptInterface -> main Handler
           # restore ordering and the private-result resume path before render tests.
           STARTUP_TEST_STATUS=0
@@ -771,6 +755,35 @@ jobs:
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Android V10 checkpoint restore::$safe"
             done
+          fi
+
+
+          STEP_NAME=run_v10_spoken_voice_playback_instrumented_test
+          set +e
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
+          VOICE_TEST_STATUS=${PIPESTATUS[0]}
+          set -e
+          VOICE_LOG=ci-artifacts/android-t3/voice-playback-instrumentation.log
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$VOICE_LOG" || grep -Fq 'FAILURES!!!' "$VOICE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$VOICE_LOG"; then VOICE_TEST_STATUS=1; fi
+          if [ "$VOICE_TEST_STATUS" -eq 0 ]; then
+            echo '### V10 spoken voice playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
+            echo '- `V10SpokenAudioPlaybackInstrumentedTest` decoded all 134 packaged MP3 assets, exercised representative French/English sector/model/guide/result/Pass controls to natural `ended`, and tested the visible pause/resume control.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::notice title=Android V10 voice playback::V10SpokenAudioPlaybackInstrumentedTest passed on the emulator; this result is separate from the Beauté T1 render comparison.'
+          else
+            echo '### V10 spoken voice playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 ci-artifacts/android-t3/voice-playback-instrumentation.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 ci-artifacts/android-t3/voice-playback-instrumentation.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android V10 voice playback::$safe"
+            done
+            echo '### Asset/WebView MP3 request errors' >> "$GITHUB_STEP_SUMMARY"
+            adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:E 2>&1 | tail -n 40 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+
+          if [ "${ANDROID_VOICE_ONLY:-false}" = "true" ]; then
+            echo '### Focused Android QA mode: voice and startup only; render/engine comparisons were intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"
+            if [ "$STARTUP_TEST_STATUS" -ne 0 ]; then exit "$STARTUP_TEST_STATUS"; fi
+            exit "$VOICE_TEST_STATUS"
           fi
 
           STEP_NAME=install_engine_android_test_apk
@@ -994,6 +1007,8 @@ jobs:
 
       - name: Boot Android emulator with KVM and run instrumentation
         shell: bash
+        env:
+          ANDROID_VOICE_ONLY: ${{ inputs.android_voice_only }}
         run: |
           set -euo pipefail
           mkdir -p ci-artifacts/android-t3

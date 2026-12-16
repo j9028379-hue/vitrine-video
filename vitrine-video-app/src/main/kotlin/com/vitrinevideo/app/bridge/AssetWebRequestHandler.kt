@@ -335,7 +335,8 @@ class AssetWebViewClient(
                 payload.headers,
                 payload.body
             )
-        } catch (_: Throwable) {
+        } catch (failure: Throwable) {
+            android.util.Log.e("VitrineAssetWeb", "Failed to serve $method $assetPath range=${rangeHeader.orEmpty()}", failure)
             WebResourceResponse(
                 "text/plain",
                 "UTF-8",
@@ -345,6 +346,28 @@ class AssetWebViewClient(
                 ByteArrayInputStream("Asset not found: $assetPath".toByteArray())
             )
         }
+    }
+
+    override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
+        val uri = request?.url
+        if (uri?.host == HOST && uri.path?.endsWith(".mp3", ignoreCase = true) == true) {
+            android.util.Log.e(
+                "VitrineAssetWeb",
+                "MP3 request failed code=${error?.errorCode} description=${error?.description} url=$uri"
+            )
+        }
+        super.onReceivedError(view, request, error)
+    }
+
+    override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, response: WebResourceResponse?) {
+        val uri = request?.url
+        if (uri?.host == HOST && uri.path?.endsWith(".mp3", ignoreCase = true) == true) {
+            android.util.Log.e(
+                "VitrineAssetWeb",
+                "MP3 HTTP error status=${response?.statusCode} reason=${response?.reasonPhrase} url=$uri"
+            )
+        }
+        super.onReceivedHttpError(view, request, response)
     }
 
     override fun onPageFinished(view: WebView?, url: String?) {

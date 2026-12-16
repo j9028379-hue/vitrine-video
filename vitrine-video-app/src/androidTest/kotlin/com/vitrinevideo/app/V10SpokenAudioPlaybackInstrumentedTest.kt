@@ -6,6 +6,9 @@ import android.media.MediaMetadataRetriever
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vitrinevideo.app.bridge.AndroidAssetDataSource
+import com.vitrinevideo.app.bridge.AssetResponseBuilder
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +38,11 @@ class V10SpokenAudioPlaybackInstrumentedTest {
             if (evaluate(webView, expression) == expected) return
             Thread.sleep(150)
         }
-        error("Timed out waiting for $expression == $expected; got ${evaluate(webView, expression)}")
+        val guideDiagnostics = evaluate(
+            webView,
+            "(()=>{const a=document.querySelector('#guide-audio');if(!a)return 'guide-audio=absent';const e=a.error;return ['src='+a.currentSrc,'errorCode='+(e?e.code:'none'),'errorMessage='+(e?.message||''),'networkState='+a.networkState,'readyState='+a.readyState,'duration='+a.duration,'currentTime='+a.currentTime,'paused='+a.paused].join(';')})()"
+        )
+        error("Timed out waiting for $expression == $expected; got ${evaluate(webView, expression)}; guideMedia={$guideDiagnostics}")
     }
 
     private fun allVoiceAssetPaths(path: String = "mockup/v10/assets/audio"): List<String> {
@@ -99,6 +106,20 @@ class V10SpokenAudioPlaybackInstrumentedTest {
         assertTrue("Unreadable/zero-duration V10 voice assets: $invalid", invalid.isEmpty())
 
         val context = instrumentation.targetContext
+        val guideAssetPath = "mockup/v10/assets/audio/en/scene1-guide.mp3"
+        val guideBytes = context.assets.open(guideAssetPath).use { it.readBytes() }
+        assertTrue("The exact English scene-one guide asset in the APK must be nonempty", guideBytes.isNotEmpty())
+        assertTrue("The exact English scene-one guide asset must decode to a positive duration", (durations[guideAssetPath] ?: 0L) > 0L)
+        val responseBuilder = AssetResponseBuilder(AndroidAssetDataSource(context.assets))
+        val fullGuideResponse = responseBuilder.build(guideAssetPath)
+        assertEquals(200, fullGuideResponse.statusCode)
+        assertEquals("audio/mpeg", fullGuideResponse.mimeType)
+        assertEquals(guideBytes.size.toString(), fullGuideResponse.headers["Content-Length"])
+        assertArrayEquals("The WebView asset responder must serve the exact packaged guide bytes", guideBytes, fullGuideResponse.body.readBytes())
+        val guideRangeResponse = responseBuilder.build(guideAssetPath, "GET", "bytes=0-4095")
+        assertEquals(206, guideRangeResponse.statusCode)
+        assertArrayEquals(guideBytes.copyOfRange(0, 4096), guideRangeResponse.body.readBytes())
+
         val activity = instrumentation.startActivitySync(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ) as Activity
@@ -113,6 +134,13 @@ class V10SpokenAudioPlaybackInstrumentedTest {
 
             evaluate(webView, "window.__vitrineOfficial.goTo('s-presentation-commerce',false); 'ok'")
             playToEnd(webView, "#com-toggle", "vo-secteur-commerce.mp3", 1)
+            evaluate(webView, "document.querySelector('#com-toggle').click(); 'replay'")
+            waitFor(webView, "String(document.querySelector('#com-toggle').dataset.audioState)", "playing", 15)
+            evaluate(webView, "window.__vitrineOfficial.goTo('s-sector',false); 'left-audio-screen'")
+            waitFor(webView, "String(document.querySelector('#com-toggle').dataset.audioState)", "paused", 10)
+            assertEquals("true", evaluate(webView, "String(document.querySelector('#com-toggle').closest('.screen').classList.contains('is-active')===false)"))
+            waitFor(webView, "document.querySelector('#com-cur').textContent", "0:00", 5)
+            assertEquals("true", evaluate(webView, "String(document.querySelector('#com-toggle').getAttribute('aria-pressed')==='false')"))
 
             evaluate(webView, "window.__vitrineOfficial.state.lang='en'; window.__vitrineOfficial.applyLanguage(); window.__vitrineOfficial.goTo('s-presentation-resto',false); 'ok'")
             playToEnd(webView, "#resto-toggle", "vo-secteur-resto.mp3", 1)

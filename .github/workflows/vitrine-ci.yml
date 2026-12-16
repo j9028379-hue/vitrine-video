@@ -11,6 +11,11 @@ on:
         required: false
         type: string
         default: ""
+      android_voice_only:
+        description: Run only targeted Android voice playback and checkpoint startup instrumentation
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -25,3 +30,4 @@ jobs:
       run_render: true
       allow_apk_delivery: true
       inspect_android_run_id: ${{ inputs.inspect_android_run_id }}
+      android_voice_only: ${{ inputs.android_voice_only }}
