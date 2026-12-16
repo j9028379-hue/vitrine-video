@@ -149,6 +149,7 @@ class MainActivity : AppCompatActivity() {
     // Final player overlay views
     private lateinit var finTitle: TextView
     private lateinit var finSubtitle: TextView
+    private lateinit var finOutputStatusText: TextView
     private lateinit var finTextureView: TextureView
     private lateinit var finPlayPauseBtn: Button
     private lateinit var finSeekBar: SeekBar
@@ -906,6 +907,16 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(8), 0, dp(8), dp(12))
         }
         finBodyContainer.addView(finSubtitle)
+        finOutputStatusText = TextView(this).apply {
+            visibility = View.GONE
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#14265D"))
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FFF0D8", "#F3C690", radiusDp = 16)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        finBodyContainer.addView(finOutputStatusText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) })
 
         val playerFrame = FrameLayout(this).apply {
             background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
@@ -975,7 +986,8 @@ class MainActivity : AppCompatActivity() {
         }
         finBodyContainer.addView(
             finCreditText,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+            3,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
         )
 
         finReplaySoundBtn = Button(this).apply {
@@ -1686,6 +1698,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File) {
         showOverlay(OverlayState.FINAL_PLAYER)
+        finOutputStatusText.visibility = View.GONE
         // Merchant-facing name, never the internal template id.
         finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
         finSubtitle.text = if (fr()) {
@@ -1797,7 +1810,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setFinalOutputStatus(status: String, extra: JSONObject = JSONObject()) {
+        if (!::finOutputStatusText.isInitialized) return
+        val english = !fr()
+        val app = extra.optString("appLabel").takeIf { it.isNotBlank() }
+        val message = when (status) {
+            "share_opening" -> if (english) "Share sheet opened. Delivery is not confirmed." else "Fenêtre de partage ouverte. La livraison n’est pas confirmée."
+            "share_selected" -> if (english) "Selected app: ${app ?: "the selected app"}. Delivery is not confirmed." else "Application sélectionnée : ${app ?: "l’application choisie"}. La livraison n’est pas confirmée."
+            "share_unknown" -> if (english) "Share outcome unknown. No delivery is claimed; no credit was used." else "Résultat du partage inconnu. Aucune livraison n’est affirmée ; aucun crédit n’a été débité."
+            "saved" -> if (english) "Saved to your phone. The private in-app video is kept." else "Vidéo enregistrée sur ton téléphone. La copie privée dans l’application est conservée."
+            "failed" -> if (english) "The operation failed. No credit was used." else "L’opération a échoué. Aucun crédit n’a été débité."
+            else -> null
+        }
+        finOutputStatusText.text = message.orEmpty()
+        finOutputStatusText.visibility = if (message == null) View.GONE else View.VISIBLE
+    }
+
     private fun notifyWebOutputResult(status: String, extra: JSONObject = JSONObject()) {
+        if (overlayState == OverlayState.FINAL_PLAYER) {
+            if (status == "no_credit" || status == "offline") {
+                // Reveal the real web Pass/network screens, which are beneath the
+                // native player layer. The rendered MP4 remains in private storage.
+                finOutputStatusText.visibility = View.GONE
+                mediaPlayer.pause()
+                showOverlay(OverlayState.NONE)
+            } else {
+                setFinalOutputStatus(status, extra)
+            }
+        }
         val result = JSONObject(extra.toString()).apply {
             put("status", status)
             put("entitlement", entitlementJson())
@@ -1818,10 +1858,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestVideoSave() {
         if (pendingSaveOperationId != null) return
-        if (!hasValidatedNetwork()) {
-            notifyWebOutputResult("offline")
-            return
-        }
         val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
         if (source == null) {
             notifyWebOutputResult("failed")
@@ -1831,6 +1867,11 @@ class MainActivity : AppCompatActivity() {
         val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(source))
         if (reservation.status == "no_credit") {
             notifyWebOutputResult("no_credit")
+            return
+        }
+        if (!hasValidatedNetwork()) {
+            localTestEntitlements.finishOperation(operationId, success = false)
+            notifyWebOutputResult("offline")
             return
         }
         pendingSaveOperationId = operationId
@@ -1931,10 +1972,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestVideoShare() {
         if (pendingShareOperationId != null) return
-        if (!hasValidatedNetwork()) {
-            notifyWebOutputResult("offline")
-            return
-        }
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
         if (file == null) {
             notifyWebOutputResult("failed")
@@ -1944,6 +1981,11 @@ class MainActivity : AppCompatActivity() {
         val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(file))
         if (reservation.status == "no_credit") {
             notifyWebOutputResult("no_credit")
+            return
+        }
+        if (!hasValidatedNetwork()) {
+            localTestEntitlements.finishOperation(operationId, success = false)
+            notifyWebOutputResult("offline")
             return
         }
         try {
@@ -2023,6 +2065,7 @@ class MainActivity : AppCompatActivity() {
     private fun openFinalPreviewFromWeb() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         showOverlay(OverlayState.FINAL_PLAYER)
+        finOutputStatusText.visibility = View.GONE
         finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
         finSubtitle.text = if (fr()) {
             "Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement."

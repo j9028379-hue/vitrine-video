@@ -315,13 +315,11 @@
   }
 
   function showNetworkScreen(returnTo) {
+    // Let native entitlement checks run first so an exhausted-credit message is
+    // never hidden by the FINAL_PLAYER overlay or replaced by an offline screen.
+    // MainActivity reports offline after reserving (and releasing) without debit.
     state.outputReturnScreen = returnTo || activeScreenId();
-    if (has("getValidatedNetwork")) {
-      const online = bridge.getValidatedNetwork();
-      if (online) return true;
-    }
-    goTo("s-no-network", false);
-    return false;
+    return true;
   }
 
   function retryNetwork() {

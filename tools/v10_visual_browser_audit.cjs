@@ -137,7 +137,16 @@ async function main() {
         assert.equal(await presentationCards.evaluateAll((cards) => cards.every((card) => getComputedStyle(card.querySelector(".adaptive-showcase-photo")).backgroundImage !== "none")), true, "separate commerce scene crops must be visible rather than a flattened screenshot");
         await presentationCards.first().waitFor({ state: "visible" });
         assert.equal(await presentationCards.first().isVisible(), true, "real interactive example cards must be visible");
+        const fullMascot = page.locator("#s-presentation-commerce .adaptive-showcase-photo-full");
+        assert.equal(await fullMascot.count(), 1, "the commerce scene must show the official isolated presenter image as a complete portrait");
+        assert.equal(await fullMascot.evaluate((node) => getComputedStyle(node).backgroundSize), "contain", "the commerce presenter must not be cropped by cover scaling");
         await snap("presentation-commerce");
+        const commerceNextBeforeAudio = await page.locator("#com-next").boundingBox();
+        await page.locator("#com-pres-hot").click();
+        await page.waitForFunction(() => document.querySelector("#com-track")?.hidden === false, null, { timeout: 10000 });
+        const commerceNextDuringAudio = await page.locator("#com-next").boundingBox();
+        assert.ok(commerceNextBeforeAudio && commerceNextDuringAudio && Math.abs(commerceNextBeforeAudio.y-commerceNextDuringAudio.y)<1, "commerce Suivant must not move when playback controls appear");
+        assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-secteur-commerce.mp3`)), "the localized official Commerce narration must play from its separate command");
         const presentationBox = await page.locator("#s-presentation-commerce .adaptive-page").boundingBox();
         assert.ok(presentationBox && presentationBox.x >= -1 && presentationBox.x + presentationBox.width <= size.width + 1, "adaptive screen must stay inside the viewport width");
         await presentationCards.first().click();
@@ -165,10 +174,13 @@ async function main() {
         assert.equal(await page.locator("#s-montre #montre-hot").isVisible(), true, "the original real narration action must remain visible");
         assert.equal(await page.locator("#s-montre #montre-next").isVisible(), true, "the original real next action must remain visible");
         assert.equal(await page.locator("#s-montre .presentation-img").isVisible(), false, "the flattened poster and its invisible touch zones must not be rendered");
+        const nextBeforeAudio = await page.locator("#montre-next").boundingBox();
         await page.locator("#montre-hot").click();
         await page.waitForFunction(() => document.querySelector("#montre-track")?.hidden === false, null, { timeout: 10000 });
+        const nextDuringAudio = await page.locator("#montre-next").boundingBox();
+        assert.ok(nextBeforeAudio && nextDuringAudio && Math.abs(nextBeforeAudio.y-nextDuringAudio.y)<1, "Suivant must stay fixed when audio transport controls appear");
         assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-montre-t2.mp3`)), "the official localized template voice must be requested when the real listen button is tapped");
-        results.push(`${size.id}/${language}: real Listen action opened transport and requested the official localized T2 voice`);
+        results.push(`${size.id}/${language}: real Play command opened the transport and requested the official localized T2 voice`);
         await page.locator("#montre-toggle").click();
         await page.locator("#montre-next").click();
         assert.equal(await activeId(), "s-questions");
@@ -210,6 +222,16 @@ async function main() {
         // No camera capture occurs in this browser.
         await page.evaluate(() => { const ui = window.__vitrineOfficial; ui.flow.stage = "review"; ui.renderFlow(); });
         assert.ok(await page.locator("#flow-next").count());
+        assert.equal(await page.locator("#flow-recap-btn").isVisible(), true, "scene 1 audio command must be visible before the video review action");
+        assert.doesNotMatch(await page.locator("#flow-recap-btn").innerText(), /ÉCOUTER|LISTEN/);
+        const reviewNextBefore = await page.locator("#flow-next").boundingBox();
+        await page.locator("#flow-recap-btn").click();
+        await page.waitForTimeout(80);
+        assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-recap-scene1.mp3`)), "scene 1 review command must request the localized recap audio");
+        const reviewNextAfter = await page.locator("#flow-next").boundingBox();
+        assert.ok(reviewNextBefore && reviewNextAfter && Math.abs(reviewNextBefore.y-reviewNextAfter.y)<1, "scene review next action must remain fixed while its audio plays");
+        await page.locator("#flow-recap-btn").click();
+        await page.waitForTimeout(40);
         await snap("scene-1-review-layout");
         await page.locator("#flow-next").click();
         await page.waitForTimeout(50);
@@ -268,7 +290,22 @@ async function main() {
           await goTo("s-formats-beaute");
           assert.equal(await page.locator("#s-formats-beaute .adaptive-category-banner").innerText(), language === "fr" ? fr : en, `${specialty} template screen must retain its selected specialty label`);
           assert.ok((await page.locator("#s-formats-beaute .adaptive-option-photo").first().evaluate((node) => getComputedStyle(node).backgroundImage)).includes(expectedTemplatePhoto), `${specialty} template cards must use the same specialty’s image set`);
+          assert.deepEqual(await page.locator("#s-formats-beaute .adaptive-option-title").allInnerTexts(), language === "fr"
+            ? ["Ton travail", "Présente ton salon", "Visite guidée du salon"]
+            : ["Your work", "Show your salon", "Guided salon tour"], "beauty formats must use the official localized labels, never internal template IDs");
+          assert.equal(await page.locator("#s-formats-beaute .adaptive-option").evaluateAll((cards) => cards.some((card) => /T[124]/.test(card.innerText))), false, "beauty screen must not display legacy template labels");
           await snap(`formats-beaute-${specialty}`);
+          if (specialty === "coiffeur") {
+            for (const [code, audioName] of [["b1", "vo-presentation-coiffeur.mp3"], ["b2", "vo-presentation-coiffeuse.mp3"], ["b4", "vo-presentation-esth.mp3"]]) {
+              await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
+              await page.waitForTimeout(120);
+              assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}${audioName}`)), `${code} must request its associated official ${language.toUpperCase()} voice`);
+              await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
+            }
+            await page.locator('#s-formats-beaute [data-format="b1"]').click();
+            assert.equal(await activeId(), "s-montre", "one format-card tap must select and continue without a hidden second-tap audio action");
+            assert.equal(await page.evaluate(() => window.__vitrineOfficial.state.format), "b1");
+          }
         }
 
         await goTo("s-abonnement");

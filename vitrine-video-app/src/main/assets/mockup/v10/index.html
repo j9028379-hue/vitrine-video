@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="v10-booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -114,7 +114,8 @@ body{
   background: linear-gradient(180deg, #FFFAF7 0%, #FFF6F1 55%, #FFF3EC 100%);
   overflow:hidden;
 }
-.screen.is-active{ opacity:1; visibility:visible; transform:none; z-index:2; }
+  .screen.is-active{ opacity:1; visibility:visible; transform:none; z-index:2; }
+  html.v10-booting .screen{transition:none!important;}
 
 .scroll{
   flex:1; min-height:0;
@@ -816,7 +817,8 @@ html.is-native-app .caption{display:none;}
 .review-media-actions svg{ width:23px; height:23px; }
 .review-media-actions button.is-active{ background:#FFF0E4; border-color:#FF9D52; }
 /* Bouton « Écouter l'audio » du résultat de la scène 1 (encouragement + consigne) */
-.review-audio-btn{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:56px; margin-top:12px; padding:10px 14px; border:0; border-radius:999px; background:linear-gradient(180deg,#FE8A03 0%,#FD4101 100%); color:#fff; font:800 16px/1 inherit; letter-spacing:.5px; box-shadow:0 10px 22px rgba(240,80,0,.26); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.review-audio-row{ margin:4px 0 8px; }
+.review-audio-btn{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:46px; margin:0; padding:8px 14px; border:0; border-radius:999px; background:linear-gradient(180deg,#FE8A03 0%,#FD4101 100%); color:#fff; font:800 15px/1 inherit; letter-spacing:.5px; box-shadow:0 10px 22px rgba(240,80,0,.26); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .review-audio-btn svg{ width:22px; height:22px; flex:0 0 22px; }
 .review-audio-btn.is-playing{ background:linear-gradient(180deg,#0B1650 0%,#14265D 100%); box-shadow:0 10px 22px rgba(11,22,80,.26); }
 .review-audio-btn:focus-visible{ outline:3px solid #FFB37A; outline-offset:2px; }
@@ -2090,12 +2092,12 @@ html.is-native-app .caption{display:none;}
       "formats.r3.desc": "Découvre la préparation en cuisine.",
       "formats.r4.title": "Formule, combo et offre",
       "formats.r4.desc": "Présente tes formules et combos.",
-      "formats.b1.title": "T1",
-      "formats.b1.desc": "Montre l'avant, le geste, le détail et le résultat.",
-      "formats.b2.title": "T2",
-      "formats.b2.desc": "4 prises · 12 écrans",
-      "formats.b4.title": "T4",
-      "formats.b4.desc": "4 prises · 12 écrans",
+      "formats.b1.title": "Ton travail",
+      "formats.b1.desc": "Montre une coiffure ou un soin que tu proposes.",
+      "formats.b2.title": "Présente ton salon",
+      "formats.b2.desc": "Présente ton salon et les services proposés.",
+      "formats.b4.title": "Visite guidée du salon",
+      "formats.b4.desc": "Fais découvrir ton espace et tes services.",
       "formats.soon": "Bientôt disponible",
       "specialty.pill": "Beauté & Coiffure",
       "specialty.title": "Quelle est votre spécialité ?",
@@ -2207,12 +2209,12 @@ html.is-native-app .caption{display:none;}
       "formats.r3.desc": "Discover the preparation in the kitchen.",
       "formats.r4.title": "Combo & Offer",
       "formats.r4.desc": "Present your set menus and combos.",
-      "formats.b1.title": "T1",
-      "formats.b1.desc": "Show the before, the gesture, the detail and the result.",
-      "formats.b2.title": "T2",
-      "formats.b2.desc": "4 shots · 12 screens",
-      "formats.b4.title": "T4",
-      "formats.b4.desc": "4 shots · 12 screens",
+      "formats.b1.title": "Your work",
+      "formats.b1.desc": "Show a hairstyle or treatment you offer.",
+      "formats.b2.title": "Show your salon",
+      "formats.b2.desc": "Introduce your salon and the services you offer.",
+      "formats.b4.title": "Guided salon tour",
+      "formats.b4.desc": "Show customers around your space and services.",
       "formats.soon": "Coming soon",
       "specialty.pill": "Hair & Beauty",
       "specialty.title": "What is your specialty?",
@@ -3023,28 +3025,32 @@ html.is-native-app .caption{display:none;}
     b4: audioSrc("assets/audio/vo-presentation-esth.mp3?v=1797500000")
   };
   const fmtAu = new Audio();
-  const fmtPlayed = Object.create(null);
-  $$("#s-formats-beaute [data-format]").forEach((btn)=>{
-    btn.addEventListener("click",()=>{
-      const f = btn.dataset.format;
-      if (!fmtPlayed[f]) {
-        fmtPlayed[f] = true;
-        try { fmtAu.pause(); } catch (e) {}
-        fmtAu.src = audioSrc(BEAUTE_VOICES[f]);
-        fmtAu.currentTime = 0;
-        fmtAu.play().catch(()=>{});
-        return;
-      }
-      selectFormat(f);
-    });
-  });
+  const formatAudioButtons=()=>$$('#s-formats-beaute [data-beauty-audio-format]');
+  function setFormatAudioButton(button,playing){
+    const english=state.lang==="en",symbol=document.createElement("span"),label=document.createElement("span");
+    symbol.setAttribute("aria-hidden","true");symbol.textContent=playing?"Ⅱ":"▶";
+    label.textContent=playing?"Pause":(english?"Play":"Lire");
+    button.replaceChildren(symbol,label);
+    button.setAttribute("aria-label",playing?(english?"Pause explanation":"Mettre en pause"):(english?"Play the explanation":"Lire les explications"));
+    button.setAttribute("aria-pressed",String(playing));
+  }
+  window.__vitrinePlayBeautyFormatAudio=button=>{
+    const code=button.dataset.beautyAudioFormat;
+    if(!BEAUTE_VOICES[code])return;
+    if(!fmtAu.paused&&fmtAu.dataset.format===code){fmtAu.pause();return;}
+    fmtAu.pause();fmtAu.dataset.format=code;
+    formatAudioButtons().forEach(other=>setFormatAudioButton(other,false));
+    fmtAu.src=audioSrc(BEAUTE_VOICES[code]);fmtAu.currentTime=0;
+    fmtAu.play().then(()=>setFormatAudioButton(button,true)).catch(()=>setFormatAudioButton(button,false));
+  };
+  fmtAu.addEventListener("play",()=>{const current=formatAudioButtons().find(button=>button.dataset.beautyAudioFormat===fmtAu.dataset.format);if(current)setFormatAudioButton(current,true);});
+  fmtAu.addEventListener("pause",()=>{const current=formatAudioButtons().find(button=>button.dataset.beautyAudioFormat===fmtAu.dataset.format);if(current)setFormatAudioButton(current,false);});
+  fmtAu.addEventListener("ended",()=>{const current=formatAudioButtons().find(button=>button.dataset.beautyAudioFormat===fmtAu.dataset.format);if(current)setFormatAudioButton(current,false);});
+  $$("#s-formats-beaute [data-format]").forEach(btn=>btn.addEventListener("click",()=>selectFormat(btn.dataset.format)));
   const fmtScreenEl = document.getElementById("s-formats-beaute");
   if (fmtScreenEl && window.MutationObserver) {
-    new MutationObserver(function () {
-      const active = fmtScreenEl.classList.contains("is-active");
-      if (active) { for (const k in fmtPlayed) fmtPlayed[k] = false; }
-      if (!active) { try { fmtAu.pause(); } catch (e) {} }
-    }).observe(fmtScreenEl, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(function () { if (!fmtScreenEl.classList.contains("is-active")) fmtAu.pause(); })
+      .observe(fmtScreenEl, { attributes: true, attributeFilter: ["class"] });
   }
   $$("#s-formats-resto [data-format]").forEach((btn)=>{
     btn.addEventListener("click",()=>selectFormat(btn.dataset.format));
@@ -3052,7 +3058,7 @@ html.is-native-app .caption{display:none;}
   function applyQuestionTemplate(){
     const fr=state.lang==="fr",t2=state.format==="t2",t3=state.format==="t3",t4=state.format==="t4";
     const isResto=["r1","r2","r3","r4"].includes(state.format);
-    /* Gabarits beauté T1, T2, T4 (b1, b2, b4) : contrats du dépôt vitrine-video-gabarits-t1-t4. T3 retiré du projet. */
+    /* Three official beauty formats are surfaced with service-specific labels; package IDs remain internal routing keys. */
     const isBeaute1=state.format==="b1",isBeaute2=state.format==="b2",isBeaute4=state.format==="b4";
     /* Affiche exactement les champs du gabarit (les autres sont masqués,
        pour qu'aucun champ d'un autre gabarit ne subsiste). */
@@ -3096,13 +3102,13 @@ html.is-native-app .caption{display:none;}
       {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",pfr:"+229 XX XX XX XX",pen:"+229 XX XX XX XX",required:false,hint:"Facultatif. Indique seulement un numéro que les clients peuvent voir.",hen:"Optional. Only add a number customers can see."},
       {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"What price do you want to display for this service?",pfr:"À partir de 2 500 FCFA",pen:"From 2,500 FCFA",required:false,hint:"Facultatif. Le prix est affiché tel que saisi ; précise « À partir de » uniquement si nécessaire.",hen:"Optional. The price is shown as entered; only say “From” if needed."}
     ]:isBeaute2?[
-      /* T2 : exactement les mêmes4 questions que T4 (désir du client). */
+      /* Salon presentation uses the four shared business-identification fields. */
       {id:"q-nom",fr:"Comment s’appelle ton activité ?",en:"What is your activity called?",pfr:"",pen:"",required:true},
       {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Which city do you work in?",pfr:"",pen:"",required:true},
       {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",pfr:"",pen:"",required:true},
       {id:"q-prix",fr:"À partir de combien coûtent vos services ?",en:"From how much do your services cost?",pfr:"Nos services commencent à partir de...",pen:"Our services start from...",required:false}]:isBeaute4?[
-      /* T4 (T4/coiffure-t4/formulaire/questions.json) : SEULEMENT 4 questions —
-         nom/lieu/téléphone obligatoires, prix facultatif (placeholder exact du contrat). */
+      /* Guided salon tour form: four fields only —
+         business/location/phone required, price optional (official placeholder retained). */
       {id:"q-nom",fr:"Comment s’appelle ton activité ?",en:"What is your activity called?",pfr:"",pen:"",required:true},
       {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Which city do you work in?",pfr:"",pen:"",required:true},
       {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",pfr:"",pen:"",required:true},
@@ -3435,8 +3441,7 @@ html.is-native-app .caption{display:none;}
        ont chacune leurs propres images pour tous les gabarits ;
      - voix off : Coiffeur et Coiffeuse partagent la même liste, Esthéticienne a
        la sienne ;
-     - T4 (b4) : les trois spécialités partagent la même voix off (banque "commun"),
-       les images restant propres à chaque spécialité. */
+     - The guided-tour format shares one voice bank across specialties; images remain specialty-specific. */
   const imageBank=()=>/^b[124]$/.test(flow.template)?(state.specialty||"coiffeur"):null;
   const audioBank=()=>{
     if(!/^b[1-4]$/.test(flow.template))return null;
@@ -3734,22 +3739,22 @@ html.is-native-app .caption{display:none;}
       const recapPlay=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9zM16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>`;
       const recapPause=`<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
       const recapRow=flow.scene===0
-        ? `<div class="review-audio-row"><audio class="scene-audio-source" id="flow-recap-audio" data-audio-fr="assets/audio/vo-recap-scene1.mp3?v=1797600000" src="${audioSrc("assets/audio/vo-recap-scene1.mp3?v=1797600000")}" preload="none"></audio><button class="review-audio-btn" id="flow-recap-btn" type="button" aria-label="${fr?"Écouter l'audio":"Listen to the audio"}" data-aria-fr="Écouter l'audio" data-aria-en="Listen to the audio"><span id="flow-recap-icon">${recapPlay}</span><span id="flow-recap-label">${fr?"ÉCOUTER L'AUDIO":"LISTEN TO THE AUDIO"}</span></button></div>`
+        ? `<div class="review-audio-row"><audio class="scene-audio-source" id="flow-recap-audio" data-audio-fr="assets/audio/vo-recap-scene1.mp3?v=1797600000" src="${audioSrc("assets/audio/vo-recap-scene1.mp3?v=1797600000")}" preload="none"></audio><button class="review-audio-btn" id="flow-recap-btn" type="button" aria-label="${fr?"Lire la consigne audio":"Play the audio instruction"}" data-aria-fr="Lire la consigne audio" data-aria-en="Play the audio instruction"><span id="flow-recap-icon">${recapPlay}</span><span id="flow-recap-label">${fr?"LIRE LA CONSIGNE":"PLAY INSTRUCTION"}</span></button></div>`
         : "";
       root.innerHTML=`<div class="review-scroll">${header}
         <div class="review-title-row"><span class="review-clapper">${clap}</span><h1 class="review-title">${fr?"Regarde ta vidéo":"Watch your video"}</h1><span class="review-sparks">✳</span></div>
         <div class="review-summary"><span class="review-summary-icon">${camera}</span><span class="review-summary-text">${fr?`Scène ${flow.scene+1} : ${safe(s.title)} · Ta vidéo : ${s.dur} s`:`Scene ${flow.scene+1}: ${safe(s.title)} · Your video: ${s.dur} sec`}</span><span class="review-format">9:16</span></div>
+        ${recapRow}
         <div class="review-player" aria-label="${fr?"Aperçu vidéo vertical 9:16, noir, en attente de la caméra":"Vertical 9:16 black video preview, awaiting camera connection"}">
           <button class="review-play" id="flow-play" type="button" data-aria-fr="Lecture" data-aria-en="Play"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg></button>
           <div class="review-controls"><span>00:00</span><div class="review-track"><i></i></div><span>00:${String(s.dur).padStart(2,"0")}</span><button class="review-fullscreen" type="button" data-aria-fr="Plein écran" data-aria-en="Full screen">⛶</button></div>
         </div>
-        ${recapRow}
         <div class="review-media-actions"><button id="flow-sound" type="button"><span>${speaker}</span>${fr?"Revoir avec le son":"Watch with sound"}</button><button id="flow-pause" type="button"><span>${pauseIcon}</span>${fr?"Pause":"Pause"}</button></div>
       </div><div class="review-footer"><button class="review-redo" id="flow-redo" type="button"><span>↻</span>${fr?"REFAIRE":"RETAKE"}</button><button class="btn btn--primary review-next" id="flow-next" type="button">${flow.scene===3?(fr?"PASSER AU MONTAGE":"GO TO EDITING"):(fr?"SCÈNE SUIVANTE":"NEXT SCENE")}<span class="review-arrow">→</span></button></div>`;
       /* Bouton « Écouter l'audio » (scène 1) : lecture / pause de l'encouragement. */
       const recapAu=$("#flow-recap-audio"),recapBtn=$("#flow-recap-btn"),recapIcon=$("#flow-recap-icon"),recapLabel=$("#flow-recap-label");
       if(recapAu&&recapBtn){
-        const recapIdle=fr?"ÉCOUTER L'AUDIO":"LISTEN TO THE AUDIO";
+        const recapIdle=fr?"LIRE LA CONSIGNE":"PLAY INSTRUCTION";
         const recapStop=fr?"PAUSE":"PAUSE";
         const syncRecap=()=>{
           const playing=!recapAu.paused&&!recapAu.ended;
@@ -3869,6 +3874,9 @@ html.is-native-app .caption{display:none;}
     /* No motion intro: first launch goes straight to language selection.
        Native session restoration runs independently and may restore an in-progress session. */
     goTo("s-lang", false);
+    if(document.documentElement.classList.contains("v10-booting")){
+      requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("v10-booting")));
+    }
   }
 
   $("#replay").addEventListener("click", boot);
@@ -3902,7 +3910,7 @@ html.is-native-app .caption{display:none;}
 })();
 </script>
 
-<div id="build-badge" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#101418;color:#7CFFB2;font:12px/1.4 ui-monospace,monospace;padding:4px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.9;pointer-events:none" data-i18n="badge.build">v4 · questions T2 = T4 · 2 déc</div>
+<div id="build-badge" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#101418;color:#7CFFB2;font:12px/1.4 ui-monospace,monospace;padding:4px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.9;pointer-events:none" data-i18n="badge.build">v10 · interface adaptée</div>
 <script src="adaptive-v10-ui.js" defer></script>
 <script src="android-v10-bridge.js" defer></script>
 </body>

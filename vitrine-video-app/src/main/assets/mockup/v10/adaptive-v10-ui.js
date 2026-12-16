@@ -242,7 +242,10 @@
     if (!track) return;
     track.classList.add("adaptive-audio");
     normalizeAdaptiveControl(track);
-    parent.appendChild(track);
+    const slot=document.createElement("div");
+    slot.className="adaptive-audio-slot";
+    slot.appendChild(track);
+    parent.appendChild(slot);
   }
   function formatOption(node, key, code, iconName) {
     addCard(node, node.parentElement, { titleKey: `formats.${key}.title`, descKey: `formats.${key}.desc`, code, icon: iconName });
@@ -280,8 +283,8 @@
         audio.classList.remove("presentation-hot", "res-hot");
         normalizeAdaptiveControl(audio);
         audio.classList.add("adaptive-secondary", "adaptive-official-audio");
-        audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Listen to the audio" : "Écouter l’audio");
-        audio.replaceChildren(icon("play"), text("span", "Écouter l’audio", "Listen to the audio"));
+        audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Play the presentation" : "Lire la présentation");
+        audio.replaceChildren(icon("play"), text("span", "Lire la présentation", "Play the presentation"));
         p.main.appendChild(audio);
       }
       addTrack(p.controls.find((x) => x.id === "pres-track"), p.main);
@@ -378,13 +381,27 @@
         const title = translate(`formats.${subKey}.title`);
         const image={fr:cropByCode[code],en:cropByCode[code],size:"cover",altFr:title,altEn:title};
         if(code.startsWith("b")) image.specialtySources=Object.fromEntries(Object.entries(beautyCrops).map(([specialty,rows])=>[specialty,rows[code]]));
+        const choice=document.createElement("div"); choice.className="adaptive-template-choice";
+        list.appendChild(choice);
         const commerceCopy={
           t1:{titleFr:"Présente tes produits",titleEn:"Present your products"},
           t2:{titleFr:"Montre tes nouveaux articles",titleEn:"Show your new arrivals"},
           t3:{titleFr:"Montre comment utiliser ton produit",titleEn:"Show how to use your product"},
           t4:{titleFr:"Mets en avant tes promotions",titleEn:"Feature your promotions"},
         }[code];
-        addCard(btn,list,commerceCopy?{...commerceCopy,ctaFr:"Choisir",ctaEn:"Choose",image}:{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image});
+        const beautyCopy={
+          b1:{titleFr:"Ton travail",titleEn:"Your work",descFr:"Montre une coiffure ou un soin que tu proposes.",descEn:"Show a hairstyle or treatment you offer."},
+          b2:{titleFr:"Présente ton salon",titleEn:"Show your salon",descFr:"Présente ton salon et les services proposés.",descEn:"Introduce your salon and the services you offer."},
+          b4:{titleFr:"Visite guidée du salon",titleEn:"Guided salon tour",descFr:"Fais découvrir ton espace et tes services.",descEn:"Show customers around your space and services."},
+        }[code];
+        addCard(btn,choice,commerceCopy?{...commerceCopy,ctaFr:"Choisir",ctaEn:"Choose",image}:beautyCopy?{...beautyCopy,ctaFr:"Choisir",ctaEn:"Choose",image}:{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image});
+        if(id==="s-formats-beaute"){
+          const preview=document.createElement("button"); preview.type="button"; preview.className="adaptive-format-audio"; preview.dataset.beautyAudioFormat=code;
+          preview.append(icon("play"),text("span","Lire","Play"));
+          preview.setAttribute("aria-label",document.documentElement.lang==="en"?`Play ${beautyCopy.titleEn} explanation`:`Lire les explications : ${beautyCopy.titleFr}`);
+          preview.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();window.__vitrinePlayBeautyFormatAudio?.(preview);});
+          choice.appendChild(preview);
+        }
       });
       p.main.appendChild(list);
     });
@@ -414,6 +431,7 @@
       const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
       const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
       photo.style.backgroundImage=`url(\"${photoSource}\")`;
+      if(cfg.id==="s-presentation-commerce"&&item.photo===cfg.cards[2].photo) photo.classList.add("adaptive-showcase-photo-full");
       if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
       photo.setAttribute("aria-hidden","true");
       const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
@@ -422,7 +440,7 @@
     });
     p.main.appendChild(cards);
     const audio=p.controls.find(x=>x.id===cfg.audio);
-    if(audio){audio.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(audio);audio.classList.add("adaptive-primary"); const label=text("span",audio.dataset.ariaFr,audio.dataset.ariaEn); audio.replaceChildren(icon("play"),label); p.footer.appendChild(audio);}
+    if(audio){audio.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(audio);audio.classList.add("adaptive-primary"); const label=text("span","Lire les explications","Play the explanations"); audio.replaceChildren(icon("play"),label); audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Play the explanations":"Lire les explications"); p.footer.appendChild(audio);}
     addTrack(p.controls.find(x=>x.id===cfg.track),p.footer);
     const next=p.controls.find(x=>x.id===cfg.next); if(next)addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
   });
@@ -466,7 +484,7 @@
         listen.classList.remove("presentation-hot","res-hot");
         normalizeAdaptiveControl(listen);
         listen.classList.add("adaptive-primary","adaptive-template-listen");
-        listen.replaceChildren(icon("audio"),text("span","Écouter","Listen"));
+        listen.replaceChildren(icon("audio"),text("span","Lire la consigne","Play instruction"));
         p.footer.appendChild(listen);
       }
       addTrack(p.controls.find(x=>x.id==="montre-track"),p.footer);
@@ -541,7 +559,7 @@
         audioButton.classList.remove("presentation-hot", "res-hot");
         normalizeAdaptiveControl(audioButton);
         audioButton.classList.add("adaptive-secondary");
-        audioButton.replaceChildren(icon("play"),text("span","Écouter l’audio","Listen to the audio"));
+        audioButton.replaceChildren(icon("play"),text("span","Lire l’explication","Play the explanation"));
         p.footer.appendChild(audioButton);
       }
     }
@@ -643,14 +661,20 @@
     adaptiveQueryAll('[data-adaptive-key]').forEach(el=>{el.innerHTML=translate(el.dataset.adaptiveKey);});
     adaptiveQueryAll('[data-adaptive-fr]').forEach(el=>{el.textContent=document.documentElement.lang==="en"?el.dataset.adaptiveEn:el.dataset.adaptiveFr;});
     const english=document.documentElement.lang==="en";
+    adaptiveQueryAll("#s-formats-beaute [data-beauty-audio-format]").forEach(button=>{
+      const playing=button.getAttribute("aria-pressed")==="true",label=button.children[1];
+      if(label)label.textContent=playing?"Pause":(english?"Play":"Lire");
+      button.setAttribute("aria-label",playing?(english?"Pause explanation":"Mettre en pause"):(english?"Play the explanation":"Lire les explications"));
+    });
     adaptiveQueryAll(".adaptive-showcase-card").forEach(el=>el.setAttribute("aria-label",english?el.dataset.showcaseAriaEn:el.dataset.showcaseAriaFr));
+    adaptiveQueryAll("#s-presentation-commerce #com-pres-hot, #s-presentation-resto #resto-pres-hot, #s-presentation-beaute #beaute-pres-hot").forEach(button=>button.setAttribute("aria-label",english?"Play the explanations":"Lire les explications"));
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
     const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
     if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
-    if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the audio":"Écouter l’audio");
+    if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Play the presentation":"Lire la présentation");
     const introNext=adaptiveQuery("#s-intro #intro-next");
     if(introNext)introNext.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
     // Keep the selected beauty specialty visible in its category pill and

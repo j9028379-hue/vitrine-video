@@ -27,6 +27,14 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 .adaptive-reference-callout { margin:8px 0 13px; padding:12px 15px; border-radius:19px; color:#15204F; background:#FFF0E4; font-weight:650; line-height:1.35; }
 .adaptive-sector-list,.adaptive-specialty-list,.adaptive-template-list { gap:13px; }
 .adaptive-template-list .adaptive-option { min-height:114px; }
+.adaptive-template-choice { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.adaptive-template-choice .adaptive-option { width:100%; }
+.adaptive-format-audio { display:flex; min-height:30px; align-items:center; justify-content:flex-end; gap:6px; align-self:flex-end; padding:3px 10px; border:1px solid #F2DED2; border-radius:999px; color:#14265D; background:#fff; font:inherit; font-size:11px; line-height:1; font-weight:750; cursor:pointer; }
+.adaptive-format-audio > span:first-child { color:#F45100; font-size:14px; }
+#s-formats-beaute .adaptive-option { min-height:98px; }
+#s-formats-beaute .adaptive-option-photo { height:80px; flex-basis:clamp(88px,27vw,112px); width:clamp(88px,27vw,112px); }
+#s-formats-beaute .adaptive-option-desc { line-height:1.2; }
+#s-formats-beaute .adaptive-option-cta { padding-top:4px; padding-bottom:4px; }
 .adaptive-template-list .adaptive-option-photo { flex-basis:clamp(92px,28vw,118px); width:clamp(92px,28vw,118px); height:96px; border-radius:16px; }
 .adaptive-template-list .adaptive-option-copy { gap:4px; }
 .adaptive-template-list .adaptive-option-cta { margin-top:2px; }
@@ -48,12 +56,25 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 .adaptive-showcase-card { display:flex; align-items:center; gap:12px; width:100%; min-height:100px; padding:9px; border:1px solid #F2DED2; border-radius:21px; color:#101B52; background:#fff; box-shadow:0 7px 18px rgba(160,74,16,.08); text-align:left; font:inherit; cursor:pointer; }
 .adaptive-showcase-card:focus-visible { outline:3px solid #14265D; outline-offset:2px; }
 .adaptive-showcase-photo { display:block; flex:0 0 clamp(104px,35vw,144px); width:clamp(104px,35vw,144px); height:86px; border-radius:15px; background-color:#FFF0E4; background-position:center; background-size:cover; }
+.adaptive-showcase-photo-full { flex-basis:74px; width:74px; height:96px; background-color:#FFF0E4; background-position:center 34%; background-size:contain; background-repeat:no-repeat; }
+.adaptive-reference-presentation .adaptive-showcase-card { min-height:92px; padding:7px; gap:9px; }
+.adaptive-reference-presentation .adaptive-showcase-card:has(.adaptive-showcase-photo-full) { min-height:110px; }
+.adaptive-reference-presentation .adaptive-showcase-photo { height:74px; }
+.adaptive-reference-presentation .adaptive-showcase-photo-full { height:96px; }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-title { margin-top:2px; margin-bottom:3px; font-size:clamp(22px,5.8vw,29px); }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-reference-callout { margin:4px 0 8px; padding:9px 12px; }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-showcase-list { gap:8px; padding-bottom:5px; }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-showcase-copy { gap:3px; }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-showcase-copy > span:not(.adaptive-option-cta) { font-size:11px; line-height:1.2; }
+#s-presentation-commerce.adaptive-reference-presentation .adaptive-option-cta { margin-top:1px; padding:4px 12px; font-size:11px; }
 .adaptive-showcase-copy { display:flex; flex:1; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; }
 .adaptive-showcase-copy strong { color:#0A1550; font-size:clamp(15px,4.2vw,19px); line-height:1.15; font-weight:850; }
 .adaptive-showcase-copy > span:not(.adaptive-option-cta) { color:#3A4571; font-size:12px; line-height:1.28; }
 .adaptive-reference-presentation .adaptive-title { margin-top:7px; font-size:clamp(23px,6.2vw,31px); }
 .adaptive-reference-presentation .adaptive-reference-callout { margin:6px 0 11px; }
-.adaptive-reference-presentation .adaptive-footer { padding-top:7px; }
+.adaptive-reference-presentation .adaptive-footer { position:relative; padding-top:7px; }
+.adaptive-reference-presentation .adaptive-footer .adaptive-audio-slot { position:absolute; z-index:2; top:7px; left:20px; right:20px; flex:none; width:auto; height:52px; min-height:0; pointer-events:none; }
+.adaptive-reference-presentation .adaptive-footer .adaptive-audio-slot .adaptive-audio:not([hidden]) { pointer-events:auto; }
 .adaptive-reference-presentation .adaptive-audio { margin-top:0; }
 .adaptive-sector-list .adaptive-option-cta,.adaptive-specialty-list .adaptive-option-cta { margin-top:1px; }
 .adaptive-title { margin:14px 0 6px; color:#0A1550; font-size:clamp(25px,6.5vw,34px); font-weight:850; letter-spacing:-.65px; line-height:1.12; text-wrap:balance; }
@@ -88,6 +109,8 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 .adaptive-secondary { color:#14265D; border:1px solid #D9DDED; background:#fff; }
 .adaptive-primary svg,.adaptive-secondary svg { width:22px; height:22px; flex:0 0 22px; }
 .adaptive-footer .adaptive-secondary { margin-top:9px; }
+.adaptive-audio-slot { display:flex; flex:0 0 52px; width:100%; min-height:52px; align-items:center; justify-content:center; }
+.adaptive-audio-slot .adaptive-audio { margin:0!important; }
 .adaptive-audio { position:static!important; inset:auto!important; display:flex!important; width:100%; min-height:52px; align-items:center; gap:6px; margin:8px 0 0; padding:6px 10px; border-radius:18px!important; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 17px rgba(240,79,0,.25)!important; }
 /* Author styles with !important must still honour the native hidden state. */
 .adaptive-audio[hidden] { display:none!important; }
@@ -140,6 +163,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-intro .adaptive-official-intro .adaptive-footer { padding:8px 18px calc(14px + env(safe-area-inset-bottom)); background:#fff; }
 #s-intro .adaptive-official-intro .adaptive-official-audio { order:4; min-height:58px; margin:8px 0 10px; color:#fff; border:0; background:linear-gradient(100deg,#FF8A00,#F23800); font-size:17px; }
 #s-intro .adaptive-official-intro .adaptive-audio { order:4; }
+#s-intro .adaptive-official-intro .adaptive-audio-slot { order:4; }
 #s-intro .adaptive-official-intro .adaptive-official-audio svg { flex:0 0 24px; width:24px; height:24px; }
 #s-intro .adaptive-official-intro > .adaptive-scroll > button.adaptive-official-next { order:5; width:72%!important; min-height:54px; align-self:center; color:#101B52; border:2px solid #101B52; background:#fff; box-shadow:none; }
 #s-intro .adaptive-official-intro .adaptive-official-next svg { width:24px; height:24px; flex:0 0 24px; color:#F15A00; }
@@ -167,6 +191,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-montre .adaptive-template-bubble-bottom { position:relative; margin-top:3px; color:#E92F25; font-size:clamp(18px,5.1vw,24px); line-height:.97; font-weight:900; font-style:italic; }
 #s-montre .adaptive-template-bubble-bottom::after { content:""; display:block; width:74%; height:3px; margin:7px auto 0; border-radius:999px; background:#EA3D25; transform:rotate(-3deg); }
 #s-montre .adaptive-template-preview > .adaptive-footer { position:relative; z-index:2; padding:0 16px calc(7.5vh + env(safe-area-inset-bottom)); background:#fff; }
+#s-montre .adaptive-template-preview .adaptive-audio-slot { flex-basis:48px; min-height:48px; }
 #s-montre .adaptive-template-listen { position:relative; z-index:1; min-height:clamp(58px,7.8vh,74px); border:4px solid #fff; outline:2px solid #F45A00; border-radius:999px; font-size:clamp(20px,6vw,28px); font-weight:900; box-shadow:0 5px 0 #D92D1D; }
 #s-montre .adaptive-template-listen svg { width:30px; height:30px; }
 #s-montre .adaptive-template-preview .adaptive-secondary { position:relative!important; z-index:1; min-height:clamp(50px,6.7vh,64px); margin-top:6.2vh; border:2px solid #1542AD; border-radius:999px; font-size:clamp(18px,5vw,23px); font-weight:850; }

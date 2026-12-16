@@ -67,6 +67,23 @@ class LocalTestEntitlementStoreTest {
     }
 
     @Test
+    fun saveFirstThenShareAfterRestartIsFreeForTheSameVideo() {
+        val dir = Files.createTempDirectory("vitrine-video-save-first").toFile()
+        val stateFile = dir.resolve("state.properties")
+        val videoId = "same-video-save-first-01"
+        val firstProcess = LocalTestEntitlementStore(stateFile)
+        assertEquals("gift", firstProcess.beginOutput("save-first-operation-001", videoId).source)
+        assertTrue(firstProcess.finishOperation("save-first-operation-001", success = true))
+        assertEquals(2, firstProcess.snapshot().creditsRemaining)
+
+        val afterRestart = LocalTestEntitlementStore(stateFile)
+        assertEquals("free", afterRestart.beginOutput("share-after-restart-001", videoId).source)
+        assertTrue(afterRestart.finishOperation("share-after-restart-001", success = true))
+        assertEquals(2, afterRestart.snapshot().creditsRemaining)
+        assertEquals("gift", afterRestart.beginOutput("distinct-video-output-001", "distinct-video-after-restart-01").source)
+    }
+
+    @Test
     fun failedConcurrentOutputDoesNotConsumeAndSuccessfulSiblingConsumesOnce() {
         val dir = Files.createTempDirectory("vitrine-video-pending").toFile()
         val store = LocalTestEntitlementStore(dir.resolve("state.properties"))

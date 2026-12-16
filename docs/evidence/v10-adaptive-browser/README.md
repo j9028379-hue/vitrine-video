@@ -173,7 +173,7 @@
 - [reference-large-en-result.png](./reference-large-en-result.png)
 
 ## Route checks
-- compact/fr: real Listen action opened transport and requested the official localized T2 voice
+- compact/fr: real Play command opened the transport and requested the official localized T2 voice
 - compact/fr: focused question visible with reduced-height keyboard viewport; scrollTop=755
 - compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/fr: s-film-intro visible controls=2
@@ -181,7 +181,7 @@
 - compact/fr: s-presentation-resto visible controls=6
 - compact/fr: s-formats-resto visible controls=5
 - compact/fr: s-presentation-beaute visible controls=6
-- compact/fr: s-formats-beaute visible controls=4
+- compact/fr: s-formats-beaute visible controls=7
 - compact/fr: s-abonnement visible controls=4
 - compact/fr: s-pays visible controls=16
 - compact/fr: s-abo-choix visible controls=5
@@ -192,7 +192,7 @@
 - compact/fr: s-result-express visible controls=5
 - compact/fr: s-result-pro visible controls=5
 - compact/fr: s-fin-abo visible controls=4
-- compact/en: real Listen action opened transport and requested the official localized T2 voice
+- compact/en: real Play command opened the transport and requested the official localized T2 voice
 - compact/en: focused question visible with reduced-height keyboard viewport; scrollTop=703
 - compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/en: s-film-intro visible controls=2
@@ -200,7 +200,7 @@
 - compact/en: s-presentation-resto visible controls=6
 - compact/en: s-formats-resto visible controls=5
 - compact/en: s-presentation-beaute visible controls=6
-- compact/en: s-formats-beaute visible controls=4
+- compact/en: s-formats-beaute visible controls=7
 - compact/en: s-abonnement visible controls=4
 - compact/en: s-pays visible controls=16
 - compact/en: s-abo-choix visible controls=5
@@ -211,7 +211,7 @@
 - compact/en: s-result-express visible controls=5
 - compact/en: s-result-pro visible controls=5
 - compact/en: s-fin-abo visible controls=4
-- large/fr: real Listen action opened transport and requested the official localized T2 voice
+- large/fr: real Play command opened the transport and requested the official localized T2 voice
 - large/fr: focused question visible with reduced-height keyboard viewport; scrollTop=529
 - large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/fr: s-film-intro visible controls=2
@@ -219,7 +219,7 @@
 - large/fr: s-presentation-resto visible controls=6
 - large/fr: s-formats-resto visible controls=5
 - large/fr: s-presentation-beaute visible controls=6
-- large/fr: s-formats-beaute visible controls=4
+- large/fr: s-formats-beaute visible controls=7
 - large/fr: s-abonnement visible controls=4
 - large/fr: s-pays visible controls=16
 - large/fr: s-abo-choix visible controls=5
@@ -230,7 +230,7 @@
 - large/fr: s-result-express visible controls=5
 - large/fr: s-result-pro visible controls=5
 - large/fr: s-fin-abo visible controls=4
-- large/en: real Listen action opened transport and requested the official localized T2 voice
+- large/en: real Play command opened the transport and requested the official localized T2 voice
 - large/en: focused question visible with reduced-height keyboard viewport; scrollTop=524
 - large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/en: s-film-intro visible controls=2
@@ -238,7 +238,7 @@
 - large/en: s-presentation-resto visible controls=6
 - large/en: s-formats-resto visible controls=5
 - large/en: s-presentation-beaute visible controls=6
-- large/en: s-formats-beaute visible controls=4
+- large/en: s-formats-beaute visible controls=7
 - large/en: s-abonnement visible controls=4
 - large/en: s-pays visible controls=16
 - large/en: s-abo-choix visible controls=5

@@ -140,11 +140,17 @@ async function verifyBeautyFormatSelection() {
     document.querySelector("#beaute-pres-next").click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     const format = document.querySelector('#s-formats-beaute [data-format="b2"]');
-    format.click(); // first tap plays the local format narration, but is not a selection
+    const title=format.querySelector(".adaptive-option-title");
+    assert.equal(title.textContent,"Présente ton salon","beauty cards must show the official service label rather than an internal T-code");
+    assert.equal(format.querySelector(".adaptive-code"),null,"beauty template IDs must not be shown as user-facing labels");
+    const audio=document.querySelector('#s-formats-beaute [data-beauty-audio-format="b2"]');
+    assert.ok(audio,"each beauty format needs a separate real audio control");
+    audio.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.deepEqual(selected, [], "a narration-only tap must not replace the native template package");
-    format.click(); // second tap commits the actual format
-    assert.deepEqual(selected, ["BEAUTE-COIFFEUSE-T2"], `the second beauty tap must commit the selected package (seen ${selected.join(",")}; state ${testDom.window.__vitrineOfficial.state.sector}/${testDom.window.__vitrineOfficial.state.specialty}/${testDom.window.__vitrineOfficial.state.format}; screen ${document.querySelector(".screen.is-active")?.id})`);
+    assert.match(document.querySelector("#s-formats-beaute")?.textContent||title.textContent,/Pause|Lire les explications/);
+    assert.match(fs.readFileSync(htmlPath,"utf8"),/b2:\s*audioSrc\("assets\/audio\/vo-presentation-coiffeuse\.mp3/,"b2 audio must keep its official voice asset mapping");
+    format.click();
+    assert.deepEqual(selected, ["BEAUTE-COIFFEUSE-T2"], `one card tap must commit the selected package (seen ${selected.join(",")}; state ${testDom.window.__vitrineOfficial.state.sector}/${testDom.window.__vitrineOfficial.state.specialty}/${testDom.window.__vitrineOfficial.state.format}; screen ${document.querySelector(".screen.is-active")?.id})`);
     assert.deepEqual(errors, []);
   } finally {
     testDom.window.close();
@@ -193,6 +199,14 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.match(nativeMainSource, /sessionManager\.onRenderSucceededAndVerified\(mp4File, privateLocation\)[\s\S]{0,500}showFinalPlayer\(result, mp4File\)/, "a verified Android render must bring the native FINAL_PLAYER over the reset WebView");
     assert.match(nativeMainSource, /OverlayState\.FINAL_PLAYER/, "post-render playback must remain a distinct native overlay, not the Web result page");
     assert.match(nativeMainSource, /Test credits remaining|Crédits test restants/, "the native result must disclose the local test credit balance");
+    assert.match(nativeMainSource, /status == "no_credit" \|\| status == "offline"[\s\S]{0,400}showOverlay\(OverlayState\.NONE\)/, "no-credit/offline results must uncover the Web Pass/network screen below FINAL_PLAYER");
+    assert.match(nativeMainSource, /finOutputStatusText[\s\S]{0,600}val playerFrame/, "native save/share feedback must be positioned above the video player");
+    for (const method of ["requestVideoSave", "requestVideoShare"]) {
+      const body = nativeMainSource.slice(nativeMainSource.indexOf(`private fun ${method}()`));
+      assert.ok(body.indexOf('reservation.status == "no_credit"') < body.indexOf("hasValidatedNetwork()"), `${method} must prioritize no-credit/paywall feedback before the network check`);
+    }
+    assert.match(bridgeSource, /function showNetworkScreen\(returnTo\)[\s\S]{0,500}return true;/, "WebView must defer output-network handling to native so paywall screens remain reachable");
+    assert.match(fs.readFileSync(htmlPath,"utf8"), /html\.is-native-app input, html\.is-native-app textarea[\s\S]*?user-select:text/, "native text selection remains enabled in editable fields");
     assert.equal(document.querySelector(".screen.is-active")?.id, "s-sector", "the requested sector deep link should remain active after responsive hydration");
     const adaptiveScreens = ["s-intro", "s-sector", "s-specialty", "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto", "s-presentation-beaute", "s-formats-beaute", "s-montre", "s-abonnement", "s-pays", "s-abo-choix", "s-payer", "s-result", "s-no-network", "s-film-intro"];
     adaptiveScreens.forEach((id) => {
