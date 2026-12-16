@@ -277,7 +277,8 @@
         ["beaute","sector.beaute.title","sector.beaute.desc","beauty"],
         ["resto","sector.resto.title","sector.resto.desc","food"],
       ];
-      options.forEach(([key,titleKey,descKey,iconName]) => addCard(p.controls.find(x=>x.dataset.sec===key),list,{titleKey,descKey,icon:iconName}));
+      const industryPhotos={commerce:"assets/images/commerce.webp",beaute:"assets/images/coiffure.webp",resto:"assets/images/resto.webp"};
+      options.forEach(([key,titleKey,descKey,iconName]) => addCard(p.controls.find(x=>x.dataset.sec===key),list,{titleKey,descKey,image:{fr:industryPhotos[key],en:industryPhotos[key],size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
       p.main.appendChild(list);
     }
     const sp = pageFor("s-specialty", "", "", "Choisissez votre activité pour voir les exemples adaptés.", "Choose your activity to see adapted examples.", "specialty-back", { fr:"Beauté & Coiffure", en:"Hair & Beauty" });
@@ -285,7 +286,7 @@
       sp.heading.dataset.adaptiveKey="specialty.title"; sp.heading.innerHTML=translate("specialty.title");
       const sub=sp.main.querySelector(".adaptive-subtitle"); sub.dataset.adaptiveKey="specialty.sub"; sub.innerHTML=translate("specialty.sub");
       const list=document.createElement("div"); list.className="adaptive-list";
-      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","assets/images/adaptive-crops/specialty-1.webp"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","assets/images/adaptive-crops/specialty-2.webp"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","assets/images/adaptive-crops/specialty-3.webp"]].forEach(([value,titleKey,descKey,photo])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,image:{fr:photo,en:photo,size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
+      [["coiffeur","specialty.coiffeur.name","specialty.coiffeur.sub","assets/images/specialty-coiffeur.webp"],["coiffeuse","specialty.coiffeuse.name","specialty.coiffeuse.sub","assets/images/specialty-coiffeuse.webp"],["estheticienne","specialty.estheticienne.name","specialty.estheticienne.sub","assets/images/specialty-estheticienne.webp"]].forEach(([value,titleKey,descKey,photo])=>addCard(sp.controls.find(x=>x.dataset.specialty===value),list,{titleKey,descKey,image:{fr:photo,en:photo,size:"cover",altFr:translate(titleKey),altEn:translate(titleKey)}}));
       sp.main.appendChild(list);
     }
     const config = [
