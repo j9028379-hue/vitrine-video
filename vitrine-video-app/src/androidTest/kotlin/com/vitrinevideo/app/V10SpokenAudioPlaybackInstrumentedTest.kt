@@ -119,6 +119,11 @@ class V10SpokenAudioPlaybackInstrumentedTest {
         val guideRangeResponse = responseBuilder.build(guideAssetPath, "GET", "bytes=0-4095")
         assertEquals(206, guideRangeResponse.statusCode)
         assertArrayEquals(guideBytes.copyOfRange(0, 4096), guideRangeResponse.body.readBytes())
+        val lateRangeStart = 178_068
+        val guideLateRangeResponse = responseBuilder.build(guideAssetPath, "GET", "bytes=$lateRangeStart-")
+        assertEquals(206, guideLateRangeResponse.statusCode)
+        assertEquals("bytes $lateRangeStart-${guideBytes.lastIndex}/${guideBytes.size}", guideLateRangeResponse.headers["Content-Range"])
+        assertArrayEquals(guideBytes.copyOfRange(lateRangeStart, guideBytes.size), guideLateRangeResponse.body.readBytes())
 
         val activity = instrumentation.startActivitySync(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

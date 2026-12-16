@@ -145,7 +145,22 @@ internal class AssetResponseBuilder(
             val raw = dataSource.openStream(assetPath)
             try {
                 skipFully(raw, parsed.start)
-                BoundedInputStream(raw, length)
+                if (isAudio && length <= MAX_IN_MEMORY_AUDIO_RANGE_BYTES) {
+                    // WebView's media demuxer can abort a later streamed 206 range while
+                    // leaving the response body unread. Audio assets are small; materialize
+                    // each requested slice so Chromium receives a stable, replayable body.
+                    val rangedBytes = ByteArray(length.toInt())
+                    var offset = 0
+                    while (offset < rangedBytes.size) {
+                        val read = raw.read(rangedBytes, offset, rangedBytes.size - offset)
+                        if (read < 0) throw java.io.EOFException("Unexpected EOF in $assetPath range ${parsed.start}-${parsed.end}")
+                        if (read > 0) offset += read
+                    }
+                    raw.close()
+                    ByteArrayInputStream(rangedBytes)
+                } else {
+                    BoundedInputStream(raw, length)
+                }
             } catch (t: Throwable) {
                 raw.close()
                 throw t
@@ -177,6 +192,8 @@ internal class AssetResponseBuilder(
     }
 
     companion object {
+        private const val MAX_IN_MEMORY_AUDIO_RANGE_BYTES = 1_048_576L
+
         fun parseByteRange(rangeHeader: String, totalLength: Long): ParsedByteRange {
             if (totalLength <= 0L) return ParsedByteRange(0L, -1L, false)
             val trimmed = rangeHeader.trim()
