@@ -197,6 +197,14 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 .adaptive-result-actions #result-save .adaptive-option-icon { background:rgba(255,255,255,.16); }
 .adaptive-result-actions #result-restart { border:2px solid #14265D; border-radius:999px; }
 .adaptive-result-actions #result-restart .adaptive-option-icon { color:#14265D; background:#fff; }
+.adaptive-result-entitlement { display:flex; align-items:center; justify-content:center; min-height:54px; margin:0 0 10px; padding:10px 14px; border-radius:999px; color:#101B52; background:linear-gradient(100deg,#fff 0%,#fff 44%,#FFF17A 100%); box-shadow:0 3px 8px rgba(16,27,82,.12); font-size:14px; line-height:1.25; font-weight:850; text-align:center; }
+.adaptive-result-actions #resx-whatsapp,.adaptive-result-actions #resx-whatsapp-pro { color:#fff; background:#00B52A; border-color:#00B52A; }
+.adaptive-result-actions #resx-whatsapp .adaptive-option-title,.adaptive-result-actions #resx-whatsapp .adaptive-option-icon,.adaptive-result-actions #resx-whatsapp-pro .adaptive-option-title,.adaptive-result-actions #resx-whatsapp-pro .adaptive-option-icon { color:#fff; }
+.adaptive-result-actions #resx-whatsapp .adaptive-option-icon,.adaptive-result-actions #resx-whatsapp-pro .adaptive-option-icon { background:rgba(255,255,255,.16); }
+.adaptive-result-actions #vitrine-save-express,.adaptive-result-actions #vitrine-save-pro { color:#fff; background:#F15A00; border-color:#F15A00; }
+.adaptive-result-actions #vitrine-save-express .adaptive-option-title,.adaptive-result-actions #vitrine-save-express .adaptive-option-icon,.adaptive-result-actions #vitrine-save-pro .adaptive-option-title,.adaptive-result-actions #vitrine-save-pro .adaptive-option-icon { color:#fff; }
+.adaptive-result-actions #vitrine-save-express .adaptive-option-icon,.adaptive-result-actions #vitrine-save-pro .adaptive-option-icon { background:rgba(255,255,255,.16); }
+.adaptive-result-actions #resx-restart,.adaptive-result-actions #resx-restart-pro { border:2px solid #14265D; border-radius:999px; }
 .adaptive-result-preview-frame::before { content:""; position:absolute; inset:10px; border:1px solid rgba(255,255,255,.12); border-radius:14px; pointer-events:none; }
 #s-result .adaptive-result-preview-frame > .adaptive-result-preview-play,#s-result-express .adaptive-result-preview-frame > .adaptive-result-preview-play,#s-result-pro .adaptive-result-preview-frame > .adaptive-result-preview-play { position:absolute!important; inset:0!important; display:flex!important; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%!important; height:100%!important; padding:20px; border:0; color:#fff; background:transparent; font:inherit; font-size:15px; font-weight:850; text-align:center; cursor:pointer; }
 .adaptive-result-preview-play svg { width:48px; height:48px; padding:10px; border:2px solid #fff; border-radius:50%; color:#fff; }

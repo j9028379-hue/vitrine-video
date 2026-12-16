@@ -289,7 +289,7 @@
         button.style.cssText = "left:3%;top:78.5%;width:94%;height:5.5%;border-radius:12px;background:#fff;color:#0a1550;font:800 13px Arial,sans-serif;border:1px solid #0a1550";
         screen.appendChild(button);
       }
-      button.textContent = state.lang === "en" ? "SAVE VIDEO" : "ENREGISTRER LA VIDÉO";
+      button.textContent = state.lang === "en" ? "Save to my phone" : "Enregistrer dans mon téléphone";
       button.setAttribute("aria-label", button.textContent);
     });
   }
