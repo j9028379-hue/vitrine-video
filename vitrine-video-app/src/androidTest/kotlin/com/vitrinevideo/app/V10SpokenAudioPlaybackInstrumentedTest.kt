@@ -117,7 +117,8 @@ class V10SpokenAudioPlaybackInstrumentedTest {
                 Triple("estheticienne", "b1", "en/vo-presentation-esth.mp3"),
             )
             beautyVoicePairs.forEach { (specialty, model, asset) ->
-                evaluate(webView, "window.__vitrineOfficial.state.specialty='$specialty'; window.__vitrineOfficial.state.format='$model'; window.__vitrineOfficial.goTo('s-montre',false); 'ok'")
+                evaluate(webView, "window.__vitrineOfficial.state.sector='beaute'; window.__vitrineOfficial.state.specialty='$specialty'; window.__vitrineOfficial.state.format='$model'; window.__vitrineOfficial.goTo('s-formats-beaute',false); 'ok'")
+                evaluate(webView, "window.__vitrineOfficial.goTo('s-montre',false); 'ok'")
                 playToEnd(webView, "#montre-toggle", asset, 1)
             }
 
