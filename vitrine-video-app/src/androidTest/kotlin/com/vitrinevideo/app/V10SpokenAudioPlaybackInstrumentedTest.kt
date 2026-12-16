@@ -111,8 +111,15 @@ class V10SpokenAudioPlaybackInstrumentedTest {
             evaluate(webView, "window.__vitrineOfficial.state.sector='beaute'; window.__vitrineOfficial.state.specialty='coiffeuse'; window.__vitrineOfficial.goTo('s-presentation-beaute',false); 'ok'")
             playToEnd(webView, "#beaute-toggle", "vo-presentation-beaute.mp3", 1)
 
-            evaluate(webView, "window.__vitrineOfficial.state.specialty='coiffeuse'; window.__vitrineOfficial.state.format='b2'; window.__vitrineOfficial.goTo('s-montre',false); 'ok'")
-            playToEnd(webView, "#montre-toggle", "en/vo-presentation-coiffeuse.mp3", 1)
+            val beautyVoicePairs = listOf(
+                Triple("coiffeuse", "b2", "en/vo-presentation-coiffeuse.mp3"),
+                Triple("coiffeur", "b4", "en/vo-presentation-coiffeur.mp3"),
+                Triple("estheticienne", "b1", "en/vo-presentation-esth.mp3"),
+            )
+            beautyVoicePairs.forEach { (specialty, model, asset) ->
+                evaluate(webView, "window.__vitrineOfficial.state.specialty='$specialty'; window.__vitrineOfficial.state.format='$model'; window.__vitrineOfficial.goTo('s-montre',false); 'ok'")
+                playToEnd(webView, "#montre-toggle", asset, 1)
+            }
 
             evaluate(webView, "window.__vitrineOfficial.state.format='t1'; window.__vitrineOfficial.flow.template='t1'; window.__vitrineOfficial.flow.scene=0; window.__vitrineOfficial.flow.stage='guide'; window.__vitrineOfficial.goTo('s-capture',false); window.__vitrineOfficial.renderFlow(); 'ok'")
             playToEnd(webView, "#guide-audio-toggle", "en/t1-scene1-guide.mp3", 1)

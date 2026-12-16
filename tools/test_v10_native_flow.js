@@ -178,11 +178,17 @@ async function verifyBeautyFormatSelection() {
 }
 
 async function verifyBeautyVoiceFollowsSpecialty() {
-  const cases = [
-    { specialty: "coiffeur", format: "b2", voice: "vo-presentation-coiffeur.mp3", packageId: "BEAUTE-COIFFEUR-T2" },
-    { specialty: "coiffeuse", format: "b4", voice: "vo-presentation-coiffeuse.mp3", packageId: "BEAUTE-COIFFEUSE-T4" },
-    { specialty: "estheticienne", format: "b1", voice: "vo-presentation-esth.mp3", packageId: "BEAUTE-ESTHETICIENNE-T1" },
-  ];
+  const voiceBySpecialty = {
+    coiffeur: "vo-presentation-coiffeur.mp3",
+    coiffeuse: "vo-presentation-coiffeuse.mp3",
+    estheticienne: "vo-presentation-esth.mp3",
+  };
+  const tierByFormat = { b1: "T1", b2: "T2", b4: "T4" };
+  const cases = Object.entries(voiceBySpecialty).flatMap(([specialty, voice]) =>
+    Object.entries(tierByFormat).map(([format, tier]) => ({
+      specialty, format, voice, packageId: `BEAUTE-${specialty.toUpperCase()}-${tier}`,
+    })));
+
   for (const item of cases) {
     const selected = [];
     const errors = [];
@@ -228,13 +234,18 @@ async function verifyBeautyVoiceFollowsSpecialty() {
 }
 
 async function verifyAllDisplayedQuestionFieldsRequired() {
-  const cases = [
-    { sector: "commerce", format: "t1", expectedPackage: "COMMERCE-T1" },
-    { sector: "resto", format: "r1", expectedPackage: "RESTAURATION-T1" },
-    { sector: "beaute", specialty: "coiffeur", format: "b1", expectedPackage: "BEAUTE-COIFFEUR-T1" },
-    { sector: "beaute", specialty: "coiffeuse", format: "b2", expectedPackage: "BEAUTE-COIFFEUSE-T2" },
-    { sector: "beaute", specialty: "estheticienne", format: "b4", expectedPackage: "BEAUTE-ESTHETICIENNE-T4" },
-  ];
+  const commerceCases = ["t1", "t2", "t3", "t4"].map(format => ({
+    sector: "commerce", format, expectedPackage: `COMMERCE-${format.toUpperCase()}`,
+  }));
+  const restoCases = ["r1", "r2", "r3", "r4"].map((format, index) => ({
+    sector: "resto", format, expectedPackage: `RESTAURATION-T${index === 3 ? 5 : index + 1}`,
+  }));
+  const beautyCases = ["coiffeur", "coiffeuse", "estheticienne"].flatMap(specialty =>
+    ["b1", "b2", "b4"].map(format => ({
+      sector: "beaute", specialty, format,
+      expectedPackage: `BEAUTE-${specialty.toUpperCase()}-${({ b1: "T1", b2: "T2", b4: "T4" })[format]}`,
+    })));
+  const cases = [...commerceCases, ...restoCases, ...beautyCases];
   for (const item of cases) {
     const savedResponses = [];
     const selected = [];
