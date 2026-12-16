@@ -148,11 +148,13 @@ class MainActivity : AppCompatActivity() {
 
     // Final player overlay views
     private lateinit var finTitle: TextView
+    private lateinit var finSubtitle: TextView
     private lateinit var finTextureView: TextureView
     private lateinit var finPlayPauseBtn: Button
     private lateinit var finSeekBar: SeekBar
     private lateinit var finTimeText: TextView
     private lateinit var finReplaySoundBtn: Button
+    private lateinit var finCreditText: TextView
     private lateinit var finStatsText: TextView
     private lateinit var finShareBtn: Button
     private lateinit var finSaveBtn: Button
@@ -891,6 +893,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dp(4), 0, dp(10))
         }
         finBodyContainer.addView(finTitle)
+        finSubtitle = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.parseColor("#111E52"))
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), dp(12))
+        }
+        finBodyContainer.addView(finSubtitle)
 
         val playerFrame = FrameLayout(this).apply {
             background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
@@ -950,6 +959,18 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
         )
+        finCreditText = TextView(this).apply {
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#B53600"))
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FDE854", radiusDp = 22)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+        }
+        finBodyContainer.addView(
+            finCreditText,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+        )
 
         finReplaySoundBtn = Button(this).apply {
             textSize = 14f
@@ -959,20 +980,20 @@ class MainActivity : AppCompatActivity() {
             isAllCaps = false
             setOnClickListener { mediaPlayer.replayWithSound() }
         }
-        finBodyContainer.addView(
-            finReplaySoundBtn,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(10) }
-        )
-
         finStatsText = TextView(this).apply {
             textSize = 13f
             setTextColor(Color.parseColor("#1B2657"))
-            background = pillDrawable("#FFFFFF", "#F0DBCF", radiusDp = 16)
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FFFFFF", "#F0DBCF", radiusDp = 22)
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
         finBodyContainer.addView(
             finStatsText,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+        )
+        finBodyContainer.addView(
+            finReplaySoundBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
         )
 
         root.addView(scroll)
@@ -985,27 +1006,27 @@ class MainActivity : AppCompatActivity() {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = pillDrawable("#FF5F00")
+            background = pillDrawable("#00B52A")
             isAllCaps = false
             setOnClickListener { requestVideoShare() }
         }
         finSaveBtn = Button(this).apply {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF", "#F0E6E1")
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#F15A00")
             isAllCaps = false
             setOnClickListener { requestVideoSave() }
         }
         finNewVideoBtn = Button(this).apply {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#14265D")
+            setTextColor(Color.parseColor("#0A1550"))
+            background = pillDrawable("#FFFFFF", "#14265D")
             isAllCaps = false
             setOnClickListener { startFreshSession() }
         }
-        finFooterContainer.addView(finShareBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)))
+        finFooterContainer.addView(finShareBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
         finFooterContainer.addView(finSaveBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(8) })
         finFooterContainer.addView(finNewVideoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(8) })
         root.addView(finFooterContainer)
@@ -1646,6 +1667,11 @@ class MainActivity : AppCompatActivity() {
     private fun defaultMusicCredit(): String =
         if (fr()) "Musique de ta publicité" else "Music in your ad"
 
+    private fun refreshFinalCreditLabel() {
+        val remaining = localTestEntitlements.snapshot().creditsRemaining
+        finCreditText.text = if (fr()) "Crédits test restants · $remaining" else "Test credits remaining · $remaining"
+    }
+
     private fun showRenderError(details: String) {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
         rndErrorDetails.text = details
@@ -1656,10 +1682,16 @@ class MainActivity : AppCompatActivity() {
         showOverlay(OverlayState.FINAL_PLAYER)
         // Merchant-facing name, never the internal template id.
         finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
+        finSubtitle.text = if (fr()) {
+            "Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement."
+        } else {
+            "Watch the result. If you don't like it, you can start over for free."
+        }
         finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
-        finShareBtn.text = if (fr()) "PARTAGER LA VIDÉO" else "SHARE VIDEO"
-        finSaveBtn.text = if (fr()) "ENREGISTRER DANS LA GALERIE" else "SAVE TO GALLERY"
-        finNewVideoBtn.text = if (fr()) "CRÉER UNE NOUVELLE VIDÉO" else "CREATE A NEW VIDEO"
+        finShareBtn.text = if (fr()) "Partager la vidéo" else "Share your video"
+        finSaveBtn.text = if (fr()) "Enregistrer dans mon téléphone" else "Save to my phone"
+        finNewVideoBtn.text = if (fr()) "Recommencer une nouvelle publicité · Gratuitement" else "Start a new ad · For free"
+        refreshFinalCreditLabel()
 
         val credit = success.result.musicCredit ?: defaultMusicCredit()
         // Merchant-facing summary only: no technical format/codec diagnostics.
@@ -1830,7 +1862,7 @@ class MainActivity : AppCompatActivity() {
             check(localTestEntitlements.finishOperation(operationId, success = true))
             recordLocalEvent("video.saved", operationId)
             pendingSaveOperationId = null
-            runOnUiThread { notifyWebOutputResult("saved") }
+            runOnUiThread { refreshFinalCreditLabel(); notifyWebOutputResult("saved") }
         } catch (t: Throwable) {
             uri?.let { runCatching { contentResolver.delete(it, null, null) } }
             failOutputOperation(operationId)
@@ -1863,7 +1895,7 @@ class MainActivity : AppCompatActivity() {
                     check(localTestEntitlements.finishOperation(operationId, success = true))
                     recordLocalEvent("video.saved", operationId)
                     pendingSaveOperationId = null
-                    runOnUiThread { notifyWebOutputResult("saved") }
+                    runOnUiThread { refreshFinalCreditLabel(); notifyWebOutputResult("saved") }
                 } catch (t: Throwable) {
                     failOutputOperation(operationId)
                     pendingSaveOperationId = null
@@ -1949,6 +1981,7 @@ class MainActivity : AppCompatActivity() {
                     return
                 }
                 localTestEntitlements.finishOperation(operationId, success = true)
+                refreshFinalCreditLabel()
                 recordLocalEvent("video.share_app_selected", operationId)
                 val label = runCatching {
                     packageManager.getApplicationLabel(packageManager.getApplicationInfo(chosen.packageName, 0)).toString()
@@ -1971,10 +2004,16 @@ class MainActivity : AppCompatActivity() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         showOverlay(OverlayState.FINAL_PLAYER)
         finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
-        finShareBtn.text = if (fr()) "PARTAGER LA VIDÉO" else "SHARE VIDEO"
-        finSaveBtn.text = if (fr()) "ENREGISTRER DANS LA GALERIE" else "SAVE TO GALLERY"
-        finNewVideoBtn.text = if (fr()) "CRÉER UNE NOUVELLE VIDÉO" else "CREATE A NEW VIDEO"
+        finSubtitle.text = if (fr()) {
+            "Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement."
+        } else {
+            "Watch the result. If you don't like it, you can start over for free."
+        }
+        finShareBtn.text = if (fr()) "Partager la vidéo" else "Share your video"
+        finSaveBtn.text = if (fr()) "Enregistrer dans mon téléphone" else "Save to my phone"
+        finNewVideoBtn.text = if (fr()) "Recommencer une nouvelle publicité · Gratuitement" else "Start a new ad · For free"
         finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
+        refreshFinalCreditLabel()
         finStatsText.text = if (fr()) "Copie privée de l’application · Aperçu hors connexion disponible" else "Private in-app copy · Offline preview available"
         mediaPlayer.playFile(file, finTextureView, loop = true, autoPlay = true, listener = object : VitrineMediaPlayer.Listener {
             override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {

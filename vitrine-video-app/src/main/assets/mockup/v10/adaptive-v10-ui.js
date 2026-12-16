@@ -495,7 +495,7 @@
     {id:"s-fin-abo",titleFr:"Fin du Pass simulé",titleEn:"Simulated Pass ended",subFr:"Les vidéos restent privées sur cet appareil. L’enregistrement ou le partage reste une action volontaire.",subEn:"Videos stay private on this device. Saving or sharing remains an intentional action.",actions:[["finabo-whatsapp","Partager volontairement","Share when you choose","arrow"],["finabo-abo","Voir les Pass simulés","View simulated passes","clock"],["finabo-save","Enregistrer volontairement","Save when you choose","arrow"],["finabo-restart","Recommencer","Start over","camera"]]},
     {id:"s-no-network",titleFr:"Connexion Internet requise",titleEn:"Internet connection required",subFr:"La vérification réseau est faite avant toute sortie. Tes prises et ta session restent conservées.",subEn:"Network is checked before any output. Your takes and session are kept.",actions:[["nn-retry","Vérifier à nouveau","Check again","signal"]],note:true},
     {id:"s-loading",titleFr:"Préparation du montage",titleEn:"Preparing the edit",subFr:"La progression réelle est affichée par l’écran natif du moteur. Aucun pourcentage n’est simulé ici.",subEn:"Real progress is shown by the native render screen. No percentage is simulated here.",actions:[],note:true},
-    {id:"s-result",titleFr:"Aperçu privé",titleEn:"Private preview",subFr:"La lecture réelle est disponible après validation du montage. L’enregistrement et le partage sont toujours volontaires.",subEn:"Real playback is available after the render is confirmed. Saving and sharing are always voluntary.",actions:[["result-play","Lire l’aperçu","Play preview","play"],["result-whatsapp","Partager volontairement","Share when you choose","arrow"],["result-save","Enregistrer volontairement","Save when you choose","arrow"],["result-restart","Créer une autre vidéo","Create another video","camera"]]},
+    {id:"s-result",titleFr:"Ta publicité est prête !",titleEn:"Your ad is ready!",subFr:"Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement.",subEn:"Watch the result. If you don't like it, you can start over for free.",actions:[["result-play","Lire l’aperçu privé","Play private preview","play"],["result-whatsapp","Partager la vidéo","Share your video","arrow"],["result-save","Enregistrer dans mon téléphone","Save to my phone","arrow"],["result-restart","Recommencer une nouvelle publicité · Gratuitement","Start a new ad · For free","camera"]]},
   ];
   genericScreens.forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.titleFr,cfg.titleEn,cfg.subFr,cfg.subEn,cfg.back,{fr:"Essais locaux · aucun paiement",en:"Local tests · no payment"},cfg.id==="s-no-network"?"signal":cfg.id.includes("result")?"play":"lock"); if(!p)return;
@@ -555,7 +555,12 @@
     p.main.appendChild(actions);
     if(cfg.id==="s-result"){
       const credit=p.controls.find(x=>x.id==="credit-digit");
-      if(credit){credit.className="adaptive-credit";credit.setAttribute("aria-label","Crédits de test");p.main.insertBefore(credit,actions);}
+      if(credit){
+        const row=document.createElement("div"); row.className="adaptive-result-credit-row";
+        const label=text("span","Crédits cadeaux restants","Gift credits remaining","adaptive-result-credit-label");
+        credit.className="adaptive-credit"; credit.setAttribute("aria-label","Crédits cadeaux de test restants");
+        row.append(label,credit); p.main.insertBefore(row,actions);
+      }
     }
     p.controls.filter(x=>x.classList.contains("presentation-track")).forEach(track=>addTrack(track,p.main));
     p.controls.filter(x=>x.classList.contains("sector-toast")).forEach(node=>p.footer.appendChild(node));

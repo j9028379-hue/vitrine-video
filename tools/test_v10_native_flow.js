@@ -12,6 +12,8 @@ const htmlPath = path.join(mockupDir, "index.html");
 const bridgePath = path.join(mockupDir, "android-v10-bridge.js");
 const adaptivePath = path.join(mockupDir, "adaptive-v10-ui.js");
 const adaptiveCssPath = path.join(mockupDir, "adaptive-v10-ui.css");
+const nativeMainPath = path.join(root, "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt");
+const nativeMainSource = fs.readFileSync(nativeMainPath, "utf8");
 const bridgeSource = fs.readFileSync(bridgePath, "utf8");
 const adaptiveSource = fs.readFileSync(adaptivePath, "utf8");
 const adaptiveCssSource = fs.readFileSync(adaptiveCssPath, "utf8");
@@ -188,6 +190,9 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.ok(window.__vitrineOfficial, "the official UI state must be exported from its declaring scope");
     assert.ok(window.VitrineNativeCallback, "the Android bridge must register its callbacks");
     assert.equal(window.__nativeWebReady, true, "the bridge must signal WebView readiness");
+    assert.match(nativeMainSource, /sessionManager\.onRenderSucceededAndVerified\(mp4File, privateLocation\)[\s\S]{0,500}showFinalPlayer\(result, mp4File\)/, "a verified Android render must bring the native FINAL_PLAYER over the reset WebView");
+    assert.match(nativeMainSource, /OverlayState\.FINAL_PLAYER/, "post-render playback must remain a distinct native overlay, not the Web result page");
+    assert.match(nativeMainSource, /Test credits remaining|Crédits test restants/, "the native result must disclose the local test credit balance");
     assert.equal(document.querySelector(".screen.is-active")?.id, "s-sector", "the requested sector deep link should remain active after responsive hydration");
     const adaptiveScreens = ["s-intro", "s-sector", "s-specialty", "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto", "s-presentation-beaute", "s-formats-beaute", "s-montre", "s-abonnement", "s-pays", "s-abo-choix", "s-payer", "s-result", "s-no-network", "s-film-intro"];
     adaptiveScreens.forEach((id) => {
@@ -226,6 +231,10 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.ok(document.querySelector("#s-film-intro .adaptive-film-hero img"), "filming setup must use a standalone presenter visual instead of a full-screen screenshot");
     assert.ok(document.querySelector("#s-abo-choix .adaptive-pass-option") && !document.querySelector("#s-abo-choix .adaptive-hero img"), "Pass options must remain live controls and must not display a flattened mockup");
     assert.ok(document.querySelector("#s-result .adaptive-result-preview-play"), "result page must retain its actual result preview action in the responsive preview frame");
+    assert.equal(document.querySelector("#s-result .adaptive-title").textContent, "Ta publicité est prête !", "French result title must match the official poster");
+    assert.ok(document.querySelector("#s-result .adaptive-result-credit-row #credit-digit-t"), "result credits must stay dynamic and separate from the flattened poster");
+    assert.equal(document.querySelector("#s-result #result-whatsapp .adaptive-option-title").textContent, "Partager la vidéo", "result sharing must describe the actual Android chooser rather than promise WhatsApp");
+    assert.equal(document.querySelector("#s-result #result-save .adaptive-option-title").textContent, "Enregistrer dans mon téléphone", "result save action must use the official localized wording");
     assert.equal(document.querySelectorAll("#s-pays .adaptive-country-region").length, 5, "country picker must rebuild its five regions as responsive groups");
     assert.equal(document.querySelectorAll("#s-pays .pays-hot").length, 15, "country picker must preserve all 15 existing selectable countries");
     assert.match(fs.readFileSync(htmlPath, "utf8"), /bindAudio\(new Audio\(\), "assets\/audio\/vo-accueil-presentation\.mp3\?v=1797500000"\)/, "the official French presentation voice binding must remain intact");
@@ -239,6 +248,8 @@ async function verifyCaptureFailSafe(nativeBridge) {
     document.querySelector('.lang-card[data-lang="en"]').click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /General\s*retail/i, "sector cards must update to English");
+    assert.equal(document.querySelector("#s-result .adaptive-title").textContent, "Your ad is ready!", "English result title must match the official poster");
+    assert.equal(document.querySelector("#s-result #result-save .adaptive-option-title").textContent, "Save to my phone", "English result action must remain localized");
     assert.match(document.querySelector("#abo-audio-el").getAttribute("src"), /assets\/audio\/en\/vo-abonnement\.mp3/, "the subscription narration source must switch to English");
     aboAudioButton.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
