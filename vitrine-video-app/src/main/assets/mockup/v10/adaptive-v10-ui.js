@@ -244,8 +244,8 @@
     addCard(node, node.parentElement, { titleKey: `formats.${key}.title`, descKey: `formats.${key}.desc`, code, icon: iconName });
   }
 
-  // Rebuild the official welcome presentation from a standalone presenter
-  // photo, live headset emblem/copy, audio button, native transport, and Next action.
+  // Recompose the official illustrated welcome scene from its approved hero
+  // artwork, with live accessible copy, audio controls and a separate Next action.
   {
     const p = pageFor("s-intro", "", "", "", "", "intro-back", null, null);
     if (p) {
@@ -256,9 +256,9 @@
       const hero = document.createElement("figure");
       hero.className = "adaptive-official-intro-art";
       const image = document.createElement("img");
-      image.src = "assets/images/adaptive-crops/presenter-commerce.webp";
-      image.dataset.imgFr = "assets/images/adaptive-crops/presenter-commerce.webp";
-      image.dataset.imgEn = "assets/images/adaptive-crops/presenter-commerce.webp";
+      image.src = "assets/images/adaptive-crops/intro-hero-fr.webp";
+      image.dataset.imgFr = "assets/images/adaptive-crops/intro-hero-fr.webp";
+      image.dataset.imgEn = "assets/images/adaptive-crops/intro-hero-en.webp";
       image.alt = "";
       image.setAttribute("aria-hidden", "true");
       image.loading = "eager";
@@ -338,12 +338,22 @@
       ["s-formats-beaute","beaute-fmt-back","b","formats.b1","formats.b1","formats.b2",null,"formats.b4"],
     ];
     config.forEach(([id,back,prefix,...keys])=>{
-      const title=id.endsWith("beaute")?"Choisis ton gabarit beauté":"Des vidéos simples pour te donner plus de clients !";
-      const titleEn=id.endsWith("beaute")?"Choose your beauty template":"Simple videos to get more customers!";
+      const title=id.endsWith("beaute")?"Choisis ton gabarit beauté":id.endsWith("commerce")?"Crée des vidéos pour vendre plus !":"Des vidéos simples pour te donner plus de clients !";
+      const titleEn=id.endsWith("beaute")?"Choose your beauty template":id.endsWith("commerce")?"Create videos to sell more!":"Simple videos to get more customers!";
       const business=id.endsWith("commerce")?{fr:"Commerce général",en:"General retail"}:id.endsWith("resto")?{fr:"Restauration",en:"Restaurant"}:{fr:"Coiffure & Beauté",en:"Hair & Beauty"};
       const p=pageFor(id,title,titleEn,"Choisis le format vidéo adapté à ton activité.","Choose the video format that fits your business.",back,{fr:"Gabarits vidéo",en:"Video templates"});
       if(!p)return;
       p.page.classList.add("adaptive-reference-templates");
+      if(id === "s-formats-commerce") {
+        p.page.classList.add("adaptive-reference-templates-commerce");
+        p.heading.classList.add("adaptive-commerce-title");
+        p.heading.removeAttribute("data-adaptive-fr");
+        p.heading.removeAttribute("data-adaptive-en");
+        p.heading.replaceChildren(
+          text("span","Crée des vidéos pour ","Create videos ","adaptive-commerce-title-lead"),
+          text("span","vendre plus !","to sell more!","adaptive-commerce-title-highlight")
+        );
+      }
       p.main.querySelector(".adaptive-eyebrow")?.remove();
       addOfficialBanner(p,"shop",business.fr,business.en);
       p.main.querySelector(".adaptive-subtitle").classList.add("adaptive-reference-callout");
@@ -364,7 +374,13 @@
         const title = translate(`formats.${subKey}.title`);
         const image={fr:cropByCode[code],en:cropByCode[code],size:"cover",altFr:title,altEn:title};
         if(code.startsWith("b")) image.specialtySources=Object.fromEntries(Object.entries(beautyCrops).map(([specialty,rows])=>[specialty,rows[code]]));
-        addCard(btn,list,{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image});
+        const commerceCopy={
+          t1:{titleFr:"Présente tes produits",titleEn:"Present your products"},
+          t2:{titleFr:"Montre tes nouveaux articles",titleEn:"Show your new arrivals"},
+          t3:{titleFr:"Montre comment utiliser ton produit",titleEn:"Show how to use your product"},
+          t4:{titleFr:"Mets en avant tes promotions",titleEn:"Feature your promotions"},
+        }[code];
+        addCard(btn,list,commerceCopy?{...commerceCopy,ctaFr:"Choisir",ctaEn:"Choose",image}:{titleKey:`formats.${subKey}.title`,descKey:`formats.${subKey}.desc`,code:code.toUpperCase(),ctaFr:"Choisir",ctaEn:"Choose",image});
       });
       p.main.appendChild(list);
     });
@@ -437,7 +453,34 @@
   ];
   genericScreens.forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.titleFr,cfg.titleEn,cfg.subFr,cfg.subEn,cfg.back,{fr:"Essais locaux · aucun paiement",en:"Local tests · no payment"},cfg.id==="s-no-network"?"signal":cfg.id.includes("result")?"play":"lock"); if(!p)return;
-    if(cfg.id!=="s-loading") showHeroImage(p,p.stash.querySelector("img.result-img, img.load-img"),cfg.id.includes("result")?"center 50%":"center 38%");
+    // Keep approved mockup screenshots stashed for reference only; the adaptive
+    // result screens render live UI rather than displaying a flattened screen.
+    const resultScreen=cfg.id.includes("result");
+    const previewPlayId=resultScreen?cfg.actions.find(([id])=>id.includes("play"))?.[0]:null;
+    if(resultScreen){
+      p.main.querySelector(".adaptive-hero")?.remove();
+      const preview=document.createElement("section"); preview.className="adaptive-result-preview";
+      preview.setAttribute("aria-label",document.documentElement.lang==="en"?"Private video preview":"Aperçu vidéo privé");
+      const frame=document.createElement("div"); frame.className="adaptive-result-preview-frame";
+      frame.setAttribute("aria-hidden","true");
+      const playControl=cfg.actions.find(([id])=>id.includes("play"));
+      const playButton=playControl&&p.controls.find(x=>x.id===playControl[0]);
+      if(playButton){
+        playButton.className="adaptive-result-preview-play";
+        playButton.replaceChildren(icon("play"),text("span",playControl[1],playControl[2]));
+        frame.removeAttribute("aria-hidden");
+        frame.appendChild(playButton);
+      }
+      preview.appendChild(frame);
+      preview.appendChild(text("p","Aperçu privé de ta vidéo","Your private video preview","adaptive-result-preview-caption"));
+      p.main.appendChild(preview);
+    }
+    if(cfg.id==="s-abonnement"){
+      p.main.querySelector(".adaptive-hero")?.remove();
+      const reminder=document.createElement("section"); reminder.className="adaptive-pass-reminder";
+      reminder.append(icon("star"),text("strong","Tes 3 vidéos gratuites sont terminées !","Your 3 free videos are used up!"),text("span","Continue à créer tes vidéos avec le Pass adapté à ton activité.","Keep creating videos with a Pass that fits your business."));
+      p.main.appendChild(reminder);
+    }
     if(cfg.note){const note=text("p","SIMULATION DE TEST · aucun paiement réel · aucun droit commercial","TEST SIMULATION · no real payment · no commercial rights","adaptive-test-note");p.main.appendChild(note);}
     if(cfg.audio){
       const audioButton=p.controls.find(x=>x.id===cfg.audio);
@@ -451,8 +494,18 @@
     }
     const actions=document.createElement("div"); actions.className="adaptive-list adaptive-result-actions";
     cfg.actions.forEach(([id,fr,en,iconName])=>{
+      if(id===previewPlayId)return;
       const button=p.controls.find(x=>x.id===id); if(button)addCard(button,actions,{titleFr:fr,titleEn:en,icon:iconName});
     });
+    if(cfg.id==="s-result-express"||cfg.id==="s-result-pro"){
+      const saveId=cfg.id==="s-result-express"?"vitrine-save-express":"vitrine-save-pro";
+      const attachNativeSave=()=>{
+        const save=adaptiveQuery("#"+saveId);
+        if(save&&!actions.contains(save))addCard(save,actions,{titleFr:"Enregistrer la vidéo",titleEn:"Save video",icon:"arrow"});
+      };
+      attachNativeSave();
+      new MutationObserver(attachNativeSave).observe(p.screen,{childList:true,subtree:true});
+    }
     p.main.appendChild(actions);
     if(cfg.id==="s-result"){
       const credit=p.controls.find(x=>x.id==="credit-digit");
@@ -466,10 +519,32 @@
   // live price values from the existing local pricing function.
   {
     const p=pageFor("s-pays","Choisis ton pays","Choose your country","Les prix affichés sont indicatifs et simulés pour les essais.","Displayed prices are indicative and simulated for testing.","pays-back",{fr:"Simulation de test",en:"Test simulation"},"globe");
-    if(p){showHeroImage(p,p.stash.querySelector("img.load-img"),"center 48%");const list=document.createElement("div");list.className="adaptive-list adaptive-country-list";p.controls.filter(x=>x.classList.contains("pays-hot")).forEach(btn=>addCard(btn,list,{titleFr:btn.dataset.ariaFr,titleEn:btn.dataset.ariaEn,icon:"globe"}));p.main.appendChild(list);}
+    if(p){
+      p.main.querySelector(".adaptive-hero")?.remove();
+      const countryGroups=[
+        {fr:"Afrique de l’Ouest · anglophone",en:"West Africa · English-speaking",ids:["NG","GH"]},
+        {fr:"Afrique de l’Ouest · francophone",en:"West Africa · French-speaking",ids:["BJ","BF","CI","NE","SN","TG","ML"]},
+        {fr:"Afrique centrale",en:"Central Africa",ids:["CM"]},
+        {fr:"Afrique de l’Est",en:"East Africa",ids:["KE","RW","UG","TZ"]},
+        {fr:"Afrique australe",en:"Southern Africa",ids:["ZA"]},
+      ];
+      countryGroups.forEach(group=>{
+        const section=document.createElement("section");section.className="adaptive-country-region";
+        section.appendChild(text("h2",group.fr,group.en,"adaptive-country-region-title"));
+        const list=document.createElement("div");list.className="adaptive-list adaptive-country-list";
+        group.ids.forEach(code=>{
+          const btn=p.controls.find(x=>x.id===`pays-${code}`);
+          if(btn)addCard(btn,list,{titleFr:btn.dataset.ariaFr,titleEn:btn.dataset.ariaEn,icon:"globe"});
+        });
+        section.appendChild(list);p.main.appendChild(section);
+      });
+    }
     const q=pageFor("s-abo-choix","Choisis un Pass de test","Choose a test Pass","Aucun paiement réel ni droit commercial n’est activé.","No real payment or commercial entitlement is activated.","ac-back",{fr:"Simulation locale",en:"Local simulation"},"star");
     if(q){
-      showHeroImage(q,q.stash.querySelector("img.load-img"),"center 42%");
+      q.main.querySelector(".adaptive-hero")?.remove();
+      const summary=document.createElement("section"); summary.className="adaptive-pass-summary";
+      summary.append(icon("star"),text("strong","Deux Pass de test, sans paiement","Two test Passes, no payment"),text("span","Express · 6 vidéos · 24 heures","Express · 6 videos · 24 hours"),text("span","PRO · vidéos illimitées · 30 jours","PRO · unlimited videos · 30 days"));
+      q.main.appendChild(summary);
       const grid=document.createElement("div");grid.className="adaptive-list is-two-col";
       [["express","ac-audio-express","ac-choose-express","ac-track-express","prix-express","PASS EXPRESS","Express Pass","Durée simulée : 24 heures","Simulated duration: 24 hours","bolt"],["pro","ac-audio-pro","ac-choose-pro","ac-track-pro","prix-pro","PASS PRO","PRO Pass","Opérations illimitées, 30 jours simulés","Unlimited operations, 30 simulated days","star"]].forEach((row,index)=>{
         const [,audioId,chooseId,trackId,priceId,titleFr,titleEn,descFr,descEn,iconName]=row;
@@ -487,10 +562,35 @@
     }
   }
 
+  // Use a cropped, approved scene illustration in the guide introduction;
+  // keep its advice and continue control as normal accessible HTML.
+  {
+    const speaker=adaptiveQuery("#s-guide-intro .guide-intro-speaker");
+    if(speaker){
+      const portrait=document.createElement("img");
+      portrait.className="adaptive-guide-presenter";
+      portrait.src="assets/images/adaptive-crops/presenter-commerce.webp";
+      portrait.dataset.imgFr="assets/images/adaptive-crops/presenter-commerce.webp";
+      portrait.dataset.imgEn="assets/images/adaptive-crops/presenter-commerce.webp";
+      portrait.alt=document.documentElement.lang==="en"?"Video guide presenter":"Présentateur du guide vidéo";
+      speaker.replaceWith(portrait);
+    }
+  }
+
   // Payment choice explicitly remains a test-only local simulation.
   {
     const p=pageFor("s-film-intro","Dans cette scène, parle fort !","Speak clearly in this scene!","Quand tu es prêt·e, lance la vraie caméra. Tes prises seront conservées si tu reviens en arrière.","When ready, start the real camera. Your takes are kept if you go back.","film-intro-back",{fr:"Préparation de la scène",en:"Scene setup"},"camera");
-    if(p){const start=p.controls.find(x=>x.id==="film-intro-start");if(start)addAction(start,p.footer,"adaptive-primary",{fr:"Commencer à filmer",en:"Start filming"});}
+    if(p){
+      const hero=p.main.querySelector(".adaptive-hero");
+      if(hero){
+        const presenter=document.createElement("img");
+        presenter.src="assets/images/adaptive-crops/presenter-commerce.webp";
+        presenter.alt=document.documentElement.lang==="en"?"Video presenter demonstrating the filming scene":"Présentateur vidéo dans le décor de tournage";
+        presenter.loading="eager";
+        hero.classList.add("adaptive-film-hero");hero.replaceChildren(presenter);
+      }
+      const start=p.controls.find(x=>x.id==="film-intro-start");if(start)addAction(start,p.footer,"adaptive-primary",{fr:"Commencer à filmer",en:"Start filming"});
+    }
   }
 
   function refreshCopy() {
@@ -501,6 +601,8 @@
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
+    const guidePresenter=adaptiveQuery("#s-guide-intro .adaptive-guide-presenter");
+    if(guidePresenter){restoreLocalizedImage(guidePresenter);guidePresenter.alt=english?"Video guide presenter":"Présentateur du guide vidéo";}
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
     if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the audio":"Écouter l’audio");
     const introNext=adaptiveQuery("#s-intro #intro-next");

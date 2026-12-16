@@ -4,8 +4,9 @@
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
 - Languages: French and English, each at both sizes.
 - Keyboard: browser has no Android IME; focused-input fit was checked after reducing viewport height to 420 px / 560 px. This is not a physical keyboard test.
+- Comparison baseline: original V10 pages with the adaptive script disabled were captured for Questions, guide intro, preview setup, Pass choice and result screens; standalone official FR/EN artwork is compared directly in comparison.html.
 - Camera/render: review/results routes are visual layout evidence only; no physical camera, successful capture, RenderProgress, or render completion is simulated or claimed.
-- Screenshot files: 124
+- Screenshot files: 160
 - JavaScript errors: 0
 - Essential failed requests: 0
 
@@ -22,6 +23,7 @@
 - [compact-fr-scene-1-guide.png](./compact-fr-scene-1-guide.png)
 - [compact-fr-scene-1-review-layout.png](./compact-fr-scene-1-review-layout.png)
 - [compact-fr-scene-2-guide.png](./compact-fr-scene-2-guide.png)
+- [compact-fr-film-intro.png](./compact-fr-film-intro.png)
 - [compact-fr-specialty.png](./compact-fr-specialty.png)
 - [compact-fr-presentation-resto.png](./compact-fr-presentation-resto.png)
 - [compact-fr-formats-resto.png](./compact-fr-formats-resto.png)
@@ -41,6 +43,14 @@
 - [compact-fr-no-network.png](./compact-fr-no-network.png)
 - [compact-fr-loading.png](./compact-fr-loading.png)
 - [compact-fr-result.png](./compact-fr-result.png)
+- [compact-fr-result-express.png](./compact-fr-result-express.png)
+- [compact-fr-result-pro.png](./compact-fr-result-pro.png)
+- [compact-fr-fin-abo.png](./compact-fr-fin-abo.png)
+- [reference-compact-fr-questions.png](./reference-compact-fr-questions.png)
+- [reference-compact-fr-guide-intro.png](./reference-compact-fr-guide-intro.png)
+- [reference-compact-fr-montre.png](./reference-compact-fr-montre.png)
+- [reference-compact-fr-abo-choix.png](./reference-compact-fr-abo-choix.png)
+- [reference-compact-fr-result.png](./reference-compact-fr-result.png)
 - [compact-en-language.png](./compact-en-language.png)
 - [compact-en-intro.png](./compact-en-intro.png)
 - [compact-en-sector.png](./compact-en-sector.png)
@@ -53,6 +63,7 @@
 - [compact-en-scene-1-guide.png](./compact-en-scene-1-guide.png)
 - [compact-en-scene-1-review-layout.png](./compact-en-scene-1-review-layout.png)
 - [compact-en-scene-2-guide.png](./compact-en-scene-2-guide.png)
+- [compact-en-film-intro.png](./compact-en-film-intro.png)
 - [compact-en-specialty.png](./compact-en-specialty.png)
 - [compact-en-presentation-resto.png](./compact-en-presentation-resto.png)
 - [compact-en-formats-resto.png](./compact-en-formats-resto.png)
@@ -72,6 +83,14 @@
 - [compact-en-no-network.png](./compact-en-no-network.png)
 - [compact-en-loading.png](./compact-en-loading.png)
 - [compact-en-result.png](./compact-en-result.png)
+- [compact-en-result-express.png](./compact-en-result-express.png)
+- [compact-en-result-pro.png](./compact-en-result-pro.png)
+- [compact-en-fin-abo.png](./compact-en-fin-abo.png)
+- [reference-compact-en-questions.png](./reference-compact-en-questions.png)
+- [reference-compact-en-guide-intro.png](./reference-compact-en-guide-intro.png)
+- [reference-compact-en-montre.png](./reference-compact-en-montre.png)
+- [reference-compact-en-abo-choix.png](./reference-compact-en-abo-choix.png)
+- [reference-compact-en-result.png](./reference-compact-en-result.png)
 - [large-fr-language.png](./large-fr-language.png)
 - [large-fr-intro.png](./large-fr-intro.png)
 - [large-fr-sector.png](./large-fr-sector.png)
@@ -84,6 +103,7 @@
 - [large-fr-scene-1-guide.png](./large-fr-scene-1-guide.png)
 - [large-fr-scene-1-review-layout.png](./large-fr-scene-1-review-layout.png)
 - [large-fr-scene-2-guide.png](./large-fr-scene-2-guide.png)
+- [large-fr-film-intro.png](./large-fr-film-intro.png)
 - [large-fr-specialty.png](./large-fr-specialty.png)
 - [large-fr-presentation-resto.png](./large-fr-presentation-resto.png)
 - [large-fr-formats-resto.png](./large-fr-formats-resto.png)
@@ -103,6 +123,14 @@
 - [large-fr-no-network.png](./large-fr-no-network.png)
 - [large-fr-loading.png](./large-fr-loading.png)
 - [large-fr-result.png](./large-fr-result.png)
+- [large-fr-result-express.png](./large-fr-result-express.png)
+- [large-fr-result-pro.png](./large-fr-result-pro.png)
+- [large-fr-fin-abo.png](./large-fr-fin-abo.png)
+- [reference-large-fr-questions.png](./reference-large-fr-questions.png)
+- [reference-large-fr-guide-intro.png](./reference-large-fr-guide-intro.png)
+- [reference-large-fr-montre.png](./reference-large-fr-montre.png)
+- [reference-large-fr-abo-choix.png](./reference-large-fr-abo-choix.png)
+- [reference-large-fr-result.png](./reference-large-fr-result.png)
 - [large-en-language.png](./large-en-language.png)
 - [large-en-intro.png](./large-en-intro.png)
 - [large-en-sector.png](./large-en-sector.png)
@@ -115,6 +143,7 @@
 - [large-en-scene-1-guide.png](./large-en-scene-1-guide.png)
 - [large-en-scene-1-review-layout.png](./large-en-scene-1-review-layout.png)
 - [large-en-scene-2-guide.png](./large-en-scene-2-guide.png)
+- [large-en-film-intro.png](./large-en-film-intro.png)
 - [large-en-specialty.png](./large-en-specialty.png)
 - [large-en-presentation-resto.png](./large-en-presentation-resto.png)
 - [large-en-formats-resto.png](./large-en-formats-resto.png)
@@ -134,10 +163,19 @@
 - [large-en-no-network.png](./large-en-no-network.png)
 - [large-en-loading.png](./large-en-loading.png)
 - [large-en-result.png](./large-en-result.png)
+- [large-en-result-express.png](./large-en-result-express.png)
+- [large-en-result-pro.png](./large-en-result-pro.png)
+- [large-en-fin-abo.png](./large-en-fin-abo.png)
+- [reference-large-en-questions.png](./reference-large-en-questions.png)
+- [reference-large-en-guide-intro.png](./reference-large-en-guide-intro.png)
+- [reference-large-en-montre.png](./reference-large-en-montre.png)
+- [reference-large-en-abo-choix.png](./reference-large-en-abo-choix.png)
+- [reference-large-en-result.png](./reference-large-en-result.png)
 
 ## Route checks
 - compact/fr: focused question visible with reduced-height keyboard viewport; scrollTop=755
 - compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
+- compact/fr: s-film-intro visible controls=2
 - compact/fr: s-specialty visible controls=4
 - compact/fr: s-presentation-resto visible controls=6
 - compact/fr: s-formats-resto visible controls=5
@@ -150,8 +188,12 @@
 - compact/fr: s-no-network visible controls=1
 - compact/fr: s-loading visible controls=0 (native render progress remains outside WebView)
 - compact/fr: s-result visible controls=4
+- compact/fr: s-result-express visible controls=5
+- compact/fr: s-result-pro visible controls=5
+- compact/fr: s-fin-abo visible controls=4
 - compact/en: focused question visible with reduced-height keyboard viewport; scrollTop=703
 - compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
+- compact/en: s-film-intro visible controls=2
 - compact/en: s-specialty visible controls=4
 - compact/en: s-presentation-resto visible controls=6
 - compact/en: s-formats-resto visible controls=5
@@ -164,8 +206,12 @@
 - compact/en: s-no-network visible controls=1
 - compact/en: s-loading visible controls=0 (native render progress remains outside WebView)
 - compact/en: s-result visible controls=4
+- compact/en: s-result-express visible controls=5
+- compact/en: s-result-pro visible controls=5
+- compact/en: s-fin-abo visible controls=4
 - large/fr: focused question visible with reduced-height keyboard viewport; scrollTop=529
 - large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
+- large/fr: s-film-intro visible controls=2
 - large/fr: s-specialty visible controls=4
 - large/fr: s-presentation-resto visible controls=6
 - large/fr: s-formats-resto visible controls=5
@@ -178,8 +224,12 @@
 - large/fr: s-no-network visible controls=1
 - large/fr: s-loading visible controls=0 (native render progress remains outside WebView)
 - large/fr: s-result visible controls=4
+- large/fr: s-result-express visible controls=5
+- large/fr: s-result-pro visible controls=5
+- large/fr: s-fin-abo visible controls=4
 - large/en: focused question visible with reduced-height keyboard viewport; scrollTop=524
 - large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
+- large/en: s-film-intro visible controls=2
 - large/en: s-specialty visible controls=4
 - large/en: s-presentation-resto visible controls=6
 - large/en: s-formats-resto visible controls=5
@@ -192,3 +242,6 @@
 - large/en: s-no-network visible controls=1
 - large/en: s-loading visible controls=0 (native render progress remains outside WebView)
 - large/en: s-result visible controls=4
+- large/en: s-result-express visible controls=5
+- large/en: s-result-pro visible controls=5
+- large/en: s-fin-abo visible controls=4

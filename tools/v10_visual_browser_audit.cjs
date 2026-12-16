@@ -120,7 +120,7 @@ async function main() {
         await snap("intro");
         const introIllustration = page.locator("#s-intro .adaptive-official-intro-art img");
         await introIllustration.evaluate((image) => image.decode());
-        assert.ok(await introIllustration.evaluate((image) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes("adaptive-crops/presenter-commerce.webp")), "the standalone presenter photo must load instead of a flattened presentation screenshot");
+        assert.ok(await introIllustration.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(`adaptive-crops/intro-hero-${language}.webp`), language), "the localized official welcome illustration with phone and video thumbnails must load");
         assert.match(await page.locator("#s-intro .adaptive-title").innerText(), language === "fr" ? /Écoute d’abord la présentation/ : /Listen to the presentation first/);
         assert.equal(await page.locator("#s-intro #pres-hot-audio").isVisible(), true, "official narration control must be visible");
         assert.equal(await page.locator("#s-intro #intro-next").isVisible(), true, "official next control must be visible");
@@ -141,6 +141,14 @@ async function main() {
         await presentationCards.first().click();
         assert.equal(await activeId(), "s-formats-commerce", "an interactive commerce example should continue through the existing template navigation");
         await snap("formats-commerce");
+        const commerceTitle = (await page.locator("#s-formats-commerce .adaptive-title").innerText()).replace(/\s+/g, " ").trim();
+        assert.equal(commerceTitle, language === "fr" ? "Crée des vidéos pour vendre plus !" : "Create videos to sell more!", "commerce format headline must match the official localized wording");
+        const commerceCardTitles = await page.locator("#s-formats-commerce .adaptive-option-title").allInnerTexts();
+        assert.deepEqual(commerceCardTitles, language === "fr"
+          ? ["Présente tes produits", "Montre tes nouveaux articles", "Montre comment utiliser ton produit", "Mets en avant tes promotions"]
+          : ["Present your products", "Show your new arrivals", "Show how to use your product", "Feature your promotions"], "commerce choices must match the four official localized labels and order");
+        assert.equal(await page.locator("#s-formats-commerce .adaptive-reference-callout").isVisible(), false, "the commerce page must not add a subtitle absent from the official composition");
+        assert.equal(await page.locator("#s-formats-commerce .adaptive-option").count(), 4, "commerce formats must remain four separately interactive cards");
         assert.equal(await page.locator("#s-formats-commerce .adaptive-option-photo").count(), 4, "commerce formats must retain four mockup image crops");
         assert.equal(await page.locator("#s-formats-commerce .adaptive-option-photo").evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, "commerce format images must be visible");
         await page.locator('#s-formats-commerce [data-format="t2"]').click();
@@ -170,6 +178,10 @@ async function main() {
         await page.locator("#questions-next").click();
         assert.equal(await activeId(), "s-guide-intro");
         await snap("guide-intro");
+        const guidePresenter = page.locator("#s-guide-intro .adaptive-guide-presenter");
+        await guidePresenter.evaluate((image) => image.decode());
+        assert.ok(await guidePresenter.evaluate((image) => image.complete && image.naturalWidth > 0), "guide intro must show the cropped official presenter art with live advice and no flattened screen image");
+        assert.equal(await page.locator("#guide-intro-next").isVisible(), true, "the guide intro must retain its real continue action");
         await page.locator("#guide-intro-next").click();
         assert.equal(await activeId(), "s-capture");
         const demo = page.locator("#guide-scene-video, #guide-scene-image img").first();
@@ -188,6 +200,16 @@ async function main() {
         await page.waitForTimeout(50);
         assert.equal(await page.locator("#capture-root .guide-readable-header b").innerText(), language === "fr" ? "Scène 2 / 4" : "Scene 2 / 4");
         await snap("scene-2-guide");
+        await goTo("s-film-intro");
+        await pageVisibleControls("s-film-intro");
+        assert.equal(await page.locator("#film-intro-start").isVisible(), true, "scene setup must expose the real start-recording control");
+        assert.match(await page.locator("#film-intro-start").evaluate((button) => getComputedStyle(button).backgroundImage), /linear-gradient/, "start-recording action must keep high-contrast primary styling despite original positioned styles");
+        assert.ok(await page.locator("#film-intro-back").evaluate((button) => button.getBoundingClientRect().width >= 42 && button.getBoundingClientRect().width <= 45), "filming back control must remain a compact circular button");
+        assert.equal(await page.locator("#s-film-intro .adaptive-page img.film-intro-img").count(), 0, "filming introduction must not paste a flattened full-screen mockup");
+        const filmPresenter=page.locator("#s-film-intro .adaptive-film-hero img");
+        await filmPresenter.evaluate((image)=>image.decode());
+        assert.ok(await filmPresenter.evaluate((image)=>image.complete&&image.naturalWidth>0),"filming introduction must retain a real presenter image as a separate image element");
+        await snap("film-intro");
 
         for (const [id, name, expectedPhotos] of [
           ["s-specialty", "specialty", 3],
@@ -256,11 +278,55 @@ async function main() {
         assert.equal(await aboTrack.evaluate((element) => element.hidden), true, "audio transport should hide at end");
         await goTo("s-pays");
         await pageVisibleControls("s-pays");
+        assert.equal(await page.locator("#s-pays .adaptive-country-region").count(), 5, "country picker must preserve the official five geographic groups in live HTML");
+        assert.equal(await page.locator("#s-pays .pays-hot").count(), 15, "all 15 country controls must remain individually selectable");
+        assert.equal(await page.locator("#s-pays .adaptive-hero img").count(), 0, "country selection must not show a flattened map screenshot");
         await snap("country-pass");
-        for (const id of ["s-abo-choix", "s-payer", "s-no-network", "s-loading", "s-result"]) {
+        for (const id of ["s-abo-choix", "s-payer", "s-no-network", "s-loading", "s-result", "s-result-express", "s-result-pro", "s-fin-abo"]) {
           await goTo(id);
           await pageVisibleControls(id);
+          if (id === "s-abo-choix") {
+            assert.equal(await page.locator("#s-abo-choix .adaptive-pass-summary").isVisible(), true, "Pass choices must use responsive live content, not the full reference screenshot");
+            assert.equal(await page.locator("#s-abo-choix .adaptive-pass-option").count(), 2, "both interactive Pass choices must remain available");
+            assert.equal(await page.locator("#s-abo-choix .adaptive-hero img").count(), 0, "no flattened Pass mockup may appear in the reconstructed view");
+          }
+          if (id.includes("result")) {
+            assert.equal(await page.locator(`#${id} .adaptive-result-preview`).isVisible(), true, `${id} must present a live preview panel`);
+            assert.equal(await page.locator(`#${id} .adaptive-result-preview-play`).isVisible(), true, `${id} must retain its real preview control`);
+            assert.equal(await page.locator(`#${id} .adaptive-hero img`).count(), 0, `${id} must not show a flattened reference screenshot`);
+            const layout = await page.locator(`#${id} .adaptive-page`).evaluate((root) => {
+              const frame = root.querySelector(".adaptive-result-preview-frame").getBoundingClientRect();
+              const actions = [...root.querySelectorAll(".adaptive-result-actions .adaptive-option")].map((button) => button.getBoundingClientRect());
+              return { frameBottom: frame.bottom, actionTops: actions.map((rect) => rect.top) };
+            });
+            assert.ok(layout.actionTops.every((top) => top >= layout.frameBottom - 1), `${id} action cards must follow, not overlap, the preview panel`);
+            if (id === "s-result-express" || id === "s-result-pro") {
+              const nativeSaveId = id === "s-result-express" ? "vitrine-save-express" : "vitrine-save-pro";
+              await page.locator(`#${nativeSaveId}`).waitFor({ state: "attached" });
+              assert.equal(await page.locator(`#${id} .adaptive-result-actions #${nativeSaveId}`).count(), 1, `${id} native save control must be placed in the responsive result actions`);
+            }
+          }
           await snap(id.replace(/^s-/, ""));
+        }
+        // Capture the unadapted V10 screen source as a true before/reference
+        // render for flow pages that do not have a standalone mockup image.
+        for (const id of ["s-questions", "s-guide-intro", "s-montre", "s-abo-choix", "s-result"]) {
+          const referencePage = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: language === "fr" ? "fr-FR" : "en-US" });
+          await referencePage.route("**/adaptive-v10-ui.js*", (route) => route.abort());
+          await referencePage.addInitScript(() => {
+            window.VitrineAndroid = { onWebReady() {}, setLanguage() {}, recordUiScene() {}, getTestEntitlementJson() { return JSON.stringify({ creditsRemaining: 3, testOnly: true }); } };
+          });
+          await referencePage.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
+          await referencePage.evaluate(({ lang, target }) => {
+            window.__vitrineOfficial.state.lang = lang;
+            window.__vitrineOfficial.applyLanguage();
+            window.__vitrineOfficial.goTo(target, false);
+          }, { lang: language, target: id });
+          await referencePage.waitForTimeout(40);
+          const referenceFile = `reference-${size.id}-${language}-${id.slice(2)}.png`;
+          await referencePage.screenshot({ path: path.join(output, referenceFile), animations: "disabled" });
+          screenshots.push(referenceFile);
+          await referencePage.close();
         }
         await context.close();
       }
@@ -275,6 +341,7 @@ async function main() {
       "- Viewports: compact 360×800 CSS px and large 430×932 CSS px.",
       "- Languages: French and English, each at both sizes.",
       "- Keyboard: browser has no Android IME; focused-input fit was checked after reducing viewport height to 420 px / 560 px. This is not a physical keyboard test.",
+      "- Comparison baseline: original V10 pages with the adaptive script disabled were captured for Questions, guide intro, preview setup, Pass choice and result screens; standalone official FR/EN artwork is compared directly in comparison.html.",
       "- Camera/render: review/results routes are visual layout evidence only; no physical camera, successful capture, RenderProgress, or render completion is simulated or claimed.",
       "- Screenshot files: " + screenshots.length,
       "- JavaScript errors: 0",
