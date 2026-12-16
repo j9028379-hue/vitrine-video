@@ -104,6 +104,23 @@ async function verifyRestoredTemplateAnswers() {
     assert.equal(ui.flow.scene, 2, "restoration must return to the saved scene, not reset to scene 1");
     assert.equal(ui.state.answers["q-nom"], "Atelier Awa");
     assert.equal(ui.state.answers["q-quartier"], "Kandi");
+    const typedContext = {
+      screenId: "s-questions", lang: "en", sector: "commerce", specialty: null, format: "t2",
+      templateId: "COMMERCE-T2", inputs: { "q-nom": "Boutique Awa", "q-produit": "Sac" }, sceneIndex: 0,
+    };
+    domWithRestore.window.VitrineNativeCallback.restoreSessionUi({
+      screenId: "s-questions", templateId: "COMMERCE-T2", sceneIndex: 0,
+      responses: { nom: "Boutique Awa", produit: "Sac" }, uiStateJson: JSON.stringify(typedContext),
+    });
+    assert.equal(domWithRestore.window.document.querySelector(".screen.is-active")?.id, "s-questions");
+    assert.equal(domWithRestore.window.document.documentElement.lang, "en", "restore keeps the selected language");
+    assert.equal(domWithRestore.window.document.querySelector("#q-nom").value, "Boutique Awa", "restore keeps partially typed values");
+    const finalContext = { ...typedContext, screenId: "s-questions", templateId: "COMMERCE-T2" };
+    domWithRestore.window.VitrineNativeCallback.restoreSessionUi({
+      screenId: "s-result", templateId: "COMMERCE-T2", sceneIndex: 0,
+      responses: {}, uiStateJson: JSON.stringify(finalContext), restoreLatestResult: true,
+    });
+    assert.equal(domWithRestore.window.document.querySelector(".screen.is-active")?.id, "s-result", "final result/preview route restores without replaying questions");
     assert.deepEqual(errors, []);
   } finally {
     domWithRestore.window.close();
@@ -130,6 +147,9 @@ async function verifyBeautyFormatSelection() {
       window.HTMLMediaElement.prototype.load = function () {};
       window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
       window.HTMLMediaElement.prototype.pause = function () {};
+      window.__createdAudios = [];
+      const NativeAudio = window.Audio;
+      window.Audio = function () { const player = new NativeAudio(); window.__createdAudios.push(player); return player; };
     },
   });
   try {
@@ -148,9 +168,204 @@ async function verifyBeautyFormatSelection() {
     audio.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.match(document.querySelector("#s-formats-beaute")?.textContent||title.textContent,/Pause|Lire les explications/);
-    assert.match(fs.readFileSync(htmlPath,"utf8"),/b2:\s*audioSrc\("assets\/audio\/vo-presentation-coiffeuse\.mp3/,"b2 audio must keep its official voice asset mapping");
+    assert.ok(testDom.window.__createdAudios.some(player => player.src.includes("vo-presentation-coiffeuse.mp3")), "a Coiffeuse specialty must load the Coiffeuse voice regardless of b1/b2/b4 model code");
     format.click();
     assert.deepEqual(selected, ["BEAUTE-COIFFEUSE-T2"], `one card tap must commit the selected package (seen ${selected.join(",")}; state ${testDom.window.__vitrineOfficial.state.sector}/${testDom.window.__vitrineOfficial.state.specialty}/${testDom.window.__vitrineOfficial.state.format}; screen ${document.querySelector(".screen.is-active")?.id})`);
+    assert.deepEqual(errors, []);
+  } finally {
+    testDom.window.close();
+  }
+}
+
+async function verifyBeautyVoiceFollowsSpecialty() {
+  const cases = [
+    { specialty: "coiffeur", format: "b2", voice: "vo-presentation-coiffeur.mp3", packageId: "BEAUTE-COIFFEUR-T2" },
+    { specialty: "coiffeuse", format: "b4", voice: "vo-presentation-coiffeuse.mp3", packageId: "BEAUTE-COIFFEUSE-T4" },
+    { specialty: "estheticienne", format: "b1", voice: "vo-presentation-esth.mp3", packageId: "BEAUTE-ESTHETICIENNE-T1" },
+  ];
+  for (const item of cases) {
+    const selected = [];
+    const errors = [];
+    const vc = new VirtualConsole();
+    vc.on("jsdomError", error => errors.push(error));
+    const testDom = new JSDOM(html, {
+      url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-sector",
+      runScripts: "dangerously",
+      pretendToBeVisual: true,
+      virtualConsole: vc,
+      beforeParse(window) {
+        window.VitrineAndroid = { onTemplateSelected(id) { selected.push(id); }, onWebReady() {} };
+        window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+        window.scrollTo = () => {};
+        window.HTMLElement.prototype.scrollIntoView = function () {};
+        window.HTMLMediaElement.prototype.load = function () {};
+        window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+        window.HTMLMediaElement.prototype.pause = function () {};
+        window.__createdAudios = [];
+        const NativeAudio = window.Audio;
+        window.Audio = function () { const audio = new NativeAudio(); window.__createdAudios.push(audio); return audio; };
+      },
+    });
+    try {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const { document } = testDom.window;
+      document.querySelector('#s-sector [data-sec="beaute"]').click();
+      document.querySelector(`#s-specialty [data-specialty="${item.specialty}"]`).click();
+      document.querySelector("#beaute-pres-next").click();
+      const audioControl = document.querySelector(`#s-formats-beaute [data-beauty-audio-format="${item.format}"]`);
+      assert.ok(audioControl, `${item.specialty}/${item.format}: format audio control exists`);
+      audioControl.click();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      assert.ok(testDom.window.__createdAudios.some(audio => audio.src.includes(item.voice)),
+        `${item.specialty} must load ${item.voice}, not the voice implied by ${item.format}`);
+      document.querySelector(`#s-formats-beaute [data-format="${item.format}"]`).click();
+      assert.deepEqual(selected, [item.packageId], "one model tap must select the expected specialty package");
+      assert.deepEqual(errors, []);
+    } finally {
+      testDom.window.close();
+    }
+  }
+}
+
+async function verifyAllDisplayedQuestionFieldsRequired() {
+  const cases = [
+    { sector: "commerce", format: "t1", expectedPackage: "COMMERCE-T1" },
+    { sector: "resto", format: "r1", expectedPackage: "RESTAURATION-T1" },
+    { sector: "beaute", specialty: "coiffeur", format: "b1", expectedPackage: "BEAUTE-COIFFEUR-T1" },
+    { sector: "beaute", specialty: "coiffeuse", format: "b2", expectedPackage: "BEAUTE-COIFFEUSE-T2" },
+    { sector: "beaute", specialty: "estheticienne", format: "b4", expectedPackage: "BEAUTE-ESTHETICIENNE-T4" },
+  ];
+  for (const item of cases) {
+    const savedResponses = [];
+    const selected = [];
+    const errors = [];
+    const vc = new VirtualConsole();
+    vc.on("jsdomError", error => errors.push(error));
+    const testDom = new JSDOM(html, {
+      url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-sector",
+      runScripts: "dangerously",
+      pretendToBeVisual: true,
+      virtualConsole: vc,
+      beforeParse(window) {
+        window.VitrineAndroid = {
+          onTemplateSelected(id) { selected.push(id); },
+          saveResponses(json) { savedResponses.push(JSON.parse(json)); },
+          onWebReady() {},
+        };
+        window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+        window.scrollTo = () => {};
+        window.HTMLElement.prototype.scrollIntoView = function () {};
+        window.HTMLMediaElement.prototype.load = function () {};
+        window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+        window.HTMLMediaElement.prototype.pause = function () {};
+      },
+    });
+    try {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const { document } = testDom.window;
+      document.querySelector(`#s-sector [data-sec="${item.sector}"]`).click();
+      if (item.sector === "beaute") {
+        document.querySelector(`#s-specialty [data-specialty="${item.specialty}"]`).click();
+        document.querySelector("#beaute-pres-next").click();
+      } else if (item.sector === "commerce") document.querySelector("#com-next").click();
+      else document.querySelector("#resto-next").click();
+      document.querySelector(`#${item.sector === "beaute" ? "s-formats-beaute" : item.sector === "resto" ? "s-formats-resto" : "s-formats-commerce"} [data-format="${item.format}"]`).click();
+      document.querySelector("#montre-next").click();
+      assert.equal(document.querySelector(".screen.is-active")?.id, "s-questions", `${item.sector}/${item.format}: model selection reaches questions`);
+      const visible = Array.from(document.querySelectorAll("#s-questions input"))
+        .filter(input => !input.closest(".field").hidden);
+      assert.ok(visible.length >= 3, `${item.sector}/${item.format}: visible question fields exist`);
+      assert.ok(visible.every(input => input.required), `${item.sector}/${item.format}: every visible field is required`);
+      assert.ok(visible.every(input => !/facultatif|optional/i.test(input.closest(".field").textContent)), "no optional wording remains on required fields");
+
+      visible[0].value = "   ";
+      document.querySelector("#questions-next").click();
+      assert.equal(document.querySelector(".screen.is-active")?.id, "s-questions", "spaces-only answers must not advance");
+      assert.equal(document.activeElement, visible[0], "the first missing field is focused");
+      assert.equal(document.querySelector("#questions-required-note").hidden, false, "a simple missing-fields message is visible");
+
+      visible.forEach(input => {
+        input.value = `Réponse ${input.id}`;
+        input.dispatchEvent(new testDom.window.Event("input", { bubbles: true }));
+      });
+      document.querySelector("#questions-next").click();
+      assert.equal(document.querySelector(".screen.is-active")?.id, "s-guide-intro", `${item.sector}/${item.format}: all displayed answers allow continuation`);
+      assert.deepEqual(selected, [item.expectedPackage], "the selected model/package contract is preserved");
+      assert.ok(savedResponses.length > 0, "answers are sent to the native response mapper while typing");
+      const last = savedResponses.at(-1);
+      assert.ok(Object.values(last).some(value => String(value).startsWith("Réponse ")), "entered values reach the response payload");
+      assert.deepEqual(errors, []);
+    } finally {
+      testDom.window.close();
+    }
+  }
+}
+
+async function verifyVoicePlaybackUiLifecycle() {
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", error => errors.push(error));
+  const testDom = new JSDOM(html, {
+    url: "https://appassets.vitrinevideo.local/mockup/v10/index.html#s-intro",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: vc,
+    beforeParse(window) {
+      window.VitrineAndroid = { onWebReady() {} };
+      window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+      window.scrollTo = () => {};
+      window.HTMLElement.prototype.scrollIntoView = function () {};
+      window.HTMLMediaElement.prototype.load = function () {};
+      window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+      window.HTMLMediaElement.prototype.pause = function () {};
+      window.__createdAudios = [];
+      class FakeAudio extends window.EventTarget {
+        constructor() { super(); this.dataset = {}; this.paused = true; this.ended = false; this.currentTime = 0; this.duration = 12; this.error = null; this._src = ""; this.preload = "none"; }
+        set src(value) { this._src = String(value); this.currentTime = 0; this.ended = false; }
+        get src() { return this._src; }
+        getAttribute(name) { return name === "src" ? this._src : null; }
+        play() { this.paused = false; this.ended = false; this.dispatchEvent(new window.Event("play")); this.dispatchEvent(new window.Event("playing")); return Promise.resolve(); }
+        pause() { if (!this.paused) { this.paused = true; this.dispatchEvent(new window.Event("pause")); } }
+        finish() { this.currentTime = this.duration; this.ended = true; this.paused = true; this.dispatchEvent(new window.Event("ended")); }
+        dispatchEvent(event) { const result = super.dispatchEvent(event); const handler = this[`on${event.type}`]; if (typeof handler === "function") handler.call(this, event); return result; }
+      }
+      window.Audio = function () { const audio = new FakeAudio(); window.__createdAudios.push(audio); return audio; };
+    },
+  });
+  try {
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const { document } = testDom.window;
+    testDom.window.__vitrineOfficial.goTo("s-intro", false);
+    const audio = testDom.window.__createdAudios.find(player => player.src.includes("vo-accueil-presentation.mp3"));
+    assert.ok(audio, "home voice source is constructed");
+    const playButton = document.querySelector("#pres-hot-audio");
+    const toggle = document.querySelector("#pres-toggle");
+    playButton.click();
+    await Promise.resolve();
+    assert.equal(audio.paused, false, "explicit Play starts the media");
+    assert.equal(toggle.dataset.audioState, "playing", "button state follows the actual play event");
+    audio.currentTime = 4;
+    audio.dispatchEvent(new testDom.window.Event("timeupdate"));
+    document.querySelector("#s-intro").classList.add("test-layout-class");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(audio.paused, false, "unrelated class changes while staying on the screen must not interrupt the voice");
+    toggle.click();
+    assert.equal(audio.paused, true, "Pause stops playback");
+    assert.equal(toggle.dataset.audioState, "paused", "button reflects pause event");
+    toggle.click();
+    await Promise.resolve();
+    assert.equal(audio.paused, false, "Play resumes after pause");
+    assert.equal(audio.currentTime, 4, "pause/resume preserves the position");
+    audio.finish();
+    assert.equal(toggle.dataset.audioState, "ended", "ended state is visible after the media finishes");
+    assert.equal(toggle.innerHTML, "▶", "finished media returns to the Play control");
+    playButton.click();
+    await Promise.resolve();
+    assert.equal(audio.currentTime, 0, "replay from end starts at zero");
+    testDom.window.__vitrineOfficial.goTo("s-sector", false);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(audio.paused, true, "leaving the screen stops the old voice");
+    assert.equal(audio.currentTime, 0, "leaving resets the old screen voice rather than overlapping the next screen");
     assert.deepEqual(errors, []);
   } finally {
     testDom.window.close();
@@ -323,6 +538,9 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.deepEqual(jsErrors, [], "the full two-scene interaction must remain error-free");
 
     await verifyBeautyFormatSelection();
+    await verifyBeautyVoiceFollowsSpecialty();
+    await verifyAllDisplayedQuestionFieldsRequired();
+    await verifyVoicePlaybackUiLifecycle();
     await verifyRestoredTemplateAnswers();
     await verifyCaptureFailSafe(null);
     await verifyCaptureFailSafe({ openSceneCamera() { throw new Error("bridge unavailable"); } });

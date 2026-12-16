@@ -32,6 +32,25 @@ class V10UiCheckpointStoreTest {
     }
 
     @Test
+    fun contextAndTypedAnswersRestoreForActiveAndLatestResult() {
+        val dir = Files.createTempDirectory("vitrine-v10-ui-context").toFile()
+        val id = "11111111-1111-4111-8111-111111111111"
+        val state = """{"screenId":"s-questions","lang":"en","sector":"beaute","specialty":"coiffeuse","format":"b2","templateId":"BEAUTE-COIFFEUSE-T2","inputs":{"q-nom":"Atelier Awa"}}"""
+        val store = V10UiCheckpointStore(dir)
+        store.recordState(id, state)
+
+        val recreated = V10UiCheckpointStore(dir)
+        assertEquals("s-questions", recreated.screenForSession(id))
+        assertEquals(state, recreated.stateJsonForSession(id))
+        assertEquals(state, recreated.latestStateJson())
+
+        val result = """{"screenId":"s-result","lang":"en","sceneIndex":0,"templateId":"COMMERCE-T1"}"""
+        recreated.recordState(id, result)
+        assertEquals("s-result", recreated.screenForSession(id))
+        assertEquals(result, recreated.latestStateJson())
+    }
+
+    @Test
     fun arbitraryScreenIdsAreRejected() {
         val dir = Files.createTempDirectory("vitrine-v10-ui-invalid").toFile()
         val error = runCatching {

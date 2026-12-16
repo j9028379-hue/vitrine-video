@@ -53,13 +53,38 @@
     });
   }
 
+  let restoringUiState = false;
+  function persistUiCheckpoint() {
+    if (restoringUiState || !has("saveUiCheckpoint")) return;
+    const inputs = {};
+    bridgeQueryAll("#s-questions input").forEach((input) => { inputs[input.id] = input.value; });
+    const snapshot = {
+      screenId: activeScreenId(),
+      lang: state.lang,
+      sector: state.sector,
+      specialty: state.specialty,
+      format: state.format,
+      templateId: packageIdForSelection(),
+      country: state.country,
+      pass: state.pass,
+      abonne: state.abonne,
+      dejaAbonne: !!state.dejaAbonne,
+      sceneIndex: flow.scene,
+      inputs,
+    };
+    bridge.saveUiCheckpoint(JSON.stringify(snapshot));
+  }
+
   function persistResponses() {
-    if (!has("saveResponses")) return;
-    cacheQuestionAnswers();
-    const json = JSON.stringify(collectResponses());
-    if (json === lastSavedJson) return;
-    lastSavedJson = json;
-    bridge.saveResponses(json);
+    if (has("saveResponses")) {
+      cacheQuestionAnswers();
+      const json = JSON.stringify(collectResponses());
+      if (json !== lastSavedJson) {
+        lastSavedJson = json;
+        bridge.saveResponses(json);
+      }
+    }
+    persistUiCheckpoint();
   }
 
   function setVisibleTestBadge(message) {
@@ -168,16 +193,23 @@
   function activeScreenId() {
     return bridgeQuery(".screen.is-active")?.id || "s-splash";
   }
+  let lastNotifiedScreen = activeScreenId();
 
   function notifyNativeScreen() {
+    const currentScreen = activeScreenId();
+    if (currentScreen !== lastNotifiedScreen) {
+      if (typeof window.__vitrineStopSpokenAudio === "function") window.__vitrineStopSpokenAudio();
+      lastNotifiedScreen = currentScreen;
+    }
     placeTestBadge();
-    if (has("onScreenChanged")) bridge.onScreenChanged(activeScreenId());
+    if (has("onScreenChanged")) bridge.onScreenChanged(currentScreen);
     if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr");
     addPassResultSaveButtons();
     if (activeScreenId() === "s-capture") {
       window.setTimeout(syncCaptureScene, 0);
     }
     if (has("getTestEntitlementJson")) updateEntitlementUi(bridge.getTestEntitlementJson());
+    persistUiCheckpoint();
   }
 
   function mapPackageToUi(templateId) {
@@ -232,15 +264,53 @@
       try { saved = JSON.parse(raw); } catch (_) { return; }
     }
     if (!saved || typeof saved !== "object") return;
-    setUiTemplate(saved.templateId);
+    let uiState = null;
+    try {
+      uiState = typeof saved.uiStateJson === "string" ? JSON.parse(saved.uiStateJson) : saved.uiStateJson;
+    } catch (_) { uiState = null; }
+    restoringUiState = true;
+    if (uiState && typeof uiState === "object") {
+      if (uiState.templateId) setUiTemplate(uiState.templateId);
+      else setUiTemplate(saved.templateId);
+      if (uiState.lang === "en" || uiState.lang === "fr") state.lang = uiState.lang;
+      if (["commerce", "resto", "beaute"].includes(uiState.sector)) state.sector = uiState.sector;
+      if (["coiffeur", "coiffeuse", "estheticienne"].includes(uiState.specialty)) state.specialty = uiState.specialty;
+      if (/^(?:b[124]|t[1-4]|r[1-4])$/.test(String(uiState.format || ""))) state.format = uiState.format;
+      state.country = uiState.country || null;
+      state.pass = uiState.pass || null;
+      state.abonne = uiState.abonne || null;
+      state.dejaAbonne = !!uiState.dejaAbonne;
+      flow.scene = Math.max(0, Math.min(3, Number(uiState.sceneIndex) || Number(saved.sceneIndex) || 0));
+      flow.template = state.format;
+      if (typeof ui.applyLanguage === "function") ui.applyLanguage();
+      if (typeof ui.applyQuestionTemplate === "function") ui.applyQuestionTemplate();
+      if (uiState.inputs && typeof uiState.inputs === "object") {
+        Object.entries(uiState.inputs).forEach(([id, value]) => {
+          const input = bridgeQuery("#" + CSS.escape(id));
+          if (input && input.closest("#s-questions")) input.value = String(value ?? "");
+        });
+        cacheQuestionAnswers();
+      }
+    } else {
+      setUiTemplate(saved.templateId);
+    }
     restoreResponses(saved.responses || {});
-    const id = String(saved.screenId || "s-intro");
+    if (uiState && uiState.inputs && typeof uiState.inputs === "object") {
+      Object.entries(uiState.inputs).forEach(([id, value]) => {
+        const input = bridgeQuery("#" + CSS.escape(id));
+        if (input && input.closest("#s-questions")) input.value = String(value ?? "");
+      });
+      cacheQuestionAnswers();
+    }
+    const id = String(saved.restoreLatestResult
+      ? (saved.screenId || uiState?.screenId || "s-result")
+      : (saved.screenId || uiState?.screenId || "s-intro"));
     const known = bridgeQuery("#" + CSS.escape(id));
     if (id === "s-payer") {
       // Old checkpoints and the mockup's fake checkout must never expose a payment screen.
       goTo("s-abo-choix", false);
     } else if (id === "s-capture") {
-      flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || 0));
+      flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || flow.scene || 0));
       flow.stage = "guide";
       goTo("s-capture", false);
       renderFlow();
@@ -248,7 +318,10 @@
       if (saved.allScenesValidated) addLaunchMontageButton();
     } else if (known) {
       goTo(id, false);
+    } else if (saved.restoreLatestResult) {
+      window.VitrineNativeCallback.showFinalResult();
     }
+    restoringUiState = false;
     notifyNativeScreen();
   }
 

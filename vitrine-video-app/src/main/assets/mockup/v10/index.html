@@ -2001,10 +2001,28 @@ html.is-native-app .caption{display:none;}
     return AUDIO_EN[base] || file;
   };
   const AFR = [];
+  const SPOKEN_AUDIO = new Set();
+  const registerSpokenAudio = (audio) => { if (audio) SPOKEN_AUDIO.add(audio); return audio; };
+  const stopSpokenAudio = () => {
+    SPOKEN_AUDIO.forEach((audio) => {
+      if (!audio.paused) audio.pause();
+      try { audio.currentTime = 0; } catch (_) {}
+    });
+    document.querySelectorAll("#capture-root audio, #s-capture audio").forEach((audio) => {
+      if (!audio.paused) audio.pause();
+      try { audio.currentTime = 0; } catch (_) {}
+    });
+  };
+  window.__vitrinePauseSpokenAudio = () => {
+    SPOKEN_AUDIO.forEach((audio) => { if (!audio.paused) audio.pause(); });
+    document.querySelectorAll("#capture-root audio, #s-capture audio").forEach((audio) => { if (!audio.paused) audio.pause(); });
+  };
+  window.__vitrineStopSpokenAudio = stopSpokenAudio;
   /* Audio résolu au moment de la lecture (piste « montre ») : la langue peut
      changer après le chargement, on ne fige donc pas la source à l'init. */
   const AUDIO_LAZY = [];
   const bindAudio = (au, file) => {
+    registerSpokenAudio(au);
     AFR.push([au, file]);
     au.preload = "none";
     au.src = audioSrc(file);
@@ -2032,6 +2050,50 @@ html.is-native-app .caption{display:none;}
     au.src = audioSrc(file);
     if (au.currentTime) au.currentTime = 0;
     if (fn) fn();
+  };
+  // An audio screen may receive unrelated class changes (responsive state,
+  // entrance effects, etc.). Stop only on an actual active -> inactive transition.
+  // This keeps a voice playing to its end while the user stays on that screen.
+  const observeAudioScreenExit = (screen, stop) => {
+    if (!screen || !window.MutationObserver) return;
+    let wasActive = screen.classList.contains("is-active");
+    new MutationObserver(() => {
+      const active = screen.classList.contains("is-active");
+      if (wasActive && !active) stop();
+      wasActive = active;
+    }).observe(screen, { attributes: true, attributeFilter: ["class"] });
+  };
+  const bindAudioControlState = (audio, toggle, track, seek, current, duration) => {
+    if (!audio || !toggle) return;
+    const sync = () => {
+      const ended = !!audio.ended;
+      const failed = !!audio.error || audio.dataset.playError === "true";
+      const playing = !audio.paused && !ended && !failed;
+      const waiting = !audio.paused && !playing && !ended && !failed;
+      toggle.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      toggle.setAttribute("aria-pressed", String(playing));
+      toggle.setAttribute("aria-busy", String(waiting));
+      toggle.dataset.audioState = failed ? "error" : ended ? "ended" : waiting ? "buffering" : playing ? "playing" : "paused";
+      toggle.dataset.audioSrc = audio.currentSrc || audio.src || "";
+      if (track && failed) track.dataset.audioError = "true";
+      else if (track) delete track.dataset.audioError;
+      if (audio.duration && Number.isFinite(audio.duration) && seek) {
+        if (current) current.textContent = formatVoiceTime(audio.currentTime);
+        if (duration) duration.textContent = formatVoiceTime(audio.duration);
+        if (!seek.matches(":active")) seek.value = String(Math.round(audio.currentTime / audio.duration * 1000));
+      }
+    };
+    ["play", "playing", "pause", "ended", "waiting", "stalled", "canplay", "loadedmetadata", "durationchange", "timeupdate", "seeked", "error", "abort", "emptied"].forEach(eventName => audio.addEventListener(eventName, () => {
+      if (eventName === "play" || eventName === "playing" || eventName === "canplay") delete audio.dataset.playError;
+      if (eventName === "error" || eventName === "abort") audio.dataset.playError = "true";
+      sync();
+    }));
+    sync();
+    return sync;
+  };
+  const formatVoiceTime = value => {
+    const seconds = Math.max(0, Math.floor(Number(value) || 0));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   };
 
   /* ---------- 1. Dictionnaire de traduction ---------------- */
@@ -2462,6 +2524,7 @@ html.is-native-app .caption{display:none;}
     const au = bindAudio(new Audio(), "assets/audio/vo-accueil-presentation.mp3?v=1797500000");
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
       if (!au.paused && !au.ended) raf = requestAnimationFrame(tick);
@@ -2508,20 +2571,20 @@ html.is-native-app .caption{display:none;}
     }
     function toIdle() {
       track.hidden = true; seek.value = 0; cur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
     hotA.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#9654;"; }).catch(() => {});
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) { au.currentTime = 0; }
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#10074;&#10074;"; }).catch(() => {});
-      } else { au.pause(); toggle.innerHTML = "&#9654;"; }
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+      } else { au.pause(); }
     });
     back.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
@@ -2537,12 +2600,11 @@ html.is-native-app .caption{display:none;}
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
     }
     const introEl = document.getElementById("s-intro");
     if (introEl && window.MutationObserver) {
-      new MutationObserver(function () { resetAudio(); })
-        .observe(introEl, { attributes: true, attributeFilter: ["class"] });
+      observeAudioScreenExit(introEl, resetAudio);
     }
   })();
 
@@ -2556,6 +2618,7 @@ html.is-native-app .caption{display:none;}
     const au = bindAudio(new Audio(), "assets/audio/vo-secteur-commerce.mp3?v=1797500000");
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
       if (!au.paused && !au.ended) raf = requestAnimationFrame(tick);
@@ -2602,20 +2665,20 @@ html.is-native-app .caption{display:none;}
     }
     function toIdle() {
       track.hidden = true; seek.value = 0; cur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
     hotA.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#9654;"; }).catch(() => {});
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#10074;&#10074;"; }).catch(() => {});
-      } else { au.pause(); toggle.innerHTML = "&#9654;"; }
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+      } else { au.pause(); }
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
@@ -2629,12 +2692,11 @@ html.is-native-app .caption{display:none;}
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
     }
     const screenEl = document.getElementById("s-presentation-commerce");
     if (screenEl && window.MutationObserver) {
-      new MutationObserver(function () { resetAudio(); })
-        .observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+      observeAudioScreenExit(screenEl, resetAudio);
     }
   })();
 
@@ -2656,15 +2718,21 @@ html.is-native-app .caption{display:none;}
       r2: "assets/audio/vo-montre-r2.mp3?v=1797500000",
       r3: "assets/audio/vo-montre-r3.mp3?v=1797500000",
       r4: "assets/audio/vo-montre-r4.mp3?v=1797500000",
-      b1: "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
-      b2: "assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000",
-      b4: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
     };
-    const au = new Audio();
+    const BEAUTY_VOICE_BY_SPECIALTY = {
+      coiffeur: "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+      coiffeuse: "assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000",
+      estheticienne: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
+    };
+    const audioFileFor = (fmtKey) => /^b[124]$/.test(String(fmtKey || ""))
+      ? BEAUTY_VOICE_BY_SPECIALTY[state.specialty] || BEAUTY_VOICE_BY_SPECIALTY.coiffeur
+      : FILES[fmtKey];
+    const au = registerSpokenAudio(new Audio());
     let loadedFor = null;
-    AUDIO_LAZY.push(() => { if (loadedFor) au.src = audioSrc(FILES[loadedFor]); });
+    AUDIO_LAZY.push(() => { if (loadedFor) au.src = audioSrc(audioFileFor(loadedFor)); });
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
       if (!au.paused && !au.ended) raf = requestAnimationFrame(tick);
@@ -2705,8 +2773,9 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel", endDrag);
     }
     function loadFor(fmtKey) {
-      if (!FILES[fmtKey]) return;
-      const next = audioSrc(FILES[fmtKey]);
+      const audioFile = audioFileFor(fmtKey);
+      if (!audioFile) return;
+      const next = audioSrc(audioFile);
       if (loadedFor !== fmtKey || au.getAttribute("src") !== next) { loadedFor = fmtKey; au.src = next; }
     }
     function showTrack() {
@@ -2723,31 +2792,33 @@ html.is-native-app .caption{display:none;}
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
     }
     hotA.addEventListener("click", () => {
       loadFor(state.format);
       if (!au.src) return;
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#9654;"; }).catch(() => {});
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#10074;&#10074;"; }).catch(() => {});
-      } else { au.pause(); toggle.innerHTML = "&#9654;"; }
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+      } else { au.pause(); }
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
-    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#10074;&#10074;"; cancelAnimationFrame(raf); };
+    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
     const screenEl = document.getElementById("s-montre");
     if (screenEl && window.MutationObserver) {
+      let wasActive = screenEl.classList.contains("is-active");
       new MutationObserver(function () {
         const active = screenEl.classList.contains("is-active");
-        if (active) { loadFor(state.format); }
-        resetAudio();
+        if (active && !wasActive) loadFor(state.format);
+        if (!active && wasActive) resetAudio();
+        wasActive = active;
       }).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
     }
   })();
@@ -2762,6 +2833,7 @@ html.is-native-app .caption{display:none;}
     const au = bindAudio(new Audio(), "assets/audio/vo-secteur-resto.mp3?v=1797500000");
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
       if (!au.paused && !au.ended) raf = requestAnimationFrame(tick);
@@ -2815,32 +2887,31 @@ html.is-native-app .caption{display:none;}
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
     }
     hotA.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#9654;"; }).catch(() => {});
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#10074;&#10074;"; }).catch(() => {});
-      } else { au.pause(); toggle.innerHTML = "&#9654;"; }
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+      } else { au.pause(); }
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
     au.onended = () => { toIdleEnd(); };
     function toIdleEnd() {
       track.hidden = true; seek.value = 0; cur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
     const screenEl = document.getElementById("s-presentation-resto");
     if (screenEl && window.MutationObserver) {
-      new MutationObserver(function () { resetAudio(); })
-        .observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+      observeAudioScreenExit(screenEl, resetAudio);
     }
   })();
 
@@ -2852,10 +2923,11 @@ html.is-native-app .caption{display:none;}
     const seek = $("#beaute-seek"), cur = $("#beaute-cur"), dur = $("#beaute-dur");
     const back10 = $("#beaute-back10"), fwd10 = $("#beaute-fwd10");
     const VO_SRC = () => audioSrc("assets/audio/vo-presentation-beaute.mp3?v=1797500000");
-    const au = new Audio();
+    const au = registerSpokenAudio(new Audio());
     let loadedFor = null;
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
       if (!au.paused && !au.ended) raf = requestAnimationFrame(tick);
@@ -2912,31 +2984,32 @@ html.is-native-app .caption{display:none;}
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
-      toggle.innerHTML = "&#10074;&#10074;";
+      toggle.innerHTML = "&#9654;";
     }
     hotA.addEventListener("click", () => {
       loadFor();
       if (!au.src) return;
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#9654;"; }).catch(() => {});
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(() => { showTrack(); toggle.innerHTML = "&#10074;&#10074;"; }).catch(() => {});
-      } else { au.pause(); toggle.innerHTML = "&#9654;"; }
+        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+      } else { au.pause(); }
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
-    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#10074;&#10074;"; cancelAnimationFrame(raf); };
+    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
     const screenEl = document.getElementById("s-presentation-beaute");
     if (screenEl && window.MutationObserver) {
+      let wasActive = screenEl.classList.contains("is-active");
       new MutationObserver(function () {
         const active = screenEl.classList.contains("is-active");
-        if (active) { loadFor(); }
-        resetAudio();
+        if (!active && wasActive) resetAudio();
+        wasActive = active;
       }).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
     }
   })();
@@ -3020,13 +3093,15 @@ html.is-native-app .caption{display:none;}
   $("#beaute-pres-next").addEventListener("click",()=>goTo("s-formats-beaute",false));
   $("#beaute-fmt-back").addEventListener("click",()=>goTo("s-presentation-beaute",true));
   const BEAUTE_VOICES = {
-    b1: audioSrc("assets/audio/vo-presentation-coiffeur.mp3?v=1797500000"),
-    b2: audioSrc("assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000"),
-    b4: audioSrc("assets/audio/vo-presentation-esth.mp3?v=1797500000")
+    coiffeur: "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+    coiffeuse: "assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000",
+    estheticienne: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
   };
-  const fmtAu = new Audio();
+  const fmtAu = registerSpokenAudio(new Audio());
   const formatAudioButtons=()=>$$('#s-formats-beaute [data-beauty-audio-format]');
   function setFormatAudioButton(button,playing){
+    button.dataset.audioState=fmtAu.error?"error":fmtAu.ended?"ended":playing?"playing":"paused";
+    button.dataset.audioSrc=fmtAu.currentSrc||fmtAu.src||"";
     const english=state.lang==="en",symbol=document.createElement("span"),label=document.createElement("span");
     symbol.setAttribute("aria-hidden","true");symbol.textContent=playing?"Ⅱ":"▶";
     label.textContent=playing?"Pause":(english?"Play":"Lire");
@@ -3036,12 +3111,13 @@ html.is-native-app .caption{display:none;}
   }
   window.__vitrinePlayBeautyFormatAudio=button=>{
     const code=button.dataset.beautyAudioFormat;
-    if(!BEAUTE_VOICES[code])return;
+    const voice=BEAUTE_VOICES[state.specialty];
+    if(!["b1","b2","b4"].includes(code)||!voice)return;
     if(!fmtAu.paused&&fmtAu.dataset.format===code){fmtAu.pause();return;}
     fmtAu.pause();fmtAu.dataset.format=code;
     formatAudioButtons().forEach(other=>setFormatAudioButton(other,false));
-    fmtAu.src=audioSrc(BEAUTE_VOICES[code]);fmtAu.currentTime=0;
-    fmtAu.play().then(()=>setFormatAudioButton(button,true)).catch(()=>setFormatAudioButton(button,false));
+    fmtAu.src=audioSrc(voice);fmtAu.currentTime=0;button.dataset.audioSrc=fmtAu.src;
+    fmtAu.play().then(()=>setFormatAudioButton(button,true)).catch(()=>{fmtAu.dataset.playError="true";setFormatAudioButton(button,false);});
   };
   fmtAu.addEventListener("play",()=>{const current=formatAudioButtons().find(button=>button.dataset.beautyAudioFormat===fmtAu.dataset.format);if(current)setFormatAudioButton(current,true);});
   fmtAu.addEventListener("pause",()=>{const current=formatAudioButtons().find(button=>button.dataset.beautyAudioFormat===fmtAu.dataset.format);if(current)setFormatAudioButton(current,false);});
@@ -3163,10 +3239,15 @@ html.is-native-app .caption{display:none;}
       const input=$("#"+f.id),field=input.closest(".field"),label=field.querySelector("label");
       label.textContent=fr?f.fr:f.en;
       input.placeholder=fr?f.pfr:f.pen;
-      input.required=f.required!==false;
-      if(f.hint){const hint=document.createElement("span");hint.className="field-hint";hint.textContent=(!fr&&f.hen)?f.hen:f.hint;field.appendChild(hint);}
+      input.required=true;
+      label.textContent=label.textContent.replace(/\s*\((?:facultatif|optional)\)/ig, "");
+      const hintText=((!fr&&f.hen)?f.hen:f.hint||"").replace(/^(?:Facultatif|Optional)\.\s*/i, "").trim();
+      if(hintText){const hint=document.createElement("span");hint.className="field-hint";hint.textContent=hintText;field.appendChild(hint);}
     });
-    $("#s-questions .h-sub").textContent=fr?"Réponds à ces questions pour personnaliser ta publicité.":"Answer these questions to personalize your ad.";
+    $("#s-questions .h-sub").textContent=fr?"Tous les champs affichés sont à remplir pour personnaliser ta publicité.":"Fill in every displayed field to personalize your ad.";
+    let validationNote=$("#questions-required-note");
+    if(!validationNote){validationNote=document.createElement("p");validationNote.id="questions-required-note";validationNote.setAttribute("role","status");validationNote.style.cssText="margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff0e8;color:#9b3100;font:700 12px/1.35 Arial,sans-serif";$("#s-questions .fields").prepend(validationNote);}
+    validationNote.hidden=true;
   }
   function selectFormat(selectedFormat){
     if(["b1","b2","b4","t1","t2","t3","t4","r1","r2","r3","r4"].includes(selectedFormat)){
@@ -3185,9 +3266,11 @@ html.is-native-app .caption{display:none;}
   }
     $("#questions-back").addEventListener("click",()=>goTo(state.sector==="commerce"||state.sector==="resto"||state.sector==="beaute"?"s-montre":"s-sector",true));
   $("#questions-next").addEventListener("click",()=>{
-    let ok=true;
-    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=i.required&&!i.value.trim();field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
-    if(!ok){const i=$("#s-questions .field.is-error input");if(i)i.focus();return;}
+    let ok=true;const missing=[];
+    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=!i.value.trim();field.classList.toggle("is-error",bad);if(bad){ok=false;missing.push(i);}i.addEventListener("input",()=>{if(i.value.trim())field.classList.remove("is-error");},{once:true});});
+    const note=$("#questions-required-note");
+    if(!ok){if(note){note.textContent=state.lang==="fr"?`${missing.length} champ${missing.length>1?"s":""} à remplir. Le premier champ manquant est sélectionné.`:`${missing.length} field${missing.length>1?"s":""} still need an answer. The first missing field is selected.`;note.hidden=false;}const first=missing[0];if(first){first.focus();first.scrollIntoView({block:"center",behavior:"smooth"});}return;}
+    if(note)note.hidden=true;
     /* Mémorise les réponses de la fiche (injectées dans les consignes du gabarit beauté). */
     state.answers={};
     $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;state.answers[i.id]=i.value.trim();});
@@ -3280,17 +3363,17 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel",endDrag);
     }
     function showTrack(){track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
-    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#10074;&#10074;";cancelAnimationFrame(raf);}
-    hotA.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended)au.currentTime=0; au.play().then(()=>{showTrack();toggle.innerHTML="&#9654;";}).catch(()=>{}); } });
-    toggle.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended){au.currentTime=0;} au.play().then(()=>{showTrack();toggle.innerHTML="&#10074;&#10074;";}).catch(()=>{}); } else {au.pause();toggle.innerHTML="&#9654;";} });
+    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
+    hotA.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended)au.currentTime=0; au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();}); } });
+    toggle.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended){au.currentTime=0;} au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();}); } else {au.pause();toggle.innerHTML="&#9654;";} });
     back10.addEventListener("click",()=>{au.currentTime=Math.max(0,au.currentTime-10);});
     fwd10.addEventListener("click",()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+10);});
     seek.addEventListener("input",()=>{if(!dragging&&au.duration)au.currentTime=(seek.value/1000)*au.duration;});
     au.onended=()=>{toIdle();};
-    function resetAbo(){try{au.pause();}catch(e){} au.src=audioSrc(aboFr); au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#10074;&#10074;";}
+    function resetAbo(){try{au.pause();}catch(e){} au.src=audioSrc(aboFr); au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
     window.__resetAbo=resetAbo;
     const el=document.getElementById("s-abonnement");
-    if(el&&window.MutationObserver){new MutationObserver(function(){resetAbo();}).observe(el,{attributes:true,attributeFilter:["class"]});}
+    observeAudioScreenExit(el,resetAbo);
   })();
 
   /* ---------- T22 · choix du pays puis choix du Pass ---------- */
@@ -3354,6 +3437,7 @@ html.is-native-app .caption{display:none;}
     const au=bindAudio(new Audio(),cfg.src);
     const fmt=(s)=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
     let raf=null,dragging=false;
+    const syncAudioControl=bindAudioControlState(au,toggle,track);
     function tick(){if(!dragging&&au.duration){seek.value=Math.round((au.currentTime/au.duration)*1000);cur.textContent=fmt(au.currentTime);}if(!au.paused&&!au.ended)raf=requestAnimationFrame(tick);}
     function ratioX(clientX){const r=seek.getBoundingClientRect();if(!r.width)return 0;return Math.min(1,Math.max(0,(clientX-r.left)/r.width));}
     function seekTo(clientX){if(!au.duration)return;const ratio=ratioX(clientX);seek.value=Math.round(ratio*1000);au.currentTime=ratio*au.duration;cur.textContent=fmt(au.currentTime);}
@@ -3376,15 +3460,15 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel",endDrag);
     }
     function showTrack(){track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
-    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#10074;&#10074;";cancelAnimationFrame(raf);}
-    hot.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended)au.currentTime=0;au.play().then(()=>{showTrack();toggle.innerHTML="&#9654;";}).catch(()=>{});}});
-    toggle.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended){au.currentTime=0;}au.play().then(()=>{showTrack();toggle.innerHTML="&#10074;&#10074;";}).catch(()=>{});}else{au.pause();toggle.innerHTML="&#9654;";}});
+    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
+    hot.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended)au.currentTime=0;au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();});}});
+    toggle.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended){au.currentTime=0;}au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();});}else{au.pause();}});
     back10.addEventListener("click",()=>{au.currentTime=Math.max(0,au.currentTime-10);});
     fwd10.addEventListener("click",()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+10);});
     seek.addEventListener("input",()=>{if(!dragging&&au.duration)au.currentTime=(seek.value/1000)*au.duration;});
     au.onended=()=>{toIdle();};
     function reset(){resetAudioLang(au,cfg.src,resetA);}
-    function resetA(){try{au.pause();}catch(e){}au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#10074;&#10074;";}
+    function resetA(){try{au.pause();}catch(e){}au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
     return {reset};
   }
   const passExpress=passPlayer({hot:"#ac-audio-express",track:"#ac-track-express",toggle:"#ac-toggle-express",seek:"#ac-seek-express",cur:"#ac-cur-express",dur:"#ac-dur-express",back10:"#ac-back10-express",fwd10:"#ac-fwd10-express",src:"assets/audio/vo-pass-express.mp3?v=1797500000"});
@@ -3418,7 +3502,7 @@ html.is-native-app .caption{display:none;}
   $("#finabo-abo").addEventListener("click",versAbonnement);
   $("#finabo-restart").addEventListener("click",gotoFormats);
   const acEl=document.getElementById("s-abo-choix");
-  if(acEl&&window.MutationObserver){new MutationObserver(function(){stopPassAudio();}).observe(acEl,{attributes:true,attributeFilter:["class"]});}
+  observeAudioScreenExit(acEl,stopPassAudio);
 
   $("#guide-intro-next").addEventListener("click",()=>{state.preRollSeen=false;state.resumeRecord=false;flow.scene=0;flow.stage="guide";goTo("s-capture",false);renderFlow();});
 
@@ -3695,6 +3779,8 @@ html.is-native-app .caption{display:none;}
         const syncAudioButton=()=>{
           const playing=!audio.paused&&!audio.ended;
           label.textContent=playing?(fr?"METTRE EN PAUSE":"PAUSE AUDIO"):(transport.hidden?audioLabel:(audio.ended?(fr?"RÉÉCOUTER LE CONSEIL":"REPLAY THE GUIDE"):(audio.currentTime>0?(fr?"REPRENDRE L’ÉCOUTE":"RESUME AUDIO"):audioLabel)));
+          toggle.dataset.audioState=audio.error?"error":audio.ended?"ended":playing?"playing":"paused";
+          toggle.dataset.audioSrc=audio.currentSrc||audio.src||"";
           toggle.setAttribute("aria-pressed",String(playing));
           toggle.classList.toggle("is-playing",playing);
           audioIcon.innerHTML=playing?pauseIconAudio:playIcon;
@@ -3758,6 +3844,8 @@ html.is-native-app .caption{display:none;}
         const recapStop=fr?"PAUSE":"PAUSE";
         const syncRecap=()=>{
           const playing=!recapAu.paused&&!recapAu.ended;
+          recapBtn.dataset.audioState=recapAu.error?"error":recapAu.ended?"ended":playing?"playing":"paused";
+          recapBtn.dataset.audioSrc=recapAu.currentSrc||recapAu.src||"";
           recapBtn.classList.toggle("is-playing",playing);
           if(recapIcon)recapIcon.innerHTML=playing?recapPause:recapPlay;
           if(recapLabel)recapLabel.textContent=playing?recapStop:recapIdle;

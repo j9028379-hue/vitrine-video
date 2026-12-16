@@ -236,7 +236,7 @@ class MainActivity : AppCompatActivity() {
         latestPrivateVideoStore.latest()?.let { result ->
             lastRenderedMp4 = result.file
         }
-        if (!restoredSession) {
+        if (!restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
             v10UiCheckpointStore.clear()
         }
         registerShareChooserReceiver()
@@ -339,6 +339,9 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
+            // Keep the initial/default screen hidden until its saved checkpoint has been
+            // applied; users must not see a flash back to language/intro on resume.
+            visibility = View.INVISIBLE
         }
         rootContainer.addView(webView)
 
@@ -1101,24 +1104,49 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun restoreSessionUiInWeb() {
-        if (!sessionManager.hasRestorableUiState) {
-            lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }?.let {
-                webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult();", null)
-            }
+        val hasDraft = sessionManager.hasRestorableUiState
+        val latestVideo = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
+        val savedUiJson = if (hasDraft) {
+            v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
+        } else if (latestVideo != null) {
+            v10UiCheckpointStore.latestStateJson()
+        } else {
+            null
+        }
+        val savedUi = savedUiJson?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val savedScreen = if (hasDraft) {
+            v10UiCheckpointStore.screenForSession(sessionManager.creationId) ?: sessionManager.lastUiScreenId
+        } else {
+            savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
+        }
+        if (!hasDraft && latestVideo == null) {
             sessionManager.markUiRestoreComplete()
+            webView.visibility = View.VISIBLE
+            return
+        }
+        if (!hasDraft && savedScreen == "s-result" && savedUi == null) {
+            webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult();") {
+                sessionManager.markUiRestoreComplete()
+                webView.visibility = View.VISIBLE
+            }
             return
         }
         val state = JSONObject().apply {
-            put("screenId", v10UiCheckpointStore.screenForSession(sessionManager.creationId) ?: sessionManager.lastUiScreenId)
-            put("sceneIndex", sessionManager.lastSceneIndex)
+            put("screenId", savedScreen)
+            put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
             put("templateId", sessionManager.templateId)
             put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
             put("responses", JSONObject(sessionManager.responses as Map<*, *>))
+            put("uiStateJson", savedUiJson ?: "")
+            put("restoreLatestResult", !hasDraft && latestVideo != null)
         }
         val quoted = JSONObject.quote(state.toString())
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quoted);"
-        ) { sessionManager.markUiRestoreComplete() }
+        ) {
+            sessionManager.markUiRestoreComplete()
+            webView.visibility = View.VISIBLE
+        }
     }
 
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
@@ -2180,6 +2208,9 @@ class MainActivity : AppCompatActivity() {
         guideAudioPlayer.onHostPause()
         mediaPlayer.pause()
         if (::webView.isInitialized) {
+            // Pause V10 WebView voice players on lifecycle interruption; never auto-resume
+            // them on returning. The next explicit Play resumes/starts from the saved position.
+            webView.evaluateJavascript("window.__vitrinePauseSpokenAudio && window.__vitrinePauseSpokenAudio();", null)
             webView.onPause()
         }
     }
@@ -2222,6 +2253,16 @@ class MainActivity : AppCompatActivity() {
                     guideAudioPlayer.stopAndReset()
                 }
                 updateSystemBarsAppearance()
+            }
+        }
+
+        @JavascriptInterface
+        fun saveUiCheckpoint(stateJson: String) {
+            mainHandler.post {
+                if (webScreenPersistenceEnabled) {
+                    runCatching { v10UiCheckpointStore.recordState(sessionManager.creationId, stateJson) }
+                        .onFailure { android.util.Log.w("VitrineUiCheckpoint", "Could not save V10 UI context", it) }
+                }
             }
         }
 
