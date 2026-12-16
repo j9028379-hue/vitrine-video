@@ -522,6 +522,14 @@ body{
 html.is-native-app, html.is-native-app body{
   width:100%; height:100%; margin:0; padding:0; overflow:hidden;
   background:#FFF9F6;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+html.is-native-app input, html.is-native-app textarea, html.is-native-app [contenteditable="true"]{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
 }
 html.is-native-app .phone-holder::after{display:none;}
 html.is-native-app .caption{display:none;}

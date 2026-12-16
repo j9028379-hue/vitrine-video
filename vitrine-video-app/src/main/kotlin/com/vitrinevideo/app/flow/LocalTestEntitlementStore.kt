@@ -26,7 +26,9 @@ class LocalTestEntitlementStore(
         var pass: String = "",
         var expirySimMs: Long = 0L,
         var expressUsed: Int = 0,
-        val pending: LinkedHashMap<String, String> = linkedMapOf(),
+        val pending: LinkedHashMap<String, String> = linkedMapOf(), // operation ID -> video ID
+        val videoReservations: LinkedHashMap<String, String> = linkedMapOf(), // video ID -> gift/express/pro
+        val unlockedVideos: LinkedHashSet<String> = linkedSetOf(),
         val completed: LinkedHashSet<String> = linkedSetOf()
     )
 
@@ -44,7 +46,7 @@ class LocalTestEntitlementStore(
         val data = read()
         val now = simulatedNow()
         val active = data.pass.takeIf { it.isNotEmpty() && now < data.expirySimMs }
-        val pendingExpress = data.pending.values.count { it == "express" }
+        val pendingExpress = data.videoReservations.values.count { it == "express" }
         val expressRemaining = if (active == "express") (6 - data.expressUsed - pendingExpress).coerceAtLeast(0) else 0
         return Snapshot(
             creditsRemaining = data.credits,
@@ -60,8 +62,9 @@ class LocalTestEntitlementStore(
     @Synchronized
     fun releaseAllPending() {
         val data = read()
-        if (data.pending.isNotEmpty()) {
+        if (data.pending.isNotEmpty() || data.videoReservations.isNotEmpty()) {
             data.pending.clear()
+            data.videoReservations.clear()
             write(data)
         }
     }
@@ -88,44 +91,70 @@ class LocalTestEntitlementStore(
         return snapshot()
     }
 
-    /** Reserves capacity but never debits. A success callback is required to consume an operation. */
+    /** Backward-compatible operation API; each operation is treated as its own video. */
     @Synchronized
-    fun beginOperation(operationId: String): Reservation {
+    fun beginOperation(operationId: String): Reservation = beginOutput(operationId, operationId)
+
+    /**
+     * Reserves one output for a stable rendered-video ID. Save and share actions for the same
+     * video share a single pending reservation; whichever is first confirmed successful unlocks
+     * it and consumes at most one gift/Express operation. Further outputs are free forever.
+     */
+    @Synchronized
+    fun beginOutput(operationId: String, videoId: String): Reservation {
         require(operationId.matches(ID_PATTERN))
+        require(videoId.matches(ID_PATTERN))
         val data = read()
         if (operationId in data.completed) return Reservation("already_completed")
         val existing = data.pending[operationId]
-        if (existing != null) return Reservation("already_pending", existing)
+        if (existing != null) return Reservation("already_pending", data.videoReservations[existing] ?: "free")
+
+        if (videoId in data.unlockedVideos) {
+            data.pending[operationId] = videoId
+            write(data)
+            return Reservation("reserved", "free")
+        }
+        data.videoReservations[videoId]?.let { source ->
+            data.pending[operationId] = videoId
+            write(data)
+            return Reservation("reserved", source)
+        }
 
         val now = simulatedNow()
         val active = data.pass.takeIf { it.isNotEmpty() && now < data.expirySimMs }
         val source = when (active) {
             "pro" -> "pro"
-            "express" -> if (data.expressUsed + data.pending.values.count { it == "express" } < 6) "express" else null
+            "express" -> if (data.expressUsed + data.videoReservations.values.count { it == "express" } < 6) "express" else null
             else -> null
-        } ?: if (data.credits - data.pending.values.count { it == "gift" } > 0) "gift" else null
+        } ?: if (data.credits - data.videoReservations.values.count { it == "gift" } > 0) "gift" else null
 
         if (source == null) return Reservation("no_credit")
-        data.pending[operationId] = source
+        data.videoReservations[videoId] = source
+        data.pending[operationId] = videoId
         write(data)
         return Reservation("reserved", source)
     }
 
-    /** Idempotent completion. A canceled, failed, or unconfirmed operation is released at no cost. */
+    /** Idempotent completion. Failed/canceled operations release their reservation at no cost. */
     @Synchronized
     fun finishOperation(operationId: String, success: Boolean): Boolean {
         val data = read()
         if (operationId in data.completed) return true
-        val source = data.pending.remove(operationId) ?: return false
+        val videoId = data.pending.remove(operationId) ?: return false
         if (success) {
-            when (source) {
-                "gift" -> data.credits = (data.credits - 1).coerceAtLeast(0)
-                "express" -> data.expressUsed += 1
-                "pro" -> Unit
-                else -> return false
+            if (videoId !in data.unlockedVideos) {
+                when (data.videoReservations.remove(videoId)) {
+                    "gift" -> data.credits = (data.credits - 1).coerceAtLeast(0)
+                    "express" -> data.expressUsed += 1
+                    "pro", "free", null -> Unit
+                    else -> return false
+                }
+                data.unlockedVideos += videoId
             }
             data.completed += operationId
             while (data.completed.size > MAX_COMPLETED_IDS) data.completed.remove(data.completed.first())
+        } else if (data.pending.values.none { it == videoId }) {
+            data.videoReservations.remove(videoId)
         }
         write(data)
         return success
@@ -145,10 +174,17 @@ class LocalTestEntitlementStore(
         )
         props.getProperty("pending", "").split(';').filter { it.isNotBlank() }.forEach { row ->
             val parts = row.split(',', limit = 2)
-            if (parts.size == 2 && parts[0].matches(ID_PATTERN) && parts[1] in setOf("gift", "express", "pro")) {
+            if (parts.size == 2 && parts[0].matches(ID_PATTERN) && parts[1].matches(ID_PATTERN)) {
                 data.pending[parts[0]] = parts[1]
             }
         }
+        props.getProperty("video_reservations", "").split(';').filter { it.isNotBlank() }.forEach { row ->
+            val parts = row.split(',', limit = 2)
+            if (parts.size == 2 && parts[0].matches(ID_PATTERN) && parts[1] in setOf("gift", "express", "pro")) {
+                data.videoReservations[parts[0]] = parts[1]
+            }
+        }
+        props.getProperty("unlocked_videos", "").split(',').filter { it.matches(ID_PATTERN) }.forEach { data.unlockedVideos.add(it) }
         props.getProperty("completed", "").split(',').filter { it.matches(ID_PATTERN) }.takeLast(MAX_COMPLETED_IDS).forEach { data.completed.add(it) }
         return data
     }
@@ -161,6 +197,8 @@ class LocalTestEntitlementStore(
             setProperty("expiry_sim_ms", data.expirySimMs.toString())
             setProperty("express_used", data.expressUsed.toString())
             setProperty("pending", data.pending.entries.joinToString(";") { "${it.key},${it.value}" })
+            setProperty("video_reservations", data.videoReservations.entries.joinToString(";") { "${it.key},${it.value}" })
+            setProperty("unlocked_videos", data.unlockedVideos.joinToString(","))
             setProperty("completed", data.completed.joinToString(","))
         }
         val temp = File(stateFile.parentFile, "${stateFile.name}.tmp")

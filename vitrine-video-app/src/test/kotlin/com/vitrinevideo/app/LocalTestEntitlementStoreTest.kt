@@ -40,6 +40,47 @@ class LocalTestEntitlementStoreTest {
     }
 
     @Test
+    fun oneVideoCanBeSavedAndSharedWithoutMoreThanOneDebitAndRemainsUnlockedAfterPassExpiry() {
+        val dir = Files.createTempDirectory("vitrine-video-unlock").toFile()
+        var now = 25_000L
+        val stateFile = dir.resolve("state.properties")
+        val store = LocalTestEntitlementStore(stateFile, { now })
+        val videoId = "rendered-video-0001"
+
+        assertEquals("gift", store.beginOutput("save-operation-0001", videoId).source)
+        assertEquals("gift", store.beginOutput("share-operation-0001", videoId).source)
+        assertTrue(store.finishOperation("share-operation-0001", success = true))
+        assertEquals(2, store.snapshot().creditsRemaining)
+        assertTrue(store.finishOperation("save-operation-0001", success = true))
+        assertEquals(2, store.snapshot().creditsRemaining)
+
+        store.activatePass("express")
+        now += 24L * 60L * 1000L // 24 simulated hours at the accelerated test clock
+        assertEquals(null, store.snapshot().pass)
+        val reopened = LocalTestEntitlementStore(stateFile, { now })
+        assertEquals("free", reopened.beginOutput("later-save-operation-01", videoId).source)
+        assertTrue(reopened.finishOperation("later-save-operation-01", success = true))
+        assertEquals(2, reopened.snapshot().creditsRemaining)
+        assertEquals("gift", reopened.beginOutput("new-video-operation-01", "different-rendered-video-01").source)
+        assertTrue(reopened.finishOperation("new-video-operation-01", success = true))
+        assertEquals(1, reopened.snapshot().creditsRemaining)
+    }
+
+    @Test
+    fun failedConcurrentOutputDoesNotConsumeAndSuccessfulSiblingConsumesOnce() {
+        val dir = Files.createTempDirectory("vitrine-video-pending").toFile()
+        val store = LocalTestEntitlementStore(dir.resolve("state.properties"))
+        val videoId = "same-video-concurrent-01"
+        assertEquals("reserved", store.beginOutput("first-output-operation-01", videoId).status)
+        assertEquals("reserved", store.beginOutput("second-output-operation-01", videoId).status)
+        assertFalse(store.finishOperation("first-output-operation-01", success = false))
+        assertEquals(3, store.snapshot().creditsRemaining)
+        assertTrue(store.finishOperation("second-output-operation-01", success = true))
+        assertEquals(2, store.snapshot().creditsRemaining)
+        assertEquals("free", store.beginOutput("third-output-operation-01", videoId).source)
+    }
+
+    @Test
     fun proPassExpiresAfterThirtyAcceleratedDaysAndPendingNeverDebits() {
         val dir = Files.createTempDirectory("vitrine-pro").toFile()
         var now = 2_000L

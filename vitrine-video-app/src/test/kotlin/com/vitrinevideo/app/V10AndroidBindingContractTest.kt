@@ -66,6 +66,23 @@ class V10AndroidBindingContractTest {
     }
 
     @Test
+    fun candidateAllowsQaCapturesWithoutWeakeningNormalBuildProtectionOrExposingMockCheckout() {
+        val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()
+        val html = repositoryFile("src/main/assets/mockup/v10/index.html").readText()
+        val gradle = repositoryFile("build.gradle.kts").readText()
+
+        assertTrue(gradle.contains("applicationIdSuffix = \".candidate\""))
+        assertTrue(activity.contains("BuildConfig.BUILD_TYPE == \"candidate\""))
+        assertTrue(activity.contains("window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)"))
+        assertTrue(activity.contains("window.setFlags("))
+        assertTrue(bridge.contains("if (id === \"s-payer\")"))
+        assertTrue(bridge.contains("goTo(\"s-abo-choix\", false)"))
+        assertTrue(bridge.contains("target.id === \"pay-now\" || target.id === \"pay-later\""))
+        assertTrue(html.contains("-webkit-touch-callout:none;"))
+    }
+
+    @Test
     fun responsiveCanvasUsesSafeInsetsWithoutBrowserOverviewScaling() {
         val html = repositoryFile("src/main/assets/mockup/v10/index.html").readText()
         val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()

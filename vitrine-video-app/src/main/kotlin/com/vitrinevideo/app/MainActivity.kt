@@ -258,13 +258,19 @@ class MainActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     private fun configureEdgeToEdgeWindow() {
-        // Protect this Activity's WebView and native camera/review/player overlays from
-        // screenshots and non-secure screen capture. This is not a defense against a
-        // second camera or a compromised/rooted device.
-        window.setFlags(
-            android.view.WindowManager.LayoutParams.FLAG_SECURE,
-            android.view.WindowManager.LayoutParams.FLAG_SECURE
-        )
+        // Protect ordinary debug and production builds from screenshots and non-secure
+        // capture. The separately named candidate build permits founder QA screenshots;
+        // neither setting is a defense against a second camera or a compromised device.
+        if (BuildConfig.BUILD_TYPE == "candidate") {
+            // The separate founder-test package permits screenshots/screen recordings for QA.
+            // Production and ordinary debug builds retain FLAG_SECURE.
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.setFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
@@ -1744,6 +1750,18 @@ class MainActivity : AppCompatActivity() {
         recordLocalEvent("output.operation_failed", operationId)
     }
 
+    /** Stable private identity for the rendered result; output destination is not part of identity. */
+    private fun outputVideoId(source: File): String {
+        val indexed = runCatching { latestPrivateVideoStore.latest() }.getOrNull()
+        if (indexed != null && runCatching { indexed.file.canonicalFile == source.canonicalFile }.getOrDefault(false) &&
+            indexed.sessionId != "legacy-session" && indexed.sessionId.matches(Regex("[A-Za-z0-9_-]{8,80}"))) {
+            return indexed.sessionId
+        }
+        // Older external results may not carry a trustworthy session ID. Hashing their
+        // canonical private/app-owned path gives a stable local key without exposing it to UI.
+        return UUID.nameUUIDFromBytes(source.canonicalPath.toByteArray(Charsets.UTF_8)).toString()
+    }
+
     private fun countStreamBytes(input: java.io.InputStream): Long {
         val buffer = ByteArray(32 * 1024)
         var total = 0L
@@ -1810,7 +1828,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val operationId = UUID.randomUUID().toString()
-        val reservation = localTestEntitlements.beginOperation(operationId)
+        val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(source))
         if (reservation.status == "no_credit") {
             notifyWebOutputResult("no_credit")
             return
@@ -1923,7 +1941,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val operationId = UUID.randomUUID().toString()
-        val reservation = localTestEntitlements.beginOperation(operationId)
+        val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(file))
         if (reservation.status == "no_credit") {
             notifyWebOutputResult("no_credit")
             return
@@ -1982,10 +2000,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 localTestEntitlements.finishOperation(operationId, success = true)
                 refreshFinalCreditLabel()
-                recordLocalEvent("video.share_app_selected", operationId)
+                recordLocalEvent("video.share_target_selected", operationId)
+                // Android reports which target the user selected, not whether that app
+                // ultimately delivered the video. Treat this only as a hand-off signal.
                 val label = runCatching {
                     packageManager.getApplicationLabel(packageManager.getApplicationInfo(chosen.packageName, 0)).toString()
-                }.getOrDefault(chosen.packageName)
+                }.getOrDefault(if (fr()) "l’application choisie" else "the selected app")
                 notifyWebOutputResult("share_selected", JSONObject().put("appLabel", label))
             }
         }

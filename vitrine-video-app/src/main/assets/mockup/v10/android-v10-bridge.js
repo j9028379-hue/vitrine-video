@@ -236,7 +236,10 @@
     restoreResponses(saved.responses || {});
     const id = String(saved.screenId || "s-intro");
     const known = bridgeQuery("#" + CSS.escape(id));
-    if (id === "s-capture") {
+    if (id === "s-payer") {
+      // Old checkpoints and the mockup's fake checkout must never expose a payment screen.
+      goTo("s-abo-choix", false);
+    } else if (id === "s-capture") {
       flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || 0));
       flow.stage = "guide";
       goTo("s-capture", false);
@@ -360,8 +363,8 @@
     } else if (result.status === "share_selected") {
       const app = result.appLabel || (state.lang === "en" ? "the selected app" : "l’application choisie");
       showOutputStatus(state.lang === "en"
-        ? `Opened in ${app}. Delivery is not confirmed.`
-        : `Ouverte dans ${app}. La livraison n’est pas confirmée.`);
+        ? `Selected app: ${app}. Delivery is not confirmed.`
+        : `Application sélectionnée : ${app}. La livraison n’est pas confirmée.`);
     } else if (result.status === "share_unknown") {
       showOutputStatus(state.lang === "en" ? "Share outcome unknown (canceled or not reported); no delivery is claimed and no credit was used." : "Résultat du partage inconnu (annulation ou retour non signalé) ; aucune livraison n’est affirmée et aucun crédit n’a été débité.");
     } else if (result.status === "failed") {
