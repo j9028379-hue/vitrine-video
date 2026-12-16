@@ -223,7 +223,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun resolveActivityFilesDir(): File {
         val slot = intent?.getStringExtra(EXTRA_TEST_STORAGE_SLOT)
-            ?.takeIf { BuildConfig.DEBUG && TEST_STORAGE_SLOT_PATTERN.matches(it) }
+            ?.takeIf {
+                applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+                    TEST_STORAGE_SLOT_PATTERN.matches(it)
+            }
             ?: return filesDir
         val root = File(cacheDir, "v10-instrumentation").canonicalFile
         val isolated = File(root, slot).canonicalFile
@@ -1150,7 +1153,9 @@ class MainActivity : AppCompatActivity() {
     private fun restoreSessionUiInWeb() {
         try {
             val hasDraft = sessionManager.hasRestorableUiState
-            val latestVideo = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
+            val latestResult = latestPrivateVideoStore.latest()
+                ?.takeIf { it.file.isFile && it.file.length() > 0L }
+            val latestVideo = latestResult?.file ?: lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
             val savedUiJson = if (hasDraft) {
                 v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
             } else if (latestVideo != null) {
@@ -1174,7 +1179,7 @@ class MainActivity : AppCompatActivity() {
                 put("screenId", savedScreen)
                 put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
                 put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
-                    ?: latestVideo?.templateId ?: sessionManager.templateId)
+                    ?: latestResult?.templateId ?: sessionManager.templateId)
                 put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
                 put("responses", JSONObject(sessionManager.responses as Map<*, *>))
                 put("uiStateJson", savedUiJson ?: "")
