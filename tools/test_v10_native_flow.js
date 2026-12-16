@@ -208,7 +208,8 @@ async function verifyCaptureFailSafe(nativeBridge) {
     });
     const intro = document.querySelector("#s-intro .adaptive-page");
     const introArt = document.querySelector("#s-intro .adaptive-official-intro-art img");
-    assert.ok(introArt?.getAttribute("src").endsWith("adaptive-crops/intro-illustration-fr.webp"), "the welcome screen must use the illustration-only crop from the official French reference");
+    assert.ok(introArt?.getAttribute("src").endsWith("adaptive-crops/presenter-commerce.webp"), "the welcome screen must use a standalone presenter photo, never a flattened full-screen mockup");
+    assert.ok(intro.querySelector(".adaptive-intro-headset"), "the welcome page must render its headset symbol as live UI, not baked into an image");
     assert.match(document.querySelector("#s-intro .adaptive-title").textContent, /Écoute d’abord la présentation/, "welcome copy must match the official French reference");
     assert.match(document.querySelector("#s-intro .adaptive-official-intro-subtitle").textContent, /En 1 minute.*VITRINE VIDÉO/, "the official welcome description must be separately rendered, not baked into an image");
     assert.ok(intro.querySelector("#pres-hot-audio") && intro.querySelector("#intro-next"), "official audio and next controls must remain real, visible HTML controls");

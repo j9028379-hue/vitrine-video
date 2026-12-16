@@ -1,5 +1,6 @@
 # V10 responsive browser visual audit
 
+- [Open reference ↔ reconstruction comparisons](./comparison.html) for FR/EN welcome, sectors, specialty, and example screens.
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
 - Languages: French and English, each at both sizes.
@@ -115,9 +116,9 @@
 - compact/fr: focused question visible with reduced-height keyboard viewport; scrollTop=755
 - compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/fr: s-specialty visible controls=4
-- compact/fr: s-presentation-resto visible controls=3
+- compact/fr: s-presentation-resto visible controls=6
 - compact/fr: s-formats-resto visible controls=5
-- compact/fr: s-presentation-beaute visible controls=3
+- compact/fr: s-presentation-beaute visible controls=6
 - compact/fr: s-formats-beaute visible controls=4
 - compact/fr: s-abonnement visible controls=4
 - compact/fr: s-pays visible controls=16
@@ -129,9 +130,9 @@
 - compact/en: focused question visible with reduced-height keyboard viewport; scrollTop=703
 - compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/en: s-specialty visible controls=4
-- compact/en: s-presentation-resto visible controls=3
+- compact/en: s-presentation-resto visible controls=6
 - compact/en: s-formats-resto visible controls=5
-- compact/en: s-presentation-beaute visible controls=3
+- compact/en: s-presentation-beaute visible controls=6
 - compact/en: s-formats-beaute visible controls=4
 - compact/en: s-abonnement visible controls=4
 - compact/en: s-pays visible controls=16
@@ -143,9 +144,9 @@
 - large/fr: focused question visible with reduced-height keyboard viewport; scrollTop=529
 - large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/fr: s-specialty visible controls=4
-- large/fr: s-presentation-resto visible controls=3
+- large/fr: s-presentation-resto visible controls=6
 - large/fr: s-formats-resto visible controls=5
-- large/fr: s-presentation-beaute visible controls=3
+- large/fr: s-presentation-beaute visible controls=6
 - large/fr: s-formats-beaute visible controls=4
 - large/fr: s-abonnement visible controls=4
 - large/fr: s-pays visible controls=16
@@ -157,9 +158,9 @@
 - large/en: focused question visible with reduced-height keyboard viewport; scrollTop=524
 - large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/en: s-specialty visible controls=4
-- large/en: s-presentation-resto visible controls=3
+- large/en: s-presentation-resto visible controls=6
 - large/en: s-formats-resto visible controls=5
-- large/en: s-presentation-beaute visible controls=3
+- large/en: s-presentation-beaute visible controls=6
 - large/en: s-formats-beaute visible controls=4
 - large/en: s-abonnement visible controls=4
 - large/en: s-pays visible controls=16

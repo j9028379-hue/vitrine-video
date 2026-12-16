@@ -120,7 +120,7 @@ async function main() {
         await snap("intro");
         const introIllustration = page.locator("#s-intro .adaptive-official-intro-art img");
         await introIllustration.evaluate((image) => image.decode());
-        assert.ok(await introIllustration.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(`adaptive-crops/intro-illustration-${language}.webp`), language), "the correct official illustration-only intro crop must load for the selected language");
+        assert.ok(await introIllustration.evaluate((image) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes("adaptive-crops/presenter-commerce.webp")), "the standalone presenter photo must load instead of a flattened presentation screenshot");
         assert.match(await page.locator("#s-intro .adaptive-title").innerText(), language === "fr" ? /Écoute d’abord la présentation/ : /Listen to the presentation first/);
         assert.equal(await page.locator("#s-intro #pres-hot-audio").isVisible(), true, "official narration control must be visible");
         assert.equal(await page.locator("#s-intro #intro-next").isVisible(), true, "official next control must be visible");
@@ -130,14 +130,16 @@ async function main() {
         await snap("sector");
         await page.locator('#s-sector [data-sec="commerce"]').click();
         assert.equal(await activeId(), "s-presentation-commerce");
-        const presentationImage = page.locator("#s-presentation-commerce .adaptive-hero img");
-        await presentationImage.evaluate((image) => image.decode());
-        assert.ok(await presentationImage.evaluate((image) => image.complete && image.naturalWidth > 0), "commerce presentation artwork must load in the adaptive hero");
+        const presentationCards = page.locator("#s-presentation-commerce .adaptive-showcase-card");
+        assert.equal(await presentationCards.count(), 3, "commerce presentation must show three separately composed example cards");
+        assert.equal(await presentationCards.evaluateAll((cards) => cards.every((card) => getComputedStyle(card.querySelector(".adaptive-showcase-photo")).backgroundImage !== "none")), true, "separate commerce scene crops must be visible rather than a flattened screenshot");
+        await presentationCards.first().waitFor({ state: "visible" });
+        assert.equal(await presentationCards.first().isVisible(), true, "real interactive example cards must be visible");
         await snap("presentation-commerce");
         const presentationBox = await page.locator("#s-presentation-commerce .adaptive-page").boundingBox();
         assert.ok(presentationBox && presentationBox.x >= -1 && presentationBox.x + presentationBox.width <= size.width + 1, "adaptive screen must stay inside the viewport width");
-        await page.locator("#com-next").click();
-        assert.equal(await activeId(), "s-formats-commerce");
+        await presentationCards.first().click();
+        assert.equal(await activeId(), "s-formats-commerce", "an interactive commerce example should continue through the existing template navigation");
         await snap("formats-commerce");
         assert.equal(await page.locator("#s-formats-commerce .adaptive-option-photo").count(), 4, "commerce formats must retain four mockup image crops");
         assert.equal(await page.locator("#s-formats-commerce .adaptive-option-photo").evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, "commerce format images must be visible");
@@ -201,10 +203,18 @@ async function main() {
           if (expectedPhotos) {
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).count(), expectedPhotos, `${id} should preserve all reference mockup images`);
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, `${id} mockup crops must remain visible`);
+          } else if (id.startsWith("s-presentation-")) {
+            const examples = page.locator(`#${id} .adaptive-showcase-card`);
+            assert.equal(await examples.count(), 3, `${id} must use separately rendered scene/example cards`);
+            assert.equal(await examples.evaluateAll((cards) => cards.every((card) => getComputedStyle(card.querySelector(".adaptive-showcase-photo")).backgroundImage !== "none")), true, `${id} scene crops must be visible instead of a full flattened reference image`);
           } else {
             assert.ok(await artwork.evaluate((image) => image.complete && image.naturalWidth > 0), `${id} reference artwork must load`);
           }
           await snap(name);
+          if (id === "s-specialty") {
+            await page.locator('#s-specialty [data-specialty="coiffeur"]').click();
+            assert.equal(await activeId(), "s-presentation-beaute", "specialty cards must route through the existing selected specialty flow");
+          }
         }
 
         await goTo("s-abonnement");
