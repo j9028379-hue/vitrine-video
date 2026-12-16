@@ -133,7 +133,7 @@ class V10SpokenAudioPlaybackInstrumentedTest {
             }
 
             evaluate(webView, "window.__vitrineOfficial.state.format='t1'; window.__vitrineOfficial.flow.template='t1'; window.__vitrineOfficial.flow.scene=0; window.__vitrineOfficial.flow.stage='guide'; window.__vitrineOfficial.goTo('s-capture',false); window.__vitrineOfficial.renderFlow(); 'ok'")
-            playToEnd(webView, "#guide-audio-toggle", "en/t1-scene1-guide.mp3", 1)
+            playToEnd(webView, "#guide-audio-toggle", "en/scene1-guide.mp3", 1)
 
             evaluate(webView, "window.__vitrineOfficial.flow.stage='review'; window.__vitrineOfficial.renderFlow(); 'ok'")
             playToEnd(webView, "#flow-recap-btn", "en/vo-recap-scene1.mp3", 1)
