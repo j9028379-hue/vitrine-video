@@ -206,7 +206,15 @@ async function verifyCaptureFailSafe(nativeBridge) {
         assert.ok(finalImagePaths.some((value) => value.split("?")[0].endsWith(sourceName)), `${id} must retain original visual ${sourceName}`);
       });
     });
-    assert.ok(document.querySelector("#s-intro .adaptive-hero img[src$='intro-collage.webp'], #s-intro .adaptive-hero img[data-src-armed$='intro-collage.webp']"), "the real intro collage illustration should be retained as a contained visual");
+    const intro = document.querySelector("#s-intro .adaptive-page");
+    const introArt = document.querySelector("#s-intro .adaptive-official-intro-art img");
+    assert.ok(introArt?.getAttribute("src").endsWith("adaptive-crops/intro-illustration-fr.webp"), "the welcome screen must use the illustration-only crop from the official French reference");
+    assert.match(document.querySelector("#s-intro .adaptive-title").textContent, /Écoute d’abord la présentation/, "welcome copy must match the official French reference");
+    assert.match(document.querySelector("#s-intro .adaptive-official-intro-subtitle").textContent, /En 1 minute.*VITRINE VIDÉO/, "the official welcome description must be separately rendered, not baked into an image");
+    assert.ok(intro.querySelector("#pres-hot-audio") && intro.querySelector("#intro-next"), "official audio and next controls must remain real, visible HTML controls");
+    assert.ok(intro.querySelector("#pres-track"), "the original audio transport must remain available");
+    assert.match(fs.readFileSync(htmlPath, "utf8"), /bindAudio\(new Audio\(\), "assets\/audio\/vo-accueil-presentation\.mp3\?v=1797500000"\)/, "the official French presentation voice binding must remain intact");
+    assert.match(fs.readFileSync(htmlPath, "utf8"), /"vo-accueil-presentation\.mp3": "assets\/audio\/en\/vo-accueil-presentation\.mp3/, "the official English presentation voice mapping must remain intact");
     const aboAudioButton = document.querySelector("#s-abonnement .adaptive-page #abo-audio");
     const aboAudioTrack = document.querySelector("#s-abonnement .adaptive-page #abo-track");
     assert.ok(aboAudioButton, "the rebuilt subscription screen must retain its real audio voice button");

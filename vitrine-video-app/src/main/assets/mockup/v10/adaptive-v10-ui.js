@@ -222,43 +222,42 @@
     addCard(node, node.parentElement, { titleKey: `formats.${key}.title`, descKey: `formats.${key}.desc`, code, icon: iconName });
   }
 
-  // Start screen: the official collage is a standalone visual asset from the
-  // selected Drive ZIP; all copy and actions are real HTML controls.
+  // Rebuild the official welcome presentation from its approved illustration
+  // crop, live copy, audio button, native transport, and Continue action.
   {
     const p = pageFor("s-intro", "", "", "", "", "intro-back", null, null);
     if (p) {
-      p.heading.dataset.adaptiveKey = "intro.title";
-      p.heading.innerHTML = translate("intro.title");
+      p.page.classList.add("adaptive-official-intro");
+      p.footer.remove();
+      p.heading.textContent = "";
+      copy(p.heading, "Écoute d’abord la présentation", "Listen to the presentation first");
       const hero = document.createElement("figure");
-      hero.className = "adaptive-hero adaptive-preview-hero";
+      hero.className = "adaptive-official-intro-art";
       const image = document.createElement("img");
-      image.src = "assets/images/intro-collage.webp";
-      image.alt = document.documentElement.lang === "en" ? "Local businesses shown in a Vitrine Vidéo promotion" : "Des commerces filmés dans une publicité Vitrine Vidéo";
+      image.src = "assets/images/adaptive-crops/intro-illustration-fr.webp";
+      image.dataset.imgFr = "assets/images/adaptive-crops/intro-illustration-fr.webp";
+      image.dataset.imgEn = "assets/images/adaptive-crops/intro-illustration-en.webp";
+      image.alt = "";
+      image.setAttribute("aria-hidden", "true");
       image.loading = "eager";
       hero.appendChild(image);
-      p.main.insertBefore(hero, p.heading.nextSibling);
-      const sub = text("p", "Filme tes produits. On s'occupe du montage !", "Film your products. We’ll handle the editing!", "adaptive-subtitle");
-      sub.dataset.adaptiveKey = "intro.subline";
-      sub.innerHTML = translate("intro.subline");
-      p.main.insertBefore(sub, hero.nextSibling);
+      p.main.insertBefore(hero, p.heading);
+      const sub = text("p", "En 1 minute, découvre comment VITRINE VIDÉO peut t’aider.", "In one minute, discover how VITRINE VIDÉO can help you.", "adaptive-subtitle adaptive-official-intro-subtitle");
+      p.main.insertBefore(sub, p.heading.nextSibling);
       const audio = p.controls.find((x) => x.id === "pres-hot-audio");
       if (audio) {
-        audio.classList.add("adaptive-primary");
-        audio.dataset.adaptiveKey = "pres.audio";
-        audio.innerHTML = "";
-        const label = document.createElement("span"); label.dataset.adaptiveKey = "pres.audio"; label.textContent = translate("pres.audio");
-        audio.append(icon("play"), label);
-        p.footer.appendChild(audio);
+        audio.classList.add("adaptive-secondary", "adaptive-official-audio");
+        audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Listen to the audio" : "Écouter l’audio");
+        audio.replaceChildren(icon("play"), text("span", "Écouter l’audio", "Listen to the audio"));
+        p.main.appendChild(audio);
       }
-      addTrack(p.controls.find((x) => x.id === "pres-track"), p.footer);
+      addTrack(p.controls.find((x) => x.id === "pres-track"), p.main);
       const next = p.controls.find((x) => x.id === "intro-next");
       if (next) {
-        next.dataset.adaptiveKey = "intro.cta";
-        next.innerHTML = "";
-        const label = document.createElement("span"); label.dataset.adaptiveKey = "intro.cta"; label.textContent = translate("intro.cta");
-        next.append(label, icon("arrow"));
-        next.classList.add("adaptive-primary");
-        p.footer.appendChild(next);
+        next.setAttribute("aria-label", document.documentElement.lang === "en" ? "Next" : "Suivant");
+        next.replaceChildren(text("span", "Suivant", "Next"), icon("arrow"));
+        next.classList.add("adaptive-primary", "adaptive-official-next");
+        p.main.appendChild(next);
       }
     }
   }
@@ -418,6 +417,12 @@
   function refreshCopy() {
     adaptiveQueryAll('[data-adaptive-key]').forEach(el=>{el.innerHTML=translate(el.dataset.adaptiveKey);});
     adaptiveQueryAll('[data-adaptive-fr]').forEach(el=>{el.textContent=document.documentElement.lang==="en"?el.dataset.adaptiveEn:el.dataset.adaptiveFr;});
+    const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
+    if(introImage)restoreLocalizedImage(introImage);
+    const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
+    if(introAudio)introAudio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the audio":"Écouter l’audio");
+    const introNext=adaptiveQuery("#s-intro #intro-next");
+    if(introNext)introNext.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
     // The selected specialty and format are reflected in the presentation header.
     const presentation=adaptiveQuery("#s-presentation-beaute .adaptive-title");
     if(presentation){

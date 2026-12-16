@@ -118,7 +118,13 @@ async function main() {
         await page.locator("#lang-next").click();
         assert.equal(await activeId(), "s-intro");
         await snap("intro");
-        assert.ok(await page.locator("#s-intro .adaptive-hero img").count(), "intro collage should be present");
+        const introIllustration = page.locator("#s-intro .adaptive-official-intro-art img");
+        await introIllustration.evaluate((image) => image.decode());
+        assert.ok(await introIllustration.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(`adaptive-crops/intro-illustration-${language}.webp`), language), "the correct official illustration-only intro crop must load for the selected language");
+        assert.match(await page.locator("#s-intro .adaptive-title").innerText(), language === "fr" ? /Écoute d’abord la présentation/ : /Listen to the presentation first/);
+        assert.equal(await page.locator("#s-intro #pres-hot-audio").isVisible(), true, "official narration control must be visible");
+        assert.equal(await page.locator("#s-intro #intro-next").isVisible(), true, "official next control must be visible");
+        assert.equal(await page.locator("#s-intro .adaptive-hero img").count(), 0, "the invented intro collage must not be rendered");
         await page.locator("#intro-next").click();
         assert.equal(await activeId(), "s-sector");
         await snap("sector");

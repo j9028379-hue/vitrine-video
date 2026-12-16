@@ -87,27 +87,29 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-guide-intro .guide-intro-shell { padding-top:calc(8px + env(safe-area-inset-top)); }
 #s-capture .capture-root { min-height:0; }
 
-/* Welcome presentation: match the official orange brand palette while keeping
-   the collage illustration separate from its real, accessible controls. */
-#s-intro .adaptive-page { color:#fff; background:radial-gradient(120% 82% at 50% 0%,#FF9A24 0%,#FF6B00 48%,#F34700 100%); }
-#s-intro .adaptive-header { grid-template-columns:44px minmax(0,1fr) 0; }
-#s-intro .adaptive-step { display:none; }
-#s-intro .adaptive-header .adaptive-logo { max-height:52px; filter:drop-shadow(0 2px 5px rgba(80,25,0,.18)); }
-#s-intro .adaptive-scroll { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:0; padding-bottom:8px; }
-#s-intro .adaptive-title { max-width:20ch; margin:8px 0 4px; color:#fff; font-size:clamp(24px,6.6vw,34px); text-shadow:0 2px 0 rgba(150,45,0,.2); }
-#s-intro .adaptive-preview-hero { flex:0 1 auto; width:min(100%,420px); height:min(40dvh,360px); min-height:0; max-height:none; margin:8px auto 6px; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
-#s-intro .adaptive-preview-hero img { width:100%; height:100%; min-height:0; max-height:none; object-fit:contain; object-position:center; }
-#s-intro .adaptive-subtitle { max-width:32ch; margin:2px auto 8px; color:#fff; font-size:clamp(15px,4vw,18px); font-weight:650; text-shadow:0 1px 3px rgba(90,24,0,.22); }
-#s-intro .adaptive-footer { background:linear-gradient(180deg,rgba(255,126,0,.15),rgba(224,54,0,.35)); }
-#s-intro .adaptive-footer .adaptive-primary { color:#E85000; background:#fff; box-shadow:0 10px 24px rgba(110,30,0,.24); }
-#s-intro .adaptive-footer .adaptive-primary svg { color:#F15A00; }
+/* Welcome presentation: official artwork crop, separately rendered copy, and
+   the original accessible audio/continue controls. */
+#s-intro .adaptive-official-intro { color:#101B52; background:#fff; }
+#s-intro .adaptive-official-intro > .adaptive-header { display:none; }
+#s-intro .adaptive-official-intro > .adaptive-scroll { display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 18px 12px; }
+#s-intro .adaptive-official-intro .adaptive-scroll > button.presentation-hot { position:relative!important; inset:auto!important; width:100%!important; height:auto!important; min-width:0; }
+#s-intro .adaptive-official-intro .adaptive-title { order:2; max-width:18ch; margin:6px 0 4px; color:#101B52; font-size:clamp(25px,7vw,34px); font-style:italic; line-height:1.05; }
+#s-intro .adaptive-official-intro-art { order:1; flex:0 0 auto; width:calc(100% + 36px); max-width:520px; margin:0 -18px 2px; overflow:hidden; background:#fff; }
+#s-intro .adaptive-official-intro-art img { display:block; width:100%; height:auto; aspect-ratio:831 / 700; object-fit:cover; object-position:center top; }
+#s-intro .adaptive-official-intro .adaptive-official-intro-subtitle { order:3; max-width:34ch; margin:8px auto 12px; padding:12px 16px; border-radius:22px; color:#101B52; background:#FFF0E4; font-size:clamp(15px,4vw,18px); font-weight:650; line-height:1.3; }
+#s-intro .adaptive-official-intro .adaptive-footer { padding:8px 18px calc(14px + env(safe-area-inset-bottom)); background:#fff; }
+#s-intro .adaptive-official-intro .adaptive-official-audio { order:4; min-height:58px; margin:8px 0 10px; color:#fff; border:0; background:linear-gradient(100deg,#FF8A00,#F23800); font-size:17px; }
+#s-intro .adaptive-official-intro .adaptive-audio { order:4; }
+#s-intro .adaptive-official-intro .adaptive-official-audio svg { flex:0 0 24px; width:24px; height:24px; }
+#s-intro .adaptive-official-intro > .adaptive-scroll > button.adaptive-official-next { order:5; width:72%!important; min-height:54px; align-self:center; color:#101B52; border:2px solid #101B52; background:#fff; box-shadow:none; }
+#s-intro .adaptive-official-intro .adaptive-official-next svg { width:24px; height:24px; flex:0 0 24px; color:#F15A00; }
+#s-intro .adaptive-official-intro .adaptive-audio { color:#fff; background:#F25A00; }
+
 @media (max-height:680px) {
- #s-intro .adaptive-header { min-height:56px; padding-top:calc(4px + env(safe-area-inset-top)); padding-bottom:4px; }
- #s-intro .adaptive-scroll { padding-top:0; }
- #s-intro .adaptive-title { margin-top:2px; font-size:clamp(22px,6vw,29px); }
- #s-intro .adaptive-preview-hero { height:min(34dvh,245px); margin:3px auto; }
- #s-intro .adaptive-subtitle { margin:0 auto 3px; font-size:14px; }
- #s-intro .adaptive-footer { padding-top:6px; }
+ #s-intro .adaptive-official-intro-art img { max-height:34dvh; object-fit:cover; }
+ #s-intro .adaptive-official-intro .adaptive-title { margin-top:3px; font-size:clamp(22px,6vw,29px); }
+ #s-intro .adaptive-official-intro .adaptive-official-intro-subtitle { margin:3px auto 6px; padding:8px 12px; font-size:14px; }
+ #s-intro .adaptive-official-intro .adaptive-footer { padding-top:6px; }
 }
 @media (max-width:390px) {
  .adaptive-header { min-height:58px; padding-left:15px; padding-right:15px; }
