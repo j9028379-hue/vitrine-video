@@ -40,7 +40,7 @@ class V10AndroidBindingContractTest {
         val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()
         assertTrue(activity.contains("val restoredSession = sessionManager.initialize()"))
         assertTrue(activity.contains("webScreenPersistenceEnabled = true"))
-        assertTrue(activity.contains("if (!restoredSession) {\n            v10UiCheckpointStore.clear()"))
+        assertTrue(activity.contains("if (!restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {\n            v10UiCheckpointStore.clear()"))
         assertTrue(activity.contains("window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete()"))
         assertFalse(activity.contains("window.__vitrineFlow"))
         assertTrue(bridge.contains("setBeautyCaptureComplete: function ()"))
