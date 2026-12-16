@@ -287,8 +287,10 @@ async function verifyAllDisplayedQuestionFieldsRequired() {
       document.querySelector(`#${item.sector === "beaute" ? "s-formats-beaute" : item.sector === "resto" ? "s-formats-resto" : "s-formats-commerce"} [data-format="${item.format}"]`).click();
       document.querySelector("#montre-next").click();
       assert.equal(document.querySelector(".screen.is-active")?.id, "s-questions", `${item.sector}/${item.format}: model selection reaches questions`);
-      const visible = Array.from(document.querySelectorAll("#s-questions input"))
-        .filter(input => !input.closest(".field").hidden);
+      const allQuestions = Array.from(document.querySelectorAll("#s-questions input"));
+      const visible = allQuestions.filter(input => !input.closest(".field").hidden);
+      const hidden = allQuestions.filter(input => input.closest(".field").hidden);
+      hidden.forEach(input => { input.value = `IGNORED ${input.id}`; });
       assert.ok(visible.length >= 3, `${item.sector}/${item.format}: visible question fields exist`);
       assert.ok(visible.every(input => input.required), `${item.sector}/${item.format}: every visible field is required`);
       assert.ok(visible.every(input => !/facultatif|optional/i.test(input.closest(".field").textContent)), "no optional wording remains on required fields");
@@ -305,6 +307,8 @@ async function verifyAllDisplayedQuestionFieldsRequired() {
       });
       document.querySelector("#questions-next").click();
       assert.equal(document.querySelector(".screen.is-active")?.id, "s-guide-intro", `${item.sector}/${item.format}: all displayed answers allow continuation`);
+      assert.deepEqual(Object.keys(testDom.window.__vitrineOfficial.state.answers).sort(), visible.map(input => input.id).sort(), "only currently displayed fields are included in the answer payload");
+      assert.ok(Object.values(testDom.window.__vitrineOfficial.state.answers).every(value => !String(value).startsWith("IGNORED ")), "hidden field values are not included in saved answers");
       assert.deepEqual(selected, [item.expectedPackage], "the selected model/package contract is preserved");
       assert.ok(savedResponses.length > 0, "answers are sent to the native response mapper while typing");
       const last = savedResponses.at(-1);

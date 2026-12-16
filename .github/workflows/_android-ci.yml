@@ -652,7 +652,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/voice-playback-instrumentation.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/voice-playback-instrumentation.log ci-artifacts/android-t3/checkpoint-startup-instrumentation.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -747,6 +747,29 @@ jobs:
             tail -n 40 ci-artifacts/android-t3/voice-playback-instrumentation.log | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Android V10 voice playback::$safe"
+            done
+          fi
+
+          # Exercise actual cold-start WebView -> JavascriptInterface -> main Handler
+          # restore ordering and the private-result resume path before render tests.
+          STARTUP_TEST_STATUS=0
+          STEP_NAME=run_v10_checkpoint_startup_order_instrumented_test
+          set +e
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10CheckpointStartupOrderInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/checkpoint-startup-instrumentation.log
+          STARTUP_TEST_STATUS=${PIPESTATUS[0]}
+          set -e
+          STARTUP_LOG=ci-artifacts/android-t3/checkpoint-startup-instrumentation.log
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$STARTUP_LOG" || grep -Fq 'FAILURES!!!' "$STARTUP_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$STARTUP_LOG"; then STARTUP_TEST_STATUS=1; fi
+          if [ "$STARTUP_TEST_STATUS" -eq 0 ]; then
+            echo '### V10 checkpoint startup and private MP4 resume on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
+            echo '- The real Android startup order restored a saved draft without overwriting it, then reopened the private rendered MP4 after a cold relaunch; the user taps Play to open the native player. Credits and unlocked-result status remained unchanged.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::notice title=Android V10 checkpoint restore::V10CheckpointStartupOrderInstrumentedTest passed; result reopening uses the visible Play button and native player.'
+          else
+            echo '### V10 checkpoint startup and private MP4 resume on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$STARTUP_LOG" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 "$STARTUP_LOG" | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android V10 checkpoint restore::$safe"
             done
           fi
 
@@ -964,6 +987,7 @@ jobs:
           fi
           if [ "$TEST_STATUS" -ne 0 ]; then exit "$TEST_STATUS"; fi
           if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then exit "$BEAUTY_TEST_STATUS"; fi
+          if [ "$STARTUP_TEST_STATUS" -ne 0 ]; then exit "$STARTUP_TEST_STATUS"; fi
           exit "$VOICE_TEST_STATUS"
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
