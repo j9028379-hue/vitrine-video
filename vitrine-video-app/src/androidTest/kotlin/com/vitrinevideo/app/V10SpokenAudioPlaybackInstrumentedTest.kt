@@ -61,7 +61,7 @@ class V10SpokenAudioPlaybackInstrumentedTest {
         }
     }
 
-    private fun playToEnd(webView: WebView, selector: String, expectedName: String, keepPlayingSeconds: Long) {
+    private fun playToEnd(webView: WebView, selector: String, expectedName: String, keepPlayingSeconds: Long, exercisePauseResume: Boolean = false) {
         val quotedSelector = org.json.JSONObject.quote(selector)
         val button = "document.querySelector($quotedSelector)"
         assertEquals("true", evaluate(webView, "$button!==null"))
@@ -76,6 +76,12 @@ class V10SpokenAudioPlaybackInstrumentedTest {
         evaluate(webView, "document.querySelector('.screen.is-active').classList.add('instrumentation-layout-check'); 'ok'")
         Thread.sleep(TimeUnit.SECONDS.toMillis(keepPlayingSeconds))
         assertEquals("playing", evaluate(webView, "String($startedExpression)"))
+        if (exercisePauseResume) {
+            evaluate(webView, "$button.click(); 'paused'")
+            waitFor(webView, "String($startedExpression)", "paused", 10)
+            evaluate(webView, "$button.click(); 'resumed'")
+            waitFor(webView, "String($startedExpression)", "playing", 10)
+        }
 
         // A long timeout avoids mistaking slow emulation for an interrupted clip; the
         // selected asset was independently decoded and duration-checked above.
@@ -98,9 +104,10 @@ class V10SpokenAudioPlaybackInstrumentedTest {
             .apply { isAccessible = true }.get(activity) as WebView
         try {
             waitFor(webView, "String(!!window.__vitrineOfficial)", "true", 30)
+            waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 30)
             waitFor(webView, "String(document.querySelector('#s-lang')!==null)", "true", 30)
             evaluate(webView, "window.__vitrineOfficial.goTo('s-intro',false); 'ok'")
-            playToEnd(webView, "#pres-toggle", "vo-accueil-presentation.mp3", 1)
+            playToEnd(webView, "#pres-toggle", "vo-accueil-presentation.mp3", 1, exercisePauseResume = true)
 
             evaluate(webView, "window.__vitrineOfficial.goTo('s-presentation-commerce',false); 'ok'")
             playToEnd(webView, "#com-toggle", "vo-secteur-commerce.mp3", 1)

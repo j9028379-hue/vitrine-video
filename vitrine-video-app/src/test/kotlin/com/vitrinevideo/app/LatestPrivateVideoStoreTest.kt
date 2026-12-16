@@ -49,6 +49,27 @@ class LatestPrivateVideoStoreTest {
     }
 
     @Test
+    fun orphanedOrCorruptIndexRecoversExistingInternalFilmWithoutDeletingIt() {
+        val files = Files.createTempDirectory("vitrine-video-index-recovery").toFile()
+        val videoId = "33333333-3333-4333-8333-333333333333"
+        val existing = files.resolve("vitrine_exports/$videoId/Film.mp4").apply {
+            parentFile!!.mkdirs()
+            writeBytes(byteArrayOf(9, 8, 7, 6))
+        }
+
+        val recovered = LatestPrivateVideoStore(files).latest()
+        assertEquals(existing.canonicalFile, recovered!!.file.canonicalFile)
+        assertTrue(existing.isFile)
+        assertEquals(4L, existing.length())
+
+        files.resolve("vitrine_exports/latest_result.properties").writeText("not valid index data")
+        val recoveredAfterCorruption = LatestPrivateVideoStore(files).latest()
+        assertEquals(existing.canonicalFile, recoveredAfterCorruption!!.file.canonicalFile)
+        assertTrue(existing.isFile)
+        assertEquals(4L, existing.length())
+    }
+
+    @Test
     fun latestPointerRejectsPathsOutsidePrivateExportRoot() {
         val files = Files.createTempDirectory("vitrine-private-video-path").toFile()
         val outside = files.resolve("outside.mp4").apply { writeBytes(byteArrayOf(1)) }

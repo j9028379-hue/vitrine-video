@@ -47,6 +47,7 @@ class BeautyScreensInstrumentedTest {
             .apply { isAccessible = true }.get(activity) as WebView
         try {
             waitFor(webView, "String(!!window.__vitrineOfficial)", "true")
+            waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true")
             assertEquals("true", evaluate(webView, "document.querySelector('#s-lang')!==null"))
             assertEquals("true", evaluate(webView, "document.querySelector('#s-specialty')!==null"))
 

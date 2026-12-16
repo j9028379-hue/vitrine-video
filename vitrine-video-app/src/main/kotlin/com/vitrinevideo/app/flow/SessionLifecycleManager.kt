@@ -8,6 +8,11 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
+class SessionCheckpointRestoreException(cause: Throwable) :
+    IllegalStateException("The saved creation checkpoint could not be read; it was retained", cause)
+
+private val SESSION_ID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
 enum class CreationSessionStatus {
     DRAFT,
     RECORDING,
@@ -372,13 +377,14 @@ class SessionLifecycleManager(
 
     private fun tryRestoreUnfinishedCheckpoint(): Boolean {
         if (!activeCheckpointFile.exists()) return false
-        return runCatching {
+        return try {
             val obj = JSONObject(activeCheckpointFile.readText())
             val savedId = obj.optString("creation_id", "").trim()
             val savedStatus = obj.optString("status", "")
             val legacyState = obj.optString("session_state", "")
+            require(savedId.matches(SESSION_ID_PATTERN)) { "Saved creation_id is missing or invalid" }
 
-            if (savedId.isBlank() ||
+            if (
                 savedId in closedSessionIds ||
                 savedStatus == CreationSessionStatus.COMPLETED_CLEANED.name ||
                 legacyState == CaptureSessionState.RENDERED.name
@@ -387,11 +393,13 @@ class SessionLifecycleManager(
                 return false
             }
 
+            val restorableScreens = setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture")
+            val savedScreenId = obj.optString("screen_id", "")
+            require(savedScreenId.isBlank() || savedScreenId in restorableScreens) { "Saved screen_id is invalid" }
+
             creationId = savedId
             templateId = obj.optString("template_id", "COMMERCE-T3")
-            lastUiScreenId = obj.optString("screen_id", "s-intro")
-                .takeIf { it in setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture") }
-                ?: "s-intro"
+            lastUiScreenId = savedScreenId.takeIf(String::isNotBlank) ?: "s-intro"
             lastSceneIndex = obj.optInt("scene_index", 0).coerceIn(0, 3)
             hasRestorableUiState = obj.has("screen_id")
             status = runCatching { CreationSessionStatus.valueOf(savedStatus) }
@@ -446,10 +454,12 @@ class SessionLifecycleManager(
                 }
             }
 
-            responses.isNotEmpty() || progression.allValidatedTakes().isNotEmpty()
-        }.getOrElse {
-            activeCheckpointFile.delete()
-            false
+            val hasProgress = responses.isNotEmpty() || progression.allValidatedTakes().isNotEmpty()
+            require(!hasProgress || savedScreenId.isNotBlank()) { "Saved creation has work but no restorable screen id" }
+            hasProgress
+        } catch (failure: Throwable) {
+            // Never erase a checkpoint simply because its contents could not be restored.
+            throw SessionCheckpointRestoreException(failure)
         }
     }
 

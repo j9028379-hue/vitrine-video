@@ -45,7 +45,7 @@ const dom = new JSDOM(html, {
       openSceneCamera(sceneIndex) { nativeCameraCalls.push(sceneIndex); },
       onTemplateSelected(templateId) { selectedPackages.push(templateId); },
       saveResponses(json) { savedResponses.push(JSON.parse(json)); },
-      onWebReady() { window.__nativeWebReady = true; },
+      onWebReady() { window.__nativeWebReady = true; window.VitrineNativeCallback.markNativeRestoreComplete(); },
     };
     window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
     window.scrollTo = () => {};
@@ -65,6 +65,7 @@ function assertNoMockRecording(targetDom = dom) {
 
 async function verifyRestoredTemplateAnswers() {
   const errors = [];
+  let nativePreviewOpenCalls = 0;
   const consoleForCase = new VirtualConsole();
   consoleForCase.on("jsdomError", (error) => errors.push(error));
   const domWithRestore = new JSDOM(html, {
@@ -75,10 +76,11 @@ async function verifyRestoredTemplateAnswers() {
     beforeParse(window) {
       window.CSS = { escape(value) { return String(value); } };
       window.VitrineAndroid = {
-        onWebReady() {},
+        onWebReady() { window.VitrineNativeCallback.markNativeRestoreComplete(); },
         hasValidatedScene(sceneIndex) { return sceneIndex < 2; },
         isAllScenesValidated() { return false; },
         recordUiScene() {},
+        openFinalPreview() { nativePreviewOpenCalls += 1; },
       };
       window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
       window.scrollTo = () => {};
@@ -121,6 +123,8 @@ async function verifyRestoredTemplateAnswers() {
       responses: {}, uiStateJson: JSON.stringify(finalContext), restoreLatestResult: true,
     });
     assert.equal(domWithRestore.window.document.querySelector(".screen.is-active")?.id, "s-result", "final result/preview route restores without replaying questions");
+    domWithRestore.window.document.querySelector("#result-play").click();
+    assert.equal(nativePreviewOpenCalls, 1, "the user Play control invokes the native final-video player");
     assert.deepEqual(errors, []);
   } finally {
     domWithRestore.window.close();
@@ -140,7 +144,7 @@ async function verifyBeautyFormatSelection() {
     beforeParse(window) {
       window.VitrineAndroid = {
         onTemplateSelected(templateId) { selected.push(templateId); },
-        onWebReady() {},
+        onWebReady() { window.VitrineNativeCallback.markNativeRestoreComplete(); },
       };
       window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
       window.scrollTo = () => {};
@@ -200,7 +204,7 @@ async function verifyBeautyVoiceFollowsSpecialty() {
       pretendToBeVisual: true,
       virtualConsole: vc,
       beforeParse(window) {
-        window.VitrineAndroid = { onTemplateSelected(id) { selected.push(id); }, onWebReady() {} };
+        window.VitrineAndroid = { onTemplateSelected(id) { selected.push(id); }, onWebReady() { window.VitrineNativeCallback.markNativeRestoreComplete(); } };
         window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
         window.scrollTo = () => {};
         window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -261,7 +265,7 @@ async function verifyAllDisplayedQuestionFieldsRequired() {
         window.VitrineAndroid = {
           onTemplateSelected(id) { selected.push(id); },
           saveResponses(json) { savedResponses.push(JSON.parse(json)); },
-          onWebReady() {},
+          onWebReady() { window.VitrineNativeCallback.markNativeRestoreComplete(); },
         };
         window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
         window.scrollTo = () => {};
@@ -322,7 +326,7 @@ async function verifyVoicePlaybackUiLifecycle() {
     pretendToBeVisual: true,
     virtualConsole: vc,
     beforeParse(window) {
-      window.VitrineAndroid = { onWebReady() {} };
+      window.VitrineAndroid = { onWebReady() { window.VitrineNativeCallback.markNativeRestoreComplete(); } };
       window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
       window.scrollTo = () => {};
       window.HTMLElement.prototype.scrollIntoView = function () {};

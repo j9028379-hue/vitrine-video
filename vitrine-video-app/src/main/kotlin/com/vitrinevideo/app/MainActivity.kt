@@ -81,6 +81,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val ACTION_SHARE_CHOSEN = "com.vitrinevideo.app.action.SHARE_CHOSEN"
         private const val EXTRA_SHARE_OPERATION_ID = "share_operation_id"
+        const val EXTRA_TEST_STORAGE_SLOT = "com.vitrinevideo.app.TEST_STORAGE_SLOT"
+        private val TEST_STORAGE_SLOT_PATTERN = Regex("[A-Za-z0-9_-]{8,80}")
     }
 
     private enum class OverlayState {
@@ -96,6 +98,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
+    private lateinit var activityFilesDir: File
     private lateinit var cameraOverlay: FrameLayout
     private lateinit var camRootCol: LinearLayout
     private lateinit var reviewOverlay: LinearLayout
@@ -175,7 +178,11 @@ class MainActivity : AppCompatActivity() {
     private var loadedPackage: LoadedTemplatePackage? = null
     private var currentLang: String = "fr"
     private var currentWebScreenId: String = "s-splash"
+    // WebView notifications are ignored until Android has read and applied the prior UI checkpoint.
     private var webScreenPersistenceEnabled: Boolean = false
+    private var webRestoreStarted: Boolean = false
+    private var webRestoreErrorDialog: android.app.AlertDialog? = null
+    private var sessionInitializationFailure: Throwable? = null
     private var activeSceneIndex: Int = 0
     private var overlayState: OverlayState = OverlayState.NONE
     private var isRecordingNow: Boolean = false
@@ -214,29 +221,46 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun resolveActivityFilesDir(): File {
+        val slot = intent?.getStringExtra(EXTRA_TEST_STORAGE_SLOT)
+            ?.takeIf { BuildConfig.DEBUG && TEST_STORAGE_SLOT_PATTERN.matches(it) }
+            ?: return filesDir
+        val root = File(cacheDir, "v10-instrumentation").canonicalFile
+        val isolated = File(root, slot).canonicalFile
+        require(isolated.toPath().startsWith(root.toPath())) { "Invalid isolated instrumentation storage slot" }
+        isolated.mkdirs()
+        return isolated
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         configureEdgeToEdgeWindow()
 
-        sessionManager = SessionLifecycleManager(filesDir)
-        val restoredSession = sessionManager.initialize()
-        localTestEntitlements = LocalTestEntitlementStore(File(filesDir, "local_test/entitlements.properties"))
+        activityFilesDir = resolveActivityFilesDir()
+        sessionManager = SessionLifecycleManager(activityFilesDir)
+        val restoredSession = try {
+            sessionManager.initialize()
+        } catch (failure: Throwable) {
+            sessionInitializationFailure = failure
+            android.util.Log.e("VitrineSessionRestore", "Saved creation was retained but could not be restored", failure)
+            false
+        }
+        localTestEntitlements = LocalTestEntitlementStore(File(activityFilesDir, "local_test/entitlements.properties"))
         localTestEntitlements.releaseAllPending()
-        localInstallEvents = LocalInstallEventStore(filesDir)
+        localInstallEvents = LocalInstallEventStore(activityFilesDir)
         runCatching { localInstallEvents.installId() }
             .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not initialize local install ID", it) }
         recordLocalEvent("app.opened")
-        latestPrivateVideoStore = LatestPrivateVideoStore(filesDir, getExternalFilesDir("vitrine_exports"))
-        v10UiCheckpointStore = V10UiCheckpointStore(filesDir)
-        // Persist the v10 screen from the first run, not only after an Activity recreation.
-        // Process death can relaunch with no Bundle while SessionLifecycleManager still has
-        // validated takes and responses on disk.
-        webScreenPersistenceEnabled = true
+        val legacyVideoRoot = if (activityFilesDir == filesDir) getExternalFilesDir("vitrine_exports") else null
+        latestPrivateVideoStore = LatestPrivateVideoStore(activityFilesDir, legacyVideoRoot)
+        v10UiCheckpointStore = V10UiCheckpointStore(activityFilesDir)
+        // WebView persistence stays disabled until onWebReady has read and applied the prior
+        // checkpoint. Startup screen notifications must never be allowed to replace it.
         latestPrivateVideoStore.latest()?.let { result ->
             lastRenderedMp4 = result.file
         }
-        if (!restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
+        if (sessionInitializationFailure == null && !restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
             v10UiCheckpointStore.clear()
         }
         registerShareChooserReceiver()
@@ -251,10 +275,29 @@ class MainActivity : AppCompatActivity() {
         buildLayout()
         recordingCountdown = RecordingCountdown(cameraOverlay) { fr() }
         setupWindowInsets()
+        sessionInitializationFailure?.let { failure ->
+            showSessionInitializationFailure(failure)
+            updateSystemBarsAppearance()
+            return
+        }
         setupWebView()
         preloadTemplatePackage()
         setupBackNavigation()
         updateSystemBarsAppearance()
+    }
+
+    private fun showSessionInitializationFailure(failure: Throwable) {
+        android.util.Log.e("VitrineSessionRestore", "The existing creation checkpoint was not modified", failure)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(if (fr()) "Reprise impossible" else "Could not restore")
+            .setMessage(if (fr()) {
+                "La reprise de ta création a échoué. Tes réponses, scènes et vidéos n'ont pas été supprimées ni remplacées. Ferme l'application et contacte l'assistance avant de recommencer."
+            } else {
+                "Your creation could not be restored. Your answers, scenes, and videos were not deleted or replaced. Close the app and contact support before starting over."
+            })
+            .setPositiveButton(if (fr()) "Fermer" else "Close") { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
     }
 
     @Suppress("DEPRECATION")
@@ -294,13 +337,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun fr(): Boolean = currentLang != "en"
 
-    /** SessionLifecycleManager keeps its validated legacy screen contract; v10 visual IDs live in V10UiCheckpointStore. */
-    private fun sessionScreenCheckpointId(screenId: String): String = when (screenId) {
+    /** Map only unfinished-flow screens into SessionLifecycleManager's draft checkpoint contract. */
+    private fun sessionScreenCheckpointId(screenId: String): String? = when (screenId) {
         "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture" -> screenId
         "s-film-intro" -> "s-capture"
         "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
         "s-presentation-beaute", "s-formats-beaute", "s-montre" -> "s-formats"
-        else -> "s-intro"
+        else -> null
     }
 
     private fun dp(v: Int): Int =
@@ -1078,8 +1121,9 @@ class MainActivity : AppCompatActivity() {
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
         webView.webViewClient = AssetWebViewClient(this) {
+            // onPageFinished may run after the bridge's restoration callback. Never push
+            // stale session answers here: that would overwrite typed UI state post-restore.
             pushSystemInsetsToWeb()
-            pushSavedResponsesToWeb()
         }
         webView.loadUrl(AssetWebViewClient.ENTRY_URL)
     }
@@ -1104,49 +1148,91 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun restoreSessionUiInWeb() {
-        val hasDraft = sessionManager.hasRestorableUiState
-        val latestVideo = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        val savedUiJson = if (hasDraft) {
-            v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
-        } else if (latestVideo != null) {
-            v10UiCheckpointStore.latestStateJson()
-        } else {
-            null
-        }
-        val savedUi = savedUiJson?.let { runCatching { JSONObject(it) }.getOrNull() }
-        val savedScreen = if (hasDraft) {
-            v10UiCheckpointStore.screenForSession(sessionManager.creationId) ?: sessionManager.lastUiScreenId
-        } else {
-            savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
-        }
-        if (!hasDraft && latestVideo == null) {
-            sessionManager.markUiRestoreComplete()
-            webView.visibility = View.VISIBLE
-            return
-        }
-        if (!hasDraft && savedScreen == "s-result" && savedUi == null) {
-            webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult();") {
-                sessionManager.markUiRestoreComplete()
-                webView.visibility = View.VISIBLE
+        try {
+            val hasDraft = sessionManager.hasRestorableUiState
+            val latestVideo = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
+            val savedUiJson = if (hasDraft) {
+                v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
+            } else if (latestVideo != null) {
+                v10UiCheckpointStore.latestStateJson()
+            } else {
+                null
             }
-            return
+            // A present but malformed checkpoint is a restoration failure, not an invitation
+            // to discard the user's state or continue at the introduction.
+            val savedUi = savedUiJson?.let(::JSONObject)
+            val savedScreen = if (hasDraft) {
+                v10UiCheckpointStore.screenForSession(sessionManager.creationId) ?: sessionManager.lastUiScreenId
+            } else {
+                savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
+            }
+            if (!hasDraft && latestVideo == null) {
+                evaluateUiCheckpoint("window.VitrineNativeCallback && window.VitrineNativeCallback.getUiCheckpointJson()")
+                return
+            }
+            val state = JSONObject().apply {
+                put("screenId", savedScreen)
+                put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
+                put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
+                    ?: latestVideo?.templateId ?: sessionManager.templateId)
+                put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
+                put("responses", JSONObject(sessionManager.responses as Map<*, *>))
+                put("uiStateJson", savedUiJson ?: "")
+                put("restoreLatestResult", !hasDraft && latestVideo != null)
+            }
+            val quoted = JSONObject.quote(state.toString())
+            evaluateUiCheckpoint(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quoted)"
+            )
+        } catch (failure: Throwable) {
+            showWebRestoreFailure(failure)
         }
-        val state = JSONObject().apply {
-            put("screenId", savedScreen)
-            put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
-            put("templateId", sessionManager.templateId)
-            put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
-            put("responses", JSONObject(sessionManager.responses as Map<*, *>))
-            put("uiStateJson", savedUiJson ?: "")
-            put("restoreLatestResult", !hasDraft && latestVideo != null)
+    }
+
+    private fun evaluateUiCheckpoint(script: String) {
+        webView.evaluateJavascript(script) { encodedResult ->
+            try {
+                val stateJson = org.json.JSONTokener(encodedResult ?: "null").nextValue() as? String
+                    ?: error("V10 WebView returned no restored UI checkpoint")
+                val restored = JSONObject(stateJson)
+                val screenId = restored.optString("screenId")
+                require(screenId.matches(Regex("s-[a-z0-9-]{1,56}"))) { "V10 WebView returned an invalid screen id" }
+                // Save the actual applied WebView state before enabling ordinary writes. The
+                // start screen events queued during page boot are still blocked at this point.
+                v10UiCheckpointStore.recordState(sessionManager.creationId, stateJson)
+                sessionManager.markUiRestoreComplete()
+                if (sessionManager.hasRestorableUiState) {
+                    sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
+                    if (screenId == "s-capture") sessionManager.recordUiScene(restored.optInt("sceneIndex", sessionManager.lastSceneIndex))
+                }
+                webScreenPersistenceEnabled = true
+                webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();", null)
+                webView.visibility = View.VISIBLE
+            } catch (failure: Throwable) {
+                showWebRestoreFailure(failure)
+            }
         }
-        val quoted = JSONObject.quote(state.toString())
-        webView.evaluateJavascript(
-            "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quoted);"
-        ) {
-            sessionManager.markUiRestoreComplete()
-            webView.visibility = View.VISIBLE
-        }
+    }
+
+    private fun showWebRestoreFailure(failure: Throwable) {
+        webScreenPersistenceEnabled = false
+        if (::webView.isInitialized) webView.visibility = View.INVISIBLE
+        android.util.Log.e("VitrineUiCheckpoint", "Could not restore saved V10 UI; checkpoint retained", failure)
+        if (isFinishing || isDestroyed || webRestoreErrorDialog?.isShowing == true) return
+        webRestoreErrorDialog = android.app.AlertDialog.Builder(this)
+            .setTitle(if (fr()) "Reprise impossible" else "Could not restore")
+            .setMessage(if (fr()) {
+                "La reprise de ta création a échoué. Tes réponses, scènes et vidéos sont conservées; rien n'a été effacé. Réessaie ou ferme l'application et contacte l'assistance."
+            } else {
+                "Your creation could not be restored. Your answers, scenes, and videos are retained; nothing was deleted. Retry or close the app and contact support."
+            })
+            .setPositiveButton(if (fr()) "Réessayer" else "Retry") { _, _ ->
+                webRestoreErrorDialog = null
+                restoreSessionUiInWeb()
+            }
+            .setNegativeButton(if (fr()) "Fermer" else "Close") { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
     }
 
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
@@ -1610,9 +1696,9 @@ class MainActivity : AppCompatActivity() {
                 // Keep the canonical result in internal app-private storage. It remains
                 // available for offline preview and across app updates, and is not indexed
                 // in MediaStore or exposed until an explicit export/share action.
-                val outDir = File(File(filesDir, "vitrine_exports"), renderSessionId)
+                val outDir = File(File(activityFilesDir, "vitrine_exports"), renderSessionId)
                     .apply { mkdirs() }
-                val rotationDb = File(filesDir, "vitrine_music_rotation.db")
+                val rotationDb = File(activityFilesDir, "vitrine_music_rotation.db")
 
                 val engine = VitrineRenderEngine(applicationContext).also { renderEngine = it }
                 val outcome = engine.renderPackage(
@@ -2233,9 +2319,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun onWebReady() {
             mainHandler.post {
+                if (webRestoreStarted) return@post
+                webRestoreStarted = true
                 pushSystemInsetsToWeb()
                 pushSavedResponsesToWeb()
-                if (webScreenPersistenceEnabled) restoreSessionUiInWeb()
+                // Always restore once. Persistence remains disabled until the async JS
+                // callback confirms the applied state and native has durably recorded it.
+                restoreSessionUiInWeb()
                 notifyWebEntitlements()
                 guideAudioPlayer.onHostResume()
             }
@@ -2247,7 +2337,7 @@ class MainActivity : AppCompatActivity() {
                 currentWebScreenId = screenId
                 if (webScreenPersistenceEnabled) {
                     v10UiCheckpointStore.record(sessionManager.creationId, screenId)
-                    sessionManager.recordUiScreen(sessionScreenCheckpointId(screenId))
+                    sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
                 }
                 if (screenId != "s-capture") {
                     guideAudioPlayer.stopAndReset()

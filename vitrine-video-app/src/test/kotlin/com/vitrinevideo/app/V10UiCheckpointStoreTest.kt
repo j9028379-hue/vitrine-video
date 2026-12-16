@@ -51,6 +51,26 @@ class V10UiCheckpointStoreTest {
     }
 
     @Test
+    fun malformedStoredUiStateIsReportedInsteadOfSilentlyDiscarded() {
+        val dir = Files.createTempDirectory("vitrine-v10-ui-corrupt").toFile()
+        val id = "11111111-1111-4111-8111-111111111111"
+        val file = dir.resolve("v10_ui_checkpoint.properties")
+        val store = V10UiCheckpointStore(dir)
+        store.recordState(id, """{"screenId":"s-questions","templateId":"COMMERCE-T2"}""")
+        val properties = java.util.Properties().apply { file.inputStream().use { input -> load(input) } }
+        properties.setProperty("state_json", "{malformed saved UI state")
+        file.outputStream().use { properties.store(it, "deliberately corrupt checkpoint for test") }
+        val original = file.readBytes()
+
+        val error = runCatching { V10UiCheckpointStore(dir).stateJsonForSession(id) }.exceptionOrNull()
+
+        org.junit.Assert.assertNotNull(error)
+        org.junit.Assert.assertTrue(error is org.json.JSONException || error is IllegalArgumentException)
+        org.junit.Assert.assertTrue(file.isFile)
+        org.junit.Assert.assertArrayEquals(original, file.readBytes())
+    }
+
+    @Test
     fun arbitraryScreenIdsAreRejected() {
         val dir = Files.createTempDirectory("vitrine-v10-ui-invalid").toFile()
         val error = runCatching {

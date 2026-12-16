@@ -38,19 +38,26 @@ class LatestPrivateVideoStore(
     @Synchronized
     fun latest(): Result? {
         if (index.isFile) readIndexedResult()?.let { return it }
-        val externalRoot = legacyExternalRoot?.takeIf { it.isDirectory } ?: return null
-        val canonicalRoot = runCatching { externalRoot.canonicalFile.toPath() }.getOrNull() ?: return null
-        val file = externalRoot.walkTopDown()
-            .filter { it.isFile && it.name == "Film.mp4" }
+        // Recover an MP4 if the app was closed between a verified render and writing
+        // its index, or if an old index is unreadable. Never move or delete any video.
+        val internal = newestFilmUnder(root)
+        val external = legacyExternalRoot?.takeIf { it.isDirectory }?.let(::newestFilmUnder)
+        val file = listOfNotNull(internal, external).maxByOrNull(File::lastModified) ?: return null
+        val isInternal = runCatching { file.canonicalFile.toPath().startsWith(root.canonicalFile.toPath()) }.getOrDefault(false)
+        val sessionId = file.parentFile?.name?.takeIf { it.matches(Regex("[A-Za-z0-9-]{8,80}")) } ?: "legacy-session"
+        val created = file.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis()
+        val scope = if (isInternal) "internal" else "external"
+        writeIndex(file, sessionId, "LEGACY-UNKNOWN", created, scope)
+        return Result(file, sessionId, "LEGACY-UNKNOWN", created)
+    }
+
+    private fun newestFilmUnder(directory: File): File? {
+        val canonicalRoot = runCatching { directory.canonicalFile.toPath() }.getOrNull() ?: return null
+        return directory.walkTopDown()
+            .filter { it.isFile && it.name == "Film.mp4" && it.length() > 0L }
             .filter { candidate -> runCatching { candidate.canonicalFile.toPath().startsWith(canonicalRoot) }.getOrDefault(false) }
             .maxByOrNull(File::lastModified)
             ?.canonicalFile
-            ?.takeIf { it.length() > 0L }
-            ?: return null
-        val sessionId = file.parentFile?.name?.takeIf { it.matches(Regex("[A-Za-z0-9-]{8,80}")) } ?: "legacy-session"
-        val created = file.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis()
-        writeIndex(file, sessionId, "LEGACY-UNKNOWN", created, scope = "external")
-        return Result(file, sessionId, "LEGACY-UNKNOWN", created)
     }
 
     private fun readIndexedResult(): Result? {

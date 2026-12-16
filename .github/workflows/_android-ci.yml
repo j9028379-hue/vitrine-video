@@ -394,14 +394,16 @@ jobs:
           candidate_sha=$(sha256sum ci-artifacts/VitrineVideo-test-candidate.apk | awk '{print $1}')
           {
             echo 'package_id=com.vitrinevideo.app.candidate'
-            echo 'purpose=side-by-side founder test; separate app data sandbox'
-            echo 'signature=CI-generated Android debug signing key; not the existing app signing key'
+            echo 'purpose=founder QA capture candidate; separate app data sandbox'
+            echo 'screenshots=allowed (candidate variant clears FLAG_SECURE)'
+            echo 'signature=fresh per-run CI-only test key; not production; cannot update a candidate signed by a prior run'
             echo "signer_certificate_sha256=$candidate_cert"
             echo "apk_size_bytes=$candidate_size"
             echo "apk_sha256=$candidate_sha"
           } > ci-artifacts/CANDIDATE_MANIFEST.txt
           sha256sum ci-artifacts/VitrineVideo-test-candidate.apk > ci-artifacts/CANDIDATE_SHA256SUMS.txt
           cat ci-artifacts/CANDIDATE_MANIFEST.txt
+          echo "::notice title=Screenshot-enabled founder candidate::PACKAGE_ID=com.vitrinevideo.app.candidate APK_BYTES=$candidate_size APK_SHA256=$candidate_sha SIGNER_CERT_SHA256=$candidate_cert SIGNATURE=fresh-per-run-CI-key"
           echo "candidate_size=$candidate_size" >> "$GITHUB_OUTPUT"
           echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
@@ -472,7 +474,7 @@ jobs:
       - name: Upload side-by-side founder test candidate
         uses: actions/upload-artifact@v4
         with:
-          name: VitrineVideo-candidate-${{ steps.apk_integrity.outputs.candidate_size }}-${{ steps.apk_integrity.outputs.candidate_sha }}
+          name: VitrineVideo-founder-capture-candidate-${{ steps.apk_integrity.outputs.candidate_size }}-${{ steps.apk_integrity.outputs.candidate_sha }}
           path: |
             ci-artifacts/VitrineVideo-test-candidate.apk
             ci-artifacts/CANDIDATE_MANIFEST.txt
@@ -650,7 +652,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/voice-playback-instrumentation.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -711,6 +713,42 @@ jobs:
               exit "$command_status"
             fi
           }
+          # Run the application WebView voice test before Media3 render comparisons can
+          # exhaust or disconnect the emulator. This publishes voice results separately
+          # from the protected Beauté T1 renderer test.
+          VOICE_TEST_STATUS=0
+          APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk
+          APP_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug-androidTest.apk
+          test -s "$APP_DEBUG_APK" && test -s "$APP_TEST_APK"
+          STEP_NAME=install_app_for_voice_instrumentation
+          run_logged_android_command install-app-debug-for-voice adb -s "$ANDROID_SERIAL" install -r "$APP_DEBUG_APK"
+          run_logged_android_command install-app-test-for-voice adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_TEST_APK"
+          VOICE_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
+          VOICE_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
+          VOICE_TEST_TARGET=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
+          if [ -z "$VOICE_TEST_TARGET" ] || [ -z "$VOICE_INSTRUMENTATION_COMPONENT" ]; then
+            echo "Unable to determine app voice-test target from: ${VOICE_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
+            exit 1
+          fi
+          STEP_NAME=run_v10_spoken_voice_playback_instrumented_test
+          set +e
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
+          VOICE_TEST_STATUS=${PIPESTATUS[0]}
+          set -e
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/voice-playback-instrumentation.log; then VOICE_TEST_STATUS=1; fi
+          if [ "$VOICE_TEST_STATUS" -eq 0 ]; then
+            echo '### V10 spoken voice playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
+            echo '- `V10SpokenAudioPlaybackInstrumentedTest` decoded all 134 packaged MP3 assets, exercised representative French/English sector/model/guide/result/Pass controls to natural `ended`, and tested the visible pause/resume control.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::notice title=Android V10 voice playback::V10SpokenAudioPlaybackInstrumentedTest passed on the emulator; this result is separate from the Beauté T1 render comparison.'
+          else
+            echo '### V10 spoken voice playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 ci-artifacts/android-t3/voice-playback-instrumentation.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 ci-artifacts/android-t3/voice-playback-instrumentation.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android V10 voice playback::$safe"
+            done
+          fi
+
           STEP_NAME=install_engine_android_test_apk
           ENGINE_TEST_APK=ci-artifacts/android-engine-apk/engine-debug-androidTest.apk
           test -s "$ENGINE_TEST_APK"
@@ -924,7 +962,8 @@ jobs:
             echo "Android app screen captures and 9 specialty/template routing combinations passed." >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ "$TEST_STATUS" -ne 0 ]; then exit "$TEST_STATUS"; fi
-          exit "$BEAUTY_TEST_STATUS"
+          if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then exit "$BEAUTY_TEST_STATUS"; fi
+          exit "$VOICE_TEST_STATUS"
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 

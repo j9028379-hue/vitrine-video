@@ -16,6 +16,10 @@
   let lastSavedJson = "";
   let screenObserver = null;
   let captureObserver = null;
+  // No WebView-originated checkpoint write is valid until native has read and
+  // applied the prior checkpoint. Startup MutationObserver/input callbacks can
+  // otherwise race the native restore callback and replace the saved route.
+  let nativeRestoreComplete = false;
 
   const packageIdForSelection = () => {
     const format = state.format;
@@ -54,11 +58,10 @@
   }
 
   let restoringUiState = false;
-  function persistUiCheckpoint() {
-    if (restoringUiState || !has("saveUiCheckpoint")) return;
+  function currentUiCheckpoint() {
     const inputs = {};
     bridgeQueryAll("#s-questions input").forEach((input) => { inputs[input.id] = input.value; });
-    const snapshot = {
+    return {
       screenId: activeScreenId(),
       lang: state.lang,
       sector: state.sector,
@@ -72,10 +75,15 @@
       sceneIndex: flow.scene,
       inputs,
     };
-    bridge.saveUiCheckpoint(JSON.stringify(snapshot));
+  }
+
+  function persistUiCheckpoint() {
+    if (!nativeRestoreComplete || restoringUiState || !has("saveUiCheckpoint")) return;
+    bridge.saveUiCheckpoint(JSON.stringify(currentUiCheckpoint()));
   }
 
   function persistResponses() {
+    if (!nativeRestoreComplete) return;
     if (has("saveResponses")) {
       cacheQuestionAnswers();
       const json = JSON.stringify(collectResponses());
@@ -259,70 +267,75 @@
   }
 
   function restoreSessionUi(raw) {
-    let saved = raw;
-    if (typeof raw === "string") {
-      try { saved = JSON.parse(raw); } catch (_) { return; }
-    }
-    if (!saved || typeof saved !== "object") return;
+    const saved = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("Native UI restore payload is not an object");
     let uiState = null;
-    try {
-      uiState = typeof saved.uiStateJson === "string" ? JSON.parse(saved.uiStateJson) : saved.uiStateJson;
-    } catch (_) { uiState = null; }
+    if (typeof saved.uiStateJson === "string" && saved.uiStateJson.length) uiState = JSON.parse(saved.uiStateJson);
+    else uiState = saved.uiStateJson || null;
+    if (uiState !== null && (typeof uiState !== "object" || Array.isArray(uiState))) throw new Error("Saved V10 UI state is not an object");
     restoringUiState = true;
-    if (uiState && typeof uiState === "object") {
-      if (uiState.templateId) setUiTemplate(uiState.templateId);
-      else setUiTemplate(saved.templateId);
-      if (uiState.lang === "en" || uiState.lang === "fr") state.lang = uiState.lang;
-      if (["commerce", "resto", "beaute"].includes(uiState.sector)) state.sector = uiState.sector;
-      if (["coiffeur", "coiffeuse", "estheticienne"].includes(uiState.specialty)) state.specialty = uiState.specialty;
-      if (/^(?:b[124]|t[1-4]|r[1-4])$/.test(String(uiState.format || ""))) state.format = uiState.format;
-      state.country = uiState.country || null;
-      state.pass = uiState.pass || null;
-      state.abonne = uiState.abonne || null;
-      state.dejaAbonne = !!uiState.dejaAbonne;
-      flow.scene = Math.max(0, Math.min(3, Number(uiState.sceneIndex) || Number(saved.sceneIndex) || 0));
-      flow.template = state.format;
-      if (typeof ui.applyLanguage === "function") ui.applyLanguage();
-      if (typeof ui.applyQuestionTemplate === "function") ui.applyQuestionTemplate();
-      if (uiState.inputs && typeof uiState.inputs === "object") {
+    try {
+      const selectedTemplate = uiState?.templateId || saved.templateId;
+      if (selectedTemplate && !setUiTemplate(selectedTemplate) &&
+          !(saved.restoreLatestResult && selectedTemplate === "LEGACY-UNKNOWN")) {
+        throw new Error(`Unsupported saved template: ${selectedTemplate}`);
+      }
+      if (uiState) {
+        if (uiState.lang === "en" || uiState.lang === "fr") state.lang = uiState.lang;
+        if (["commerce", "resto", "beaute"].includes(uiState.sector)) state.sector = uiState.sector;
+        if (["coiffeur", "coiffeuse", "estheticienne"].includes(uiState.specialty)) state.specialty = uiState.specialty;
+        if (/^(?:b[124]|t[1-4]|r[1-4])$/.test(String(uiState.format || ""))) state.format = uiState.format;
+        state.country = uiState.country || null;
+        state.pass = uiState.pass || null;
+        state.abonne = uiState.abonne || null;
+        state.dejaAbonne = !!uiState.dejaAbonne;
+        flow.scene = Math.max(0, Math.min(3, Number(uiState.sceneIndex) || Number(saved.sceneIndex) || 0));
+        flow.template = state.format;
+        if (typeof ui.applyLanguage === "function") ui.applyLanguage();
+        if (typeof ui.applyQuestionTemplate === "function") ui.applyQuestionTemplate();
+        if (uiState.inputs && typeof uiState.inputs === "object") {
+          Object.entries(uiState.inputs).forEach(([id, value]) => {
+            const input = bridgeQuery("#" + CSS.escape(id));
+            if (input && input.closest("#s-questions")) input.value = String(value ?? "");
+          });
+          cacheQuestionAnswers();
+        }
+      }
+      restoreResponses(saved.responses || {});
+      if (uiState?.inputs && typeof uiState.inputs === "object") {
         Object.entries(uiState.inputs).forEach(([id, value]) => {
           const input = bridgeQuery("#" + CSS.escape(id));
           if (input && input.closest("#s-questions")) input.value = String(value ?? "");
         });
         cacheQuestionAnswers();
       }
-    } else {
-      setUiTemplate(saved.templateId);
+      const id = String(saved.restoreLatestResult
+        ? (saved.screenId || uiState?.screenId || "s-result")
+        : (saved.screenId || uiState?.screenId || "s-intro"));
+      if (!/^s-[a-z0-9-]{1,56}$/.test(id)) throw new Error(`Invalid saved V10 screen id: ${id}`);
+      const known = bridgeQuery("#" + CSS.escape(id));
+      if (id === "s-payer") {
+        // Old checkpoints and the mockup's fake checkout must never expose a payment screen.
+        goTo("s-abo-choix", false);
+      } else if (id === "s-capture") {
+        flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || flow.scene || 0));
+        flow.stage = "guide";
+        goTo("s-capture", false);
+        renderFlow();
+        syncCaptureScene();
+        if (saved.allScenesValidated) addLaunchMontageButton();
+      } else if (known) {
+        goTo(id, false);
+      } else if (saved.restoreLatestResult) {
+        window.VitrineNativeCallback.showFinalResult();
+      } else {
+        throw new Error(`Saved V10 screen is missing from the document: ${id}`);
+      }
+      notifyNativeScreen();
+      return JSON.stringify(currentUiCheckpoint());
+    } finally {
+      restoringUiState = false;
     }
-    restoreResponses(saved.responses || {});
-    if (uiState && uiState.inputs && typeof uiState.inputs === "object") {
-      Object.entries(uiState.inputs).forEach(([id, value]) => {
-        const input = bridgeQuery("#" + CSS.escape(id));
-        if (input && input.closest("#s-questions")) input.value = String(value ?? "");
-      });
-      cacheQuestionAnswers();
-    }
-    const id = String(saved.restoreLatestResult
-      ? (saved.screenId || uiState?.screenId || "s-result")
-      : (saved.screenId || uiState?.screenId || "s-intro"));
-    const known = bridgeQuery("#" + CSS.escape(id));
-    if (id === "s-payer") {
-      // Old checkpoints and the mockup's fake checkout must never expose a payment screen.
-      goTo("s-abo-choix", false);
-    } else if (id === "s-capture") {
-      flow.scene = Math.max(0, Math.min(3, Number(saved.sceneIndex) || flow.scene || 0));
-      flow.stage = "guide";
-      goTo("s-capture", false);
-      renderFlow();
-      syncCaptureScene();
-      if (saved.allScenesValidated) addLaunchMontageButton();
-    } else if (known) {
-      goTo(id, false);
-    } else if (saved.restoreLatestResult) {
-      window.VitrineNativeCallback.showFinalResult();
-    }
-    restoringUiState = false;
-    notifyNativeScreen();
   }
 
   function syncCaptureScene() {
@@ -446,6 +459,11 @@
   window.VitrineNativeCallback = {
     restoreResponses,
     restoreSessionUi,
+    getUiCheckpointJson: function () { return JSON.stringify(currentUiCheckpoint()); },
+    markNativeRestoreComplete: function () {
+      nativeRestoreComplete = true;
+      window.__vitrineNativeRestoreComplete = true;
+    },
     applySystemInsets: function (top, right, bottom, left, keyboard) {
       const safe = [top, right, bottom, left, keyboard].map((value) => {
         const number = Number(value);

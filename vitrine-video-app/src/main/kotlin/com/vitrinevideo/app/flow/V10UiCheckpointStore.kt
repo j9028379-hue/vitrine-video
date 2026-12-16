@@ -51,20 +51,28 @@ class V10UiCheckpointStore(private val filesDir: File) {
     }
 
     @Synchronized
-    fun screenForSession(creationId: String): String? =
-        readForSession(creationId)?.getProperty("screen_id")?.takeIf { it.matches(SCREEN_PATTERN) }
+    fun screenForSession(creationId: String): String? = readForSession(creationId)?.let { props ->
+        val screen = props.getProperty("screen_id") ?: return@let null
+        require(screen.matches(SCREEN_PATTERN)) { "Invalid saved V10 screen id" }
+        screen
+    }
 
     @Synchronized
     fun stateJsonForSession(creationId: String): String? = readStateJsonForSession(creationId)
 
     /** Used only when a final private video exists but the completed session has rotated its ID. */
     @Synchronized
-    fun latestStateJson(): String? = readProperties()?.getProperty("state_json")
-        ?.takeIf { it.length <= MAX_STATE_JSON_CHARS && runCatching { org.json.JSONObject(it) }.isSuccess }
+    fun latestStateJson(): String? = readProperties()?.getProperty("state_json")?.let(::validateStateJson)
 
     private fun readStateJsonForSession(creationId: String): String? =
-        readForSession(creationId)?.getProperty("state_json")
-            ?.takeIf { it.length <= MAX_STATE_JSON_CHARS && runCatching { org.json.JSONObject(it) }.isSuccess }
+        readForSession(creationId)?.getProperty("state_json")?.let(::validateStateJson)
+
+    private fun validateStateJson(raw: String): String {
+        require(raw.length <= MAX_STATE_JSON_CHARS) { "Saved V10 UI checkpoint is too large" }
+        val state = org.json.JSONObject(raw)
+        require(state.optString("screenId").matches(SCREEN_PATTERN)) { "Saved V10 UI screen id is missing or invalid" }
+        return raw
+    }
 
     private fun readForSession(creationId: String): Properties? {
         if (!creationId.matches(UUID_PATTERN)) return null
@@ -76,7 +84,7 @@ class V10UiCheckpointStore(private val filesDir: File) {
     private fun readProperties(): Properties? {
         if (!file.isFile) return null
         val props = Properties()
-        runCatching { file.inputStream().use { input -> props.load(input) } }.getOrElse { return null }
+        file.inputStream().use { input -> props.load(input) }
         return props
     }
 
