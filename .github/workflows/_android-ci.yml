@@ -753,8 +753,13 @@ jobs:
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Android V10 voice playback::$safe"
             done
-            echo '### Asset/WebView MP3 request errors' >> "$GITHUB_STEP_SUMMARY"
-            adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:I 2>&1 | tail -n 80 | tee -a "$GITHUB_STEP_SUMMARY" || true
+            echo '### Scene-one guide/WebView asset trace' >> "$GITHUB_STEP_SUMMARY"
+            GUIDE_ASSET_TRACE=$(adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:I 2>&1 || true)
+            while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "$safe" >> "$GITHUB_STEP_SUMMARY"
+              echo "::notice title=Android guide asset trace::$safe"
+            done < <(printf '%s\n' "$GUIDE_ASSET_TRACE" | tail -n 80)
           fi
 
           # Exercise actual cold-start WebView -> JavascriptInterface -> main Handler
