@@ -104,6 +104,7 @@ internal class AssetResponseBuilder(
         rangeHeader: String,
         isHead: Boolean
     ): AssetHttpPayload {
+        val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
         val total = resolveExactLength(assetPath)
         if (total <= 0L) {
             return AssetHttpPayload(
