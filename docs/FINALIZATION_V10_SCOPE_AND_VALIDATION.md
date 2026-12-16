@@ -48,9 +48,21 @@ Aucun ZIP de modèle, JSON de gabarit, moteur, catalogue ou fichier audio proté
 - Réussi : `python3 tools/test_global_music_catalog.py`, `python3 tools/verify_global_music_catalog.py` et `python3 tools/verify_protected_package_hashes.py`.
 - Échec de lancement local du test Gradle : aucun `java`/`JAVA_HOME` n’est disponible dans cet environnement. Le test JVM n’est donc **pas** annoncé comme exécuté localement; la compilation et les tests Android/JVM doivent être lus dans le run GitHub Actions produit par le commit.
 
+## Candidate GitHub Actions
+
+Run Vitrine Video CI : [49836384474](https://github.com/j9028379-hue/vitrine-video/actions/runs/49836384474), commit `57065a3f1b82bb4c92c98210f9f0faf1bcfac842`. La suite JVM a terminé avec `JUNIT_TOTAL=224`, zéro échec/erreur. Le job de build a compilé debug, release et candidate; package candidate vérifié `com.vitrinevideo.app.candidate`, vérification `apksigner` réussie, audits APK protégés et médias réussis.
+
+- Candidate APK : **99 888 100 octets**.
+- SHA-256 : `9bb27e99e1a3323c7dd55d02ebe4c69bddf32ce6dc9c5e984c8976994e42ec02`.
+- Artefact Actions ID `17019968075`, nom `VitrineVideo-candidate-99888100-9bb27e99e1a3323c7dd55d02ebe4c69bddf32ce6dc9c5e984c8976994e42ec02`, rétention 30 jours. [Ouvrir/télécharger l’artefact](https://github.com/j9028379-hue/vitrine-video/actions/runs/49836384474/artifacts/17019968075).
+- L’artefact contient `CANDIDATE_MANIFEST.txt` et `CANDIDATE_SHA256SUMS.txt`, dont l’empreinte SHA-256 du certificat de signature de test et les détails de provenance. La signature a été vérifiée par le job; le bac d’exécution ne peut pas récupérer son ZIP depuis le stockage externe GitHub Actions pour recopier ici l’empreinte du certificat.
+- Le package `.candidate` permet l’installation côte à côte, pas une mise à jour de l’application normale. Le certificat de test temporaire CI n’est pas la clé de production; ne pas tenter de remplacer une app existante avec cet APK. Aucun besoin ni demande de désinstallation.
+
+Le run est globalement marqué **failure** uniquement parce que le job Android a échoué à démarrer l’émulateur KVM. Tous les tests JVM/build et le job d’APK candidat ont, eux, réussi. Cette distinction ne transforme pas les tests de compilation en validation physique Android.
+
 ## Limites des essais
 
 - Les outils navigateur et le pont natif simulé ne testent ni CameraX réelle, ni lecture Media3 réelle, ni galerie/fournisseur de documents Android, ni partage réel.
-- Aucun émulateur ou téléphone physique n’a été exécuté dans cette session. Caméra, rendu vidéo, lecture, sauvegarde et partage nécessitent encore une validation sur Android physique. Les échecs historiques de démarrage KVM ne sont pas présentés comme des essais Android réussis.
+- Aucun test fonctionnel n’a abouti sur émulateur ou téléphone physique : l’émulateur CI n’a pas démarré (KVM). Caméra, rendu vidéo, lecture, sauvegarde et partage nécessitent encore une validation sur Android physique. Le job Android raté n’est pas présenté comme un essai réussi.
 - Les Pass n’impliquent aucun paiement, serveur ou droit commercial réel. Leur horloge accélérée est une simulation locale de test.
-- L’APK candidate est une application distincte signée par une clé CI de test, et non une mise à jour de l’application de production. Son installation côte à côte et son certificat doivent être vérifiés dans l’artefact/résumé du run avant livraison. Aucune désinstallation n’est demandée.
+- L’APK candidate est une application distincte signée par une clé CI de test, et non une mise à jour de l’application de production. L’ID de package et la signature APK ont été validés par la CI; l’installation côte à côte n’a pas été essayée sur un téléphone et le certificat existant d’une installation précise n’a pas été comparé. Aucune désinstallation ni instruction de remplacement n’est demandée.
