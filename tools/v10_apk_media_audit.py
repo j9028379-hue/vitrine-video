@@ -56,8 +56,8 @@ def expected_asset_hashes() -> dict[str, tuple[str, int, str, int]]:
             if source_bytes < 0 or app_bytes < 0:
                 raise ValueError(f"Invalid size in v10 asset manifest: {path}")
             expected[path] = (app_sha, app_bytes, source_sha, source_bytes)
-    if len(expected) != 256:
-        raise ValueError(f"Expected 256 referenced v10 assets in manifest, found {len(expected)}")
+    if len(expected) != 259:
+        raise ValueError(f"Expected 259 referenced v10 assets in manifest, found {len(expected)}")
     return expected
 
 
