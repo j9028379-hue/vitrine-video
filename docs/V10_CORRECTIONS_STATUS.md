@@ -1,13 +1,22 @@
 # Correctifs V10 — état et preuves
 
-Branche de travail : `arena/dd66abee-vitrine-video` (base `145e85f1bc25e52d2601c4f0f5bd23f12618ca8f`). Aucune modification de branche, aucun commit et aucune publication n’ont été faits.
+Branche de travail : `arena/dd66abee-vitrine-video` (base `145e85f1bc25e52d2601c4f0f5bd23f12618ca8f`). Le correctif est présent jusqu’au commit `5a43fe42488ef690fa01a13a01bf56c0c8e10594` (`Exercise every displayed field and Beauty voice mapping`). La note « aucun commit » de la première version concernait uniquement son tour initial et est remplacée par le suivi ci-dessous.
+
+## Suivi des Actions — reprise du 25 novembre 2026
+
+- Le run CI `49884552528`, puis sa relance des jobs échoués, passe les suites JVM (**226 tests, 0 échec, 0 erreur, 0 ignoré**) et les vérifications de packages T2/T5. Les deux tentatives Android échouent toutefois dans `rendersRestaurationAndBeautyT1ThroughTheExistingMedia3Pipeline`, à l’assertion du rendu Beauté T1 (`VitrineT1PipelineComparisonInstrumentedTest.kt:140`). KVM était disponible; l’émulateur apparaît `offline` dans les diagnostics de fin. Il s’agit bien d’une exécution d’instrumentation Android, mais pas d’une validation Android complète. La cause interne du statut de rendu Beauté T1 n’est pas établie par les annotations disponibles.
+- Le job Debug/Release de ces deux tentatives échoue avant l’assemblage : Maven Central renvoie HTTP **429 Too Many Requests** pour plusieurs dépendances. Aucun échec de compilation source n’est démontré par ce résultat.
+- Le run de livraison ciblée `49884552183` réussit les tests JVM, l’assemblage Release, la vérification de signature et l’audit APK, et a téléversé l’artefact `vitrine-video-beaute-t4-release-candidate`. Métadonnées rapportées par CI : **98 865 997 octets**, SHA-256 `b90a499926283c9fc9b97d09faf38b9ead3c9dc6b891288a912789aee2dc96ec`, certificat signataire SHA-256 `ca30ee28e648a502b3f0c14808ebcfdec778fac16c3b38ae73bf445627b686b1`. La clé est explicitement une clé temporaire de vérification CI, **pas** une signature de production Play Store. Bien que le titre du run mentionne T2, son job et son artefact sont T4.
+- Le payload de tests Android de l’application a été compilé, mais aucun résultat positif de l’instrumentation de l’application (lecture des voix jusqu’à la fin, reprise après relancement, validation des champs) n’est établi. Les résultats jsdom restent distincts des tests instrumentés.
+- Aucune capture candidate Android n’est revendiquée : les vérifications d’écran et la lecture vocale complète sur Android restent à confirmer. Aucun APK n’a été publié sur le Play Store.
+
 
 ## Raisons et périmètre
 
 - La lecture vocale est désormais suivie avec des états média (`playing`, `paused`, `ended`, erreur et source), et les écrans ne l’arrêtent qu’à une vraie sortie d’écran. Une interruption Android met les voix WebView en pause sans lecture automatique à la reprise.
 - La restauration UI conserve l’écran, la langue, la sélection modèle/spécialité/format et les saisies; le checkpoint natif garde l’état JSON. En cas de vidéo privée déjà finalisée, le retour vise le dernier écran de résultat connu, sans relancer le rendu.
 - Les tests navigateur couvrent la sélection/voix Beauté, la validation des champs visibles, les saisies partiellement remplies et la restauration jusqu’au résultat.
-- Un test instrumenté Android a été ajouté : il décode les 134 ressources MP3 via les métadonnées Android puis vérifie la fin naturelle de lectures représentatives dans une vraie WebView Android (familles accueil, secteurs, Beauté, guide de scène, récapitulatif et Pass). Il n’a pas pu être compilé ni exécuté dans cet environnement.
+- Un test instrumenté Android a été ajouté : il décode les 134 ressources MP3 via les métadonnées Android puis vérifie la fin naturelle de lectures représentatives dans une vraie WebView Android (familles accueil, secteurs, Beauté, guide de scène, récapitulatif et Pass). Le payload Android a été compilé par CI; l’exécution effective de ce test vocal précis n’est pas encore confirmée (voir le suivi Actions ci-dessus).
 
 Aucun écran protégé ni archive ZIP/JSON de gabarit n’a été modifié. `verify_protected_package_hashes.py` confirme les 11 archives de référence inchangées. `verify_phase1_protected_core.py` confirme les 306 fichiers du noyau protégé inchangés. Les tests/audits du catalogue musical passent : 30 morceaux, 31 variantes audio, offsets/durées testés; aucun fichier musique, moteur, rotation ou mixage n’est modifié par ce changement.
 
@@ -42,15 +51,15 @@ Les changements déjà présents dans l’historique viennent notamment des comm
 | `python3 tools/test_global_music_catalog.py` + `python3 tools/verify_global_music_catalog.py` | PASS — 30 morceaux, 31 variantes, trois tests sources | Catalogue/offsets; aucun moteur ou son modifié |
 | `git diff --check` et `python3 -m py_compile tools/verify_v10_voice_assets.py` | PASS | Contrôle syntaxique/espaces |
 | `./gradlew :vitrine-video-app:testDebugUnitTest --no-daemon` | NON EXÉCUTÉ — échec environnemental | Aucun `java`/`JAVA_HOME` disponible |
-| Build Android / instrumentation / lecture complète réelle | NON EXÉCUTÉS | Java, ADB et émulateur/appareil non disponibles ici |
+| Build Android local / lecture complète réelle des voix | NON EXÉCUTÉS localement | Aucun Java/ADB dans l’environnement de développement; CI distant a compilé le payload, mais l’instrumentation Android globale a échoué au rendu Beauté T1 |
 
 Aucune écoute humaine n’a été réalisée. L’audit permet d’affirmer que les MP3 référencés sont présents et ont des durées détectables, pas qu’une personne les a entendus jusqu’au bout. Les sons disponibles ne montrent pas de ressource dédiée explicitement nommée « parle fort »; sans lecture/écoute et transcription des voix existantes, la présence ou l’absence de cette phrase dans un autre enregistrement reste **non vérifiée**. Aucun contenu vocal n’a été inventé.
 
-Aucune APK candidate n’a été produite dans ce tour; aucune provenance/certificat APK ni capture Android n’est donc revendiquée.
+Le run `49884552183` fournit une APK Release candidate T4 signée et auditée avec provenance dans son artefact GitHub Actions (métadonnées ci-dessus). Cette signature CI temporaire n’est pas une signature de production. Aucune capture Android utilisable n’est revendiquée tant que l’instrumentation d’écran et de voix n’a pas réussi.
 
-## SHA-256 des fichiers de travail
+## SHA-256 de référence historique
 
-Ces empreintes portent sur le contenu actuel des fichiers, pas sur un commit (aucun commit créé).
+Ces empreintes ont été relevées lors de la première version du rapport et ne sont pas un manifeste de l’état courant : plusieurs tests ont été étendus dans des commits ultérieurs. Elles n’identifient pas un commit; recalculer avant toute comparaison actuelle.
 
 | Fichier | SHA-256 |
 |---|---|
