@@ -288,6 +288,43 @@ private class BoundedInputStream(
     }
 }
 
+/** Narrow diagnostics for the one guide clip that has failed in WebView playback. */
+private class GuideAudioDiagnosticInputStream(
+    private val source: InputStream,
+    private val assetPath: String,
+    private val rangeHeader: String?,
+    private val expectedBytes: Long?
+) : FilterInputStream(source) {
+    private var deliveredBytes = 0L
+    private var closed = false
+
+    override fun read(): Int {
+        return try {
+            source.read().also { if (it >= 0) deliveredBytes++ }
+        } catch (failure: Throwable) {
+            android.util.Log.e("VitrineAssetWeb", "Guide stream read failed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes", failure)
+            throw failure
+        }
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        return try {
+            source.read(buffer, offset, length).also { if (it > 0) deliveredBytes += it }
+        } catch (failure: Throwable) {
+            android.util.Log.e("VitrineAssetWeb", "Guide stream read failed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes", failure)
+            throw failure
+        }
+    }
+
+    override fun close() {
+        if (!closed) {
+            closed = true
+            android.util.Log.i("VitrineAssetWeb", "Guide stream closed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes")
+        }
+        super.close()
+    }
+}
+
 /**
  * Serves bundled mockup HTML/CSS/JS/WebP/MP3/MP4 assets securely over https://appassets.vitrinevideo.local/
  * with exact Content-Length on 200 OK, binary encoding=null for media, and RFC-compliant HTTP 206 Range support.
@@ -327,13 +364,31 @@ class AssetWebViewClient(
 
         return try {
             val payload = responseBuilder.build(assetPath, method, rangeHeader)
+            val isSceneOneGuide = assetPath.endsWith("/audio/scene1-guide.mp3") ||
+                assetPath.endsWith("/audio/en/scene1-guide.mp3")
+            if (isSceneOneGuide) {
+                val contentLength = payload.headers["Content-Length"]
+                val contentRange = payload.headers["Content-Range"]
+                android.util.Log.i(
+                    "VitrineAssetWeb",
+                    "Guide response method=$method range=${rangeHeader.orEmpty()} status=${payload.statusCode} contentLength=$contentLength contentRange=$contentRange asset=$assetPath"
+                )
+            }
+            val responseBody = if (isSceneOneGuide) {
+                GuideAudioDiagnosticInputStream(
+                    payload.body,
+                    assetPath,
+                    rangeHeader,
+                    payload.headers["Content-Length"]?.toLongOrNull()
+                )
+            } else payload.body
             WebResourceResponse(
                 payload.mimeType,
                 payload.encoding,
                 payload.statusCode,
                 payload.reasonPhrase,
                 payload.headers,
-                payload.body
+                responseBody
             )
         } catch (failure: Throwable) {
             android.util.Log.e("VitrineAssetWeb", "Failed to serve $method $assetPath range=${rangeHeader.orEmpty()}", failure)
