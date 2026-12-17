@@ -31,6 +31,7 @@ Les captures montrent la référence, puis les états corrigés avant, pendant e
 
 ### Voix françaises à écouter humainement
 
+- [Tableau de raccordement, chemins, hash, copies et limites de transcription](VOICE_MAPPING_FR.md)
 - [Coiffeur — MP3](https://drive.google.com/file/d/1Q6taGKRXmMCUGMqKqUbZVb8wnKkB9x8D/view?usp=drivesdk)
 - [Coiffeuse — MP3](https://drive.google.com/file/d/1GASJDtBpdNVgwhXN2QBqhCaGCBJPDQiJ/view?usp=drivesdk)
 - [Esthéticienne — MP3](https://drive.google.com/file/d/16AM-osS-4elnfIdb4sJVF3ByRIGch0iv/view?usp=drivesdk)
