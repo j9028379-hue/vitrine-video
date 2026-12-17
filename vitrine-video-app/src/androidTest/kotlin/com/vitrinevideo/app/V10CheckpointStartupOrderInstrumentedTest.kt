@@ -169,8 +169,12 @@ class V10CheckpointStartupOrderInstrumentedTest {
                 .apply { isAccessible = true }.get(activity)
             val exo = player.javaClass.getDeclaredField("player").apply { isAccessible = true }
             waitFor(20) {
-                val instance = exo.get(player) ?: return@waitFor false
-                instance.javaClass.getMethod("isPlaying").invoke(instance) as Boolean
+                val playing = AtomicReference(false)
+                instrumentation.runOnMainSync {
+                    val instance = exo.get(player)
+                    playing.set(instance != null && instance.javaClass.getMethod("isPlaying").invoke(instance) as Boolean)
+                }
+                playing.get()
             }
             assertEquals(2, entitlements.snapshot().creditsRemaining)
             val unlockedProbe = entitlements.beginOutput("unlock-probe-0001", videoId)
