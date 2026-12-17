@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - arena/dd66abee-vitrine-video
+    # Screen-review/docs/gallery pushes must not create an APK candidate.
+    # Manually dispatch this release workflow after the user approves the screens.
+    paths-ignore:
+      - 'docs/**'
+      - 'vitrine-video-app/src/main/assets/mockup/v10/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:

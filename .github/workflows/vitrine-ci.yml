@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - '**'
+    # The responsive HTML mockup and its public screenshot gallery are reviewed
+    # before Android packaging; keep these documentation-only/UI-preview pushes
+    # from starting the APK-producing pipeline. Approved candidates use dispatch.
+    paths-ignore:
+      - 'docs/**'
+      - 'vitrine-video-app/src/main/assets/mockup/v10/**'
+      - '.github/workflows/**'
   workflow_dispatch:
     inputs:
       inspect_android_run_id:

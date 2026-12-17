@@ -2569,19 +2569,24 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel", endDrag);
     }
     function showTrack() {
+      hotA.hidden = true;
       track.hidden = false;
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
     }
     function toIdle() {
-      track.hidden = true; seek.value = 0; cur.textContent = "0:00";
+      track.hidden = true;
+      hotA.hidden = false;
+      seek.value = 0; cur.textContent = "0:00"; dur.textContent = "0:00";
       toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
     hotA.addEventListener("click", () => {
       if (au.paused || au.ended) {
         if (au.ended) au.currentTime = 0;
-        au.play().then(showTrack).catch(() => { au.dataset.playError="true"; syncAudioControl(); });
+        hotA.hidden = true;
+        track.hidden = false;
+        au.play().then(showTrack).catch(() => { toIdle(); au.dataset.playError="true"; syncAudioControl(); });
       }
     });
     toggle.addEventListener("click", () => {
@@ -2601,6 +2606,7 @@ html.is-native-app .caption{display:none;}
       cancelAnimationFrame(raf);
       dragging = false;
       track.hidden = true;
+      hotA.hidden = false;
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";

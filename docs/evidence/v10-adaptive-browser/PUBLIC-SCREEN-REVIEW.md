@@ -1,16 +1,29 @@
 # Revue publique des écrans V10 — série de validation
 
-> **Statut : à examiner, aucune approbation d’écran enregistrée.** Cette galerie contient uniquement des captures Chromium/Playwright dans un navigateur simulant des tailles mobiles; **ce ne sont pas des captures Android**. Aucun APK candidat ou final n’a été compilé pour cette revue.
+> **Statut : première correction de l’écran A à examiner; aucune approbation d’écran enregistrée.** Toutes les nouvelles captures sont des rendus Chromium/Playwright à tailles mobiles émulées — **pas des captures Android**. Cette correction n’a pas lancé de compilation.
 >
-> Les images ne contiennent pas de vidéo tournée ni de données personnelles. Les liens ouvrent les fichiers PNG du dépôt public. Les captures sont statiques : elles ne rendent pas les commandes interactives dans cette page. Le prototype HTML utilise des boutons/champs/lecteurs distincts, mais il n’existe pas ici de démo web publique interactive ni de site GitHub Pages activé.
-
-**Tailles relevées :** compact 360×800 et large 430×932 CSS px. Cette première page privilégie les captures compactes en français. Comparaison avec les références officielles : [rapport et planches](SCREEN-COMPARISONS.md).
+> Les images n’incluent pas de vidéo tournée ni de données personnelles. Chaque PNG est statique; le prototype HTML conserve de vrais boutons et commandes audio distincts, mais cette galerie n’est pas une démo web interactive. GitHub Pages n’est pas configuré.
+>
+> **Périmètre de cette mise à jour : A seulement.** Les images B, C, D, E, la scène 1 et le résultat plus bas restent des références antérieures, pas des corrections ni des écrans validés. Le choix du secteur Commerce est laissé intact.
 
 ## A — Accueil et présentation après choix de langue
 
-| Écran / place | Capture | Origine | Interactions montrées et état de la preuve | Écarts ou limites connus |
-|---|---|---|---|---|
-| Présentation d’accueil — après le choix de langue, avant lecture | [Ouvrir l’image PNG](compact-fr-intro.png) | Navigateur Chromium | Capture de repos seulement. La maquette HTML comporte un vrai bouton de lecture, un lecteur de transport et Suivant. | Aucune capture distincte « audio en cours » ou « audio terminé » dans cette série. La position fixe de Suivant pendant la lecture n’est donc pas démontrée par cette image. |
+Les trois états utilisent exactement les mêmes dimensions, échelle CSS 1, langue française et cadrage. « En cours » montre le vrai MP3 de présentation avec le lecteur remplaçant le bouton d’écoute dans le même emplacement. Pour vérifier le retour d’état sans attendre les 45,9 secondes complètes, le test navigateur a lu la voix, puis sauté près de la fin et accéléré la dernière seconde; l’événement audio `ended` s’est produit et l’interface est revenue à l’état initial.
+
+| Format / état | Capture publique | Origine |
+|---|---|---|
+| Téléphone 430×932 — avant lecture | [PNG](intro-fr-phone-before.png) | Navigateur Chromium |
+| Téléphone 430×932 — pendant lecture | [PNG](intro-fr-phone-playing.png) | Navigateur Chromium; vrai lecteur audio en lecture |
+| Téléphone 430×932 — après fin | [PNG](intro-fr-phone-after.png) | Navigateur Chromium; fin audio constatée puis commandes réinitialisées |
+| Petit écran 320×640 — avant lecture | [PNG](intro-fr-small-before.png) | Navigateur Chromium |
+| Petit écran 320×640 — pendant lecture | [PNG](intro-fr-small-playing.png) | Navigateur Chromium; vrai lecteur audio en lecture |
+| Petit écran 320×640 — après fin | [PNG](intro-fr-small-after.png) | Navigateur Chromium; fin audio constatée puis commandes réinitialisées |
+
+**Contrôle de géométrie automatisé :** Suivant garde exactement la même position et taille dans les trois états : `y=868, h=54 CSS px` à 430×932; `y=576, h=54 CSS px` à 320×640. Il reste dans l’écran et cliquable. Le lecteur occupe le même emplacement réservé que le bouton d’écoute; le décor inférieur est limité à la zone de contenu, séparée du pied de page des commandes. Les deux vues tiennent sans défilement initial (`scrollTop=0`). Ce sont des preuves navigateur, pas Android.
+
+| État A antérieur (pour comparaison) | Capture | Statut |
+|---|---|---|
+| Ancienne capture au repos | [PNG](compact-fr-intro.png) | Capture précédente conservée; les six images datées des états ci-dessus sont les références de cette correction. |
 
 ## B — Secteur → présentation vocale du secteur → formats
 
@@ -61,4 +74,6 @@
 - La documentation de l’audit recense 160 images Chromium/Playwright, des vues compactes et larges, en français et en anglais; elle indique aussi zéro erreur JavaScript et zéro ressource essentielle en échec dans ce run. Cela ne constitue pas une validation Android.
 - Les interactions doivent encore être examinées sur le prototype avec ses vrais contrôles. Les images PNG seules sont statiques.
 - Le partage Android, le signal de sélection d’application, le rendu natif, la caméra, la vidéo montée et la reprise au retour nécessitent des preuves natives ciblées; ils ne sont pas démontrés par cette galerie.
-- **Aucune compilation finale ou candidate n’est lancée pour cette revue.** Merci de valider ou annoter les écrans concernés; toute correction sera remontrée avant assemblage.
+- **Compilation automatique constatée sur la galerie précédente :** le push du commit `849bf9c2c169ecc3c0a28a5a902f3c923935328f` a lancé le workflow Beauté T4 (run `49998986820`), qui a réussi ses tests, exécuté `Assemble Release APK` et téléversé une candidate signée par une clé temporaire de vérification CI. Cette candidate n’est pas une livraison approuvée ni une signature de production; elle n’est pas à installer. Le workflow Vitrine Video CI associé (run `49998986839`) a échoué avant l’exécution des jobs, signalé comme problème de fichier workflow.
+- **Garde-fou maintenant ajouté :** les deux workflows ignorent les changements limités à `docs/**`, aux assets de la maquette responsive V10 et aux fichiers de workflow. Les tests/candidates resteront déclenchables manuellement (`workflow_dispatch`) après approbation. Le push de cette correction ne doit donc pas créer de nouvelle candidate.
+- Merci de valider ou annoter **uniquement l’écran A**; les autres corrections resteront en attente. Toute correction A supplémentaire sera remontrée avant de passer à B.

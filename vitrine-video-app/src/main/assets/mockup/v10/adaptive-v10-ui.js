@@ -257,7 +257,6 @@
     const p = pageFor("s-intro", "", "", "", "", "intro-back", null, null);
     if (p) {
       p.page.classList.add("adaptive-official-intro");
-      p.footer.remove();
       p.heading.textContent = "";
       copy(p.heading, "Écoute d’abord la présentation", "Listen to the presentation first");
       const hero = document.createElement("figure");
@@ -278,6 +277,8 @@
       p.main.insertBefore(hero, p.heading);
       const sub = text("p", "En 1 minute, découvre comment VITRINE VIDÉO peut t’aider.", "In one minute, discover how VITRINE VIDÉO can help you.", "adaptive-subtitle adaptive-official-intro-subtitle");
       p.main.insertBefore(sub, p.heading.nextSibling);
+      const listenStage = document.createElement("div");
+      listenStage.className = "adaptive-intro-listen-stage";
       const audio = p.controls.find((x) => x.id === "pres-hot-audio");
       if (audio) {
         audio.classList.remove("presentation-hot", "res-hot");
@@ -285,9 +286,15 @@
         audio.classList.add("adaptive-secondary", "adaptive-official-audio");
         audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Play the presentation" : "Lire la présentation");
         audio.replaceChildren(icon("play"), text("span", "Lire la présentation", "Play the presentation"));
-        p.main.appendChild(audio);
+        listenStage.appendChild(audio);
       }
-      addTrack(p.controls.find((x) => x.id === "pres-track"), p.main);
+      const track = p.controls.find((x) => x.id === "pres-track");
+      if (track) {
+        track.classList.add("adaptive-audio");
+        normalizeAdaptiveControl(track);
+        listenStage.appendChild(track);
+      }
+      p.footer.appendChild(listenStage);
       const next = p.controls.find((x) => x.id === "intro-next");
       if (next) {
         next.classList.remove("presentation-hot", "res-hot");
@@ -296,7 +303,7 @@
         next.setAttribute("aria-label", document.documentElement.lang === "en" ? "Next" : "Suivant");
         next.replaceChildren(text("span", "Suivant", "Next"), icon("arrow"));
         next.classList.add("adaptive-primary", "adaptive-official-next");
-        p.main.appendChild(next);
+        p.footer.appendChild(next);
       }
     }
   }
