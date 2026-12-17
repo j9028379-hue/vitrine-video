@@ -165,7 +165,7 @@ async function verifyBeautyFormatSelection() {
     const presentation=document.querySelector("#s-presentation-beaute");
     assert.equal(presentation.querySelectorAll(".adaptive-showcase-card").length,0,"official specialty presentation must not be replaced by invented format cards");
     assert.match(presentation.querySelector(".adaptive-presentation-message")?.textContent||"",/Fais connaître tes services/);
-    assert.ok((presentation.querySelector(".adaptive-beauty-mascot")?.getAttribute("src")||"").endsWith("presentation-coiffeuse.webp"));
+    assert.ok((presentation.querySelector(".adaptive-beauty-mascot")?.getAttribute("src")||"").endsWith("presentation-mascot-coiffeuse-fr.webp"));
     const presentationAudio=presentation.querySelector("#beaute-pres-hot");
     const presentationTrack=presentation.querySelector("#beaute-pres-track");
     assert.ok(presentationAudio,"the official presentation has a real, accessible Listen control");

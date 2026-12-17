@@ -454,8 +454,6 @@
         p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
         beautyPosterFrame.appendChild(p.back);
       }
-      p.header.remove();
-      p.footer.remove();
       p.main.appendChild(beautyPosterFrame);
     }else{
       addOfficialBanner(p,"shop",cfg.fr,cfg.en);
@@ -744,11 +742,19 @@
     if(!page)return;
     const specialty=state.specialty||"coiffeur";
     const suffix=specialty==="estheticienne"?"esth":specialty;
-    page.classList.toggle("adaptive-beauty-secondary-poster",specialty!=="coiffeur");
+    const secondary=specialty!=="coiffeur";
+    const layout=page.querySelector(".adaptive-page");
+    layout?.classList.toggle("adaptive-beauty-secondary-poster",secondary);
+    layout?.classList.toggle("adaptive-beauty-poster-mode",!secondary);
+    const header=page.querySelector(".adaptive-header"),footer=page.querySelector(".adaptive-footer");
+    const main=page.querySelector(".adaptive-beauty-viewport");
+    if(header)header.hidden=!secondary;
+    if(footer)footer.hidden=!secondary;
+    if(main)main.className=secondary?"adaptive-scroll adaptive-beauty-secondary-scroll":"adaptive-beauty-viewport";
     const mascot=page.querySelector(".adaptive-beauty-mascot");
     if(mascot){
-      mascot.dataset.imgFr=`assets/images/presentation-${suffix}.webp`;
-      mascot.dataset.imgEn=`assets/images/en/presentation-${suffix}-en.webp`;
+      mascot.dataset.imgFr=specialty==="coiffeur"?"assets/images/presentation-coiffeur.webp":`assets/images/adaptive-crops/presentation-mascot-${suffix}-fr.webp`;
+      mascot.dataset.imgEn=specialty==="coiffeur"?"assets/images/en/presentation-coiffeur-en.webp":`assets/images/adaptive-crops/presentation-mascot-${suffix}-en.webp`;
       mascot.dataset.altFr=specialty==="estheticienne"?"Affiche officielle Esthétique, présentateur et décor de soins":"Affiche officielle Coiffure, présentateur et décor de salon";
       mascot.dataset.altEn=specialty==="estheticienne"?"Official Beauty poster with presenter and treatment setting":"Official Hairdressing poster with presenter and salon setting";
       restoreLocalizedImage(mascot);
@@ -766,6 +772,19 @@
     );
     const stage=page.querySelector(".adaptive-beauty-poster-frame");
     if(stage)stage.setAttribute("aria-label",english?"Hair and beauty presentation":"Présentation coiffure et beauté");
+    const back=page.querySelector("#beaute-pres-back"),audio=page.querySelector("#beaute-pres-hot"),track=page.querySelector("#beaute-pres-track"),next=page.querySelector("#beaute-pres-next");
+    const audioSlot=page.querySelector(".adaptive-beauty-audio-slot");
+    if(secondary){
+      if(back&&header){back.className="adaptive-back";header.insertBefore(back,header.firstChild);}
+      if(audio&&footer){normalizeAdaptiveControl(audio);footer.appendChild(audio);}
+      if(track&&footer){track.closest(".adaptive-audio-slot")?.remove();addTrack(track,footer);}
+      if(next&&footer)addAction(next,footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+    }else{
+      if(back&&stage){back.className="adaptive-back adaptive-beauty-back";stage.appendChild(back);}
+      if(audio&&audioSlot){normalizeAdaptiveControl(audio);audio.style.setProperty("position","absolute","important");audio.style.setProperty("inset","0","important");audio.style.setProperty("width","100%","important");audio.style.setProperty("height","100%","important");audio.style.setProperty("margin","0","important");audioSlot.appendChild(audio);}
+      if(track&&audioSlot){track.closest(".adaptive-audio-slot")?.remove();normalizeAdaptiveControl(track);track.classList.add("adaptive-audio");track.style.setProperty("position","absolute","important");track.style.setProperty("inset","0","important");track.style.setProperty("width","100%","important");track.style.setProperty("height","100%","important");audioSlot.appendChild(track);}
+      if(next&&stage){addAction(next,stage,"adaptive-secondary",{fr:"Suivant",en:"Next"});next.style.setProperty("position","absolute","important");next.style.setProperty("left","19%","important");next.style.setProperty("right","19%","important");next.style.setProperty("top","85.3%","important");next.style.setProperty("width","62%","important");next.style.setProperty("height","5.1%","important");next.style.setProperty("min-height","44px","important");next.style.setProperty("margin","0","important");}
+    }
   }
 
   function refreshCopy() {
