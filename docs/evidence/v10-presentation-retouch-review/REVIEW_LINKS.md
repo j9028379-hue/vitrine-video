@@ -42,5 +42,5 @@ Ces trois fichiers sont les ressources réellement raccordées aux présentation
 
 - Le compromis de la bulle est accepté visuellement pour les trois présentations.
 - Les images originales restent intactes.
-- Aucune compilation finale n’a été lancée.
+- Aucune compilation locale ni compilation finale autorisée n’a été lancée volontairement par l’agent. Un workflow CI automatique du push `e193fc0` a toutefois exécuté `Assemble Release APK` puis échoué à la signature/audit; aucune livraison approuvée n’a été produite.
 - La correspondance humaine des voix n'est pas déclarée vérifiée par ce dossier : l'écoute humaine reste à faire séparément.

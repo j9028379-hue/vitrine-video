@@ -35,4 +35,5 @@ Nuance importante : le ZIP source de la maquette contient des versions antérieu
 - Raccordement technique : effectué et publié dans le commit `e193fc0a12b84c9a1b26f3d09c8f187b3f3ef21d`.
 - Écoute humaine et texte mot à mot : **non terminés**; à confirmer par l'utilisateur après écoute.
 - Aucune voix synthétique ajoutée.
-- Aucune compilation finale ni vérification Android réelle déclarée.
+- Aucune compilation locale ni compilation finale autorisée n'a été lancée volontairement par l'agent. Un workflow CI automatique du push `e193fc0` a néanmoins exécuté `Assemble Release APK` avant d'échouer à la signature/audit; aucune livraison approuvée n'a été produite.
+- Aucune vérification Android réelle déclarée.

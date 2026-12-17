@@ -1,6 +1,6 @@
 # Revue publique des écrans V10 — série de validation
 
-> **Statut actuel : les trois présentations beauté (Coiffeur, Coiffeuse, Esthéticienne), y compris le compromis de la bulle, sont validées visuellement par l’utilisateur.** Toutes les nouvelles captures restent des rendus Chromium/Playwright à tailles mobiles émulées — **pas des captures Android**. Aucune compilation finale n’a été lancée.
+> **Statut actuel : les trois présentations beauté (Coiffeur, Coiffeuse, Esthéticienne), y compris le compromis de la bulle, sont validées visuellement par l’utilisateur.** Toutes les nouvelles captures restent des rendus Chromium/Playwright à tailles mobiles émulées — **pas des captures Android**. Aucune compilation locale ni compilation finale autorisée n’a été lancée volontairement par l’agent; un workflow CI automatique du push `e193fc0` a toutefois exécuté `Assemble Release APK` avant d’échouer à la signature/audit, sans livraison approuvée.
 >
 > Les images n’incluent pas de vidéo tournée ni de données personnelles. Chaque PNG est statique; le prototype HTML conserve de vrais boutons et commandes audio distincts, mais cette galerie n’est pas une démo web interactive. GitHub Pages n’est pas configuré.
 >

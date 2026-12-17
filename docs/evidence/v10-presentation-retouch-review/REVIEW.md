@@ -34,6 +34,6 @@ Pour Coiffeuse et Esthéticienne, la bulle aplatie passe sous une main, une cape
 - Les fichiers audio démarrent et atteignent leur durée native dans le contrôle navigateur.
 - Le test de flux natif/bridge `npm run test:v10-native-flow` passe.
 - Ce test natif ne remplace pas un essai sur appareil Android réel.
-- Aucune compilation finale lancée.
+- Aucune compilation locale ni compilation finale autorisée n'a été lancée volontairement par l'agent. Un workflow CI automatique du push `e193fc0` a toutefois exécuté `Assemble Release APK` puis échoué à la signature/audit; aucune livraison approuvée n'a été produite.
 
 La correspondance humaine des voix n'est pas déclarée vérifiée par ce dossier : la lecture humaine reste à faire séparément.
