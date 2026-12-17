@@ -104,7 +104,6 @@ internal class AssetResponseBuilder(
         rangeHeader: String,
         isHead: Boolean
     ): AssetHttpPayload {
-        val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
         val total = resolveExactLength(assetPath)
         if (total <= 0L) {
             return AssetHttpPayload(
@@ -146,22 +145,7 @@ internal class AssetResponseBuilder(
             val raw = dataSource.openStream(assetPath)
             try {
                 skipFully(raw, parsed.start)
-                if (isAudio && length <= MAX_IN_MEMORY_AUDIO_RANGE_BYTES) {
-                    // WebView's media demuxer can abort a later streamed 206 range while
-                    // leaving the response body unread. Audio assets are small; materialize
-                    // each requested slice so Chromium receives a stable, replayable body.
-                    val rangedBytes = ByteArray(length.toInt())
-                    var offset = 0
-                    while (offset < rangedBytes.size) {
-                        val read = raw.read(rangedBytes, offset, rangedBytes.size - offset)
-                        if (read < 0) throw java.io.EOFException("Unexpected EOF in $assetPath range ${parsed.start}-${parsed.end}")
-                        if (read > 0) offset += read
-                    }
-                    raw.close()
-                    ByteArrayInputStream(rangedBytes)
-                } else {
-                    BoundedInputStream(raw, length)
-                }
+                BoundedInputStream(raw, length)
             } catch (t: Throwable) {
                 raw.close()
                 throw t
@@ -193,8 +177,6 @@ internal class AssetResponseBuilder(
     }
 
     companion object {
-        private const val MAX_IN_MEMORY_AUDIO_RANGE_BYTES = 1_048_576L
-
         fun parseByteRange(rangeHeader: String, totalLength: Long): ParsedByteRange {
             if (totalLength <= 0L) return ParsedByteRange(0L, -1L, false)
             val trimmed = rangeHeader.trim()
@@ -381,9 +363,11 @@ class AssetWebViewClient(
         val method = request.method ?: "GET"
 
         return try {
-            val payload = responseBuilder.build(assetPath, method, rangeHeader)
             val isSceneOneGuide = assetPath.endsWith("/audio/scene1-guide.mp3") ||
                 assetPath.endsWith("/audio/en/scene1-guide.mp3")
+            // A valid later 206 range for this guide was rejected by Android WebView's media
+            // pipeline before it read the body. Serve this small clip as a complete 200 response.
+            val payload = responseBuilder.build(assetPath, method, if (isSceneOneGuide) null else rangeHeader)
             if (isSceneOneGuide) {
                 val contentLength = payload.headers["Content-Length"]
                 val contentRange = payload.headers["Content-Range"]
