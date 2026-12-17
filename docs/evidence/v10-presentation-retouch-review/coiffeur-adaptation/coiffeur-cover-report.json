@@ -8,6 +8,7 @@
   "occlusionModel": {
     "coverMaskIsNonInteractive": true,
     "coverMaskPointerEvents": "none",
+    "backMaskHiddenBecauseLiveBackFullyCoversTheOriginalButton": true,
     "liveControlsAreTheOnlyInteractiveCommandsAtListenAndNextSlots": true,
     "badgeCoverContainsLiveBadge": true,
     "audioCoverContainsLiveListenOrTrack": true,
@@ -47,6 +48,16 @@
           "height": 64
         },
         "coverContainsLive": true
+      },
+      "back": {
+        "live": {
+          "x": 13.44,
+          "y": 19.83,
+          "width": 44,
+          "height": 44
+        },
+        "coverMaskDisplay": "none",
+        "liveOnlyVisible": true
       },
       "listenBeforeAfter": {
         "before": {
@@ -102,7 +113,7 @@
         "ended": true,
         "readyState": 4
       },
-      "naturalWaitMs": 11135,
+      "naturalWaitMs": 11130,
       "javascriptErrors": []
     },
     {
@@ -138,6 +149,16 @@
           "height": 93.19
         },
         "coverContainsLive": true
+      },
+      "back": {
+        "live": {
+          "x": 18.05,
+          "y": 28.89,
+          "width": 44,
+          "height": 46.59
+        },
+        "coverMaskDisplay": "none",
+        "liveOnlyVisible": true
       },
       "listenBeforeAfter": {
         "before": {
@@ -193,7 +214,7 @@
         "ended": true,
         "readyState": 4
       },
-      "naturalWaitMs": 10729,
+      "naturalWaitMs": 10761,
       "javascriptErrors": []
     }
   ],

@@ -204,7 +204,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover .adaptive-beauty-mascot { object-fit:cover; object-position:18% center; }
 #s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask { position:absolute; z-index:3; inset:0; display:block; pointer-events:none; }
 #s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part] { position:absolute; display:block; pointer-events:none; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="back"] { top:1%; left:4%; width:14%; height:7%; border-radius:50%; background:#fff; box-shadow:-16px 0 0 -8px #fff,0 5px 14px rgba(20,38,93,.12); }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="back"] { top:1%; left:4%; width:14%; height:7%; border-radius:50%; background:#fff; box-shadow:-16px 0 0 -8px #fff,0 5px 14px rgba(20,38,93,.12); display:none; }
 #s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="badge"] { top:16%; left:43%; width:51%; height:10%; border-radius:999px; background:linear-gradient(105deg,#FF9B0A,#F04400); }
 #s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="badge"]::after { position:absolute; z-index:0; left:88%; top:0; width:25%; height:100%; content:""; background-image:url("assets/images/presentation-references/coiffeur-fr.webp"); background-position:right -16vh; background-size:auto 100dvh; background-repeat:no-repeat; }
 #s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="message"] { top:46%; left:43%; width:60%; height:30%; border-radius:44% 0 0 40% / 17% 19% 18% 22%; background:#FFF9EC; }
@@ -268,6 +268,25 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-track.adaptive-audio { position:static!important; width:100%!important; height:60px!important; min-height:60px; }
 #s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-next.adaptive-secondary { position:relative!important; align-self:center; width:72%!important; height:auto!important; min-height:48px; margin:0!important; padding-right:42px; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; }
 #s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-next svg { position:absolute; right:18px; display:block!important; width:20px; height:20px; margin:0; color:#F45100; }
+/* Restauration keeps its three cards readable on the 320 px compact viewport.
+   This is deliberately narrower than the validated 360 px composition: the
+   compact cards must clear the fixed audio/Next footer without changing the
+   larger presentation screens. */
+@media(max-width:330px) {
+  #s-presentation-resto .adaptive-scroll { padding:4px 16px 8px; }
+  #s-presentation-resto .adaptive-category-banner { min-height:44px; margin:0 0 6px; padding:5px 12px; gap:8px; font-size:16px; }
+  #s-presentation-resto .adaptive-category-banner svg { width:24px; height:24px; flex-basis:24px; }
+  #s-presentation-resto .adaptive-title { margin:4px 0; font-size:21px; line-height:1.08; }
+  #s-presentation-resto .adaptive-reference-callout { margin:4px 0 7px; padding:8px 12px; font-size:13px; line-height:1.2; }
+  #s-presentation-resto .adaptive-showcase-list { gap:6px; padding-bottom:4px; }
+  #s-presentation-resto .adaptive-showcase-card,
+  #s-presentation-resto .adaptive-reference-presentation .adaptive-showcase-card { min-height:78px; padding:5px; gap:7px; border-radius:18px; }
+  #s-presentation-resto .adaptive-showcase-photo { flex-basis:90px; width:90px; height:62px; border-radius:12px; }
+  #s-presentation-resto .adaptive-showcase-copy { gap:1px; }
+  #s-presentation-resto .adaptive-showcase-copy strong { font-size:14px; line-height:1.1; }
+  #s-presentation-resto .adaptive-showcase-copy > span:not(.adaptive-option-cta) { font-size:11px; line-height:1.15; }
+  #s-presentation-resto .adaptive-option-cta { margin-top:1px; padding:3px 10px; font-size:11px; line-height:1.05; }
+}
 @media(max-width:360px) {
   #s-presentation-beaute .adaptive-presentation-message { padding:5px 6px; border-width:3px; }
   #s-presentation-beaute .adaptive-presentation-message span,

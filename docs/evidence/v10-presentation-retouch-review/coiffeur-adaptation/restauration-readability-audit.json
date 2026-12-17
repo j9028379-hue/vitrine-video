@@ -1,17 +1,20 @@
 {
   "date": "2026-11-25",
-  "scope": "parallel analysis only; no Restauration CSS changed",
+  "scope": "compact Restauration correction, with larger validated layouts preserved",
   "viewports": {
     "320x640": {
       "language": ["fr", "en"],
       "rootTextPresent": true,
       "visibleButtons": 6,
       "horizontalOverflow": false,
-      "verticalContentOverflow": { "scrollHeight": 565, "clientHeight": 436 },
-      "thirdCardBoxApprox": { "top": 503.1, "bottom": 605.6 },
-      "footerAudioBoxApprox": { "top": 516.0, "bottom": 565.8 },
-      "footerNextBoxApprox": { "top": 574.7, "bottom": 624.5 },
-      "finding": "third card is initially overlapped by the fixed footer; vertical scroll can reveal it"
+      "verticalContentOverflow": false,
+      "cards": [
+        { "top": 232.2, "bottom": 309.6, "height": 77.4 },
+        { "top": 315.6, "bottom": 393.0, "height": 77.4 },
+        { "top": 398.9, "bottom": 476.4, "height": 77.4 }
+      ],
+      "footerTop": 509.3,
+      "finding": "all three cards are visible above the fixed footer"
     },
     "360x800": {
       "language": ["fr", "en"],
@@ -19,7 +22,8 @@
       "visibleButtons": 6,
       "horizontalOverflow": false,
       "verticalContentOverflow": false,
-      "finding": "copy and all three cards are initially visible"
+      "compactRuleApplied": false,
+      "finding": "validated larger compact composition preserved"
     },
     "430x932": {
       "language": ["fr", "en"],
@@ -27,11 +31,13 @@
       "visibleButtons": 6,
       "horizontalOverflow": false,
       "verticalContentOverflow": false,
-      "finding": "copy and all three cards are initially visible"
+      "compactRuleApplied": false,
+      "finding": "validated large composition preserved"
     }
   },
   "javascriptErrors": [],
   "reproduction": "restauration-readability-320x640-fr.png",
-  "rootCause": "compact-height footer overlay, not missing copy or horizontal clipping",
-  "status": "analysis recorded; fix intentionally deferred"
+  "rootCause": "compact-height footer overlay",
+  "fix": "max-width:330px Restauration-only compact spacing and card sizing",
+  "status": "corrected and checked"
 }

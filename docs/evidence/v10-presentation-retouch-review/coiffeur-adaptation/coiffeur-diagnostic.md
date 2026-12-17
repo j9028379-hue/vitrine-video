@@ -14,7 +14,9 @@ Coiffeur utilise maintenant la composition plein écran validée pour cette réf
 - le bandeau `Coiffure` live est décalé vers la droite et reste entièrement dans le viewport ;
 - le bouton d'écoute, le lecteur et `Suivant` ont chacun un seul contrôle live visible selon l'état ;
 - les anciennes zones aplaties sont couvertes par des morceaux d'occlusion non interactifs (`pointer-events: none`) ; elles ne créent donc ni seconde commande ni seconde zone cliquable ;
+- la grande occlusion blanche du retour a été supprimée : le masque `back` Coiffeur est masqué car le vrai bouton live couvre déjà exactement l'ancien bouton ; seul le petit bouton live reste visible ;
 - les masques audio et `Suivant` contiennent les contrôles live dans les deux viewports et le masque du badge contient le badge live ;
+- les boutons de retour des écrans Commerce, Restauration, Coiffeuse et Esthéticienne ont été contrôlés séparément ; ils n'utilisent pas cette grande occlusion Coiffeur ;
 - aucun fond blanc ou flou n'est utilisé pour remplir les marges ;
 - aucun asset de référence n'a été régénéré ou modifié.
 
