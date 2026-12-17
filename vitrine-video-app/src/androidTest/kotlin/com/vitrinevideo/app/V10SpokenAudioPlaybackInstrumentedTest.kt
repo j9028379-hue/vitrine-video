@@ -98,6 +98,36 @@ class V10SpokenAudioPlaybackInstrumentedTest {
     }
 
     @Test
+    fun sceneOneGuideWebViewPlaybackReachesNaturalEndInEnglish() {
+        val context = instrumentation.targetContext
+        val guideAssetPath = "mockup/v10/assets/audio/en/scene1-guide.mp3"
+        val guideBytes = context.assets.open(guideAssetPath).use { it.readBytes() }
+        assertTrue("The exact English scene-one guide asset in the APK must be nonempty", guideBytes.isNotEmpty())
+        assertTrue("The exact English scene-one guide asset must decode to a positive duration", decodedDurationMs(guideAssetPath) > 0L)
+
+        val responseBuilder = AssetResponseBuilder(AndroidAssetDataSource(context.assets))
+        val guideRangeStart = 178_068
+        val lateRange = responseBuilder.build(guideAssetPath, "GET", "bytes=$guideRangeStart-")
+        assertEquals(206, lateRange.statusCode)
+        assertEquals("bytes $guideRangeStart-${guideBytes.lastIndex}/${guideBytes.size}", lateRange.headers["Content-Range"])
+        assertArrayEquals(guideBytes.copyOfRange(guideRangeStart, guideBytes.size), lateRange.body.readBytes())
+
+        val activity = instrumentation.startActivitySync(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ) as Activity
+        val webView = MainActivity::class.java.getDeclaredField("webView")
+            .apply { isAccessible = true }.get(activity) as WebView
+        try {
+            waitFor(webView, "String(!!window.__vitrineOfficial)", "true", 30)
+            waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 30)
+            evaluate(webView, "window.__vitrineOfficial.state.lang='en'; window.__vitrineOfficial.applyLanguage(); window.__vitrineOfficial.state.format='t1'; window.__vitrineOfficial.flow.template='t1'; window.__vitrineOfficial.flow.scene=0; window.__vitrineOfficial.flow.stage='guide'; window.__vitrineOfficial.goTo('s-capture',false); window.__vitrineOfficial.renderFlow(); 'ok'")
+            playToEnd(webView, "#guide-audio-toggle", "en/scene1-guide.mp3", 1)
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test
     fun v10VoiceAssetsDecodeAndRepresentativeWebViewVoicesReachNaturalEndInFrAndEn() {
         val paths = allVoiceAssetPaths()
         assertEquals("Expected complete V10 French/English spoken MP3 inventory", 134, paths.size)

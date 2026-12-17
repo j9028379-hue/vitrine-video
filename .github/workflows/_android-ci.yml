@@ -734,10 +734,38 @@ jobs:
             echo "Unable to determine app voice-test target from: ${VOICE_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
             exit 1
           fi
+          # Isolate the formerly failing guide first, before the multi-minute voice suite.
+          GUIDE_TEST_STATUS=0
+          STEP_NAME=run_v10_scene_one_guide_android_playback_test
+          set +e
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest#sceneOneGuideWebViewPlaybackReachesNaturalEndInEnglish' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/scene-one-guide-instrumentation.log
+          GUIDE_TEST_STATUS=${PIPESTATUS[0]}
+          set -e
+          GUIDE_LOG=ci-artifacts/android-t3/scene-one-guide-instrumentation.log
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$GUIDE_LOG" || grep -Fq 'FAILURES!!!' "$GUIDE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$GUIDE_LOG"; then GUIDE_TEST_STATUS=1; fi
+          if [ "$GUIDE_TEST_STATUS" -eq 0 ]; then
+            echo '### V10 English scene-one guide playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
+            echo '- Packaged APK bytes and late 206 range matched; the isolated WebView guide reached natural `ended`.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::notice title=Android scene-one guide playback::Focused English guide playback reached natural ended.'
+          else
+            echo '### V10 English scene-one guide playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 100 "$GUIDE_LOG" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 "$GUIDE_LOG" | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Android scene-one guide playback::$safe"
+            done
+            GUIDE_ASSET_TRACE=$(adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:I 2>&1 || true)
+            while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "$safe" >> "$GITHUB_STEP_SUMMARY"
+              echo "::notice title=Android guide asset trace::$safe"
+            done < <(printf '%s\n' "$GUIDE_ASSET_TRACE" | tail -n 80)
+          fi
+
           # Run audio before checkpoint tests so restore failures cannot mask its media diagnostics.
           STEP_NAME=run_v10_spoken_voice_playback_instrumented_test
           set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest#v10VoiceAssetsDecodeAndRepresentativeWebViewVoicesReachNaturalEndInFrAndEn' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
           VOICE_TEST_STATUS=${PIPESTATUS[0]}
           set -e
           VOICE_LOG=ci-artifacts/android-t3/voice-playback-instrumentation.log
@@ -761,6 +789,8 @@ jobs:
               echo "::notice title=Android guide asset trace::$safe"
             done < <(printf '%s\n' "$GUIDE_ASSET_TRACE" | tail -n 80)
           fi
+
+          if [ "$GUIDE_TEST_STATUS" -ne 0 ]; then VOICE_TEST_STATUS=1; fi
 
           # Exercise actual cold-start WebView -> JavascriptInterface -> main Handler
           # restore ordering and the private-result resume path before render tests.
