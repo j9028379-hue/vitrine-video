@@ -29,6 +29,14 @@ Les captures montrent la référence, puis les états corrigés avant, pendant e
 - [Vue 430 × 932](https://drive.google.com/file/d/1mCEIJiuTu2wt5IQLpayTbepDuYREks9h/view?usp=drivesdk)
 - [Index Drive de la revue](https://drive.google.com/file/d/1VlDMOey3EuinlTK4eh4fKfyQHOrPNA5D/view?usp=drivesdk)
 
+### Voix françaises à écouter humainement
+
+- [Coiffeur — MP3](https://drive.google.com/file/d/1Q6taGKRXmMCUGMqKqUbZVb8wnKkB9x8D/view?usp=drivesdk)
+- [Coiffeuse — MP3](https://drive.google.com/file/d/1GASJDtBpdNVgwhXN2QBqhCaGCBJPDQiJ/view?usp=drivesdk)
+- [Esthéticienne — MP3](https://drive.google.com/file/d/16AM-osS-4elnfIdb4sJVF3ByRIGch0iv/view?usp=drivesdk)
+
+Ces trois fichiers sont les ressources réellement raccordées aux présentations beauté françaises. Les tests confirment le chargement, la lecture et le mapping; ils ne remplacent pas l'écoute humaine du contenu et de l'identité de la voix.
+
 ## Décision
 
 - Le compromis de la bulle est accepté visuellement pour les trois présentations.
