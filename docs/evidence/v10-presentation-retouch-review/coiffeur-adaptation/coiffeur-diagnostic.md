@@ -2,29 +2,39 @@
 
 Date de vérification : 2026-11-25.
 
-## Diagnostic
+## Diagnostic et adaptation
 
-Le rendu direct de l'application confirmait que les bandes blanches existaient dans `s-presentation-beaute` : elles n'étaient pas seulement un effet de la planche comparative. Elles provenaient du ratio de l'affiche Coiffeur (`768/1376 = 0,55814`), plus large que les ratios des téléphones portrait.
+Le rendu direct de l'application confirmait que les bandes blanches provenaient du ratio de l'affiche Coiffeur (`768/1376 = 0,55814`), plus large que les ratios des téléphones portrait.
 
-## Adaptation appliquée
+Coiffeur utilise maintenant la composition plein écran validée pour cette référence :
 
-Coiffeur utilise la même logique de composition plein écran que les présentations beauté validées :
-
-- le cadre utilise la hauteur sûre disponible du viewport ;
-- l'image de référence reste naturelle (`object-fit: cover`, sans déformation) ;
-- le point focal responsive conserve le visage, le torse, les mains et le décor central du coiffeur ;
-- le bandeau `Coiffure` live couvre l'ancien bandeau aplati et son bord droit est nettoyé avec un fragment du même asset existant ;
-- `Suivant` utilise une seule composition live bleue/orange qui couvre l'ancien bouton aplati ;
-- le bouton d'écoute et le lecteur de lecture couvrent eux aussi leur état aplati, sans bord rouge/orange parasite ;
-- les contrôles restent de vrais éléments DOM, cliquables et séparés de l'image ;
-- aucune bande blanche ou extension floue n'est utilisée ;
+- le cadre occupe le viewport sûr ;
+- l'image de référence reste un élément image inchangé, avec `object-fit: cover` et `object-position: 18% center` ;
+- le visage, le torse, les mains et le décor central restent visibles aux deux tailles ;
+- le bandeau `Coiffure` live est décalé vers la droite et reste entièrement dans le viewport ;
+- le bouton d'écoute, le lecteur et `Suivant` ont chacun un seul contrôle live visible selon l'état ;
+- les anciennes zones aplaties sont couvertes par des morceaux d'occlusion non interactifs (`pointer-events: none`) ; elles ne créent donc ni seconde commande ni seconde zone cliquable ;
+- les masques audio et `Suivant` contiennent les contrôles live dans les deux viewports et le masque du badge contient le badge live ;
+- aucun fond blanc ou flou n'est utilisé pour remplir les marges ;
 - aucun asset de référence n'a été régénéré ou modifié.
 
-Le compromis géométrique nécessaire pour supprimer les bandes est limité aux marges latérales extérieures de l'affiche, qui sortent légèrement du viewport lorsque l'affiche est adaptée à la hauteur. Les éléments importants et les commandes fonctionnelles restent visibles dans les deux formats contrôlés.
+Le compromis géométrique nécessaire pour supprimer les bandes est limité aux marges latérales extérieures de l'affiche, qui sortent légèrement du viewport lors de l'adaptation à la hauteur. Les éléments importants et les commandes fonctionnelles restent dans le viewport.
 
-## États avant / pendant / après écoute
+## Vérification audio naturelle
 
-Pour chaque téléphone, trois captures ont été produites :
+Le script de capture a utilisé la voix déjà présente `assets/audio/vo-presentation-coiffeur.mp3`, a attendu la lecture native jusqu'à `audio.ended === true`, puis a vérifié le retour du bouton d'écoute. Aucun `dispatchEvent('ended')` n'a été utilisé.
+
+Résultats réels :
+
+- durée native observée : `12.434292 s` ;
+- `320×640` : fin naturelle observée, bouton d'écoute revenu, lecteur masqué, `Suivant` sans chevauchement, zéro erreur JavaScript ;
+- `430×932` : fin naturelle observée, bouton d'écoute revenu, lecteur masqué, `Suivant` sans chevauchement, zéro erreur JavaScript.
+
+Le détail machine-readable est dans `coiffeur-natural-end-report.json`. Le rapport trois états a été rafraîchi dans `coiffeur-three-states-report.json` ; il ne repose plus sur l'ancienne fin simulée.
+
+## Six captures complètes
+
+Chaque fichier montre le viewport entier, sans découpe du bas :
 
 - `320x640-coiffeur-cover-before.png`
 - `320x640-coiffeur-cover-during.png`
@@ -33,6 +43,8 @@ Pour chaque téléphone, trois captures ont été produites :
 - `430x932-coiffeur-cover-during.png`
 - `430x932-coiffeur-cover-after.png`
 
-Le rapport `coiffeur-three-states-report.json` confirme l'absence de chevauchement lecteur / `Suivant`, le retour du bouton d'écoute après l'événement `ended` et zéro erreur JavaScript.
+Les planches `coiffeur-three-states-small-large.png` et `coiffeur-height-cover-small-large.png` sont des vues de contrôle supplémentaires ; les six fichiers individuels sont la preuve complète.
 
-La comparaison petit/grand au repos est dans `coiffeur-height-cover-small-large.png`. La planche principale avec les six états est `coiffeur-three-states-small-large.png`.
+## Préservation des autres spécialités
+
+Le contrôle multi-spécialités/multi-viewport confirme que `Coiffeuse` et `Esthéticienne` n'ont pas reçu la classe de cover Coiffeur et conservent leurs assets et leur composition indépendante. Voir `beauty-specialties-preservation-check.json`.

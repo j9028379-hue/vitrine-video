@@ -12,18 +12,17 @@
     "coiffeuse": {
       "class": "adaptive-beauty-viewport",
       "asset": "assets/images/presentation-references/coiffeuse-fr.webp",
-      "foregroundRatio": 0.46316,
-      "controlsInsideForegroundFrame": true,
-      "coiffeurCoverClassAbsent": true
+      "coiffeurCoverClassAbsent": true,
+      "controlsInsideForegroundFrame": true
     },
     "estheticienne": {
       "class": "adaptive-beauty-viewport",
       "asset": "assets/images/presentation-references/estheticienne-fr.webp",
-      "foregroundRatio": 0.46316,
-      "controlsInsideForegroundFrame": true,
-      "coiffeurCoverClassAbsent": true
+      "coiffeurCoverClassAbsent": true,
+      "controlsInsideForegroundFrame": true
     }
   },
   "javascriptErrors": [],
-  "additionalRegression": "npm run test:v10-native-flow passed after this cover-only revision"
+  "command": "node /tmp/check_beauty_layout_cover.cjs",
+  "assetHashCheck": "coiffeur-fr.webp SHA-256 unchanged from HEAD"
 }
