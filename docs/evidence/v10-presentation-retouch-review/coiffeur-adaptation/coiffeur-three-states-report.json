@@ -1,0 +1,424 @@
+[
+  {
+    "viewport": "320x640",
+    "before": {
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0.39,
+        "y": 0.77,
+        "width": 319.23,
+        "height": 638.45
+      },
+      "listen": {
+        "x": 6.76,
+        "y": 484.07,
+        "width": 306.44,
+        "height": 66.39
+      },
+      "track": null,
+      "next": {
+        "x": 57.84,
+        "y": 556.22,
+        "width": 204.3,
+        "height": 43.89
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "during": {
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 640
+      },
+      "listen": null,
+      "track": {
+        "x": 6.39,
+        "y": 484.47,
+        "width": 307.19,
+        "height": 66.55
+      },
+      "next": {
+        "x": 57.59,
+        "y": 556.8,
+        "width": 204.8,
+        "height": 44
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "after": {
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 640
+      },
+      "listen": {
+        "x": 6.39,
+        "y": 484.47,
+        "width": 307.19,
+        "height": 66.55
+      },
+      "track": null,
+      "next": {
+        "x": 57.59,
+        "y": 556.8,
+        "width": 204.8,
+        "height": 44
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "viewport": "430x932",
+    "before": {
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0.4,
+        "y": 0.86,
+        "width": 429.21,
+        "height": 930.28
+      },
+      "listen": {
+        "x": 8.97,
+        "y": 705.07,
+        "width": 412.03,
+        "height": 96.74
+      },
+      "track": null,
+      "next": {
+        "x": 77.64,
+        "y": 810.19,
+        "width": 274.68,
+        "height": 58.59
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "during": {
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 932
+      },
+      "listen": null,
+      "track": {
+        "x": 8.59,
+        "y": 705.52,
+        "width": 412.8,
+        "height": 96.92
+      },
+      "next": {
+        "x": 77.39,
+        "y": 810.83,
+        "width": 275.19,
+        "height": 58.7
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "after": {
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "className": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 932
+      },
+      "listen": {
+        "x": 8.59,
+        "y": 705.52,
+        "width": 412.8,
+        "height": 96.92
+      },
+      "track": null,
+      "next": {
+        "x": 77.39,
+        "y": 810.83,
+        "width": 275.19,
+        "height": 58.7
+      },
+      "trackNextOverlap": false,
+      "audioState": [
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-accueil-presentation.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-commerce.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-secteur-resto.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "ended": false
+        },
+        {
+          "src": "",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-express.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        },
+        {
+          "src": "http://127.0.0.1:35461/assets/audio/vo-pass-pro.mp3?v=1797500000",
+          "paused": true,
+          "ended": false
+        }
+      ]
+    },
+    "errors": []
+  }
+]
