@@ -10,7 +10,7 @@ VX est une méthode de composition et de vérification. Ce n'est pas une autoris
 | --- | --- |
 | `vitrine-video-app/src/main/assets/mockup/v10/index.html` | Contient les écrans originaux, les IDs historiques des boutons et lecteurs, l'ordre du parcours et les ressources de la maquette. Il reste la provenance interactive à préserver. |
 | `vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.js` | Construit la couche adaptive, conserve les IDs, déplace les contrôles réels et choisit l'asset selon le secteur ou la spécialité. `refreshBeautyPresentation()` porte les ratios et zones sûres dans `posterLayout`. |
-| `vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.css` | Définit le cadre responsive, `object-fit`, `object-position`, les variables de zones, les masques d'occlusion, les z-index et les règles compactes. |
+| `vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.css` | Définit le cadre responsive, `object-fit`, `object-position`, les variables de zones, les masques d'occlusion et les z-index. Les variantes compactes rejetées ne font pas partie de VX. |
 | `vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-references/` | Contient les images choisies pour les présentations beauté. Elles sont utilisées comme images, jamais réécrites par VX. |
 | `vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/` | Contient les crops validés pour les cartes et écrans qui ne nécessitent pas la planche beauté complète. |
 | `docs/evidence/v10-presentation-retouch-review/coiffeur-adaptation/` | Conserve les captures, rapports géométriques, rapports audio et audits de non-régression. |
@@ -100,9 +100,9 @@ Les états audio attendus sont :
 
 ### Étape F — traiter les petits écrans sans dégrader les grands
 
-Les règles générales `@media (max-width:390px)` ne doivent pas être utilisées pour dégrader une composition déjà validée sans contrôle comparatif. Lorsqu'un écran est réellement trop haut pour un petit viewport, une règle plus ciblée peut être employée.
+Les règles générales `@media (max-width:390px)` ne doivent pas être utilisées pour dégrader une composition déjà validée sans contrôle comparatif. Une variante compacte de Restauration à trois cartes avait été essayée puis explicitement rejetée : elle n'est ni une référence, ni une règle de production, ni une preuve de fidélité.
 
-Restauration utilise maintenant une règle `@media (max-width:330px)` limitée à `#s-presentation-resto` : elle réduit les cartes à environ `78 px` et leurs images à `90×62 px`. Elle ne s'applique pas à `360×800` ni à `430×932`, où la composition validée est conservée.
+Restauration utilise désormais les planches officielles `presentation-resto.webp` et `formats-resto.webp` (avec leurs variantes anglaises), affichées dans leur cadre plein écran. Les quatre modèles restent des contrôles live séparés et utilisent les crops `resto-1.webp` à `resto-4.webp`. Les mêmes principes sont contrôlés à `320×640`, `360×800` et `430×932`; aucune composition compacte à trois cartes n'est validée.
 
 ## 3. Contrôles VX obligatoires
 
@@ -127,9 +127,10 @@ Vérifications browser réalisées :
 - voix `vo-presentation-coiffeur.mp3` jusqu'à `audio.ended === true` ;
 - Coiffeuse et Esthéticienne à `320×640` et `430×932`, avec absence de la classe `adaptive-beauty-coiffeur-cover` ;
 - Présentation Commerce et Restauration avec contrôle de retour ;
-- Restauration à `320×640`, `360×800` et `430×932` après correction compacte.
+- Restauration à `320×640` et `430×932` avec les planches officielles; l'audit de parcours couvre également la langue anglaise et les quatre sélections `r1`–`r4`.
+- Coiffeur avec audit DOM/zoom dédié à `320×640` et `430×932`, sans masque `back` résiduel.
 
-Les preuves détaillées sont dans `docs/evidence/v10-presentation-retouch-review/coiffeur-adaptation/`.
+Les preuves détaillées sont dans `docs/evidence/v10-presentation-retouch-review/coiffeur-adaptation/` et `docs/evidence/v10-presentation-retouch-review/restauration-flow/`.
 
 ## 5. Limites et éléments restant à contrôler
 

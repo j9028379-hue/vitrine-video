@@ -803,5 +803,8 @@
         }
       }
     }
-  ]
+  ],
+  "status": "current-audio-state-check-with-superseded-mask-geometry",
+  "warning": "Audio before/during/after evidence remains useful. Any historical maskParts.back geometry in this report is superseded because the final code does not create a Coiffeur back mask.",
+  "backMaskAuthoritativeEvidence": "coiffeur-back-button-zoom-audit.json"
 }

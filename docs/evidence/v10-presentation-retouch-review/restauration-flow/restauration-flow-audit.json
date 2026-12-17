@@ -1,0 +1,581 @@
+{
+  "date": "2026-12-17",
+  "reports": [
+    {
+      "language": "fr",
+      "viewport": "320x640",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/presentation-resto.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 4.796875,
+          "y": 0,
+          "width": 76.796875,
+          "height": 51.1875
+        },
+        "listen": {
+          "x": 8,
+          "y": 467.1875,
+          "width": 304,
+          "height": 70.390625
+        },
+        "next": {
+          "x": 48,
+          "y": 540.796875,
+          "width": 249.609375,
+          "height": 51.1875
+        },
+        "listenLabel": "Lire les explications",
+        "nextLabel": "Suivant",
+        "nextText": "Suivant"
+      },
+      "playback": {
+        "track": {
+          "x": 8,
+          "y": 467.1875,
+          "width": 304,
+          "height": 70.390625
+        },
+        "next": {
+          "x": 48,
+          "y": 540.796875,
+          "width": 249.609375,
+          "height": 51.1875
+        },
+        "voice": "/assets/audio/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
+        "posterFit": "fill",
+        "labels": [
+          "Plat du jour",
+          "Avant / Après",
+          "Ton savoir-faire",
+          "Ta promo"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "language": "fr",
+      "viewport": "360x800",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/presentation-resto.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 5.390625,
+          "y": 0,
+          "width": 86.390625,
+          "height": 64
+        },
+        "listen": {
+          "x": 9,
+          "y": 584,
+          "width": 342,
+          "height": 88
+        },
+        "next": {
+          "x": 54,
+          "y": 676,
+          "width": 280.8125,
+          "height": 64
+        },
+        "listenLabel": "Lire les explications",
+        "nextLabel": "Suivant",
+        "nextText": "Suivant"
+      },
+      "playback": {
+        "track": {
+          "x": 9,
+          "y": 584,
+          "width": 342,
+          "height": 88
+        },
+        "next": {
+          "x": 54,
+          "y": 676,
+          "width": 280.8125,
+          "height": 64
+        },
+        "voice": "/assets/audio/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
+        "posterFit": "fill",
+        "labels": [
+          "Plat du jour",
+          "Avant / Après",
+          "Ton savoir-faire",
+          "Ta promo"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "language": "fr",
+      "viewport": "430x932",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/presentation-resto.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 6.4375,
+          "y": 0,
+          "width": 103.1875,
+          "height": 74.546875
+        },
+        "listen": {
+          "x": 10.75,
+          "y": 680.359375,
+          "width": 408.5,
+          "height": 102.515625
+        },
+        "next": {
+          "x": 64.5,
+          "y": 787.53125,
+          "width": 335.40625,
+          "height": 74.546875
+        },
+        "listenLabel": "Lire les explications",
+        "nextLabel": "Suivant",
+        "nextText": "Suivant"
+      },
+      "playback": {
+        "track": {
+          "x": 10.75,
+          "y": 680.359375,
+          "width": 408.5,
+          "height": 102.515625
+        },
+        "next": {
+          "x": 64.5,
+          "y": 787.53125,
+          "width": 335.40625,
+          "height": 74.546875
+        },
+        "voice": "/assets/audio/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
+        "posterFit": "fill",
+        "labels": [
+          "Plat du jour",
+          "Avant / Après",
+          "Ton savoir-faire",
+          "Ta promo"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "language": "en",
+      "viewport": "320x640",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/en/presentation-resto-en.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 4.796875,
+          "y": 0,
+          "width": 76.796875,
+          "height": 51.1875
+        },
+        "listen": {
+          "x": 8,
+          "y": 467.1875,
+          "width": 304,
+          "height": 70.390625
+        },
+        "next": {
+          "x": 48,
+          "y": 540.796875,
+          "width": 249.609375,
+          "height": 51.1875
+        },
+        "listenLabel": "Play the explanations",
+        "nextLabel": "Next",
+        "nextText": "Next"
+      },
+      "playback": {
+        "track": {
+          "x": 8,
+          "y": 467.1875,
+          "width": 304,
+          "height": 70.390625
+        },
+        "next": {
+          "x": 48,
+          "y": 540.796875,
+          "width": 249.609375,
+          "height": 51.1875
+        },
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
+        "posterFit": "fill",
+        "labels": [
+          "Special Menu",
+          "Before / After",
+          "Your expertise",
+          "Your deal"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "language": "en",
+      "viewport": "360x800",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/en/presentation-resto-en.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 5.390625,
+          "y": 0,
+          "width": 86.390625,
+          "height": 64
+        },
+        "listen": {
+          "x": 9,
+          "y": 584,
+          "width": 342,
+          "height": 88
+        },
+        "next": {
+          "x": 54,
+          "y": 676,
+          "width": 280.8125,
+          "height": 64
+        },
+        "listenLabel": "Play the explanations",
+        "nextLabel": "Next",
+        "nextText": "Next"
+      },
+      "playback": {
+        "track": {
+          "x": 9,
+          "y": 584,
+          "width": 342,
+          "height": 88
+        },
+        "next": {
+          "x": 54,
+          "y": 676,
+          "width": 280.8125,
+          "height": 64
+        },
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
+        "posterFit": "fill",
+        "labels": [
+          "Special Menu",
+          "Before / After",
+          "Your expertise",
+          "Your deal"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "language": "en",
+      "viewport": "430x932",
+      "presentation": {
+        "active": true,
+        "imageSrc": "assets/images/en/presentation-resto-en.webp",
+        "imageNatural": {
+          "width": 831,
+          "height": 1893
+        },
+        "posterFit": "fill",
+        "referenceAssetInDom": false,
+        "cards": 0,
+        "back": {
+          "x": 6.4375,
+          "y": 0,
+          "width": 103.1875,
+          "height": 74.546875
+        },
+        "listen": {
+          "x": 10.75,
+          "y": 680.359375,
+          "width": 408.5,
+          "height": 102.515625
+        },
+        "next": {
+          "x": 64.5,
+          "y": 787.53125,
+          "width": 335.40625,
+          "height": 74.546875
+        },
+        "listenLabel": "Play the explanations",
+        "nextLabel": "Next",
+        "nextText": "Next"
+      },
+      "playback": {
+        "track": {
+          "x": 10.75,
+          "y": 680.359375,
+          "width": 408.5,
+          "height": 102.515625
+        },
+        "next": {
+          "x": 64.5,
+          "y": 787.53125,
+          "width": 335.40625,
+          "height": 74.546875
+        },
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+      },
+      "formats": {
+        "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
+        "posterFit": "fill",
+        "labels": [
+          "Special Menu",
+          "Before / After",
+          "Your expertise",
+          "Your deal"
+        ],
+        "cropSources": [
+          "assets/images/adaptive-crops/resto-1.webp",
+          "assets/images/adaptive-crops/resto-2.webp",
+          "assets/images/adaptive-crops/resto-3.webp",
+          "assets/images/adaptive-crops/resto-4.webp"
+        ],
+        "choices": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ]
+      },
+      "selected": [
+        {
+          "code": "r1",
+          "screen": "s-montre",
+          "stateFormat": "r1"
+        },
+        {
+          "code": "r2",
+          "screen": "s-montre",
+          "stateFormat": "r2"
+        },
+        {
+          "code": "r3",
+          "screen": "s-montre",
+          "stateFormat": "r3"
+        },
+        {
+          "code": "r4",
+          "screen": "s-montre",
+          "stateFormat": "r4"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

@@ -1,43 +1,13 @@
 {
   "date": "2026-11-25",
-  "scope": "compact Restauration correction, with larger validated layouts preserved",
-  "viewports": {
-    "320x640": {
-      "language": ["fr", "en"],
-      "rootTextPresent": true,
-      "visibleButtons": 6,
-      "horizontalOverflow": false,
-      "verticalContentOverflow": false,
-      "cards": [
-        { "top": 232.2, "bottom": 309.6, "height": 77.4 },
-        { "top": 315.6, "bottom": 393.0, "height": 77.4 },
-        { "top": 398.9, "bottom": 476.4, "height": 77.4 }
-      ],
-      "footerTop": 509.3,
-      "finding": "all three cards are visible above the fixed footer"
-    },
-    "360x800": {
-      "language": ["fr", "en"],
-      "rootTextPresent": true,
-      "visibleButtons": 6,
-      "horizontalOverflow": false,
-      "verticalContentOverflow": false,
-      "compactRuleApplied": false,
-      "finding": "validated larger compact composition preserved"
-    },
-    "430x932": {
-      "language": ["fr", "en"],
-      "rootTextPresent": true,
-      "visibleButtons": 6,
-      "horizontalOverflow": false,
-      "verticalContentOverflow": false,
-      "compactRuleApplied": false,
-      "finding": "validated large composition preserved"
-    }
-  },
-  "javascriptErrors": [],
-  "reproduction": "restauration-readability-320x640-fr.png",
-  "rootCause": "compact-height footer overlay",
-  "fix": "max-width:330px Restauration-only compact spacing and card sizing",
-  "status": "corrected and checked"
+  "status": "historical-rejected",
+  "title": "Historical compact three-card Restauration attempt",
+  "warning": "This artifact is retained for traceability only. The compact three-card composition was explicitly rejected and is not a validation of the current flow.",
+  "replacement": "../restauration-flow/restauration-flow-audit.json",
+  "currentFlow": {
+    "presentation": ["presentation-resto.webp", "presentation-resto-en.webp"],
+    "formats": ["formats-resto.webp", "formats-resto-en.webp"],
+    "models": ["r1", "r2", "r3", "r4"],
+    "crops": ["resto-1.webp", "resto-2.webp", "resto-3.webp", "resto-4.webp"]
+  }
 }

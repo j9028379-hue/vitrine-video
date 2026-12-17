@@ -99,8 +99,10 @@ Une fin audio simulée avec `dispatchEvent('ended')` ne constitue pas une preuve
 - Règles responsive : `vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.css`.
 - Maquette et parcours original : `vitrine-video-app/src/main/assets/mockup/v10/index.html`.
 - Références beauté sélectionnées : `vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-references/`.
+- Références Restauration officielles : `assets/images/presentation-resto.webp`, `assets/images/en/presentation-resto-en.webp`, `assets/images/formats-resto.webp`, `assets/images/en/formats-resto-en.webp`, `assets/images/adaptive-crops/resto-1.webp` à `resto-4.webp`.
 - Voix : `vitrine-video-app/src/main/assets/mockup/v10/assets/audio/`.
-- Preuves Coiffeur, contrôle du bouton retour et Restauration : `docs/evidence/v10-presentation-retouch-review/coiffeur-adaptation/`.
+- Preuves Coiffeur et contrôle du bouton retour : `docs/evidence/v10-presentation-retouch-review/coiffeur-adaptation/`.
+- Preuves finales du parcours Restauration : `docs/evidence/v10-presentation-retouch-review/restauration-flow/`.
 - Audit browser global historique : `docs/evidence/v10-adaptive-browser/`.
 
 ## 7. Ce qui est vérifié et ce qui ne l'est pas
@@ -109,10 +111,12 @@ Une fin audio simulée avec `dispatchEvent('ended')` ne constitue pas une preuve
 
 - Coiffeur à `320×640` et `430×932`, avant / pendant / après ;
 - voix Coiffeur jusqu'à la fin native et retour du bouton d'écoute ;
-- absence du grand masque blanc derrière le retour Coiffeur ;
-- absence de ce masque Coiffeur sur Commerce, Restauration, Coiffeuse et Esthéticienne ;
-- carte Restauration visible à `320×640` et conservation des compositions `360×800` / `430×932` ;
-- `Coiffeuse` et `Esthéticienne` conservées après la retouche Coiffeur.
+- absence du grand masque blanc derrière le retour Coiffeur, confirmée par l'audit DOM/zoom (`maskBackCount: 0`) ;
+- `Coiffeuse` et `Esthéticienne` conservées après la retouche Coiffeur ;
+- parcours Restauration depuis le secteur, avec `presentation-resto.webp` et `presentation-resto-en.webp`, voix existante, audio live, `Suivant`, puis `formats-resto.webp` / version anglaise ;
+- quatre modèles Restauration `r1`–`r4`, libellés FR/EN et crops officiels non vides ; chaque sélection atteint `s-montre` avec le bon `state.format` ;
+- audit Restauration aux viewports `320×640`, `360×800` et `430×932`, en français et en anglais ;
+- variante compacte à trois cartes explicitement rejetée et non revendiquée comme validation.
 
 ### Non revendiqué sans contrôle supplémentaire
 

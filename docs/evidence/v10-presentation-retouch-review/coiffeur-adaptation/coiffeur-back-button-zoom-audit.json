@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-25",
+  "method": "Chromium browser DOM and clipped zoom at 320x640 and 430x932",
+  "reports": [
+    {
+      "viewport": "320x640",
+      "result": {
+        "screen": "screen is-active",
+        "maskBackCount": 0,
+        "coverMaskParts": [
+          "badge",
+          "message",
+          "audio",
+          "next"
+        ],
+        "back": {
+          "x": 3.859375,
+          "y": 13.796875,
+          "width": 44,
+          "height": 44
+        },
+        "backPseudo": {
+          "display": "block",
+          "width": "35.7188px",
+          "height": "35.7188px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(20, 38, 93, 0.12) 0px 5px 14px 0px"
+        },
+        "centerTarget": {
+          "tagName": "path",
+          "id": "",
+          "className": ""
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 640
+        },
+        "image": {
+          "src": "assets/images/presentation-references/coiffeur-fr.webp",
+          "naturalWidth": 768,
+          "naturalHeight": 1376,
+          "objectFit": "cover",
+          "objectPosition": "18% 50%"
+        }
+      },
+      "javascriptErrors": [],
+      "zoomClip": {
+        "x": 0,
+        "y": 0,
+        "width": 90,
+        "height": 92
+      },
+      "visualFinding": "zoom shows one opaque live white circle and one live arrow; no printed blue stroke remains behind it"
+    },
+    {
+      "viewport": "430x932",
+      "result": {
+        "screen": "screen is-active",
+        "maskBackCount": 0,
+        "coverMaskParts": [
+          "badge",
+          "message",
+          "audio",
+          "next"
+        ],
+        "back": {
+          "x": 9.171875,
+          "y": 30.140625,
+          "width": 44,
+          "height": 44
+        },
+        "backPseudo": {
+          "display": "block",
+          "width": "49.7344px",
+          "height": "49.7344px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(20, 38, 93, 0.12) 0px 5px 14px 0px"
+        },
+        "centerTarget": {
+          "tagName": "path",
+          "id": "",
+          "className": ""
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 430,
+          "height": 932
+        },
+        "image": {
+          "src": "assets/images/presentation-references/coiffeur-fr.webp",
+          "naturalWidth": 768,
+          "naturalHeight": 1376,
+          "objectFit": "cover",
+          "objectPosition": "18% 50%"
+        }
+      },
+      "javascriptErrors": [],
+      "zoomClip": {
+        "x": 0,
+        "y": 0,
+        "width": 112,
+        "height": 120
+      },
+      "visualFinding": "zoom shows one opaque live white circle and one live arrow; no printed blue stroke remains behind it"
+    }
+  ]
+}

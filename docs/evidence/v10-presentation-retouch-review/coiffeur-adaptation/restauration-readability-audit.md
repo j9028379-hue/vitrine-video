@@ -1,29 +1,11 @@
-# Restauration — analyse et correction compacte
+# Restauration — audit historique invalidé
 
-Date : 2026-11-25.
+Date de révision : 2026-11-25.
 
-## Constat initial
+Ce document décrit une tentative intermédiaire de composition Restauration compacte à trois cartes. Cette variante a été explicitement rejetée par la demande actuelle et ne doit plus être citée comme correction, validation ou référence de production.
 
-À `320×640`, le contenu Restauration dépassait la zone centrale : la troisième carte commençait sous le footer audio fixe et apparaissait presque cachée. À `360×800` et `430×932`, la composition initiale était déjà lisible et ne devait pas être redessinée.
+Les captures, mesures et conclusions de cette tentative sont conservées uniquement pour la traçabilité historique. Elles ne prouvent pas le parcours Restauration corrigé.
 
-## Correction appliquée
+La configuration retenue utilise à la place les planches officielles `presentation-resto.webp` / `presentation-resto-en.webp` et `formats-resto.webp` / `formats-resto-en.webp`, avec quatre contrôles live séparés et les crops `resto-1.webp` à `resto-4.webp`. Voir `../restauration-flow/` et `restauration-flow-audit.json`.
 
-Une règle CSS dédiée à `max-width:330px` compacte uniquement Restauration sur le très petit viewport :
-
-- cartes réduites à environ `78 px` de haut ;
-- images de cartes à `90×62 px` ;
-- espacements, marges et CTA réduits sans supprimer de texte ;
-- titre et texte d'aide restent présents et lisibles ;
-- le footer audio et `Suivant` restent inchangés ;
-- aucun changement n'est appliqué à `360×800` ou `430×932`.
-
-Résultat vérifié à `320×640` : les trois cartes sont entièrement dans la zone centrale, avec le bas de la troisième carte vers `y=476`, avant le footer qui commence vers `y=509`. Le scroll vertical n'est plus nécessaire pour découvrir la troisième carte au repos.
-
-La capture de reproduction corrigée est `restauration-readability-320x640-fr.png`. Le contrôle multi-viewport est dans `back-button-and-resto-audit.json`.
-
-## Contrôles de non-régression
-
-- `320×640` : trois cartes visibles, aucun débordement horizontal, zéro erreur JavaScript ;
-- `360×800` : règles compactes non appliquées, composition validée conservée ;
-- `430×932` : composition validée conservée ;
-- français et anglais : texte présent et boutons visibles.
+Aucune compilation Android n'a été lancée pour cette révision.
