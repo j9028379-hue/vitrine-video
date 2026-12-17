@@ -187,38 +187,47 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-guide-intro .guide-intro-card { overflow:hidden; padding:28px 20px; }
 #s-guide-intro .guide-intro-card h1,#s-guide-intro .guide-intro-card p { padding-left:0; padding-right:0; }
 
-/* Specialty presentation: clean portrait crops from the selected official posters
-   are paired with live copy and real controls. The crop excludes the poster's
-   baked text/buttons, so no image hotspot or duplicate CTA is displayed. */
-#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation { background:#FFF9F6; }
-#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation > .adaptive-scroll { display:flex; flex:1 1 auto; min-height:0; overflow:hidden; padding:0 14px 8px; }
-#s-presentation-beaute .adaptive-beauty-stage { position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:linear-gradient(180deg,#FFF9F6,#FFF3EC); }
-#s-presentation-beaute .adaptive-beauty-mascot { position:absolute; z-index:0; left:0; bottom:0; display:block; width:60%; height:100%; object-fit:contain; object-position:left bottom; }
-#s-presentation-beaute .adaptive-presentation-badge { position:absolute; z-index:1; top:6%; right:0; display:flex; width:56%; min-height:clamp(48px,6.2vh,62px); align-items:center; justify-content:center; gap:8px; padding:7px 12px; border:3px solid #fff; border-radius:999px; color:#fff; background:linear-gradient(105deg,#FF9B0A,#F04400); box-shadow:0 5px 12px rgba(207,76,5,.2); font-size:clamp(14px,4.4vw,22px); line-height:1.05; font-weight:850; font-style:italic; text-align:center; }
-#s-presentation-beaute .adaptive-presentation-badge svg { width:clamp(23px,7vw,34px); height:clamp(23px,7vw,34px); flex:0 0 auto; }
-#s-presentation-beaute .adaptive-presentation-message { position:absolute; z-index:1; right:1%; bottom:12%; display:flex; width:55%; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:clamp(14px,3.6vh,25px) 11px; border:3px solid #fff; border-radius:42% 35% 32% 38% / 20% 20% 24% 22%; color:#111D5B; background:#FFF9EC; box-shadow:0 5px 0 rgba(13,38,104,.09); text-align:center; transform:rotate(-1deg); }
+/* The full official poster stays at its native aspect ratio so the presenter,
+   gesture and salon remain together. Its baked labels/actions are fully covered
+   by matching live text and actual controls at the poster's original coordinates. */
+#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation { display:block; overflow:hidden; background:#FFF9F6; }
+#s-presentation-beaute .adaptive-beauty-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; }
+#s-presentation-beaute .adaptive-beauty-poster-frame { position:absolute; top:0; left:50%; height:100%; width:auto; max-width:100vw; aspect-ratio:831 / 1893; overflow:hidden; transform:translateX(-50%); background:#FFF9F6; }
+#s-presentation-beaute .adaptive-beauty-mascot { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+#s-presentation-beaute .adaptive-presentation-printed-pointer-mask { position:absolute; z-index:3; left:76%; top:82%; width:18%; height:8%; border-radius:50%; background:#fff; pointer-events:none; }
+#s-presentation-beaute .adaptive-presentation-badge { position:absolute; z-index:2; top:15.2%; right:3.5%; display:flex; width:54%; height:7.6%; align-items:center; justify-content:center; gap:clamp(6px,2vw,13px); padding:4px 10px; border:3px solid #fff; border-radius:999px; color:#fff; background:linear-gradient(105deg,#FF9B0A,#F04400); box-shadow:0 4px 8px rgba(207,76,5,.18); font-size:clamp(14px,4.5vw,25px); line-height:1.05; font-weight:850; font-style:italic; text-align:center; }
+#s-presentation-beaute .adaptive-presentation-badge svg { width:clamp(22px,7vw,42px); height:clamp(22px,7vw,42px); flex:0 0 auto; }
+#s-presentation-beaute .adaptive-presentation-message { position:absolute; z-index:2; top:49.3%; right:2.5%; display:flex; width:51.5%; height:22.5%; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 10px; border:4px solid #fff; border-radius:44% 40% 34% 40% / 17% 19% 18% 22%; color:#111D5B; background:#FFF9EC; box-shadow:0 4px 0 rgba(13,38,104,.08); text-align:center; }
+#s-presentation-beaute .adaptive-presentation-message svg { width:clamp(30px,9vw,52px); height:clamp(28px,7.5vh,48px); margin-bottom:2px; color:#10256F; flex:0 0 auto; }
 #s-presentation-beaute .adaptive-presentation-message span,
-#s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(16px,4.6vw,24px); font-weight:850; font-style:italic; line-height:1.08; }
+#s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(14px,4.6vw,24px); font-weight:850; font-style:italic; line-height:1.05; }
 #s-presentation-beaute .adaptive-presentation-message strong { color:#F45100; }
-#s-presentation-beaute .adaptive-footer { position:relative; z-index:2; padding:8px 20px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(255,250,247,.25),#FFF7F2 42%); }
-#s-presentation-beaute .adaptive-footer #beaute-pres-hot.adaptive-primary { min-height:56px; color:#fff; border:0; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); box-shadow:0 7px 14px rgba(240,79,0,.2); font-size:clamp(15px,4.5vw,18px); }
-#s-presentation-beaute .adaptive-footer #beaute-pres-hot svg { width:28px; height:28px; flex-basis:28px; }
-#s-presentation-beaute .adaptive-footer .adaptive-audio-slot { position:static; flex:0 0 60px; width:100%; height:60px; min-height:60px; pointer-events:auto; }
-#s-presentation-beaute .adaptive-footer .adaptive-audio-slot .adaptive-audio:not([hidden]) { pointer-events:auto; }
-#s-presentation-beaute .adaptive-footer #beaute-pres-next.adaptive-secondary { width:72%!important; min-height:52px; margin:0 auto!important; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; }
-#s-presentation-beaute .adaptive-footer #beaute-pres-next svg { position:absolute; right:18px; display:block!important; margin:0; color:#F45100; }
-@media(max-width:360px), (max-height:680px) {
-  #s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation > .adaptive-header { min-height:64px; }
-  #s-presentation-beaute .adaptive-beauty-stage { min-height:0; }
-  #s-presentation-beaute .adaptive-beauty-mascot { width:61%; }
-  #s-presentation-beaute .adaptive-presentation-badge { top:5%; width:57%; min-height:46px; padding:6px 8px; }
-  #s-presentation-beaute .adaptive-presentation-message { right:0; bottom:9%; width:56%; padding:12px 8px; }
+#s-presentation-beaute .adaptive-beauty-back { position:absolute!important; z-index:4; top:2.5%!important; left:3%!important; width:10.3%!important; height:4.5%!important; min-width:44px; min-height:44px; border-radius:50%; }
+#s-presentation-beaute .adaptive-beauty-audio-slot { position:absolute; z-index:5; top:75.1%; left:4%; width:92%; height:9.6%; min-height:50px; pointer-events:none; }
+#s-presentation-beaute #beaute-pres-hot.adaptive-primary { position:absolute!important; inset:0!important; display:flex; width:100%!important; height:100%!important; min-height:50px; align-items:center; justify-content:center; gap:clamp(7px,2.2vw,16px); padding:5px 12px; color:#fff; border:0; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); box-shadow:0 5px 10px rgba(240,79,0,.2); font-size:clamp(13px,4.2vw,23px); pointer-events:auto; }
+#s-presentation-beaute #beaute-pres-hot.adaptive-primary svg { width:clamp(20px,6vw,32px); height:clamp(20px,6vw,32px); flex:0 0 auto; }
+#s-presentation-beaute #beaute-pres-track.adaptive-audio { position:absolute!important; inset:0!important; display:flex!important; width:100%!important; height:100%!important; min-height:50px; align-items:center; gap:clamp(4px,1.2vw,8px); margin:0!important; padding:5px 8px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A00,#F23800)!important; box-shadow:0 5px 10px rgba(240,79,0,.2)!important; pointer-events:auto; }
+#s-presentation-beaute #beaute-pres-track.adaptive-audio[hidden] { display:none!important; }
+#s-presentation-beaute #beaute-pres-track .pres-toggle { width:clamp(34px,9vw,48px); height:clamp(34px,9vw,48px); }
+#s-presentation-beaute #beaute-pres-track .pres-skip { min-width:clamp(34px,9vw,48px); height:32px; padding:0 4px; }
+#s-presentation-beaute #beaute-pres-track .pres-time { font-size:clamp(9px,2.5vw,12px); }
+#s-presentation-beaute #beaute-pres-next.adaptive-secondary { position:absolute!important; left:19%!important; right:19%!important; top:85.55%!important; width:62%!important; height:5.1%!important; min-height:44px!important; margin:0!important; z-index:5; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; padding:4px 30px 4px 18px; font-size:clamp(16px,4.5vw,25px); }
+#s-presentation-beaute #beaute-pres-next .adaptive-action-label { font-style:italic; }
+#s-presentation-beaute #beaute-pres-next svg { position:absolute; right:12%; display:block!important; width:clamp(20px,6vw,30px); height:clamp(20px,6vw,30px); margin:0; color:#F45100; }
+/* Coiffeuse/Esthéticienne poster files place the baked message and controls
+   slightly lower than the Coiffeur poster; align the live replacements to them. */
+#s-presentation-beaute.adaptive-beauty-secondary-poster .adaptive-presentation-message { top:51.5%; height:24.5%; }
+#s-presentation-beaute.adaptive-beauty-secondary-poster .adaptive-beauty-audio-slot { top:77%; height:11.2%; }
+#s-presentation-beaute.adaptive-beauty-secondary-poster #beaute-pres-next.adaptive-secondary { top:87.2%!important; height:5.1%!important; }
+@media(max-width:360px) {
+  #s-presentation-beaute .adaptive-presentation-message { padding:5px 6px; border-width:3px; }
   #s-presentation-beaute .adaptive-presentation-message span,
-  #s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(15px,4.7vw,18px); }
-  #s-presentation-beaute .adaptive-footer { padding:6px 16px calc(8px + env(safe-area-inset-bottom)); }
-  #s-presentation-beaute .adaptive-footer #beaute-pres-hot.adaptive-primary { min-height:48px; }
-  #s-presentation-beaute .adaptive-footer .adaptive-audio-slot { flex-basis:60px; height:60px; min-height:60px; }
-  #s-presentation-beaute .adaptive-footer #beaute-pres-next.adaptive-secondary { min-height:44px; }
+  #s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(13px,4.7vw,17px); }
+  #s-presentation-beaute .adaptive-beauty-audio-slot { left:3.2%; width:93.6%; height:9.2%; }
+  #s-presentation-beaute #beaute-pres-hot.adaptive-primary { gap:5px; padding-left:7px; padding-right:7px; font-size:13px; }
+  #s-presentation-beaute #beaute-pres-track.adaptive-audio { padding-left:5px; padding-right:5px; }
+  #s-presentation-beaute #beaute-pres-track .pres-skip { min-width:32px; }
+  #s-presentation-beaute #beaute-pres-next.adaptive-secondary { padding-right:25px; }
 }
 
 /* The official listen-before-questions screen rebuilt as live components.

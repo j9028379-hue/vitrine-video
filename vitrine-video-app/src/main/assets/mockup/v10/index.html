@@ -2989,20 +2989,27 @@ html.is-native-app .caption{display:none;}
       if (loadedFor !== specialty) { loadedFor = specialty; au.src = VO_SRC(); }
     }
     function showTrack() {
+      hotA.hidden = true;
       track.hidden = false;
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
     }
+    function showListenButton() {
+      track.hidden = true;
+      hotA.hidden = false;
+      seek.value = 0;
+      cur.textContent = "0:00";
+      if (au.duration) dur.textContent = fmt(au.duration);
+      toggle.innerHTML = "&#9654;";
+      cancelAnimationFrame(raf);
+    }
+    au.addEventListener("playing", showTrack);
     function resetAudio() {
       try { au.pause(); } catch (e) {}
       if (au.src) { try { au.currentTime = 0; } catch (e) {} }
       cancelAnimationFrame(raf);
       dragging = false;
-      track.hidden = true;
-      seek.value = 0;
-      cur.textContent = "0:00";
-      dur.textContent = "0:00";
-      toggle.innerHTML = "&#9654;";
+      showListenButton();
     }
     hotA.addEventListener("click", () => {
       loadFor();
@@ -3020,7 +3027,7 @@ html.is-native-app .caption{display:none;}
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
-    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
+    au.onended = showListenButton;
     const screenEl = document.getElementById("s-presentation-beaute");
     if (screenEl && window.MutationObserver) {
       let wasActive = screenEl.classList.contains("is-active");
