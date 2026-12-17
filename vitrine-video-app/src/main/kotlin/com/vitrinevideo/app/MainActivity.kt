@@ -1600,6 +1600,10 @@ class MainActivity : AppCompatActivity() {
         if (current.assetPath == normalizedPath && current.isPlaying) {
             guideAudioPlayer.pause()
         } else {
+            // The scene review video loops by default. Pause it before the narration
+            // starts so the merchant never hears two sources at once. Deliberately do
+            // not auto-resume the video when the narration is paused or ends.
+            mediaPlayer.pause()
             if (current.assetPath != normalizedPath || !current.isPrepared) {
                 guideAudioPlayer.prepare(assetPath)
             }

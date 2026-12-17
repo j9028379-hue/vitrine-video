@@ -58,6 +58,7 @@
     const paths = {
       shop: '<path d="M4 10v10h16V10M3 7l2-4h14l2 4M3 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>',
       beauty: '<circle cx="12" cy="12" r="8.5"/><path d="M8 15l8-8M9 7l8 8M7 9l8 8"/>',
+      scissors: '<circle cx="6.5" cy="6.5" r="2.8"/><circle cx="6.5" cy="17.5" r="2.8"/><path d="m8.5 8.5 12 12m-12-5 12-12"/>',
       food: '<path d="M4 3v7m3-7v7M5.5 10v11M16 3v18M16 3c3 2 4 5 4 8h-4"/>',
       person: '<circle cx="12" cy="8" r="3.5"/><path d="M4 21c.5-4.3 3.3-6.5 8-6.5s7.5 2.2 8 6.5"/>',
       camera: '<rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6l1.5-3h5L16 6M12 10v7m-3.5-3.5h7"/>',
@@ -179,13 +180,11 @@
     node.classList.remove("presentation-hot", "res-hot");
     normalizeAdaptiveControl(node);
     node.className = `${node.className || ""} ${style}`.trim();
-    if (label) copy(node, label.fr, label.en);
-    else {
-      const fr = node.dataset.ariaFr || node.getAttribute("aria-label") || "Continuer";
-      const en = node.dataset.ariaEn || fr;
-      copy(node, fr, en);
-    }
-    node.appendChild(icon("arrow"));
+    const fr = label?.fr || node.dataset.ariaFr || node.getAttribute("aria-label") || "Continuer";
+    const en = label?.en || node.dataset.ariaEn || fr;
+    node.removeAttribute("data-adaptive-fr");
+    node.removeAttribute("data-adaptive-en");
+    node.replaceChildren(text("span", fr, en, "adaptive-action-label"), icon("arrow"));
     parent.appendChild(node);
     return node;
   }
@@ -414,42 +413,86 @@
     });
   }
 
-  // Industry pages retain the full reference mockup artwork beneath the
-  // interactive reconstructed choices, alongside the original audio actions.
+  // Presentations keep their choices on the dedicated format screens. The
+  // beauty presentation reconstructs the official poster composition from a
+  // clean, undistorted crop plus real text and controls (no baked-in hotspots).
   [
     {id:"s-presentation-commerce",back:"com-back",audio:"com-pres-hot",track:"com-track",next:"com-next",fr:"Commerce général",en:"General retail",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Présente tes produits et montre comment ils s’utilisent.",descEn:"Show your products and how they’re used.",photo:"assets/images/adaptive-crops/commerce-1.webp"},{fr:"Tes nouveautés",en:"Your new items",descFr:"Mets en valeur les nouveautés de ta boutique.",descEn:"Highlight what’s new in your shop.",photo:"assets/images/adaptive-crops/commerce-2.webp"},{fr:"Ta boutique",en:"Your shop",descFr:"Fais découvrir ton espace et tes produits.",descEn:"Let customers discover your shop and products.",photo:"assets/images/adaptive-crops/presenter-commerce.webp"}]},
     {id:"s-presentation-resto",back:"resto-back",audio:"resto-pres-hot",track:"resto-track",next:"resto-next",fr:"Restauration",en:"Food & restaurants",titleFr:"Fais découvrir tes plats et ton savoir-faire !",titleEn:"Showcase your dishes and your craft!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton plat du jour",en:"Today’s special",descFr:"Donne envie avec un plat appétissant.",descEn:"Make people hungry with an appetizing dish.",photo:"assets/images/adaptive-crops/resto-1.webp"},{fr:"Ta préparation",en:"Your preparation",descFr:"Montre les étapes et ton savoir-faire.",descEn:"Show the steps and your expertise.",photo:"assets/images/adaptive-crops/resto-2.webp"},{fr:"Ton restaurant",en:"Your restaurant",descFr:"Présente ton cadre et ton accueil.",descEn:"Show your restaurant and welcome.",photo:"assets/images/adaptive-crops/presenter-resto.webp"}]},
-    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Montre une coiffure ou un soin que tu proposes.",descEn:"Show a hairstyle or treatment you offer.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-1.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-work.webp",estheticienne:"assets/images/adaptive-crops/esthetician-work.webp"}},{fr:"Ton salon",en:"Your salon",descFr:"Présente ton salon et tes services.",descEn:"Present your salon and services.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-2.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-salon.webp",estheticienne:"assets/images/adaptive-crops/esthetician-salon.webp"}},{fr:"Visite guidée",en:"Guided salon tour",descFr:"Fais visiter ton espace en vidéo.",descEn:"Take customers on a video tour.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-3.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-tour.webp",estheticienne:"assets/images/adaptive-crops/esthetician-tour.webp"}}]},
+    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[]},
   ].forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.fr,cfg.en,cfg.subFr,cfg.subEn,cfg.back,null,null); if(!p)return;
     p.page.classList.add("adaptive-reference-presentation");
     const oldEyebrow=p.main.querySelector(".adaptive-eyebrow"); oldEyebrow?.remove();
-    addOfficialBanner(p,"shop",cfg.fr,cfg.en);
-    copy(p.heading,cfg.titleFr,cfg.titleEn);
-    copy(p.main.querySelector(".adaptive-subtitle"),cfg.subFr,cfg.subEn);
-    const callout=p.main.querySelector(".adaptive-subtitle"); callout.classList.add("adaptive-reference-callout");
-    const cards=document.createElement("div"); cards.className="adaptive-showcase-list";
-    cfg.cards.forEach(item=>{
-      const card=document.createElement("button"); card.type="button"; card.className="adaptive-showcase-card";
-      card.dataset.showcaseAriaFr=`${item.fr}. ${item.descFr}`;
-      card.dataset.showcaseAriaEn=`${item.en}. ${item.descEn}`;
-      card.setAttribute("aria-label",document.documentElement.lang==="en"?card.dataset.showcaseAriaEn:card.dataset.showcaseAriaFr);
-      card.addEventListener("click",()=>p.controls.find(x=>x.id===cfg.next)?.click());
-      const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
-      const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
-      photo.style.backgroundImage=`url(\"${photoSource}\")`;
-      if(cfg.id==="s-presentation-commerce"&&item.photo===cfg.cards[2].photo) photo.classList.add("adaptive-showcase-photo-full");
-      if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
-      photo.setAttribute("aria-hidden","true");
-      const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
-      copyBox.append(text("strong",item.fr,item.en),text("span",item.descFr,item.descEn),text("span","Choisir","Choose","adaptive-option-cta"));
-      card.append(photo,copyBox); cards.appendChild(card);
-    });
-    p.main.appendChild(cards);
+    if(cfg.id==="s-presentation-beaute"){
+      p.page.classList.add("adaptive-beauty-presentation");
+      p.main.replaceChildren();
+      const stage=document.createElement("section");
+      stage.className="adaptive-beauty-stage";
+      stage.setAttribute("aria-label",document.documentElement.lang==="en"?"Hair and beauty presentation":"Présentation coiffure et beauté");
+      const mascot=document.createElement("img");
+      mascot.className="adaptive-beauty-mascot";
+      mascot.dataset.imgFr=`assets/images/adaptive-crops/presentation-mascot-${state.specialty||"coiffeur"}-fr.webp`;
+      mascot.dataset.imgEn=`assets/images/adaptive-crops/presentation-mascot-${state.specialty||"coiffeur"}-en.webp`;
+      mascot.dataset.altFr=state.specialty==="estheticienne"?"Présentateur dans un décor de soins esthétiques":"Présentateur dans un salon de coiffure";
+      mascot.dataset.altEn=state.specialty==="estheticienne"?"Presenter in a beauty-care setting":"Presenter in a hair salon";
+      restoreLocalizedImage(mascot);
+      stage.appendChild(mascot);
+      const category=state.specialty==="estheticienne"?{fr:"Esthétique",en:"Beauty",icon:"beauty"}:{fr:"Coiffure",en:"Hairdressing",icon:"scissors"};
+      const badge=document.createElement("div"); badge.className="adaptive-presentation-badge";
+      badge.append(icon(category.icon),text("span",category.fr,category.en));
+      stage.appendChild(badge);
+      const message=document.createElement("div"); message.className="adaptive-presentation-message";
+      if(state.specialty==="estheticienne"){
+        message.append(text("span","Fais connaître tes soins","Show your services"),text("span","et attire plus","and attract more"),text("strong","de clients !","customers!"));
+      }else{
+        message.append(text("span","Fais connaître tes services","Show your services"),text("span","et attire plus","and attract more"),text("strong","de clients !","customers!"));
+      }
+      stage.appendChild(message);
+      p.main.appendChild(stage);
+    }else{
+      addOfficialBanner(p,"shop",cfg.fr,cfg.en);
+      copy(p.heading,cfg.titleFr,cfg.titleEn);
+      copy(p.main.querySelector(".adaptive-subtitle"),cfg.subFr,cfg.subEn);
+      const callout=p.main.querySelector(".adaptive-subtitle"); callout.classList.add("adaptive-reference-callout");
+      const cards=document.createElement("div"); cards.className="adaptive-showcase-list";
+      cfg.cards.forEach(item=>{
+        const card=document.createElement("button"); card.type="button"; card.className="adaptive-showcase-card";
+        card.dataset.showcaseAriaFr=`${item.fr}. ${item.descFr}`;
+        card.dataset.showcaseAriaEn=`${item.en}. ${item.descEn}`;
+        card.setAttribute("aria-label",document.documentElement.lang==="en"?card.dataset.showcaseAriaEn:card.dataset.showcaseAriaFr);
+        card.addEventListener("click",()=>p.controls.find(x=>x.id===cfg.next)?.click());
+        const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
+        const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
+        photo.style.backgroundImage=`url(\"${photoSource}\")`;
+        if(cfg.id==="s-presentation-commerce"&&item.photo===cfg.cards[2].photo) photo.classList.add("adaptive-showcase-photo-full");
+        if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
+        photo.setAttribute("aria-hidden","true");
+        const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
+        copyBox.append(text("strong",item.fr,item.en),text("span",item.descFr,item.descEn),text("span","Choisir","Choose","adaptive-option-cta"));
+        card.append(photo,copyBox); cards.appendChild(card);
+      });
+      p.main.appendChild(cards);
+    }
     const audio=p.controls.find(x=>x.id===cfg.audio);
-    if(audio){audio.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(audio);audio.classList.add("adaptive-primary"); const label=text("span","Lire les explications","Play the explanations"); audio.replaceChildren(icon("play"),label); audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Play the explanations":"Lire les explications"); p.footer.appendChild(audio);}
+    if(audio){
+      audio.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(audio);audio.classList.add("adaptive-primary");
+      const label=cfg.id==="s-presentation-beaute"?text("span","Écouter les explications","Listen to the explanations"):text("span","Lire les explications","Play the explanations");
+      audio.replaceChildren(icon("audio"),label,icon("play"));
+      audio.setAttribute("aria-label",cfg.id==="s-presentation-beaute"?(document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications"):(document.documentElement.lang==="en"?"Play the explanations":"Lire les explications"));
+      p.footer.appendChild(audio);
+    }
     addTrack(p.controls.find(x=>x.id===cfg.track),p.footer);
-    const next=p.controls.find(x=>x.id===cfg.next); if(next)addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+    const next=p.controls.find(x=>x.id===cfg.next);
+    if(next){
+      addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+      if(cfg.id==="s-presentation-beaute"){
+        next.style.setProperty("position","relative","important");
+        next.style.setProperty("width","72%","important");
+        next.style.setProperty("margin-left","auto","important");
+        next.style.setProperty("margin-right","auto","important");
+      }
+    }
   });
 
   // Rebuild the official “listen carefully” template-preparation composition
@@ -664,6 +707,33 @@
     }
   }
 
+  function refreshBeautyPresentation() {
+    const page=adaptiveQuery("#s-presentation-beaute");
+    if(!page)return;
+    const specialty=state.specialty||"coiffeur";
+    const suffix=specialty==="estheticienne"?"esth":specialty;
+    const mascot=page.querySelector(".adaptive-beauty-mascot");
+    if(mascot){
+      mascot.dataset.imgFr=`assets/images/adaptive-crops/presentation-mascot-${suffix}-fr.webp`;
+      mascot.dataset.imgEn=`assets/images/adaptive-crops/presentation-mascot-${suffix}-en.webp`;
+      mascot.dataset.altFr=specialty==="estheticienne"?"Présentateur dans un décor de soins esthétiques":"Présentateur dans un salon de coiffure";
+      mascot.dataset.altEn=specialty==="estheticienne"?"Presenter in a beauty-care setting":"Presenter in a hair salon";
+      restoreLocalizedImage(mascot);
+    }
+    const english=document.documentElement.lang==="en";
+    const badge=page.querySelector(".adaptive-presentation-badge");
+    const isEsthetic=specialty==="estheticienne";
+    if(badge)badge.replaceChildren(icon(isEsthetic?"beauty":"scissors"),text("span",isEsthetic?"Esthétique":"Coiffure",isEsthetic?"Beauty":"Hairdressing"));
+    const message=page.querySelector(".adaptive-presentation-message");
+    if(message)message.replaceChildren(
+      text("span","Fais connaître tes services","Show your services"),
+      text("span","et attire plus","and attract more"),
+      text("strong","de clients !","customers!")
+    );
+    const stage=page.querySelector(".adaptive-beauty-stage");
+    if(stage)stage.setAttribute("aria-label",english?"Hair and beauty presentation":"Présentation coiffure et beauté");
+  }
+
   function refreshCopy() {
     adaptiveQueryAll('[data-adaptive-key]').forEach(el=>{el.innerHTML=translate(el.dataset.adaptiveKey);});
     adaptiveQueryAll('[data-adaptive-fr]').forEach(el=>{el.textContent=document.documentElement.lang==="en"?el.dataset.adaptiveEn:el.dataset.adaptiveFr;});
@@ -674,10 +744,13 @@
       button.setAttribute("aria-label",playing?(english?"Pause explanation":"Mettre en pause"):(english?"Play the explanation":"Lire les explications"));
     });
     adaptiveQueryAll(".adaptive-showcase-card").forEach(el=>el.setAttribute("aria-label",english?el.dataset.showcaseAriaEn:el.dataset.showcaseAriaFr));
-    adaptiveQueryAll("#s-presentation-commerce #com-pres-hot, #s-presentation-resto #resto-pres-hot, #s-presentation-beaute #beaute-pres-hot").forEach(button=>button.setAttribute("aria-label",english?"Play the explanations":"Lire les explications"));
+    adaptiveQueryAll("#s-presentation-commerce #com-pres-hot, #s-presentation-resto #resto-pres-hot").forEach(button=>button.setAttribute("aria-label",english?"Play the explanations":"Lire les explications"));
+    const beautyPresentationAudio=adaptiveQuery("#s-presentation-beaute #beaute-pres-hot");
+    if(beautyPresentationAudio)beautyPresentationAudio.setAttribute("aria-label",english?"Listen to the explanations":"Écouter les explications");
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
+    refreshBeautyPresentation();
     const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
     if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");

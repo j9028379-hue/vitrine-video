@@ -2932,9 +2932,16 @@ html.is-native-app .caption{display:none;}
     const track = $("#beaute-pres-track"), toggle = $("#beaute-toggle");
     const seek = $("#beaute-seek"), cur = $("#beaute-cur"), dur = $("#beaute-dur");
     const back10 = $("#beaute-back10"), fwd10 = $("#beaute-fwd10");
-    const VO_SRC = () => audioSrc("assets/audio/vo-presentation-beaute.mp3?v=1797500000");
+    const VO_FILES_BY_SPECIALTY = {
+      coiffeur: "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+      coiffeuse: "assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000",
+      estheticienne: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
+    };
+    const selectedSpecialty = () => state.specialty || "coiffeur";
+    const VO_SRC = () => audioSrc(VO_FILES_BY_SPECIALTY[selectedSpecialty()] || VO_FILES_BY_SPECIALTY.coiffeur);
     const au = registerSpokenAudio(new Audio());
     let loadedFor = null;
+    AUDIO_LAZY.push(() => { if (loadedFor) au.src = VO_SRC(); });
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
     const syncAudioControl = bindAudioControlState(au, toggle, track);
@@ -2978,7 +2985,8 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel", endDrag);
     }
     function loadFor() {
-      if (loadedFor !== "commun") { loadedFor = "commun"; au.src = VO_SRC(); }
+      const specialty = selectedSpecialty();
+      if (loadedFor !== specialty) { loadedFor = specialty; au.src = VO_SRC(); }
     }
     function showTrack() {
       track.hidden = false;

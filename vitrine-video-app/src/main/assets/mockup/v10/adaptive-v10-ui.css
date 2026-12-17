@@ -187,6 +187,40 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-guide-intro .guide-intro-card { overflow:hidden; padding:28px 20px; }
 #s-guide-intro .guide-intro-card h1,#s-guide-intro .guide-intro-card p { padding-left:0; padding-right:0; }
 
+/* Specialty presentation: clean portrait crops from the selected official posters
+   are paired with live copy and real controls. The crop excludes the poster's
+   baked text/buttons, so no image hotspot or duplicate CTA is displayed. */
+#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation { background:#FFF9F6; }
+#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation > .adaptive-scroll { display:flex; flex:1 1 auto; min-height:0; overflow:hidden; padding:0 14px 8px; }
+#s-presentation-beaute .adaptive-beauty-stage { position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:linear-gradient(180deg,#FFF9F6,#FFF3EC); }
+#s-presentation-beaute .adaptive-beauty-mascot { position:absolute; z-index:0; left:0; bottom:0; display:block; width:60%; height:100%; object-fit:contain; object-position:left bottom; }
+#s-presentation-beaute .adaptive-presentation-badge { position:absolute; z-index:1; top:6%; right:0; display:flex; width:56%; min-height:clamp(48px,6.2vh,62px); align-items:center; justify-content:center; gap:8px; padding:7px 12px; border:3px solid #fff; border-radius:999px; color:#fff; background:linear-gradient(105deg,#FF9B0A,#F04400); box-shadow:0 5px 12px rgba(207,76,5,.2); font-size:clamp(14px,4.4vw,22px); line-height:1.05; font-weight:850; font-style:italic; text-align:center; }
+#s-presentation-beaute .adaptive-presentation-badge svg { width:clamp(23px,7vw,34px); height:clamp(23px,7vw,34px); flex:0 0 auto; }
+#s-presentation-beaute .adaptive-presentation-message { position:absolute; z-index:1; right:1%; bottom:12%; display:flex; width:55%; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:clamp(14px,3.6vh,25px) 11px; border:3px solid #fff; border-radius:42% 35% 32% 38% / 20% 20% 24% 22%; color:#111D5B; background:#FFF9EC; box-shadow:0 5px 0 rgba(13,38,104,.09); text-align:center; transform:rotate(-1deg); }
+#s-presentation-beaute .adaptive-presentation-message span,
+#s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(16px,4.6vw,24px); font-weight:850; font-style:italic; line-height:1.08; }
+#s-presentation-beaute .adaptive-presentation-message strong { color:#F45100; }
+#s-presentation-beaute .adaptive-footer { position:relative; z-index:2; padding:8px 20px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(255,250,247,.25),#FFF7F2 42%); }
+#s-presentation-beaute .adaptive-footer #beaute-pres-hot.adaptive-primary { min-height:56px; color:#fff; border:0; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); box-shadow:0 7px 14px rgba(240,79,0,.2); font-size:clamp(15px,4.5vw,18px); }
+#s-presentation-beaute .adaptive-footer #beaute-pres-hot svg { width:28px; height:28px; flex-basis:28px; }
+#s-presentation-beaute .adaptive-footer .adaptive-audio-slot { position:static; flex:0 0 60px; width:100%; height:60px; min-height:60px; pointer-events:auto; }
+#s-presentation-beaute .adaptive-footer .adaptive-audio-slot .adaptive-audio:not([hidden]) { pointer-events:auto; }
+#s-presentation-beaute .adaptive-footer #beaute-pres-next.adaptive-secondary { width:72%!important; min-height:52px; margin:0 auto!important; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; }
+#s-presentation-beaute .adaptive-footer #beaute-pres-next svg { position:absolute; right:18px; display:block!important; margin:0; color:#F45100; }
+@media(max-width:360px), (max-height:680px) {
+  #s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation > .adaptive-header { min-height:64px; }
+  #s-presentation-beaute .adaptive-beauty-stage { min-height:0; }
+  #s-presentation-beaute .adaptive-beauty-mascot { width:61%; }
+  #s-presentation-beaute .adaptive-presentation-badge { top:5%; width:57%; min-height:46px; padding:6px 8px; }
+  #s-presentation-beaute .adaptive-presentation-message { right:0; bottom:9%; width:56%; padding:12px 8px; }
+  #s-presentation-beaute .adaptive-presentation-message span,
+  #s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(15px,4.7vw,18px); }
+  #s-presentation-beaute .adaptive-footer { padding:6px 16px calc(8px + env(safe-area-inset-bottom)); }
+  #s-presentation-beaute .adaptive-footer #beaute-pres-hot.adaptive-primary { min-height:48px; }
+  #s-presentation-beaute .adaptive-footer .adaptive-audio-slot { flex-basis:60px; height:60px; min-height:60px; }
+  #s-presentation-beaute .adaptive-footer #beaute-pres-next.adaptive-secondary { min-height:44px; }
+}
+
 /* The official listen-before-questions screen rebuilt as live components.
    Its source presenter crop is approved artwork; all copy and actions remain
    separate accessible elements rather than hotspots on the flattened poster. */

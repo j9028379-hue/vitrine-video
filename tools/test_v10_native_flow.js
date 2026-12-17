@@ -161,7 +161,19 @@ async function verifyBeautyFormatSelection() {
     const { document } = testDom.window;
     document.querySelector('#s-sector [data-sec="beaute"]').click();
     document.querySelector('#s-specialty [data-specialty="coiffeuse"]').click();
-    document.querySelector("#beaute-pres-next").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const presentation=document.querySelector("#s-presentation-beaute");
+    assert.equal(presentation.querySelectorAll(".adaptive-showcase-card").length,0,"official specialty presentation must not be replaced by invented format cards");
+    assert.match(presentation.querySelector(".adaptive-presentation-message")?.textContent||"",/Fais connaître tes services/);
+    assert.ok((presentation.querySelector(".adaptive-beauty-mascot")?.getAttribute("src")||"").endsWith("presentation-mascot-coiffeuse-fr.webp"));
+    const presentationAudio=presentation.querySelector("#beaute-pres-hot");
+    assert.ok(presentationAudio,"the official presentation has a real, accessible Listen control");
+    presentationAudio.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.ok(testDom.window.__createdAudios.some(player => player.src.includes("vo-presentation-coiffeuse.mp3")),"the Coiffeuse presentation must play the specialty-specific voice file");
+    const presentationNext=presentation.querySelector("#beaute-pres-next");
+    assert.ok(presentationNext.querySelector(".adaptive-action-label")&&presentationNext.querySelector("svg"),"Suivant remains a real button with its visible arrow");
+    presentationNext.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     const format = document.querySelector('#s-formats-beaute [data-format="b2"]');
     const title=format.querySelector(".adaptive-option-title");
@@ -175,6 +187,7 @@ async function verifyBeautyFormatSelection() {
     assert.ok(testDom.window.__createdAudios.some(player => player.src.includes("vo-presentation-coiffeuse.mp3")), "a Coiffeuse specialty must load the Coiffeuse voice regardless of b1/b2/b4 model code");
     format.click();
     assert.deepEqual(selected, ["BEAUTE-COIFFEUSE-T2"], `one card tap must commit the selected package (seen ${selected.join(",")}; state ${testDom.window.__vitrineOfficial.state.sector}/${testDom.window.__vitrineOfficial.state.specialty}/${testDom.window.__vitrineOfficial.state.format}; screen ${document.querySelector(".screen.is-active")?.id})`);
+    assert.equal(document.querySelector(".screen.is-active")?.id,"s-montre","model selection keeps the official Écoute bien screen next");
     assert.deepEqual(errors, []);
   } finally {
     testDom.window.close();

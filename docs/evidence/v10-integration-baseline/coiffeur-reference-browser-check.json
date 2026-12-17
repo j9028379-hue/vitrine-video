@@ -1,0 +1,104 @@
+[
+  {
+    "viewport": "430x932",
+    "before": {
+      "screen": "s-presentation-beaute",
+      "heading": "Fais connaître tes services\net attire plus\nde clients !",
+      "category": "Coiffure",
+      "buttons": [
+        {
+          "id": "beaute-pres-hot",
+          "label": "Écouter les explications"
+        },
+        {
+          "id": "beaute-pres-next",
+          "label": "Suivant"
+        }
+      ],
+      "cards": 0,
+      "image": {
+        "src": "assets/images/adaptive-crops/presentation-mascot-coiffeur-fr.webp",
+        "naturalWidth": 350,
+        "naturalHeight": 900
+      }
+    },
+    "during": {
+      "audio": [
+        {
+          "src": "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "duration": 12.434292
+        }
+      ],
+      "trackHidden": false,
+      "buttonState": "playing"
+    },
+    "next": {
+      "before": {
+        "x": 74.59375,
+        "y": 868,
+        "width": 280.796875,
+        "height": 52
+      },
+      "during": {
+        "x": 74.59375,
+        "y": 868,
+        "width": 280.796875,
+        "height": 52
+      }
+    },
+    "modelChoiceReturnsToListenScreen": "s-montre",
+    "errors": []
+  },
+  {
+    "viewport": "320x640",
+    "before": {
+      "screen": "s-presentation-beaute",
+      "heading": "Fais connaître tes services\net attire plus\nde clients !",
+      "category": "Coiffure",
+      "buttons": [
+        {
+          "id": "beaute-pres-hot",
+          "label": "Écouter les explications"
+        },
+        {
+          "id": "beaute-pres-next",
+          "label": "Suivant"
+        }
+      ],
+      "cards": 0,
+      "image": {
+        "src": "assets/images/adaptive-crops/presentation-mascot-coiffeur-fr.webp",
+        "naturalWidth": 350,
+        "naturalHeight": 900
+      }
+    },
+    "during": {
+      "audio": [
+        {
+          "src": "assets/audio/vo-presentation-coiffeur.mp3?v=1797500000",
+          "paused": false,
+          "duration": 12.434292
+        }
+      ],
+      "trackHidden": false,
+      "buttonState": "playing"
+    },
+    "next": {
+      "before": {
+        "x": 56.3125,
+        "y": 582.8125,
+        "width": 207.359375,
+        "height": 49.1875
+      },
+      "during": {
+        "x": 56.3125,
+        "y": 582.8125,
+        "width": 207.359375,
+        "height": 49.1875
+      }
+    },
+    "modelChoiceReturnsToListenScreen": "s-montre",
+    "errors": []
+  }
+]
