@@ -279,9 +279,12 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-resto > .adaptive-page.adaptive-resto-poster-mode { display:block; overflow:hidden; background:#fff; }
 #s-presentation-resto .adaptive-resto-poster-mode > .adaptive-header[hidden],
 #s-presentation-resto .adaptive-resto-poster-mode > .adaptive-footer[hidden] { display:none!important; }
-#s-presentation-resto .adaptive-resto-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; }
-#s-presentation-resto .adaptive-resto-poster-frame { position:absolute; inset:0; overflow:hidden; background:#fff; }
-#s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:fill; object-position:center top; }
+#s-presentation-resto .adaptive-resto-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
+/* Keep the approved 831×1893 poster at its native aspect ratio. The centered
+   poster frame gives every live percentage control the same coordinate system
+   as the artwork, while the white side gutters absorb the phone ratio delta. */
+#s-presentation-resto .adaptive-resto-poster-frame { position:absolute; inset:50% auto auto 50%; width:min(100%,43.8986dvh); height:auto; max-height:100%; aspect-ratio:831 / 1893; overflow:hidden; transform:translate(-50%,-50%); background:#fff; }
+#s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center top; }
 #s-presentation-resto .adaptive-resto-live-back,
 #s-presentation-resto .adaptive-resto-live-audio,
 #s-presentation-resto .adaptive-resto-live-next { position:absolute!important; z-index:7; box-sizing:border-box; border:0!important; margin:0!important; cursor:pointer; }
@@ -301,25 +304,21 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-resto .adaptive-resto-live-track .pres-seek { flex:1; min-width:30px; height:30px; accent-color:#fff; }
 #s-presentation-resto .adaptive-resto-live-track .pres-time { flex:0 0 auto; color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
 #s-presentation-resto .adaptive-resto-live-next { left:17%!important; right:17%!important; top:84.5%!important; width:auto!important; height:7.3%!important; min-height:44px; display:block!important; box-sizing:border-box; padding:0 10px; border:0!important; border-radius:999px; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-/* During playback the printed audio pointer is covered by the live reader.
-   Repaint only the printed Next pill on top of the cleanup, so its text and
-   position stay identical while the original poster remains untouched before
-   playback and after the ended transition. */
-#s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-live-next { display:flex!important; align-items:center; justify-content:center; gap:clamp(7px,2vw,12px); z-index:9!important; }
-#s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-live-next::before { position:absolute; z-index:0; left:3.5%; right:3.5%; top:12%; bottom:12%; border:2px solid #14265D; border-radius:999px; background:#fff; content:""; pointer-events:none; }
-#s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-live-next > .adaptive-resto-live-label { position:relative; z-index:1; opacity:1; color:#14265D; font:italic 850 clamp(16px,4.5vw,26px)/1 inherit; }
-#s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-live-next svg { position:relative; z-index:1; display:block; width:clamp(20px,6vw,30px); height:clamp(20px,6vw,30px); color:#F45100; opacity:1; }
-/* The cleanup is deliberately below the live reader and the temporary Next
-   repaint. It covers only the old pointer's lower tip; its rounded geometry
-   avoids the rectangular white patch that used to show beside Next. */
-#s-presentation-resto .adaptive-resto-poster-cleanup { position:absolute; z-index:6; display:none; left:77%; top:83.5%; width:17%; height:4.5%; box-sizing:border-box; border-radius:35% 18% 18% 35%; background:#fff; pointer-events:none; }
+#s-presentation-resto .adaptive-resto-live-next > * { opacity:0; }
+#s-presentation-resto .adaptive-resto-live-next svg { display:none; }
+/* The printed Next pill remains the only visible pill in every audio state.
+   The cleanup starts just beyond its native right edge, so it never repaints or
+   shifts any of the text, border or arrow. */
+#s-presentation-resto .adaptive-resto-poster-cleanup { position:absolute; z-index:6; display:none; left:77%; top:83.5%; width:16%; height:4.2%; box-sizing:border-box; border-radius:18% 42% 42% 18%; background:#fff; clip-path:polygon(0 0,100% 0,100% 100%,20% 100%,20% 60%,0 45%); pointer-events:none; }
 #s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-poster-cleanup { display:block; }
 /* Restauration formats: keep the official four-card planche intact and put
    four separate, accessible hit controls over its printed Choisir buttons. */
 #s-formats-resto > .adaptive-page.adaptive-resto-formats-poster-mode { display:block; overflow:hidden; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; }
-#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:0; overflow:hidden; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:fill; object-position:center top; }
+#s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
+/* The formats planche uses the same native 831×1893 coordinate system as the
+   presentation, so the four live model hits never drift or stretch the source. */
+#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:50% auto auto 50%; width:min(100%,43.8986dvh); height:auto; max-height:100%; aspect-ratio:831 / 1893; overflow:hidden; transform:translate(-50%,-50%); background:#fff; }
+#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center top; }
 #s-formats-resto .adaptive-resto-formats-back,
 #s-formats-resto .adaptive-resto-format-hit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
 #s-formats-resto .adaptive-resto-formats-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
@@ -346,7 +345,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
    separate accessible elements rather than hotspots on the flattened poster. */
 #s-montre .adaptive-template-preview { background:#fff; }
 #s-montre .adaptive-template-preview > .adaptive-header { position:relative; z-index:2; display:block; flex:0 0 clamp(80px,10.5vh,98px); min-height:0; padding:0; overflow:hidden; background:#fff; }
-#s-montre .adaptive-template-preview .adaptive-template-header-art { position:absolute!important; inset:0!important; display:block; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:fill; }
+#s-montre .adaptive-template-preview .adaptive-template-header-art { position:absolute!important; inset:0!important; display:block; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center; background:#fff; }
 #s-montre .adaptive-template-preview .adaptive-back { position:absolute!important; z-index:2; top:14px; left:12px; width:clamp(44px,13vw,56px)!important; height:clamp(44px,13vw,56px)!important; min-width:44px; }
 #s-montre .adaptive-template-preview > .adaptive-scroll { display:flex; flex:1 1 auto; flex-direction:column; overflow:hidden; padding:0; background:#F6F5F1; }
 #s-montre .adaptive-template-stage { position:relative; flex:1 1 auto; min-height:0; margin:0; overflow:hidden; border-radius:0; background:#F6F5F1; }

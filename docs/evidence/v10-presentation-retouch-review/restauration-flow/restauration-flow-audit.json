@@ -11,26 +11,32 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 19.53125,
+          "y": 0.015625,
+          "width": 280.9375,
+          "height": 639.96875
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 4.796875,
-          "y": 0,
-          "width": 76.796875,
+          "x": 23.734375,
+          "y": 0.015625,
+          "width": 67.421875,
           "height": 51.1875
         },
         "listen": {
-          "x": 8,
+          "x": 26.546875,
           "y": 467.1875,
-          "width": 304,
+          "width": 266.90625,
           "height": 70.390625
         },
         "next": {
-          "x": 54.390625,
-          "y": 540.796875,
-          "width": 211.21875,
-          "height": 46.71875
+          "x": 67.28125,
+          "y": 540.78125,
+          "width": 185.4375,
+          "height": 46.703125
         },
         "cleanupDisplay": "none",
         "listenLabel": "Lire les explications",
@@ -39,39 +45,51 @@
       },
       "playback": {
         "track": {
-          "x": 8,
+          "x": 26.546875,
           "y": 467.1875,
-          "width": 304,
+          "width": 266.90625,
           "height": 70.390625
         },
         "next": {
-          "x": 54.390625,
-          "y": 540.796875,
-          "width": 211.21875,
-          "height": 46.71875
+          "x": 67.28125,
+          "y": 540.78125,
+          "width": 185.4375,
+          "height": 46.703125
         },
         "cleanup": "block",
         "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 42.997542,
+          "duration": 42.997542
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 8,
+            "x": 26.546875,
             "y": 467.1875,
-            "width": 304,
+            "width": 266.90625,
             "height": 70.390625
           },
           "next": {
-            "x": 54.390625,
-            "y": 540.796875,
-            "width": 211.21875,
-            "height": 46.71875
+            "x": 67.28125,
+            "y": 540.78125,
+            "width": 185.4375,
+            "height": 46.703125
           },
           "cleanupDisplay": "none"
         }
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 21.444942474365234,
+          "y": 4.374970436096191,
+          "width": 277.110107421875,
+          "height": 631.2500610351562
+        },
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -125,25 +143,31 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 4.40625,
+          "y": 0.0078125,
+          "width": 351.1875,
+          "height": 799.984375
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 5.390625,
-          "y": 0,
-          "width": 86.390625,
-          "height": 64
+          "x": 9.671875,
+          "y": 0.0078125,
+          "width": 84.28125,
+          "height": 63.984375
         },
         "listen": {
-          "x": 9,
-          "y": 584,
-          "width": 342,
-          "height": 88
+          "x": 13.171875,
+          "y": 583.9921875,
+          "width": 333.65625,
+          "height": 87.984375
         },
         "next": {
-          "x": 61.1875,
-          "y": 676,
-          "width": 237.625,
+          "x": 64.09375,
+          "y": 675.9921875,
+          "width": 231.8125,
           "height": 58.390625
         },
         "cleanupDisplay": "none",
@@ -153,31 +177,37 @@
       },
       "playback": {
         "track": {
-          "x": 9,
-          "y": 584,
-          "width": 342,
-          "height": 88
+          "x": 13.171875,
+          "y": 583.9921875,
+          "width": 333.65625,
+          "height": 87.984375
         },
         "next": {
-          "x": 61.1875,
-          "y": 676,
-          "width": 237.625,
+          "x": 64.09375,
+          "y": 675.9921875,
+          "width": 231.8125,
           "height": 58.390625
         },
         "cleanup": "block",
         "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 42.997542,
+          "duration": 42.997542
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 9,
-            "y": 584,
-            "width": 342,
-            "height": 88
+            "x": 13.171875,
+            "y": 583.9921875,
+            "width": 333.65625,
+            "height": 87.984375
           },
           "next": {
-            "x": 61.1875,
-            "y": 676,
-            "width": 237.625,
+            "x": 64.09375,
+            "y": 675.9921875,
+            "width": 231.8125,
             "height": 58.390625
           },
           "cleanupDisplay": "none"
@@ -185,7 +215,13 @@
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 6.799086570739746,
+          "y": 5.458542346954346,
+          "width": 346.40185546875,
+          "height": 789.0828247070312
+        },
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -239,25 +275,31 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 10.4375,
+          "y": 0.015625,
+          "width": 409.125,
+          "height": 931.96875
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 6.4375,
-          "y": 0,
-          "width": 103.1875,
+          "x": 16.5625,
+          "y": 0.015625,
+          "width": 98.1875,
           "height": 74.546875
         },
         "listen": {
-          "x": 10.75,
-          "y": 680.359375,
-          "width": 408.5,
+          "x": 20.65625,
+          "y": 680.34375,
+          "width": 388.6875,
           "height": 102.515625
         },
         "next": {
-          "x": 73.09375,
-          "y": 787.53125,
-          "width": 283.8125,
+          "x": 79.984375,
+          "y": 787.515625,
+          "width": 270.03125,
           "height": 68.03125
         },
         "cleanupDisplay": "none",
@@ -267,31 +309,37 @@
       },
       "playback": {
         "track": {
-          "x": 10.75,
-          "y": 680.359375,
-          "width": 408.5,
+          "x": 20.65625,
+          "y": 680.34375,
+          "width": 388.6875,
           "height": 102.515625
         },
         "next": {
-          "x": 73.09375,
-          "y": 787.53125,
-          "width": 283.8125,
+          "x": 79.984375,
+          "y": 787.515625,
+          "width": 270.03125,
           "height": 68.03125
         },
         "cleanup": "block",
         "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 42.997542,
+          "duration": 42.997542
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 10.75,
-            "y": 680.359375,
-            "width": 408.5,
+            "x": 20.65625,
+            "y": 680.34375,
+            "width": 388.6875,
             "height": 102.515625
           },
           "next": {
-            "x": 73.09375,
-            "y": 787.53125,
-            "width": 283.8125,
+            "x": 79.984375,
+            "y": 787.515625,
+            "width": 270.03125,
             "height": 68.03125
           },
           "cleanupDisplay": "none"
@@ -299,7 +347,13 @@
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 13.224540710449219,
+          "y": 6.364380836486816,
+          "width": 403.5509033203125,
+          "height": 919.271240234375
+        },
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -353,26 +407,32 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 19.53125,
+          "y": 0.015625,
+          "width": 280.9375,
+          "height": 639.96875
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 4.796875,
-          "y": 0,
-          "width": 76.796875,
+          "x": 23.734375,
+          "y": 0.015625,
+          "width": 67.421875,
           "height": 51.1875
         },
         "listen": {
-          "x": 8,
+          "x": 26.546875,
           "y": 467.1875,
-          "width": 304,
+          "width": 266.90625,
           "height": 70.390625
         },
         "next": {
-          "x": 54.390625,
-          "y": 540.796875,
-          "width": 211.21875,
-          "height": 46.71875
+          "x": 67.28125,
+          "y": 540.78125,
+          "width": 185.4375,
+          "height": 46.703125
         },
         "cleanupDisplay": "none",
         "listenLabel": "Play the explanations",
@@ -381,39 +441,51 @@
       },
       "playback": {
         "track": {
-          "x": 8,
+          "x": 26.546875,
           "y": 467.1875,
-          "width": 304,
+          "width": 266.90625,
           "height": 70.390625
         },
         "next": {
-          "x": 54.390625,
-          "y": 540.796875,
-          "width": 211.21875,
-          "height": 46.71875
+          "x": 67.28125,
+          "y": 540.78125,
+          "width": 185.4375,
+          "height": 46.703125
         },
         "cleanup": "block",
         "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 45.348583,
+          "duration": 45.348583
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 8,
+            "x": 26.546875,
             "y": 467.1875,
-            "width": 304,
+            "width": 266.90625,
             "height": 70.390625
           },
           "next": {
-            "x": 54.390625,
-            "y": 540.796875,
-            "width": 211.21875,
-            "height": 46.71875
+            "x": 67.28125,
+            "y": 540.78125,
+            "width": 185.4375,
+            "height": 46.703125
           },
           "cleanupDisplay": "none"
         }
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 21.445077896118164,
+          "y": 4.375275611877441,
+          "width": 277.10986328125,
+          "height": 631.2494506835938
+        },
         "labels": [
           "Special Menu",
           "Before / After",
@@ -467,25 +539,31 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 4.40625,
+          "y": 0.0078125,
+          "width": 351.1875,
+          "height": 799.984375
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 5.390625,
-          "y": 0,
-          "width": 86.390625,
-          "height": 64
+          "x": 9.671875,
+          "y": 0.0078125,
+          "width": 84.28125,
+          "height": 63.984375
         },
         "listen": {
-          "x": 9,
-          "y": 584,
-          "width": 342,
-          "height": 88
+          "x": 13.171875,
+          "y": 583.9921875,
+          "width": 333.65625,
+          "height": 87.984375
         },
         "next": {
-          "x": 61.1875,
-          "y": 676,
-          "width": 237.625,
+          "x": 64.09375,
+          "y": 675.9921875,
+          "width": 231.8125,
           "height": 58.390625
         },
         "cleanupDisplay": "none",
@@ -495,31 +573,37 @@
       },
       "playback": {
         "track": {
-          "x": 9,
-          "y": 584,
-          "width": 342,
-          "height": 88
+          "x": 13.171875,
+          "y": 583.9921875,
+          "width": 333.65625,
+          "height": 87.984375
         },
         "next": {
-          "x": 61.1875,
-          "y": 676,
-          "width": 237.625,
+          "x": 64.09375,
+          "y": 675.9921875,
+          "width": 231.8125,
           "height": 58.390625
         },
         "cleanup": "block",
         "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 45.348583,
+          "duration": 45.348583
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 9,
-            "y": 584,
-            "width": 342,
-            "height": 88
+            "x": 13.171875,
+            "y": 583.9921875,
+            "width": 333.65625,
+            "height": 87.984375
           },
           "next": {
-            "x": 61.1875,
-            "y": 676,
-            "width": 237.625,
+            "x": 64.09375,
+            "y": 675.9921875,
+            "width": 231.8125,
             "height": 58.390625
           },
           "cleanupDisplay": "none"
@@ -527,7 +611,13 @@
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 6.7979254722595215,
+          "y": 5.455917835235596,
+          "width": 346.4041748046875,
+          "height": 789.088134765625
+        },
         "labels": [
           "Special Menu",
           "Before / After",
@@ -581,25 +671,31 @@
           "width": 831,
           "height": 1893
         },
-        "posterFit": "fill",
+        "posterBox": {
+          "x": 10.4375,
+          "y": 0.015625,
+          "width": 409.125,
+          "height": 931.96875
+        },
+        "posterFit": "contain",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
-          "x": 6.4375,
-          "y": 0,
-          "width": 103.1875,
+          "x": 16.5625,
+          "y": 0.015625,
+          "width": 98.1875,
           "height": 74.546875
         },
         "listen": {
-          "x": 10.75,
-          "y": 680.359375,
-          "width": 408.5,
+          "x": 20.65625,
+          "y": 680.34375,
+          "width": 388.6875,
           "height": 102.515625
         },
         "next": {
-          "x": 73.09375,
-          "y": 787.53125,
-          "width": 283.8125,
+          "x": 79.984375,
+          "y": 787.515625,
+          "width": 270.03125,
           "height": 68.03125
         },
         "cleanupDisplay": "none",
@@ -609,31 +705,37 @@
       },
       "playback": {
         "track": {
-          "x": 10.75,
-          "y": 680.359375,
-          "width": 408.5,
+          "x": 20.65625,
+          "y": 680.34375,
+          "width": 388.6875,
           "height": 102.515625
         },
         "next": {
-          "x": 73.09375,
-          "y": 787.53125,
-          "width": 283.8125,
+          "x": 79.984375,
+          "y": 787.515625,
+          "width": 270.03125,
           "height": 68.03125
         },
         "cleanup": "block",
         "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "endedPlayback": {
+          "ended": true,
+          "paused": true,
+          "currentTime": 45.348583,
+          "duration": 45.348583
+        },
         "after": {
           "track": null,
           "listen": {
-            "x": 10.75,
-            "y": 680.359375,
-            "width": 408.5,
+            "x": 20.65625,
+            "y": 680.34375,
+            "width": 388.6875,
             "height": 102.515625
           },
           "next": {
-            "x": 73.09375,
-            "y": 787.53125,
-            "width": 283.8125,
+            "x": 79.984375,
+            "y": 787.515625,
+            "width": 270.03125,
             "height": 68.03125
           },
           "cleanupDisplay": "none"
@@ -641,7 +743,13 @@
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
-        "posterFit": "fill",
+        "posterFit": "contain",
+        "posterBox": {
+          "x": 13.22435188293457,
+          "y": 6.363953590393066,
+          "width": 403.55126953125,
+          "height": 919.2721557617188
+        },
         "labels": [
           "Special Menu",
           "Before / After",

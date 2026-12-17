@@ -111,6 +111,7 @@ function visible(element) {
             active: screen.classList.contains("is-active"),
             imageSrc: poster?.getAttribute("src") || "",
             imageNatural: poster ? { width: poster.naturalWidth, height: poster.naturalHeight } : null,
+            posterBox: rect(poster),
             posterFit: poster ? getComputedStyle(poster).objectFit : "",
             referenceAssetInDom: Boolean(image),
             cards: screen.querySelectorAll(".adaptive-showcase-card").length,
@@ -127,7 +128,8 @@ function visible(element) {
         assert.equal(presentation.cards, 0, `${language}/${viewport.id}: the rejected three-card presentation must not return`);
         assert.ok(presentation.imageSrc.includes(language === "en" ? "assets/images/en/presentation-resto-en.webp" : "assets/images/presentation-resto.webp"), `${language}/${viewport.id}: localized presentation artwork`);
         assert.deepEqual(presentation.imageNatural, { width: 831, height: 1893 });
-        assert.equal(presentation.posterFit, "fill");
+        assert.equal(presentation.posterFit, "contain");
+        assert.ok(presentation.posterBox && Math.abs((presentation.posterBox.width / presentation.posterBox.height) - (831 / 1893)) < 0.002, `${language}/${viewport.id}: the presentation poster must keep its native aspect ratio`);
         assert.equal(presentation.referenceAssetInDom, false, "the visible poster is the live presentation artwork, not a hidden duplicate");
         assert.ok(presentation.listen && presentation.listen.width > 0 && presentation.listen.height > 0);
         assert.ok(presentation.next && presentation.next.width > 0 && presentation.next.height > 0);
@@ -155,16 +157,19 @@ function visible(element) {
         assert.ok(during.next && Math.abs(during.next.x - presentation.next.x) < 1 && Math.abs(during.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must not move when playback starts`);
         assert.ok(during.activeVoice.some((source) => source.includes(voiceFile)));
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation-playing.png`), animations: "disabled" });
-        // Exercise the native ended transition for the capture state as well:
-        // the actual audio start was verified above, then the real handler is
-        // invoked through the media element's ended event (not a UI click).
-        await page.evaluate(() => {
-          const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-resto"));
-          if (audio) {
-            audio.pause();
-            audio.dispatchEvent(new Event("ended"));
-          }
-        });
+        // Let the real narration reach its native end. No pause, seek or
+        // synthetic ended event is used: this proves the voice can play
+        // naturally through the complete existing MP3 before the UI restores
+        // the listen button.
+        await page.waitForFunction((expected) => {
+          const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes(expected));
+          return Boolean(audio && audio.ended && Number.isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration - 0.25);
+        }, voiceFile, { timeout: 120000 });
+        const endedPlayback = await page.evaluate((expected) => {
+          const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes(expected));
+          return audio ? { ended: audio.ended, paused: audio.paused, currentTime: audio.currentTime, duration: audio.duration } : null;
+        }, voiceFile);
+        assert.ok(endedPlayback?.ended && endedPlayback.duration > 0 && endedPlayback.currentTime >= endedPlayback.duration - 0.25, `${language}/${viewport.id}: the existing narration must reach its native end`);
         await page.waitForFunction(() => document.querySelector("#resto-track")?.hidden === true);
         const after = await page.evaluate(() => {
           const rect = (element) => { const value = element?.getBoundingClientRect(); return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null; };
@@ -193,6 +198,7 @@ function visible(element) {
             active: screen.classList.contains("is-active"),
             posterSrc: poster?.getAttribute("src") || "",
             posterNatural: poster ? { width: poster.naturalWidth, height: poster.naturalHeight } : null,
+            posterBox: rect(poster),
             posterFit: poster ? getComputedStyle(poster).objectFit : "",
             cards: screen.querySelectorAll(".adaptive-showcase-card,.adaptive-template-choice").length,
             labels: choices.map((button) => button.getAttribute("aria-label")),
@@ -203,7 +209,8 @@ function visible(element) {
         assert.equal(formats.active, true);
         assert.ok(formats.posterSrc.includes(language === "en" ? "assets/images/en/formats-resto-en.webp" : "assets/images/formats-resto.webp"), `${language}/${viewport.id}: localized formats artwork`);
         assert.deepEqual(formats.posterNatural, { width: 831, height: 1893 });
-        assert.equal(formats.posterFit, "fill");
+        assert.equal(formats.posterFit, "contain");
+        assert.ok(formats.posterBox && Math.abs((formats.posterBox.width / formats.posterBox.height) - (831 / 1893)) < 0.002, `${language}/${viewport.id}: the formats poster must keep its native aspect ratio`);
         assert.equal(formats.cards, 0, `${language}/${viewport.id}: the adaptive format cards must not replace the official planche`);
         assert.deepEqual(formats.labels, formatLabels[language]);
         assert.deepEqual(formats.cropSources, cropSources);
@@ -227,8 +234,8 @@ function visible(element) {
           language,
           viewport: viewport.id,
           presentation,
-          playback: { track: during.track, next: during.next, cleanup: during.cleanupDisplay, voice: voiceFile, after },
-          formats: { posterSrc: formats.posterSrc, posterFit: formats.posterFit, labels: formats.labels, cropSources: formats.cropSources, choices: formats.choices.map((choice) => choice.code) },
+          playback: { track: during.track, next: during.next, cleanup: during.cleanupDisplay, voice: voiceFile, endedPlayback, after },
+          formats: { posterSrc: formats.posterSrc, posterFit: formats.posterFit, posterBox: formats.posterBox, labels: formats.labels, cropSources: formats.cropSources, choices: formats.choices.map((choice) => choice.code) },
           selected,
           errors,
         });

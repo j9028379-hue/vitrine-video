@@ -31,7 +31,7 @@ Le parcours à utiliser est `restauration-flow/` :
 4. `formats-resto.webp` / `formats-resto-en.webp` ;
 5. quatre formats existants `Plat du jour`, `Avant / Après`, `Ton savoir-faire`, `Ta promo` — et leurs libellés anglais — avec les crops `resto-1.webp` à `resto-4.webp`.
 
-L'audit `restauration-flow/restauration-flow-audit.json`, produit par `tools/test_v10_resto_flow.cjs`, couvre français et anglais aux viewports `320×640`, `360×800` et `430×932`. Il vérifie l'absence de cartes adaptatives dans la présentation, le chargement des planches, la voix, le remplacement du bouton d'écoute par le lecteur, le retour après `ended`, la stabilité de `Suivant`, les quatre choix et la transition vers `s-montre` avec le bon `state.format`.
+L'audit `restauration-flow/restauration-flow-audit.json`, produit par `tools/test_v10_resto_flow.cjs`, couvre français et anglais aux viewports `320×640`, `360×800` et `430×932`. Il vérifie l'absence de cartes adaptatives dans la présentation, le chargement proportionnel des planches officielles (`object-fit: contain` et ratio natif `831×1893`), la voix existante jusqu'à sa fin native, le remplacement du bouton d'écoute par le lecteur, le retour après `ended`, l'identité et la stabilité de `Suivant`, les quatre choix et la transition vers `s-montre` avec le bon `state.format`.
 
 La variante compacte à trois cartes est **explicitement rejetée**. L'ancien audit `coiffeur-adaptation/restauration-readability-audit.*` est désormais marqué historique/invalide et ne doit pas être cité comme validation.
 
