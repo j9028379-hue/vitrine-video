@@ -748,7 +748,15 @@
     const main=page.querySelector(".adaptive-beauty-viewport");
     if(header)header.hidden=true;
     if(footer)footer.hidden=true;
-    if(main)main.className="adaptive-beauty-viewport";
+    if(main){
+      main.className="adaptive-beauty-viewport";
+      // Coiffeur's approved reference is wider than a portrait phone viewport.
+      // Keep the poster itself at contain scale and fill only the otherwise empty
+      // viewport bands with a non-interactive, low-contrast extension of the same
+      // existing artwork. This avoids stretching or cutting the presenter, decor,
+      // printed buttons, or the live controls.
+      main.classList.toggle("adaptive-beauty-coiffeur-fill",specialty==="coiffeur");
+    }
     const posterLayout={
       coiffeur:{src:"assets/images/presentation-references/coiffeur-fr.webp",ratio:768/1376,back:[3.1,4.2,9.4,5.0],badge:[17.3,43.2,48.0,7.7],message:[47.0,46.5,51.5,28.0],audio:[75.7,7.8,84.5,10.4],next:[87.6,22.8,54.5,5.8]},
       // The flattened speech bubble overlaps the stylist's hands and clothing.

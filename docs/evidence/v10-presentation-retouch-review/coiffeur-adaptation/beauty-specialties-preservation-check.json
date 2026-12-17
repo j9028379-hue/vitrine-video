@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "test": "direct browser route across 320x640 and 430x932",
+  "result": "pass",
+  "specialties": {
+    "coiffeur": {
+      "class": "adaptive-beauty-viewport adaptive-beauty-coiffeur-fill",
+      "asset": "assets/images/presentation-references/coiffeur-fr.webp",
+      "foregroundRatio": 0.55814,
+      "controlsInsideForegroundFrame": true
+    },
+    "coiffeuse": {
+      "class": "adaptive-beauty-viewport",
+      "asset": "assets/images/presentation-references/coiffeuse-fr.webp",
+      "foregroundRatio": 0.46316,
+      "controlsInsideForegroundFrame": true,
+      "coiffeurFillClassAbsent": true
+    },
+    "estheticienne": {
+      "class": "adaptive-beauty-viewport",
+      "asset": "assets/images/presentation-references/estheticienne-fr.webp",
+      "foregroundRatio": 0.46316,
+      "controlsInsideForegroundFrame": true,
+      "coiffeurFillClassAbsent": true
+    }
+  },
+  "javascriptErrors": [],
+  "additionalRegression": "npm run test:v10-native-flow passed"
+}
