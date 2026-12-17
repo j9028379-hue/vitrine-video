@@ -566,6 +566,10 @@
         next.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
         restoPosterFrame.appendChild(next);
       }
+      const posterCleanup=document.createElement("span");
+      posterCleanup.className="adaptive-resto-poster-cleanup";
+      posterCleanup.setAttribute("aria-hidden","true");
+      restoPosterFrame.appendChild(posterCleanup);
     }else{
       let beautyAudioSlot=null;
       if(audio){

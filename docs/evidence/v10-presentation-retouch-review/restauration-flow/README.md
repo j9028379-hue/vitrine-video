@@ -12,10 +12,10 @@ Cette série montre le parcours réel, atteint depuis le secteur Restauration, s
 
 ## Captures
 
-- Français : les séries `fr-320x640-*`, `fr-360x800-*` et `fr-430x932-*` pour présentation, lecture et formats.
-- Anglais : les séries `en-320x640-*`, `en-360x800-*` et `en-430x932-*` pour présentation, lecture et formats.
+- Français : les séries `fr-320x640-*`, `fr-360x800-*` et `fr-430x932-*` pour présentation, lecture, retour après écoute et formats.
+- Anglais : les séries `en-320x640-*`, `en-360x800-*` et `en-430x932-*` pour présentation, lecture, retour après écoute et formats.
 
-Les captures `*-presentation-playing.png` montrent le lecteur live pendant la lecture. Le contrôle `Suivant` reste séparé et atteignable ; son emplacement reste fixe avant et pendant la lecture.
+Les captures `*-presentation-playing.png` montrent le lecteur live pendant la lecture ; `*-presentation-after.png` montre le retour du bouton d'écoute après `ended`. Le contrôle `Suivant` reste séparé et atteignable ; son emplacement reste fixe avant, pendant et après la lecture.
 
 ## Audit machine-readable
 

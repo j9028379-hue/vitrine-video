@@ -117,6 +117,7 @@ function visible(element) {
             back: rect(screen.querySelector("#resto-back")),
             listen: rect(audio),
             next: rect(next),
+            cleanupDisplay: getComputedStyle(screen.querySelector(".adaptive-resto-poster-cleanup")).display,
             listenLabel: audio?.getAttribute("aria-label"),
             nextLabel: next?.getAttribute("aria-label"),
             nextText: next?.innerText,
@@ -130,6 +131,7 @@ function visible(element) {
         assert.equal(presentation.referenceAssetInDom, false, "the visible poster is the live presentation artwork, not a hidden duplicate");
         assert.ok(presentation.listen && presentation.listen.width > 0 && presentation.listen.height > 0);
         assert.ok(presentation.next && presentation.next.width > 0 && presentation.next.height > 0);
+        assert.equal(presentation.cleanupDisplay, "none", `${language}/${viewport.id}: the poster cleanup must stay hidden before playback`);
         assert.equal(presentation.listenLabel, language === "en" ? "Play the explanations" : "Lire les explications");
         assert.equal(presentation.nextLabel, language === "en" ? "Next" : "Suivant");
         assert.match(presentation.nextText, language === "en" ? /Next/ : /Suivant/);
@@ -144,13 +146,40 @@ function visible(element) {
           return {
           track: rect(document.querySelector("#resto-track")),
           next: rect(document.querySelector("#resto-next")),
+          cleanupDisplay: getComputedStyle(document.querySelector("#s-presentation-resto .adaptive-resto-poster-cleanup")).display,
           activeVoice: window.__reviewAudios.filter((audio) => !audio.paused).map((audio) => audio.currentSrc),
           };
         });
         assert.ok(during.track && during.track.width > 0 && during.track.height > 0);
+        assert.equal(during.cleanupDisplay, "block", `${language}/${viewport.id}: the poster cleanup must be active only during playback`);
         assert.ok(during.next && Math.abs(during.next.x - presentation.next.x) < 1 && Math.abs(during.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must not move when playback starts`);
         assert.ok(during.activeVoice.some((source) => source.includes(voiceFile)));
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation-playing.png`), animations: "disabled" });
+        // Exercise the native ended transition for the capture state as well:
+        // the actual audio start was verified above, then the real handler is
+        // invoked through the media element's ended event (not a UI click).
+        await page.evaluate(() => {
+          const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-resto"));
+          if (audio) {
+            audio.pause();
+            audio.dispatchEvent(new Event("ended"));
+          }
+        });
+        await page.waitForFunction(() => document.querySelector("#resto-track")?.hidden === true);
+        const after = await page.evaluate(() => {
+          const rect = (element) => { const value = element?.getBoundingClientRect(); return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null; };
+          return {
+            track: document.querySelector("#resto-track")?.hidden ? null : rect(document.querySelector("#resto-track")),
+            listen: rect(document.querySelector("#resto-pres-hot")),
+            next: rect(document.querySelector("#resto-next")),
+            cleanupDisplay: getComputedStyle(document.querySelector("#s-presentation-resto .adaptive-resto-poster-cleanup")).display,
+          };
+        });
+        assert.equal(after.track, null, `${language}/${viewport.id}: the live reader must hide after ended`);
+        assert.equal(after.cleanupDisplay, "none", `${language}/${viewport.id}: the poster cleanup must hide after ended`);
+        assert.ok(after.listen && after.listen.width > 0 && after.listen.height > 0, `${language}/${viewport.id}: the listen control must return after ended`);
+        assert.ok(after.next && Math.abs(after.next.x - presentation.next.x) < 1 && Math.abs(after.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must remain fixed after ended`);
+        await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation-after.png`), animations: "disabled" });
         await page.evaluate(() => window.__vitrineStopSpokenAudio?.());
 
         await page.locator("#resto-next").click();
@@ -198,7 +227,7 @@ function visible(element) {
           language,
           viewport: viewport.id,
           presentation,
-          playback: { track: during.track, next: during.next, voice: voiceFile },
+          playback: { track: during.track, next: during.next, cleanup: during.cleanupDisplay, voice: voiceFile, after },
           formats: { posterSrc: formats.posterSrc, posterFit: formats.posterFit, labels: formats.labels, cropSources: formats.cropSources, choices: formats.choices.map((choice) => choice.code) },
           selected,
           errors,

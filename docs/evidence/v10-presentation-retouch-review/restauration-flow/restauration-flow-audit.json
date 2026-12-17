@@ -27,11 +27,12 @@
           "height": 70.390625
         },
         "next": {
-          "x": 48,
+          "x": 54.390625,
           "y": 540.796875,
-          "width": 249.609375,
-          "height": 51.1875
+          "width": 211.21875,
+          "height": 46.71875
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Lire les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
@@ -44,12 +45,29 @@
           "height": 70.390625
         },
         "next": {
-          "x": 48,
+          "x": 54.390625,
           "y": 540.796875,
-          "width": 249.609375,
-          "height": 51.1875
+          "width": 211.21875,
+          "height": 46.71875
         },
-        "voice": "/assets/audio/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 8,
+            "y": 467.1875,
+            "width": 304,
+            "height": 70.390625
+          },
+          "next": {
+            "x": 54.390625,
+            "y": 540.796875,
+            "width": 211.21875,
+            "height": 46.71875
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
@@ -123,11 +141,12 @@
           "height": 88
         },
         "next": {
-          "x": 54,
+          "x": 61.1875,
           "y": 676,
-          "width": 280.8125,
-          "height": 64
+          "width": 237.625,
+          "height": 58.390625
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Lire les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
@@ -140,12 +159,29 @@
           "height": 88
         },
         "next": {
-          "x": 54,
+          "x": 61.1875,
           "y": 676,
-          "width": 280.8125,
-          "height": 64
+          "width": 237.625,
+          "height": 58.390625
         },
-        "voice": "/assets/audio/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 9,
+            "y": 584,
+            "width": 342,
+            "height": 88
+          },
+          "next": {
+            "x": 61.1875,
+            "y": 676,
+            "width": 237.625,
+            "height": 58.390625
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
@@ -219,11 +255,12 @@
           "height": 102.515625
         },
         "next": {
-          "x": 64.5,
+          "x": 73.09375,
           "y": 787.53125,
-          "width": 335.40625,
-          "height": 74.546875
+          "width": 283.8125,
+          "height": 68.03125
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Lire les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
@@ -236,12 +273,29 @@
           "height": 102.515625
         },
         "next": {
-          "x": 64.5,
+          "x": 73.09375,
           "y": 787.53125,
-          "width": 335.40625,
-          "height": 74.546875
+          "width": 283.8125,
+          "height": 68.03125
         },
-        "voice": "/assets/audio/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 10.75,
+            "y": 680.359375,
+            "width": 408.5,
+            "height": 102.515625
+          },
+          "next": {
+            "x": 73.09375,
+            "y": 787.53125,
+            "width": 283.8125,
+            "height": 68.03125
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/formats-resto.webp?v=1796808398",
@@ -315,11 +369,12 @@
           "height": 70.390625
         },
         "next": {
-          "x": 48,
+          "x": 54.390625,
           "y": 540.796875,
-          "width": 249.609375,
-          "height": 51.1875
+          "width": 211.21875,
+          "height": 46.71875
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Play the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
@@ -332,12 +387,29 @@
           "height": 70.390625
         },
         "next": {
-          "x": 48,
+          "x": 54.390625,
           "y": 540.796875,
-          "width": 249.609375,
-          "height": 51.1875
+          "width": 211.21875,
+          "height": 46.71875
         },
-        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 8,
+            "y": 467.1875,
+            "width": 304,
+            "height": 70.390625
+          },
+          "next": {
+            "x": 54.390625,
+            "y": 540.796875,
+            "width": 211.21875,
+            "height": 46.71875
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
@@ -411,11 +483,12 @@
           "height": 88
         },
         "next": {
-          "x": 54,
+          "x": 61.1875,
           "y": 676,
-          "width": 280.8125,
-          "height": 64
+          "width": 237.625,
+          "height": 58.390625
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Play the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
@@ -428,12 +501,29 @@
           "height": 88
         },
         "next": {
-          "x": 54,
+          "x": 61.1875,
           "y": 676,
-          "width": 280.8125,
-          "height": 64
+          "width": 237.625,
+          "height": 58.390625
         },
-        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 9,
+            "y": 584,
+            "width": 342,
+            "height": 88
+          },
+          "next": {
+            "x": 61.1875,
+            "y": 676,
+            "width": 237.625,
+            "height": 58.390625
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
@@ -507,11 +597,12 @@
           "height": 102.515625
         },
         "next": {
-          "x": 64.5,
+          "x": 73.09375,
           "y": 787.53125,
-          "width": 335.40625,
-          "height": 74.546875
+          "width": 283.8125,
+          "height": 68.03125
         },
+        "cleanupDisplay": "none",
         "listenLabel": "Play the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
@@ -524,12 +615,29 @@
           "height": 102.515625
         },
         "next": {
-          "x": 64.5,
+          "x": 73.09375,
           "y": 787.53125,
-          "width": 335.40625,
-          "height": 74.546875
+          "width": 283.8125,
+          "height": 68.03125
         },
-        "voice": "/assets/audio/en/vo-secteur-resto.mp3"
+        "cleanup": "block",
+        "voice": "/assets/audio/en/vo-secteur-resto.mp3",
+        "after": {
+          "track": null,
+          "listen": {
+            "x": 10.75,
+            "y": 680.359375,
+            "width": 408.5,
+            "height": 102.515625
+          },
+          "next": {
+            "x": 73.09375,
+            "y": 787.53125,
+            "width": 283.8125,
+            "height": 68.03125
+          },
+          "cleanupDisplay": "none"
+        }
       },
       "formats": {
         "posterSrc": "assets/images/en/formats-resto-en.webp?v=1797210000",
