@@ -751,11 +751,11 @@
     if(main){
       main.className="adaptive-beauty-viewport";
       // Coiffeur's approved reference is wider than a portrait phone viewport.
-      // Keep the poster itself at contain scale and fill only the otherwise empty
-      // viewport bands with a non-interactive, low-contrast extension of the same
-      // existing artwork. This avoids stretching or cutting the presenter, decor,
-      // printed buttons, or the live controls.
-      main.classList.toggle("adaptive-beauty-coiffeur-fill",specialty==="coiffeur");
+      // Use the same full-height, responsive composition as the other validated
+      // beauty presentations. The foreground keeps its natural aspect ratio; only
+      // the non-essential outer side margins are outside the safe viewport, while
+      // the live controls cover the flattened controls at their responsive positions.
+      main.classList.toggle("adaptive-beauty-coiffeur-cover",specialty==="coiffeur");
     }
     const posterLayout={
       coiffeur:{src:"assets/images/presentation-references/coiffeur-fr.webp",ratio:768/1376,back:[3.1,4.2,9.4,5.0],badge:[17.3,43.2,48.0,7.7],message:[47.0,46.5,51.5,28.0],audio:[75.7,7.8,84.5,10.4],next:[87.6,22.8,54.5,5.8]},
@@ -768,6 +768,19 @@
     }[specialty]||null;
     const mascot=page.querySelector(".adaptive-beauty-mascot");
     const stage=page.querySelector(".adaptive-beauty-poster-frame");
+    if(stage&&specialty==="coiffeur"){
+      let coverMask=stage.querySelector(".adaptive-beauty-cover-mask");
+      if(!coverMask){
+        coverMask=document.createElement("div");
+        coverMask.className="adaptive-beauty-cover-mask";
+        ["back","badge","message","audio","next"].forEach(part=>{
+          const piece=document.createElement("span");
+          piece.dataset.coverPart=part;
+          coverMask.appendChild(piece);
+        });
+        stage.appendChild(coverMask);
+      }
+    }else stage?.querySelector(".adaptive-beauty-cover-mask")?.remove();
     if(mascot&&posterLayout){
       mascot.dataset.imgFr=posterLayout.src;
       mascot.dataset.imgEn=posterLayout.src;

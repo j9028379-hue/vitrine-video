@@ -1,31 +1,31 @@
-# Coiffeur — diagnostic direct application et adaptation responsive
+# Coiffeur — adaptation plein écran responsive
 
 Date de vérification : 2026-11-25.
 
-## Diagnostic avant correction
+## Diagnostic
 
-La comparaison a été faite sur le rendu direct de `s-presentation-beaute`, avec la route Coiffeur et l'image de référence existante `coiffeur-fr.webp`, et non uniquement sur la planche comparative.
+Le rendu direct de l'application confirmait que les bandes blanches existaient dans `s-presentation-beaute` : elles n'étaient pas seulement un effet de la planche comparative. Elles provenaient du ratio de l'affiche Coiffeur (`768/1376 = 0,55814`), plus large que les ratios des téléphones portrait.
 
-| Rendu direct avant correction | Limite du viewport | Cadre poster conservé | Bande haute | Bande basse |
-|---|---:|---:|---:|---:|
-| petit téléphone | 320 × 640 | 318,74 × 571,07 | 34,47 px | 34,46 px |
-| grand téléphone | 430 × 932 | 427,88 × 766,60 | 82,70 px | 82,70 px |
+## Adaptation appliquée
 
-Conclusion : les bandes étaient bien présentes dans l'application. Elles ne provenaient donc pas seulement de la planche comparative. Elles étaient la conséquence du mode `contain` appliqué à l'affiche complète : le ratio de référence Coiffeur est `768/1376 = 0,55814`, plus large que les ratios des deux téléphones (`0,5` et `0,4614`). Agrandir l'affiche jusqu'à la hauteur complète aurait nécessairement coupé les bords latéraux ou déformé l'affiche.
+Coiffeur utilise maintenant la même logique de composition plein écran que les présentations beauté validées :
 
-## Correction appliquée
+- le cadre utilise la hauteur sûre disponible du viewport ;
+- l'image de référence reste naturelle (`object-fit: cover`, sans déformation) ;
+- le point focal responsive conserve le visage, le torse, les mains et le décor central du coiffeur ;
+- les commandes DOM réelles remplacent les contrôles aplatis à leur nouvelle position responsive ;
+- des masques de composition non interactifs empêchent les anciens textes/boutons aplatis de dépasser autour des contrôles réels ;
+- aucune bande blanche ni extension floue n'est utilisée ;
+- aucun asset de référence n'a été régénéré ou modifié.
 
-- L'affiche de premier plan reste l'asset de référence existant, à son ratio exact, centrée dans la hauteur réellement disponible.
-- Aucun personnage, décor, texte imprimé, contrôle audio ou bouton `Suivant` n'est coupé ou étiré.
-- Les bandes résiduelles sont remplacées seulement pour Coiffeur par un remplissage visuel non interactif, flouté et peu contrasté, dérivé du même asset existant. Il ne remplace pas l'affiche de premier plan et n'est pas cliquable.
-- Coiffeuse et Esthéticienne ne reçoivent pas cette classe ni ce remplissage : leurs présentations et leurs assets restent inchangés.
-- Aucun fichier image de référence n'a été modifié.
+Le compromis géométrique nécessaire pour supprimer les bandes est limité aux marges latérales extérieures de l'affiche, qui sortent légèrement du viewport lorsque l'affiche est adaptée à la hauteur. Les éléments importants et les commandes fonctionnelles restent visibles dans les deux formats contrôlés.
 
 ## Preuves après correction
 
-- `320x640-coiffeur-fill-idle.png`
-- `430x932-coiffeur-fill-idle.png`
-- `320x640-coiffeur-fill-playing.png`
-- `430x932-coiffeur-fill-playing.png`
-- `coiffeur-height-fit-small-large.png` — comparaison petit/grand téléphone avec la limite exacte du viewport matérialisée en orange.
-- `coiffeur-fill-report.json` — mesures DOM avant lecture et pendant lecture.
+- `320x640-coiffeur-cover-idle.png`
+- `320x640-coiffeur-cover-playing.png`
+- `430x932-coiffeur-cover-idle.png`
+- `430x932-coiffeur-cover-playing.png`
+- `coiffeur-height-cover-small-large.png` — comparaison petit/grand téléphone avec la limite exacte du viewport matérialisée en orange.
+- `coiffeur-cover-report.json` — mesures DOM et vérifications de géométrie.
+- `beauty-specialties-preservation-check.json` — Coiffeuse et Esthéticienne vérifiées sans la classe Coiffeur.

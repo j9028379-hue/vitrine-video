@@ -192,14 +192,23 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
    by matching live text and actual controls at the poster's original coordinates. */
 #s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation.adaptive-beauty-poster-mode { display:block; overflow:hidden; background:#FFF9F6; }
 #s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; }
-/* Coiffeur's approved 768×1376 reference is wider than both tested phone
-   viewports. The poster remains contain-sized and pixel-accurate; only its
-   otherwise empty top/bottom bands receive a subtle extension of that same
-   existing artwork, so no presenter, decor, printed button or live control is
-   stretched or cropped. */
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-fill::before { position:absolute; z-index:0; inset:-4%; display:block; content:""; background-image:linear-gradient(rgba(255,249,246,.18),rgba(255,249,246,.18)),url("assets/images/presentation-references/coiffeur-fr.webp"); background-position:center; background-size:cover; filter:blur(24px) saturate(.88); opacity:.9; transform:scale(1.04); pointer-events:none; }
+/* Coiffeur's approved 768×1376 reference is wider than a portrait phone.
+   Follow the validated beauty treatment: use the safe viewport height, preserve
+   the image ratio with cover scaling, and let the real controls replace the
+   flattened controls at responsive positions. No background copy, blur, or
+   stretched foreground asset is used. */
 #s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-poster-frame { position:absolute; z-index:1; top:50%; left:50%; width:min(100vw,calc(100dvh * var(--poster-aspect,.46))); height:auto; max-height:100dvh; aspect-ratio:var(--poster-aspect,.46); overflow:hidden; transform:translate(-50%,-50%); background:#FFF9F6; }
 #s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-mascot { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; object-position:center; }
+#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover { background:#FFF9F6; }
+#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover .adaptive-beauty-poster-frame { top:0; left:0; width:100%; height:100%; max-height:none; aspect-ratio:auto; transform:none; }
+#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover .adaptive-beauty-mascot { object-fit:cover; object-position:18% center; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask { position:absolute; z-index:3; inset:0; display:block; pointer-events:none; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part] { position:absolute; display:block; pointer-events:none; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="back"] { top:1%; left:4%; width:14%; height:7%; border-radius:50%; background:#fff; box-shadow:-16px 0 0 -8px #fff,0 5px 14px rgba(20,38,93,.12); }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="badge"] { top:16.5%; left:40%; width:60%; height:9.5%; border-radius:999px; background:linear-gradient(105deg,#FF9B0A,#F04400); }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="message"] { top:46.5%; left:43%; width:60%; height:29%; border-radius:44% 40% 34% 40% / 17% 19% 18% 22%; background:#FFF9EC; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="audio"] { top:75%; left:0; width:100%; height:12%; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="next"] { top:86%; left:15%; width:76%; height:9%; border-radius:999px; background:linear-gradient(180deg,#1765C9 0%,#0B2F96 100%); }
 #s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-presentation-printed-pointer-mask { display:none!important; }
 #s-presentation-beaute .adaptive-beauty-poster-mode > .adaptive-header[hidden],
 #s-presentation-beaute .adaptive-beauty-poster-mode > .adaptive-footer[hidden] { display:none!important; }
@@ -230,6 +239,13 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-beauty-blue-next svg { color:#fff; }
 #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next .adaptive-action-label { font-style:italic; }
 #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next svg { position:absolute; right:12%; display:block!important; width:clamp(20px,6vw,30px); height:clamp(20px,6vw,30px); margin:0; color:#F45100; }
+/* Cover mode keeps the live replacements above the printed controls that may
+   have moved with the safe horizontal crop. */
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-presentation-badge,
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-presentation-message { z-index:4; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-audio-slot { z-index:6; left:4%; width:92%; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover #beaute-pres-next.adaptive-secondary { z-index:6; left:19%!important; width:62%!important; }
+#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-back { z-index:7; }
 /* Secondary specialties use clean presenter crops with independent live layout.
    Header and footer remain in normal flow, so the audio and Next hit areas cannot
    collide as the viewport shrinks. */

@@ -4,9 +4,9 @@
   "result": "pass",
   "specialties": {
     "coiffeur": {
-      "class": "adaptive-beauty-viewport adaptive-beauty-coiffeur-fill",
+      "class": "adaptive-beauty-viewport adaptive-beauty-coiffeur-cover",
       "asset": "assets/images/presentation-references/coiffeur-fr.webp",
-      "foregroundRatio": 0.55814,
+      "foregroundObjectFit": "cover",
       "controlsInsideForegroundFrame": true
     },
     "coiffeuse": {
@@ -14,16 +14,16 @@
       "asset": "assets/images/presentation-references/coiffeuse-fr.webp",
       "foregroundRatio": 0.46316,
       "controlsInsideForegroundFrame": true,
-      "coiffeurFillClassAbsent": true
+      "coiffeurCoverClassAbsent": true
     },
     "estheticienne": {
       "class": "adaptive-beauty-viewport",
       "asset": "assets/images/presentation-references/estheticienne-fr.webp",
       "foregroundRatio": 0.46316,
       "controlsInsideForegroundFrame": true,
-      "coiffeurFillClassAbsent": true
+      "coiffeurCoverClassAbsent": true
     }
   },
   "javascriptErrors": [],
-  "additionalRegression": "npm run test:v10-native-flow passed"
+  "additionalRegression": "npm run test:v10-native-flow passed after this cover-only revision"
 }
