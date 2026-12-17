@@ -3752,7 +3752,7 @@ html.is-native-app .caption{display:none;}
           : `<div class="guide-scene-image" id="guide-scene-image"><div class="guide-scene-pending" role="img" aria-label="${fr?"Image de la scène à venir":"Scene image coming soon"}">${fr?"Image de la scène à venir — en attente de l'image fournie":"Scene image coming soon — awaiting the provided image"}</div></div>`);
       const audioBlock=audioSrc
         ? `<section class="guide-audio-panel" aria-label="${fr?"Voix off du guide":"Voice-over guide"}">
-          <audio id="guide-audio" preload="metadata" src="${audioSrc}"></audio>
+          <audio id="guide-audio" preload="auto" src="${audioSrc}"></audio>
           <button class="guide-audio-button" id="guide-audio-toggle" type="button" aria-pressed="false"><span id="guide-audio-icon">${playIcon}</span><span id="guide-audio-label">${audioLabel}</span></button>
           <div class="guide-audio-transport" id="guide-audio-transport" hidden>
             <button class="guide-audio-skip" id="guide-audio-back" type="button" aria-label="${fr?"Reculer de dix secondes":"Back ten seconds"}">−10</button>
