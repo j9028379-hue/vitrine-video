@@ -1,10 +1,10 @@
 # Revue publique des écrans V10 — série de validation
 
-> **Statut : première correction de l’écran A à examiner; aucune approbation d’écran enregistrée.** Toutes les nouvelles captures sont des rendus Chromium/Playwright à tailles mobiles émulées — **pas des captures Android**. Cette correction n’a pas lancé de compilation.
+> **Statut actuel : les trois présentations beauté (Coiffeur, Coiffeuse, Esthéticienne), y compris le compromis de la bulle, sont validées visuellement par l’utilisateur.** Toutes les nouvelles captures restent des rendus Chromium/Playwright à tailles mobiles émulées — **pas des captures Android**. Aucune compilation finale n’a été lancée.
 >
 > Les images n’incluent pas de vidéo tournée ni de données personnelles. Chaque PNG est statique; le prototype HTML conserve de vrais boutons et commandes audio distincts, mais cette galerie n’est pas une démo web interactive. GitHub Pages n’est pas configuré.
 >
-> **Périmètre de cette mise à jour : A seulement.** Les images B, C, D, E, la scène 1 et le résultat plus bas restent des références antérieures, pas des corrections ni des écrans validés. Le choix du secteur Commerce est laissé intact.
+> Cette page conserve les états historiques et les limites de preuve des écrans A à E. L’audit responsive global des autres écrans est maintenu dans `README.md` et `audit-results.txt` de ce dossier; les captures beauté post-correction et les liens Drive accessibles sont dans `../v10-presentation-retouch-review/`.
 
 ## A — Accueil et présentation après choix de langue
 
@@ -75,5 +75,5 @@ Les trois états utilisent exactement les mêmes dimensions, échelle CSS 1, lan
 - Les interactions doivent encore être examinées sur le prototype avec ses vrais contrôles. Les images PNG seules sont statiques.
 - Le partage Android, le signal de sélection d’application, le rendu natif, la caméra, la vidéo montée et la reprise au retour nécessitent des preuves natives ciblées; ils ne sont pas démontrés par cette galerie.
 - **Compilation automatique constatée sur la galerie précédente :** le push du commit `849bf9c2c169ecc3c0a28a5a902f3c923935328f` a lancé le workflow Beauté T4 (run `49998986820`), qui a réussi ses tests, exécuté `Assemble Release APK` et téléversé une candidate signée par une clé temporaire de vérification CI. Cette candidate n’est pas une livraison approuvée ni une signature de production; elle n’est pas à installer. Le workflow Vitrine Video CI associé (run `49998986839`) a échoué avant l’exécution des jobs, signalé comme problème de fichier workflow.
-- **Garde-fou maintenant ajouté :** les deux workflows ignorent les changements limités à `docs/**`, aux assets de la maquette responsive V10 et aux fichiers de workflow. Les tests/candidates resteront déclenchables manuellement (`workflow_dispatch`) après approbation. Le push de cette correction ne doit donc pas créer de nouvelle candidate.
-- Merci de valider ou annoter **uniquement l’écran A**; les autres corrections resteront en attente. Toute correction A supplémentaire sera remontrée avant de passer à B.
+- **Garde-fou actuel :** les workflows ignorent les changements limités à `docs/**`, aux assets de la maquette responsive V10, aux fichiers de workflow et aux outils d’audit V10 non générateurs d’APK. Les tests/candidates restent déclenchables manuellement (`workflow_dispatch`) après approbation.
+- La validation visuelle beauté est enregistrée dans `../v10-presentation-retouch-review/REVIEW.md`; elle ne remplace ni l’écoute humaine des voix ni un essai Android réel.

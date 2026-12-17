@@ -1,6 +1,8 @@
-# Liens de revue — compromis non validé
+# Liens de revue — présentations beauté validées visuellement
 
 Les captures montrent la référence, puis les états corrigés avant, pendant et après lecture. Pour Coiffeuse et Esthéticienne, le bouton Suivant live reprend le bleu de la référence et couvre le bouton aplati sous-jacent.
+
+**Décision utilisateur : validé visuellement pour Coiffeur, Coiffeuse et Esthéticienne, y compris le compromis de la bulle.** Les originaux de référence restent inchangés. La vérification humaine du contenu des voix reste séparée et n'est pas déclarée par ces captures.
 
 ## Vue d’ensemble
 
@@ -20,8 +22,16 @@ Les captures montrent la référence, puis les états corrigés avant, pendant e
 - [Coiffeuse](comparisons/comparison-430x932-coiffeuse.png)
 - [Esthéticienne](comparisons/comparison-430x932-estheticienne.png)
 
+## Liens Drive accessibles
+
+- [Planche principale — trois spécialités, petits et grands écrans](https://drive.google.com/file/d/18m_W_UnKf7HhsW7ScY7zPnD_gXbOTULn/view?usp=drivesdk)
+- [Vue 320 × 640](https://drive.google.com/file/d/1bUc5_aWapf9zdC0HtXYUMoeOTwN2uQG1/view?usp=drivesdk)
+- [Vue 430 × 932](https://drive.google.com/file/d/1mCEIJiuTu2wt5IQLpayTbepDuYREks9h/view?usp=drivesdk)
+- [Index Drive de la revue](https://drive.google.com/file/d/1VlDMOey3EuinlTK4eh4fKfyQHOrPNA5D/view?usp=drivesdk)
+
 ## Décision
 
-- Le compromis de la bulle reste en attente du contrôle final humain.
+- Le compromis de la bulle est accepté visuellement pour les trois présentations.
 - Les images originales restent intactes.
 - Aucune compilation finale n’a été lancée.
+- La correspondance humaine des voix n'est pas déclarée vérifiée par ce dossier : l'écoute humaine reste à faire séparément.

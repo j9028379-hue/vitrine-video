@@ -1,5 +1,7 @@
 # Revue des retouches — présentations beauté
 
+**Validation visuelle utilisateur : acceptée pour Coiffeur, Coiffeuse et Esthéticienne, y compris le compromis de la bulle.** Cette validation ne constitue ni une écoute humaine des MP3, ni une vérification Android réelle, ni une autorisation de compilation finale.
+
 ## Comparaison à regarder en premier
 
 - `three-specialties-small-large-reference-before-during.png` : Coiffeur, Coiffeuse et Esthéticienne ensemble, en 320×640 et 430×932, avec référence, avant, pendant et après lecture.

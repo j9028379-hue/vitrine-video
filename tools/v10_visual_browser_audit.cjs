@@ -262,6 +262,19 @@ async function main() {
           if (expectedPhotos) {
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).count(), expectedPhotos, `${id} should preserve all reference mockup images`);
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, `${id} mockup crops must remain visible`);
+          } else if (id === "s-presentation-beaute") {
+            // Beauty is intentionally the approved full-poster composition: the
+            // three validated specialties use the reference artwork itself, not
+            // the former invented example-card list.
+            const poster = page.locator("#s-presentation-beaute .adaptive-beauty-poster-frame");
+            const mascot = page.locator("#s-presentation-beaute .adaptive-beauty-mascot");
+            assert.equal(await poster.count(), 1, "beauty presentation must keep one reference poster frame");
+            assert.equal(await mascot.count(), 1, "beauty presentation must keep one reference artwork image");
+            await mascot.evaluate((image) => image.decode());
+            assert.ok(await mascot.evaluate((image) => image.complete && image.naturalWidth > 0), "beauty reference artwork must load");
+            assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 0, "validated beauty presentation must not reintroduce invented example cards");
+            assert.equal(await page.locator("#beaute-pres-hot").isVisible(), true, "beauty presentation must retain its real listen action");
+            assert.equal(await page.locator("#beaute-pres-next").isVisible(), true, "beauty presentation must retain its real next action");
           } else if (id.startsWith("s-presentation-")) {
             const examples = page.locator(`#${id} .adaptive-showcase-card`);
             assert.equal(await examples.count(), 3, `${id} must use separately rendered scene/example cards`);
@@ -275,17 +288,20 @@ async function main() {
             assert.equal(await activeId(), "s-presentation-beaute", "specialty cards must route through the existing selected specialty flow");
           }
         }
-        for (const [specialty, fr, en, expectedPhoto, expectedTemplatePhoto] of [
-          ["coiffeur", "Coiffeur", "Barber", "adaptive-crops/beauty-1.webp", "adaptive-crops/beauty-1.webp"],
-          ["coiffeuse", "Coiffeuse", "Hairdresser", "adaptive-crops/hairdresser-work.webp", "adaptive-crops/hairdresser-work.webp"],
-          ["estheticienne", "Esthéticienne", "Beautician", "adaptive-crops/esthetician-work.webp", "adaptive-crops/esthetician-work.webp"],
+        for (const [specialty, fr, en, badgeFr, badgeEn, expectedPoster, expectedTemplatePhoto] of [
+          ["coiffeur", "Coiffeur", "Barber", "Coiffure", "Hairdressing", "presentation-references/coiffeur-fr.webp", "adaptive-crops/beauty-1.webp"],
+          ["coiffeuse", "Coiffeuse", "Hairdresser", "Coiffure", "Hairdressing", "presentation-references/coiffeuse-fr.webp", "adaptive-crops/hairdresser-work.webp"],
+          ["estheticienne", "Esthéticienne", "Beautician", "Esthétique", "Beauty", "presentation-references/estheticienne-fr.webp", "adaptive-crops/esthetician-work.webp"],
         ]) {
           await goTo("s-specialty");
           await page.locator(`#s-specialty [data-specialty="${specialty}"]`).click();
           assert.equal(await activeId(), "s-presentation-beaute");
           await page.waitForTimeout(50);
-          assert.equal(await page.locator("#s-presentation-beaute .adaptive-category-banner").innerText(), language === "fr" ? fr : en, `${specialty} must be named in the selected-language banner`);
-          assert.ok((await page.locator("#s-presentation-beaute .adaptive-showcase-photo").first().evaluate((node) => getComputedStyle(node).backgroundImage)).includes(expectedPhoto), `${specialty} must display its matching example photo`);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-presentation-badge").innerText(), language === "fr" ? badgeFr : badgeEn, `${specialty} must be named in the selected-language badge`);
+          const posterImage = page.locator("#s-presentation-beaute .adaptive-beauty-mascot");
+          assert.equal(await posterImage.count(), 1, `${specialty} must keep one reference poster image`);
+          assert.ok((await posterImage.getAttribute("src")).includes(expectedPoster), `${specialty} must display its matching reference poster`);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 0, `${specialty} must not reintroduce example cards on the validated poster screen`);
           await snap(`presentation-beaute-${specialty}`);
           await goTo("s-formats-beaute");
           assert.equal(await page.locator("#s-formats-beaute .adaptive-category-banner").innerText(), language === "fr" ? fr : en, `${specialty} template screen must retain its selected specialty label`);
@@ -295,17 +311,20 @@ async function main() {
             : ["Your work", "Show your salon", "Guided salon tour"], "beauty formats must use the official localized labels, never internal template IDs");
           assert.equal(await page.locator("#s-formats-beaute .adaptive-option").evaluateAll((cards) => cards.some((card) => /T[124]/.test(card.innerText))), false, "beauty screen must not display legacy template labels");
           await snap(`formats-beaute-${specialty}`);
-          if (specialty === "coiffeur") {
-            for (const [code, audioName] of [["b1", "vo-presentation-coiffeur.mp3"], ["b2", "vo-presentation-coiffeuse.mp3"], ["b4", "vo-presentation-esth.mp3"]]) {
-              await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
-              await page.waitForTimeout(120);
-              assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}${audioName}`)), `${code} must request its associated official ${language.toUpperCase()} voice`);
-              await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
-            }
-            await page.locator('#s-formats-beaute [data-format="b1"]').click();
-            assert.equal(await activeId(), "s-montre", "one format-card tap must select and continue without a hidden second-tap audio action");
-            assert.equal(await page.evaluate(() => window.__vitrineOfficial.state.format), "b1");
+          const expectedFormatVoice = {
+            coiffeur: "vo-presentation-coiffeur.mp3",
+            coiffeuse: "vo-presentation-coiffeuse.mp3",
+            estheticienne: "vo-presentation-esth.mp3",
+          }[specialty];
+          for (const code of ["b1", "b2", "b4"]) {
+            await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
+            await page.waitForTimeout(120);
+            assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}${expectedFormatVoice}`)), `${specialty}/${code} must request its associated official ${language.toUpperCase()} voice`);
+            await page.locator(`#s-formats-beaute [data-beauty-audio-format="${code}"]`).click();
           }
+          await page.locator('#s-formats-beaute [data-format="b1"]').click();
+          assert.equal(await activeId(), "s-montre", "one format-card tap must select and continue without a hidden second-tap audio action");
+          assert.equal(await page.evaluate(() => window.__vitrineOfficial.state.format), "b1");
         }
 
         await goTo("s-abonnement");
