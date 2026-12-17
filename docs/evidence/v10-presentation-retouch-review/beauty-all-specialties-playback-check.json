@@ -1,0 +1,650 @@
+[
+  {
+    "viewport": "320x640",
+    "specialty": "coiffeur",
+    "category": "Coiffure",
+    "image": "assets/images/presentation-references/coiffeur-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 25.01118278503418,
+          "y": 467.2725830078125,
+          "width": 270.2743835449219,
+          "height": 59.599365234375
+        },
+        "next": {
+          "x": 72.99054718017578,
+          "y": 535.4776000976562,
+          "width": 174.31564331054688,
+          "height": 43.98114013671875
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 24.953125,
+          "y": 467.3359375,
+          "width": 270.390625,
+          "height": 59.625
+        },
+        "next": {
+          "x": 72.953125,
+          "y": 535.5703125,
+          "width": 174.390625,
+          "height": 44
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeur.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.325224,
+            "duration": 12.434292
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 24.953125,
+          "y": 467.3359375,
+          "width": 270.390625,
+          "height": 59.625
+        },
+        "next": {
+          "x": 72.953125,
+          "y": 535.5703125,
+          "width": 174.390625,
+          "height": 44
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeur.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 12.434292,
+            "duration": 12.434292
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  },
+  {
+    "viewport": "320x640",
+    "specialty": "coiffeuse",
+    "category": "Coiffure",
+    "image": "assets/images/presentation-references/coiffeuse-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 18.40793800354004,
+          "y": 489.4717102050781,
+          "width": 284.3551940917969,
+          "height": 78.00985717773438
+        },
+        "next": {
+          "x": 80.31932830810547,
+          "y": 570.0423583984375,
+          "width": 161.42245483398438,
+          "height": 43.9703369140625
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 18.3125,
+          "y": 489.5859375,
+          "width": 284.546875,
+          "height": 78.0625
+        },
+        "next": {
+          "x": 80.265625,
+          "y": 570.2109375,
+          "width": 161.53125,
+          "height": 44
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeuse.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.276424,
+            "duration": 11.6245
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 18.3125,
+          "y": 489.5859375,
+          "width": 284.546875,
+          "height": 78.0625
+        },
+        "next": {
+          "x": 80.265625,
+          "y": 570.2109375,
+          "width": 161.53125,
+          "height": 44
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeuse.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 11.6245,
+            "duration": 11.6245
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  },
+  {
+    "viewport": "320x640",
+    "specialty": "estheticienne",
+    "category": "Esthétique",
+    "image": "assets/images/presentation-references/estheticienne-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 18.451730728149414,
+          "y": 489.4192810058594,
+          "width": 284.26727294921875,
+          "height": 77.98580932617188
+        },
+        "next": {
+          "x": 80.3439712524414,
+          "y": 569.9650268554688,
+          "width": 161.37252807617188,
+          "height": 43.956787109375
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 18.3125,
+          "y": 489.5859375,
+          "width": 284.546875,
+          "height": 78.0625
+        },
+        "next": {
+          "x": 80.265625,
+          "y": 570.2109375,
+          "width": 161.53125,
+          "height": 44
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-esth.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.299952,
+            "duration": 13.035125
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 18.3125,
+          "y": 489.5859375,
+          "width": 284.546875,
+          "height": 78.0625
+        },
+        "next": {
+          "x": 80.265625,
+          "y": 570.2109375,
+          "width": 161.53125,
+          "height": 44
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-esth.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 13.035125,
+            "duration": 13.035125
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  },
+  {
+    "viewport": "430x932",
+    "specialty": "coiffeur",
+    "category": "Coiffure",
+    "image": "assets/images/presentation-references/coiffeur-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 33.609283447265625,
+          "y": 663.8992309570312,
+          "width": 363.1875305175781,
+          "height": 80.074951171875
+        },
+        "next": {
+          "x": 98.08155059814453,
+          "y": 755.5473022460938,
+          "width": 234.24298095703125,
+          "height": 44.6527099609375
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 33.53125,
+          "y": 663.984375,
+          "width": 363.34375,
+          "height": 80.109375
+        },
+        "next": {
+          "x": 98.03125,
+          "y": 755.671875,
+          "width": 234.34375,
+          "height": 44.671875
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeur.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.278385,
+            "duration": 12.434292
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 33.53125,
+          "y": 663.984375,
+          "width": 363.34375,
+          "height": 80.109375
+        },
+        "next": {
+          "x": 98.03125,
+          "y": 755.671875,
+          "width": 234.34375,
+          "height": 44.671875
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeur.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 12.434292,
+            "duration": 12.434292
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  },
+  {
+    "viewport": "430x932",
+    "specialty": "coiffeuse",
+    "category": "Coiffure",
+    "image": "assets/images/presentation-references/coiffeuse-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 9.591316223144531,
+          "y": 711.8502197265625,
+          "width": 412.51934814453125,
+          "height": 113.17388916015625
+        },
+        "next": {
+          "x": 99.40589141845703,
+          "y": 828.7559814453125,
+          "width": 234.18621826171875,
+          "height": 53.80755615234375
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 9.453125,
+          "y": 712.015625,
+          "width": 412.796875,
+          "height": 113.25
+        },
+        "next": {
+          "x": 99.328125,
+          "y": 829,
+          "width": 234.34375,
+          "height": 53.84375
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeuse.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.278044,
+            "duration": 11.6245
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 9.453125,
+          "y": 712.015625,
+          "width": 412.796875,
+          "height": 113.25
+        },
+        "next": {
+          "x": 99.328125,
+          "y": 829,
+          "width": 234.34375,
+          "height": 53.84375
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-coiffeuse.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 11.6245,
+            "duration": 11.6245
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  },
+  {
+    "viewport": "430x932",
+    "specialty": "estheticienne",
+    "category": "Esthétique",
+    "image": "assets/images/presentation-references/estheticienne-fr.webp",
+    "states": {
+      "before": {
+        "listen": {
+          "x": 9.591447830200195,
+          "y": 711.85009765625,
+          "width": 412.5190734863281,
+          "height": 113.17376708984375
+        },
+        "next": {
+          "x": 99.40596771240234,
+          "y": 828.7557373046875,
+          "width": 234.18603515625,
+          "height": 53.8074951171875
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        }
+      },
+      "during": {
+        "player": {
+          "x": 9.453125,
+          "y": 712.015625,
+          "width": 412.796875,
+          "height": 113.25
+        },
+        "next": {
+          "x": 99.328125,
+          "y": 829,
+          "width": 234.34375,
+          "height": 53.84375
+        },
+        "hitTests": {
+          "toggle": {
+            "pointerEvents": "auto",
+            "topTarget": "beaute-toggle",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-esth.mp3",
+            "paused": false,
+            "ended": false,
+            "currentTime": 0.280754,
+            "duration": 13.035125
+          }
+        ]
+      },
+      "after": {
+        "listen": {
+          "x": 9.453125,
+          "y": 712.015625,
+          "width": 412.796875,
+          "height": 113.25
+        },
+        "next": {
+          "x": 99.328125,
+          "y": 829,
+          "width": 234.34375,
+          "height": 53.84375
+        },
+        "hitTests": {
+          "listen": {
+            "pointerEvents": "auto",
+            "topTarget": "SPAN",
+            "hitInside": true
+          },
+          "next": {
+            "pointerEvents": "auto",
+            "topTarget": "adaptive-action-label",
+            "hitInside": true
+          }
+        },
+        "audio": [
+          {
+            "file": "vo-presentation-esth.mp3",
+            "paused": true,
+            "ended": true,
+            "currentTime": 13.035125,
+            "duration": 13.035125
+          }
+        ]
+      }
+    },
+    "noOverlap": true,
+    "nextRemainsFixed": true,
+    "nextNavigation": "s-formats-beaute",
+    "pageErrors": []
+  }
+]

@@ -57,7 +57,7 @@
   const icon = (kind) => {
     const paths = {
       shop: '<path d="M4 10v10h16V10M3 7l2-4h14l2 4M3 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>',
-      beauty: '<circle cx="12" cy="12" r="8.5"/><path d="M8 15l8-8M9 7l8 8M7 9l8 8"/>',
+      beauty: '<circle cx="12" cy="12" r="8.5"/><path d="M5 9c2.4-.7 3.4-2.1 4-4 1 1.6 2.3 2.3 4 2.3 1.6 0 3-.6 4-1.8.4 1.7 1.2 2.8 2.5 3.4M9 12h.01M15 12h.01M9.2 15.5c1.7 1.3 3.9 1.3 5.6 0"/>',
       scissors: '<circle cx="6.5" cy="6.5" r="2.8"/><circle cx="6.5" cy="17.5" r="2.8"/><path d="m8.5 8.5 12 12m-12-5 12-12"/>',
       growth: '<path d="M3 21h18M5 18v-5h3v5m3 0V9h3v9m3 0V5h3v13M4 10l5-5 4 3 7-6m-5 0h5v5"/>',
       food: '<path d="M4 3v7m3-7v7M5.5 10v11M16 3v18M16 3c3 2 4 5 4 8h-4"/>',
@@ -435,10 +435,10 @@
       beautyPosterFrame.setAttribute("aria-label",document.documentElement.lang==="en"?"Hair and beauty presentation":"Présentation coiffure et beauté");
       const mascot=document.createElement("img");
       mascot.className="adaptive-beauty-mascot";
-      mascot.dataset.imgFr="assets/images/presentation-coiffeur.webp";
-      mascot.dataset.imgEn="assets/images/en/presentation-coiffeur-en.webp";
-      mascot.dataset.altFr="Affiche officielle Coiffure, présentateur et décor de salon";
-      mascot.dataset.altEn="Official Hairdressing poster with presenter and salon setting";
+      mascot.dataset.imgFr="assets/images/presentation-references/coiffeur-fr.webp";
+      mascot.dataset.imgEn="assets/images/presentation-references/coiffeur-fr.webp";
+      mascot.dataset.altFr="Référence Coiffeur choisie, avec la mascotte et son décor de salon";
+      mascot.dataset.altEn="Selected Hairdresser reference with the mascot and salon setting";
       restoreLocalizedImage(mascot);
       beautyPosterFrame.appendChild(mascot);
       const printedPointerMask=document.createElement("div");
@@ -741,23 +741,40 @@
     const page=adaptiveQuery("#s-presentation-beaute");
     if(!page)return;
     const specialty=state.specialty||"coiffeur";
-    const suffix=specialty==="estheticienne"?"esth":specialty;
-    const secondary=specialty!=="coiffeur";
     const layout=page.querySelector(".adaptive-page");
-    layout?.classList.toggle("adaptive-beauty-secondary-poster",secondary);
-    layout?.classList.toggle("adaptive-beauty-poster-mode",!secondary);
+    layout?.classList.remove("adaptive-beauty-secondary-poster");
+    layout?.classList.add("adaptive-beauty-poster-mode");
     const header=page.querySelector(".adaptive-header"),footer=page.querySelector(".adaptive-footer");
     const main=page.querySelector(".adaptive-beauty-viewport");
-    if(header)header.hidden=!secondary;
-    if(footer)footer.hidden=!secondary;
-    if(main)main.className=secondary?"adaptive-scroll adaptive-beauty-secondary-scroll":"adaptive-beauty-viewport";
+    if(header)header.hidden=true;
+    if(footer)footer.hidden=true;
+    if(main)main.className="adaptive-beauty-viewport";
+    const posterLayout={
+      coiffeur:{src:"assets/images/presentation-references/coiffeur-fr.webp",ratio:768/1376,back:[3.1,4.2,9.4,5.0],badge:[17.3,43.2,48.0,7.7],message:[47.0,46.5,51.5,28.0],audio:[75.7,7.8,84.5,10.4],next:[87.6,22.8,54.5,5.8]},
+      // The flattened speech bubble overlaps the stylist's hands and clothing.
+      // Cover it with the larger live card rather than inpainting the person.
+      // Align the live Next control to the full flattened blue pill, not only
+      // to the printed word. This prevents the old blue edge from showing.
+      coiffeuse:{src:"assets/images/presentation-references/coiffeuse-fr.webp",ratio:1408/3040,back:[1.4,2.8,11.6,5.3],badge:[13.6,43.5,53.0,7.4],message:[49.0,46.0,54.0,27.8],audio:[76.5,2.2,96.0,12.2],next:[89.1,23.1,54.5,5.8]},
+      estheticienne:{src:"assets/images/presentation-references/estheticienne-fr.webp",ratio:1408/3040,back:[1.4,2.8,11.6,5.3],badge:[13.2,43.8,53.2,7.3],message:[49.2,46.0,54.0,27.6],audio:[76.5,2.2,96.0,12.2],next:[89.1,23.1,54.5,5.8]}
+    }[specialty]||null;
     const mascot=page.querySelector(".adaptive-beauty-mascot");
-    if(mascot){
-      mascot.dataset.imgFr=specialty==="coiffeur"?"assets/images/presentation-coiffeur.webp":`assets/images/adaptive-crops/presentation-mascot-${suffix}-fr.webp`;
-      mascot.dataset.imgEn=specialty==="coiffeur"?"assets/images/en/presentation-coiffeur-en.webp":`assets/images/adaptive-crops/presentation-mascot-${suffix}-en.webp`;
-      mascot.dataset.altFr=specialty==="estheticienne"?"Affiche officielle Esthétique, présentateur et décor de soins":"Affiche officielle Coiffure, présentateur et décor de salon";
-      mascot.dataset.altEn=specialty==="estheticienne"?"Official Beauty poster with presenter and treatment setting":"Official Hairdressing poster with presenter and salon setting";
+    const stage=page.querySelector(".adaptive-beauty-poster-frame");
+    if(mascot&&posterLayout){
+      mascot.dataset.imgFr=posterLayout.src;
+      mascot.dataset.imgEn=posterLayout.src;
+      mascot.dataset.altFr=specialty==="coiffeuse"?"Référence Coiffeuse choisie, avec la coiffeuse, sa cliente et le salon":specialty==="estheticienne"?"Référence Esthéticienne choisie, avec l’esthéticienne, sa cliente et le décor de soin":"Référence Coiffeur choisie, avec la mascotte et le décor du salon";
+      mascot.dataset.altEn=specialty==="coiffeuse"?"Selected Hairdresser reference with stylist, client and salon":specialty==="estheticienne"?"Selected Esthetician reference with esthetician, client and treatment room":"Selected Hairdresser reference with mascot and salon setting";
       restoreLocalizedImage(mascot);
+    }
+    if(stage&&posterLayout){
+      stage.style.setProperty("--poster-aspect",posterLayout.ratio);
+      [["back",posterLayout.back],["badge",posterLayout.badge],["message",posterLayout.message],["audio",posterLayout.audio],["next",posterLayout.next]].forEach(([name,[top,left,width,height]])=>{
+        stage.style.setProperty(`--${name}-top`,`${top}%`);
+        stage.style.setProperty(`--${name}-left`,`${left}%`);
+        stage.style.setProperty(`--${name}-width`,`${width}%`);
+        stage.style.setProperty(`--${name}-height`,`${height}%`);
+      });
     }
     const english=document.documentElement.lang==="en";
     const badge=page.querySelector(".adaptive-presentation-badge");
@@ -770,20 +787,22 @@
       text("span","et attire plus","and attract more"),
       text("strong","de clients !","customers!")
     );
-    const stage=page.querySelector(".adaptive-beauty-poster-frame");
     if(stage)stage.setAttribute("aria-label",english?"Hair and beauty presentation":"Présentation coiffure et beauté");
     const back=page.querySelector("#beaute-pres-back"),audio=page.querySelector("#beaute-pres-hot"),track=page.querySelector("#beaute-pres-track"),next=page.querySelector("#beaute-pres-next");
     const audioSlot=page.querySelector(".adaptive-beauty-audio-slot");
-    if(secondary){
-      if(back&&header){back.className="adaptive-back";header.insertBefore(back,header.firstChild);}
-      if(audio&&footer){normalizeAdaptiveControl(audio);footer.appendChild(audio);}
-      if(track&&footer){track.closest(".adaptive-audio-slot")?.remove();addTrack(track,footer);}
-      if(next&&footer)addAction(next,footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
-    }else{
-      if(back&&stage){back.className="adaptive-back adaptive-beauty-back";stage.appendChild(back);}
-      if(audio&&audioSlot){normalizeAdaptiveControl(audio);audio.style.setProperty("position","absolute","important");audio.style.setProperty("inset","0","important");audio.style.setProperty("width","100%","important");audio.style.setProperty("height","100%","important");audio.style.setProperty("margin","0","important");audioSlot.appendChild(audio);}
-      if(track&&audioSlot){track.closest(".adaptive-audio-slot")?.remove();normalizeAdaptiveControl(track);track.classList.add("adaptive-audio");track.style.setProperty("position","absolute","important");track.style.setProperty("inset","0","important");track.style.setProperty("width","100%","important");track.style.setProperty("height","100%","important");audioSlot.appendChild(track);}
-      if(next&&stage){addAction(next,stage,"adaptive-secondary",{fr:"Suivant",en:"Next"});next.style.setProperty("position","absolute","important");next.style.setProperty("left","19%","important");next.style.setProperty("right","19%","important");next.style.setProperty("top","85.3%","important");next.style.setProperty("width","62%","important");next.style.setProperty("height","5.1%","important");next.style.setProperty("min-height","44px","important");next.style.setProperty("margin","0","important");}
+    if(back&&stage){back.className="adaptive-back adaptive-beauty-back";stage.appendChild(back);}
+    if(audio&&audioSlot){normalizeAdaptiveControl(audio);audio.style.setProperty("position","absolute","important");audio.style.removeProperty("inset");audio.style.removeProperty("width");audio.style.removeProperty("height");audio.style.removeProperty("margin");audioSlot.appendChild(audio);}
+    if(track&&audioSlot){track.closest(".adaptive-audio-slot")?.remove();normalizeAdaptiveControl(track);track.classList.add("adaptive-audio");track.style.setProperty("position","absolute","important");track.style.setProperty("inset","0","important");track.style.setProperty("width","100%","important");track.style.setProperty("height","100%","important");audioSlot.appendChild(track);}
+    if(next&&stage){
+      next.classList.toggle("adaptive-beauty-blue-next",specialty!=="coiffeur");
+      addAction(next,stage,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+      next.style.setProperty("position","absolute","important");
+      next.style.removeProperty("left");
+      next.style.removeProperty("right");
+      next.style.removeProperty("top");
+      next.style.removeProperty("width");
+      next.style.removeProperty("height");
+      next.style.removeProperty("margin");
     }
   }
 
