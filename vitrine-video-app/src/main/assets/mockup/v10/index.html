@@ -2669,12 +2669,15 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel", endDrag);
     }
     function showTrack() {
+      hotA.hidden = true;
       track.hidden = false;
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
     }
     function toIdle() {
-      track.hidden = true; seek.value = 0; cur.textContent = "0:00";
+      track.hidden = true;
+      hotA.hidden = false;
+      seek.value = 0; cur.textContent = "0:00";
       toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
@@ -2699,6 +2702,7 @@ html.is-native-app .caption{display:none;}
       cancelAnimationFrame(raf);
       dragging = false;
       track.hidden = true;
+      hotA.hidden = false;
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
@@ -2789,6 +2793,7 @@ html.is-native-app .caption{display:none;}
       if (loadedFor !== fmtKey || au.getAttribute("src") !== next) { loadedFor = fmtKey; au.src = next; }
     }
     function showTrack() {
+      hotA.hidden = true;
       track.hidden = false;
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
@@ -2799,6 +2804,7 @@ html.is-native-app .caption{display:none;}
       cancelAnimationFrame(raf);
       dragging = false;
       track.hidden = true;
+      hotA.hidden = false;
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
@@ -2820,7 +2826,7 @@ html.is-native-app .caption{display:none;}
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
-    au.onended = () => { track.hidden = true; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
+    au.onended = () => { track.hidden = true; hotA.hidden = false; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
     const screenEl = document.getElementById("s-montre");
     if (screenEl && window.MutationObserver) {
       let wasActive = screenEl.classList.contains("is-active");
@@ -2884,6 +2890,7 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchcancel", endDrag);
     }
     function showTrack() {
+      hotA.hidden = true;
       track.hidden = false;
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
@@ -2894,6 +2901,7 @@ html.is-native-app .caption{display:none;}
       cancelAnimationFrame(raf);
       dragging = false;
       track.hidden = true;
+      hotA.hidden = false;
       seek.value = 0;
       cur.textContent = "0:00";
       dur.textContent = "0:00";
@@ -2915,7 +2923,10 @@ html.is-native-app .caption{display:none;}
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
     au.onended = () => { toIdleEnd(); };
     function toIdleEnd() {
-      track.hidden = true; seek.value = 0; cur.textContent = "0:00";
+      track.hidden = true;
+      hotA.hidden = false;
+      seek.value = 0;
+      cur.textContent = "0:00";
       toggle.innerHTML = "&#9654;";
       cancelAnimationFrame(raf);
     }
@@ -3387,15 +3398,15 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchend",endDrag);
       document.addEventListener("touchcancel",endDrag);
     }
-    function showTrack(){track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
-    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
+    function showTrack(){hotA.hidden=true;track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
+    function toIdle(){track.hidden=true;hotA.hidden=false;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
     hotA.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended)au.currentTime=0; au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();}); } });
     toggle.addEventListener("click",()=>{ if(au.paused||au.ended){ if(au.ended){au.currentTime=0;} au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();}); } else {au.pause();toggle.innerHTML="&#9654;";} });
     back10.addEventListener("click",()=>{au.currentTime=Math.max(0,au.currentTime-10);});
     fwd10.addEventListener("click",()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+10);});
     seek.addEventListener("input",()=>{if(!dragging&&au.duration)au.currentTime=(seek.value/1000)*au.duration;});
     au.onended=()=>{toIdle();};
-    function resetAbo(){try{au.pause();}catch(e){} au.src=audioSrc(aboFr); au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
+    function resetAbo(){try{au.pause();}catch(e){} au.src=audioSrc(aboFr); au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;hotA.hidden=false;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
     window.__resetAbo=resetAbo;
     const el=document.getElementById("s-abonnement");
     observeAudioScreenExit(el,resetAbo);
@@ -3484,8 +3495,8 @@ html.is-native-app .caption{display:none;}
       document.addEventListener("touchend",endDrag);
       document.addEventListener("touchcancel",endDrag);
     }
-    function showTrack(){track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
-    function toIdle(){track.hidden=true;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
+    function showTrack(){hot.hidden=true;track.hidden=false;if(au.duration)dur.textContent=fmt(au.duration);cancelAnimationFrame(raf);tick();}
+    function toIdle(){track.hidden=true;hot.hidden=false;seek.value=0;cur.textContent="0:00";toggle.innerHTML="&#9654;";cancelAnimationFrame(raf);}
     hot.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended)au.currentTime=0;au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();});}});
     toggle.addEventListener("click",()=>{if(au.paused||au.ended){if(au.ended){au.currentTime=0;}au.play().then(showTrack).catch(()=>{au.dataset.playError="true";syncAudioControl();});}else{au.pause();}});
     back10.addEventListener("click",()=>{au.currentTime=Math.max(0,au.currentTime-10);});
@@ -3493,7 +3504,7 @@ html.is-native-app .caption{display:none;}
     seek.addEventListener("input",()=>{if(!dragging&&au.duration)au.currentTime=(seek.value/1000)*au.duration;});
     au.onended=()=>{toIdle();};
     function reset(){resetAudioLang(au,cfg.src,resetA);}
-    function resetA(){try{au.pause();}catch(e){}au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
+    function resetA(){try{au.pause();}catch(e){}au.currentTime=0;cancelAnimationFrame(raf);dragging=false;track.hidden=true;hot.hidden=false;seek.value=0;cur.textContent="0:00";dur.textContent="0:00";toggle.innerHTML="&#9654;";}
     return {reset};
   }
   const passExpress=passPlayer({hot:"#ac-audio-express",track:"#ac-track-express",toggle:"#ac-toggle-express",seek:"#ac-seek-express",cur:"#ac-cur-express",dur:"#ac-dur-express",back10:"#ac-back10-express",fwd10:"#ac-fwd10-express",src:"assets/audio/vo-pass-express.mp3?v=1797500000"});

@@ -53,10 +53,10 @@
         image: ".adaptive-resto-poster-image",
         controls: [
           [".adaptive-resto-live-back", [0.015, 0, 0.24, 0.08], [0.015, 0.022, 0.24, 0.08]],
-          [".adaptive-resto-live-audio", [0.025, 0.73, 0.95, 0.11]],
-          [".adaptive-resto-live-track", [0.025, 0.73, 0.95, 0.11]],
-          [".adaptive-resto-live-next", [0.17, 0.845, 0.66, 0.073], [0.17, 0.82, 0.66, 0.073]],
-          [".adaptive-resto-poster-cleanup", [0.77, 0.835, 0.16, 0.042], [0.77, 0.81, 0.16, 0.042]],
+          [".adaptive-resto-live-audio", [0.025, 0.73, 0.95, 0.095], [0.025, 0.70, 0.95, 0.095]],
+          [".adaptive-resto-live-track", [0.025, 0.73, 0.95, 0.095], [0.025, 0.70, 0.95, 0.095]],
+          [".adaptive-resto-live-next", [0.17, 0.845, 0.66, 0.073], [0.17, 0.80, 0.66, 0.066]],
+          [".adaptive-resto-poster-cleanup", [0, 0.78, 1, 0.15], [0, 0.78, 1, 0.15]],
         ],
       },
       {
@@ -64,11 +64,15 @@
         frame: ".adaptive-resto-formats-frame",
         image: ".adaptive-resto-formats-image",
         controls: [
-          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0.037, 0.24, 0.08]],
-          [".adaptive-resto-format-hit-r1", [0.51, 0.40, 0.41, 0.065]],
-          [".adaptive-resto-format-hit-r2", [0.51, 0.55, 0.41, 0.065]],
-          [".adaptive-resto-format-hit-r3", [0.51, 0.702, 0.41, 0.065]],
-          [".adaptive-resto-format-hit-r4", [0.51, 0.858, 0.41, 0.065], [0.51, 0.839, 0.41, 0.06]],
+          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0, 0.24, 0.08]],
+          [".adaptive-resto-format-hit-r1", [0.51, 0.425, 0.41, 0.065], [0.51, 0.415, 0.41, 0.055]],
+          [".adaptive-resto-format-hit-r2", [0.51, 0.575, 0.41, 0.065], [0.51, 0.565, 0.41, 0.055]],
+          [".adaptive-resto-format-hit-r3", [0.51, 0.727, 0.41, 0.065], [0.51, 0.717, 0.41, 0.055]],
+          [".adaptive-resto-format-hit-r4", [0.51, 0.88, 0.41, 0.065], [0.51, 0.825, 0.41, 0.05]],
+          [".adaptive-resto-format-pointer-mask-r1", [0.87, 0.405, 0.11, 0.105], [0.87, 0.405, 0.11, 0.11]],
+          [".adaptive-resto-format-pointer-mask-r2", [0.87, 0.555, 0.11, 0.105], [0.87, 0.555, 0.11, 0.11]],
+          [".adaptive-resto-format-pointer-mask-r3", [0.87, 0.707, 0.11, 0.105], [0.87, 0.707, 0.11, 0.11]],
+          [".adaptive-resto-format-pointer-mask-r4", [0.87, 0.855, 0.11, 0.13], [0.87, 0.80, 0.11, 0.15]],
         ],
       },
     ];
@@ -456,12 +460,33 @@
           p.back.setAttribute("title", document.documentElement.lang === "en" ? "Back" : "Retour");
           frame.appendChild(p.back);
         }
+        const compactR4Title = document.createElement("span");
+        compactR4Title.className = "adaptive-resto-format-r4-title";
+        compactR4Title.setAttribute("aria-hidden", "true");
+        compactR4Title.textContent = document.documentElement.lang === "en" ? "Your deal" : "Ta promo";
+        frame.appendChild(compactR4Title);
+        /* The source planche keeps four approved food images and their layout,
+           but its printed hand pointers are not live controls. Put a small
+           non-interactive cleanup patch behind each live orange choice button. */
+        ["r1", "r2", "r3", "r4"].forEach((code) => {
+          const mask = document.createElement("span");
+          mask.className = `adaptive-resto-format-pointer-mask adaptive-resto-format-pointer-mask-${code}`;
+          mask.setAttribute("aria-hidden", "true");
+          frame.appendChild(mask);
+        });
+        const formatLabels = {
+          r1: { fr: "Plat du jour", en: "Special Menu" },
+          r2: { fr: "Avant / Après", en: "Before / After" },
+          r3: { fr: "Ton savoir-faire", en: "Your expertise" },
+          r4: { fr: "Ta promo", en: "Your deal" },
+        };
         p.controls.filter((node) => node.dataset.format).forEach((button) => {
           const code = button.dataset.format;
+          const label = formatLabels[code] || { fr: button.dataset.ariaFr, en: button.dataset.ariaEn };
           button.className = `adaptive-resto-format-hit adaptive-resto-format-hit-${code} adaptive-secondary`;
-          button.replaceChildren();
-          button.setAttribute("aria-label", document.documentElement.lang === "en" ? button.dataset.ariaEn : button.dataset.ariaFr);
-          button.setAttribute("title", document.documentElement.lang === "en" ? button.dataset.ariaEn : button.dataset.ariaFr);
+          button.replaceChildren(text("span", "Choisir", "Choose", "adaptive-resto-format-label"));
+          button.setAttribute("aria-label", document.documentElement.lang === "en" ? label.en : label.fr);
+          button.setAttribute("title", document.documentElement.lang === "en" ? label.en : label.fr);
           frame.appendChild(button);
         });
         p.main.appendChild(frame);
@@ -615,8 +640,8 @@
     if(restoPosterFrame){
       if(audio){
         audio.className="adaptive-resto-live-audio adaptive-primary";
-        audio.replaceChildren(icon("audio"),text("span","Lire les explications","Play the explanations","adaptive-resto-live-label"));
-        audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Play the explanations":"Lire les explications");
+        audio.replaceChildren(icon("audio"),text("span","Écouter les explications","Listen to the explanations","adaptive-resto-live-label"));
+        audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications");
         restoPosterFrame.appendChild(audio);
       }
       if(track){
@@ -993,7 +1018,7 @@
       button.setAttribute("aria-label",playing?(english?"Pause explanation":"Mettre en pause"):(english?"Play the explanation":"Lire les explications"));
     });
     adaptiveQueryAll(".adaptive-showcase-card").forEach(el=>el.setAttribute("aria-label",english?el.dataset.showcaseAriaEn:el.dataset.showcaseAriaFr));
-    adaptiveQueryAll("#s-presentation-commerce #com-pres-hot, #s-presentation-resto #resto-pres-hot").forEach(button=>button.setAttribute("aria-label",english?"Play the explanations":"Lire les explications"));
+    adaptiveQueryAll("#s-presentation-commerce #com-pres-hot, #s-presentation-resto #resto-pres-hot").forEach(button=>button.setAttribute("aria-label",english?"Listen to the explanations":"Écouter les explications"));
     const beautyPresentationAudio=adaptiveQuery("#s-presentation-beaute #beaute-pres-hot");
     if(beautyPresentationAudio)beautyPresentationAudio.setAttribute("aria-label",english?"Listen to the explanations":"Écouter les explications");
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));

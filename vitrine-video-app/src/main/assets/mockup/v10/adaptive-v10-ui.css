@@ -287,30 +287,32 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
 #s-presentation-resto .adaptive-resto-live-back,
 #s-presentation-resto .adaptive-resto-live-audio,
-#s-presentation-resto .adaptive-resto-live-next { position:absolute!important; z-index:7; box-sizing:border-box; border:0!important; margin:0!important; cursor:pointer; }
-#s-presentation-resto .adaptive-resto-live-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-presentation-resto .adaptive-resto-live-back svg,
-#s-presentation-resto .adaptive-resto-live-audio > *,
-#s-presentation-resto .adaptive-resto-live-next > * { opacity:0; }
+#s-presentation-resto .adaptive-resto-live-next { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
+#s-presentation-resto .adaptive-resto-live-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
+#s-presentation-resto .adaptive-resto-live-back svg { opacity:0; }
 #s-presentation-resto .adaptive-resto-live-back:focus-visible,
 #s-presentation-resto .adaptive-resto-live-audio:focus-visible,
 #s-presentation-resto .adaptive-resto-live-next:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
-#s-presentation-resto .adaptive-resto-live-audio { left:2.5%!important; right:2.5%!important; top:73%!important; width:auto!important; height:11%!important; min-height:44px; border-radius:999px; color:transparent!important; background:transparent!important; }
-#s-presentation-resto .adaptive-resto-live-track { position:absolute!important; z-index:8; left:2.5%!important; right:2.5%!important; top:73%!important; display:flex!important; width:auto!important; height:11%!important; min-height:44px; box-sizing:border-box; align-items:center; gap:clamp(4px,1.2vw,8px); margin:0!important; padding:5px 8px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:none!important; }
+/* The printed orange pill contains a baked hand pointer. The live button is
+   deliberately painted over it, so the source remains unchanged but no
+   decorative pointer can be mistaken for a second action. */
+#s-presentation-resto .adaptive-resto-live-audio { left:2.5%!important; right:2.5%!important; top:73%!important; width:auto!important; height:9.5%!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:clamp(5px,1.6vw,12px); padding:5px 12px; border:2px solid #fff!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; font:inherit; font-size:clamp(13px,4.3vw,22px); font-weight:850; }
+#s-presentation-resto .adaptive-resto-live-audio > * { opacity:1; }
+#s-presentation-resto .adaptive-resto-live-audio svg { width:clamp(22px,7vw,34px); height:clamp(22px,7vw,34px); flex:0 0 auto; }
+#s-presentation-resto .adaptive-resto-live-track { position:absolute!important; z-index:8; left:2.5%!important; right:2.5%!important; top:73%!important; display:flex!important; width:auto!important; height:9.5%!important; min-height:44px; box-sizing:border-box; align-items:center; gap:clamp(4px,1.2vw,8px); margin:0!important; padding:5px 8px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; }
 #s-presentation-resto .adaptive-resto-live-track[hidden] { display:none!important; }
 #s-presentation-resto .adaptive-resto-live-track button { min-width:34px; min-height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font:inherit; font-size:12px; font-weight:800; }
 #s-presentation-resto .adaptive-resto-live-track .pres-toggle { width:34px; height:34px; }
 #s-presentation-resto .adaptive-resto-live-track .pres-skip { min-width:38px; height:31px; border-radius:999px; padding:0 5px; }
 #s-presentation-resto .adaptive-resto-live-track .pres-seek { flex:1; min-width:30px; height:30px; accent-color:#fff; }
 #s-presentation-resto .adaptive-resto-live-track .pres-time { flex:0 0 auto; color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
-#s-presentation-resto .adaptive-resto-live-next { left:17%!important; right:17%!important; top:84.5%!important; width:auto!important; height:7.3%!important; min-height:44px; display:block!important; box-sizing:border-box; padding:0 10px; border:0!important; border-radius:999px; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-presentation-resto .adaptive-resto-live-next > * { opacity:0; }
-#s-presentation-resto .adaptive-resto-live-next svg { display:none; }
-/* The printed Next pill remains the only visible pill in every audio state.
-   The cleanup starts just beyond its native right edge, so it never repaints or
-   shifts any of the text, border or arrow. */
-#s-presentation-resto .adaptive-resto-poster-cleanup { position:absolute; z-index:6; display:none; left:77%; top:83.5%; width:16%; height:4.2%; box-sizing:border-box; border-radius:18% 42% 42% 18%; background:#fff; clip-path:polygon(0 0,100% 0,100% 100%,20% 100%,20% 60%,0 45%); pointer-events:none; }
-#s-presentation-resto .adaptive-resto-live-track:not([hidden]) ~ .adaptive-resto-poster-cleanup { display:block; }
+#s-presentation-resto .adaptive-resto-live-next { left:17%!important; right:17%!important; top:84.5%!important; width:auto!important; height:7.3%!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; padding:4px 16px; border:2px solid #14265D!important; border-radius:999px; color:#14265D!important; background:#fff!important; box-shadow:none!important; font:inherit; font-size:clamp(16px,4.8vw,24px); font-weight:850; }
+#s-presentation-resto .adaptive-resto-live-next > * { opacity:1; }
+#s-presentation-resto .adaptive-resto-live-next svg { display:block; width:22px; height:22px; color:#F45100; }
+/* A small non-interactive white patch covers the source pointer while the
+   painted live audio/Next controls stay above it. It is visible in every audio
+   state, not only while the transport is open. */
+#s-presentation-resto .adaptive-resto-poster-cleanup { position:absolute; z-index:6; display:block; left:0; top:78%; width:100%; height:15%; box-sizing:border-box; border-radius:0; background:#fff; pointer-events:none; }
 /* Restauration formats: keep the official four-card planche intact and put
    four separate, accessible hit controls over its printed Choisir buttons. */
 #s-formats-resto > .adaptive-page.adaptive-resto-formats-poster-mode { display:block; overflow:hidden; background:#fff; }
@@ -323,19 +325,27 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-formats-resto .adaptive-resto-format-hit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
 #s-formats-resto .adaptive-resto-formats-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
 #s-formats-resto .adaptive-resto-formats-back svg { opacity:0; }
-#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:44px; border:0!important; border-radius:999px; color:transparent!important; background:transparent!important; box-shadow:none!important; }
+/* These are real, visible buttons painted over the flattened orange controls.
+   The original hand pointers remain in the provenance image but never remain
+   visible in the interactive layer. */
+#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:8px; padding:4px 12px; border:0!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A13,#F04400)!important; box-shadow:0 5px 10px rgba(240,79,0,.18)!important; font:inherit; font-size:clamp(13px,4vw,20px); font-weight:850; }
+#s-formats-resto .adaptive-resto-format-hit::after { content:"›"; color:#fff; font-size:1.35em; line-height:1; }
 #s-formats-resto .adaptive-resto-format-hit-r1 { top:40%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r2 { top:55%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r3 { top:70.2%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r4 { top:85.8%!important; height:6.5%!important; }
+#s-formats-resto .adaptive-resto-format-hit > * { opacity:1; }
+#s-formats-resto .adaptive-resto-format-pointer-mask { position:absolute; z-index:6; display:block; box-sizing:border-box; border-radius:40%; background:#fff; pointer-events:none; }
+#s-formats-resto .adaptive-resto-format-r4-title { display:none; }
 /* The 320px phone has only a small vertical crop budget. Separate controlled
    VX focal points keep the presentation person/brand area and the formats
-   choices inside the same frame; the live rectangles are re-anchored to each
-   focal point in adaptive-v10-ui.js. The 360px and larger layouts keep the
-   top-safe crop. */
+   choices inside the same frame; top anchoring keeps the logo/back circle
+   complete and the live r4 button is moved into the safe bottom margin. */
 @media(max-width:340px) {
-  #s-presentation-resto .adaptive-resto-poster-image { object-position:center 18%; }
-  #s-formats-resto .adaptive-resto-formats-image { object-position:center 30%; }
+  #s-presentation-resto .adaptive-resto-poster-image { object-position:center 0%; }
+  #s-formats-resto .adaptive-resto-formats-image { object-position:center 0%; }
+  #s-formats-resto .adaptive-resto-format-hit { min-height:0!important; font-size:13px; }
+  #s-formats-resto .adaptive-resto-format-r4-title { position:absolute; z-index:7; left:51%; top:85.5%; width:41%; height:9%; box-sizing:border-box; display:flex; align-items:center; padding:0 6px; color:#0A1550; background:#fff; font-size:clamp(15px,5vw,20px); font-weight:850; line-height:1; }
 }
 #s-formats-resto .adaptive-resto-formats-back:focus-visible,
 #s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }

@@ -45,6 +45,9 @@ function visible(element) {
 function insideViewport(rect, viewport) {
   return Boolean(rect && rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= viewport.width + 1 && rect.y + rect.height <= viewport.height + 1);
 }
+function overlaps(first, second) {
+  return Boolean(first && second && Math.max(first.x, second.x) < Math.min(first.x + first.width, second.x + second.width) - 0.5 && Math.max(first.y, second.y) < Math.min(first.y + first.height, second.y + second.height) - 0.5);
+}
 
 (async () => {
   fs.mkdirSync(evidenceDir, { recursive: true });
@@ -123,6 +126,9 @@ function insideViewport(rect, viewport) {
             listen: rect(audio),
             next: rect(next),
             cleanupDisplay: getComputedStyle(screen.querySelector(".adaptive-resto-poster-cleanup")).display,
+            listenHidden: Boolean(audio?.hidden),
+            listenStyle: audio ? { background: getComputedStyle(audio).backgroundImage, color: getComputedStyle(audio).color } : null,
+            nextStyle: next ? { background: getComputedStyle(next).backgroundColor, color: getComputedStyle(next).color } : null,
             listenLabel: audio?.getAttribute("aria-label"),
             nextLabel: next?.getAttribute("aria-label"),
             nextText: next?.innerText,
@@ -140,9 +146,15 @@ function insideViewport(rect, viewport) {
         assert.ok(insideViewport(presentation.back, viewport), `${language}/${viewport.id}: the live back target must stay inside the viewport`);
         assert.ok(insideViewport(presentation.listen, viewport), `${language}/${viewport.id}: the live listen target must stay inside the viewport`);
         assert.ok(insideViewport(presentation.next, viewport), `${language}/${viewport.id}: the live Next target must stay inside the viewport`);
-        assert.equal(presentation.objectPosition, viewport.width <= 340 ? "50% 18%" : "50% 0%", `${language}/${viewport.id}: controlled cover focal point`);
-        assert.equal(presentation.cleanupDisplay, "none", `${language}/${viewport.id}: the poster cleanup must stay hidden before playback`);
-        assert.equal(presentation.listenLabel, language === "en" ? "Play the explanations" : "Lire les explications");
+        assert.equal(overlaps(presentation.listen, presentation.next), false, `${language}/${viewport.id}: listen and Next targets must be separate before playback`);
+        assert.equal(presentation.objectPosition, "50% 0%", `${language}/${viewport.id}: top-safe controlled cover focal point`);
+        assert.equal(presentation.cleanupDisplay, "block", `${language}/${viewport.id}: the pointer cleanup must be active before playback`);
+        assert.equal(presentation.listenHidden, false, `${language}/${viewport.id}: the listen control is visible before playback`);
+        assert.match(presentation.listenStyle?.background || "", /gradient/);
+        assert.notEqual(presentation.listenStyle?.color, "rgba(0, 0, 0, 0)");
+        assert.equal(presentation.nextStyle?.background, "rgb(255, 255, 255)");
+        assert.equal(presentation.nextStyle?.color, "rgb(20, 38, 93)");
+        assert.equal(presentation.listenLabel, language === "en" ? "Listen to the explanations" : "Écouter les explications");
         assert.equal(presentation.nextLabel, language === "en" ? "Next" : "Suivant");
         assert.match(presentation.nextText, language === "en" ? /Next/ : /Suivant/);
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation.png`), animations: "disabled" });
@@ -156,6 +168,7 @@ function insideViewport(rect, viewport) {
           return {
           track: rect(document.querySelector("#resto-track")),
           next: rect(document.querySelector("#resto-next")),
+          listenHidden: Boolean(document.querySelector("#resto-pres-hot")?.hidden),
           cleanupDisplay: getComputedStyle(document.querySelector("#s-presentation-resto .adaptive-resto-poster-cleanup")).display,
           activeVoice: window.__reviewAudios.filter((audio) => !audio.paused).map((audio) => audio.currentSrc),
           };
@@ -163,7 +176,9 @@ function insideViewport(rect, viewport) {
         assert.ok(during.track && during.track.width > 0 && during.track.height > 0);
         assert.ok(insideViewport(during.track, viewport), `${language}/${viewport.id}: the live transport must stay inside the viewport`);
         assert.ok(insideViewport(during.next, viewport), `${language}/${viewport.id}: Next must stay inside the viewport during playback`);
-        assert.equal(during.cleanupDisplay, "block", `${language}/${viewport.id}: the poster cleanup must be active only during playback`);
+        assert.equal(overlaps(during.track, during.next), false, `${language}/${viewport.id}: the live transport and Next must be separate during playback`);
+        assert.equal(during.listenHidden, true, `${language}/${viewport.id}: the listen button is replaced while playback is active`);
+        assert.equal(during.cleanupDisplay, "block", `${language}/${viewport.id}: the pointer cleanup must remain active during playback`);
         assert.ok(during.next && Math.abs(during.next.x - presentation.next.x) < 1 && Math.abs(during.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must not move when playback starts`);
         assert.ok(during.activeVoice.some((source) => source.includes(voiceFile)));
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation-playing.png`), animations: "disabled" });
@@ -191,8 +206,9 @@ function insideViewport(rect, viewport) {
           };
         });
         assert.equal(after.track, null, `${language}/${viewport.id}: the live reader must hide after ended`);
-        assert.equal(after.cleanupDisplay, "none", `${language}/${viewport.id}: the poster cleanup must hide after ended`);
+        assert.equal(after.cleanupDisplay, "block", `${language}/${viewport.id}: the pointer cleanup remains active after ended`);
         assert.ok(after.listen && after.listen.width > 0 && after.listen.height > 0, `${language}/${viewport.id}: the listen control must return after ended`);
+        assert.equal(overlaps(after.listen, after.next), false, `${language}/${viewport.id}: listen and Next remain separate after playback`);
         assert.ok(after.next && Math.abs(after.next.x - presentation.next.x) < 1 && Math.abs(after.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must remain fixed after ended`);
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-presentation-after.png`), animations: "disabled" });
         await page.evaluate(() => window.__vitrineStopSpokenAudio?.());
@@ -214,6 +230,8 @@ function insideViewport(rect, viewport) {
             objectPosition: poster ? getComputedStyle(poster).objectPosition : "",
             cards: screen.querySelectorAll(".adaptive-showcase-card,.adaptive-template-choice").length,
             labels: choices.map((button) => button.getAttribute("aria-label")),
+            visibleChoiceLabels: choices.map((button) => button.innerText),
+            pointerMasks: screen.querySelectorAll(".adaptive-resto-format-pointer-mask").length,
             cropSources: expectedCrops,
             choices: choices.map((button) => ({ code: button.dataset.format, aria: button.getAttribute("aria-label"), box: rect(button) })),
           };
@@ -224,8 +242,10 @@ function insideViewport(rect, viewport) {
         assert.equal(formats.posterFit, "cover");
         assert.ok(formats.posterBox && Math.abs(formats.posterBox.width - viewport.width) < 1 && Math.abs(formats.posterBox.height - viewport.height) < 1, `${language}/${viewport.id}: the formats cover must fill the viewport`);
         assert.equal(formats.cards, 0, `${language}/${viewport.id}: the adaptive format cards must not replace the official planche`);
-        assert.equal(formats.objectPosition, viewport.width <= 340 ? "50% 30%" : "50% 0%", `${language}/${viewport.id}: controlled formats focal point`);
+        assert.equal(formats.objectPosition, "50% 0%", `${language}/${viewport.id}: top-safe formats focal point`);
         assert.deepEqual(formats.labels, formatLabels[language]);
+        assert.deepEqual(formats.visibleChoiceLabels, language === "en" ? ["Choose", "Choose", "Choose", "Choose"] : ["Choisir", "Choisir", "Choisir", "Choisir"]);
+        assert.equal(formats.pointerMasks, 4, `${language}/${viewport.id}: every printed pointer has a non-interactive cleanup patch`);
         assert.deepEqual(formats.cropSources, cropSources);
         assert.ok(formats.cropSources.every((source) => fs.statSync(path.join(root, source)).size > 0), `${language}/${viewport.id}: all official format crops must be non-empty`);
         assert.deepEqual(formats.choices.map((choice) => choice.code), formatCodes);

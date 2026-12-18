@@ -250,8 +250,8 @@ async function main() {
 
         for (const [id, name, expectedPhotos] of [
           ["s-specialty", "specialty", 3],
-          ["s-presentation-resto", "presentation-resto", 0],
-          ["s-formats-resto", "formats-resto", 4],
+          ["s-presentation-resto", "presentation-resto", "poster"],
+          ["s-formats-resto", "formats-resto", "poster"],
           ["s-presentation-beaute", "presentation-beaute", 0],
           ["s-formats-beaute", "formats-beaute", 3],
         ]) {
@@ -259,7 +259,18 @@ async function main() {
           await pageVisibleControls(id);
           const artwork = page.locator(`#${id} .adaptive-hero img`);
           if (await artwork.count()) await artwork.evaluate((image) => image.decode());
-          if (expectedPhotos) {
+          if (expectedPhotos === "poster") {
+            const poster = page.locator(`#${id} ${id === "s-presentation-resto" ? ".adaptive-resto-poster-frame" : ".adaptive-resto-formats-frame"}`);
+            const posterImage = page.locator(`#${id} ${id === "s-presentation-resto" ? ".adaptive-resto-poster-image" : ".adaptive-resto-formats-image"}`);
+            assert.equal(await poster.count(), 1, `${id} must keep one reference poster frame`);
+            assert.equal(await posterImage.count(), 1, `${id} must keep one reference poster image`);
+            await posterImage.evaluate((image) => image.decode());
+            assert.ok(await posterImage.evaluate((image) => image.complete && image.naturalWidth > 0), `${id} reference artwork must load`);
+            assert.equal(await page.locator(`#${id} .adaptive-showcase-card`).count(), 0, `${id} must not reintroduce invented example cards`);
+            const actionSelector = id === "s-presentation-resto" ? "#resto-pres-hot, #resto-next" : "#s-formats-resto .adaptive-resto-format-hit";
+            assert.ok(await page.locator(actionSelector).count() > 0, `${id} must retain its real interactive actions`);
+            assert.equal(await page.locator(actionSelector).evaluateAll((nodes) => nodes.every((node) => { const r = node.getBoundingClientRect(), s = getComputedStyle(node); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; })), true, `${id} real actions must be visible`);
+          } else if (expectedPhotos) {
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).count(), expectedPhotos, `${id} should preserve all reference mockup images`);
             assert.equal(await page.locator(`#${id} .adaptive-option-photo`).evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).backgroundImage !== "none")), true, `${id} mockup crops must remain visible`);
           } else if (id === "s-presentation-beaute") {

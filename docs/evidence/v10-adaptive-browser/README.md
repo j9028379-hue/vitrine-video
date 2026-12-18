@@ -178,7 +178,7 @@
 - compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/fr: s-film-intro visible controls=2
 - compact/fr: s-specialty visible controls=4
-- compact/fr: s-presentation-resto visible controls=6
+- compact/fr: s-presentation-resto visible controls=3
 - compact/fr: s-formats-resto visible controls=5
 - compact/fr: s-presentation-beaute visible controls=3
 - compact/fr: s-formats-beaute visible controls=7
@@ -197,7 +197,7 @@
 - compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - compact/en: s-film-intro visible controls=2
 - compact/en: s-specialty visible controls=4
-- compact/en: s-presentation-resto visible controls=6
+- compact/en: s-presentation-resto visible controls=3
 - compact/en: s-formats-resto visible controls=5
 - compact/en: s-presentation-beaute visible controls=3
 - compact/en: s-formats-beaute visible controls=7
@@ -216,7 +216,7 @@
 - large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/fr: s-film-intro visible controls=2
 - large/fr: s-specialty visible controls=4
-- large/fr: s-presentation-resto visible controls=6
+- large/fr: s-presentation-resto visible controls=3
 - large/fr: s-formats-resto visible controls=5
 - large/fr: s-presentation-beaute visible controls=3
 - large/fr: s-formats-beaute visible controls=7
@@ -235,7 +235,7 @@
 - large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
 - large/en: s-film-intro visible controls=2
 - large/en: s-specialty visible controls=4
-- large/en: s-presentation-resto visible controls=6
+- large/en: s-presentation-resto visible controls=3
 - large/en: s-formats-resto visible controls=5
 - large/en: s-presentation-beaute visible controls=3
 - large/en: s-formats-beaute visible controls=7

@@ -18,44 +18,53 @@
           "height": 640
         },
         "posterFit": "cover",
-        "objectPosition": "50% 18%",
+        "objectPosition": "50% 0%",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
           "x": 4.796875,
-          "y": 0.015625,
+          "y": 16.03125,
           "width": 76.796875,
           "height": 58.3125
         },
         "listen": {
           "x": 8,
-          "y": 516.109375,
+          "y": 510.265625,
           "width": 304,
-          "height": 80.171875
+          "height": 69.25
         },
         "next": {
           "x": 54.390625,
-          "y": 581.71875,
+          "y": 583.15625,
           "width": 211.1875,
-          "height": 53.203125
+          "height": 48.109375
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Lire les explications",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
       },
       "playback": {
         "track": {
           "x": 8,
-          "y": 516.109375,
+          "y": 510.265625,
           "width": 304,
-          "height": 80.171875
+          "height": 69.25
         },
         "next": {
           "x": 54.390625,
-          "y": 581.71875,
+          "y": 583.15625,
           "width": 211.1875,
-          "height": 53.203125
+          "height": 48.109375
         },
         "cleanup": "block",
         "voice": "/assets/audio/vo-secteur-resto.mp3",
@@ -69,17 +78,17 @@
           "track": null,
           "listen": {
             "x": 8,
-            "y": 516.109375,
+            "y": 510.265625,
             "width": 304,
-            "height": 80.171875
+            "height": 69.25
           },
           "next": {
             "x": 54.390625,
-            "y": 581.71875,
+            "y": 583.15625,
             "width": 211.1875,
-            "height": 53.203125
+            "height": 48.109375
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
@@ -91,7 +100,7 @@
           "width": 320,
           "height": 640
         },
-        "objectPosition": "50% 30%",
+        "objectPosition": "50% 0%",
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -165,7 +174,7 @@
           "x": 9,
           "y": 598.640625,
           "width": 342,
-          "height": 90.203125
+          "height": 77.90625
         },
         "next": {
           "x": 61.1875,
@@ -173,8 +182,17 @@
           "width": 237.59375,
           "height": 59.859375
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Lire les explications",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
       },
@@ -183,7 +201,7 @@
           "x": 9,
           "y": 598.640625,
           "width": 342,
-          "height": 90.203125
+          "height": 77.90625
         },
         "next": {
           "x": 61.1875,
@@ -205,7 +223,7 @@
             "x": 9,
             "y": 598.640625,
             "width": 342,
-            "height": 90.203125
+            "height": 77.90625
           },
           "next": {
             "x": 61.1875,
@@ -213,7 +231,7 @@
             "width": 237.59375,
             "height": 59.859375
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
@@ -299,7 +317,7 @@
           "x": 10.75,
           "y": 715.046875,
           "width": 408.5,
-          "height": 107.734375
+          "height": 93.046875
         },
         "next": {
           "x": 73.09375,
@@ -307,8 +325,17 @@
           "width": 283.796875,
           "height": 71.5
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Lire les explications",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant",
         "nextText": "Suivant"
       },
@@ -317,7 +344,7 @@
           "x": 10.75,
           "y": 715.046875,
           "width": 408.5,
-          "height": 107.734375
+          "height": 93.046875
         },
         "next": {
           "x": 73.09375,
@@ -339,7 +366,7 @@
             "x": 10.75,
             "y": 715.046875,
             "width": 408.5,
-            "height": 107.734375
+            "height": 93.046875
           },
           "next": {
             "x": 73.09375,
@@ -347,7 +374,7 @@
             "width": 283.796875,
             "height": 71.5
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
@@ -420,44 +447,53 @@
           "height": 640
         },
         "posterFit": "cover",
-        "objectPosition": "50% 18%",
+        "objectPosition": "50% 0%",
         "referenceAssetInDom": false,
         "cards": 0,
         "back": {
           "x": 4.796875,
-          "y": 0.015625,
+          "y": 16.03125,
           "width": 76.796875,
           "height": 58.3125
         },
         "listen": {
           "x": 8,
-          "y": 516.109375,
+          "y": 510.265625,
           "width": 304,
-          "height": 80.171875
+          "height": 69.25
         },
         "next": {
           "x": 54.390625,
-          "y": 581.71875,
+          "y": 583.15625,
           "width": 211.1875,
-          "height": 53.203125
+          "height": 48.109375
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Play the explanations",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Listen to the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
       },
       "playback": {
         "track": {
           "x": 8,
-          "y": 516.109375,
+          "y": 510.265625,
           "width": 304,
-          "height": 80.171875
+          "height": 69.25
         },
         "next": {
           "x": 54.390625,
-          "y": 581.71875,
+          "y": 583.15625,
           "width": 211.1875,
-          "height": 53.203125
+          "height": 48.109375
         },
         "cleanup": "block",
         "voice": "/assets/audio/en/vo-secteur-resto.mp3",
@@ -471,17 +507,17 @@
           "track": null,
           "listen": {
             "x": 8,
-            "y": 516.109375,
+            "y": 510.265625,
             "width": 304,
-            "height": 80.171875
+            "height": 69.25
           },
           "next": {
             "x": 54.390625,
-            "y": 581.71875,
+            "y": 583.15625,
             "width": 211.1875,
-            "height": 53.203125
+            "height": 48.109375
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
@@ -493,7 +529,7 @@
           "width": 320,
           "height": 640
         },
-        "objectPosition": "50% 30%",
+        "objectPosition": "50% 0%",
         "labels": [
           "Special Menu",
           "Before / After",
@@ -567,7 +603,7 @@
           "x": 9,
           "y": 598.640625,
           "width": 342,
-          "height": 90.203125
+          "height": 77.90625
         },
         "next": {
           "x": 61.1875,
@@ -575,8 +611,17 @@
           "width": 237.59375,
           "height": 59.859375
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Play the explanations",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Listen to the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
       },
@@ -585,7 +630,7 @@
           "x": 9,
           "y": 598.640625,
           "width": 342,
-          "height": 90.203125
+          "height": 77.90625
         },
         "next": {
           "x": 61.1875,
@@ -607,7 +652,7 @@
             "x": 9,
             "y": 598.640625,
             "width": 342,
-            "height": 90.203125
+            "height": 77.90625
           },
           "next": {
             "x": 61.1875,
@@ -615,7 +660,7 @@
             "width": 237.59375,
             "height": 59.859375
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
@@ -701,7 +746,7 @@
           "x": 10.75,
           "y": 715.046875,
           "width": 408.5,
-          "height": 107.734375
+          "height": 93.046875
         },
         "next": {
           "x": 73.09375,
@@ -709,8 +754,17 @@
           "width": 283.796875,
           "height": 71.5
         },
-        "cleanupDisplay": "none",
-        "listenLabel": "Play the explanations",
+        "cleanupDisplay": "block",
+        "listenHidden": false,
+        "listenStyle": {
+          "background": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 95, 0))",
+          "color": "rgb(255, 255, 255)"
+        },
+        "nextStyle": {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(20, 38, 93)"
+        },
+        "listenLabel": "Listen to the explanations",
         "nextLabel": "Next",
         "nextText": "Next"
       },
@@ -719,7 +773,7 @@
           "x": 10.75,
           "y": 715.046875,
           "width": 408.5,
-          "height": 107.734375
+          "height": 93.046875
         },
         "next": {
           "x": 73.09375,
@@ -741,7 +795,7 @@
             "x": 10.75,
             "y": 715.046875,
             "width": 408.5,
-            "height": 107.734375
+            "height": 93.046875
           },
           "next": {
             "x": 73.09375,
@@ -749,7 +803,7 @@
             "width": 283.796875,
             "height": 71.5
           },
-          "cleanupDisplay": "none"
+          "cleanupDisplay": "block"
         }
       },
       "formats": {
