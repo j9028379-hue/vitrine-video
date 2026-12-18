@@ -1,21 +1,32 @@
 {
   "date": "2026-11-25",
+  "contract": "official-poster-with-live-controls",
   "reports": [
     {
       "language": "fr",
       "viewport": "320x640",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+        },
+        "cards": 0,
         "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+        },
+        "hits": 4,
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -28,11 +39,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 681,
-          "client": 545
-        }
+        "masks": 0
       },
       "selected": [
         {
@@ -58,17 +65,27 @@
       "language": "fr",
       "viewport": "360x800",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+        },
+        "cards": 0,
         "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+        },
+        "hits": 4,
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -81,11 +98,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 708,
-          "client": 696
-        }
+        "masks": 0
       },
       "selected": [
         {
@@ -111,17 +124,27 @@
       "language": "fr",
       "viewport": "430x932",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+        },
+        "cards": 0,
         "listenLabel": "Écouter les explications",
         "nextLabel": "Suivant"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+        },
+        "hits": 4,
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -134,11 +157,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 828,
-          "client": 828
-        }
+        "masks": 0
       },
       "selected": [
         {
@@ -164,17 +183,27 @@
       "language": "en",
       "viewport": "320x640",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+        },
+        "cards": 0,
         "listenLabel": "Listen to the explanations",
         "nextLabel": "Next"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+        },
+        "hits": 4,
         "labels": [
           "Special Menu",
           "Before / After",
@@ -187,11 +216,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 695,
-          "client": 545
-        }
+        "masks": 0
       },
       "selected": [
         {
@@ -217,17 +242,27 @@
       "language": "en",
       "viewport": "360x800",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+        },
+        "cards": 0,
         "listenLabel": "Listen to the explanations",
         "nextLabel": "Next"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+        },
+        "hits": 4,
         "labels": [
           "Special Menu",
           "Before / After",
@@ -240,11 +275,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 726,
-          "client": 696
-        }
+        "masks": 0
       },
       "selected": [
         {
@@ -270,17 +301,27 @@
       "language": "en",
       "viewport": "430x932",
       "presentation": {
-        "cards": 3,
-        "posterCount": 0,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+        },
+        "cards": 0,
         "listenLabel": "Listen to the explanations",
         "nextLabel": "Next"
       },
       "playback": {
         "requested": true,
-        "nextStable": true
+        "nextStable": true,
+        "endedStateReset": true
       },
       "formats": {
-        "cards": 4,
+        "poster": {
+          "count": 1,
+          "visible": true,
+          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+        },
+        "hits": 4,
         "labels": [
           "Special Menu",
           "Before / After",
@@ -293,11 +334,7 @@
           "r3",
           "r4"
         ],
-        "posterCount": 0,
-        "scroll": {
-          "height": 828,
-          "client": 828
-        }
+        "masks": 0
       },
       "selected": [
         {

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 "use strict";
 
-// Browser evidence for the live Restauration path. The former full-screen
-// poster/transparent-hitbox implementation is intentionally not part of this
-// contract: examples, format choices, audio and navigation are normal HTML.
+// Browser evidence for the approved Restauration path. The presentation and
+// format screens intentionally keep their selected flattened references as
+// responsive poster surfaces; every action remains a real HTML control layered
+// on top of the artwork. The native bridge is audited separately.
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
@@ -33,6 +34,7 @@ const formatLabels = {
   en: ["Special Menu", "Before / After", "Your expertise", "Your deal"],
 };
 const formatCodes = ["r1", "r2", "r3", "r4"];
+
 function overlaps(first, second) {
   return Boolean(first && second && Math.max(first.x, second.x) < Math.min(first.x + first.width, second.x + second.width) - 0.5 && Math.max(first.y, second.y) < Math.min(first.y + first.height, second.y + second.height) - 0.5);
 }
@@ -78,7 +80,7 @@ function overlaps(first, second) {
           };
           window.Audio.prototype = NativeAudio.prototype;
           // Omit VitrineAndroid: this is a browser/live-control audit, not the
-          // native bridge path. The native contract is covered separately.
+          // native bridge path.
         });
         const page = await context.newPage();
         const errors = [];
@@ -88,42 +90,44 @@ function overlaps(first, second) {
         page.on("request", (request) => requests.push(request.url()));
         const port = server.address().port;
         await page.goto(`http://127.0.0.1:${port}/index.html?lang=${language}#s-sector`, { waitUntil: "networkidle", timeout: 60000 });
+
         await page.locator('#s-sector [data-sec="resto"]').click();
         await page.waitForSelector("#s-presentation-resto.is-active");
         await page.waitForTimeout(120);
-
         const presentation = await page.evaluate(() => {
           const rect = (element) => { const value = element?.getBoundingClientRect(); return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null; };
           const screen = document.querySelector("#s-presentation-resto");
+          const poster = screen.querySelector(".adaptive-resto-poster-image");
           const audio = screen.querySelector("#resto-pres-hot");
           const next = screen.querySelector("#resto-next");
-          const cards = Array.from(screen.querySelectorAll(".adaptive-showcase-card"));
           return {
             active: screen.classList.contains("is-active"),
-            cards: cards.length,
-            cardPhotos: cards.map((card) => getComputedStyle(card.querySelector(".adaptive-showcase-photo")).backgroundImage),
+            cards: screen.querySelectorAll(".adaptive-showcase-card").length,
+            poster: { count: screen.querySelectorAll(".adaptive-resto-poster-image").length, visible: Boolean(poster && !poster.hidden && poster.naturalWidth > 0), src: poster?.currentSrc || poster?.src },
+            frame: rect(screen.querySelector(".adaptive-resto-poster-frame")),
             back: rect(screen.querySelector("#resto-back")),
             listen: rect(audio),
             next: rect(next),
             listenHidden: Boolean(audio?.hidden),
             listenLabel: audio?.getAttribute("aria-label"),
             nextLabel: next?.getAttribute("aria-label"),
-            posterCount: screen.querySelectorAll(".adaptive-resto-poster-image,.adaptive-resto-poster-frame,.adaptive-resto-poster-cleanup").length,
-            sourceInVisiblePage: screen.querySelectorAll(".adaptive-page img.presentation-img,.adaptive-page img.result-img").length,
+            sourceInVisiblePage: screen.querySelectorAll(".adaptive-page > img.presentation-img,.adaptive-page > img.result-img").length,
           };
         });
         assert.equal(presentation.active, true);
-        assert.equal(presentation.cards, 3, `${language}/${viewport.id}: live presentation examples`);
-        assert.ok(presentation.cardPhotos.every((value) => value !== "none"), `${language}/${viewport.id}: presentation crops are visible`);
-        assert.equal(presentation.posterCount, 0, `${language}/${viewport.id}: no poster/hitbox implementation returns`);
-        assert.equal(presentation.sourceInVisiblePage, 0, `${language}/${viewport.id}: source poster remains out of the live page`);
+        assert.equal(presentation.cards, 0, `${language}/${viewport.id}: official poster route has no duplicate showcase cards`);
+        assert.equal(presentation.poster.count, 1, `${language}/${viewport.id}: official presentation poster is retained`);
+        assert.equal(presentation.poster.visible, true, `${language}/${viewport.id}: presentation poster is loaded`);
+        assert.ok(presentation.poster.src.includes(language === "en" ? "presentation-resto-en.webp" : "presentation-resto.webp"), `${language}/${viewport.id}: localized presentation poster`);
+        assert.equal(presentation.sourceInVisiblePage, 0, `${language}/${viewport.id}: source poster is owned by the poster frame`);
+        assert.ok(presentation.frame?.width > 0 && presentation.frame?.height > 0, `${language}/${viewport.id}: poster frame exists`);
         assert.ok(presentation.back && presentation.back.width > 0 && presentation.back.height > 0, `${language}/${viewport.id}: back target exists`);
         assert.ok(presentation.listen?.width > 0 && presentation.listen?.height > 0, `${language}/${viewport.id}: listen target is visible`);
         assert.ok(presentation.next?.width > 0 && presentation.next?.height > 0, `${language}/${viewport.id}: next target is visible`);
         assert.equal(overlaps(presentation.listen, presentation.next), false, `${language}/${viewport.id}: listen and Next do not overlap`);
         assert.equal(presentation.listenLabel, language === "en" ? "Listen to the explanations" : "Écouter les explications");
         assert.equal(presentation.nextLabel, language === "en" ? "Next" : "Suivant");
-        await page.screenshot({ path: path.join(evidenceDir, `live-${language}-${viewport.id}-presentation.png`), animations: "disabled" });
+        await page.screenshot({ path: path.join(evidenceDir, `poster-${language}-${viewport.id}-presentation.png`), animations: "disabled" });
 
         const nextBeforeAudio = await page.locator("#resto-next").boundingBox();
         await page.locator("#resto-pres-hot").click();
@@ -131,13 +135,16 @@ function overlaps(first, second) {
         const nextDuringAudio = await page.locator("#resto-next").boundingBox();
         assert.ok(nextBeforeAudio && nextDuringAudio && Math.abs(nextBeforeAudio.y - nextDuringAudio.y) < 1, `${language}/${viewport.id}: Next stays fixed when audio starts`);
         assert.ok(requests.some((url) => url.includes(`assets/audio/${language === "en" ? "en/" : ""}vo-secteur-resto.mp3`)), `${language}/${viewport.id}: localized Restauration voice is requested`);
+        // This is a control-state regression check. Natural audio completion is
+        // deliberately not claimed here; the native ended path is covered by
+        // the application listener and must be verified on a real media run.
         await page.evaluate(() => {
           const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-resto.mp3"));
           audio?.dispatchEvent(new Event("ended"));
         });
         await page.waitForFunction(() => document.querySelector("#resto-track")?.hidden === true);
         assert.equal(await page.locator("#resto-pres-hot").isVisible(), true, `${language}/${viewport.id}: listen returns after ended`);
-        await page.screenshot({ path: path.join(evidenceDir, `live-${language}-${viewport.id}-presentation-after.png`), animations: "disabled" });
+        await page.screenshot({ path: path.join(evidenceDir, `poster-${language}-${viewport.id}-presentation-after.png`), animations: "disabled" });
 
         await page.locator("#resto-next").click();
         await page.waitForSelector("#s-formats-resto.is-active");
@@ -145,34 +152,35 @@ function overlaps(first, second) {
         const formats = await page.evaluate((expectedLabels) => {
           const rect = (element) => { const value = element?.getBoundingClientRect(); return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null; };
           const screen = document.querySelector("#s-formats-resto");
-          const choices = Array.from(screen.querySelectorAll(".adaptive-option[data-format]"));
+          const poster = screen.querySelector(".adaptive-resto-formats-image");
+          const choices = Array.from(screen.querySelectorAll(".adaptive-resto-format-hit[data-format]"));
           return {
             active: screen.classList.contains("is-active"),
-            cards: choices.length,
-            labels: choices.map((button) => button.querySelector(".adaptive-option-title")?.textContent),
+            poster: { count: screen.querySelectorAll(".adaptive-resto-formats-image").length, visible: Boolean(poster && !poster.hidden && poster.naturalWidth > 0), src: poster?.currentSrc || poster?.src },
+            hits: choices.length,
+            labels: choices.map((button) => button.querySelector(".adaptive-resto-format-label")?.textContent),
+            ariaLabels: choices.map((button) => button.getAttribute("aria-label")),
             codes: choices.map((button) => button.dataset.format),
             boxes: choices.map(rect),
-            photos: choices.map((button) => getComputedStyle(button.querySelector(".adaptive-option-photo")).backgroundImage),
-            title: screen.querySelector(".adaptive-title")?.textContent,
-            posterCount: screen.querySelectorAll(".adaptive-resto-formats-image,.adaptive-resto-formats-frame,.adaptive-resto-format-hit,.adaptive-resto-format-pointer-mask").length,
-            scroll: { height: screen.querySelector(".adaptive-scroll")?.scrollHeight, client: screen.querySelector(".adaptive-scroll")?.clientHeight },
+            masks: screen.querySelectorAll(".adaptive-resto-format-pointer-mask").length,
             expectedLabels,
           };
         }, formatLabels[language]);
         assert.equal(formats.active, true);
-        assert.equal(formats.cards, 4, `${language}/${viewport.id}: all four Restauration formats are live cards`);
+        assert.equal(formats.poster.count, 1, `${language}/${viewport.id}: official format poster is retained`);
+        assert.equal(formats.poster.visible, true, `${language}/${viewport.id}: format poster is loaded`);
+        assert.ok(formats.poster.src.includes(language === "en" ? "formats-resto-en.webp" : "formats-resto.webp"), `${language}/${viewport.id}: localized format poster`);
+        assert.equal(formats.hits, 4, `${language}/${viewport.id}: four real format hit controls`);
         assert.deepEqual(formats.codes, formatCodes);
-        assert.deepEqual(formats.labels, formatLabels[language]);
-        assert.ok(formats.photos.every((value) => value !== "none"), `${language}/${viewport.id}: all four format crops are visible`);
-        assert.equal(formats.posterCount, 0, `${language}/${viewport.id}: no flattened planche or transparent hitbox remains`);
-        assert.ok(formats.boxes.every((rect) => rect && rect.width > 0 && rect.height > 0), `${language}/${viewport.id}: all four choices have real geometry`);
-        assert.ok(formats.boxes.every((rect, index, all) => index === 0 || rect.y > all[index - 1].y + all[index - 1].height - 0.5), `${language}/${viewport.id}: format cards do not overlap`);
-        assert.ok(formats.scroll.height >= formats.scroll.client, `${language}/${viewport.id}: the format list can scroll on compact screens`);
-        await page.screenshot({ path: path.join(evidenceDir, `live-${language}-${viewport.id}-formats.png`), animations: "disabled" });
+        assert.deepEqual(formats.ariaLabels, formatLabels[language]);
+        assert.deepEqual(formats.labels, language === "en" ? ["Choose", "Choose", "Choose", "Choose"] : ["Choisir", "Choisir", "Choisir", "Choisir"]);
+        assert.equal(formats.masks, 0, `${language}/${viewport.id}: the official poster needs no pointer cleanup overlay`);
+        assert.ok(formats.boxes.every((value) => value && value.width > 0 && value.height > 0), `${language}/${viewport.id}: all four hit controls have geometry`);
+        assert.ok(formats.boxes.every((value, index, all) => index === 0 || value.y > all[index - 1].y + all[index - 1].height - 0.5), `${language}/${viewport.id}: format hit controls do not overlap`);
+        await page.screenshot({ path: path.join(evidenceDir, `poster-${language}-${viewport.id}-formats.png`), animations: "disabled" });
 
         const selected = [];
         for (const code of formatCodes) {
-          await page.locator(`#s-formats-resto [data-format="${code}"]`).scrollIntoViewIfNeeded();
           await page.locator(`#s-formats-resto [data-format="${code}"]`).click();
           await page.waitForSelector("#s-montre.is-active");
           selected.push({ code, stateFormat: await page.evaluate(() => window.__vitrineOfficial.state.format) });
@@ -184,9 +192,9 @@ function overlaps(first, second) {
         reports.push({
           language,
           viewport: viewport.id,
-          presentation: { cards: presentation.cards, posterCount: presentation.posterCount, listenLabel: presentation.listenLabel, nextLabel: presentation.nextLabel },
-          playback: { requested: requests.some((url) => url.includes("vo-secteur-resto.mp3")), nextStable: true },
-          formats: { cards: formats.cards, labels: formats.labels, codes: formats.codes, posterCount: formats.posterCount, scroll: formats.scroll },
+          presentation: { poster: presentation.poster, cards: presentation.cards, listenLabel: presentation.listenLabel, nextLabel: presentation.nextLabel },
+          playback: { requested: requests.some((url) => url.includes("vo-secteur-resto.mp3")), nextStable: true, endedStateReset: true },
+          formats: { poster: formats.poster, hits: formats.hits, labels: formats.ariaLabels, codes: formats.codes, masks: formats.masks },
           selected,
           errors,
         });
@@ -197,6 +205,6 @@ function overlaps(first, second) {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }
-  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: "2026-11-25", reports }, null, 2) + "\n");
-  console.log(`PASS Restauration live flow: ${reports.length} language/viewport cases, 0 JS errors`);
+  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: "2026-11-25", contract: "official-poster-with-live-controls", reports }, null, 2) + "\n");
+  console.log(`PASS Restauration poster flow: ${reports.length} language/viewport cases, 0 JS errors`);
 })().catch((error) => { console.error(error); process.exit(1); });

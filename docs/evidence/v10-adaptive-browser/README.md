@@ -3,8 +3,8 @@
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
 - Languages: French and English at both sizes.
-- Contract: visible screens use normal responsive components and real controls; approved poster assets remain hidden provenance only where retained.
-- Result browser preview: local MP4 metadata/playback is checked; native final rendering is not claimed.
+- Contract: approved poster screens (Accueil, Commerce, Restauration, filming setup and base result) remain responsive poster surfaces with real HTML actions; Beauty and Écoute bien keep their approved live reconstructions; Restauration formats use one official poster plus four real hit controls.
+- Result contract: the base result keeps its approved poster and defers final video playback to the native renderer; this browser audit makes no native rendering claim.
 - Screenshot files: 88
 - JavaScript errors: 0
 - Essential failed requests: 0
@@ -101,7 +101,7 @@
 
 ## Route checks
 - compact/fr: s-film-intro live controls=2
-- compact/fr: s-presentation-resto live controls=6
+- compact/fr: s-presentation-resto live controls=3
 - compact/fr: s-formats-resto live controls=5
 - compact/fr: s-abonnement live controls=4
 - compact/fr: s-pays live controls=16
@@ -114,7 +114,7 @@
 - compact/fr: s-result-pro live controls=4
 - compact/fr: s-fin-abo live controls=4
 - compact/en: s-film-intro live controls=2
-- compact/en: s-presentation-resto live controls=6
+- compact/en: s-presentation-resto live controls=3
 - compact/en: s-formats-resto live controls=5
 - compact/en: s-abonnement live controls=4
 - compact/en: s-pays live controls=16
@@ -127,7 +127,7 @@
 - compact/en: s-result-pro live controls=4
 - compact/en: s-fin-abo live controls=4
 - large/fr: s-film-intro live controls=2
-- large/fr: s-presentation-resto live controls=6
+- large/fr: s-presentation-resto live controls=3
 - large/fr: s-formats-resto live controls=5
 - large/fr: s-abonnement live controls=4
 - large/fr: s-pays live controls=16
@@ -140,7 +140,7 @@
 - large/fr: s-result-pro live controls=4
 - large/fr: s-fin-abo live controls=4
 - large/en: s-film-intro live controls=2
-- large/en: s-presentation-resto live controls=6
+- large/en: s-presentation-resto live controls=3
 - large/en: s-formats-resto live controls=5
 - large/en: s-abonnement live controls=4
 - large/en: s-pays live controls=16

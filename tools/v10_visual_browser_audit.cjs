@@ -115,8 +115,9 @@ async function main() {
               return !button.hidden && style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
             }).length,
             text: root.innerText || "",
+            image: Array.from(root.querySelectorAll("img")).some((image) => !image.hidden && image.complete && image.naturalWidth > 0),
           }));
-          assert.ok(data.title.trim() || data.text.trim(), `${id} should have readable copy`);
+          assert.ok(data.title.trim() || data.text.trim() || data.image, `${id} should have readable copy or a loaded approved poster`);
           if (!["s-loading"].includes(id)) assert.ok(data.buttons > 0, `${id} should expose visible real buttons`);
           results.push(`${size.id}/${language}: ${id} live controls=${data.buttons}`);
           return data;
@@ -125,11 +126,10 @@ async function main() {
         assert.equal(await activeId(), "s-intro");
         await snap("intro");
         const intro = page.locator("#s-intro");
-        const introArt = intro.locator(".adaptive-official-intro-art img");
-        await introArt.evaluate((image) => image.decode());
-        assert.ok(await introArt.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "intro-hero-en.webp" : "intro-hero-fr.webp"), language), "the localized live Accueil crop must load");
-        assert.equal(await intro.locator(".adaptive-media-stash img.presentation-img").evaluate((image) => image.hidden), true, "the approved localized Accueil poster is retained only as hidden provenance");
-        assert.ok((await introArt.getAttribute("data-approved-poster-fr")).includes("presentation-accueil.webp"), "the live crop keeps the approved Accueil poster contract");
+        const introPoster = intro.locator(".adaptive-intro-poster-image");
+        await introPoster.evaluate((image) => image.decode());
+        assert.ok(await introPoster.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "presentation-accueil-en.webp" : "presentation-accueil.webp"), language), "the localized Accueil poster must load");
+        assert.equal(await intro.locator(".adaptive-page > img.presentation-img").count(), 0, "the Accueil poster is owned by its responsive poster frame");
         assert.equal(await intro.locator("#pres-hot-audio").isVisible(), true);
         assert.equal(await intro.locator("#intro-next").isVisible(), true);
         await page.locator("#intro-next").click();
@@ -138,8 +138,11 @@ async function main() {
         await page.locator('#s-sector [data-sec="commerce"]').click();
         assert.equal(await activeId(), "s-presentation-commerce");
         await page.waitForTimeout(450);
-        assert.equal(await page.locator("#s-presentation-commerce .adaptive-showcase-card").count(), 3);
-        assert.equal(await page.locator("#s-presentation-commerce .adaptive-media-stash img.presentation-img").isVisible(), false);
+        assert.equal(await page.locator("#s-presentation-commerce .adaptive-showcase-card").count(), 0);
+        const commercePoster = page.locator("#s-presentation-commerce .adaptive-commerce-poster-image");
+        assert.equal(await commercePoster.count(), 1);
+        assert.equal(await commercePoster.isVisible(), true);
+        assert.ok((await commercePoster.getAttribute("src")).includes(language === "en" ? "presentation-commerce-en.webp" : "presentation-commerce.webp"));
         assert.equal(await page.locator("#s-presentation-commerce .adaptive-page > img.presentation-img").count(), 0);
         const commerceNextBefore = await page.locator("#com-next").boundingBox();
         await page.locator("#com-pres-hot").click();
@@ -182,22 +185,25 @@ async function main() {
         await snap("scene-1-guide");
         await goTo("s-film-intro");
         await pageVisibleControls("s-film-intro");
-        assert.equal(await page.locator("#s-film-intro .adaptive-film-hero img").count(), 1);
+        assert.equal(await page.locator("#s-film-intro .adaptive-film-poster-image").count(), 1);
+        assert.equal(await page.locator("#s-film-intro .adaptive-film-poster-image").isVisible(), true);
         assert.equal(await page.locator("#s-film-intro .adaptive-page > img.film-intro-img").count(), 0);
         await snap("film-intro");
 
         // Restauration is checked as the same live route at every viewport.
         await goTo("s-presentation-resto");
         await pageVisibleControls("s-presentation-resto");
-        assert.equal(await page.locator("#s-presentation-resto .adaptive-showcase-card").count(), 3);
-        assert.equal(await page.locator("#s-presentation-resto .adaptive-resto-poster-image").count(), 0);
+        assert.equal(await page.locator("#s-presentation-resto .adaptive-showcase-card").count(), 0);
+        assert.equal(await page.locator("#s-presentation-resto .adaptive-resto-poster-image").count(), 1);
+        assert.equal(await page.locator("#s-presentation-resto .adaptive-resto-poster-image").isVisible(), true);
         await snap("presentation-resto");
         await goTo("s-formats-resto");
         await pageVisibleControls("s-formats-resto");
-        assert.equal(await page.locator("#s-formats-resto .adaptive-option").count(), 4);
-        assert.equal(await page.locator("#s-formats-resto .adaptive-option-photo").count(), 4);
-        assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").count(), 0);
-        assert.equal(await page.locator("#s-formats-resto .adaptive-template-choice").count(), 4);
+        assert.equal(await page.locator("#s-formats-resto .adaptive-option").count(), 0);
+        assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").count(), 1);
+        assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").isVisible(), true);
+        assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-hit[data-format]").count(), 4);
+        assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-pointer-mask").count(), 0);
         await snap("formats-resto");
 
         // Beauty keeps the selected specialty and real per-format narration.
@@ -205,8 +211,9 @@ async function main() {
           await goTo("s-specialty");
           await page.locator(`#s-specialty [data-specialty="${specialty}"]`).click();
           assert.equal(await activeId(), "s-presentation-beaute");
-          assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 3);
-          assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").count(), 0);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 0);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").count(), 1);
+          assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").evaluate((image) => image.complete && image.naturalWidth > 0), true);
           await snap(`presentation-beaute-${specialty}`);
           await goTo("s-formats-beaute");
           assert.equal(await page.locator("#s-formats-beaute .adaptive-option").count(), 3);
@@ -225,18 +232,12 @@ async function main() {
           await pageVisibleControls(id);
           assert.equal(await page.locator(`#${id} .adaptive-page > img.presentation-img, #${id} .adaptive-page > img.result-img, #${id} .adaptive-page > img.load-img`).count(), 0, `${id} has no flattened page surface`);
           if (id === "s-result") {
-            const video = page.locator("#s-result .adaptive-result-video");
-            assert.equal(await video.count(), 1);
-            await video.evaluate((element) => new Promise((resolve) => element.readyState >= 1 ? resolve() : element.addEventListener("loadedmetadata", resolve, { once: true })));
-            assert.ok(await video.evaluate((element) => element.readyState >= 1 && Number.isFinite(element.duration) && element.duration > 0), "local preview video has valid metadata");
+            assert.equal(await page.locator("#s-result .adaptive-result-poster-image").count(), 1, "the base result keeps its approved poster");
+            assert.equal(await page.locator("#s-result .adaptive-result-poster-image").isVisible(), true);
+            assert.equal(await page.locator("#s-result .adaptive-result-video").count(), 0, "native output owns the final video preview");
             assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "3");
-            await page.locator("#s-result .adaptive-result-video").evaluate((element) => { element.currentTime = 0; window.__auditPreviewPlayEvent = false; element.addEventListener("play", () => { window.__auditPreviewPlayEvent = true; }, { once: true }); });
             await page.locator("#s-result #result-play").click();
-            await page.waitForFunction(() => window.__auditPreviewPlayEvent === true, null, { timeout: 10000 });
-            const overlayState = await page.locator("#s-result #result-play").evaluate((element) => ({ hidden: element.hidden, display: getComputedStyle(element).display, rect: element.getBoundingClientRect().toJSON() }));
-            assert.equal(overlayState.hidden, true, `play overlay hides while the video is playing (${JSON.stringify(overlayState)})`);
-            await page.locator("#s-result .adaptive-result-video").evaluate((element) => element.pause());
-            await page.waitForFunction(() => document.querySelector("#s-result #result-play")?.hidden === false);
+            await page.waitForFunction(() => document.querySelector("#s-result #result-toast")?.classList.contains("is-visible") === true);
             await page.evaluate(() => window.__vitrineCredits.set(2));
             assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "2");
             await page.evaluate(() => window.__vitrineCredits.set(1));
@@ -245,7 +246,7 @@ async function main() {
             assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "0");
             await page.evaluate(() => window.__vitrineCredits.set(3));
           } else if (id.includes("result")) {
-            assert.equal(await page.locator(`#${id} .adaptive-result-video`).count(), 1, `${id} has a real video preview`);
+            assert.equal(await page.locator(`#${id} .adaptive-result-video`).count(), 0, `${id} waits for the native final video`);
             assert.equal(await page.locator(`#${id} .adaptive-result-preview-play`).count(), 1, `${id} has a real preview control`);
           }
           await snap(id.replace(/^s-/, ""));
@@ -262,8 +263,8 @@ async function main() {
       "- Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.",
       "- Viewports: compact 360×800 CSS px and large 430×932 CSS px.",
       "- Languages: French and English at both sizes.",
-      "- Contract: visible screens use normal responsive components and real controls; approved poster assets remain hidden provenance only where retained.",
-      "- Result browser preview: local MP4 metadata/playback is checked; native final rendering is not claimed.",
+      "- Contract: approved poster screens (Accueil, Commerce, Restauration, filming setup and base result) remain responsive poster surfaces with real HTML actions; Beauty and Écoute bien keep their approved live reconstructions; Restauration formats use one official poster plus four real hit controls.",
+      "- Result contract: the base result keeps its approved poster and defers final video playback to the native renderer; this browser audit makes no native rendering claim.",
       `- Screenshot files: ${screenshots.length}`, "- JavaScript errors: 0", "- Essential failed requests: 0", "",
       "## Screenshots", ...screenshots.map((file) => `- [${file}](./${file})`), "",
       "## Route checks", ...results.map((entry) => `- ${entry}`), "",
