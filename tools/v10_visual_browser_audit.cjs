@@ -88,6 +88,9 @@ async function main() {
         await page.waitForTimeout(30);
 
         const snap = async (name, fullPage = false) => {
+          // Wait beyond the 340 ms screen transition before capturing evidence;
+          // screenshots must not preserve the outgoing screen as a transition fragment.
+          await page.waitForTimeout(450);
           await page.evaluate(() => document.fonts?.ready);
           const file = `${size.id}-${language}-${name}.png`;
           await page.screenshot({ path: path.join(output, file), fullPage, animations: "disabled" });
@@ -107,9 +110,10 @@ async function main() {
               const r = button.getBoundingClientRect(), style = getComputedStyle(button);
               return style.display !== "none" && style.visibility !== "hidden" && r.width > 0 && r.height > 0;
             }).length,
-            text: root.innerText,
+            text: root.innerText || "",
+            accessible: Array.from(root.querySelectorAll("[aria-label],img[alt]"), (node) => node.getAttribute("aria-label") || node.getAttribute("alt") || "").join(" "),
           }));
-          assert.ok(data.title.trim() || data.text.trim(), `${id} should have readable copy`);
+          assert.ok(data.title.trim() || data.text.trim() || data.accessible.trim(), `${id} should have readable copy`);
           if (id !== "s-loading") assert.ok(data.buttons > 0, `${id} should have visible real buttons`);
           results.push(`${size.id}/${language}: ${id} visible controls=${data.buttons}${id === "s-loading" ? " (native render progress remains outside WebView)" : ""}`);
           return data;
@@ -120,26 +124,23 @@ async function main() {
         await page.locator("#lang-next").click();
         assert.equal(await activeId(), "s-intro");
         await snap("intro");
-        const introIllustration = page.locator("#s-intro .adaptive-official-intro-art img");
+        const introIllustration = page.locator("#s-intro .adaptive-intro-poster-image");
         await introIllustration.evaluate((image) => image.decode());
-        assert.ok(await introIllustration.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(`adaptive-crops/intro-hero-${language}.webp`), language), "the localized official welcome illustration with phone and video thumbnails must load");
-        assert.match(await page.locator("#s-intro .adaptive-title").innerText(), language === "fr" ? /Écoute d’abord la présentation/ : /Listen to the presentation first/);
+        assert.ok(await introIllustration.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "presentation-accueil-en.webp" : "presentation-accueil.webp"), language), "the localized approved Accueil poster must load");
         assert.equal(await page.locator("#s-intro #pres-hot-audio").isVisible(), true, "official narration control must be visible");
         assert.equal(await page.locator("#s-intro #intro-next").isVisible(), true, "official next control must be visible");
-        assert.equal(await page.locator("#s-intro .adaptive-hero img").count(), 0, "the invented intro collage must not be rendered");
+        assert.equal(await page.locator("#s-intro .adaptive-intro-poster-frame").count(), 1, "the approved Accueil poster frame must remain intact");
         await page.locator("#intro-next").click();
         assert.equal(await activeId(), "s-sector");
         await snap("sector");
         await page.locator('#s-sector [data-sec="commerce"]').click();
         assert.equal(await activeId(), "s-presentation-commerce");
-        const presentationCards = page.locator("#s-presentation-commerce .adaptive-showcase-card");
-        assert.equal(await presentationCards.count(), 3, "commerce presentation must show three separately composed example cards");
-        assert.equal(await presentationCards.evaluateAll((cards) => cards.every((card) => getComputedStyle(card.querySelector(".adaptive-showcase-photo")).backgroundImage !== "none")), true, "separate commerce scene crops must be visible rather than a flattened screenshot");
-        await presentationCards.first().waitFor({ state: "visible" });
-        assert.equal(await presentationCards.first().isVisible(), true, "real interactive example cards must be visible");
-        const fullMascot = page.locator("#s-presentation-commerce .adaptive-showcase-photo-full");
-        assert.equal(await fullMascot.count(), 1, "the commerce scene must show the official isolated presenter image as a complete portrait");
-        assert.equal(await fullMascot.evaluate((node) => getComputedStyle(node).backgroundSize), "contain", "the commerce presenter must not be cropped by cover scaling");
+        const commercePoster = page.locator("#s-presentation-commerce .adaptive-commerce-poster-image");
+        await commercePoster.evaluate((image) => image.decode());
+        assert.ok(await commercePoster.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "presentation-commerce-en.webp" : "presentation-commerce.webp"), language), "Commerce must show the localized mascot presentation poster");
+        assert.equal(await page.locator("#s-presentation-commerce .adaptive-showcase-card").count(), 0, "Commerce presentation must precede the existing four-card format list");
+        assert.equal(await page.locator("#s-presentation-commerce #com-pres-hot").isVisible(), true, "Commerce narration must remain a real control");
+        assert.equal(await page.locator("#s-presentation-commerce #com-next").isVisible(), true, "Commerce next must remain a real control");
         await snap("presentation-commerce");
         const commerceNextBeforeAudio = await page.locator("#com-next").boundingBox();
         await page.locator("#com-pres-hot").click();
@@ -147,10 +148,8 @@ async function main() {
         const commerceNextDuringAudio = await page.locator("#com-next").boundingBox();
         assert.ok(commerceNextBeforeAudio && commerceNextDuringAudio && Math.abs(commerceNextBeforeAudio.y-commerceNextDuringAudio.y)<1, "commerce Suivant must not move when playback controls appear");
         assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-secteur-commerce.mp3`)), "the localized official Commerce narration must play from its separate command");
-        const presentationBox = await page.locator("#s-presentation-commerce .adaptive-page").boundingBox();
-        assert.ok(presentationBox && presentationBox.x >= -1 && presentationBox.x + presentationBox.width <= size.width + 1, "adaptive screen must stay inside the viewport width");
-        await presentationCards.first().click();
-        assert.equal(await activeId(), "s-formats-commerce", "an interactive commerce example should continue through the existing template navigation");
+        await page.locator("#com-next").click();
+        assert.equal(await activeId(), "s-formats-commerce", "Commerce poster next must continue through the existing template navigation");
         await snap("formats-commerce");
         const commerceTitle = (await page.locator("#s-formats-commerce .adaptive-title").innerText()).replace(/\s+/g, " ").trim();
         assert.equal(commerceTitle, language === "fr" ? "Crée des vidéos pour vendre plus !" : "Create videos to sell more!", "commerce format headline must match the official localized wording");
@@ -167,13 +166,14 @@ async function main() {
         await snap("montre");
         const montrePresenter = page.locator("#s-montre .adaptive-template-presenter");
         await montrePresenter.evaluate((image) => image.decode());
-        assert.ok(await montrePresenter.evaluate((image) => image.complete && image.naturalWidth > 0), "the rebuilt template-preview screen must show its approved presenter artwork");
+        assert.ok(await montrePresenter.evaluate((image) => image.complete && image.naturalWidth > 0), "the shared template-preview screen must show its approved presenter artwork");
         const montreHeader = page.locator("#s-montre .adaptive-template-header-art");
         await montreHeader.evaluate((image) => image.decode());
-        assert.ok(await montreHeader.evaluate((image) => image.complete && image.naturalWidth > 0), "the rebuilt preview must use the official isolated brand-header artwork");
+        assert.ok(await montreHeader.evaluate((image) => image.complete && image.naturalWidth > 0), "the shared preview must use the official isolated brand-header artwork");
         assert.equal(await page.locator("#s-montre #montre-hot").isVisible(), true, "the original real narration action must remain visible");
         assert.equal(await page.locator("#s-montre #montre-next").isVisible(), true, "the original real next action must remain visible");
-        assert.equal(await page.locator("#s-montre .presentation-img").isVisible(), false, "the flattened poster and its invisible touch zones must not be rendered");
+        assert.equal(await page.locator("#s-montre #montre-back").evaluate((button) => button.getBoundingClientRect().width), 70, "the printed header arrow must have one transparent real hit target");
+        assert.equal(await page.locator("#s-montre .presentation-img").isVisible(), false, "the flattened poster remains stashed while the shared live interface is shown");
         const nextBeforeAudio = await page.locator("#montre-next").boundingBox();
         await page.locator("#montre-hot").click();
         await page.waitForFunction(() => document.querySelector("#montre-track")?.hidden === false, null, { timeout: 10000 });
@@ -240,12 +240,12 @@ async function main() {
         await goTo("s-film-intro");
         await pageVisibleControls("s-film-intro");
         assert.equal(await page.locator("#film-intro-start").isVisible(), true, "scene setup must expose the real start-recording control");
-        assert.match(await page.locator("#film-intro-start").evaluate((button) => getComputedStyle(button).backgroundImage), /linear-gradient/, "start-recording action must keep high-contrast primary styling despite original positioned styles");
-        assert.ok(await page.locator("#film-intro-back").evaluate((button) => button.getBoundingClientRect().width >= 42 && button.getBoundingClientRect().width <= 45), "filming back control must remain a compact circular button");
-        assert.equal(await page.locator("#s-film-intro .adaptive-page img.film-intro-img").count(), 0, "filming introduction must not paste a flattened full-screen mockup");
-        const filmPresenter=page.locator("#s-film-intro .adaptive-film-hero img");
-        await filmPresenter.evaluate((image)=>image.decode());
-        assert.ok(await filmPresenter.evaluate((image)=>image.complete&&image.naturalWidth>0),"filming introduction must retain a real presenter image as a separate image element");
+        assert.ok(await page.locator("#film-intro-back").evaluate((button) => button.getBoundingClientRect().width >= 42), "filming back target must remain comfortably tappable");
+        const filmPoster=page.locator("#s-film-intro .adaptive-film-poster-image");
+        await filmPoster.evaluate((image)=>image.decode());
+        assert.ok(await filmPoster.evaluate((image, language)=>image.complete&&image.naturalWidth>0&&image.getAttribute("src").includes(language === "en" ? "scene-film-intro-en.webp" : "scene-film-intro.webp"),language),"filming introduction must retain the approved localized poster");
+        assert.equal(await page.locator("#s-film-intro #film-intro-back").isVisible(), true);
+        assert.equal(await page.locator("#s-film-intro #film-intro-start").isVisible(), true);
         await snap("film-intro");
 
         for (const [id, name, expectedPhotos] of [
@@ -372,7 +372,16 @@ async function main() {
             assert.equal(await page.locator("#s-abo-choix .adaptive-pass-option").count(), 2, "both interactive Pass choices must remain available");
             assert.equal(await page.locator("#s-abo-choix .adaptive-hero img").count(), 0, "no flattened Pass mockup may appear in the reconstructed view");
           }
-          if (id.includes("result")) {
+          if (id === "s-result") {
+            const poster=page.locator("#s-result .adaptive-result-poster-image");
+            assert.equal(await poster.count(), 1, "base result must keep the approved result poster");
+            await poster.evaluate((image)=>image.decode());
+            assert.ok(await poster.evaluate((image, language)=>image.complete&&image.naturalWidth>0&&image.getAttribute("src").includes(language === "en" ? "video-result-en.webp" : "video-result.webp"),language));
+            assert.equal(await page.locator("#s-result .adaptive-result-preview").count(), 0, "base result must not replace the original poster with a generic dashboard");
+            assert.equal(await page.locator("#s-result .adaptive-result-hotspot").count(), 4, "base result must keep four real poster targets");
+            assert.equal(await page.locator("#s-result #vitrine-test-mode-badge").evaluate((node)=>getComputedStyle(node).display), "none", "technical test strips must not invade the result poster");
+            assert.equal(await page.locator("#s-result #credit-digit").evaluate((node)=>getComputedStyle(node).display), "none", "the dynamic credit node must stay available without painting a second number over the poster badge");
+          } else if (id.includes("result")) {
             assert.equal(await page.locator(`#${id} .adaptive-result-preview`).isVisible(), true, `${id} must present a live preview panel`);
             assert.equal(await page.locator(`#${id} .adaptive-result-preview-play`).isVisible(), true, `${id} must retain its real preview control`);
             assert.equal(await page.locator(`#${id} .adaptive-hero img`).count(), 0, `${id} must not show a flattened reference screenshot`);
@@ -429,6 +438,7 @@ async function main() {
       "- Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.",
       "- Viewports: compact 360×800 CSS px and large 430×932 CSS px.",
       "- Languages: French and English, each at both sizes.",
+      "- Transition settling: each screenshot waits 450 ms after navigation, beyond the 340 ms CSS transition.",
       "- Keyboard: browser has no Android IME; focused-input fit was checked after reducing viewport height to 420 px / 560 px. This is not a physical keyboard test.",
       "- Comparison baseline: original V10 pages with the adaptive script disabled were captured for Questions, guide intro, preview setup, Pass choice and result screens; standalone official FR/EN artwork is compared directly in comparison.html.",
       "- Camera/render: review/results routes are visual layout evidence only; no physical camera, successful capture, RenderProgress, or render completion is simulated or claimed.",

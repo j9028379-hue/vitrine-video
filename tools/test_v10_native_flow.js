@@ -466,8 +466,8 @@ async function verifyCaptureFailSafe(nativeBridge) {
     adaptiveScreens.forEach((id) => {
       const screen = document.getElementById(id);
       assert.ok(screen?.querySelector(".adaptive-page"), `${id} must render real responsive content`);
-      assert.ok(screen.querySelectorAll(".adaptive-option, .adaptive-primary, .adaptive-secondary").length > 0, `${id} must expose visible controls`);
-      assert.equal(screen.querySelector(".adaptive-page > img.presentation-img, .adaptive-page > img.load-img, .adaptive-page > img.result-img"), null, `${id} must not show a full-screen screenshot`);
+      assert.ok(screen.querySelectorAll("button,input,textarea,select").length > 0, `${id} must expose original real controls`);
+      assert.equal(screen.querySelector(".adaptive-page > img.presentation-img, .adaptive-page > img.load-img, .adaptive-page > img.result-img"), null, `${id} must not expose a source image outside its managed poster layer`);
     });
     Object.entries(window.__v10SourceInventory).forEach(([id, inventory]) => {
       const screen = document.getElementById(id);
@@ -480,13 +480,14 @@ async function verifyCaptureFailSafe(nativeBridge) {
       });
     });
     const intro = document.querySelector("#s-intro .adaptive-page");
-    const introArt = document.querySelector("#s-intro .adaptive-official-intro-art img");
-    assert.ok(introArt?.getAttribute("src").endsWith(`adaptive-crops/intro-hero-${document.documentElement.lang}.webp`), "the welcome screen must use the localized official illustrated hero with phone and video thumbnails, never a flattened full-screen mockup");
-    assert.ok(intro.querySelector(".adaptive-intro-headset"), "the welcome page must render its headset symbol as live UI, not baked into an image");
-    assert.match(document.querySelector("#s-intro .adaptive-title").textContent, /Écoute d’abord la présentation/, "welcome copy must match the official French reference");
-    assert.match(document.querySelector("#s-intro .adaptive-official-intro-subtitle").textContent, /En 1 minute.*VITRINE VIDÉO/, "the official welcome description must be separately rendered, not baked into an image");
+    const introPoster = document.querySelector("#s-intro .adaptive-intro-poster-image");
+    assert.ok(introPoster?.getAttribute("data-img-fr")?.includes("presentation-accueil"), "the welcome screen must use the approved localized Accueil poster");
+    assert.ok(intro.querySelector(".adaptive-intro-poster-frame"), "the welcome page must preserve the official poster framing");
     assert.ok(intro.querySelector("#pres-hot-audio") && intro.querySelector("#intro-next"), "official audio and next controls must remain real, visible HTML controls");
     assert.ok(intro.querySelector("#pres-track"), "the original audio transport must remain available");
+    const commercePresentation = document.querySelector("#s-presentation-commerce .adaptive-page");
+    assert.ok(commercePresentation.querySelector(".adaptive-commerce-poster-image"), "Commerce must show the approved mascot presentation before its four formats");
+    assert.ok(commercePresentation.querySelector("#com-pres-hot") && commercePresentation.querySelector("#com-next"), "Commerce presentation must retain its real audio and next controls");
     const commerceFormats = document.querySelector("#s-formats-commerce .adaptive-page");
     assert.equal(commerceFormats.querySelector(".adaptive-title").textContent, "Crée des vidéos pour vendre plus !", "commerce template title must match the official French reference exactly");
     assert.deepEqual(Array.from(commerceFormats.querySelectorAll(".adaptive-option-title"), (node) => node.textContent), ["Présente tes produits", "Montre tes nouveaux articles", "Montre comment utiliser ton produit", "Mets en avant tes promotions"], "commerce cards must follow the official French text and order");
@@ -496,17 +497,18 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.ok(document.querySelector("#s-montre .adaptive-template-presenter"), "template preparation must use approved standalone presenter artwork");
     assert.ok(document.querySelector("#s-montre #montre-hot") && document.querySelector("#s-montre #montre-next"), "template preparation must retain its real listen and next actions");
     assert.equal(document.querySelector("#s-montre .presentation-img").closest(".adaptive-media-stash") != null, true, "the flattened poster may be retained for provenance but must remain in the hidden asset stash");
-    assert.ok(document.querySelector("#s-film-intro .adaptive-film-hero img"), "filming setup must use a standalone presenter visual instead of a full-screen screenshot");
+    assert.ok(document.querySelector("#s-film-intro .adaptive-film-poster-image"), "filming setup must preserve the approved localized poster visual");
+    assert.ok(document.querySelector("#s-film-intro #film-intro-back") && document.querySelector("#s-film-intro #film-intro-start"), "filming setup must retain its real back and start controls");
     assert.ok(document.querySelector("#s-abo-choix .adaptive-pass-option") && !document.querySelector("#s-abo-choix .adaptive-hero img"), "Pass options must remain live controls and must not display a flattened mockup");
-    assert.ok(document.querySelector("#s-result .adaptive-result-preview-play"), "result page must retain its actual result preview action in the responsive preview frame");
+    assert.ok(document.querySelector("#s-result .adaptive-result-poster-image"), "result page must preserve the approved localized result poster");
+    assert.ok(document.querySelector("#s-result .adaptive-result-poster-frame #result-play"), "result page must retain its real preview action");
+    const resultCredit = document.querySelector("#s-result .adaptive-result-credit");
+    assert.ok(resultCredit && resultCredit.querySelector("#credit-digit-t"), "result credit state must remain available to native logic");
+    assert.equal(resultCredit?.hidden, true, "the dynamic credit node must not paint a second number over the approved poster badge");
     assert.equal(document.querySelector("#s-result-express .adaptive-title").textContent, "Ta publicité est prête !", "French Express result title must match the official poster");
     assert.equal(document.querySelector("#s-result-pro .adaptive-title").textContent, "Ta publicité est prête !", "French PRO result title must match the official poster");
     assert.match(document.querySelector("#s-result-express .adaptive-result-entitlement").textContent, /24 heures simulées/, "Express result must disclose the actual simulated duration");
     assert.match(document.querySelector("#s-result-pro .adaptive-result-entitlement").textContent, /30 jours simulés/, "PRO result must disclose the actual simulated duration");
-    assert.equal(document.querySelector("#s-result .adaptive-title").textContent, "Ta publicité est prête !", "French result title must match the official poster");
-    assert.ok(document.querySelector("#s-result .adaptive-result-credit-row #credit-digit-t"), "result credits must stay dynamic and separate from the flattened poster");
-    assert.equal(document.querySelector("#s-result #result-whatsapp .adaptive-option-title").textContent, "Partager la vidéo", "result sharing must describe the actual Android chooser rather than promise WhatsApp");
-    assert.equal(document.querySelector("#s-result #result-save .adaptive-option-title").textContent, "Enregistrer dans mon téléphone", "result save action must use the official localized wording");
     assert.equal(document.querySelectorAll("#s-pays .adaptive-country-region").length, 5, "country picker must rebuild its five regions as responsive groups");
     assert.equal(document.querySelectorAll("#s-pays .pays-hot").length, 15, "country picker must preserve all 15 existing selectable countries");
     assert.match(fs.readFileSync(htmlPath, "utf8"), /bindAudio\(new Audio\(\), "assets\/audio\/vo-accueil-presentation\.mp3\?v=1797500000"\)/, "the official French presentation voice binding must remain intact");
@@ -520,11 +522,9 @@ async function verifyCaptureFailSafe(nativeBridge) {
     document.querySelector('.lang-card[data-lang="en"]').click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.match(document.querySelector('#s-sector [data-sec="commerce"]').textContent, /General\s*retail/i, "sector cards must update to English");
-    assert.equal(document.querySelector("#s-result .adaptive-title").textContent, "Your ad is ready!", "English result title must match the official poster");
     assert.equal(document.querySelector("#s-result-express .adaptive-title").textContent, "Your ad is ready!", "English Express result title must match the official poster");
     assert.equal(document.querySelector("#s-result-pro .adaptive-title").textContent, "Your ad is ready!", "English PRO result title must match the official poster");
     assert.match(document.querySelector("#s-result-pro .adaptive-result-entitlement").textContent, /30 simulated days/, "English PRO duration must be localized");
-    assert.equal(document.querySelector("#s-result #result-save .adaptive-option-title").textContent, "Save to my phone", "English result action must remain localized");
     assert.match(document.querySelector("#abo-audio-el").getAttribute("src"), /assets\/audio\/en\/vo-abonnement\.mp3/, "the subscription narration source must switch to English");
     aboAudioButton.click();
     await new Promise((resolve) => setTimeout(resolve, 0));

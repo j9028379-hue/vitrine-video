@@ -478,3 +478,113 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
  .adaptive-footer { padding-top:7px; }
  .adaptive-primary,.adaptive-secondary { min-height:50px; }
 }
+
+/* Approved poster modes for the global review batch. The artwork remains the
+   source of typography and framing; these layers are only real controls. */
+#s-intro > .adaptive-page.adaptive-intro-poster-mode,
+#s-presentation-commerce > .adaptive-page.adaptive-commerce-poster-mode,
+#s-film-intro > .adaptive-page.adaptive-film-poster-mode,
+#s-result > .adaptive-page.adaptive-result-poster-mode { display:block; overflow:hidden; background:#fff; }
+#s-intro .adaptive-intro-poster-viewport,
+#s-presentation-commerce .adaptive-commerce-viewport,
+#s-film-intro .adaptive-film-viewport,
+#s-result .adaptive-result-poster-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
+#s-intro .adaptive-intro-poster-frame,
+#s-presentation-commerce .adaptive-commerce-poster-frame,
+#s-film-intro .adaptive-film-poster-frame,
+#s-result .adaptive-result-poster-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; background:#fff; }
+#s-intro .adaptive-intro-poster-image,
+#s-presentation-commerce .adaptive-commerce-poster-image,
+#s-film-intro .adaptive-film-poster-image,
+#s-result .adaptive-result-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
+#s-intro .adaptive-intro-poster-back,
+#s-intro .adaptive-intro-poster-audio,
+#s-intro .adaptive-intro-poster-track,
+#s-intro .adaptive-intro-poster-next,
+#s-presentation-commerce .adaptive-commerce-live-back,
+#s-presentation-commerce .adaptive-commerce-live-audio,
+#s-presentation-commerce .adaptive-commerce-live-track,
+#s-presentation-commerce .adaptive-commerce-live-next,
+#s-film-intro .adaptive-film-poster-back,
+#s-film-intro .adaptive-film-poster-start,
+#s-result .adaptive-result-hotspot,
+#s-result .adaptive-result-credit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
+#s-intro .adaptive-intro-poster-back { display:grid!important; place-items:center; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:#14265D; background:#fff; box-shadow:0 4px 12px rgba(20,38,93,.28),inset 0 0 0 1px rgba(20,38,93,.06); }
+#s-intro .adaptive-intro-poster-back svg { width:24px; height:24px; }
+#s-intro .adaptive-intro-poster-audio,
+#s-intro .adaptive-intro-poster-next,
+#s-presentation-commerce .adaptive-commerce-live-audio,
+#s-presentation-commerce .adaptive-commerce-live-next,
+#s-film-intro .adaptive-film-poster-back,
+#s-film-intro .adaptive-film-poster-start,
+#s-result .adaptive-result-hotspot { border:0!important; color:transparent!important; background:transparent!important; box-shadow:none!important; }
+#s-presentation-commerce .adaptive-commerce-live-back,
+#s-film-intro .adaptive-film-poster-back { border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
+#s-presentation-commerce .adaptive-commerce-live-back svg,
+#s-film-intro .adaptive-film-poster-back svg { opacity:0; }
+#s-intro .adaptive-intro-poster-track,
+#s-presentation-commerce .adaptive-commerce-live-track { display:flex!important; align-items:center; gap:7px; min-height:44px; padding:5px 10px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; }
+#s-intro .adaptive-intro-poster-track[hidden],
+#s-presentation-commerce .adaptive-commerce-live-track[hidden] { display:none!important; }
+#s-intro .adaptive-intro-poster-track button,
+#s-presentation-commerce .adaptive-commerce-live-track button { min-width:34px; min-height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font:inherit; font-size:12px; font-weight:800; }
+#s-intro .adaptive-intro-poster-track .pres-seek,
+#s-presentation-commerce .adaptive-commerce-live-track .pres-seek { flex:1; min-width:30px; height:30px; accent-color:#fff; }
+#s-intro .adaptive-intro-poster-track .pres-time,
+#s-presentation-commerce .adaptive-commerce-live-track .pres-time { flex:0 0 auto; color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
+#s-intro .adaptive-intro-poster-back:focus-visible,
+#s-intro .adaptive-intro-poster-audio:focus-visible,
+#s-intro .adaptive-intro-poster-next:focus-visible,
+#s-presentation-commerce .adaptive-commerce-live-back:focus-visible,
+#s-presentation-commerce .adaptive-commerce-live-audio:focus-visible,
+#s-presentation-commerce .adaptive-commerce-live-next:focus-visible,
+#s-film-intro .adaptive-film-poster-back:focus-visible,
+#s-film-intro .adaptive-film-poster-start:focus-visible,
+#s-result .adaptive-result-hotspot:focus-visible { outline:3px solid #F45100; outline-offset:-3px; }
+#s-result .adaptive-result-hotspot { border-radius:16px; }
+#s-result .adaptive-result-credit { z-index:8; display:block; min-width:0; min-height:0; padding:0; border:0; border-radius:5px; background:#FDE854; pointer-events:none; overflow:hidden; }
+#s-result .adaptive-result-credit svg { display:block; width:100%; height:100%; }
+#s-result .adaptive-result-poster-frame > #result-toast { z-index:10; left:24px; right:24px; bottom:20px; }
+#s-result .adaptive-result-poster-mode #vitrine-test-mode-badge,
+#s-result .adaptive-result-poster-mode #vitrine-test-entitlement-details,
+#s-result #vitrine-test-mode-badge,
+#s-result #vitrine-test-entitlement-details { display:none!important; }
+/* The printed commerce/film arrow and the printed CTA remain visible while the
+   transparent real targets above them receive the click. */
+#s-presentation-commerce .adaptive-commerce-live-next,
+#s-film-intro .adaptive-film-poster-start { border-radius:999px; }
+
+/* The header artwork already contains the one approved back arrow. */
+#s-montre .adaptive-template-back { position:absolute!important; z-index:3; left:0!important; top:0!important; width:70px!important; height:100%!important; min-width:44px; border:0!important; border-radius:0!important; color:transparent!important; background:transparent!important; box-shadow:none!important; }
+#s-montre .adaptive-template-back svg { display:none!important; }
+
+/* Poster viewports inherit flex sizing from the generic page shell; the poster
+   itself must own the whole phone canvas. */
+#s-intro .adaptive-intro-poster-viewport,
+#s-presentation-commerce .adaptive-commerce-viewport,
+#s-film-intro .adaptive-film-viewport,
+#s-result .adaptive-result-poster-viewport { position:absolute!important; inset:0!important; display:block!important; flex:none!important; }
+
+/* Keep every printed CTA in view on the 320 px candidate without distorting
+   the approved portrait poster; the narrow side gutters are intentional. */
+#s-intro .adaptive-intro-poster-image,
+#s-presentation-commerce .adaptive-commerce-poster-image,
+#s-film-intro .adaptive-film-poster-image,
+#s-result .adaptive-result-poster-image { object-fit:contain; }
+
+/* Transparent poster back targets retain the native minimum touch size even
+   when the printed arrow itself is narrower on the compact phone. */
+#s-presentation-commerce .adaptive-commerce-live-back,
+#s-film-intro .adaptive-film-poster-back { min-width:44px!important; min-height:44px!important; }
+
+/* The legacy film hitboxes have ID-based static positioning in index.html;
+   the poster replacements need one extra class in the selector to win that
+   legacy rule without altering the source controls globally. */
+#s-film-intro .adaptive-page .adaptive-film-poster-back,
+#s-film-intro .adaptive-page .adaptive-film-poster-start { position:absolute!important; }
+
+/* The approved result artwork already prints the current test balance. Keep
+   the native credit node in the poster DOM for state/bridge updates, but do
+   not paint a second number over the printed “3 crédits” badge. */
+#s-result .adaptive-result-poster-mode .adaptive-result-credit,
+#s-result .adaptive-result-poster-mode #credit-digit { display:none!important; }

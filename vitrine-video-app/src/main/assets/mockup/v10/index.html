@@ -2739,8 +2739,8 @@ html.is-native-app .caption{display:none;}
       estheticienne: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
     };
     const audioFileFor = (fmtKey) => /^b[124]$/.test(String(fmtKey || ""))
-      ? BEAUTY_VOICE_BY_SPECIALTY[state.specialty] || BEAUTY_VOICE_BY_SPECIALTY.coiffeur
-      : FILES[fmtKey];
+      ? BEAUTY_VOICE_BY_SPECIALTY[state.specialty] || null
+      : FILES[fmtKey] || null;
     const au = registerSpokenAudio(new Audio());
     let loadedFor = null;
     AUDIO_LAZY.push(() => { if (loadedFor) au.src = audioSrc(audioFileFor(loadedFor)); });
