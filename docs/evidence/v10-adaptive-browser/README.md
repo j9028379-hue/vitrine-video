@@ -1,43 +1,29 @@
-# V10 responsive browser visual audit
+# V10 responsive browser live-control audit
 
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
-- Languages: French and English, each at both sizes.
-- Keyboard: browser has no Android IME; focused-input fit was checked after reducing viewport height to 420 px / 560 px. This is not a physical keyboard test.
-- Comparison baseline: original V10 pages with the adaptive script disabled were captured for Questions, guide intro, preview setup, Pass choice and result screens; standalone official FR/EN artwork is compared directly in comparison.html.
-- Camera/render: review/results routes are visual layout evidence only; no physical camera, successful capture, RenderProgress, or render completion is simulated or claimed.
-- Screenshot files: 160
+- Languages: French and English at both sizes.
+- Contract: visible screens use normal responsive components and real controls; approved poster assets remain hidden provenance only where retained.
+- Result browser preview: local MP4 metadata/playback is checked; native final rendering is not claimed.
+- Screenshot files: 88
 - JavaScript errors: 0
 - Essential failed requests: 0
 
 ## Screenshots
-- [compact-fr-language.png](./compact-fr-language.png)
 - [compact-fr-intro.png](./compact-fr-intro.png)
 - [compact-fr-sector.png](./compact-fr-sector.png)
-- [compact-fr-presentation-commerce.png](./compact-fr-presentation-commerce.png)
 - [compact-fr-formats-commerce.png](./compact-fr-formats-commerce.png)
 - [compact-fr-montre.png](./compact-fr-montre.png)
 - [compact-fr-questions-top.png](./compact-fr-questions-top.png)
-- [compact-fr-questions-keyboard-scroll.png](./compact-fr-questions-keyboard-scroll.png)
-- [compact-fr-guide-intro.png](./compact-fr-guide-intro.png)
 - [compact-fr-scene-1-guide.png](./compact-fr-scene-1-guide.png)
-- [compact-fr-scene-1-review-layout.png](./compact-fr-scene-1-review-layout.png)
-- [compact-fr-scene-2-guide.png](./compact-fr-scene-2-guide.png)
 - [compact-fr-film-intro.png](./compact-fr-film-intro.png)
-- [compact-fr-specialty.png](./compact-fr-specialty.png)
 - [compact-fr-presentation-resto.png](./compact-fr-presentation-resto.png)
 - [compact-fr-formats-resto.png](./compact-fr-formats-resto.png)
-- [compact-fr-presentation-beaute.png](./compact-fr-presentation-beaute.png)
-- [compact-fr-formats-beaute.png](./compact-fr-formats-beaute.png)
 - [compact-fr-presentation-beaute-coiffeur.png](./compact-fr-presentation-beaute-coiffeur.png)
-- [compact-fr-formats-beaute-coiffeur.png](./compact-fr-formats-beaute-coiffeur.png)
 - [compact-fr-presentation-beaute-coiffeuse.png](./compact-fr-presentation-beaute-coiffeuse.png)
-- [compact-fr-formats-beaute-coiffeuse.png](./compact-fr-formats-beaute-coiffeuse.png)
 - [compact-fr-presentation-beaute-estheticienne.png](./compact-fr-presentation-beaute-estheticienne.png)
-- [compact-fr-formats-beaute-estheticienne.png](./compact-fr-formats-beaute-estheticienne.png)
-- [compact-fr-subscription-audio-idle.png](./compact-fr-subscription-audio-idle.png)
-- [compact-fr-subscription-audio-playing.png](./compact-fr-subscription-audio-playing.png)
-- [compact-fr-country-pass.png](./compact-fr-country-pass.png)
+- [compact-fr-abonnement.png](./compact-fr-abonnement.png)
+- [compact-fr-pays.png](./compact-fr-pays.png)
 - [compact-fr-abo-choix.png](./compact-fr-abo-choix.png)
 - [compact-fr-payer.png](./compact-fr-payer.png)
 - [compact-fr-no-network.png](./compact-fr-no-network.png)
@@ -46,38 +32,20 @@
 - [compact-fr-result-express.png](./compact-fr-result-express.png)
 - [compact-fr-result-pro.png](./compact-fr-result-pro.png)
 - [compact-fr-fin-abo.png](./compact-fr-fin-abo.png)
-- [reference-compact-fr-questions.png](./reference-compact-fr-questions.png)
-- [reference-compact-fr-guide-intro.png](./reference-compact-fr-guide-intro.png)
-- [reference-compact-fr-montre.png](./reference-compact-fr-montre.png)
-- [reference-compact-fr-abo-choix.png](./reference-compact-fr-abo-choix.png)
-- [reference-compact-fr-result.png](./reference-compact-fr-result.png)
-- [compact-en-language.png](./compact-en-language.png)
 - [compact-en-intro.png](./compact-en-intro.png)
 - [compact-en-sector.png](./compact-en-sector.png)
-- [compact-en-presentation-commerce.png](./compact-en-presentation-commerce.png)
 - [compact-en-formats-commerce.png](./compact-en-formats-commerce.png)
 - [compact-en-montre.png](./compact-en-montre.png)
 - [compact-en-questions-top.png](./compact-en-questions-top.png)
-- [compact-en-questions-keyboard-scroll.png](./compact-en-questions-keyboard-scroll.png)
-- [compact-en-guide-intro.png](./compact-en-guide-intro.png)
 - [compact-en-scene-1-guide.png](./compact-en-scene-1-guide.png)
-- [compact-en-scene-1-review-layout.png](./compact-en-scene-1-review-layout.png)
-- [compact-en-scene-2-guide.png](./compact-en-scene-2-guide.png)
 - [compact-en-film-intro.png](./compact-en-film-intro.png)
-- [compact-en-specialty.png](./compact-en-specialty.png)
 - [compact-en-presentation-resto.png](./compact-en-presentation-resto.png)
 - [compact-en-formats-resto.png](./compact-en-formats-resto.png)
-- [compact-en-presentation-beaute.png](./compact-en-presentation-beaute.png)
-- [compact-en-formats-beaute.png](./compact-en-formats-beaute.png)
 - [compact-en-presentation-beaute-coiffeur.png](./compact-en-presentation-beaute-coiffeur.png)
-- [compact-en-formats-beaute-coiffeur.png](./compact-en-formats-beaute-coiffeur.png)
 - [compact-en-presentation-beaute-coiffeuse.png](./compact-en-presentation-beaute-coiffeuse.png)
-- [compact-en-formats-beaute-coiffeuse.png](./compact-en-formats-beaute-coiffeuse.png)
 - [compact-en-presentation-beaute-estheticienne.png](./compact-en-presentation-beaute-estheticienne.png)
-- [compact-en-formats-beaute-estheticienne.png](./compact-en-formats-beaute-estheticienne.png)
-- [compact-en-subscription-audio-idle.png](./compact-en-subscription-audio-idle.png)
-- [compact-en-subscription-audio-playing.png](./compact-en-subscription-audio-playing.png)
-- [compact-en-country-pass.png](./compact-en-country-pass.png)
+- [compact-en-abonnement.png](./compact-en-abonnement.png)
+- [compact-en-pays.png](./compact-en-pays.png)
 - [compact-en-abo-choix.png](./compact-en-abo-choix.png)
 - [compact-en-payer.png](./compact-en-payer.png)
 - [compact-en-no-network.png](./compact-en-no-network.png)
@@ -86,38 +54,20 @@
 - [compact-en-result-express.png](./compact-en-result-express.png)
 - [compact-en-result-pro.png](./compact-en-result-pro.png)
 - [compact-en-fin-abo.png](./compact-en-fin-abo.png)
-- [reference-compact-en-questions.png](./reference-compact-en-questions.png)
-- [reference-compact-en-guide-intro.png](./reference-compact-en-guide-intro.png)
-- [reference-compact-en-montre.png](./reference-compact-en-montre.png)
-- [reference-compact-en-abo-choix.png](./reference-compact-en-abo-choix.png)
-- [reference-compact-en-result.png](./reference-compact-en-result.png)
-- [large-fr-language.png](./large-fr-language.png)
 - [large-fr-intro.png](./large-fr-intro.png)
 - [large-fr-sector.png](./large-fr-sector.png)
-- [large-fr-presentation-commerce.png](./large-fr-presentation-commerce.png)
 - [large-fr-formats-commerce.png](./large-fr-formats-commerce.png)
 - [large-fr-montre.png](./large-fr-montre.png)
 - [large-fr-questions-top.png](./large-fr-questions-top.png)
-- [large-fr-questions-keyboard-scroll.png](./large-fr-questions-keyboard-scroll.png)
-- [large-fr-guide-intro.png](./large-fr-guide-intro.png)
 - [large-fr-scene-1-guide.png](./large-fr-scene-1-guide.png)
-- [large-fr-scene-1-review-layout.png](./large-fr-scene-1-review-layout.png)
-- [large-fr-scene-2-guide.png](./large-fr-scene-2-guide.png)
 - [large-fr-film-intro.png](./large-fr-film-intro.png)
-- [large-fr-specialty.png](./large-fr-specialty.png)
 - [large-fr-presentation-resto.png](./large-fr-presentation-resto.png)
 - [large-fr-formats-resto.png](./large-fr-formats-resto.png)
-- [large-fr-presentation-beaute.png](./large-fr-presentation-beaute.png)
-- [large-fr-formats-beaute.png](./large-fr-formats-beaute.png)
 - [large-fr-presentation-beaute-coiffeur.png](./large-fr-presentation-beaute-coiffeur.png)
-- [large-fr-formats-beaute-coiffeur.png](./large-fr-formats-beaute-coiffeur.png)
 - [large-fr-presentation-beaute-coiffeuse.png](./large-fr-presentation-beaute-coiffeuse.png)
-- [large-fr-formats-beaute-coiffeuse.png](./large-fr-formats-beaute-coiffeuse.png)
 - [large-fr-presentation-beaute-estheticienne.png](./large-fr-presentation-beaute-estheticienne.png)
-- [large-fr-formats-beaute-estheticienne.png](./large-fr-formats-beaute-estheticienne.png)
-- [large-fr-subscription-audio-idle.png](./large-fr-subscription-audio-idle.png)
-- [large-fr-subscription-audio-playing.png](./large-fr-subscription-audio-playing.png)
-- [large-fr-country-pass.png](./large-fr-country-pass.png)
+- [large-fr-abonnement.png](./large-fr-abonnement.png)
+- [large-fr-pays.png](./large-fr-pays.png)
 - [large-fr-abo-choix.png](./large-fr-abo-choix.png)
 - [large-fr-payer.png](./large-fr-payer.png)
 - [large-fr-no-network.png](./large-fr-no-network.png)
@@ -126,38 +76,20 @@
 - [large-fr-result-express.png](./large-fr-result-express.png)
 - [large-fr-result-pro.png](./large-fr-result-pro.png)
 - [large-fr-fin-abo.png](./large-fr-fin-abo.png)
-- [reference-large-fr-questions.png](./reference-large-fr-questions.png)
-- [reference-large-fr-guide-intro.png](./reference-large-fr-guide-intro.png)
-- [reference-large-fr-montre.png](./reference-large-fr-montre.png)
-- [reference-large-fr-abo-choix.png](./reference-large-fr-abo-choix.png)
-- [reference-large-fr-result.png](./reference-large-fr-result.png)
-- [large-en-language.png](./large-en-language.png)
 - [large-en-intro.png](./large-en-intro.png)
 - [large-en-sector.png](./large-en-sector.png)
-- [large-en-presentation-commerce.png](./large-en-presentation-commerce.png)
 - [large-en-formats-commerce.png](./large-en-formats-commerce.png)
 - [large-en-montre.png](./large-en-montre.png)
 - [large-en-questions-top.png](./large-en-questions-top.png)
-- [large-en-questions-keyboard-scroll.png](./large-en-questions-keyboard-scroll.png)
-- [large-en-guide-intro.png](./large-en-guide-intro.png)
 - [large-en-scene-1-guide.png](./large-en-scene-1-guide.png)
-- [large-en-scene-1-review-layout.png](./large-en-scene-1-review-layout.png)
-- [large-en-scene-2-guide.png](./large-en-scene-2-guide.png)
 - [large-en-film-intro.png](./large-en-film-intro.png)
-- [large-en-specialty.png](./large-en-specialty.png)
 - [large-en-presentation-resto.png](./large-en-presentation-resto.png)
 - [large-en-formats-resto.png](./large-en-formats-resto.png)
-- [large-en-presentation-beaute.png](./large-en-presentation-beaute.png)
-- [large-en-formats-beaute.png](./large-en-formats-beaute.png)
 - [large-en-presentation-beaute-coiffeur.png](./large-en-presentation-beaute-coiffeur.png)
-- [large-en-formats-beaute-coiffeur.png](./large-en-formats-beaute-coiffeur.png)
 - [large-en-presentation-beaute-coiffeuse.png](./large-en-presentation-beaute-coiffeuse.png)
-- [large-en-formats-beaute-coiffeuse.png](./large-en-formats-beaute-coiffeuse.png)
 - [large-en-presentation-beaute-estheticienne.png](./large-en-presentation-beaute-estheticienne.png)
-- [large-en-formats-beaute-estheticienne.png](./large-en-formats-beaute-estheticienne.png)
-- [large-en-subscription-audio-idle.png](./large-en-subscription-audio-idle.png)
-- [large-en-subscription-audio-playing.png](./large-en-subscription-audio-playing.png)
-- [large-en-country-pass.png](./large-en-country-pass.png)
+- [large-en-abonnement.png](./large-en-abonnement.png)
+- [large-en-pays.png](./large-en-pays.png)
 - [large-en-abo-choix.png](./large-en-abo-choix.png)
 - [large-en-payer.png](./large-en-payer.png)
 - [large-en-no-network.png](./large-en-no-network.png)
@@ -166,86 +98,57 @@
 - [large-en-result-express.png](./large-en-result-express.png)
 - [large-en-result-pro.png](./large-en-result-pro.png)
 - [large-en-fin-abo.png](./large-en-fin-abo.png)
-- [reference-large-en-questions.png](./reference-large-en-questions.png)
-- [reference-large-en-guide-intro.png](./reference-large-en-guide-intro.png)
-- [reference-large-en-montre.png](./reference-large-en-montre.png)
-- [reference-large-en-abo-choix.png](./reference-large-en-abo-choix.png)
-- [reference-large-en-result.png](./reference-large-en-result.png)
 
 ## Route checks
-- compact/fr: real Play command opened the transport and requested the official localized T2 voice
-- compact/fr: focused question visible with reduced-height keyboard viewport; scrollTop=755
-- compact/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
-- compact/fr: s-film-intro visible controls=2
-- compact/fr: s-specialty visible controls=4
-- compact/fr: s-presentation-resto visible controls=3
-- compact/fr: s-formats-resto visible controls=5
-- compact/fr: s-presentation-beaute visible controls=3
-- compact/fr: s-formats-beaute visible controls=7
-- compact/fr: s-abonnement visible controls=4
-- compact/fr: s-pays visible controls=16
-- compact/fr: s-abo-choix visible controls=5
-- compact/fr: s-payer visible controls=2
-- compact/fr: s-no-network visible controls=1
-- compact/fr: s-loading visible controls=0 (native render progress remains outside WebView)
-- compact/fr: s-result visible controls=4
-- compact/fr: s-result-express visible controls=5
-- compact/fr: s-result-pro visible controls=5
-- compact/fr: s-fin-abo visible controls=4
-- compact/en: real Play command opened the transport and requested the official localized T2 voice
-- compact/en: focused question visible with reduced-height keyboard viewport; scrollTop=703
-- compact/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
-- compact/en: s-film-intro visible controls=2
-- compact/en: s-specialty visible controls=4
-- compact/en: s-presentation-resto visible controls=3
-- compact/en: s-formats-resto visible controls=5
-- compact/en: s-presentation-beaute visible controls=3
-- compact/en: s-formats-beaute visible controls=7
-- compact/en: s-abonnement visible controls=4
-- compact/en: s-pays visible controls=16
-- compact/en: s-abo-choix visible controls=5
-- compact/en: s-payer visible controls=2
-- compact/en: s-no-network visible controls=1
-- compact/en: s-loading visible controls=0 (native render progress remains outside WebView)
-- compact/en: s-result visible controls=4
-- compact/en: s-result-express visible controls=5
-- compact/en: s-result-pro visible controls=5
-- compact/en: s-fin-abo visible controls=4
-- large/fr: real Play command opened the transport and requested the official localized T2 voice
-- large/fr: focused question visible with reduced-height keyboard viewport; scrollTop=529
-- large/fr: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
-- large/fr: s-film-intro visible controls=2
-- large/fr: s-specialty visible controls=4
-- large/fr: s-presentation-resto visible controls=3
-- large/fr: s-formats-resto visible controls=5
-- large/fr: s-presentation-beaute visible controls=3
-- large/fr: s-formats-beaute visible controls=7
-- large/fr: s-abonnement visible controls=4
-- large/fr: s-pays visible controls=16
-- large/fr: s-abo-choix visible controls=5
-- large/fr: s-payer visible controls=2
-- large/fr: s-no-network visible controls=1
-- large/fr: s-loading visible controls=0 (native render progress remains outside WebView)
-- large/fr: s-result visible controls=4
-- large/fr: s-result-express visible controls=5
-- large/fr: s-result-pro visible controls=5
-- large/fr: s-fin-abo visible controls=4
-- large/en: real Play command opened the transport and requested the official localized T2 voice
-- large/en: focused question visible with reduced-height keyboard viewport; scrollTop=546
-- large/en: scene-1 visual media=assets/video/scenes/commerce_general/T2/S1.mp4
-- large/en: s-film-intro visible controls=2
-- large/en: s-specialty visible controls=4
-- large/en: s-presentation-resto visible controls=3
-- large/en: s-formats-resto visible controls=5
-- large/en: s-presentation-beaute visible controls=3
-- large/en: s-formats-beaute visible controls=7
-- large/en: s-abonnement visible controls=4
-- large/en: s-pays visible controls=16
-- large/en: s-abo-choix visible controls=5
-- large/en: s-payer visible controls=2
-- large/en: s-no-network visible controls=1
-- large/en: s-loading visible controls=0 (native render progress remains outside WebView)
-- large/en: s-result visible controls=4
-- large/en: s-result-express visible controls=5
-- large/en: s-result-pro visible controls=5
-- large/en: s-fin-abo visible controls=4
+- compact/fr: s-film-intro live controls=2
+- compact/fr: s-presentation-resto live controls=6
+- compact/fr: s-formats-resto live controls=5
+- compact/fr: s-abonnement live controls=4
+- compact/fr: s-pays live controls=16
+- compact/fr: s-abo-choix live controls=5
+- compact/fr: s-payer live controls=2
+- compact/fr: s-no-network live controls=1
+- compact/fr: s-loading live controls=0
+- compact/fr: s-result live controls=4
+- compact/fr: s-result-express live controls=4
+- compact/fr: s-result-pro live controls=4
+- compact/fr: s-fin-abo live controls=4
+- compact/en: s-film-intro live controls=2
+- compact/en: s-presentation-resto live controls=6
+- compact/en: s-formats-resto live controls=5
+- compact/en: s-abonnement live controls=4
+- compact/en: s-pays live controls=16
+- compact/en: s-abo-choix live controls=5
+- compact/en: s-payer live controls=2
+- compact/en: s-no-network live controls=1
+- compact/en: s-loading live controls=0
+- compact/en: s-result live controls=4
+- compact/en: s-result-express live controls=4
+- compact/en: s-result-pro live controls=4
+- compact/en: s-fin-abo live controls=4
+- large/fr: s-film-intro live controls=2
+- large/fr: s-presentation-resto live controls=6
+- large/fr: s-formats-resto live controls=5
+- large/fr: s-abonnement live controls=4
+- large/fr: s-pays live controls=16
+- large/fr: s-abo-choix live controls=5
+- large/fr: s-payer live controls=2
+- large/fr: s-no-network live controls=1
+- large/fr: s-loading live controls=0
+- large/fr: s-result live controls=4
+- large/fr: s-result-express live controls=4
+- large/fr: s-result-pro live controls=4
+- large/fr: s-fin-abo live controls=4
+- large/en: s-film-intro live controls=2
+- large/en: s-presentation-resto live controls=6
+- large/en: s-formats-resto live controls=5
+- large/en: s-abonnement live controls=4
+- large/en: s-pays live controls=16
+- large/en: s-abo-choix live controls=5
+- large/en: s-payer live controls=2
+- large/en: s-no-network live controls=1
+- large/en: s-loading live controls=0
+- large/en: s-result live controls=4
+- large/en: s-result-express live controls=4
+- large/en: s-result-pro live controls=4
+- large/en: s-fin-abo live controls=4

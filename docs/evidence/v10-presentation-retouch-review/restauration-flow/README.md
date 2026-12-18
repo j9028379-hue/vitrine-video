@@ -1,26 +1,31 @@
-# Parcours Restauration corrigé
+# Parcours Restauration live
 
 Date de vérification : 2026-11-25.
 
-Cette série montre le parcours réel, atteint depuis le secteur Restauration, sans composition compacte à trois cartes. Les posters officiels remplissent maintenant le viewport avec `object-fit: cover` et un point focal contrôlé : `center 0%` à partir de `360×800`, `center 18%` pour la présentation à `320×640` et `center 30%` pour la planche des quatre formats à `320×640`. Le rendu conserve la proportion native `831×1893`; le cadrage a été comparé visuellement avant validation et les rectangles live sont recalculés dans le même repère que le crop :
+Cette série vérifie le parcours réel depuis le secteur Restauration, sans planche plein écran ni zones de clic transparentes. La présentation et le choix de format utilisent des composants responsives en flux normal : trois cartes d'exemple, un lecteur audio réel, quatre cartes de modèle avec leurs crops et les boutons de navigation d'origine.
 
-1. présentation officielle `presentation-resto.webp` ou `presentation-resto-en.webp` ;
-2. voix existante et contrôle audio live ;
-3. `Suivant` vers l'écran des formats ;
-4. planche officielle `formats-resto.webp` ou `formats-resto-en.webp` ;
-5. quatre contrôles live `r1` à `r4`, avec les crops officiels `resto-1.webp` à `resto-4.webp`.
+## Contrat vérifié
+
+1. Présentation FR/EN : trois cartes d'exemple distinctes et lisibles à `320×640`, `360×800` et `430×932`.
+2. Audio : la voix existante `vo-secteur-resto.mp3` ou `assets/audio/en/vo-secteur-resto.mp3` est demandée par le bouton Écouter ; le lecteur et le bouton Suivant restent séparés.
+3. Formats : quatre cartes live `r1` à `r4`, avec les libellés localisés et les crops `resto-1.webp` à `resto-4.webp`.
+4. Compact : à `320×640`, la liste devient scrollable plutôt que de compresser ou de masquer le quatrième modèle.
+5. Sélection : chaque carte mène à `s-montre` avec le bon `state.format`.
+6. Ancienne surface rejetée : aucune image `adaptive-resto-poster-*`, planche `adaptive-resto-formats-*`, zone `.adaptive-resto-format-hit` ou masque de pointeur n'est rendue dans la page live.
 
 ## Captures
 
-- Français : les séries `fr-320x640-*`, `fr-360x800-*` et `fr-430x932-*` pour présentation, lecture, retour après écoute et formats.
-- Anglais : les séries `en-320x640-*`, `en-360x800-*` et `en-430x932-*` pour présentation, lecture, retour après écoute et formats.
+Les nouvelles preuves sont préfixées `live-` :
 
-Les captures `*-presentation-playing.png` montrent le lecteur live pendant la lecture ; `*-presentation-after.png` montre le retour du bouton d'écoute après la fin native de la voix existante. Le test attend réellement `ended` après lecture complète du MP3, sans pause ni événement synthétique. Le contrôle `Suivant` reste séparé et atteignable ; son rendu et son emplacement restent fixes avant, pendant et après la lecture. À `320×640`, le point focal de la présentation privilégie le logo lisible et le personnage (`18%`), tandis que la planche des formats privilégie la lisibilité complète du quatrième choix (`30%`) ; ces deux arbitrages sont conservés dans les preuves comparatives.
+- Français : `live-fr-320x640-*`, `live-fr-360x800-*`, `live-fr-430x932-*`.
+- Anglais : `live-en-320x640-*`, `live-en-360x800-*`, `live-en-430x932-*`.
+
+Chaque viewport contient une capture de présentation, une capture après la fin du lecteur et une capture de la liste des quatre formats. Les anciennes captures sans préfixe restent dans le dossier comme historique du rendu poster et ne décrivent pas le contrat live actuel.
 
 ## Audit machine-readable
 
-`restauration-flow-audit.json` est produit par `tools/test_v10_resto_flow.cjs`. Il couvre les deux langues, `320×640`, `360×800` et `430×932`, le chargement des planches officielles, les points focaux `cover`, la voix correspondante, l'absence des anciennes cartes adaptatives, les quatre modèles, les quatre crops non vides et la transition correcte de chaque sélection vers `s-montre` avec le bon `state.format`.
+`restauration-flow-audit.json` est produit par `tools/test_v10_resto_flow.cjs`. Il couvre les deux langues, les trois viewports, l'absence de l'ancienne surface poster, la géométrie des cartes, la demande de voix, le scroll compact et la sélection individuelle des quatre modèles.
 
 ## Limites
 
-La preuve est une vérification Chromium du parcours et des contrôles DOM. Elle ne constitue pas une compilation Android, un APK, une validation sur appareil physique ni une écoute humaine de la voix. Aucune compilation finale n'a été lancée.
+La preuve est une vérification Chromium du parcours et des contrôles DOM. Elle ne constitue pas une compilation Android, un APK, une validation sur appareil physique ni une écoute humaine. Aucune compilation finale n'a été lancée.

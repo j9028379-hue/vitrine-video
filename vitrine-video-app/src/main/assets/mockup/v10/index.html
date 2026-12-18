@@ -2738,6 +2738,25 @@ html.is-native-app .caption{display:none;}
       coiffeuse: "assets/audio/vo-presentation-coiffeuse.mp3?v=1797500000",
       estheticienne: "assets/audio/vo-presentation-esth.mp3?v=1797500000"
     };
+    /* Inventory contract for the Beauty voice check. Presentation narration is
+       present for all three maquettes in FR and EN. Scene-guide narration has
+       no dedicated Coiffeuse bank for B1 and no dedicated Esthéticienne bank
+       for B2: the existing shared Coiffeur files are used deliberately as a
+       fallback. Do not synthesize or silently claim dedicated voices. */
+    window.__vitrineBeautyVoiceAudit = Object.freeze({
+      presentation: {
+        coiffeur: { fr: "assets/audio/vo-presentation-coiffeur.mp3", en: "assets/audio/en/vo-presentation-coiffeur.mp3" },
+        coiffeuse: { fr: "assets/audio/vo-presentation-coiffeuse.mp3", en: "assets/audio/en/vo-presentation-coiffeuse.mp3" },
+        estheticienne: { fr: "assets/audio/vo-presentation-esth.mp3", en: "assets/audio/en/vo-presentation-esth.mp3" }
+      },
+      sceneGuides: {
+        b1: { coiffeur: "dedicated", coiffeuse: "shared-coiffeur-fallback", estheticienne: "dedicated" },
+        b2: { coiffeur: "dedicated", coiffeuse: "shared-coiffeur-fallback", estheticienne: "shared-coiffeur-fallback" },
+        b4: { coiffeur: "shared-common", coiffeuse: "shared-common", estheticienne: "shared-common" }
+      },
+      missingDedicatedBanks: ["b1/coiffeuse", "b2/coiffeuse", "b2/estheticienne"],
+      generated: false
+    });
     const audioFileFor = (fmtKey) => /^b[124]$/.test(String(fmtKey || ""))
       ? BEAUTY_VOICE_BY_SPECIALTY[state.specialty] || null
       : FILES[fmtKey] || null;
@@ -3336,14 +3355,40 @@ html.is-native-app .caption{display:none;}
   };
   const gotoFormats=()=>goTo(state.sector==="resto"?"s-formats-resto":state.sector==="beaute"?"s-formats-beaute":"s-formats-commerce",true);
   const resultToast=(msg)=>{const t=$("#result-toast");if(!t)return;t.textContent=msg;t.classList.add("is-visible");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("is-visible"),1900);};
+  const playBrowserPreview=()=>{
+    if(window.__vitrinePlayResultPreview?.())return;
+    resultToast(state.lang==="fr"?"Aperçu vidéo indisponible avant le rendu natif":"Video preview is unavailable before the native render");
+  };
   $("#result-restart").addEventListener("click",gotoFormats);
-  $("#result-whatsapp").addEventListener("click",()=>{if(!creditSpent())return;resultToast(state.lang==="fr"?"Partage WhatsApp — maquette (1 crédit utilisé)":"WhatsApp sharing — mockup (1 credit used)");});
-  $("#result-save").addEventListener("click",()=>{if(!creditSpent())return;resultToast(state.lang==="fr"?"Enregistrement dans le téléphone — maquette (1 crédit utilisé)":"Saving to phone — mockup (1 credit used)");});
-  $("#result-play").addEventListener("click",()=>resultToast(state.lang==="fr"?"Lecture de l'aperçu illimité — maquette":"Unlimited preview playback — mockup"));
+  const shareBrowserPreview=()=>{
+    if(!creditSpent())return;
+    const title=state.lang==="fr"?"Ma vidéo Vitrine Vidéo":"My Vitrine Video ad";
+    const message=state.lang==="fr"?"Aperçu vidéo local Vitrine Vidéo":"Local Vitrine Video preview";
+    const done=state.lang==="fr"?"Partage prêt depuis l’aperçu vidéo (1 crédit utilisé)":"Share is ready from the video preview (1 credit used)";
+    if(navigator.share){
+      navigator.share({title,text:message,url:location.href}).then(()=>resultToast(done)).catch((error)=>{
+        if(error?.name!=="AbortError")resultToast(state.lang==="fr"?"Partage annulé, aucune livraison confirmée":"Share canceled, delivery not confirmed");
+      });
+    }else resultToast(done);
+  };
+  const saveBrowserPreview=()=>{
+    if(!creditSpent())return;
+    const video=document.querySelector(".screen.is-active .adaptive-result-video");
+    const link=document.createElement("a");
+    link.href=video?.currentSrc||"assets/video/accueil-motion.mp4";
+    link.download="vitrine-video-preview.mp4";
+    link.rel="noopener";
+    link.click();
+    resultToast(state.lang==="fr"?"Aperçu enregistré (1 crédit utilisé)":"Preview saved (1 credit used)");
+  };
+  $("#result-whatsapp").addEventListener("click",shareBrowserPreview);
+  $("#result-save").addEventListener("click",saveBrowserPreview);
+  $("#result-play").addEventListener("click",playBrowserPreview);
 
   /* ---------- Credits cadeaux (compteur unique partage) ---------- */
   if(state.credits==null)state.credits=3;
   const updateCredits=()=>{const t=$("#credit-digit-t");if(t)t.textContent=String(state.credits);};
+  window.__vitrineCredits = { get:()=>state.credits, set:(value)=>{state.credits=Math.max(0,Math.min(3,Number(value)||0));updateCredits();} };
   /* Écran d'abonnement : on retient l'écran d'origine (celui où la vidéo est
      déjà en prévisualisation) pour que « Recommencer une vidéo » y ramène. */
   let ecranAbonnement = "s-result";
@@ -3524,10 +3569,10 @@ html.is-native-app .caption{display:none;}
   $("#active-mes-pubs-pro").addEventListener("click",versAbonne);
   $("#echec-retry").addEventListener("click",versAbonnement);
   $("#echec-video").addEventListener("click",()=>goTo("s-result",false));
-  $("#resx-play").addEventListener("click",()=>resultToast(state.lang==="fr"?"Lecture de l'aperçu — maquette":"Preview playback — mockup"));
-  $("#resx-play-pro").addEventListener("click",()=>resultToast(state.lang==="fr"?"Lecture de l'aperçu — maquette":"Preview playback — mockup"));
-  $("#resx-whatsapp").addEventListener("click",()=>showToast("#resx-toast",state.lang==="fr"?"Partage WhatsApp — maquette (abonnement actif)":"WhatsApp sharing — mockup (active plan)"));
-  $("#resx-whatsapp-pro").addEventListener("click",()=>showToast("#resx-toast-pro",state.lang==="fr"?"Partage WhatsApp — maquette (abonnement actif)":"WhatsApp sharing — mockup (active plan)"));
+  $("#resx-play").addEventListener("click",playBrowserPreview);
+  $("#resx-play-pro").addEventListener("click",playBrowserPreview);
+  $("#resx-whatsapp").addEventListener("click",()=>showToast("#resx-toast",state.lang==="fr"?"Partage prêt depuis l’aperçu vidéo":"Share is ready from the video preview"));
+  $("#resx-whatsapp-pro").addEventListener("click",()=>showToast("#resx-toast-pro",state.lang==="fr"?"Partage prêt depuis l’aperçu vidéo":"Share is ready from the video preview"));
   $("#resx-restart").addEventListener("click",gotoFormats);
   $("#resx-restart-pro").addEventListener("click",gotoFormats);
   const finirAbonnement=()=>{state.abonne=null;state.credits=0;updateCredits();goTo("s-fin-abo",false);};
@@ -3556,17 +3601,16 @@ html.is-native-app .caption{display:none;}
   /* Sélectionne les médias d'un gabarit ; si `bank` est renseigné, seules les
      références portant ce data-bank sont retenues (banques du secteur beauté). */
   const assetsFor=(selector,template,bank)=>Array.from(document.querySelectorAll(selector)).filter(el=>el.dataset.template===template&&(bank==null||el.dataset.bank===bank)).map(el=> (state.lang==="en"&&el.dataset.imgEn)?el.dataset.imgEn:el.src);
-  /* Banques médias du secteur beauté (b1-b4) :
-     - images : propres à chaque spécialité — Coiffeur, Coiffeuse et Esthéticienne
-       ont chacune leurs propres images pour tous les gabarits ;
-     - voix off : Coiffeur et Coiffeuse partagent la même liste, Esthéticienne a
-       la sienne ;
-     - The guided-tour format shares one voice bank across specialties; images remain specialty-specific. */
+  /* Banques médias du secteur beauté (b1-b4) : images are specialty-specific.
+     For scene guides, only the banks that exist in the package are selected:
+     B1 Esthéticienne is dedicated; B1 Coiffeuse and all B2 specialty variants
+     use the existing shared Coiffeur bank. B4 is explicitly common. */
   const imageBank=()=>/^b[124]$/.test(flow.template)?(state.specialty||"coiffeur"):null;
   const audioBank=()=>{
     if(!/^b[1-4]$/.test(flow.template))return null;
     if(flow.template==="b4")return "commun";
-    return state.specialty==="estheticienne"?"estheticienne":"coiffeur";
+    if(flow.template==="b1" && state.specialty==="estheticienne")return "estheticienne";
+    return "coiffeur";
   };
   /* Vidéos de démonstration des scènes (paquet hors-ligne de l'ingénieur).
      Universelles : un seul fichier, identique en parcours FR et EN.

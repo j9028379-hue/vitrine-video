@@ -16,13 +16,6 @@
     if (className) el.className = className;
     return copy(el, fr, en);
   };
-  const i18n = (tag, key, className) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    el.dataset.adaptiveKey = key;
-    el.innerHTML = translate(key);
-    return el;
-  };
   function restoreLocalizedImage(image) {
     if (!image) return;
     const english = document.documentElement.lang === "en" || state.lang === "en";
@@ -35,121 +28,7 @@
     image.loading = "eager";
     image.decoding = "async";
   }
-  function applyRestoSourceRect(element, sourceRect, frameBox, naturalWidth, naturalHeight, scale, offsetX, offsetY) {
-    if (!element) return;
-    const [x, y, width, height] = sourceRect;
-    element.style.setProperty("left", `${(offsetX + x * naturalWidth * scale) / frameBox.width * 100}%`, "important");
-    element.style.setProperty("top", `${(offsetY + y * naturalHeight * scale) / frameBox.height * 100}%`, "important");
-    element.style.setProperty("width", `${width * naturalWidth * scale / frameBox.width * 100}%`, "important");
-    element.style.setProperty("height", `${height * naturalHeight * scale / frameBox.height * 100}%`, "important");
-    element.style.setProperty("right", "auto", "important");
-    element.style.setProperty("bottom", "auto", "important");
-  }
-  function refreshRestoCoverLayout() {
-    const screens = [
-      {
-        id: "#s-intro",
-        frame: ".adaptive-intro-poster-frame",
-        image: ".adaptive-intro-poster-image",
-        controls: [
-          [".adaptive-intro-poster-back", [0.024, 0.014, 0.115, 0.054], [0.024, 0.014, 0.115, 0.054]],
-          [".adaptive-intro-poster-audio", [0.026, 0.720, 0.945, 0.092], [0.026, 0.720, 0.945, 0.092]],
-          [".adaptive-intro-poster-track", [0.026, 0.720, 0.945, 0.092], [0.026, 0.720, 0.945, 0.092]],
-          [".adaptive-intro-poster-next", [0.135, 0.838, 0.735, 0.065], [0.135, 0.838, 0.735, 0.065]],
-        ],
-      },
-      {
-        id: "#s-presentation-commerce",
-        frame: ".adaptive-commerce-poster-frame",
-        image: ".adaptive-commerce-poster-image",
-        controls: [
-          [".adaptive-commerce-live-back", [0.025, 0.018, 0.13, 0.09], [0.025, 0.018, 0.13, 0.09]],
-          [".adaptive-commerce-live-audio", [0.036, 0.735, 0.928, 0.090], [0.036, 0.735, 0.928, 0.090]],
-          [".adaptive-commerce-live-track", [0.036, 0.735, 0.928, 0.090], [0.036, 0.735, 0.928, 0.090]],
-          [".adaptive-commerce-live-next", [0.196, 0.852, 0.605, 0.061], [0.196, 0.852, 0.605, 0.061]],
-        ],
-      },
-      {
-        id: "#s-film-intro",
-        frame: ".adaptive-film-poster-frame",
-        image: ".adaptive-film-poster-image",
-        controls: [
-          [".adaptive-film-poster-back", [0.025, 0.018, 0.13, 0.09], [0.025, 0.018, 0.13, 0.09]],
-          [".adaptive-film-poster-start", [0.053, 0.776, 0.894, 0.096], [0.053, 0.776, 0.894, 0.096]],
-        ],
-      },
-      {
-        id: "#s-result",
-        frame: ".adaptive-result-poster-frame",
-        image: ".adaptive-result-poster-image",
-        controls: [
-          ["#result-play", [0.050, 0.235, 0.900, 0.365], [0.050, 0.235, 0.900, 0.365]],
-          ["#credit-digit", [0.672, 0.650, 0.105, 0.052], [0.672, 0.650, 0.105, 0.052]],
-          ["#result-whatsapp", [0.032, 0.706, 0.936, 0.055], [0.032, 0.706, 0.936, 0.055]],
-          ["#result-save", [0.032, 0.770, 0.936, 0.055], [0.032, 0.770, 0.936, 0.055]],
-          ["#result-restart", [0.025, 0.835, 0.950, 0.075], [0.025, 0.835, 0.950, 0.075]],
-        ],
-      },
-      {
-        id: "#s-presentation-resto",
-        frame: ".adaptive-resto-poster-frame",
-        image: ".adaptive-resto-poster-image",
-        controls: [
-          [".adaptive-resto-live-back", [0.015, 0, 0.24, 0.08], [0.015, 0.022, 0.24, 0.08]],
-          [".adaptive-resto-live-audio", [0.025, 0.73, 0.95, 0.095], [0.025, 0.70, 0.95, 0.095]],
-          [".adaptive-resto-live-track", [0.025, 0.73, 0.95, 0.095], [0.025, 0.70, 0.95, 0.095]],
-          [".adaptive-resto-live-next", [0.17, 0.845, 0.66, 0.073], [0.17, 0.80, 0.66, 0.066]],
-          [".adaptive-resto-poster-cleanup", [0, 0.78, 1, 0.15], [0, 0.78, 1, 0.15]],
-        ],
-      },
-      {
-        id: "#s-formats-resto",
-        frame: ".adaptive-resto-formats-frame",
-        image: ".adaptive-resto-formats-image",
-        controls: [
-          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0.037, 0.24, 0.08]],
-          /* Match the printed orange pills, not the copy above them. These
-             source rectangles stay attached to the approved artwork through
-             every cover scale. */
-          [".adaptive-resto-format-hit-r1", [0.5475, 0.4131, 0.3237, 0.0359], [0.5475, 0.4131, 0.3237, 0.0359]],
-          [".adaptive-resto-format-hit-r2", [0.556, 0.5642, 0.3225, 0.0359], [0.556, 0.5642, 0.3225, 0.0359]],
-          [".adaptive-resto-format-hit-r3", [0.557, 0.7185, 0.3237, 0.0359], [0.557, 0.7185, 0.3237, 0.0359]],
-          [".adaptive-resto-format-hit-r4", [0.555, 0.879, 0.3213, 0.0359], [0.555, 0.879, 0.3213, 0.0359]],
-          /* Only the printed hand pointer is repainted white. The title,
-             description and orange pill remain visible below/left of it. */
-          [".adaptive-resto-format-pointer-mask-r1", [0.846, 0.427, 0.112, 0.043], [0.846, 0.427, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r2", [0.852, 0.578, 0.112, 0.043], [0.852, 0.578, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r3", [0.852, 0.733, 0.112, 0.043], [0.852, 0.733, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r4", [0.852, 0.894, 0.112, 0.043], [0.852, 0.894, 0.112, 0.043]],
-        ],
-      },
-    ];
-    screens.forEach(({ id, frame: frameSelector, image: imageSelector, controls }) => {
-      const frame = adaptiveQuery(`${id} ${frameSelector}`);
-      const image = adaptiveQuery(`${id} ${imageSelector}`);
-      if (!frame || !image || !image.naturalWidth) return;
-      const frameBox = frame.getBoundingClientRect();
-      if (!frameBox.width || !frameBox.height) return;
-      const naturalWidth = image.naturalWidth || 831;
-      const naturalHeight = image.naturalHeight || 1893;
-      const objectFit = getComputedStyle(image).objectFit;
-      const scale = objectFit === "contain"
-        ? Math.min(frameBox.width / naturalWidth, frameBox.height / naturalHeight)
-        : Math.max(frameBox.width / naturalWidth, frameBox.height / naturalHeight);
-      const renderedWidth = naturalWidth * scale;
-      const renderedHeight = naturalHeight * scale;
-      const position = getComputedStyle(image).objectPosition.trim().split(/\s+/);
-      const positionPart = (value, available) => {
-        if (value?.endsWith("%")) return available * Number.parseFloat(value) / 100;
-        const pixels = Number.parseFloat(value);
-        return Number.isFinite(pixels) ? pixels : 0;
-      };
-      const offsetX = (frameBox.width - renderedWidth) * 0.5;
-      const offsetY = positionPart(position[1] || "0%", frameBox.height - renderedHeight);
-      const compact = frameBox.width <= 340;
-      controls.forEach(([selector, sourceRect, compactSourceRect]) => applyRestoSourceRect(adaptiveQuery(`${id} ${selector}`), compact && compactSourceRect ? compactSourceRect : sourceRect, frameBox, naturalWidth, naturalHeight, scale, offsetX, offsetY));
-    });
-  }
+  // The live UI uses document flow rather than source-image coordinates.
   function setOptionPhoto(photo, image) {
     if (!photo || !image) return;
     photo.classList.add("adaptive-option-photo");
@@ -366,61 +245,62 @@
     addCard(node, node.parentElement, { titleKey: `formats.${key}.title`, descKey: `formats.${key}.desc`, code, icon: iconName });
   }
 
-  // Keep the approved Accueil poster framing. Its typography, presenter,
-  // credits and decorative CTA are one official composition; only the real
-  // controls are layered on top so navigation and audio remain usable.
+  // Recompose the official illustrated welcome scene from its approved hero
+  // artwork, with live accessible copy, audio controls and a separate Next action.
   {
     const p = pageFor("s-intro", "", "", "", "", "intro-back", null, null);
     if (p) {
-      p.page.classList.add("adaptive-official-intro", "adaptive-intro-poster-mode");
-      p.header.hidden = true;
-      p.footer.hidden = true;
-      p.main.replaceChildren();
-      p.main.className = "adaptive-scroll adaptive-intro-poster-viewport";
-      const frame = document.createElement("section");
-      frame.className = "adaptive-intro-poster-frame";
-      frame.setAttribute("aria-label", document.documentElement.lang === "en" ? "Welcome presentation" : "Présentation d’accueil");
-      const poster = p.stash.querySelector("img.presentation-img");
-      if (poster) {
-        poster.hidden = false;
-        poster.className = "adaptive-intro-poster-image";
-        poster.dataset.imgFr = "assets/images/presentation-accueil.webp?v=1796804362";
-        poster.dataset.imgEn = "assets/images/en/presentation-accueil-en.webp?v=1797190000";
-        poster.dataset.altFr = "Écoute d’abord la présentation";
-        poster.dataset.altEn = "Listen to the presentation first";
-        restoreLocalizedImage(poster);
-        frame.appendChild(poster);
-      }
-      const back = p.back;
-      if (back) {
-        back.className = "adaptive-intro-poster-back";
-        back.replaceChildren(icon("back"));
-        back.setAttribute("aria-label", document.documentElement.lang === "en" ? "Back" : "Retour");
-        back.setAttribute("title", document.documentElement.lang === "en" ? "Back" : "Retour");
-        frame.appendChild(back);
-      }
-      const audio = p.controls.find((node) => node.id === "pres-hot-audio");
+      p.page.classList.add("adaptive-official-intro");
+      p.heading.textContent = "";
+      copy(p.heading, "Écoute d’abord la présentation", "Listen to the presentation first");
+      const hero = document.createElement("figure");
+      hero.className = "adaptive-official-intro-art";
+      const image = document.createElement("img");
+      image.src = "assets/images/adaptive-crops/intro-hero-fr.webp";
+      image.dataset.imgFr = "assets/images/adaptive-crops/intro-hero-fr.webp";
+      image.dataset.imgEn = "assets/images/adaptive-crops/intro-hero-en.webp";
+      image.dataset.approvedPosterFr = "assets/images/presentation-accueil.webp";
+      image.dataset.approvedPosterEn = "assets/images/en/presentation-accueil-en.webp";
+      image.alt = "";
+      image.setAttribute("aria-hidden", "true");
+      image.loading = "eager";
+      hero.appendChild(image);
+      const headset = document.createElement("span");
+      headset.className = "adaptive-intro-headset";
+      headset.setAttribute("aria-hidden", "true");
+      headset.appendChild(icon("headphones"));
+      hero.appendChild(headset);
+      p.main.insertBefore(hero, p.heading);
+      const sub = text("p", "En 1 minute, découvre comment VITRINE VIDÉO peut t’aider.", "In one minute, discover how VITRINE VIDÉO can help you.", "adaptive-subtitle adaptive-official-intro-subtitle");
+      p.main.insertBefore(sub, p.heading.nextSibling);
+      const listenStage = document.createElement("div");
+      listenStage.className = "adaptive-intro-listen-stage";
+      const audio = p.controls.find((x) => x.id === "pres-hot-audio");
       if (audio) {
-        audio.className = "adaptive-intro-poster-audio";
-        audio.replaceChildren();
-        audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Listen to the audio" : "Écouter l’audio");
-        frame.appendChild(audio);
+        audio.classList.remove("presentation-hot", "res-hot");
+        normalizeAdaptiveControl(audio);
+        audio.classList.add("adaptive-secondary", "adaptive-official-audio");
+        audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Play the presentation" : "Lire la présentation");
+        audio.replaceChildren(icon("play"), text("span", "Lire la présentation", "Play the presentation"));
+        listenStage.appendChild(audio);
       }
-      const track = p.controls.find((node) => node.id === "pres-track");
+      const track = p.controls.find((x) => x.id === "pres-track");
       if (track) {
-        track.className = "adaptive-intro-poster-track presentation-track";
-        frame.appendChild(track);
+        track.classList.add("adaptive-audio");
+        normalizeAdaptiveControl(track);
+        listenStage.appendChild(track);
       }
-      const next = p.controls.find((node) => node.id === "intro-next");
+      p.footer.appendChild(listenStage);
+      const next = p.controls.find((x) => x.id === "intro-next");
       if (next) {
-        next.className = "adaptive-intro-poster-next";
-        next.replaceChildren();
+        next.classList.remove("presentation-hot", "res-hot");
+        normalizeAdaptiveControl(next);
+        next.style.setProperty("width", "72%", "important");
         next.setAttribute("aria-label", document.documentElement.lang === "en" ? "Next" : "Suivant");
-        frame.appendChild(next);
+        next.replaceChildren(text("span", "Suivant", "Next"), icon("arrow"));
+        next.classList.add("adaptive-primary", "adaptive-official-next");
+        p.footer.appendChild(next);
       }
-      p.main.appendChild(frame);
-      poster?.addEventListener("load", refreshRestoCoverLayout);
-      refreshRestoCoverLayout();
     }
   }
 
@@ -485,63 +365,9 @@
         );
       }
       p.main.querySelector(".adaptive-eyebrow")?.remove();
-      if (id === "s-formats-resto") {
-        p.page.classList.add("adaptive-resto-formats-poster-mode");
-        p.header.hidden = true;
-        p.footer.hidden = true;
-        p.main.replaceChildren();
-        p.main.className = "adaptive-resto-formats-viewport";
-        const frame = document.createElement("section");
-        frame.className = "adaptive-resto-formats-frame";
-        frame.setAttribute("aria-label", document.documentElement.lang === "en" ? "Food and restaurant video formats" : "Formats vidéo restauration");
-        const poster = p.stash.querySelector("img.presentation-img");
-        if (poster) {
-          poster.hidden = false;
-          poster.className = "adaptive-resto-formats-image";
-          poster.dataset.imgFr = "assets/images/formats-resto.webp?v=1796808398";
-          poster.dataset.imgEn = "assets/images/en/formats-resto-en.webp?v=1797210000";
-          poster.dataset.altFr = "Formats Restauration";
-          poster.dataset.altEn = "Food and restaurant formats";
-          restoreLocalizedImage(poster);
-          frame.appendChild(poster);
-        }
-        if (p.back) {
-          p.back.className = "adaptive-resto-formats-back adaptive-secondary";
-          p.back.replaceChildren(icon("back"));
-          p.back.setAttribute("aria-label", document.documentElement.lang === "en" ? "Back" : "Retour");
-          p.back.setAttribute("title", document.documentElement.lang === "en" ? "Back" : "Retour");
-          frame.appendChild(p.back);
-        }
-        /* The source planche keeps four approved food images and their layout,
-           but its printed hand pointers are not live controls. Put a small
-           non-interactive cleanup patch over each pointer only. */
-        ["r1", "r2", "r3", "r4"].forEach((code) => {
-          const mask = document.createElement("span");
-          mask.className = `adaptive-resto-format-pointer-mask adaptive-resto-format-pointer-mask-${code}`;
-          mask.setAttribute("aria-hidden", "true");
-          frame.appendChild(mask);
-        });
-        const formatLabels = {
-          r1: { fr: "Plat du jour", en: "Special Menu" },
-          r2: { fr: "Avant / Après", en: "Before / After" },
-          r3: { fr: "Ton savoir-faire", en: "Your expertise" },
-          r4: { fr: "Ta promo", en: "Your deal" },
-        };
-        p.controls.filter((node) => node.dataset.format).forEach((button) => {
-          const code = button.dataset.format;
-          const label = formatLabels[code] || { fr: button.dataset.ariaFr, en: button.dataset.ariaEn };
-          button.className = `adaptive-resto-format-hit adaptive-resto-format-hit-${code} adaptive-secondary`;
-          button.replaceChildren(text("span", "Choisir", "Choose", "adaptive-resto-format-label"));
-          button.setAttribute("aria-label", document.documentElement.lang === "en" ? label.en : label.fr);
-          button.setAttribute("title", document.documentElement.lang === "en" ? label.en : label.fr);
-          frame.appendChild(button);
-        });
-        p.main.appendChild(frame);
-        const formatsPosterImage=frame.querySelector(".adaptive-resto-formats-image");
-        formatsPosterImage?.addEventListener("load",refreshRestoCoverLayout);
-        refreshRestoCoverLayout();
-        return;
-      }
+      // Restauration uses the same live card builder as Commerce and Beauty.
+      // The approved food crops are illustrations inside real buttons, not a
+      // full-screen planche with transparent hitboxes.
       addOfficialBanner(p,"shop",business.fr,business.en);
       p.main.querySelector(".adaptive-subtitle").classList.add("adaptive-reference-callout");
       const list=document.createElement("div"); list.className="adaptive-list adaptive-template-list";
@@ -587,219 +413,50 @@
     });
   }
 
-  // Presentations keep their choices on the dedicated format screens. The
-  // Restauration presentation keeps its approved poster artwork with separate
-  // live controls; Beauty still uses its validated responsive composition.
+  // Presentations keep their choices on dedicated format screens. Commerce,
+  // Restauration and Beauty use the same responsive card treatment with real
+  // audio and navigation controls.
   [
-    {id:"s-presentation-commerce",back:"com-back",audio:"com-pres-hot",track:"com-track",next:"com-next",fr:"Commerce général",en:"General retail",referenceFr:"assets/images/presentation-commerce.webp",referenceEn:"assets/images/en/presentation-commerce-en.webp",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Présente tes produits et montre comment ils s’utilisent.",descEn:"Show your products and how they’re used.",photo:"assets/images/adaptive-crops/commerce-1.webp"},{fr:"Tes nouveautés",en:"Your new items",descFr:"Mets en valeur les nouveautés de ta boutique.",descEn:"Highlight what’s new in your shop.",photo:"assets/images/adaptive-crops/commerce-2.webp"},{fr:"Ta boutique",en:"Your shop",descFr:"Fais découvrir ton espace et tes produits.",descEn:"Let customers discover your shop and products.",photo:"assets/images/adaptive-crops/presenter-commerce.webp"}]},
-    {id:"s-presentation-resto",back:"resto-back",audio:"resto-pres-hot",track:"resto-track",next:"resto-next",fr:"Restauration",en:"Food & restaurants",referenceFr:"assets/images/presentation-resto.webp",referenceEn:"assets/images/en/presentation-resto-en.webp"},
-    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[]},
+    {id:"s-presentation-commerce",back:"com-back",audio:"com-pres-hot",track:"com-track",next:"com-next",fr:"Commerce général",en:"General retail",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Présente tes produits et montre comment ils s’utilisent.",descEn:"Show your products and how they’re used.",photo:"assets/images/adaptive-crops/commerce-1.webp"},{fr:"Tes nouveautés",en:"Your new items",descFr:"Mets en valeur les nouveautés de ta boutique.",descEn:"Highlight what’s new in your shop.",photo:"assets/images/adaptive-crops/commerce-2.webp"},{fr:"Ta boutique",en:"Your shop",descFr:"Fais découvrir ton espace et tes produits.",descEn:"Let customers discover your shop and products.",photo:"assets/images/adaptive-crops/presenter-commerce.webp"}]},
+    {id:"s-presentation-resto",back:"resto-back",audio:"resto-pres-hot",track:"resto-track",next:"resto-next",fr:"Restauration",en:"Food & restaurants",titleFr:"Fais découvrir tes plats et ton savoir-faire !",titleEn:"Showcase your dishes and your craft!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton plat du jour",en:"Today’s special",descFr:"Donne envie avec un plat appétissant.",descEn:"Make people hungry with an appetizing dish.",photo:"assets/images/adaptive-crops/resto-1.webp"},{fr:"Ta préparation",en:"Your preparation",descFr:"Montre les étapes et ton savoir-faire.",descEn:"Show the steps and your expertise.",photo:"assets/images/adaptive-crops/resto-2.webp"},{fr:"Ton restaurant",en:"Your restaurant",descFr:"Présente ton cadre et ton accueil.",descEn:"Show your restaurant and welcome.",photo:"assets/images/adaptive-crops/presenter-resto.webp"}]},
+    {id:"s-presentation-beaute",back:"beaute-pres-back",audio:"beaute-pres-hot",track:"beaute-pres-track",next:"beaute-pres-next",fr:"Coiffure & Beauté",en:"Hair & Beauty",titleFr:"Crée des vidéos pour attirer plus de clients !",titleEn:"Create videos to attract more customers!",subFr:"Choisis un gabarit et on te guide pas à pas.",subEn:"Pick a template and we’ll guide you step by step.",cards:[{fr:"Ton travail",en:"Your work",descFr:"Montre une coiffure ou un soin que tu proposes.",descEn:"Show a hairstyle or treatment you offer.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-1.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-work.webp",estheticienne:"assets/images/adaptive-crops/esthetician-work.webp"}},{fr:"Ton salon",en:"Your salon",descFr:"Présente ton salon et tes services.",descEn:"Present your salon and services.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-2.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-salon.webp",estheticienne:"assets/images/adaptive-crops/esthetician-salon.webp"}},{fr:"Visite guidée",en:"Guided salon tour",descFr:"Fais visiter ton espace en vidéo.",descEn:"Take customers on a video tour.",photoBySpecialty:{coiffeur:"assets/images/adaptive-crops/beauty-3.webp",coiffeuse:"assets/images/adaptive-crops/hairdresser-tour.webp",estheticienne:"assets/images/adaptive-crops/esthetician-tour.webp"}}]},
   ].forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.fr,cfg.en,cfg.subFr,cfg.subEn,cfg.back,null,null); if(!p)return;
     p.page.classList.add("adaptive-reference-presentation");
-    const oldEyebrow=p.main.querySelector(".adaptive-eyebrow"); oldEyebrow?.remove();
-    let beautyPosterFrame=null;
-    let restoPosterFrame=null;
-    let commercePosterFrame=null;
-    if(cfg.id==="s-presentation-resto"){
-      p.page.classList.add("adaptive-resto-poster-mode");
-      p.header.hidden=true;
-      p.footer.hidden=true;
-      p.main.replaceChildren();
-      p.main.className="adaptive-resto-viewport";
-      restoPosterFrame=document.createElement("section");
-      restoPosterFrame.className="adaptive-resto-poster-frame";
-      restoPosterFrame.setAttribute("aria-label",document.documentElement.lang==="en"?"Food and restaurant presentation":"Présentation restauration");
-      const poster=p.stash.querySelector("img.presentation-img");
-      if(poster){
-        poster.hidden=false;
-        poster.className="adaptive-resto-poster-image";
-        poster.dataset.imgFr=cfg.referenceFr;
-        poster.dataset.imgEn=cfg.referenceEn;
-        poster.dataset.altFr="Présentation Restauration";
-        poster.dataset.altEn="Food and restaurant presentation";
-        restoreLocalizedImage(poster);
-        restoPosterFrame.appendChild(poster);
-      }
-      if(p.back){
-        p.back.className="adaptive-resto-live-back adaptive-secondary";
-        p.back.replaceChildren(icon("back"));
-        p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        p.back.setAttribute("title",document.documentElement.lang==="en"?"Back":"Retour");
-        restoPosterFrame.appendChild(p.back);
-      }
-      p.main.appendChild(restoPosterFrame);
-    }else if(cfg.id==="s-presentation-commerce"){
-      p.page.classList.add("adaptive-commerce-presentation", "adaptive-commerce-poster-mode");
-      p.header.hidden=true;
-      p.footer.hidden=true;
-      p.main.replaceChildren();
-      p.main.className="adaptive-scroll adaptive-commerce-viewport";
-      commercePosterFrame=document.createElement("section");
-      commercePosterFrame.className="adaptive-commerce-poster-frame";
-      commercePosterFrame.setAttribute("aria-label",document.documentElement.lang==="en"?"General retail presentation":"Présentation commerce général");
-      const poster=p.stash.querySelector("img.presentation-img");
-      if(poster){
-        poster.hidden=false;
-        poster.className="adaptive-commerce-poster-image";
-        poster.dataset.imgFr=cfg.referenceFr;
-        poster.dataset.imgEn=cfg.referenceEn;
-        poster.dataset.altFr="Présentation Commerce général";
-        poster.dataset.altEn="General retail presentation";
-        restoreLocalizedImage(poster);
-        commercePosterFrame.appendChild(poster);
-      }
-      if(p.back){
-        p.back.className="adaptive-commerce-live-back";
-        p.back.replaceChildren();
-        p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        p.back.setAttribute("title",document.documentElement.lang==="en"?"Back":"Retour");
-        commercePosterFrame.appendChild(p.back);
-      }
-      p.main.appendChild(commercePosterFrame);
-    }else if(cfg.id==="s-presentation-beaute"){
-      p.page.classList.add("adaptive-beauty-presentation");
-      p.main.replaceChildren();
-      p.main.className="adaptive-beauty-viewport";
-      beautyPosterFrame=document.createElement("section");
-      beautyPosterFrame.className="adaptive-beauty-poster-frame";
-      beautyPosterFrame.setAttribute("aria-label",document.documentElement.lang==="en"?"Hair and beauty presentation":"Présentation coiffure et beauté");
-      const mascot=document.createElement("img");
-      mascot.className="adaptive-beauty-mascot";
-      mascot.dataset.imgFr="assets/images/presentation-references/coiffeur-fr.webp";
-      mascot.dataset.imgEn="assets/images/presentation-references/coiffeur-fr.webp";
-      mascot.dataset.altFr="Référence Coiffeur choisie, avec la mascotte et son décor de salon";
-      mascot.dataset.altEn="Selected Hairdresser reference with the mascot and salon setting";
-      restoreLocalizedImage(mascot);
-      beautyPosterFrame.appendChild(mascot);
-      const printedPointerMask=document.createElement("div");
-      printedPointerMask.className="adaptive-presentation-printed-pointer-mask";
-      printedPointerMask.setAttribute("aria-hidden","true");
-      beautyPosterFrame.appendChild(printedPointerMask);
-      const badge=document.createElement("div"); badge.className="adaptive-presentation-badge";
-      beautyPosterFrame.appendChild(badge);
-      const message=document.createElement("div"); message.className="adaptive-presentation-message";
-      beautyPosterFrame.appendChild(message);
-      if(p.back){
-        p.back.className="adaptive-back adaptive-beauty-back";
-        p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        beautyPosterFrame.appendChild(p.back);
-      }
-      p.main.appendChild(beautyPosterFrame);
-    }else{
-      addOfficialBanner(p,"shop",cfg.fr,cfg.en);
-      copy(p.heading,cfg.titleFr,cfg.titleEn);
-      copy(p.main.querySelector(".adaptive-subtitle"),cfg.subFr,cfg.subEn);
-      const callout=p.main.querySelector(".adaptive-subtitle"); callout.classList.add("adaptive-reference-callout");
-      const cards=document.createElement("div"); cards.className="adaptive-showcase-list";
-      cfg.cards.forEach(item=>{
-        const card=document.createElement("button"); card.type="button"; card.className="adaptive-showcase-card";
-        card.dataset.showcaseAriaFr=`${item.fr}. ${item.descFr}`;
-        card.dataset.showcaseAriaEn=`${item.en}. ${item.descEn}`;
-        card.setAttribute("aria-label",document.documentElement.lang==="en"?card.dataset.showcaseAriaEn:card.dataset.showcaseAriaFr);
-        card.addEventListener("click",()=>p.controls.find(x=>x.id===cfg.next)?.click());
-        const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
-        const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
-        photo.style.backgroundImage=`url(\"${photoSource}\")`;
-        if(cfg.id==="s-presentation-commerce"&&item.photo===cfg.cards[2].photo) photo.classList.add("adaptive-showcase-photo-full");
-        if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
-        photo.setAttribute("aria-hidden","true");
-        const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
-        copyBox.append(text("strong",item.fr,item.en),text("span",item.descFr,item.descEn),text("span","Choisir","Choose","adaptive-option-cta"));
-        card.append(photo,copyBox); cards.appendChild(card);
-      });
-      p.main.appendChild(cards);
-    }
+    p.main.querySelector(".adaptive-eyebrow")?.remove();
+    addOfficialBanner(p,cfg.id==="s-presentation-resto"?"food":cfg.id==="s-presentation-beaute"?"beauty":"shop",cfg.fr,cfg.en,cfg.id==="s-presentation-beaute"?"blue":"orange");
+    copy(p.heading,cfg.titleFr,cfg.titleEn);
+    copy(p.main.querySelector(".adaptive-subtitle"),cfg.subFr,cfg.subEn);
+    p.main.querySelector(".adaptive-subtitle")?.classList.add("adaptive-reference-callout");
+    const cards=document.createElement("div"); cards.className="adaptive-showcase-list";
+    cfg.cards.forEach(item=>{
+      const card=document.createElement("button"); card.type="button"; card.className="adaptive-showcase-card";
+      card.dataset.showcaseAriaFr=`${item.fr}. ${item.descFr}`;
+      card.dataset.showcaseAriaEn=`${item.en}. ${item.descEn}`;
+      card.setAttribute("aria-label",document.documentElement.lang==="en"?card.dataset.showcaseAriaEn:card.dataset.showcaseAriaFr);
+      card.addEventListener("click",()=>p.controls.find(x=>x.id===cfg.next)?.click());
+      const photo=document.createElement("span"); photo.className="adaptive-showcase-photo";
+      const photoSource=item.photoBySpecialty?.[state.specialty||"coiffeur"]||item.photo;
+      photo.style.backgroundImage=`url(\"${photoSource}\")`;
+      if(item.photoBySpecialty) Object.entries(item.photoBySpecialty).forEach(([specialty,source])=>photo.dataset[`photo${specialty[0].toUpperCase()}${specialty.slice(1)}`]=source);
+      photo.setAttribute("aria-hidden","true");
+      const copyBox=document.createElement("span"); copyBox.className="adaptive-showcase-copy";
+      copyBox.append(text("strong",item.fr,item.en),text("span",item.descFr,item.descEn),text("span","Choisir","Choose","adaptive-option-cta"));
+      card.append(photo,copyBox); cards.appendChild(card);
+    });
+    p.main.appendChild(cards);
     const audio=p.controls.find(x=>x.id===cfg.audio);
-    const track=p.controls.find(x=>x.id===cfg.track);
-    const next=p.controls.find(x=>x.id===cfg.next);
-    if(restoPosterFrame){
-      if(audio){
-        audio.className="adaptive-resto-live-audio adaptive-primary";
-        audio.replaceChildren(icon("audio"),text("span","Écouter les explications","Listen to the explanations","adaptive-resto-live-label"));
-        audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications");
-        restoPosterFrame.appendChild(audio);
-      }
-      if(track){
-        track.className="adaptive-resto-live-track";
-        restoPosterFrame.appendChild(track);
-      }
-      if(next){
-        next.className="adaptive-resto-live-next adaptive-secondary";
-        next.replaceChildren(text("span","Suivant","Next","adaptive-resto-live-label"),icon("arrow"));
-        next.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
-        restoPosterFrame.appendChild(next);
-      }
-      const posterCleanup=document.createElement("span");
-      posterCleanup.className="adaptive-resto-poster-cleanup";
-      posterCleanup.setAttribute("aria-hidden","true");
-      restoPosterFrame.appendChild(posterCleanup);
-      const restoPosterImage=restoPosterFrame.querySelector(".adaptive-resto-poster-image");
-      restoPosterImage?.addEventListener("load",refreshRestoCoverLayout);
-      refreshRestoCoverLayout();
-    }else if(commercePosterFrame){
-      if(audio){
-        audio.className="adaptive-commerce-live-audio";
-        audio.replaceChildren();
-        audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications");
-        commercePosterFrame.appendChild(audio);
-      }
-      if(track){
-        track.className="adaptive-commerce-live-track presentation-track";
-        commercePosterFrame.appendChild(track);
-      }
-      if(next){
-        next.className="adaptive-commerce-live-next";
-        next.replaceChildren();
-        next.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
-        commercePosterFrame.appendChild(next);
-      }
-      const commercePosterImage=commercePosterFrame.querySelector(".adaptive-commerce-poster-image");
-      commercePosterImage?.addEventListener("load",refreshRestoCoverLayout);
-      refreshRestoCoverLayout();
-    }else{
-      let beautyAudioSlot=null;
-      if(audio){
-        audio.classList.remove("presentation-hot", "res-hot");normalizeAdaptiveControl(audio);audio.classList.add("adaptive-primary");
-        const label=cfg.id==="s-presentation-beaute"?text("span","Écouter les explications","Listen to the explanations"):text("span","Lire les explications","Play the explanations");
-        audio.replaceChildren(icon("audio"),label,icon("play"));
-        audio.setAttribute("aria-label",cfg.id==="s-presentation-beaute"?(document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications"):(document.documentElement.lang==="en"?"Play the explanations":"Lire les explications"));
-        if(cfg.id!=="s-presentation-beaute")p.footer.appendChild(audio);
-      }
-      if(cfg.id==="s-presentation-beaute"&&beautyPosterFrame){
-        beautyAudioSlot=document.createElement("div");beautyAudioSlot.className="adaptive-beauty-audio-slot";
-        if(audio)beautyAudioSlot.appendChild(audio);
-        if(track){
-          track.classList.add("adaptive-audio");normalizeAdaptiveControl(track);
-          track.style.setProperty("position","absolute","important");
-          track.style.setProperty("inset","0","important");
-          track.style.setProperty("width","100%","important");
-          track.style.setProperty("height","100%","important");
-          beautyAudioSlot.appendChild(track);
-        }
-        if(audio){
-          audio.style.setProperty("position","absolute","important");
-          audio.style.setProperty("inset","0","important");
-          audio.style.setProperty("width","100%","important");
-          audio.style.setProperty("height","100%","important");
-          audio.style.setProperty("margin","0","important");
-        }
-        beautyPosterFrame.appendChild(beautyAudioSlot);
-      }else addTrack(track,p.footer);
-      if(next){
-        addAction(next,cfg.id==="s-presentation-beaute"&&beautyPosterFrame?beautyPosterFrame:p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
-        if(cfg.id==="s-presentation-beaute"){
-          next.style.setProperty("position","absolute","important");
-          next.style.setProperty("left","19%","important");
-          next.style.setProperty("right","19%","important");
-          next.style.setProperty("top","85.3%","important");
-          next.style.setProperty("width","62%","important");
-          next.style.setProperty("height","7.4%","important");
-          next.style.setProperty("min-height","44px","important");
-          next.style.setProperty("margin","0","important");
-        }
-      }
+    if(audio){
+      audio.classList.remove("presentation-hot","res-hot");
+      normalizeAdaptiveControl(audio);
+      audio.classList.add("adaptive-primary");
+      audio.replaceChildren(icon("audio"),text("span","Écouter les explications","Listen to the explanations"),icon("play"));
+      audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications");
+      p.footer.appendChild(audio);
     }
+    addTrack(p.controls.find(x=>x.id===cfg.track),p.footer);
+    const next=p.controls.find(x=>x.id===cfg.next);
+    if(next)addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
   });
 
   // Rebuild the official “listen carefully” template-preparation composition
@@ -816,15 +473,6 @@
         headerArt.src="assets/images/adaptive-crops/montre-header.webp";
         headerArt.alt="Vitrine Vidéo";
         headerArt.classList.add("adaptive-template-header-art");
-      }
-      // The approved header crop already contains the single printed back
-      // arrow. Keep the original button as a transparent hit target over it;
-      // never paint a second arrow beside the artwork.
-      if(p.back){
-        p.back.className="adaptive-template-back";
-        p.back.replaceChildren();
-        p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        p.back.setAttribute("title",document.documentElement.lang==="en"?"Back":"Retour");
       }
       p.main.replaceChildren();
       const stage=document.createElement("section");
@@ -850,8 +498,6 @@
         listen.classList.remove("presentation-hot","res-hot");
         normalizeAdaptiveControl(listen);
         listen.classList.add("adaptive-primary","adaptive-template-listen");
-        listen.dataset.audioBinding="selected-format-voice";
-        listen.dataset.audioFormat=state.format||"";
         listen.replaceChildren(icon("audio"),text("span","Lire la consigne","Play instruction"));
         p.footer.appendChild(listen);
       }
@@ -885,53 +531,6 @@
   ];
   genericScreens.forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.titleFr,cfg.titleEn,cfg.subFr,cfg.subEn,cfg.back,{fr:"Essais locaux · aucun paiement",en:"Local tests · no payment"},cfg.id==="s-no-network"?"signal":cfg.id.includes("result")?"play":"lock"); if(!p)return;
-    if(cfg.id==="s-result"){
-      // The base result is an approved poster, not a generic result dashboard.
-      // Keep that exact composition and put the existing native/Web actions on
-      // the printed controls. Only the credit digit is live because its value
-      // changes during a test session.
-      p.page.classList.add("adaptive-result-poster-mode");
-      p.header.hidden=true;
-      p.footer.hidden=true;
-      p.main.replaceChildren();
-      p.main.className="adaptive-scroll adaptive-result-poster-viewport";
-      const frame=document.createElement("section");
-      frame.className="adaptive-result-poster-frame";
-      frame.setAttribute("aria-label",document.documentElement.lang==="en"?"Ready video result":"Résultat vidéo prêt");
-      const poster=p.stash.querySelector("img.result-img");
-      if(poster){
-        poster.hidden=false;
-        poster.className="adaptive-result-poster-image";
-        poster.dataset.imgFr="assets/images/video-result.webp?v=1796991940";
-        poster.dataset.imgEn="assets/images/en/video-result-en.webp?v=1797190000";
-        poster.dataset.altFr="Ta publicité est prête";
-        poster.dataset.altEn="Your ad is ready";
-        restoreLocalizedImage(poster);
-        frame.appendChild(poster);
-      }
-      cfg.actions.forEach(([id,fr,en])=>{
-        const button=p.controls.find((node)=>node.id===id);
-        if(!button)return;
-        button.className="adaptive-result-hotspot";
-        button.replaceChildren();
-        button.setAttribute("aria-label",document.documentElement.lang==="en"?en:fr);
-        button.setAttribute("title",document.documentElement.lang==="en"?en:fr);
-        frame.appendChild(button);
-      });
-      const credit=p.controls.find((node)=>node.id==="credit-digit");
-      if(credit){
-        credit.className="adaptive-result-credit";
-        credit.hidden=true;
-        credit.setAttribute("aria-label",document.documentElement.lang==="en"?"Gift credits remaining":"Crédits cadeaux restants");
-        frame.appendChild(credit);
-      }
-      const toast=p.controls.find((node)=>node.id==="result-toast");
-      if(toast)frame.appendChild(toast);
-      p.main.appendChild(frame);
-      poster?.addEventListener("load",refreshRestoCoverLayout);
-      refreshRestoCoverLayout();
-      return;
-    }
     // Keep approved mockup screenshots stashed for reference only; the adaptive
     // result screens render live UI rather than displaying a flattened screen.
     const resultScreen=cfg.id.includes("result");
@@ -941,17 +540,28 @@
       const preview=document.createElement("section"); preview.className="adaptive-result-preview";
       preview.setAttribute("aria-label",document.documentElement.lang==="en"?"Private video preview":"Aperçu vidéo privé");
       const frame=document.createElement("div"); frame.className="adaptive-result-preview-frame";
-      frame.setAttribute("aria-hidden","true");
+      frame.setAttribute("aria-label",document.documentElement.lang==="en"?"Playable local video preview":"Aperçu vidéo local lisible");
+      const video=document.createElement("video");
+      video.className="adaptive-result-video";
+      video.src="assets/video/accueil-motion.mp4";
+      video.controls=true;
+      video.playsInline=true;
+      video.preload="metadata";
+      video.muted=true;
+      video.setAttribute("aria-label",document.documentElement.lang==="en"?"Local browser demonstration video":"Vidéo de démonstration locale dans le navigateur");
+      frame.appendChild(video);
       const playControl=cfg.actions.find(([id])=>id.includes("play"));
       const playButton=playControl&&p.controls.find(x=>x.id===playControl[0]);
       if(playButton){
         playButton.className="adaptive-result-preview-play";
         playButton.replaceChildren(icon("play"),text("span",playControl[1],playControl[2]));
-        frame.removeAttribute("aria-hidden");
         frame.appendChild(playButton);
+        video.addEventListener("play",()=>{playButton.hidden=true;});
+        video.addEventListener("pause",()=>{if(!video.ended)playButton.hidden=false;});
+        video.addEventListener("ended",()=>{playButton.hidden=false;});
       }
       preview.appendChild(frame);
-      preview.appendChild(text("p","Aperçu privé de ta vidéo","Your private video preview","adaptive-result-preview-caption"));
+      preview.appendChild(text("p","Aperçu vidéo local de démonstration · le rendu final est natif sur Android","Local demonstration video · the final render is native on Android","adaptive-result-preview-caption"));
       p.main.appendChild(preview);
     }
     if(cfg.id==="s-abonnement"){
@@ -1056,139 +666,37 @@
   // Keep the official orange speaker symbol on the pre-filming guide screen.
   // It is a meaningful illustration, not a placeholder for a presenter photo.
 
-  // The pre-camera screen is the approved localized poster. Preserve its
-  // composition and replace only its two printed zones with real controls.
+  // Payment choice explicitly remains a test-only local simulation.
   {
-    const p=pageFor("s-film-intro","","","","","film-intro-back",null,null);
+    const p=pageFor("s-film-intro","Dans cette scène, parle fort !","Speak clearly in this scene!","Quand tu es prêt·e, lance la vraie caméra. Tes prises seront conservées si tu reviens en arrière.","When ready, start the real camera. Your takes are kept if you go back.","film-intro-back",{fr:"Préparation de la scène",en:"Scene setup"},"camera");
     if(p){
-      p.page.classList.add("adaptive-film-poster-mode");
-      p.header.hidden=true;
-      p.footer.hidden=true;
-      p.main.replaceChildren();
-      p.main.className="adaptive-scroll adaptive-film-viewport";
-      const frame=document.createElement("section");
-      frame.className="adaptive-film-poster-frame";
-      frame.setAttribute("aria-label",document.documentElement.lang==="en"?"Speak clearly in this scene":"Dans cette scène, parle fort");
-      const poster=p.stash.querySelector("img.film-intro-img");
-      if(poster){
-        poster.hidden=false;
-        poster.className="adaptive-film-poster-image";
-        poster.dataset.imgFr="assets/images/scene-film-intro.webp?v=1796898080";
-        poster.dataset.imgEn="assets/images/en/scene-film-intro-en.webp?v=1797190000";
-        poster.dataset.altFr="Dans cette scène, parle fort !";
-        poster.dataset.altEn="In this scene, speak up!";
-        restoreLocalizedImage(poster);
-        frame.appendChild(poster);
+      const hero=p.main.querySelector(".adaptive-hero");
+      if(hero){
+        const presenter=document.createElement("img");
+        presenter.src="assets/images/adaptive-crops/presenter-commerce.webp";
+        presenter.alt=document.documentElement.lang==="en"?"Video presenter demonstrating the filming scene":"Présentateur vidéo dans le décor de tournage";
+        presenter.loading="eager";
+        hero.classList.add("adaptive-film-hero");hero.replaceChildren(presenter);
       }
-      const back=p.controls.find((node)=>node.id==="film-intro-back");
-      if(back){
-        back.className="adaptive-film-poster-back";
-        back.replaceChildren();
-        back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        frame.appendChild(back);
-      }
-      const start=p.controls.find((node)=>node.id==="film-intro-start");
-      if(start){
-        start.className="adaptive-film-poster-start";
-        start.replaceChildren();
-        start.setAttribute("aria-label",document.documentElement.lang==="en"?"Start filming":"Commencer à filmer");
-        frame.appendChild(start);
-      }
-      p.main.appendChild(frame);
-      poster?.addEventListener("load",refreshRestoCoverLayout);
-      refreshRestoCoverLayout();
+      const start=p.controls.find(x=>x.id==="film-intro-start");if(start)addAction(start,p.footer,"adaptive-primary",{fr:"Commencer à filmer",en:"Start filming"});
     }
   }
 
   function refreshBeautyPresentation() {
-    const page=adaptiveQuery("#s-presentation-beaute");
-    if(!page)return;
-    const specialty=state.specialty||"coiffeur";
-    const layout=page.querySelector(".adaptive-page");
-    layout?.classList.remove("adaptive-beauty-secondary-poster");
-    layout?.classList.add("adaptive-beauty-poster-mode");
-    const header=page.querySelector(".adaptive-header"),footer=page.querySelector(".adaptive-footer");
-    const main=page.querySelector(".adaptive-beauty-viewport");
-    if(header)header.hidden=true;
-    if(footer)footer.hidden=true;
-    if(main){
-      main.className="adaptive-beauty-viewport";
-      // Coiffeur's approved reference is wider than a portrait phone viewport.
-      // Use the same full-height, responsive composition as the other validated
-      // beauty presentations. The foreground keeps its natural aspect ratio; only
-      // the non-essential outer side margins are outside the safe viewport, while
-      // the live controls cover the flattened controls at their responsive positions.
-      main.classList.toggle("adaptive-beauty-coiffeur-cover",specialty==="coiffeur");
-    }
-    const posterLayout={
-      coiffeur:{src:"assets/images/presentation-references/coiffeur-fr.webp",ratio:768/1376,back:[3.1,4.2,9.4,5.0],badge:[17.3,43.2,48.0,7.7],message:[47.0,46.5,51.5,28.0],audio:[75.7,7.8,84.5,10.4],next:[87.6,22.8,54.5,5.8]},
-      // The flattened speech bubble overlaps the stylist's hands and clothing.
-      // Cover it with the larger live card rather than inpainting the person.
-      // Align the live Next control to the full flattened blue pill, not only
-      // to the printed word. This prevents the old blue edge from showing.
-      coiffeuse:{src:"assets/images/presentation-references/coiffeuse-fr.webp",ratio:1408/3040,back:[1.4,2.8,11.6,5.3],badge:[13.6,43.5,53.0,7.4],message:[49.0,46.0,54.0,27.8],audio:[76.5,2.2,96.0,12.2],next:[89.1,23.1,54.5,5.8]},
-      estheticienne:{src:"assets/images/presentation-references/estheticienne-fr.webp",ratio:1408/3040,back:[1.4,2.8,11.6,5.3],badge:[13.2,43.8,53.2,7.3],message:[49.2,46.0,54.0,27.6],audio:[76.5,2.2,96.0,12.2],next:[89.1,23.1,54.5,5.8]}
-    }[specialty]||null;
-    const mascot=page.querySelector(".adaptive-beauty-mascot");
-    const stage=page.querySelector(".adaptive-beauty-poster-frame");
-    if(stage&&specialty==="coiffeur"){
-      let coverMask=stage.querySelector(".adaptive-beauty-cover-mask");
-      if(!coverMask){
-        coverMask=document.createElement("div");
-        coverMask.className="adaptive-beauty-cover-mask";
-        ["badge","message","audio","next"].forEach(part=>{
-          const piece=document.createElement("span");
-          piece.dataset.coverPart=part;
-          coverMask.appendChild(piece);
-        });
-        stage.appendChild(coverMask);
-      }
-    }else stage?.querySelector(".adaptive-beauty-cover-mask")?.remove();
-    if(mascot&&posterLayout){
-      mascot.dataset.imgFr=posterLayout.src;
-      mascot.dataset.imgEn=posterLayout.src;
-      mascot.dataset.altFr=specialty==="coiffeuse"?"Référence Coiffeuse choisie, avec la coiffeuse, sa cliente et le salon":specialty==="estheticienne"?"Référence Esthéticienne choisie, avec l’esthéticienne, sa cliente et le décor de soin":"Référence Coiffeur choisie, avec la mascotte et le décor du salon";
-      mascot.dataset.altEn=specialty==="coiffeuse"?"Selected Hairdresser reference with stylist, client and salon":specialty==="estheticienne"?"Selected Esthetician reference with esthetician, client and treatment room":"Selected Hairdresser reference with mascot and salon setting";
-      restoreLocalizedImage(mascot);
-    }
-    if(stage&&posterLayout){
-      stage.style.setProperty("--poster-aspect",posterLayout.ratio);
-      [["back",posterLayout.back],["badge",posterLayout.badge],["message",posterLayout.message],["audio",posterLayout.audio],["next",posterLayout.next]].forEach(([name,[top,left,width,height]])=>{
-        stage.style.setProperty(`--${name}-top`,`${top}%`);
-        stage.style.setProperty(`--${name}-left`,`${left}%`);
-        stage.style.setProperty(`--${name}-width`,`${width}%`);
-        stage.style.setProperty(`--${name}-height`,`${height}%`);
-      });
-    }
-    const english=document.documentElement.lang==="en";
-    const badge=page.querySelector(".adaptive-presentation-badge");
-    const isEsthetic=specialty==="estheticienne";
-    if(badge)badge.replaceChildren(icon(isEsthetic?"beauty":"scissors"),text("span",isEsthetic?"Esthétique":"Coiffure",isEsthetic?"Beauty":"Hairdressing"));
-    const message=page.querySelector(".adaptive-presentation-message");
-    if(message)message.replaceChildren(
-      icon("growth"),
-      text("span","Fais connaître tes services","Show your services"),
-      text("span","et attire plus","and attract more"),
-      text("strong","de clients !","customers!")
-    );
-    if(stage)stage.setAttribute("aria-label",english?"Hair and beauty presentation":"Présentation coiffure et beauté");
-    const back=page.querySelector("#beaute-pres-back"),audio=page.querySelector("#beaute-pres-hot"),track=page.querySelector("#beaute-pres-track"),next=page.querySelector("#beaute-pres-next");
-    const audioSlot=page.querySelector(".adaptive-beauty-audio-slot");
-    if(back&&stage){back.className="adaptive-back adaptive-beauty-back";stage.appendChild(back);}
-    if(audio&&audioSlot){normalizeAdaptiveControl(audio);audio.style.setProperty("position","absolute","important");audio.style.removeProperty("inset");audio.style.removeProperty("width");audio.style.removeProperty("height");audio.style.removeProperty("margin");audioSlot.appendChild(audio);}
-    if(track&&audioSlot){track.closest(".adaptive-audio-slot")?.remove();normalizeAdaptiveControl(track);track.classList.add("adaptive-audio");track.style.setProperty("position","absolute","important");track.style.setProperty("inset","0","important");track.style.setProperty("width","100%","important");track.style.setProperty("height","100%","important");audioSlot.appendChild(track);}
-    if(next&&stage){
-      next.classList.toggle("adaptive-beauty-blue-next",specialty!=="coiffeur");
-      addAction(next,stage,"adaptive-secondary",{fr:"Suivant",en:"Next"});
-      next.style.setProperty("position","absolute","important");
-      next.style.removeProperty("left");
-      next.style.removeProperty("right");
-      next.style.removeProperty("top");
-      next.style.removeProperty("width");
-      next.style.removeProperty("height");
-      next.style.removeProperty("margin");
-    }
+    // Beauty presentations are rebuilt as shared responsive cards above.
   }
+
+  // The browser has no native rendered MP4. It still exposes a real local video
+  // element so Playwright and a human can exercise play/pause/seek; Android's
+  // bridge intercepts the same result action and opens the verified native file.
+  window.__vitrinePlayResultPreview = function () {
+    const active = document.querySelector(".screen.is-active");
+    const video = active?.querySelector(".adaptive-result-video");
+    if (!video) return false;
+    const promise = video.play();
+    if (promise?.catch) promise.catch(() => {});
+    return true;
+  };
 
   function refreshCopy() {
     adaptiveQueryAll('[data-adaptive-key]').forEach(el=>{el.innerHTML=translate(el.dataset.adaptiveKey);});
@@ -1206,11 +714,6 @@
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
-    const restoPoster=adaptiveQuery("#s-presentation-resto .adaptive-resto-poster-image");
-    if(restoPoster)restoreLocalizedImage(restoPoster);
-    const restoFormatsPoster=adaptiveQuery("#s-formats-resto .adaptive-resto-formats-image");
-    if(restoFormatsPoster)restoreLocalizedImage(restoFormatsPoster);
-    refreshBeautyPresentation();
     const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
     if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
@@ -1233,8 +736,6 @@
     });
     const montreListen=adaptiveQuery("#s-montre #montre-hot");
     if(montreListen){
-      // The visual control stays common; this explicit binding is the only
-      // variable part and is resolved by the native audio module at tap time.
       montreListen.dataset.audioBinding="selected-format-voice";
       montreListen.dataset.audioFormat=state.format||"";
       montreListen.setAttribute("aria-label",english?"Play instruction":"Lire la consigne");
@@ -1246,15 +747,10 @@
       montre.textContent=(document.documentElement.lang==="en"?"Selected format: ":"Ton gabarit : ")+label;
     }
   }
-  let restoResizeFrame=0;
-  window.addEventListener("resize",()=>{
-    cancelAnimationFrame(restoResizeFrame);
-    restoResizeFrame=requestAnimationFrame(refreshRestoCoverLayout);
-  });
   refreshCopy();
   new MutationObserver((records)=>{
     if(records.some(r=>r.attributeName==="lang"))refreshCopy();
     if(records.some(r=>r.attributeName==="class"))refreshCopy();
   }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-  adaptiveQueryAll(".screen").forEach(screen=>new MutationObserver(()=>{refreshCopy();refreshRestoCoverLayout();}).observe(screen,{attributes:true,attributeFilter:["class"]}));
+  adaptiveQueryAll(".screen").forEach(screen=>new MutationObserver(refreshCopy).observe(screen,{attributes:true,attributeFilter:["class"]}));
 })();

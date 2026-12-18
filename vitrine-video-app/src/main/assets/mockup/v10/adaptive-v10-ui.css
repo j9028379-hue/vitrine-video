@@ -187,180 +187,9 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-guide-intro .guide-intro-card { overflow:hidden; padding:28px 20px; }
 #s-guide-intro .guide-intro-card h1,#s-guide-intro .guide-intro-card p { padding-left:0; padding-right:0; }
 
-/* The full official poster stays at its native aspect ratio so the presenter,
-   gesture and salon remain together. Its baked labels/actions are fully covered
-   by matching live text and actual controls at the poster's original coordinates. */
-#s-presentation-beaute > .adaptive-page.adaptive-beauty-presentation.adaptive-beauty-poster-mode { display:block; overflow:hidden; background:#FFF9F6; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; }
-/* Coiffeur's approved 768×1376 reference is wider than a portrait phone.
-   Follow the validated beauty treatment: use the safe viewport height, preserve
-   the image ratio with cover scaling, and let the real controls replace the
-   flattened controls at responsive positions. No background copy, blur, or
-   stretched foreground asset is used. */
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-poster-frame { position:absolute; z-index:1; top:50%; left:50%; width:min(100vw,calc(100dvh * var(--poster-aspect,.46))); height:auto; max-height:100dvh; aspect-ratio:var(--poster-aspect,.46); overflow:hidden; transform:translate(-50%,-50%); background:#FFF9F6; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-mascot { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; object-position:center; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover { background:#FFF9F6; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover .adaptive-beauty-poster-frame { top:0; left:0; width:100%; height:100%; max-height:none; aspect-ratio:auto; transform:none; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-viewport.adaptive-beauty-coiffeur-cover .adaptive-beauty-mascot { object-fit:cover; object-position:18% center; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask { position:absolute; z-index:3; inset:0; display:block; pointer-events:none; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part] { position:absolute; display:block; pointer-events:none; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="badge"] { top:16%; left:43%; width:51%; height:10%; border-radius:999px; background:linear-gradient(105deg,#FF9B0A,#F04400); }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="badge"]::after { position:absolute; z-index:0; left:88%; top:0; width:25%; height:100%; content:""; background-image:url("assets/images/presentation-references/coiffeur-fr.webp"); background-position:right -16vh; background-size:auto 100dvh; background-repeat:no-repeat; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="message"] { top:46%; left:43%; width:60%; height:30%; border-radius:44% 0 0 40% / 17% 19% 18% 22%; background:#FFF9EC; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="audio"] { top:75%; left:0; width:100%; height:12%; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-cover-mask [data-cover-part="next"] { top:86.5%; left:13%; width:77%; height:8.5%; border-radius:999px; background:linear-gradient(180deg,#1765C9 0%,#0B2F96 100%); box-shadow:0 -3px 0 #1765C9,0 3px 0 #F45100; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-presentation-printed-pointer-mask { display:none!important; }
-#s-presentation-beaute .adaptive-beauty-poster-mode > .adaptive-header[hidden],
-#s-presentation-beaute .adaptive-beauty-poster-mode > .adaptive-footer[hidden] { display:none!important; }
-#s-presentation-beaute .adaptive-presentation-badge { position:absolute; z-index:2; top:var(--badge-top,15%); left:var(--badge-left,42%); right:auto; display:flex; width:var(--badge-width,54%); height:var(--badge-height,8%); box-sizing:border-box; align-items:center; justify-content:center; gap:clamp(6px,2vw,13px); padding:4px 10px; border:3px solid #fff; border-radius:999px; color:#fff; background:linear-gradient(105deg,#FF9B0A,#F04400); box-shadow:0 4px 8px rgba(207,76,5,.18); font-size:clamp(14px,4.5vw,25px); line-height:1.05; font-weight:850; font-style:italic; text-align:center; }
-#s-presentation-beaute .adaptive-presentation-badge svg { width:clamp(22px,7vw,42px); height:clamp(22px,7vw,42px); flex:0 0 auto; }
-#s-presentation-beaute .adaptive-presentation-message { position:absolute; z-index:2; top:var(--message-top,52%); left:var(--message-left,46%); right:auto; display:flex; width:var(--message-width,52%); height:var(--message-height,23%); box-sizing:border-box; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 10px; border:4px solid #fff; border-radius:44% 40% 34% 40% / 17% 19% 18% 22%; color:#111D5B; background:#FFF9EC; box-shadow:0 4px 0 rgba(13,38,104,.08); text-align:center; }
-#s-presentation-beaute .adaptive-presentation-message svg { width:clamp(30px,9vw,52px); height:clamp(28px,7.5vh,48px); margin-bottom:2px; color:#10256F; flex:0 0 auto; }
-#s-presentation-beaute .adaptive-presentation-message span,
-#s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(14px,4.6vw,24px); font-weight:850; font-style:italic; line-height:1.05; }
-#s-presentation-beaute .adaptive-presentation-message strong { color:#F45100; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-back { position:absolute!important; z-index:6; top:var(--back-top,2%)!important; left:var(--back-left,3%)!important; width:var(--back-width,11%)!important; height:var(--back-height,5%)!important; min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:50%; color:#0A1550; background:transparent; box-shadow:none; }
-/* The source Coiffeur poster contains a small flattened back arrow. The live
-   hit target is kept at 44 px, while its opaque circle follows the source
-   circle's responsive center and size. This covers the printed arrow completely
-   instead of leaving a white rim or blue stroke behind the live arrow. */
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-back { top:calc(5.595dvh - 22px)!important; left:calc(18vw - 4.959dvh - 22px)!important; width:44px!important; height:44px!important; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-back::before { position:absolute; z-index:0; left:50%; top:50%; width:calc(4.8dvh + 5px); height:calc(4.8dvh + 5px); transform:translate(-50%,-50%); border-radius:50%; background:#fff; box-shadow:0 5px 14px rgba(20,38,93,.12); content:""; pointer-events:none; }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-back svg { position:relative; z-index:1; width:clamp(19px,3dvh,24px); height:clamp(19px,3dvh,24px); }
-#s-presentation-beaute .adaptive-beauty-poster-mode .adaptive-beauty-audio-slot { position:absolute; z-index:5; top:var(--audio-top,76%); left:var(--audio-left,4%); width:var(--audio-width,92%); height:var(--audio-height,9%); min-height:0; pointer-events:none; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-hot.adaptive-primary { position:absolute!important; inset:0!important; display:flex; width:100%!important; height:100%!important; min-height:50px; box-sizing:border-box; align-items:center; justify-content:center; gap:clamp(7px,2.2vw,16px); padding:5px 12px; color:#fff; border:0; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); box-shadow:0 5px 10px rgba(240,79,0,.2); font-size:clamp(13px,4.2vw,23px); pointer-events:auto; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-hot.adaptive-primary svg { width:clamp(20px,6vw,32px); height:clamp(20px,6vw,32px); flex:0 0 auto; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track.adaptive-audio { position:absolute!important; inset:0!important; display:flex!important; width:100%!important; height:100%!important; min-height:50px; box-sizing:border-box; align-items:center; gap:clamp(4px,1.2vw,8px); margin:0!important; padding:5px 8px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A00,#F23800)!important; box-shadow:0 5px 10px rgba(240,79,0,.2)!important; pointer-events:auto; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track.adaptive-audio[hidden] { display:none!important; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track .pres-toggle { width:clamp(34px,9vw,48px); height:clamp(34px,9vw,48px); }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track .pres-skip { min-width:clamp(34px,9vw,48px); height:32px; padding:0 4px; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track .pres-time { font-size:clamp(9px,2.5vw,12px); }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-secondary { position:absolute!important; left:var(--next-left,19%)!important; right:auto!important; top:var(--next-top,86%)!important; width:var(--next-width,62%)!important; height:var(--next-height,5%)!important; min-height:44px!important; box-sizing:border-box; margin:0!important; z-index:5; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; padding:4px 30px 4px 18px; font-size:clamp(16px,4.5vw,25px); }
-/* Coiffeuse and Esthéticienne have a flattened navy Suivant pill. The live
-   control covers that complete pill and keeps the reference's blue/orange
-   treatment, so no printed blue edge can remain clickable or visible behind it. */
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-beauty-blue-next { left:var(--next-left,23.1%)!important; top:var(--next-top,88.5%)!important; width:var(--next-width,54.5%)!important; height:var(--next-height,5.8%)!important; min-height:44px!important; color:#fff; border:3px solid #F39A16; border-radius:999px; background:linear-gradient(180deg,#1765C9 0%,#0B2F96 100%); box-shadow:0 -3px 0 #1765C9,0 3px 0 #F45100,0 5px 10px rgba(11,47,150,.22); }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-beauty-blue-next .adaptive-action-label { color:#fff; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-beauty-blue-next svg { color:#fff; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next .adaptive-action-label { font-style:italic; }
-#s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next svg { position:absolute; right:12%; display:block!important; width:clamp(20px,6vw,30px); height:clamp(20px,6vw,30px); margin:0; color:#F45100; }
-/* Cover mode keeps the live replacements above the printed controls that may
-   have moved with the safe horizontal crop. */
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-presentation-badge { z-index:4; top:16%; left:43%; width:51%; height:10%; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-presentation-message { z-index:4; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-audio-slot { z-index:6; left:0; width:100%; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover #beaute-pres-next.adaptive-secondary { z-index:6; left:13%!important; top:86.5%!important; width:77%!important; height:8.5%!important; min-height:44px!important; color:#fff; border:3px solid #F39A16; border-radius:999px; background:linear-gradient(180deg,#1765C9 0%,#0B2F96 100%); box-shadow:0 -3px 0 #1765C9,0 3px 0 #F45100,0 5px 10px rgba(11,47,150,.22); }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover #beaute-pres-next.adaptive-secondary .adaptive-action-label { color:#fff; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover #beaute-pres-next.adaptive-secondary svg { color:#fff; }
-#s-presentation-beaute .adaptive-beauty-coiffeur-cover .adaptive-beauty-back { z-index:7; }
-/* Secondary specialties use clean presenter crops with independent live layout.
-   Header and footer remain in normal flow, so the audio and Next hit areas cannot
-   collide as the viewport shrinks. */
-#s-presentation-beaute > .adaptive-page.adaptive-beauty-secondary-poster { display:flex; flex-direction:column; overflow:hidden; background:#FFF9F6; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster > .adaptive-header { display:grid; flex:0 0 auto; min-height:64px; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster > .adaptive-footer { position:relative; z-index:2; display:flex; flex:0 0 auto; flex-direction:column; gap:8px; padding:8px 20px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(255,250,247,.25),#FFF7F2 42%); }
-#s-presentation-beaute .adaptive-beauty-secondary-scroll { display:flex; flex:1 1 auto; min-height:0; overflow:hidden; padding:0 14px 8px; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-beauty-poster-frame { position:relative; top:auto; left:auto; display:block; flex:1 1 auto; width:100%; max-width:none; height:100%; min-height:0; aspect-ratio:auto; overflow:hidden; transform:none; background:linear-gradient(180deg,#FFF9F6,#FFF3EC); }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-beauty-mascot { position:absolute; inset:auto auto 0 0; width:60%; height:100%; object-fit:contain; object-position:left bottom; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-presentation-printed-pointer-mask { display:none; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-presentation-badge { top:6%; right:0; width:56%; min-height:46px; height:auto; padding:7px 10px; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-presentation-message { top:auto; right:1%; bottom:12%; width:55%; height:auto; min-height:34%; padding:clamp(12px,3vh,22px) 9px; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-presentation-message span,
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-presentation-message strong { font-size:clamp(14px,4.4vw,22px); }
-#s-presentation-beaute .adaptive-beauty-secondary-poster .adaptive-beauty-audio-slot { position:static; flex:0 0 60px; width:100%; height:60px; min-height:60px; pointer-events:auto; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-hot.adaptive-primary { position:static!important; width:100%!important; height:auto!important; min-height:56px; color:#fff; border:0; border-radius:999px; background:linear-gradient(100deg,#FF8A00,#F23800); box-shadow:0 7px 14px rgba(240,79,0,.2); font-size:clamp(14px,4.4vw,18px); }
-#s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-track.adaptive-audio { position:static!important; width:100%!important; height:60px!important; min-height:60px; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-next.adaptive-secondary { position:relative!important; align-self:center; width:72%!important; height:auto!important; min-height:48px; margin:0!important; padding-right:42px; color:#14265D; border:2px solid #14265D; border-radius:999px; background:#fff; box-shadow:none; }
-#s-presentation-beaute .adaptive-beauty-secondary-poster #beaute-pres-next svg { position:absolute; right:18px; display:block!important; width:20px; height:20px; margin:0; color:#F45100; }
-/* Restauration presentation: keep the approved presentation-resto artwork
-   visible at full viewport size. The overlay buttons remain real controls; the
-   poster supplies the validated visual labels while playback replaces only the
-   printed audio pill with the live transport. */
-#s-presentation-resto > .adaptive-page.adaptive-resto-poster-mode { display:block; overflow:hidden; background:#fff; }
-#s-presentation-resto .adaptive-resto-poster-mode > .adaptive-header[hidden],
-#s-presentation-resto .adaptive-resto-poster-mode > .adaptive-footer[hidden] { display:none!important; }
-#s-presentation-resto .adaptive-resto-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-/* VX cover mode: fill the phone with the approved 831×1893 poster while
-   preserving its proportions. Top anchoring keeps the logo/back action and
-   person visible; the crop falls on the lower decorative margin. */
-#s-presentation-resto .adaptive-resto-poster-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; transform:none; background:#fff; }
-#s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
-#s-presentation-resto .adaptive-resto-live-back,
-#s-presentation-resto .adaptive-resto-live-audio,
-#s-presentation-resto .adaptive-resto-live-next { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
-#s-presentation-resto .adaptive-resto-live-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-presentation-resto .adaptive-resto-live-back svg { opacity:0; }
-#s-presentation-resto .adaptive-resto-live-back:focus-visible,
-#s-presentation-resto .adaptive-resto-live-audio:focus-visible,
-#s-presentation-resto .adaptive-resto-live-next:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
-/* The printed orange pill contains a baked hand pointer. The live button is
-   deliberately painted over it, so the source remains unchanged but no
-   decorative pointer can be mistaken for a second action. */
-#s-presentation-resto .adaptive-resto-live-audio { left:2.5%!important; right:2.5%!important; top:73%!important; width:auto!important; height:9.5%!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:clamp(5px,1.6vw,12px); padding:5px 12px; border:2px solid #fff!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; font:inherit; font-size:clamp(13px,4.3vw,22px); font-weight:850; }
-#s-presentation-resto .adaptive-resto-live-audio > * { opacity:1; }
-#s-presentation-resto .adaptive-resto-live-audio svg { width:clamp(22px,7vw,34px); height:clamp(22px,7vw,34px); flex:0 0 auto; }
-#s-presentation-resto .adaptive-resto-live-track { position:absolute!important; z-index:8; left:2.5%!important; right:2.5%!important; top:73%!important; display:flex!important; width:auto!important; height:9.5%!important; min-height:44px; box-sizing:border-box; align-items:center; gap:clamp(4px,1.2vw,8px); margin:0!important; padding:5px 8px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; }
-#s-presentation-resto .adaptive-resto-live-track[hidden] { display:none!important; }
-#s-presentation-resto .adaptive-resto-live-track button { min-width:34px; min-height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font:inherit; font-size:12px; font-weight:800; }
-#s-presentation-resto .adaptive-resto-live-track .pres-toggle { width:34px; height:34px; }
-#s-presentation-resto .adaptive-resto-live-track .pres-skip { min-width:38px; height:31px; border-radius:999px; padding:0 5px; }
-#s-presentation-resto .adaptive-resto-live-track .pres-seek { flex:1; min-width:30px; height:30px; accent-color:#fff; }
-#s-presentation-resto .adaptive-resto-live-track .pres-time { flex:0 0 auto; color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
-#s-presentation-resto .adaptive-resto-live-next { left:17%!important; right:17%!important; top:84.5%!important; width:auto!important; height:7.3%!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; padding:4px 16px; border:2px solid #14265D!important; border-radius:999px; color:#14265D!important; background:#fff!important; box-shadow:none!important; font:inherit; font-size:clamp(16px,4.8vw,24px); font-weight:850; }
-#s-presentation-resto .adaptive-resto-live-next > * { opacity:1; }
-#s-presentation-resto .adaptive-resto-live-next svg { display:block; width:22px; height:22px; color:#F45100; }
-/* A small non-interactive white patch covers the source pointer while the
-   painted live audio/Next controls stay above it. It is visible in every audio
-   state, not only while the transport is open. */
-#s-presentation-resto .adaptive-resto-poster-cleanup { position:absolute; z-index:6; display:block; left:0; top:78%; width:100%; height:15%; box-sizing:border-box; border-radius:0; background:#fff; pointer-events:none; }
-/* Restauration formats: keep the official four-card planche intact and put
-   four separate, accessible hit controls over its printed Choisir buttons. */
-#s-formats-resto > .adaptive-page.adaptive-resto-formats-poster-mode { display:block; overflow:hidden; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-/* Use the same VX cover treatment for the four-model planche: the source stays
-   proportional and the decorative lower margin absorbs the small vertical crop. */
-#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; transform:none; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
-#s-formats-resto .adaptive-resto-formats-back,
-#s-formats-resto .adaptive-resto-format-hit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
-#s-formats-resto .adaptive-resto-formats-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-formats-resto .adaptive-resto-formats-back svg { opacity:0; }
-/* These are real, visible buttons painted over the flattened orange controls.
-   The original hand pointers remain in the provenance image but never remain
-   visible in the interactive layer. */
-#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:clamp(26px,8.2vw,36px)!important; display:flex!important; align-items:center; justify-content:center; gap:8px; padding:4px 12px; border:0!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A13,#F04400)!important; box-shadow:0 5px 10px rgba(240,79,0,.18)!important; font:inherit; font-size:clamp(13px,4vw,20px); font-weight:850; }
-#s-formats-resto .adaptive-resto-format-hit::after { content:"›"; color:#fff; font-size:1.35em; line-height:1; }
-#s-formats-resto .adaptive-resto-format-hit-r1 { top:40%!important; height:6.5%!important; }
-#s-formats-resto .adaptive-resto-format-hit-r2 { top:55%!important; height:6.5%!important; }
-#s-formats-resto .adaptive-resto-format-hit-r3 { top:70.2%!important; height:6.5%!important; }
-#s-formats-resto .adaptive-resto-format-hit-r4 { top:85.8%!important; height:6.5%!important; }
-#s-formats-resto .adaptive-resto-format-hit > * { opacity:1; }
-#s-formats-resto .adaptive-resto-format-pointer-mask { position:absolute; z-index:6; display:block; box-sizing:border-box; border-radius:40%; background:#fff; pointer-events:none; }
-/* The four live pills are sized from the printed source rectangles above;
-   their only extra touch area is the small white space immediately around each
-   printed pill, never the title or description lines. */
-@media(max-width:340px) {
-  #s-presentation-resto .adaptive-resto-poster-image { object-position:center 0%; }
-  #s-formats-resto .adaptive-resto-formats-image { object-position:center 30%; }
-  #s-formats-resto .adaptive-resto-format-hit { font-size:clamp(13px,4.2vw,15px); }
-  /* The cover crop removes the printed back circle on a 320 px viewport;
-     restore that single live control without painting over the brand mark. */
-  #s-formats-resto .adaptive-resto-formats-back { color:#14265D!important; background:transparent!important; }
-  #s-formats-resto .adaptive-resto-formats-back::before { position:absolute; z-index:0; left:7px; top:-8px; width:44px; height:44px; border-radius:50%; background:#fff; box-shadow:0 5px 14px rgba(20,38,93,.12); content:""; pointer-events:none; }
-  #s-formats-resto .adaptive-resto-formats-back svg { position:relative; z-index:1; width:24px; height:24px; opacity:1!important; }
-}
-#s-formats-resto .adaptive-resto-formats-back:focus-visible,
-#s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
-@media(max-width:360px) {
-  #s-presentation-beaute .adaptive-presentation-message { padding:5px 6px; border-width:3px; }
-  #s-presentation-beaute .adaptive-presentation-message span,
-  #s-presentation-beaute .adaptive-presentation-message strong { font-size:clamp(13px,4.7vw,17px); }
-  #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-hot.adaptive-primary { gap:5px; padding-left:7px; padding-right:7px; font-size:13px; }
-  #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track.adaptive-audio { padding-left:5px; padding-right:5px; }
-  #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-track .pres-skip { min-width:32px; }
-  #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-secondary { padding-right:25px; }
-}
-
+/* Industry presentations and format pickers are reconstructed as live
+   responsive cards. Approved images are individual illustrations only; no
+   full-screen poster or transparent hotspot layer is rendered. */
 /* The official listen-before-questions screen rebuilt as live components.
    Its source presenter crop is approved artwork; all copy and actions remain
    separate accessible elements rather than hotspots on the flattened poster. */
@@ -479,112 +308,45 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
  .adaptive-primary,.adaptive-secondary { min-height:50px; }
 }
 
-/* Approved poster modes for the global review batch. The artwork remains the
-   source of typography and framing; these layers are only real controls. */
-#s-intro > .adaptive-page.adaptive-intro-poster-mode,
-#s-presentation-commerce > .adaptive-page.adaptive-commerce-poster-mode,
-#s-film-intro > .adaptive-page.adaptive-film-poster-mode,
-#s-result > .adaptive-page.adaptive-result-poster-mode { display:block; overflow:hidden; background:#fff; }
-#s-intro .adaptive-intro-poster-viewport,
-#s-presentation-commerce .adaptive-commerce-viewport,
-#s-film-intro .adaptive-film-viewport,
-#s-result .adaptive-result-poster-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-#s-intro .adaptive-intro-poster-frame,
-#s-presentation-commerce .adaptive-commerce-poster-frame,
-#s-film-intro .adaptive-film-poster-frame,
-#s-result .adaptive-result-poster-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; background:#fff; }
-#s-intro .adaptive-intro-poster-image,
-#s-presentation-commerce .adaptive-commerce-poster-image,
-#s-film-intro .adaptive-film-poster-image,
-#s-result .adaptive-result-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
-#s-intro .adaptive-intro-poster-back,
-#s-intro .adaptive-intro-poster-audio,
-#s-intro .adaptive-intro-poster-track,
-#s-intro .adaptive-intro-poster-next,
-#s-presentation-commerce .adaptive-commerce-live-back,
-#s-presentation-commerce .adaptive-commerce-live-audio,
-#s-presentation-commerce .adaptive-commerce-live-track,
-#s-presentation-commerce .adaptive-commerce-live-next,
-#s-film-intro .adaptive-film-poster-back,
-#s-film-intro .adaptive-film-poster-start,
-#s-result .adaptive-result-hotspot,
-#s-result .adaptive-result-credit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
-#s-intro .adaptive-intro-poster-back { display:grid!important; place-items:center; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:#14265D; background:#fff; box-shadow:0 4px 12px rgba(20,38,93,.28),inset 0 0 0 1px rgba(20,38,93,.06); }
-#s-intro .adaptive-intro-poster-back svg { width:24px; height:24px; }
-#s-intro .adaptive-intro-poster-audio,
-#s-intro .adaptive-intro-poster-next,
-#s-presentation-commerce .adaptive-commerce-live-audio,
-#s-presentation-commerce .adaptive-commerce-live-next,
-#s-film-intro .adaptive-film-poster-back,
-#s-film-intro .adaptive-film-poster-start,
-#s-result .adaptive-result-hotspot { border:0!important; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-presentation-commerce .adaptive-commerce-live-back,
-#s-film-intro .adaptive-film-poster-back { border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-presentation-commerce .adaptive-commerce-live-back svg,
-#s-film-intro .adaptive-film-poster-back svg { opacity:0; }
-#s-intro .adaptive-intro-poster-track,
-#s-presentation-commerce .adaptive-commerce-live-track { display:flex!important; align-items:center; gap:7px; min-height:44px; padding:5px 10px; border:2px solid #fff; border-radius:999px!important; color:#fff; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important; }
-#s-intro .adaptive-intro-poster-track[hidden],
-#s-presentation-commerce .adaptive-commerce-live-track[hidden] { display:none!important; }
-#s-intro .adaptive-intro-poster-track button,
-#s-presentation-commerce .adaptive-commerce-live-track button { min-width:34px; min-height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font:inherit; font-size:12px; font-weight:800; }
-#s-intro .adaptive-intro-poster-track .pres-seek,
-#s-presentation-commerce .adaptive-commerce-live-track .pres-seek { flex:1; min-width:30px; height:30px; accent-color:#fff; }
-#s-intro .adaptive-intro-poster-track .pres-time,
-#s-presentation-commerce .adaptive-commerce-live-track .pres-time { flex:0 0 auto; color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
-#s-intro .adaptive-intro-poster-back:focus-visible,
-#s-intro .adaptive-intro-poster-audio:focus-visible,
-#s-intro .adaptive-intro-poster-next:focus-visible,
-#s-presentation-commerce .adaptive-commerce-live-back:focus-visible,
-#s-presentation-commerce .adaptive-commerce-live-audio:focus-visible,
-#s-presentation-commerce .adaptive-commerce-live-next:focus-visible,
-#s-film-intro .adaptive-film-poster-back:focus-visible,
-#s-film-intro .adaptive-film-poster-start:focus-visible,
-#s-result .adaptive-result-hotspot:focus-visible { outline:3px solid #F45100; outline-offset:-3px; }
-#s-result .adaptive-result-hotspot { border-radius:16px; }
-#s-result .adaptive-result-credit { z-index:8; display:block; min-width:0; min-height:0; padding:0; border:0; border-radius:5px; background:#FDE854; pointer-events:none; overflow:hidden; }
-#s-result .adaptive-result-credit svg { display:block; width:100%; height:100%; }
-#s-result .adaptive-result-poster-frame > #result-toast { z-index:10; left:24px; right:24px; bottom:20px; }
-#s-result .adaptive-result-poster-mode #vitrine-test-mode-badge,
-#s-result .adaptive-result-poster-mode #vitrine-test-entitlement-details,
-#s-result #vitrine-test-mode-badge,
-#s-result #vitrine-test-entitlement-details { display:none!important; }
-/* The printed commerce/film arrow and the printed CTA remain visible while the
-   transparent real targets above them receive the click. */
-#s-presentation-commerce .adaptive-commerce-live-next,
-#s-film-intro .adaptive-film-poster-start { border-radius:999px; }
 
-/* The header artwork already contains the one approved back arrow. */
-#s-montre .adaptive-template-back { position:absolute!important; z-index:3; left:0!important; top:0!important; width:70px!important; height:100%!important; min-width:44px; border:0!important; border-radius:0!important; color:transparent!important; background:transparent!important; box-shadow:none!important; }
-#s-montre .adaptive-template-back svg { display:none!important; }
+/* Final live-component pass: keep the Accueil composition warm and continuous
+   instead of exposing a white band between the hero and the footer. */
+#s-intro .adaptive-official-intro,
+#s-intro .adaptive-official-intro > .adaptive-scroll,
+#s-intro .adaptive-official-intro > .adaptive-footer,
+#s-intro .adaptive-official-intro-art { background:#FFF7F2; }
+#s-intro .adaptive-official-intro-art img { background:#FFF7F2; }
+#s-intro .adaptive-official-intro .adaptive-footer { border-top:0; }
 
-/* Poster viewports inherit flex sizing from the generic page shell; the poster
-   itself must own the whole phone canvas. */
-#s-intro .adaptive-intro-poster-viewport,
-#s-presentation-commerce .adaptive-commerce-viewport,
-#s-film-intro .adaptive-film-viewport,
-#s-result .adaptive-result-poster-viewport { position:absolute!important; inset:0!important; display:block!important; flex:none!important; }
+/* The result preview is an actual HTML video in browser evidence. The native
+   Android bridge keeps ownership of the verified rendered MP4 and intercepts
+   the same Play/Share/Save controls in the app. */
+.adaptive-result-preview-frame { width:min(72vw,270px); aspect-ratio:9/16; }
+.adaptive-result-video { display:block; width:100%; height:100%; object-fit:cover; background:#050505; }
+.adaptive-result-preview-frame::before { z-index:2; }
+.adaptive-result-preview-play { z-index:3; }
+#s-result .adaptive-result-preview-frame > .adaptive-result-preview-play[hidden],
+#s-result-express .adaptive-result-preview-frame > .adaptive-result-preview-play[hidden],
+#s-result-pro .adaptive-result-preview-frame > .adaptive-result-preview-play[hidden] { display:none!important; }
+.adaptive-result-preview-caption { max-width:34ch; text-align:center; }
 
-/* Keep every printed CTA in view on the 320 px candidate without distorting
-   the approved portrait poster; the narrow side gutters are intentional. */
-#s-intro .adaptive-intro-poster-image,
-#s-presentation-commerce .adaptive-commerce-poster-image,
-#s-film-intro .adaptive-film-poster-image,
-#s-result .adaptive-result-poster-image { object-fit:contain; }
+/* Restauration's fourth model is a normal card, including at 320 px: the
+   image crop has a fixed bounded box and never stretches the full planche. */
+#s-formats-resto .adaptive-template-list { gap:10px; }
+#s-formats-resto .adaptive-template-list .adaptive-option { min-height:100px; }
+#s-formats-resto .adaptive-template-list .adaptive-option-photo { flex-basis:clamp(86px,28vw,118px); width:clamp(86px,28vw,118px); height:88px; }
+#s-formats-resto .adaptive-template-list .adaptive-option-title { font-size:clamp(14px,4.1vw,18px); }
+#s-formats-resto .adaptive-template-list .adaptive-option-desc { font-size:12px; line-height:1.22; }
+#s-formats-resto .adaptive-template-list .adaptive-option-cta { padding:4px 11px; font-size:11px; }
+#s-presentation-resto .adaptive-showcase-photo { background-size:cover; }
+@media (max-width:340px) {
+  #s-formats-resto .adaptive-scroll { padding-left:14px; padding-right:14px; }
+  #s-formats-resto .adaptive-template-list .adaptive-option { padding:8px; gap:8px; }
+  #s-formats-resto .adaptive-template-list .adaptive-option-photo { flex-basis:84px; width:84px; height:78px; }
+  #s-formats-resto .adaptive-template-list .adaptive-option-title { font-size:14px; }
+}
 
-/* Transparent poster back targets retain the native minimum touch size even
-   when the printed arrow itself is narrower on the compact phone. */
-#s-presentation-commerce .adaptive-commerce-live-back,
-#s-film-intro .adaptive-film-poster-back { min-width:44px!important; min-height:44px!important; }
-
-/* The legacy film hitboxes have ID-based static positioning in index.html;
-   the poster replacements need one extra class in the selector to win that
-   legacy rule without altering the source controls globally. */
-#s-film-intro .adaptive-page .adaptive-film-poster-back,
-#s-film-intro .adaptive-page .adaptive-film-poster-start { position:absolute!important; }
-
-/* The approved result artwork already prints the current test balance. Keep
-   the native credit node in the poster DOM for state/bridge updates, but do
-   not paint a second number over the printed “3 crédits” badge. */
-#s-result .adaptive-result-poster-mode .adaptive-result-credit,
-#s-result .adaptive-result-poster-mode #credit-digit { display:none!important; }
+/* One common Listen well shell for every selected model. */
+#s-montre .adaptive-template-preview .adaptive-header .adaptive-back { display:grid!important; }
+#s-montre .adaptive-template-preview .adaptive-footer { gap:0; }
+#s-montre .adaptive-template-preview .adaptive-audio-slot[hidden] { display:none!important; }
