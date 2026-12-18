@@ -64,15 +64,20 @@
         frame: ".adaptive-resto-formats-frame",
         image: ".adaptive-resto-formats-image",
         controls: [
-          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0, 0.24, 0.08]],
-          [".adaptive-resto-format-hit-r1", [0.51, 0.425, 0.41, 0.065], [0.51, 0.415, 0.41, 0.055]],
-          [".adaptive-resto-format-hit-r2", [0.51, 0.575, 0.41, 0.065], [0.51, 0.565, 0.41, 0.055]],
-          [".adaptive-resto-format-hit-r3", [0.51, 0.727, 0.41, 0.065], [0.51, 0.717, 0.41, 0.055]],
-          [".adaptive-resto-format-hit-r4", [0.51, 0.88, 0.41, 0.065], [0.51, 0.825, 0.41, 0.05]],
-          [".adaptive-resto-format-pointer-mask-r1", [0.87, 0.405, 0.11, 0.105], [0.87, 0.405, 0.11, 0.11]],
-          [".adaptive-resto-format-pointer-mask-r2", [0.87, 0.555, 0.11, 0.105], [0.87, 0.555, 0.11, 0.11]],
-          [".adaptive-resto-format-pointer-mask-r3", [0.87, 0.707, 0.11, 0.105], [0.87, 0.707, 0.11, 0.11]],
-          [".adaptive-resto-format-pointer-mask-r4", [0.87, 0.855, 0.11, 0.13], [0.87, 0.80, 0.11, 0.15]],
+          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0.037, 0.24, 0.08]],
+          /* Match the printed orange pills, not the copy above them. These
+             source rectangles stay attached to the approved artwork through
+             every cover scale. */
+          [".adaptive-resto-format-hit-r1", [0.5475, 0.4131, 0.3237, 0.0359], [0.5475, 0.4131, 0.3237, 0.0359]],
+          [".adaptive-resto-format-hit-r2", [0.556, 0.5642, 0.3225, 0.0359], [0.556, 0.5642, 0.3225, 0.0359]],
+          [".adaptive-resto-format-hit-r3", [0.557, 0.7185, 0.3237, 0.0359], [0.557, 0.7185, 0.3237, 0.0359]],
+          [".adaptive-resto-format-hit-r4", [0.555, 0.879, 0.3213, 0.0359], [0.555, 0.879, 0.3213, 0.0359]],
+          /* Only the printed hand pointer is repainted white. The title,
+             description and orange pill remain visible below/left of it. */
+          [".adaptive-resto-format-pointer-mask-r1", [0.846, 0.427, 0.112, 0.043], [0.846, 0.427, 0.112, 0.043]],
+          [".adaptive-resto-format-pointer-mask-r2", [0.852, 0.578, 0.112, 0.043], [0.852, 0.578, 0.112, 0.043]],
+          [".adaptive-resto-format-pointer-mask-r3", [0.852, 0.733, 0.112, 0.043], [0.852, 0.733, 0.112, 0.043]],
+          [".adaptive-resto-format-pointer-mask-r4", [0.852, 0.894, 0.112, 0.043], [0.852, 0.894, 0.112, 0.043]],
         ],
       },
     ];
@@ -460,14 +465,9 @@
           p.back.setAttribute("title", document.documentElement.lang === "en" ? "Back" : "Retour");
           frame.appendChild(p.back);
         }
-        const compactR4Title = document.createElement("span");
-        compactR4Title.className = "adaptive-resto-format-r4-title";
-        compactR4Title.setAttribute("aria-hidden", "true");
-        compactR4Title.textContent = document.documentElement.lang === "en" ? "Your deal" : "Ta promo";
-        frame.appendChild(compactR4Title);
         /* The source planche keeps four approved food images and their layout,
            but its printed hand pointers are not live controls. Put a small
-           non-interactive cleanup patch behind each live orange choice button. */
+           non-interactive cleanup patch over each pointer only. */
         ["r1", "r2", "r3", "r4"].forEach((code) => {
           const mask = document.createElement("span");
           mask.className = `adaptive-resto-format-pointer-mask adaptive-resto-format-pointer-mask-${code}`;

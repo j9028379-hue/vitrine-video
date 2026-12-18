@@ -229,9 +229,11 @@ function overlaps(first, second) {
             posterFit: poster ? getComputedStyle(poster).objectFit : "",
             objectPosition: poster ? getComputedStyle(poster).objectPosition : "",
             cards: screen.querySelectorAll(".adaptive-showcase-card,.adaptive-template-choice").length,
+            back: rect(screen.querySelector(".adaptive-resto-formats-back")),
             labels: choices.map((button) => button.getAttribute("aria-label")),
             visibleChoiceLabels: choices.map((button) => button.innerText),
             pointerMasks: screen.querySelectorAll(".adaptive-resto-format-pointer-mask").length,
+            maskBoxes: Array.from(screen.querySelectorAll(".adaptive-resto-format-pointer-mask"), rect),
             cropSources: expectedCrops,
             choices: choices.map((button) => ({ code: button.dataset.format, aria: button.getAttribute("aria-label"), box: rect(button) })),
           };
@@ -242,14 +244,18 @@ function overlaps(first, second) {
         assert.equal(formats.posterFit, "cover");
         assert.ok(formats.posterBox && Math.abs(formats.posterBox.width - viewport.width) < 1 && Math.abs(formats.posterBox.height - viewport.height) < 1, `${language}/${viewport.id}: the formats cover must fill the viewport`);
         assert.equal(formats.cards, 0, `${language}/${viewport.id}: the adaptive format cards must not replace the official planche`);
-        assert.equal(formats.objectPosition, "50% 0%", `${language}/${viewport.id}: top-safe formats focal point`);
+        assert.equal(formats.objectPosition, viewport.width <= 340 ? "50% 30%" : "50% 0%", `${language}/${viewport.id}: controlled formats focal point`);
+        assert.ok(insideViewport(formats.back, viewport), `${language}/${viewport.id}: the formats back target must stay inside the viewport`);
         assert.deepEqual(formats.labels, formatLabels[language]);
         assert.deepEqual(formats.visibleChoiceLabels, language === "en" ? ["Choose", "Choose", "Choose", "Choose"] : ["Choisir", "Choisir", "Choisir", "Choisir"]);
         assert.equal(formats.pointerMasks, 4, `${language}/${viewport.id}: every printed pointer has a non-interactive cleanup patch`);
+        assert.ok(formats.maskBoxes.every((mask) => mask && mask.width <= viewport.width * 0.14 && mask.height <= viewport.height * 0.06), `${language}/${viewport.id}: pointer masks must stay tight around the printed hands`);
         assert.deepEqual(formats.cropSources, cropSources);
         assert.ok(formats.cropSources.every((source) => fs.statSync(path.join(root, source)).size > 0), `${language}/${viewport.id}: all official format crops must be non-empty`);
         assert.deepEqual(formats.choices.map((choice) => choice.code), formatCodes);
         assert.ok(formats.choices.every((choice) => choice.box && choice.box.width > 0 && choice.box.height > 0 && insideViewport(choice.box, viewport)), `${language}/${viewport.id}: all four format hit targets must stay inside the viewport`);
+        assert.ok(formats.choices.every((choice, index, all) => index === 0 || choice.box.y > all[index - 1].box.y + all[index - 1].box.height - 0.5), `${language}/${viewport.id}: format hit targets must not overlap one another`);
+        assert.ok(formats.choices.every((choice) => choice.box.x >= viewport.width * 0.50 && choice.box.x + choice.box.width <= viewport.width + 1), `${language}/${viewport.id}: format buttons must remain in the card action column`);
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-formats.png`), animations: "disabled" });
 
         const selected = [];

@@ -100,7 +100,7 @@
           "width": 320,
           "height": 640
         },
-        "objectPosition": "50% 0%",
+        "objectPosition": "50% 30%",
         "labels": [
           "Plat du jour",
           "Avant / Après",
@@ -529,7 +529,7 @@
           "width": 320,
           "height": 640
         },
-        "objectPosition": "50% 0%",
+        "objectPosition": "50% 30%",
         "labels": [
           "Special Menu",
           "Before / After",

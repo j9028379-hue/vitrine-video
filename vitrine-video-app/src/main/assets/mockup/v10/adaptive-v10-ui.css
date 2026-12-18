@@ -328,7 +328,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 /* These are real, visible buttons painted over the flattened orange controls.
    The original hand pointers remain in the provenance image but never remain
    visible in the interactive layer. */
-#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:44px; display:flex!important; align-items:center; justify-content:center; gap:8px; padding:4px 12px; border:0!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A13,#F04400)!important; box-shadow:0 5px 10px rgba(240,79,0,.18)!important; font:inherit; font-size:clamp(13px,4vw,20px); font-weight:850; }
+#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:clamp(26px,8.2vw,36px)!important; display:flex!important; align-items:center; justify-content:center; gap:8px; padding:4px 12px; border:0!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A13,#F04400)!important; box-shadow:0 5px 10px rgba(240,79,0,.18)!important; font:inherit; font-size:clamp(13px,4vw,20px); font-weight:850; }
 #s-formats-resto .adaptive-resto-format-hit::after { content:"›"; color:#fff; font-size:1.35em; line-height:1; }
 #s-formats-resto .adaptive-resto-format-hit-r1 { top:40%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r2 { top:55%!important; height:6.5%!important; }
@@ -336,16 +336,18 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-formats-resto .adaptive-resto-format-hit-r4 { top:85.8%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit > * { opacity:1; }
 #s-formats-resto .adaptive-resto-format-pointer-mask { position:absolute; z-index:6; display:block; box-sizing:border-box; border-radius:40%; background:#fff; pointer-events:none; }
-#s-formats-resto .adaptive-resto-format-r4-title { display:none; }
-/* The 320px phone has only a small vertical crop budget. Separate controlled
-   VX focal points keep the presentation person/brand area and the formats
-   choices inside the same frame; top anchoring keeps the logo/back circle
-   complete and the live r4 button is moved into the safe bottom margin. */
+/* The four live pills are sized from the printed source rectangles above;
+   their only extra touch area is the small white space immediately around each
+   printed pill, never the title or description lines. */
 @media(max-width:340px) {
   #s-presentation-resto .adaptive-resto-poster-image { object-position:center 0%; }
-  #s-formats-resto .adaptive-resto-formats-image { object-position:center 0%; }
-  #s-formats-resto .adaptive-resto-format-hit { min-height:0!important; font-size:13px; }
-  #s-formats-resto .adaptive-resto-format-r4-title { position:absolute; z-index:7; left:51%; top:85.5%; width:41%; height:9%; box-sizing:border-box; display:flex; align-items:center; padding:0 6px; color:#0A1550; background:#fff; font-size:clamp(15px,5vw,20px); font-weight:850; line-height:1; }
+  #s-formats-resto .adaptive-resto-formats-image { object-position:center 30%; }
+  #s-formats-resto .adaptive-resto-format-hit { font-size:clamp(13px,4.2vw,15px); }
+  /* The cover crop removes the printed back circle on a 320 px viewport;
+     restore that single live control without painting over the brand mark. */
+  #s-formats-resto .adaptive-resto-formats-back { color:#14265D!important; background:transparent!important; }
+  #s-formats-resto .adaptive-resto-formats-back::before { position:absolute; z-index:0; left:7px; top:-8px; width:44px; height:44px; border-radius:50%; background:#fff; box-shadow:0 5px 14px rgba(20,38,93,.12); content:""; pointer-events:none; }
+  #s-formats-resto .adaptive-resto-formats-back svg { position:relative; z-index:1; width:24px; height:24px; opacity:1!important; }
 }
 #s-formats-resto .adaptive-resto-formats-back:focus-visible,
 #s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
