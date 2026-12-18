@@ -280,11 +280,11 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-resto .adaptive-resto-poster-mode > .adaptive-header[hidden],
 #s-presentation-resto .adaptive-resto-poster-mode > .adaptive-footer[hidden] { display:none!important; }
 #s-presentation-resto .adaptive-resto-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-/* Keep the approved 831×1893 poster at its native aspect ratio. The centered
-   poster frame gives every live percentage control the same coordinate system
-   as the artwork, while the white side gutters absorb the phone ratio delta. */
-#s-presentation-resto .adaptive-resto-poster-frame { position:absolute; inset:50% auto auto 50%; width:min(100%,43.8986dvh); height:auto; max-height:100%; aspect-ratio:831 / 1893; overflow:hidden; transform:translate(-50%,-50%); background:#fff; }
-#s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center top; }
+/* VX cover mode: fill the phone with the approved 831×1893 poster while
+   preserving its proportions. Top anchoring keeps the logo/back action and
+   person visible; the crop falls on the lower decorative margin. */
+#s-presentation-resto .adaptive-resto-poster-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; transform:none; background:#fff; }
+#s-presentation-resto .adaptive-resto-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
 #s-presentation-resto .adaptive-resto-live-back,
 #s-presentation-resto .adaptive-resto-live-audio,
 #s-presentation-resto .adaptive-resto-live-next { position:absolute!important; z-index:7; box-sizing:border-box; border:0!important; margin:0!important; cursor:pointer; }
@@ -315,10 +315,10 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
    four separate, accessible hit controls over its printed Choisir buttons. */
 #s-formats-resto > .adaptive-page.adaptive-resto-formats-poster-mode { display:block; overflow:hidden; background:#fff; }
 #s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-/* The formats planche uses the same native 831×1893 coordinate system as the
-   presentation, so the four live model hits never drift or stretch the source. */
-#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:50% auto auto 50%; width:min(100%,43.8986dvh); height:auto; max-height:100%; aspect-ratio:831 / 1893; overflow:hidden; transform:translate(-50%,-50%); background:#fff; }
-#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center top; }
+/* Use the same VX cover treatment for the four-model planche: the source stays
+   proportional and the decorative lower margin absorbs the small vertical crop. */
+#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; transform:none; background:#fff; }
+#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
 #s-formats-resto .adaptive-resto-formats-back,
 #s-formats-resto .adaptive-resto-format-hit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
 #s-formats-resto .adaptive-resto-formats-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
@@ -328,6 +328,15 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-formats-resto .adaptive-resto-format-hit-r2 { top:55%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r3 { top:70.2%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r4 { top:85.8%!important; height:6.5%!important; }
+/* The 320px phone has only a small vertical crop budget. Separate controlled
+   VX focal points keep the presentation person/brand area and the formats
+   choices inside the same frame; the live rectangles are re-anchored to each
+   focal point in adaptive-v10-ui.js. The 360px and larger layouts keep the
+   top-safe crop. */
+@media(max-width:340px) {
+  #s-presentation-resto .adaptive-resto-poster-image { object-position:center 18%; }
+  #s-formats-resto .adaptive-resto-formats-image { object-position:center 30%; }
+}
 #s-formats-resto .adaptive-resto-formats-back:focus-visible,
 #s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
 @media(max-width:360px) {

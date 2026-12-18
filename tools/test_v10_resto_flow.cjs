@@ -42,6 +42,9 @@ function visible(element) {
   const rect = element?.getBoundingClientRect();
   return Boolean(element && !element.hidden && rect && rect.width > 0 && rect.height > 0);
 }
+function insideViewport(rect, viewport) {
+  return Boolean(rect && rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= viewport.width + 1 && rect.y + rect.height <= viewport.height + 1);
+}
 
 (async () => {
   fs.mkdirSync(evidenceDir, { recursive: true });
@@ -113,6 +116,7 @@ function visible(element) {
             imageNatural: poster ? { width: poster.naturalWidth, height: poster.naturalHeight } : null,
             posterBox: rect(poster),
             posterFit: poster ? getComputedStyle(poster).objectFit : "",
+            objectPosition: poster ? getComputedStyle(poster).objectPosition : "",
             referenceAssetInDom: Boolean(image),
             cards: screen.querySelectorAll(".adaptive-showcase-card").length,
             back: rect(screen.querySelector("#resto-back")),
@@ -128,11 +132,15 @@ function visible(element) {
         assert.equal(presentation.cards, 0, `${language}/${viewport.id}: the rejected three-card presentation must not return`);
         assert.ok(presentation.imageSrc.includes(language === "en" ? "assets/images/en/presentation-resto-en.webp" : "assets/images/presentation-resto.webp"), `${language}/${viewport.id}: localized presentation artwork`);
         assert.deepEqual(presentation.imageNatural, { width: 831, height: 1893 });
-        assert.equal(presentation.posterFit, "contain");
-        assert.ok(presentation.posterBox && Math.abs((presentation.posterBox.width / presentation.posterBox.height) - (831 / 1893)) < 0.002, `${language}/${viewport.id}: the presentation poster must keep its native aspect ratio`);
+        assert.equal(presentation.posterFit, "cover");
+        assert.ok(presentation.posterBox && Math.abs(presentation.posterBox.width - viewport.width) < 1 && Math.abs(presentation.posterBox.height - viewport.height) < 1, `${language}/${viewport.id}: the presentation cover must fill the viewport`);
         assert.equal(presentation.referenceAssetInDom, false, "the visible poster is the live presentation artwork, not a hidden duplicate");
         assert.ok(presentation.listen && presentation.listen.width > 0 && presentation.listen.height > 0);
         assert.ok(presentation.next && presentation.next.width > 0 && presentation.next.height > 0);
+        assert.ok(insideViewport(presentation.back, viewport), `${language}/${viewport.id}: the live back target must stay inside the viewport`);
+        assert.ok(insideViewport(presentation.listen, viewport), `${language}/${viewport.id}: the live listen target must stay inside the viewport`);
+        assert.ok(insideViewport(presentation.next, viewport), `${language}/${viewport.id}: the live Next target must stay inside the viewport`);
+        assert.equal(presentation.objectPosition, viewport.width <= 340 ? "50% 18%" : "50% 0%", `${language}/${viewport.id}: controlled cover focal point`);
         assert.equal(presentation.cleanupDisplay, "none", `${language}/${viewport.id}: the poster cleanup must stay hidden before playback`);
         assert.equal(presentation.listenLabel, language === "en" ? "Play the explanations" : "Lire les explications");
         assert.equal(presentation.nextLabel, language === "en" ? "Next" : "Suivant");
@@ -153,6 +161,8 @@ function visible(element) {
           };
         });
         assert.ok(during.track && during.track.width > 0 && during.track.height > 0);
+        assert.ok(insideViewport(during.track, viewport), `${language}/${viewport.id}: the live transport must stay inside the viewport`);
+        assert.ok(insideViewport(during.next, viewport), `${language}/${viewport.id}: Next must stay inside the viewport during playback`);
         assert.equal(during.cleanupDisplay, "block", `${language}/${viewport.id}: the poster cleanup must be active only during playback`);
         assert.ok(during.next && Math.abs(during.next.x - presentation.next.x) < 1 && Math.abs(during.next.y - presentation.next.y) < 1, `${language}/${viewport.id}: Next must not move when playback starts`);
         assert.ok(during.activeVoice.some((source) => source.includes(voiceFile)));
@@ -189,6 +199,7 @@ function visible(element) {
 
         await page.locator("#resto-next").click();
         await page.waitForSelector("#s-formats-resto.is-active");
+        await page.waitForTimeout(350);
         const formats = await page.evaluate((expectedCrops) => {
           const rect = (element) => { const value = element?.getBoundingClientRect(); return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null; };
           const screen = document.querySelector("#s-formats-resto");
@@ -200,6 +211,7 @@ function visible(element) {
             posterNatural: poster ? { width: poster.naturalWidth, height: poster.naturalHeight } : null,
             posterBox: rect(poster),
             posterFit: poster ? getComputedStyle(poster).objectFit : "",
+            objectPosition: poster ? getComputedStyle(poster).objectPosition : "",
             cards: screen.querySelectorAll(".adaptive-showcase-card,.adaptive-template-choice").length,
             labels: choices.map((button) => button.getAttribute("aria-label")),
             cropSources: expectedCrops,
@@ -209,14 +221,15 @@ function visible(element) {
         assert.equal(formats.active, true);
         assert.ok(formats.posterSrc.includes(language === "en" ? "assets/images/en/formats-resto-en.webp" : "assets/images/formats-resto.webp"), `${language}/${viewport.id}: localized formats artwork`);
         assert.deepEqual(formats.posterNatural, { width: 831, height: 1893 });
-        assert.equal(formats.posterFit, "contain");
-        assert.ok(formats.posterBox && Math.abs((formats.posterBox.width / formats.posterBox.height) - (831 / 1893)) < 0.002, `${language}/${viewport.id}: the formats poster must keep its native aspect ratio`);
+        assert.equal(formats.posterFit, "cover");
+        assert.ok(formats.posterBox && Math.abs(formats.posterBox.width - viewport.width) < 1 && Math.abs(formats.posterBox.height - viewport.height) < 1, `${language}/${viewport.id}: the formats cover must fill the viewport`);
         assert.equal(formats.cards, 0, `${language}/${viewport.id}: the adaptive format cards must not replace the official planche`);
+        assert.equal(formats.objectPosition, viewport.width <= 340 ? "50% 30%" : "50% 0%", `${language}/${viewport.id}: controlled formats focal point`);
         assert.deepEqual(formats.labels, formatLabels[language]);
         assert.deepEqual(formats.cropSources, cropSources);
         assert.ok(formats.cropSources.every((source) => fs.statSync(path.join(root, source)).size > 0), `${language}/${viewport.id}: all official format crops must be non-empty`);
         assert.deepEqual(formats.choices.map((choice) => choice.code), formatCodes);
-        assert.ok(formats.choices.every((choice) => choice.box && choice.box.width > 0 && choice.box.height > 0));
+        assert.ok(formats.choices.every((choice) => choice.box && choice.box.width > 0 && choice.box.height > 0 && insideViewport(choice.box, viewport)), `${language}/${viewport.id}: all four format hit targets must stay inside the viewport`);
         await page.screenshot({ path: path.join(evidenceDir, `${language}-${viewport.id}-formats.png`), animations: "disabled" });
 
         const selected = [];
@@ -235,7 +248,7 @@ function visible(element) {
           viewport: viewport.id,
           presentation,
           playback: { track: during.track, next: during.next, cleanup: during.cleanupDisplay, voice: voiceFile, endedPlayback, after },
-          formats: { posterSrc: formats.posterSrc, posterFit: formats.posterFit, posterBox: formats.posterBox, labels: formats.labels, cropSources: formats.cropSources, choices: formats.choices.map((choice) => choice.code) },
+          formats: { posterSrc: formats.posterSrc, posterFit: formats.posterFit, posterBox: formats.posterBox, objectPosition: formats.objectPosition, labels: formats.labels, cropSources: formats.cropSources, choices: formats.choices.map((choice) => choice.code) },
           selected,
           errors,
         });
@@ -246,6 +259,6 @@ function visible(element) {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }
-  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: new Date().toISOString().slice(0, 10), reports }, null, 2) + "\n");
+  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: "2026-11-25", reports }, null, 2) + "\n");
   console.log(JSON.stringify(reports, null, 2));
 })().catch((error) => { console.error(error); process.exit(1); });

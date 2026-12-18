@@ -35,6 +35,66 @@
     image.loading = "eager";
     image.decoding = "async";
   }
+  function applyRestoSourceRect(element, sourceRect, frameBox, naturalWidth, naturalHeight, scale, offsetX, offsetY) {
+    if (!element) return;
+    const [x, y, width, height] = sourceRect;
+    element.style.setProperty("left", `${(offsetX + x * naturalWidth * scale) / frameBox.width * 100}%`, "important");
+    element.style.setProperty("top", `${(offsetY + y * naturalHeight * scale) / frameBox.height * 100}%`, "important");
+    element.style.setProperty("width", `${width * naturalWidth * scale / frameBox.width * 100}%`, "important");
+    element.style.setProperty("height", `${height * naturalHeight * scale / frameBox.height * 100}%`, "important");
+    element.style.setProperty("right", "auto", "important");
+    element.style.setProperty("bottom", "auto", "important");
+  }
+  function refreshRestoCoverLayout() {
+    const screens = [
+      {
+        id: "#s-presentation-resto",
+        frame: ".adaptive-resto-poster-frame",
+        image: ".adaptive-resto-poster-image",
+        controls: [
+          [".adaptive-resto-live-back", [0.015, 0, 0.24, 0.08], [0.015, 0.022, 0.24, 0.08]],
+          [".adaptive-resto-live-audio", [0.025, 0.73, 0.95, 0.11]],
+          [".adaptive-resto-live-track", [0.025, 0.73, 0.95, 0.11]],
+          [".adaptive-resto-live-next", [0.17, 0.845, 0.66, 0.073], [0.17, 0.82, 0.66, 0.073]],
+          [".adaptive-resto-poster-cleanup", [0.77, 0.835, 0.16, 0.042], [0.77, 0.81, 0.16, 0.042]],
+        ],
+      },
+      {
+        id: "#s-formats-resto",
+        frame: ".adaptive-resto-formats-frame",
+        image: ".adaptive-resto-formats-image",
+        controls: [
+          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0.037, 0.24, 0.08]],
+          [".adaptive-resto-format-hit-r1", [0.51, 0.40, 0.41, 0.065]],
+          [".adaptive-resto-format-hit-r2", [0.51, 0.55, 0.41, 0.065]],
+          [".adaptive-resto-format-hit-r3", [0.51, 0.702, 0.41, 0.065]],
+          [".adaptive-resto-format-hit-r4", [0.51, 0.858, 0.41, 0.065], [0.51, 0.839, 0.41, 0.06]],
+        ],
+      },
+    ];
+    screens.forEach(({ id, frame: frameSelector, image: imageSelector, controls }) => {
+      const frame = adaptiveQuery(`${id} ${frameSelector}`);
+      const image = adaptiveQuery(`${id} ${imageSelector}`);
+      if (!frame || !image || !image.naturalWidth) return;
+      const frameBox = frame.getBoundingClientRect();
+      if (!frameBox.width || !frameBox.height) return;
+      const naturalWidth = image.naturalWidth || 831;
+      const naturalHeight = image.naturalHeight || 1893;
+      const scale = Math.max(frameBox.width / naturalWidth, frameBox.height / naturalHeight);
+      const renderedWidth = naturalWidth * scale;
+      const renderedHeight = naturalHeight * scale;
+      const position = getComputedStyle(image).objectPosition.trim().split(/\s+/);
+      const positionPart = (value, available) => {
+        if (value?.endsWith("%")) return available * Number.parseFloat(value) / 100;
+        const pixels = Number.parseFloat(value);
+        return Number.isFinite(pixels) ? pixels : 0;
+      };
+      const offsetX = (frameBox.width - renderedWidth) * 0.5;
+      const offsetY = positionPart(position[1] || "0%", frameBox.height - renderedHeight);
+      const compact = frameBox.width <= 340;
+      controls.forEach(([selector, sourceRect, compactSourceRect]) => applyRestoSourceRect(adaptiveQuery(`${id} ${selector}`), compact && compactSourceRect ? compactSourceRect : sourceRect, frameBox, naturalWidth, naturalHeight, scale, offsetX, offsetY));
+    });
+  }
   function setOptionPhoto(photo, image) {
     if (!photo || !image) return;
     photo.classList.add("adaptive-option-photo");
@@ -405,6 +465,9 @@
           frame.appendChild(button);
         });
         p.main.appendChild(frame);
+        const formatsPosterImage=frame.querySelector(".adaptive-resto-formats-image");
+        formatsPosterImage?.addEventListener("load",refreshRestoCoverLayout);
+        refreshRestoCoverLayout();
         return;
       }
       addOfficialBanner(p,"shop",business.fr,business.en);
@@ -570,6 +633,9 @@
       posterCleanup.className="adaptive-resto-poster-cleanup";
       posterCleanup.setAttribute("aria-hidden","true");
       restoPosterFrame.appendChild(posterCleanup);
+      const restoPosterImage=restoPosterFrame.querySelector(".adaptive-resto-poster-image");
+      restoPosterImage?.addEventListener("load",refreshRestoCoverLayout);
+      refreshRestoCoverLayout();
     }else{
       let beautyAudioSlot=null;
       if(audio){
@@ -965,10 +1031,15 @@
       montre.textContent=(document.documentElement.lang==="en"?"Selected format: ":"Ton gabarit : ")+label;
     }
   }
+  let restoResizeFrame=0;
+  window.addEventListener("resize",()=>{
+    cancelAnimationFrame(restoResizeFrame);
+    restoResizeFrame=requestAnimationFrame(refreshRestoCoverLayout);
+  });
   refreshCopy();
   new MutationObserver((records)=>{
     if(records.some(r=>r.attributeName==="lang"))refreshCopy();
     if(records.some(r=>r.attributeName==="class"))refreshCopy();
   }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-  adaptiveQueryAll(".screen").forEach(screen=>new MutationObserver(refreshCopy).observe(screen,{attributes:true,attributeFilter:["class"]}));
+  adaptiveQueryAll(".screen").forEach(screen=>new MutationObserver(()=>{refreshCopy();refreshRestoCoverLayout();}).observe(screen,{attributes:true,attributeFilter:["class"]}));
 })();
