@@ -55,7 +55,7 @@ def main() -> None:
             v10_audit_error = str(exc)
             print(f"Official v10 asset audit: {v10_audit_error}")
             v10_asset_bundle_matches = False
-        v10_label = "v10 media and all 256 WebView assets match the before/after SHA ledger"
+        v10_label = "v10 media and all pinned WebView assets match the before/after SHA ledger"
         if v10_audit_error:
             v10_label += f" (detail: {v10_audit_error})"
         check(v10_label, v10_asset_bundle_matches)

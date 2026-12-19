@@ -19,11 +19,16 @@ V10_BRIDGE = "assets/mockup/v10/android-v10-bridge.js"
 V10_ADAPTIVE_CSS = "assets/mockup/v10/adaptive-v10-ui.css"
 V10_ADAPTIVE_JS = "assets/mockup/v10/adaptive-v10-ui.js"
 # Retained package assets that are intentionally not rendered by the current
-# responsive UI. The old collage remains packaged for compatibility, but the
-# welcome screen now uses a standalone presenter crop and live HTML controls/copy.
+# responsive UI. They remain pinned for compatibility and review provenance:
+# the old welcome collage, the legacy beauty presentation voice exercised by
+# the instrumentation contract, and the two montre pilot crops documented as
+# previous candidates in the screen registry. The welcome motion remains
+# statically referenced by the download action and therefore is not listed here.
 UNREFERENCED_RETAINED_ASSETS = {
+    "assets/audio/vo-presentation-beaute.mp3",
+    "assets/images/adaptive-crops/montre-header.webp",
+    "assets/images/adaptive-crops/montre-presenter.webp",
     "assets/images/intro-collage.webp",
-    "assets/video/accueil-motion.mp4",
 }
 LEGACY_ASSETS_PREFIX = "assets/mockup/assets/"
 LEGACY_ROOT_FILES = {
