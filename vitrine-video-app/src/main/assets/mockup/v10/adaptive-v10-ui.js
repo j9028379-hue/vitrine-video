@@ -3,6 +3,12 @@
   const ui = window.__vitrineOfficial;
   if (!ui) return;
   const { state, translate } = ui;
+  const registry = window.__vitrineV10Registry;
+  if (registry) {
+    const routeOrderMatches = JSON.stringify(registry.order) === JSON.stringify(ui.order || []);
+    const documentStatus = registry.validateDocument(document);
+    window.__vitrineV10RegistryStatus = Object.freeze({ routeOrderMatches, documentStatus });
+  }
   const adaptiveQuery = (selector, root = document) => root.querySelector(selector);
   const adaptiveQueryAll = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const copy = (el, fr, en) => {
