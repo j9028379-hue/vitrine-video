@@ -9,9 +9,9 @@ La ressource officielle utilisée par le pilote est `assets/images/montre.webp` 
 - Dimensions natives : **831 × 1893 px**.
 - Ratio uniforme : **831 / 1893 = 0,438986**.
 - Cible demandée : **320 × 640 CSS px**.
-- Comme `320 / 640 = 0,5`, un affichage `contain` qui protège toute la composition donne environ `281 × 640 px`, soit environ **19,5 px de chaque côté** avant extension du décor.
-- Mesure réelle du pilote Chromium courant à la cible 320 × 640 : surface `.adaptive-template-poster-viewport` **318,42 × 636,84 px**, cadre de composition **279,55 × 636,84 px**, gutter mesuré **19,43 px par côté**. Cette légère différence avec 320 × 640 provient de la mise à l’échelle du téléphone de prévisualisation desktop (`calculateCanvasFit`), pas d’un redimensionnement non uniforme de l’affiche.
-- Le pilote enregistre également la source effective, les rectangles Retour / Écouter / lecteur / Suivant et la valeur `object-fit: contain` dans `v10-montre-pilot/pilot-audit.json`.
+- Dans l’ancienne stratégie, comme `320 / 640 = 0,5`, un affichage `contain` qui protégeait toute la composition donnait environ `281 × 640 px`, soit environ **19,5 px de chaque côté** avant extension du décor.
+- À 320 × 640, la surface utile reste mesurée dans le JSON ; la stratégie corrective fait maintenant atteindre à la composition Montre toute sa largeur utile, avec un gutter latéral calculé à **0 px**. Sa hauteur native proportionnelle dépasse la surface et est exposée par le scroll vertical du viewport.
+- Le pilote enregistre la source effective, la surface, le cadre proportionnel, le scroll, les rectangles Retour / Écouter / lecteur / Suivant et la valeur `object-fit: contain` dans `v10-montre-pilot/pilot-audit.json`.
 
 ### Origine exacte des anciennes bandes
 
@@ -20,11 +20,11 @@ Le cadre précédent avait `background: #F6F5F1` et ne faisait que la largeur pr
 ### Correction retenue
 
 - **Couche surface :** le viewport adaptatif existant continue à suivre la surface utile ; le chemin `calculateCanvasFit` et la prise en compte des insets ne sont pas remplacés.
-- **Couche décor :** un élément non interactif `.adaptive-poster-edge-extension` occupe la surface derrière le cadre. Pour `montre`, le bord gauche décoratif de la ressource localisée est repris à la même échelle verticale. Le bord droit de `montre.webp` contient la bulle et le pointeur aplatis : il n’est volontairement pas copié ; il est prolongé par un dégradé CSS échantillonné dans les couleurs de la même ressource.
-- **Couche composition :** le cadre officiel reste proportionnel, `object-fit: contain`, sans étirement ni coupe du personnage, du logo, de la bulle, des flèches, des textes ou du pointeur.
-- **Couche contrôles :** `montre-back`, `montre-hot`, `montre-track` et `montre-next` restent des éléments DOM séparés, peints et visibles. Leurs positions suivent le cadre de composition ; aucun bouton transparent ni hitbox invisible n’est posé sur l’image. Le même contrat est maintenant vérifié par l’audit pour les posters Accueil, Commerce, Restauration, Beauté, tournage et résultat.
+- **Couche décor :** pour `montre`, aucun élément `.adaptive-poster-edge-extension` n’est créé. La ressource aplatie ne fournit pas de fond latéral isolable proprement ; il serait incorrect de réutiliser son bord ou de fabriquer une bande. Le viewport expose donc la composition unique à sa largeur native et permet un défilement vertical propre lorsque le ratio dépasse la hauteur du téléphone.
+- **Couche composition :** le cadre officiel reste proportionnel à la largeur, sans étirement, sans copie latérale et sans coupe permanente du personnage, du logo, de la bulle, des flèches, des textes ou du pointeur. Le scroll donne accès au bas complet.
+- **Couche contrôles :** `montre-back`, `montre-hot`, `montre-track` et `montre-next` restent des éléments DOM séparés, peints et visibles. Leurs positions suivent le cadre de composition ; aucun bouton transparent ni hitbox invisible n’est posé sur l’image. Le même contrat est vérifié par l’audit pour les posters Accueil, Commerce, Restauration, Beauté, tournage et résultat.
 
-Le compromis restant est donc explicite : le très petit gutter droit de « Écoute bien » est un prolongement colorimétrique discret, et non une fausse répétition de la bulle ou du pointeur. Le fichier original n’est pas modifié.
+Le compromis restant est donc explicite : sur les téléphones plus courts, le bas de l’affiche est atteint par défilement vertical plutôt que par une bande latérale artificielle. Le fichier original n’est pas modifié.
 
 ## Politique appliquée aux autres familles
 
@@ -39,7 +39,7 @@ Les ressources portrait ne partagent pas toutes le même ratio et ne reçoivent 
 | Préparation caméra `s-film-intro` | `scene-film-intro.webp` / `en/scene-film-intro-en.webp` | 831×1893 | Dégradé photo bleu/beige puis vagues de marque ; pas de répétition du visage, du mégaphone ou du CTA. |
 | Présentations Beauté | `presentation-references/coiffeur-fr.webp`, `coiffeuse-fr.webp`, `estheticienne-fr.webp` | 768×1376 ou 1408×3040 | Coiffeur conserve son cadrage `cover` explicite déjà validé, avec le point focal contrôlé ; Coiffeuse/Esthéticienne conservent leur ratio et utilisent un champ latéral sans répéter la personne. |
 | Résultat `s-result` | `video-result.webp` / `en/video-result-en.webp` | 831×1893 | Dégradé clair et vagues de bas de page ; le digit 3/2/1/0 reste dynamique, les actions restent celles du code existant. |
-| « Écoute bien » `s-montre` | `montre.webp` / `en/montre-en.webp` | 831×1893 | Bord gauche décoratif contrôlé + gradient droit spécifique, sans doublon de bulle/pointeur. |
+| « Écoute bien » `s-montre` | `montre.webp` / `en/montre-en.webp` | 831×1893 | Aucun raccord latéral : composition unique à 100 % de la largeur, ratio natif, défilement vertical propre si nécessaire. |
 
 Les écrans qui utilisent déjà une composition live non aplatie, une liste défilable ou une image `cover` pleine surface n’ont pas reçu de moteur concurrent ni de recadrage global.
 
@@ -62,4 +62,4 @@ Les captures finales ont été inspectées pour les cas représentatifs suivants
 - avant / pendant / après audio pour « Écoute bien » dans les six combinaisons FR/EN × viewport ;
 - stabilité verticale de « Suivant » pendant la lecture et séparation des zones tactiles.
 
-Les divergences restantes sont limitées aux contrôles dynamiques et au gradient latéral droit de « Écoute bien », qui est documenté ci-dessus. Aucune caméra, prise, scène, voix, montage, route, donnée, crédit, Pass ou bridge Android n’a été remplacé.
+Les divergences restantes sont limitées aux contrôles dynamiques et au compromis de défilement vertical sur les surfaces plus courtes. Aucune caméra, prise, scène, voix, montage, route, donnée, crédit, Pass ou bridge Android n’a été remplacé.

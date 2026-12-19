@@ -386,18 +386,6 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-formats-resto .adaptive-poster-edge-surface,
 #s-film-intro .adaptive-poster-edge-surface,
 #s-result .adaptive-poster-edge-surface { --adaptive-poster-edge-fallback:#FFF9F6; }
-#s-montre .adaptive-poster-edge-surface {
-  --adaptive-poster-edge-fallback:#F6F5F1;
-  /* Resource-derived right-gutter colors sampled from montre.webp. The source
-     edge contains the speech-bubble lettering and the drawn pointer, so the
-     right side is extended as a smooth, non-interactive color field instead of
-     duplicating those essential marks. The left edge remains safe to reuse as
-     a matching continuation. */
-  background:linear-gradient(180deg,#FD6601 0%,#EF3A19 5%,#EAA04D 10%,#C1B1B3 15%,#EA9B9E 20%,#C8B9AD 25%,#171F46 30%,#CACBD9 35%,#3D3F4B 40%,#4F4F55 45%,#64636C 50%,#A2A0A6 55%,#6A676F 60%,#6C666B 65%,#E7CF8D 70%,#CAC6CC 75%,#A7A3BA 80%,#A8A3BB 85%,#F49725 90%,#FC4301 95%,#FC4101 100%)!important;
-}
-#s-montre .adaptive-poster-edge-extension { background:transparent; }
-#s-montre .adaptive-poster-edge-extension::after { background-image:none; }
-
 /* Other posters have text, faces or CTA artwork touching their outer pixels;
    copying those edges would create a second logo, speech bubble, person or
    button in the gutter. Their side fields therefore use only smooth gradients
@@ -445,8 +433,11 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-montre .adaptive-template-preview { display:block; overflow:hidden; background:#F6F5F1; }
 #s-montre .adaptive-template-preview > .adaptive-header,
 #s-montre .adaptive-template-preview > .adaptive-footer { display:none!important; }
-#s-montre .adaptive-template-poster-viewport { position:absolute!important; inset:0!important; display:block!important; overflow:hidden; margin:0; padding:0!important; background:#F6F5F1; }
-#s-montre .adaptive-template-poster-frame { position:absolute; top:50%; left:50%; width:min(100vw,calc(100dvh * .438987)); height:min(100dvh,calc(100vw * 2.277978)); aspect-ratio:831 / 1893; overflow:hidden; transform:translate(-50%,-50%); background:#F6F5F1; }
+/* The flattened Montre poster has no clean side field to reuse. Keep one
+   composition at the phone width and let the viewport scroll vertically when
+   its native aspect ratio is taller than the available surface. */
+#s-montre .adaptive-template-poster-viewport { position:absolute!important; inset:0!important; display:block!important; overflow:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:#F45100 transparent; margin:0; padding:0!important; background:#F6F5F1; }
+#s-montre .adaptive-template-poster-frame { position:relative; top:auto; left:auto; width:100%; height:auto; min-height:0; aspect-ratio:831 / 1893; overflow:visible; transform:none; background:transparent; }
 #s-montre .adaptive-template-poster-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center; pointer-events:none; }
 #s-montre .adaptive-template-poster-back { position:absolute!important; z-index:8; top:1.4%!important; left:2.5%!important; width:11.5%!important; height:5.4%!important; min-width:44px; min-height:44px; display:grid!important; place-items:center; box-sizing:border-box; border:0!important; border-radius:50%; color:#14265D; background:#fff; box-shadow:0 4px 12px rgba(20,38,93,.28),inset 0 0 0 1px rgba(20,38,93,.06); }
 #s-montre .adaptive-template-poster-back svg { width:24px; height:24px; }
@@ -456,7 +447,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-montre .adaptive-template-poster-audio[hidden],
 #s-montre .adaptive-template-poster-track[hidden] { display:none!important; }
 #s-montre .adaptive-template-poster-audio svg { width:clamp(22px,7vw,34px); height:clamp(22px,7vw,34px); }
-#s-montre .adaptive-template-poster-track { display:flex; align-items:center; gap:6px; padding:0 10px; }
+#s-montre .adaptive-template-poster-track { display:flex; align-items:center; gap:6px; margin:0!important; padding:0 10px; }
 #s-montre .adaptive-template-poster-track .pres-toggle,
 #s-montre .adaptive-template-poster-track .pres-skip { min-width:34px; height:32px; padding:0 5px; border:0; border-radius:999px; color:#fff; background:rgba(255,255,255,.22); font:inherit; font-size:12px; font-weight:800; }
 #s-montre .adaptive-template-poster-track .pres-seek { flex:1; min-width:0; height:28px; accent-color:#fff; }

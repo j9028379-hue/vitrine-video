@@ -886,7 +886,6 @@
         next.style.setProperty("height","7%","important");
       }
       p.main.appendChild(frame);
-      setPosterEdgeSurface(p.main, poster);
     }
   }
 
@@ -1244,7 +1243,6 @@
     refreshBeautyPresentation();
     refreshRestoCoverLayout();
     const montrePoster=adaptiveQuery("#s-montre .adaptive-template-poster-image");
-    if(montrePoster)setPosterEdgeSurface(montrePoster.closest(".adaptive-template-poster-viewport"),montrePoster);
     const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
     if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");

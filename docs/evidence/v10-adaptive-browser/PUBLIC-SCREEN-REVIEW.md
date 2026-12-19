@@ -70,7 +70,7 @@ Les trois états utilisent exactement les mêmes dimensions, échelle CSS 1, lan
 
 ## Diagnostic plein écran et raccords
 
-Le diagnostic reproductible des dimensions natives, de la surface réellement mesurée, du cadre proportionnel, des gutters et de la stratégie de prolongement par famille est documenté dans [EDGE-SURFACE-DIAGNOSTIC.md](./EDGE-SURFACE-DIAGNOSTIC.md). Les bandes claires du pilote « Écoute bien » provenaient du fond `#F6F5F1` révélé hors du cadre `contain`; elles sont maintenant remplacées par un prolongement décoratif contrôlé, sans répéter la bulle ni le pointeur aplatis. Les actions des posters sont des contrôles DOM peints et visibles ; l’audit rejette les hitboxes transparentes.
+Le diagnostic reproductible des dimensions natives, de la surface réellement mesurée, du cadre proportionnel, des gutters et de la stratégie de prolongement par famille est documenté dans [EDGE-SURFACE-DIAGNOSTIC.md](./EDGE-SURFACE-DIAGNOSTIC.md). Pour « Écoute bien », la composition officielle unique atteint maintenant la largeur utile à son ratio natif ; lorsque sa hauteur dépasse la surface, le viewport défile verticalement. Aucune bande latérale ni répétition de bulle ou de pointeur n’est fabriquée. Les actions des posters sont des contrôles DOM peints et visibles ; l’audit rejette les hitboxes transparentes.
 
 ## Ce que cette page valide — et ne valide pas
 
