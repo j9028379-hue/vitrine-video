@@ -18,7 +18,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // The APK carries the approved private media/catalogue payloads. Keep the
+            // executable part optimized so the CI-only candidate stays below the
+            // documented 100 MB transfer ceiling without removing any package or media.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         create("candidate") {
             initWith(getByName("release"))
