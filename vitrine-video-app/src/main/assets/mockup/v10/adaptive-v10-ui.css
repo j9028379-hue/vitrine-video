@@ -360,6 +360,85 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
   #s-presentation-beaute .adaptive-beauty-poster-mode #beaute-pres-next.adaptive-secondary { padding-right:25px; }
 }
 
+/* A contained poster can be narrower than the phone without looking like a
+   card pasted onto a light canvas. The edge layer reuses only the source's
+   outermost pixels: each half shows the matching left/right edge at the same
+   height scale, while the proportional foreground remains above it. This does
+   not repeat a face, logo, label or control in the side gutters, and it needs
+   no generated image or blur. */
+.adaptive-poster-edge-surface { isolation:isolate; }
+.adaptive-poster-edge-extension { position:absolute; z-index:0; inset:0; overflow:hidden; background:var(--adaptive-poster-edge-fallback,#FFF9F6); pointer-events:none; }
+.adaptive-poster-edge-extension::before,
+.adaptive-poster-edge-extension::after { position:absolute; top:0; bottom:0; width:50%; content:""; background-image:var(--adaptive-poster-edge-image); background-repeat:no-repeat; background-size:auto 100%; }
+.adaptive-poster-edge-extension::before { left:0; background-position:left top; }
+.adaptive-poster-edge-extension::after { right:0; background-position:right top; }
+.adaptive-poster-edge-surface > .adaptive-intro-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-commerce-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-resto-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-resto-formats-frame,
+.adaptive-poster-edge-surface > .adaptive-film-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-result-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-template-poster-frame,
+.adaptive-poster-edge-surface > .adaptive-beauty-poster-frame { z-index:1; background:transparent!important; }
+#s-intro .adaptive-poster-edge-surface,
+#s-presentation-commerce .adaptive-poster-edge-surface,
+#s-presentation-resto .adaptive-poster-edge-surface,
+#s-formats-resto .adaptive-poster-edge-surface,
+#s-film-intro .adaptive-poster-edge-surface,
+#s-result .adaptive-poster-edge-surface { --adaptive-poster-edge-fallback:#FFF9F6; }
+#s-montre .adaptive-poster-edge-surface {
+  --adaptive-poster-edge-fallback:#F6F5F1;
+  /* Resource-derived right-gutter colors sampled from montre.webp. The source
+     edge contains the speech-bubble lettering and the drawn pointer, so the
+     right side is extended as a smooth, non-interactive color field instead of
+     duplicating those essential marks. The left edge remains safe to reuse as
+     a matching continuation. */
+  background:linear-gradient(180deg,#FD6601 0%,#EF3A19 5%,#EAA04D 10%,#C1B1B3 15%,#EA9B9E 20%,#C8B9AD 25%,#171F46 30%,#CACBD9 35%,#3D3F4B 40%,#4F4F55 45%,#64636C 50%,#A2A0A6 55%,#6A676F 60%,#6C666B 65%,#E7CF8D 70%,#CAC6CC 75%,#A7A3BA 80%,#A8A3BB 85%,#F49725 90%,#FC4301 95%,#FC4101 100%)!important;
+}
+#s-montre .adaptive-poster-edge-extension { background:transparent; }
+#s-montre .adaptive-poster-edge-extension::after { background-image:none; }
+
+/* Other posters have text, faces or CTA artwork touching their outer pixels;
+   copying those edges would create a second logo, speech bubble, person or
+   button in the gutter. Their side fields therefore use only smooth gradients
+   made from the colors already present in each source. The foreground poster
+   stays untouched and proportional above these fields. */
+#s-intro .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#2B82F5 0%,#DCEBFF 11%,#FFF 24%,#FFF 82%,#FFF1E5 90%,#FF9B13 95%,#0B53B8 98%,#F02D17 100%)!important;
+}
+#s-presentation-commerce .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#FFF 0%,#F1F5FC 24%,#FFF 78%,#FFF0E4 90%,#FF9B13 96%,#F02D17 100%)!important;
+}
+#s-presentation-resto .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#133FC1 0%,#FFF0E5 9%,#D8C7D1 17%,#17120F 34%,#4C2E24 48%,#FFF6EE 60%,#181719 72%,#FFF 84%,#FFF2E5 91%,#FF9B13 96%,#F02D17 100%)!important;
+}
+#s-formats-resto .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#FFCA69 0%,#FFF8EF 8%,#FFF 78%,#FFF2E5 89%,#FF9B13 95%,#F02D17 100%)!important;
+}
+#s-film-intro .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#D9E9FF 0%,#EFF4FA 18%,#D6C9C5 43%,#B1BDD6 63%,#0B46B9 82%,#FF9B13 94%,#F02D17 100%)!important;
+}
+#s-presentation-beaute .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#FFF 0%,#EEF1F7 20%,#D0C9C9 55%,#B7BDCF 70%,#0B46B9 84%,#FF9B13 95%,#F02D17 100%)!important;
+}
+#s-result .adaptive-poster-edge-surface {
+  background:linear-gradient(180deg,#FFF 0%,#FFF 86%,#FFF3E6 92%,#FF9B13 96%,#0B51B8 99%,#F02D17 100%)!important;
+}
+#s-intro .adaptive-poster-edge-extension::before,
+#s-intro .adaptive-poster-edge-extension::after,
+#s-presentation-commerce .adaptive-poster-edge-extension::before,
+#s-presentation-commerce .adaptive-poster-edge-extension::after,
+#s-presentation-resto .adaptive-poster-edge-extension::before,
+#s-presentation-resto .adaptive-poster-edge-extension::after,
+#s-formats-resto .adaptive-poster-edge-extension::before,
+#s-formats-resto .adaptive-poster-edge-extension::after,
+#s-film-intro .adaptive-poster-edge-extension::before,
+#s-film-intro .adaptive-poster-edge-extension::after,
+#s-presentation-beaute .adaptive-poster-edge-extension::before,
+#s-presentation-beaute .adaptive-poster-edge-extension::after,
+#s-result .adaptive-poster-edge-extension::before,
+#s-result .adaptive-poster-edge-extension::after { background-image:none; }
+
 /* The official listen-before-questions screen keeps its exact flattened
    composition as the visual layer. The frame uses one proportional factor;
    opaque live controls cover the printed controls without becoming hotspots. */
@@ -555,8 +634,8 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-result .adaptive-result-poster-mode #vitrine-test-entitlement-details,
 #s-result #vitrine-test-mode-badge,
 #s-result #vitrine-test-entitlement-details { display:none!important; }
-/* The printed commerce/film arrow and the printed CTA remain visible while the
-   transparent real targets above them receive the click. */
+/* Commerce and film poster actions are replaced by painted live controls;
+   their IDs and event listeners remain unchanged. */
 #s-presentation-commerce .adaptive-commerce-live-next,
 #s-film-intro .adaptive-film-poster-start { border-radius:999px; }
 
@@ -598,3 +677,57 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-result .adaptive-result-poster-mode #credit-digit::before { content:""; position:absolute; z-index:0; left:0; right:0; top:34%; bottom:0; border-radius:0 0 5px 5px; background:#FDE854; }
 #s-result .adaptive-result-poster-mode #credit-digit svg { position:relative; z-index:1; width:100%; height:100%; display:block; }
 #s-result .adaptive-result-poster-mode #credit-digit-t { font-weight:800; }
+
+/* Live poster actions are painted controls, not transparent hitboxes. They
+   cover only the corresponding printed action while preserving the approved
+   poster as the composition below. */
+#s-intro .adaptive-intro-poster-audio,
+#s-presentation-commerce .adaptive-commerce-live-audio {
+  display:flex!important; align-items:center; justify-content:center; gap:clamp(5px,1.6vw,12px);
+  min-height:44px; padding:5px 12px; border:3px solid #fff!important; border-radius:999px!important;
+  color:#fff!important; background:linear-gradient(100deg,#FF8A1E,#FF5F00)!important;
+  box-shadow:0 7px 15px rgba(240,79,0,.25)!important; font:inherit; font-size:clamp(13px,4.3vw,22px); font-weight:850;
+}
+#s-intro .adaptive-intro-poster-audio svg,
+#s-presentation-commerce .adaptive-commerce-live-audio svg { width:clamp(22px,7vw,34px); height:clamp(22px,7vw,34px); flex:0 0 auto; }
+#s-intro .adaptive-intro-poster-next,
+#s-presentation-commerce .adaptive-commerce-live-next {
+  display:flex!important; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:4px 16px;
+  border:2px solid #14265D!important; border-radius:999px!important; color:#14265D!important;
+  background:#fff!important; box-shadow:none!important; font:inherit; font-size:clamp(16px,4.8vw,24px); font-weight:850;
+}
+#s-intro .adaptive-intro-poster-next svg,
+#s-presentation-commerce .adaptive-commerce-live-next svg { display:block; width:22px; height:22px; color:#F45100; }
+#s-presentation-commerce .adaptive-commerce-live-back,
+#s-film-intro .adaptive-film-poster-back,
+#s-presentation-resto .adaptive-resto-live-back,
+#s-formats-resto .adaptive-resto-formats-back {
+  display:grid!important; place-items:center; color:#14265D!important; background:#fff!important;
+  border:0!important; border-radius:50%!important; box-shadow:0 4px 12px rgba(20,38,93,.28),inset 0 0 0 1px rgba(20,38,93,.06)!important;
+}
+#s-presentation-commerce .adaptive-commerce-live-back svg,
+#s-film-intro .adaptive-film-poster-back svg,
+#s-presentation-resto .adaptive-resto-live-back svg,
+#s-formats-resto .adaptive-resto-formats-back svg { opacity:1!important; width:24px; height:24px; }
+#s-film-intro .adaptive-film-poster-start {
+  display:flex!important; align-items:center; justify-content:center; gap:clamp(6px,1.8vw,12px); min-height:44px; padding:5px 14px;
+  border:3px solid #fff!important; border-radius:999px!important; color:#fff!important;
+  background:linear-gradient(100deg,#FF8A1E,#FF4A00)!important; box-shadow:0 7px 15px rgba(240,79,0,.25)!important;
+  font:inherit; font-size:clamp(15px,4.8vw,24px); font-weight:900;
+}
+#s-film-intro .adaptive-film-poster-start svg { width:clamp(24px,7vw,36px); height:clamp(24px,7vw,36px); flex:0 0 auto; }
+#s-result .adaptive-result-hotspot {
+  display:flex!important; align-items:center; justify-content:center; gap:clamp(4px,1.3vw,9px); padding:4px 10px;
+  border:2px solid transparent!important; border-radius:999px!important; color:#fff!important;
+  font:inherit; font-size:clamp(11px,3.6vw,18px); font-weight:850; text-align:center;
+}
+#s-result #result-play {
+  border:0!important; border-radius:50%!important; color:#F45100!important; background:rgba(255,255,255,.94)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.24)!important; font-size:0;
+}
+#s-result #result-play .adaptive-poster-action-label { display:none; }
+#s-result #result-play svg { width:clamp(24px,8vw,42px); height:clamp(24px,8vw,42px); }
+#s-result #result-whatsapp { background:#00B52A!important; border-color:#00B52A!important; }
+#s-result #result-save { background:#F15A00!important; border-color:#F15A00!important; }
+#s-result #result-restart { color:#14265D!important; background:#fff!important; border-color:#14265D!important; }
+#s-result .adaptive-result-hotspot svg { width:clamp(18px,5vw,28px); height:clamp(18px,5vw,28px); flex:0 0 auto; }

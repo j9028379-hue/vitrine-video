@@ -2,6 +2,22 @@
   "pilot": "Écoute bien",
   "status": "PILOT_READY_FOR_FOUNDER_REVIEW",
   "scope": "Commerce T2 selected model; one shared live interface; existing localized voice only",
+  "audioPlaybackRate": 1,
+  "diagnostic": {
+    "officialResource": {
+      "fr": "assets/images/montre.webp",
+      "en": "assets/images/en/montre-en.webp",
+      "width": 831,
+      "height": 1893,
+      "ratio": 0.43898573692551507
+    },
+    "previousCandidateSources": [
+      "assets/images/adaptive-crops/montre-header.webp",
+      "assets/images/adaptive-crops/montre-presenter.webp"
+    ],
+    "measurement": "Each result.visualLayout is measured from the live DOM: available poster surface, proportional composition frame, actual side gutter, native resource dimensions and control rectangles.",
+    "edgeStrategy": "Left decorative edge reuses the localized poster edge; the right middle is a source-derived gradient because the right edge contains flattened bubble/pointer details that must not be duplicated."
+  },
   "viewports": [
     "320x640",
     "360x800",
@@ -18,6 +34,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.631833,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/montre.webp?v=1796807646",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 1.446746826171875,
+          "y": 2.89349365234375,
+          "width": 317.10650634765625,
+          "height": 634.2130126953125,
+          "right": 318.5532531738281,
+          "bottom": 637.1065063476562
+        },
+        "compositionFrame": {
+          "x": 20.8013916015625,
+          "y": 2.89349365234375,
+          "width": 278.397216796875,
+          "height": 634.2130126953125,
+          "right": 299.1986083984375,
+          "bottom": 637.1065063476562
+        },
+        "sideGutterCssPx": 19.354644775390625,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/montre.webp?v=1796807646",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/montre.webp?v=1796807646\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 27.753582000732422,
+            "y": 11.765663146972656,
+            "width": 43.60214614868164,
+            "height": 43.60214614868164,
+            "right": 71.35572814941406,
+            "bottom": 55.3678092956543
+          },
+          "audio": {
+            "x": 43.066978454589844,
+            "y": 462.69793701171875,
+            "width": 233.86605834960938,
+            "height": 74.83282470703125,
+            "right": 276.9330368041992,
+            "bottom": 537.53076171875
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 70.90670013427734,
+            "y": 540.070068359375,
+            "width": 178.18661499023438,
+            "height": 44.391845703125,
+            "right": 249.09331512451172,
+            "bottom": 584.4619140625
+          }
+        }
+      },
       "reference": "fr-320x640-reference.png",
       "states": {
         "before": "fr-320x640-before.png",
@@ -37,6 +121,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/en/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.422875,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/en/montre-en.webp?v=1797190000",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 1.1966552734375,
+          "y": 2.393310546875,
+          "width": 317.606689453125,
+          "height": 635.21337890625,
+          "right": 318.8033447265625,
+          "bottom": 637.606689453125
+        },
+        "compositionFrame": {
+          "x": 20.581829071044922,
+          "y": 2.393310546875,
+          "width": 278.83636474609375,
+          "height": 635.21337890625,
+          "right": 299.4181938171387,
+          "bottom": 637.606689453125
+        },
+        "sideGutterCssPx": 19.385162353515625,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/en/montre-en.webp?v=1797190000",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/en/montre-en.webp?v=1797190000\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 27.544984817504883,
+            "y": 11.279474258422852,
+            "width": 43.670921325683594,
+            "height": 43.670921325683594,
+            "right": 71.21590614318848,
+            "bottom": 54.950395584106445
+          },
+          "audio": {
+            "x": 42.88253402709961,
+            "y": 462.92303466796875,
+            "width": 234.23492431640625,
+            "height": 74.9508056640625,
+            "right": 277.11745834350586,
+            "bottom": 537.8738403320312
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 70.76616668701172,
+            "y": 540.4171752929688,
+            "width": 178.46768188476562,
+            "height": 44.46185302734375,
+            "right": 249.23384857177734,
+            "bottom": 584.8790283203125
+          }
+        }
+      },
       "reference": "en-320x640-reference.png",
       "states": {
         "before": "en-320x640-before.png",
@@ -56,6 +208,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.631833,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/montre.webp?v=1796807646",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 0.709716796875,
+          "y": 1.5771484375,
+          "width": 358.58056640625,
+          "height": 796.845703125,
+          "right": 359.290283203125,
+          "bottom": 798.4228515625
+        },
+        "compositionFrame": {
+          "x": 5.098593711853027,
+          "y": 1.5771484375,
+          "width": 349.8028259277344,
+          "height": 796.845703125,
+          "right": 354.9014196395874,
+          "bottom": 798.4228515625
+        },
+        "sideGutterCssPx": 4.3888702392578125,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/montre.webp?v=1796807646",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/montre.webp?v=1796807646\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 13.829657554626465,
+            "y": 12.720538139343262,
+            "width": 43.826515197753906,
+            "height": 43.826515197753906,
+            "right": 57.65617275238037,
+            "bottom": 56.54705333709717
+          },
+          "audio": {
+            "x": 33.081573486328125,
+            "y": 579.290283203125,
+            "width": 293.83685302734375,
+            "height": 94.01849365234375,
+            "right": 326.9184265136719,
+            "bottom": 673.3087768554688
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 68.05252075195312,
+            "y": 676.499267578125,
+            "width": 223.89495849609375,
+            "height": 55.7791748046875,
+            "right": 291.9474792480469,
+            "bottom": 732.2784423828125
+          }
+        }
+      },
       "reference": "fr-360x800-reference.png",
       "states": {
         "before": "fr-360x800-before.png",
@@ -75,6 +295,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/en/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.422875,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/en/montre-en.webp?v=1797190000",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 1.625396728515625,
+          "y": 3.61199951171875,
+          "width": 356.74920654296875,
+          "height": 792.7760009765625,
+          "right": 358.3746032714844,
+          "bottom": 796.3880004882812
+        },
+        "compositionFrame": {
+          "x": 5.99185848236084,
+          "y": 3.61199951171875,
+          "width": 348.01629638671875,
+          "height": 792.7760009765625,
+          "right": 354.0081548690796,
+          "bottom": 796.3880004882812
+        },
+        "sideGutterCssPx": 4.366455078125,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/en/montre-en.webp?v=1797190000",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/en/montre-en.webp?v=1797190000\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 14.678329467773438,
+            "y": 14.698476791381836,
+            "width": 43.60268020629883,
+            "height": 43.602684020996094,
+            "right": 58.281009674072266,
+            "bottom": 58.30116081237793
+          },
+          "audio": {
+            "x": 33.8319206237793,
+            "y": 578.3746337890625,
+            "width": 292.336181640625,
+            "height": 93.53826904296875,
+            "right": 326.1681022644043,
+            "bottom": 671.9129028320312
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 68.62425994873047,
+            "y": 675.0870971679688,
+            "width": 222.75146484375,
+            "height": 55.49432373046875,
+            "right": 291.37572479248047,
+            "bottom": 730.5814208984375
+          }
+        }
+      },
       "reference": "en-360x800-reference.png",
       "states": {
         "before": "en-360x800-before.png",
@@ -94,6 +382,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.631833,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/montre.webp?v=1796807646",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 2.3029632568359375,
+          "y": 4.991546630859375,
+          "width": 425.39404296875,
+          "height": 922.016845703125,
+          "right": 427.69700622558594,
+          "bottom": 927.0083923339844
+        },
+        "compositionFrame": {
+          "x": 12.628662109375,
+          "y": 4.991546630859375,
+          "width": 404.74267578125,
+          "height": 922.016845703125,
+          "right": 417.371337890625,
+          "bottom": 927.0083923339844
+        },
+        "sideGutterCssPx": 10.32568359375,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/montre.webp?v=1796807646",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/montre.webp?v=1796807646\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 22.737953186035156,
+            "y": 17.898670196533203,
+            "width": 46.542930603027344,
+            "height": 49.77357864379883,
+            "right": 69.2808837890625,
+            "bottom": 67.67224884033203
+          },
+          "audio": {
+            "x": 44.996944427490234,
+            "y": 673.44140625,
+            "width": 340.006103515625,
+            "height": 108.7908935546875,
+            "right": 385.00304794311523,
+            "bottom": 782.2322998046875
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 85.48048400878906,
+            "y": 785.9266357421875,
+            "width": 259.03900146484375,
+            "height": 64.53564453125,
+            "right": 344.5194854736328,
+            "bottom": 850.4622802734375
+          }
+        }
+      },
       "reference": "fr-430x932-reference.png",
       "states": {
         "before": "fr-430x932-before.png",
@@ -113,6 +469,74 @@
       "model": "Commerce T2",
       "voice": "assets/audio/en/vo-montre-t2.mp3",
       "audioDurationSeconds": 10.422875,
+      "audioPlaybackRate": 1,
+      "visualLayout": {
+        "resource": {
+          "src": "assets/images/en/montre-en.webp?v=1797190000",
+          "width": 831,
+          "height": 1893,
+          "ratio": 0.43898573692551507
+        },
+        "surface": {
+          "x": 1.941253662109375,
+          "y": 4.207550048828125,
+          "width": 426.11749267578125,
+          "height": 923.5849609375,
+          "right": 428.0587463378906,
+          "bottom": 927.7925109863281
+        },
+        "compositionFrame": {
+          "x": 12.284512519836426,
+          "y": 4.207550048828125,
+          "width": 405.43096923828125,
+          "height": 923.5849609375,
+          "right": 417.7154817581177,
+          "bottom": 927.7925109863281
+        },
+        "sideGutterCssPx": 10.34326171875,
+        "objectFit": "contain",
+        "edgeExtension": {
+          "present": true,
+          "source": "assets/images/en/montre-en.webp?v=1797190000",
+          "leftBackground": "url(\"http://127.0.0.1:46605/assets/images/en/montre-en.webp?v=1797190000\")",
+          "rightBackground": "none",
+          "surfaceBackground": "linear-gradient(rgb(253, 102, 1) 0%, rgb(239, 58, 25) 5%, rgb(234, 160, 77) 10%, rgb(193, 177, 179) 15%, rgb(234, 155, 158) 20%, rgb(200, 185, 173) 25%, rgb(23, 31, 70) 30%, rgb(202, 203, 217) 35%, rgb(61, 63, 75) 40%, rgb(79, 79, 85) 45%, rgb(100, 99, 108) 50%, rgb(162, 160, 166) 55%, rgb(106, 103, 111) 60%, rgb(108, 102, 107) 65%, rgb(231, 207, 141) 70%, rgb(202, 198, 204) 75%, rgb(167, 163, 186) 80%, rgb(168, 163, 187) 85%, rgb(244, 151, 37) 90%, rgb(252, 67, 1) 95%, rgb(252, 65, 1) 100%)"
+        },
+        "controls": {
+          "back": {
+            "x": 22.41099739074707,
+            "y": 17.13662338256836,
+            "width": 46.62208557128906,
+            "height": 49.858219146728516,
+            "right": 69.03308296203613,
+            "bottom": 66.99484252929688
+          },
+          "audio": {
+            "x": 44.70784378051758,
+            "y": 673.794189453125,
+            "width": 340.58428955078125,
+            "height": 108.975830078125,
+            "right": 385.2921333312988,
+            "bottom": 782.77001953125
+          },
+          "track": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "next": {
+            "x": 85.2602310180664,
+            "y": 786.470703125,
+            "width": 259.47955322265625,
+            "height": 64.6453857421875,
+            "right": 344.73978424072266,
+            "bottom": 851.1160888671875
+          }
+        }
+      },
       "reference": "en-430x932-reference.png",
       "states": {
         "before": "en-430x932-before.png",

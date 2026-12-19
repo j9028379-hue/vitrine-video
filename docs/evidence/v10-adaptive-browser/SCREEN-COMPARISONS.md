@@ -4,7 +4,7 @@ Captures navigateur Playwright/Chromium, même viewport pour chaque paire, éche
 
 ## Préparation du gabarit — avant les questions
 
-La référence et la candidate utilisent l’illustration officielle localisée (`montre.webp` / `en/montre-en.webp`) avec le même facteur proportionnel. La candidate garde cette composition comme couche visuelle et couvre uniquement les commandes imprimées avec de vrais contrôles HTML opaques : audio, lecteur et Suivant. L’image n’est pas une surface interactive et aucun hotspot transparent ne la remplace.
+La référence et la candidate utilisent l’illustration officielle localisée (`montre.webp` / `en/montre-en.webp`) avec le même facteur proportionnel. La candidate garde cette composition comme couche visuelle et couvre uniquement les commandes imprimées avec de vrais contrôles HTML opaques : audio, lecteur et Suivant. L’image n’est pas une surface interactive et aucun hotspot transparent ne la remplace. Quand le ratio laisse un gutter, le décor latéral est prolongé par la couche plein écran documentée dans [EDGE-SURFACE-DIAGNOSTIC.md](./EDGE-SURFACE-DIAGNOSTIC.md) ; la bulle et le pointeur ne sont jamais répétés.
 
 | Langue / taille | Référence officielle | Candidate | Observation visuelle |
 |---|---|---|---|

@@ -20,6 +20,7 @@ const sizes = [
   { id: "430x932", width: 430, height: 932 },
 ];
 const languages = ["fr", "en"];
+const audioPlaybackRate = 1;
 const results = [];
 const pageErrors = [];
 const failedRequests = [];
@@ -100,6 +101,46 @@ async function main() {
         assert.equal(await page.locator("#s-montre").evaluate((node) => node.classList.contains("is-active")), true);
         assert.equal(await page.locator("#montre-hot").isVisible(), true);
         assert.equal(await page.locator("#montre-track").isHidden(), true);
+        const visualLayout = await page.locator("#s-montre").evaluate((screen) => {
+          const rect = (node) => {
+            const box = node?.getBoundingClientRect();
+            return box && { x: box.x, y: box.y, width: box.width, height: box.height, right: box.right, bottom: box.bottom };
+          };
+          const surface = screen.querySelector(".adaptive-template-poster-viewport");
+          const frame = screen.querySelector(".adaptive-template-poster-frame");
+          const image = screen.querySelector(".adaptive-template-poster-image");
+          const edge = screen.querySelector(".adaptive-poster-edge-extension");
+          const surfaceBox = rect(surface);
+          const frameBox = rect(frame);
+          const controlBox = (selector) => rect(screen.querySelector(selector));
+          return {
+            resource: { src: image?.getAttribute("src") || "", width: image?.naturalWidth || 0, height: image?.naturalHeight || 0, ratio: image?.naturalWidth && image?.naturalHeight ? image.naturalWidth / image.naturalHeight : 0 },
+            surface: surfaceBox,
+            compositionFrame: frameBox,
+            sideGutterCssPx: surfaceBox && frameBox ? Math.max(0, (surfaceBox.width - frameBox.width) / 2) : 0,
+            objectFit: image ? getComputedStyle(image).objectFit : "",
+            edgeExtension: {
+              present: Boolean(edge),
+              source: edge?.dataset.posterSource || "",
+              leftBackground: edge ? getComputedStyle(edge, "::before").backgroundImage : "none",
+              rightBackground: edge ? getComputedStyle(edge, "::after").backgroundImage : "none",
+              surfaceBackground: surface ? getComputedStyle(surface).backgroundImage : "none",
+            },
+            controls: {
+              back: controlBox(".adaptive-template-poster-back"),
+              audio: controlBox("#montre-hot"),
+              track: controlBox("#montre-track"),
+              next: controlBox("#montre-next"),
+            },
+          };
+        });
+        assert.equal(visualLayout.resource.width, 831, `${language}/${size.id}: official poster width is measured from the resource`);
+        assert.equal(visualLayout.resource.height, 1893, `${language}/${size.id}: official poster height is measured from the resource`);
+        assert.equal(visualLayout.objectFit, "contain", `${language}/${size.id}: composition remains proportional`);
+        assert.equal(visualLayout.edgeExtension.present, true, `${language}/${size.id}: decorative edge extension is present`);
+        assert.ok(visualLayout.edgeExtension.leftBackground.includes("montre"), `${language}/${size.id}: left edge reuses the localized official poster edge`);
+        assert.ok(visualLayout.edgeExtension.surfaceBackground.includes("gradient"), `${language}/${size.id}: surface fallback is a resource-derived gradient, not a generic white band`);
+        assert.ok(visualLayout.sideGutterCssPx > 0, `${language}/${size.id}: the diagnostic records the actual contained side gutter`);
         const reference = await captureReference(referencePage, baseUrl.replace(/\/index\.html$/, ""), language, size);
         const before = `${language}-${size.id}-before.png`;
         await page.screenshot({ path: path.join(output, before), animations: "disabled" });
@@ -109,11 +150,11 @@ async function main() {
         await page.locator("#montre-track").waitFor({ state: "visible", timeout: 10000 });
         assert.equal(await page.locator("#montre-hot").isHidden(), true, `${language}/${size.id}: listen button hides during playback`);
         await page.waitForFunction(() => window.__pilotAudios.some((audio) => audio.currentSrc.includes("vo-montre-t2.mp3") && Number.isFinite(audio.duration) && audio.duration > 0), null, { timeout: 15000 });
-        const audioDuration = await page.evaluate(() => {
+        const audioDuration = await page.evaluate((rate) => {
           const audio = window.__pilotAudios.find((candidate) => candidate.currentSrc.includes("vo-montre-t2.mp3"));
-          if (audio) audio.playbackRate = 2;
+          if (audio) audio.playbackRate = rate;
           return audio?.duration || 0;
-        });
+        }, audioPlaybackRate);
         assert.ok(audioDuration > 0, `${language}/${size.id}: T2 voice has duration`);
         const during = `${language}-${size.id}-during.png`;
         await page.screenshot({ path: path.join(output, during), animations: "disabled" });
@@ -132,6 +173,8 @@ async function main() {
           model: "Commerce T2",
           voice: language === "en" ? "assets/audio/en/vo-montre-t2.mp3" : "assets/audio/vo-montre-t2.mp3",
           audioDurationSeconds: audioDuration,
+          audioPlaybackRate,
+          visualLayout,
           reference: reference.file,
           states: { before, during, after },
           controls: { nextStableWhilePlaying: true, before: "montre-hot visible / montre-track hidden", during: "montre-track visible", after: "montre-hot visible / montre-track hidden" },
@@ -143,6 +186,13 @@ async function main() {
       pilot: "Écoute bien",
       status: "PILOT_READY_FOR_FOUNDER_REVIEW",
       scope: "Commerce T2 selected model; one shared live interface; existing localized voice only",
+      audioPlaybackRate,
+      diagnostic: {
+        officialResource: { fr: "assets/images/montre.webp", en: "assets/images/en/montre-en.webp", width: 831, height: 1893, ratio: 831 / 1893 },
+        previousCandidateSources: ["assets/images/adaptive-crops/montre-header.webp", "assets/images/adaptive-crops/montre-presenter.webp"],
+        measurement: "Each result.visualLayout is measured from the live DOM: available poster surface, proportional composition frame, actual side gutter, native resource dimensions and control rectangles.",
+        edgeStrategy: "Left decorative edge reuses the localized poster edge; the right middle is a source-derived gradient because the right edge contains flattened bubble/pointer details that must not be duplicated.",
+      },
       viewports: sizes.map(({ width, height }) => `${width}x${height}`),
       languages,
       results,
@@ -158,10 +208,21 @@ async function main() {
       "Statut : prêt pour accord visuel du fondateur. Ce dossier ne modifie pas les autres familles d’écrans.",
       "",
       "- Référence exacte : `vitrine-video-app/src/main/assets/mockup/v10/assets/images/montre.webp` et `assets/images/en/montre-en.webp`.",
+      "- Diagnostic mesuré : la ressource officielle fait 831×1893 px (ratio 0,438986) ; `pilot-audit.json` enregistre pour chaque cible la surface disponible, le cadre contenu réel, le gutter latéral calculé, les dimensions natives et les rectangles des contrôles.",
+      "- Correction plein écran : les côtés réutilisent uniquement le bord décoratif gauche de la ressource ; le côté droit de `montre.webp`, qui contient la bulle et le pointeur, est prolongé par un dégradé dérivé des couleurs de cette même ressource pour éviter tout doublon de texte ou de personnage.",
       "- Candidate : composition officielle localisée affichée proportionnellement avec de vrais contrôles opaques `montre-hot`, `montre-track` et `montre-next` couvrant les commandes imprimées ; aucun hotspot transparent.",
+      "- Deux sources conservées et montrées ci-dessous : `montre.webp` est la référence aplatie actuelle ; l’ancienne candidate choisie/reconstruite s’appuyait sur `adaptive-crops/montre-header.webp` et `adaptive-crops/montre-presenter.webp`. Elles ne sont pas interchangeables, notamment pour le pointeur dessiné.",
+      "",
+      "## Deux sources visuelles à ne pas confondre",
+      "",
+      "| Source | Dimensions | Rôle |",
+      "|---|---:|---|",
+      "| ![Référence officielle montre.webp](../../../vitrine-video-app/src/main/assets/mockup/v10/assets/images/montre.webp) `montre.webp` | 831×1893 | Référence aplatie officielle actuelle, avec logo, bulle, flèches et pointeur intégrés |",
+      "| ![Ancienne candidate montre-presenter.webp](../../../vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/montre-presenter.webp) `adaptive-crops/montre-presenter.webp` | 470×940 | Ancienne image isolée utilisée pour la reconstruction ; elle ne porte pas toute la composition ni le même pointeur |",
+      "",
       "- Modèle sélectionné pour le pilote : Commerce T2.",
       "- Voix existantes utilisées : `vo-montre-t2.mp3` FR/EN, sans génération de ressource.",
-      "- États capturés : avant, pendant et après lecture naturelle (`audio.ended`).",
+      "- États capturés : avant, pendant et après lecture naturelle (`audio.ended`) à vitesse normale (`playbackRate=1`).",
       "- Tailles : 320×640, 360×800 et 430×932, FR et EN.",
       "- `pilot-audit.json` contient les durées, contrôles de position et erreurs réseau/JS.",
       "- Les fichiers `*-reference-vs-rendered.png` sont les comparaisons côte à côte référence / reconstruction au repos.",

@@ -68,10 +68,14 @@ Les trois états utilisent exactement les mêmes dimensions, échelle CSS 1, lan
 |---|---|---|---|---|
 | Résultat / lecteur après montage | [PNG](compact-fr-result.png) · [Pass Express](compact-fr-result-express.png) · [Pass PRO](compact-fr-result-pro.png) | Navigateur Chromium | Maquette visuelle statique avec commandes dessinées comme composants HTML séparés; aucun partage ni enregistrement déclenché depuis la galerie. | Ce n’est **pas** une vidéo réellement montée ni un résultat Android. La reprise native et le retour immédiat dans l’application ne sont pas prouvés ici; aucune promesse de restauration n’est faite sur cette seule preuve navigateur. |
 
+## Diagnostic plein écran et raccords
+
+Le diagnostic reproductible des dimensions natives, de la surface réellement mesurée, du cadre proportionnel, des gutters et de la stratégie de prolongement par famille est documenté dans [EDGE-SURFACE-DIAGNOSTIC.md](./EDGE-SURFACE-DIAGNOSTIC.md). Les bandes claires du pilote « Écoute bien » provenaient du fond `#F6F5F1` révélé hors du cadre `contain`; elles sont maintenant remplacées par un prolongement décoratif contrôlé, sans répéter la bulle ni le pointeur aplatis. Les actions des posters sont des contrôles DOM peints et visibles ; l’audit rejette les hitboxes transparentes.
+
 ## Ce que cette page valide — et ne valide pas
 
 - Les captures et liens pointent vers le dépôt public; les pages d’image GitHub ont répondu sans session connectée (`logged_in=no`) lors du contrôle. GitHub Pages n’est pas configuré (endpoint Pages : 404), donc cette page est un index de revue dans le dépôt, pas une galerie hébergée autonome.
-- La documentation de l’audit recense désormais 156 captures Chromium/Playwright sur 320×640, 360×800 et 430×932, en français et en anglais; elle indique aussi zéro erreur JavaScript et zéro ressource essentielle en échec dans ce run. Cela ne constitue pas une validation Android.
+- La documentation de l’audit recense désormais 158 captures Chromium/Playwright sur 320×640, 360×800 et 430×932, en français et en anglais; elle indique aussi zéro erreur JavaScript et zéro ressource essentielle en échec dans ce run. Cela ne constitue pas une validation Android.
 - Les interactions doivent encore être examinées sur le prototype avec ses vrais contrôles. Les images PNG seules sont statiques.
 - Le partage Android, le signal de sélection d’application, le rendu natif, la caméra, la vidéo montée et la reprise au retour nécessitent des preuves natives ciblées; ils ne sont pas démontrés par cette galerie.
 - **Compilation automatique constatée sur la galerie précédente :** le push du commit `849bf9c2c169ecc3c0a28a5a902f3c923935328f` a lancé le workflow Beauté T4 (run `49998986820`), qui a réussi ses tests, exécuté `Assemble Release APK` et téléversé une candidate signée par une clé temporaire de vérification CI. Cette candidate n’est pas une livraison approuvée ni une signature de production; elle n’est pas à installer. Le workflow Vitrine Video CI associé (run `49998986839`) a échoué avant l’exécution des jobs, signalé comme problème de fichier workflow.

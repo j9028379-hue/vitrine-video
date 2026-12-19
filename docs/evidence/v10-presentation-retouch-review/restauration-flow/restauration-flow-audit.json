@@ -9,7 +9,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:33163/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -24,7 +24,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:33163/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -67,16 +67,16 @@
           }
         ],
         "viewport": {
-          "x": 0.631622314453125,
-          "y": 1.26324462890625,
-          "width": 318.73675537109375,
-          "height": 637.4735107421875
+          "x": 0.3874053955078125,
+          "y": 0.774810791015625,
+          "width": 319.2252197265625,
+          "height": 638.450439453125
         },
         "frame": {
-          "x": 0.631622314453125,
-          "y": 1.26324462890625,
-          "width": 318.73675537109375,
-          "height": 637.4735107421875
+          "x": 0.3874053955078125,
+          "y": 0.774810791015625,
+          "width": 319.2252197265625,
+          "height": 638.450439453125
         },
         "scrollHeight": 640,
         "clientHeight": 640,
@@ -109,7 +109,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:33163/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -124,7 +124,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:33163/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -167,16 +167,16 @@
           }
         ],
         "viewport": {
-          "x": 0.70880126953125,
-          "y": 1.575103759765625,
-          "width": 358.5823974609375,
-          "height": 796.849853515625
+          "x": 0.560760498046875,
+          "y": 1.24615478515625,
+          "width": 358.87847900390625,
+          "height": 797.5076904296875
         },
         "frame": {
-          "x": 0.70880126953125,
-          "y": 1.575103759765625,
-          "width": 358.5823974609375,
-          "height": 796.849853515625
+          "x": 0.560760498046875,
+          "y": 1.24615478515625,
+          "width": 358.87847900390625,
+          "height": 797.5076904296875
         },
         "scrollHeight": 800,
         "clientHeight": 800,
@@ -209,7 +209,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:33163/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -224,7 +224,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:33163/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -309,7 +309,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:33163/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -324,7 +324,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:33163/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -367,16 +367,16 @@
           }
         ],
         "viewport": {
-          "x": 0.630828857421875,
-          "y": 1.26165771484375,
-          "width": 318.73834228515625,
-          "height": 637.4766845703125
+          "x": 0.630767822265625,
+          "y": 1.26153564453125,
+          "width": 318.73846435546875,
+          "height": 637.4769287109375
         },
         "frame": {
-          "x": 0.630828857421875,
-          "y": 1.26165771484375,
-          "width": 318.73834228515625,
-          "height": 637.4766845703125
+          "x": 0.630767822265625,
+          "y": 1.26153564453125,
+          "width": 318.73846435546875,
+          "height": 637.4769287109375
         },
         "scrollHeight": 640,
         "clientHeight": 640,
@@ -409,7 +409,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:33163/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -424,7 +424,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:33163/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -467,16 +467,16 @@
           }
         ],
         "viewport": {
-          "x": 0.7094573974609375,
-          "y": 1.576568603515625,
-          "width": 358.5810546875,
-          "height": 796.846923828125
+          "x": 0.7095794677734375,
+          "y": 1.57684326171875,
+          "width": 358.580810546875,
+          "height": 796.8463134765625
         },
         "frame": {
-          "x": 0.7094573974609375,
-          "y": 1.576568603515625,
-          "width": 358.5810546875,
-          "height": 796.846923828125
+          "x": 0.7095794677734375,
+          "y": 1.57684326171875,
+          "width": 358.580810546875,
+          "height": 796.8463134765625
         },
         "scrollHeight": 800,
         "clientHeight": 800,
@@ -509,7 +509,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:33163/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -524,7 +524,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:33163/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -567,16 +567,16 @@
           }
         ],
         "viewport": {
-          "x": 0.84716796875,
-          "y": 1.836212158203125,
-          "width": 428.3056640625,
-          "height": 928.32763671875
+          "x": 0.8480377197265625,
+          "y": 1.83807373046875,
+          "width": 428.303955078125,
+          "height": 928.3238525390625
         },
         "frame": {
-          "x": 0.84716796875,
-          "y": 1.836212158203125,
-          "width": 428.3056640625,
-          "height": 928.32763671875
+          "x": 0.8480377197265625,
+          "y": 1.83807373046875,
+          "width": 428.303955078125,
+          "height": 928.3238525390625
         },
         "scrollHeight": 932,
         "clientHeight": 932,

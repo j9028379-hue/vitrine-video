@@ -141,6 +141,46 @@ async function main() {
           assert.equal(await page.locator(button).isVisible(), true, `${label}: audio control remains available after natural ended`);
           return duration;
         };
+        const assertPaintedControls = async (screenId, selector) => {
+          const controls = await page.locator(`#${screenId}`).evaluate((screen, controlSelector) => Array.from(screen.querySelectorAll(controlSelector)).map((button) => {
+            const style = getComputedStyle(button);
+            return {
+              display: style.display,
+              opacity: style.opacity,
+              color: style.color,
+              backgroundColor: style.backgroundColor,
+              backgroundImage: style.backgroundImage,
+            };
+          }), selector);
+          assert.ok(controls.length > 0, `${size.id}/${language}: ${screenId} has live controls to inspect`);
+          assert.ok(controls.every((control) => control.display !== "none" && control.opacity !== "0" && control.color !== "rgba(0, 0, 0, 0)" && (control.backgroundImage !== "none" || control.backgroundColor !== "rgba(0, 0, 0, 0)")), `${size.id}/${language}: ${screenId} live controls are painted, not transparent hitboxes`);
+        };
+        const assertPosterSurface = async (screenId, imageSelector) => {
+          const data = await page.locator(`#${screenId}`).evaluate((screen, selector) => {
+            const surface = screen.querySelector(".adaptive-poster-edge-surface");
+            const edge = screen.querySelector(".adaptive-poster-edge-extension");
+            const image = screen.querySelector(selector);
+            const frame = image?.closest("section");
+            const surfaceBox = surface?.getBoundingClientRect();
+            const frameBox = frame?.getBoundingClientRect();
+            return {
+              loaded: Boolean(image?.complete && image?.naturalWidth > 0),
+              objectFit: image ? getComputedStyle(image).objectFit : "",
+              edge: Boolean(edge),
+              source: edge?.dataset.posterSource || "",
+              background: surface ? getComputedStyle(surface).backgroundImage : "none",
+              surfaceWidth: surfaceBox?.width || 0,
+              surfaceHeight: surfaceBox?.height || 0,
+              frameWidth: frameBox?.width || 0,
+              frameHeight: frameBox?.height || 0,
+            };
+          }, imageSelector);
+          assert.equal(data.loaded, true, `${size.id}/${language}: ${screenId} poster resource is loaded`);
+          assert.equal(data.edge, true, `${size.id}/${language}: ${screenId} has a full-surface decorative layer`);
+          assert.ok(data.surfaceWidth > 0 && data.surfaceHeight > 0 && data.frameWidth > 0 && data.frameHeight > 0, `${size.id}/${language}: ${screenId} surface and composition are measurable`);
+          assert.ok(data.background.includes("gradient"), `${size.id}/${language}: ${screenId} side treatment is a declared source-derived gradient, not a generic band`);
+          return data;
+        };
         const completeBeautyFormatAudio = async ({ button, fragment, label }) => {
           const formatCode = await page.locator(button).getAttribute("data-beauty-audio-format");
           assert.ok(formatCode, `${label}: format audio control carries its format code`);
@@ -172,6 +212,7 @@ async function main() {
         const introPoster = intro.locator(".adaptive-intro-poster-image");
         await introPoster.evaluate((image) => image.decode());
         assert.ok(await introPoster.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "presentation-accueil-en.webp" : "presentation-accueil.webp"), language), "the localized Accueil poster must load");
+        await assertPosterSurface("s-intro", ".adaptive-intro-poster-image");
         assert.equal(await intro.locator(".adaptive-page > img.presentation-img").count(), 0, "the Accueil poster is owned by its responsive poster frame");
         assert.equal(await intro.locator(".adaptive-page > .adaptive-header").evaluate((header) => getComputedStyle(header).display), "none", "Accueil must not reintroduce the legacy header band");
         const introFrame = await intro.locator(".adaptive-intro-poster-frame").boundingBox();
@@ -190,6 +231,7 @@ async function main() {
         assert.equal(await commercePoster.count(), 1);
         assert.equal(await commercePoster.isVisible(), true);
         assert.ok((await commercePoster.getAttribute("src")).includes(language === "en" ? "presentation-commerce-en.webp" : "presentation-commerce.webp"));
+        await assertPosterSurface("s-presentation-commerce", ".adaptive-commerce-poster-image");
         assert.equal(await page.locator("#s-presentation-commerce .adaptive-page > img.presentation-img").count(), 0);
         const commerceNextBefore = await page.locator("#com-next").boundingBox();
         await page.locator("#com-pres-hot").click();
@@ -230,6 +272,8 @@ async function main() {
         await page.locator('#s-formats-commerce [data-format="t2"]').click();
         await snap("montre");
         assert.ok(await page.locator("#s-montre .adaptive-template-poster-image").evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "montre-en.webp" : "montre.webp"), language), "Écoute bien keeps the exact localized official poster");
+        await assertPosterSurface("s-montre", ".adaptive-template-poster-image");
+        await assertPaintedControls("s-montre", ".adaptive-template-poster-back,#montre-hot,#montre-next");
         assert.equal(await page.locator("#s-montre .adaptive-template-poster-frame").evaluate((frame) => { const image = frame.querySelector(".adaptive-template-poster-image"); const box = frame.getBoundingClientRect(); return image && box.width > 0 && box.height > 0 && getComputedStyle(image).objectFit === "contain"; }), true, "Écoute bien uses one proportional poster frame");
         const montreListenBox = await page.locator("#montre-hot").boundingBox();
         const montreNextBox = await page.locator("#montre-next").boundingBox();
@@ -273,6 +317,7 @@ async function main() {
         await pageVisibleControls("s-film-intro");
         assert.equal(await page.locator("#s-film-intro .adaptive-film-poster-image").count(), 1);
         assert.equal(await page.locator("#s-film-intro .adaptive-film-poster-image").isVisible(), true);
+        await assertPosterSurface("s-film-intro", ".adaptive-film-poster-image");
         assert.equal(await page.locator("#s-film-intro .adaptive-page > img.film-intro-img").count(), 0);
         await snap("film-intro");
 
@@ -282,12 +327,14 @@ async function main() {
         assert.equal(await page.locator("#s-presentation-resto .adaptive-showcase-card").count(), 0);
         assert.equal(await page.locator("#s-presentation-resto .adaptive-resto-poster-image").count(), 1);
         assert.equal(await page.locator("#s-presentation-resto .adaptive-resto-poster-image").isVisible(), true);
+        await assertPosterSurface("s-presentation-resto", ".adaptive-resto-poster-image");
         await snap("presentation-resto");
         await goTo("s-formats-resto");
         await pageVisibleControls("s-formats-resto");
         assert.equal(await page.locator("#s-formats-resto .adaptive-option").count(), 0);
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").count(), 1);
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").isVisible(), true);
+        await assertPosterSurface("s-formats-resto", ".adaptive-resto-formats-image");
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-hit[data-format]").count(), 4);
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-pointer-mask").count(), 0);
         const restoResponsive = await page.locator("#s-formats-resto").evaluate((screen) => {
@@ -314,6 +361,7 @@ async function main() {
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 0);
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").count(), 1);
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").evaluate((image) => image.complete && image.naturalWidth > 0), true);
+          await assertPosterSurface("s-presentation-beaute", ".adaptive-beauty-mascot");
           const expectedVoice = { coiffeur: "vo-presentation-coiffeur.mp3", coiffeuse: "vo-presentation-coiffeuse.mp3", estheticienne: "vo-presentation-esth.mp3" }[specialty];
           const beautyPresentationDuration = await completeSpokenAudio({ button: "#beaute-pres-hot", track: "#beaute-pres-track", fragment: expectedVoice, label: `${size.id}/${language} ${specialty} presentation voice` });
           assert.ok(beautyPresentationDuration > 0);
@@ -337,6 +385,8 @@ async function main() {
           if (id === "s-result") {
             assert.equal(await page.locator("#s-result .adaptive-result-poster-image").count(), 1, "the base result keeps its approved poster");
             assert.equal(await page.locator("#s-result .adaptive-result-poster-image").isVisible(), true);
+            await assertPosterSurface("s-result", ".adaptive-result-poster-image");
+            await assertPaintedControls("s-result", ".adaptive-result-hotspot");
             assert.equal(await page.locator("#s-result .adaptive-result-video").count(), 0, "native output owns the final video preview");
             assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "3");
             assert.equal(await page.locator("#s-result #credit-digit").isVisible(), true, "the live balance digit is visible over the approved badge");
@@ -382,6 +432,8 @@ async function main() {
       "- Viewports: small 320×640, compact 360×800 and large 430×932 CSS px.",
       "- Languages: French and English at all three sizes.",
       "- Contract: approved artwork and compositions remain in place, but actions are rebuilt as visible HTML controls; Restauration formats use the contained official planche plus four painted live buttons, never transparent hitboxes. No new showcase cards replace the validated presentation screens.",
+      "- Surface contract: contained posters keep one uniform scale; side fields use source-derived decorative gradients, with no copied face, logo, text, pointer or CTA in the gutters. Live poster controls are painted DOM controls rather than transparent hitboxes. The Écoute bien pilot records the measured resource, surface, frame and control geometry separately.",
+      "- Diagnostic: see EDGE-SURFACE-DIAGNOSTIC.md for measured geometry, resource ratios, source distinctions and the per-family side treatment.",
       "- Audio contract: localized browser media files are loaded and allowed to reach a natural ended event at 8× playback for evidence; this proves the browser simulation only, not Android audio output.",
       "- Result contract: the base result keeps its approved poster, renders the real 3/2/1/0 balance digit over the printed default, and defers final video playback to the native renderer; this browser audit makes no native rendering claim.",
       "- Credit contract: the browser ledger shares one output identity across repeated Save/Share and simulated Pass expiry; a new video receives a new identity.",

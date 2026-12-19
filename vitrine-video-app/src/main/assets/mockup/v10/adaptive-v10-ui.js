@@ -35,6 +35,25 @@
     image.loading = "eager";
     image.decoding = "async";
   }
+  function setPosterEdgeSurface(surface, image) {
+    if (!surface || !image) return null;
+    surface.classList.add("adaptive-poster-edge-surface");
+    let extension = Array.from(surface.children).find((child) => child.classList.contains("adaptive-poster-edge-extension"));
+    if (!extension) {
+      extension = document.createElement("div");
+      extension.className = "adaptive-poster-edge-extension";
+      extension.setAttribute("aria-hidden", "true");
+      surface.insertBefore(extension, surface.firstChild);
+    }
+    const source = image.getAttribute("src") || image.currentSrc;
+    if (source) {
+      const safeSource = source.replace(/[\\"\\n\\r)]/g, "\\$&");
+      extension.style.setProperty("--adaptive-poster-edge-image", `url("${safeSource}")`);
+      extension.dataset.posterSource = source;
+    }
+    return extension;
+  }
+
   function applyRestoSourceRect(element, sourceRect, frameBox, naturalWidth, naturalHeight, scale, offsetX, offsetY) {
     if (!element) return;
     const [x, y, width, height] = sourceRect;
@@ -83,7 +102,7 @@
         frame: ".adaptive-result-poster-frame",
         image: ".adaptive-result-poster-image",
         controls: [
-          ["#result-play", [0.050, 0.235, 0.900, 0.365], [0.050, 0.235, 0.900, 0.365]],
+          ["#result-play", [0.397, 0.395, 0.205, 0.090], [0.397, 0.395, 0.205, 0.090]],
           /* Only the printed numeral is live; the surrounding “crédits”
              label and gift badge remain untouched from the approved artwork. */
           ["#credit-digit", [0.665, 0.650, 0.060, 0.045], [0.665, 0.650, 0.060, 0.045]],
@@ -127,6 +146,7 @@
       if (!frame || !image || !image.naturalWidth) return;
       const frameBox = frame.getBoundingClientRect();
       if (!frameBox.width || !frameBox.height) return;
+      setPosterEdgeSurface(frame.parentElement, image);
       const naturalWidth = image.naturalWidth || 831;
       const naturalHeight = image.naturalHeight || 1893;
       const objectFit = getComputedStyle(image).objectFit;
@@ -188,6 +208,7 @@
       back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
       headphones: '<path d="M3 13v-1a9 9 0 0 1 18 0v1M5 13h2v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm12 0h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2z"/>',
       audio: '<path d="M4 9h4l6-5v16l-6-5H4z"/><path d="M17 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12"/>',
+      whatsapp: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L4 20l1.1-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M9 8.6c.2-.5.5-.5.9-.5h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c.5 1 1.2 1.7 2.2 2.2l.6-.5c.2-.2.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.6c0 .4 0 .7-.5.9-2.3.9-6.2-2.8-7.1-5.1Z"/>',
     };
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -399,7 +420,7 @@
       const audio = p.controls.find((node) => node.id === "pres-hot-audio");
       if (audio) {
         audio.className = "adaptive-intro-poster-audio";
-        audio.replaceChildren();
+        audio.replaceChildren(icon("audio"), text("span", "Écouter l’audio", "Listen to the audio", "adaptive-poster-action-label"), icon("play"));
         audio.setAttribute("aria-label", document.documentElement.lang === "en" ? "Listen to the audio" : "Écouter l’audio");
         frame.appendChild(audio);
       }
@@ -411,7 +432,7 @@
       const next = p.controls.find((node) => node.id === "intro-next");
       if (next) {
         next.className = "adaptive-intro-poster-next";
-        next.replaceChildren();
+        next.replaceChildren(text("span", "Suivant", "Next", "adaptive-poster-action-label"), icon("arrow"));
         next.setAttribute("aria-label", document.documentElement.lang === "en" ? "Next" : "Suivant");
         frame.appendChild(next);
       }
@@ -732,7 +753,7 @@
     }else if(commercePosterFrame){
       if(audio){
         audio.className="adaptive-commerce-live-audio";
-        audio.replaceChildren();
+        audio.replaceChildren(icon("audio"),text("span","Écouter les explications","Listen to the explanations","adaptive-poster-action-label"),icon("play"));
         audio.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen to the explanations":"Écouter les explications");
         commercePosterFrame.appendChild(audio);
       }
@@ -742,7 +763,7 @@
       }
       if(next){
         next.className="adaptive-commerce-live-next";
-        next.replaceChildren();
+        next.replaceChildren(text("span","Suivant","Next","adaptive-poster-action-label"),icon("arrow"));
         next.setAttribute("aria-label",document.documentElement.lang==="en"?"Next":"Suivant");
         commercePosterFrame.appendChild(next);
       }
@@ -865,6 +886,7 @@
         next.style.setProperty("height","7%","important");
       }
       p.main.appendChild(frame);
+      setPosterEdgeSurface(p.main, poster);
     }
   }
 
@@ -881,7 +903,7 @@
     {id:"s-fin-abo",titleFr:"Fin du Pass simulé",titleEn:"Simulated Pass ended",subFr:"Les vidéos restent privées sur cet appareil. L’enregistrement ou le partage reste une action volontaire.",subEn:"Videos stay private on this device. Saving or sharing remains an intentional action.",actions:[["finabo-whatsapp","Partager volontairement","Share when you choose","arrow"],["finabo-abo","Voir les Pass simulés","View simulated passes","clock"],["finabo-save","Enregistrer volontairement","Save when you choose","arrow"],["finabo-restart","Recommencer","Start over","camera"]]},
     {id:"s-no-network",titleFr:"Connexion Internet requise",titleEn:"Internet connection required",subFr:"La vérification réseau est faite avant toute sortie. Tes prises et ta session restent conservées.",subEn:"Network is checked before any output. Your takes and session are kept.",actions:[["nn-retry","Vérifier à nouveau","Check again","signal"]],note:true},
     {id:"s-loading",titleFr:"Préparation du montage",titleEn:"Preparing the edit",subFr:"La progression réelle est affichée par l’écran natif du moteur. Aucun pourcentage n’est simulé ici.",subEn:"Real progress is shown by the native render screen. No percentage is simulated here.",actions:[],note:true},
-    {id:"s-result",titleFr:"Ta publicité est prête !",titleEn:"Your ad is ready!",subFr:"Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement.",subEn:"Watch the result. If you don't like it, you can start over for free.",actions:[["result-play","Lire l’aperçu privé","Play private preview","play"],["result-whatsapp","Partager la vidéo","Share your video","arrow"],["result-save","Enregistrer dans mon téléphone","Save to my phone","arrow"],["result-restart","Recommencer une nouvelle publicité · Gratuitement","Start a new ad · For free","camera"]]},
+    {id:"s-result",titleFr:"Ta publicité est prête !",titleEn:"Your ad is ready!",subFr:"Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement.",subEn:"Watch the result. If you don't like it, you can start over for free.",actions:[["result-play","Lire l’aperçu privé","Play private preview","play"],["result-whatsapp","Partager sur WhatsApp","Share on WhatsApp","whatsapp"],["result-save","Enregistrer dans mon téléphone","Save to my phone","arrow"],["result-restart","Recommencer une nouvelle publicité · Gratuitement","Start a new ad · For free","camera"]]},
   ];
   genericScreens.forEach(cfg=>{
     const p=pageFor(cfg.id,cfg.titleFr,cfg.titleEn,cfg.subFr,cfg.subEn,cfg.back,{fr:"Essais locaux · aucun paiement",en:"Local tests · no payment"},cfg.id==="s-no-network"?"signal":cfg.id.includes("result")?"play":"lock"); if(!p)return;
@@ -909,11 +931,11 @@
         restoreLocalizedImage(poster);
         frame.appendChild(poster);
       }
-      cfg.actions.forEach(([id,fr,en])=>{
+      cfg.actions.forEach(([id,fr,en,iconName])=>{
         const button=p.controls.find((node)=>node.id===id);
         if(!button)return;
         button.className="adaptive-result-hotspot";
-        button.replaceChildren();
+        button.replaceChildren(icon(iconName || "arrow"),text("span",fr,en,"adaptive-poster-action-label"));
         button.setAttribute("aria-label",document.documentElement.lang==="en"?en:fr);
         button.setAttribute("title",document.documentElement.lang==="en"?en:fr);
         frame.appendChild(button);
@@ -1083,14 +1105,14 @@
       const back=p.controls.find((node)=>node.id==="film-intro-back");
       if(back){
         back.className="adaptive-film-poster-back";
-        back.replaceChildren();
+        back.replaceChildren(icon("back"));
         back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
         frame.appendChild(back);
       }
       const start=p.controls.find((node)=>node.id==="film-intro-start");
       if(start){
         start.className="adaptive-film-poster-start";
-        start.replaceChildren();
+        start.replaceChildren(icon("camera"),text("span","Commencer à filmer","Start filming","adaptive-poster-action-label"));
         start.setAttribute("aria-label",document.documentElement.lang==="en"?"Start filming":"Commencer à filmer");
         frame.appendChild(start);
       }
@@ -1150,6 +1172,7 @@
       mascot.dataset.altFr=specialty==="coiffeuse"?"Référence Coiffeuse choisie, avec la coiffeuse, sa cliente et le salon":specialty==="estheticienne"?"Référence Esthéticienne choisie, avec l’esthéticienne, sa cliente et le décor de soin":"Référence Coiffeur choisie, avec la mascotte et le décor du salon";
       mascot.dataset.altEn=specialty==="coiffeuse"?"Selected Hairdresser reference with stylist, client and salon":specialty==="estheticienne"?"Selected Esthetician reference with esthetician, client and treatment room":"Selected Hairdresser reference with mascot and salon setting";
       restoreLocalizedImage(mascot);
+      setPosterEdgeSurface(main, mascot);
     }
     if(stage&&posterLayout){
       stage.style.setProperty("--poster-aspect",posterLayout.ratio);
@@ -1204,13 +1227,24 @@
     const beautyPresentationAudio=adaptiveQuery("#s-presentation-beaute #beaute-pres-hot");
     if(beautyPresentationAudio)beautyPresentationAudio.setAttribute("aria-label",english?"Listen to the explanations":"Écouter les explications");
     adaptiveQueryAll(".adaptive-option-photo").forEach(el=>el.setAttribute("aria-label",english?el.dataset.photoAltEn:el.dataset.photoAltFr));
+    [
+      "#s-intro .adaptive-intro-poster-image",
+      "#s-presentation-commerce .adaptive-commerce-poster-image",
+      "#s-presentation-resto .adaptive-resto-poster-image",
+      "#s-formats-resto .adaptive-resto-formats-image",
+      "#s-film-intro .adaptive-film-poster-image",
+      "#s-result .adaptive-result-poster-image",
+      "#s-montre .adaptive-template-poster-image",
+    ].forEach((selector) => {
+      const image = adaptiveQuery(selector);
+      if (image) restoreLocalizedImage(image);
+    });
     const introImage=adaptiveQuery("#s-intro .adaptive-official-intro-art img");
     if(introImage)restoreLocalizedImage(introImage);
-    const restoPoster=adaptiveQuery("#s-presentation-resto .adaptive-resto-poster-image");
-    if(restoPoster)restoreLocalizedImage(restoPoster);
-    const restoFormatsPoster=adaptiveQuery("#s-formats-resto .adaptive-resto-formats-image");
-    if(restoFormatsPoster)restoreLocalizedImage(restoFormatsPoster);
     refreshBeautyPresentation();
+    refreshRestoCoverLayout();
+    const montrePoster=adaptiveQuery("#s-montre .adaptive-template-poster-image");
+    if(montrePoster)setPosterEdgeSurface(montrePoster.closest(".adaptive-template-poster-viewport"),montrePoster);
     const templatePresenter=adaptiveQuery("#s-montre .adaptive-template-presenter");
     if(templatePresenter)templatePresenter.alt=english?templatePresenter.dataset.altEn:templatePresenter.dataset.altFr;
     const introAudio=adaptiveQuery("#s-intro #pres-hot-audio");
