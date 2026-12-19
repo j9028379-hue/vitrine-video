@@ -69,6 +69,28 @@ class V10AndroidBindingContractTest {
     }
 
     @Test
+    fun nativeReviewUsesLot16CompositionWithoutReplacingRealTakeOrRenderFlow() {
+        val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val recapBeforePlayer = activity.indexOf("body.addView(\n            revRecapBtn")
+        val playerAfterRecap = activity.indexOf("body.addView(playerFrame, playerLp)")
+
+        assertTrue(activity.contains("R.drawable.ic_review_clapper"))
+        assertTrue(activity.contains("R.drawable.ic_review_video"))
+        assertTrue(activity.contains("R.drawable.ic_review_refresh"))
+        assertTrue(activity.contains("LIRE LA CONSIGNE"))
+        assertTrue(activity.contains("PLAY INSTRUCTION"))
+        assertTrue(activity.contains("previsualisation/audio/vo-recap-scene1.mp3"))
+        assertTrue(activity.contains("previsualisation/audio/en/vo-recap-scene1.mp3"))
+        assertTrue(activity.contains("\"assets/audio/vo-recap-scene1.mp3\""))
+        assertTrue(activity.contains("\"assets/audio/en/vo-recap-scene1.mp3\""))
+        assertTrue(activity.contains("file = File(take.filePath)"))
+        assertTrue(activity.contains("guideAudioPlayer.pause()"))
+        assertTrue(recapBeforePlayer >= 0 && recapBeforePlayer < playerAfterRecap)
+        assertFalse(activity.contains("scenes/assets/video"))
+        assertFalse(activity.contains("exemple='1'"))
+    }
+
+    @Test
     fun candidateAllowsQaCapturesWithoutWeakeningNormalBuildProtectionOrExposingMockCheckout() {
         val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
         val bridge = repositoryFile("src/main/assets/mockup/v10/android-v10-bridge.js").readText()

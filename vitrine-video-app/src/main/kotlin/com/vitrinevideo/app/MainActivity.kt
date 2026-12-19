@@ -33,6 +33,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -371,6 +372,19 @@ class MainActivity : AppCompatActivity() {
             if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
         }
 
+    private fun gradientPillDrawable(
+        startHex: String,
+        endHex: String,
+        radiusDp: Int = 999,
+        strokeHex: String? = null
+    ): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.parseColor(startHex), Color.parseColor(endHex))
+    ).apply {
+        cornerRadius = dp(radiusDp).toFloat()
+        if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
+    }
+
     private fun buildLayout() {
         rootContainer = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#FFF9F6"))
@@ -685,26 +699,77 @@ class MainActivity : AppCompatActivity() {
         }
         scroll.addView(body)
 
+        // The title row mirrors the approved Lot 16 review composition: a small
+        // clapper, the title, and one decorative spark. These are native views so
+        // the real take remains the only media shown below.
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(4), dp(2), dp(8))
+        }
+        val clapper = ImageView(this).apply {
+            setImageResource(com.vitrinevideo.app.R.drawable.ic_review_clapper)
+            contentDescription = null
+        }
+        titleRow.addView(clapper, LinearLayout.LayoutParams(dp(57), dp(55)))
         revMainTitle = TextView(this).apply {
-            textSize = 23f
+            textSize = 29f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#0A1550"))
-            setPadding(0, dp(4), 0, dp(8))
+            gravity = Gravity.CENTER_VERTICAL
+            includeFontPadding = false
+            maxLines = 2
+            setPadding(dp(5), 0, dp(4), 0)
         }
-        body.addView(revMainTitle)
+        titleRow.addView(revMainTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val spark = TextView(this).apply {
+            text = "✳"
+            textSize = 28f
+            setTextColor(Color.parseColor("#FF6A00"))
+            includeFontPadding = false
+            contentDescription = null
+        }
+        titleRow.addView(spark, LinearLayout.LayoutParams(dp(30), ViewGroup.LayoutParams.WRAP_CONTENT))
+        body.addView(titleRow)
 
+        val summaryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = pillDrawable("#FFF0DC", radiusDp = 20)
+            setPadding(dp(14), dp(9), dp(9), dp(9))
+        }
+        val summaryIcon = ImageView(this).apply {
+            setImageResource(com.vitrinevideo.app.R.drawable.ic_review_video)
+            contentDescription = null
+        }
+        summaryRow.addView(summaryIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
         revSummaryText = TextView(this).apply {
             textSize = 14f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#172153"))
-            background = pillDrawable("#FFF0DC", radiusDp = 16)
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            gravity = Gravity.CENTER_VERTICAL
+            includeFontPadding = false
+            setPadding(dp(10), 0, dp(8), 0)
         }
-        body.addView(revSummaryText)
+        summaryRow.addView(revSummaryText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val aspectRatio = TextView(this).apply {
+            text = "9:16"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = pillDrawable("#E94E00")
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            includeFontPadding = false
+        }
+        summaryRow.addView(aspectRatio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        body.addView(summaryRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(12)
+        })
 
         // Responsive 9:16 Video Preview Card
         val playerFrame = FrameLayout(this).apply {
-            background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
+            background = pillDrawable("#030303", radiusDp = 22)
             clipToOutline = true
         }
         revTextureView = TextureView(this)
@@ -721,7 +786,7 @@ class MainActivity : AppCompatActivity() {
         }
         playerFrame.addView(
             revCenterPlayBtn,
-            FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER)
+            FrameLayout.LayoutParams(dp(72), dp(72), Gravity.CENTER)
         )
         val bottomControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -752,6 +817,22 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
+        revRecapBtn = Button(this).apply {
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = gradientPillDrawable("#FE8A03", "#FD4101")
+            isAllCaps = false
+            gravity = Gravity.CENTER
+            text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+            setOnClickListener { playSceneOneRecap() }
+            visibility = View.GONE
+        }
+        body.addView(
+            revRecapBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(4) }
+        )
+
         val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
         val playerLp = LinearLayout.LayoutParams(revW, revH).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -768,7 +849,12 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
             isAllCaps = false
-            setOnClickListener { mediaPlayer.replayWithSound() }
+            maxLines = 2
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            compoundDrawablePadding = dp(6)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_volume, 0, 0, 0)
+            setOnClickListener { replayReviewWithSound() }
         }
         revPauseBtn = Button(this).apply {
             textSize = 13f
@@ -776,32 +862,24 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
             isAllCaps = false
+            maxLines = 2
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             setOnClickListener { toggleReviewPlayPause() }
         }
         mediaRow.addView(revSoundBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         mediaRow.addView(revPauseBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         body.addView(mediaRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
 
-        revRecapBtn = Button(this).apply {
-            textSize = 13f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#111E52"))
-            background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
-            isAllCaps = false
-            text = if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
-            setOnClickListener { playSceneOneRecap() }
-            visibility = View.GONE
-        }
-        body.addView(
-            revRecapBtn,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
-        )
-
+        // Kept as an accessible, transient error/status surface. It is hidden in
+        // the approved state and becomes visible only when real playback fails.
         revValidationNote = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#3A4571"))
+            setTextColor(Color.parseColor("#8A2911"))
             gravity = Gravity.CENTER
-            setPadding(0, dp(10), 0, dp(4))
+            setPadding(dp(6), dp(8), dp(6), dp(4))
+            visibility = View.GONE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         body.addView(revValidationNote)
 
@@ -818,13 +896,15 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0A1550"))
             background = pillDrawable("#FFFFFF", "#F1E7E1")
             isAllCaps = false
+            compoundDrawablePadding = dp(8)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_refresh, 0, 0, 0)
             setOnClickListener { onRetakeCurrentScene() }
         }
         revNextBtn = Button(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = pillDrawable("#14265D")
+            background = gradientPillDrawable("#FF7900", "#EF4700")
             isAllCaps = false
             setOnClickListener { onAcceptCurrentScene() }
         }
@@ -1532,20 +1612,17 @@ class MainActivity : AppCompatActivity() {
         revMainTitle.text = if (fr()) "Regarde ta vidéo" else "Watch your video"
         val durSec = (take.durationUs / 1_000_000.0)
         revSummaryText.text = if (fr()) {
-            "Scène ${sceneIndex + 1} : ${spec.title} · Ta prise : ${"%.1f".format(durSec)} s · 9:16"
+            "Scène ${sceneIndex + 1} : ${spec.title} · Ta vidéo : ${"%.1f".format(durSec)} s"
         } else {
-            "Scene ${sceneIndex + 1}: ${spec.title} · Your take: ${"%.1f".format(durSec)} s · 9:16"
+            "Scene ${sceneIndex + 1}: ${spec.title} · Your video: ${"%.1f".format(durSec)} sec"
         }
-        revSoundBtn.text = if (fr()) "🔊 Revoir avec le son" else "🔊 Watch with sound"
-        revPauseBtn.text = if (fr()) "⏸ Pause" else "⏸ Pause"
+        revSoundBtn.text = if (fr()) "Revoir avec le son" else "Watch with sound"
+        revPauseBtn.text = if (fr()) "Pause" else "Pause"
         revRecapBtn.visibility = if (sceneIndex == 0) View.VISIBLE else View.GONE
-        revRecapBtn.text = if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
-        revValidationNote.text = if (fr()) {
-            "En continuant, tu valides cette prise."
-        } else {
-            "By continuing, you approve this take."
-        }
-        revRedoBtn.text = if (fr()) "↻ REFAIRE" else "↻ RETAKE"
+        revRecapBtn.text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+        revValidationNote.text = ""
+        revValidationNote.visibility = View.GONE
+        revRedoBtn.text = if (fr()) "REFAIRE" else "RETAKE"
         revNextBtn.text = if (isLast && com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
             if (fr()) "TERMINER LES 4 SCÈNES →" else "FINISH THE 4 SCENES →"
         } else if (isLast) {
@@ -1569,23 +1646,44 @@ class MainActivity : AppCompatActivity() {
                     }
                     revCenterPlayBtn.text = if (isPlaying) "⏸" else "▶"
                     revPauseBtn.text = if (isPlaying) {
-                        if (fr()) "⏸ Pause" else "⏸ Pause"
+                        "Pause"
                     } else {
-                        if (fr()) "▶ Lecture" else "▶ Play"
+                        if (fr()) "Lecture" else "Play"
                     }
                 }
 
                 override fun onPlaybackError(message: String) {
-                    revValidationNote.text = message
+                    android.util.Log.w("VitrineReview", "review playback error: $message")
+                    revValidationNote.text = if (fr()) {
+                        "Impossible de lire ta vidéo."
+                    } else {
+                        "Your video could not be played."
+                    }
+                    revValidationNote.visibility = View.VISIBLE
                 }
             }
         )
     }
 
     private fun toggleReviewPlayPause() {
+        // Lot 16 requires the real take and its scene-one instruction never to
+        // play together. Pausing is harmless when the recap is already stopped.
+        guideAudioPlayer.pause()
         mediaPlayer.togglePlayPause()
     }
 
+    private fun replayReviewWithSound() {
+        guideAudioPlayer.pause()
+        mediaPlayer.replayWithSound()
+    }
+
+    /**
+     * Lot 16 source mapping, kept as two explicit language variants:
+     * previsualisation/audio/vo-recap-scene1.mp3 (FR) and
+     * previsualisation/audio/en/vo-recap-scene1.mp3 (EN). The packaged native
+     * copies live under mockup/assets/audio and are byte-checked against the
+     * corresponding V10 files; no preview/example recording is used here.
+     */
     private fun sceneOneRecapAssetPath(): String = if (fr()) {
         "assets/audio/vo-recap-scene1.mp3"
     } else {
@@ -1609,7 +1707,12 @@ class MainActivity : AppCompatActivity() {
             }
             val state = guideAudioPlayer.play()
             if (state.errorMessage != null) {
-                revValidationNote.text = state.errorMessage
+                revValidationNote.text = if (fr()) {
+                    "Impossible de lire la consigne audio."
+                } else {
+                    "The audio instruction could not be played."
+                }
+                revValidationNote.visibility = View.VISIBLE
             }
         }
         updateRecapAudioButton(guideAudioPlayer.currentState())
@@ -1621,9 +1724,22 @@ class MainActivity : AppCompatActivity() {
                 val recapPath = GuideAudioController.normalizeAssetPath(sceneOneRecapAssetPath())
                 val isRecap = state.assetPath == recapPath
                 revRecapBtn.text = when {
-                    isRecap && state.isPlaying -> if (fr()) "⏸ PAUSE LE RÉCAPITULATIF" else "⏸ PAUSE RECAP"
-                    isRecap && state.isEnded -> if (fr()) "↻ RÉÉCOUTER LE RÉCAPITULATIF" else "↻ REPLAY THE RECAP"
-                    else -> if (fr()) "▶ ÉCOUTER LE RÉCAPITULATIF" else "▶ LISTEN TO THE RECAP"
+                    isRecap && state.isPlaying -> if (fr()) "PAUSE" else "PAUSE"
+                    isRecap && state.isEnded -> if (fr()) "REJOUER LA CONSIGNE" else "REPLAY INSTRUCTION"
+                    else -> if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+                }
+                revRecapBtn.background = if (isRecap && state.isPlaying) {
+                    gradientPillDrawable("#0B1650", "#14265D")
+                } else {
+                    gradientPillDrawable("#FE8A03", "#FD4101")
+                }
+                if (state.errorMessage != null) {
+                    revValidationNote.text = if (fr()) {
+                        "Impossible de lire la consigne audio."
+                    } else {
+                        "The audio instruction could not be played."
+                    }
+                    revValidationNote.visibility = View.VISIBLE
                 }
             }
         }
