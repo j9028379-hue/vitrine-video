@@ -794,69 +794,77 @@
     }
   });
 
-  // Rebuild the official “listen carefully” template-preparation composition
-  // from the approved standalone presenter crop and live, accessible controls.
-  // The flattened montre poster remains only in the package for provenance;
-  // it is never rendered as a full-screen image with invisible hit areas.
+  // Keep the exact official “Écoute bien” composition as the visual layer.
+  // The poster is flattened, so the changing audio state and navigation are
+  // rebuilt as opaque live controls over the printed controls; no transparent
+  // hotspot is used and the original IDs/listeners remain untouched.
   {
     const p=pageFor("s-montre","Écoute bien !","Listen carefully!","","","montre-back",null,null);
     if(p){
-      p.page.classList.add("adaptive-template-preview");
-      p.header.classList.add("adaptive-template-header");
-      const headerArt=p.header.querySelector(".adaptive-logo");
-      if(headerArt){
-        headerArt.src="assets/images/adaptive-crops/montre-header.webp";
-        headerArt.alt="Vitrine Vidéo";
-        headerArt.classList.add("adaptive-template-header-art");
-      }
-      // The approved header crop already contains the single printed back
-      // arrow. Keep the original button as a transparent hit target over it;
-      // never paint a second arrow beside the artwork.
-      if(p.back){
-        p.back.className="adaptive-template-back";
-        p.back.replaceChildren();
-        p.back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
-        p.back.setAttribute("title",document.documentElement.lang==="en"?"Back":"Retour");
-      }
+      p.page.classList.add("adaptive-template-preview","adaptive-template-poster-mode");
       p.main.replaceChildren();
-      const stage=document.createElement("section");
-      stage.className="adaptive-template-stage";
-      stage.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen carefully before continuing":"Écoute bien avant de continuer");
-      const presenter=document.createElement("img");
-      presenter.className="adaptive-template-presenter";
-      presenter.src="assets/images/adaptive-crops/montre-presenter.webp";
-      presenter.dataset.altFr="Le présentateur Vitrine Vidéo, à l’écoute";
-      presenter.dataset.altEn="Vitrine Video presenter listening attentively";
-      presenter.alt=document.documentElement.lang==="en"?presenter.dataset.altEn:presenter.dataset.altFr;
-      presenter.loading="eager";
-      presenter.decoding="async";
-      stage.appendChild(presenter);
-      const bubble=document.createElement("div");
-      bubble.className="adaptive-template-bubble";
-      bubble.appendChild(text("span","Écoute","Listen","adaptive-template-bubble-top"));
-      bubble.appendChild(text("strong","bien !","carefully!","adaptive-template-bubble-bottom"));
-      stage.appendChild(bubble);
-      p.main.appendChild(stage);
+      p.main.className="adaptive-scroll adaptive-template-poster-viewport";
+      const frame=document.createElement("section");
+      frame.className="adaptive-template-poster-frame";
+      frame.setAttribute("aria-label",document.documentElement.lang==="en"?"Listen carefully before continuing":"Écoute bien avant de continuer");
+      const poster=p.stash.querySelector("img.presentation-img");
+      if(poster){
+        poster.hidden=false;
+        poster.className="adaptive-template-poster-image";
+        restoreLocalizedImage(poster);
+        frame.appendChild(poster);
+      }
+      const back=p.back;
+      if(back){
+        back.className="adaptive-template-poster-back";
+        back.replaceChildren(icon("back"));
+        back.setAttribute("aria-label",document.documentElement.lang==="en"?"Back":"Retour");
+        back.setAttribute("title",document.documentElement.lang==="en"?"Back":"Retour");
+        frame.appendChild(back);
+      }
       const listen=p.controls.find(x=>x.id==="montre-hot");
       if(listen){
         listen.classList.remove("presentation-hot","res-hot");
         normalizeAdaptiveControl(listen);
-        listen.classList.add("adaptive-primary","adaptive-template-listen");
+        listen.classList.add("adaptive-primary","adaptive-template-poster-audio");
         listen.dataset.audioBinding="selected-format-voice";
         listen.dataset.audioFormat=state.format||"";
-        listen.replaceChildren(icon("audio"),text("span","Lire la consigne","Play instruction"));
-        p.footer.appendChild(listen);
+        listen.style.setProperty("position","absolute","important");
+        listen.style.setProperty("inset","auto","important");
+        listen.style.setProperty("top","72.5%","important");
+        listen.style.setProperty("left","8%","important");
+        listen.style.setProperty("right","8%","important");
+        listen.style.setProperty("width","auto","important");
+        listen.style.setProperty("height","11.8%","important");
+        listen.replaceChildren(icon("audio"),text("span","Écouter","Listen"));
+        frame.appendChild(listen);
       }
-      addTrack(p.controls.find(x=>x.id==="montre-track"),p.footer);
+      const track=p.controls.find(x=>x.id==="montre-track");
+      if(track){
+        track.classList.add("adaptive-audio","adaptive-template-poster-track");
+        normalizeAdaptiveControl(track);
+        track.style.setProperty("position","absolute","important");
+        track.style.setProperty("inset","auto","important");
+        track.style.setProperty("top","72.5%","important");
+        track.style.setProperty("left","8%","important");
+        track.style.setProperty("right","8%","important");
+        track.style.setProperty("width","auto","important");
+        track.style.setProperty("height","11.8%","important");
+        frame.appendChild(track);
+      }
       const next=p.controls.find(x=>x.id==="montre-next");
       if(next){
-        addAction(next,p.footer,"adaptive-secondary",{fr:"Suivant",en:"Next"});
-        next.style.setProperty("position","relative","important");
-        next.style.setProperty("z-index","1","important");
-        next.style.setProperty("width","78%","important");
-        next.style.setProperty("margin-left","auto","important");
-        next.style.setProperty("margin-right","auto","important");
+        addAction(next,frame,"adaptive-secondary",{fr:"Suivant",en:"Next"});
+        next.classList.add("adaptive-template-poster-next");
+        next.style.setProperty("position","absolute","important");
+        next.style.setProperty("inset","auto","important");
+        next.style.setProperty("top","84.7%","important");
+        next.style.setProperty("left","18%","important");
+        next.style.setProperty("right","18%","important");
+        next.style.setProperty("width","auto","important");
+        next.style.setProperty("height","7%","important");
       }
+      p.main.appendChild(frame);
     }
   }
 

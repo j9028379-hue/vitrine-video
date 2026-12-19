@@ -9,7 +9,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -24,7 +24,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -67,16 +67,16 @@
           }
         ],
         "viewport": {
-          "x": 0.498321533203125,
-          "y": 0.99664306640625,
-          "width": 319.00335693359375,
-          "height": 638.0067138671875
+          "x": 0.631622314453125,
+          "y": 1.26324462890625,
+          "width": 318.73675537109375,
+          "height": 637.4735107421875
         },
         "frame": {
-          "x": 0.498321533203125,
-          "y": 0.99664306640625,
-          "width": 319.00335693359375,
-          "height": 638.0067138671875
+          "x": 0.631622314453125,
+          "y": 1.26324462890625,
+          "width": 318.73675537109375,
+          "height": 637.4735107421875
         },
         "scrollHeight": 640,
         "clientHeight": 640,
@@ -109,7 +109,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -124,7 +124,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -167,16 +167,16 @@
           }
         ],
         "viewport": {
-          "x": 0.7102203369140625,
-          "y": 1.578277587890625,
-          "width": 358.57958984375,
-          "height": 796.843505859375
+          "x": 0.70880126953125,
+          "y": 1.575103759765625,
+          "width": 358.5823974609375,
+          "height": 796.849853515625
         },
         "frame": {
-          "x": 0.7102203369140625,
-          "y": 1.578277587890625,
-          "width": 358.57958984375,
-          "height": 796.843505859375
+          "x": 0.70880126953125,
+          "y": 1.575103759765625,
+          "width": 358.5823974609375,
+          "height": 796.849853515625
         },
         "scrollHeight": 800,
         "clientHeight": 800,
@@ -209,7 +209,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:42669/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -224,7 +224,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:42669/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -267,16 +267,16 @@
           }
         ],
         "viewport": {
-          "x": 0.847747802734375,
-          "y": 1.83746337890625,
-          "width": 428.30450439453125,
-          "height": 928.3250732421875
+          "x": 0.847625732421875,
+          "y": 1.837158203125,
+          "width": 428.30474853515625,
+          "height": 928.32568359375
         },
         "frame": {
-          "x": 0.847747802734375,
-          "y": 1.83746337890625,
-          "width": 428.30450439453125,
-          "height": 928.3250732421875
+          "x": 0.847625732421875,
+          "y": 1.837158203125,
+          "width": 428.30474853515625,
+          "height": 928.32568359375
         },
         "scrollHeight": 932,
         "clientHeight": 932,
@@ -309,7 +309,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -324,7 +324,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -367,16 +367,16 @@
           }
         ],
         "viewport": {
-          "x": 0.630523681640625,
-          "y": 1.26104736328125,
-          "width": 318.73895263671875,
-          "height": 637.4779052734375
+          "x": 0.630828857421875,
+          "y": 1.26165771484375,
+          "width": 318.73834228515625,
+          "height": 637.4766845703125
         },
         "frame": {
-          "x": 0.630523681640625,
-          "y": 1.26104736328125,
-          "width": 318.73895263671875,
-          "height": 637.4779052734375
+          "x": 0.630828857421875,
+          "y": 1.26165771484375,
+          "width": 318.73834228515625,
+          "height": 637.4766845703125
         },
         "scrollHeight": 640,
         "clientHeight": 640,
@@ -409,7 +409,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -424,7 +424,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -467,16 +467,16 @@
           }
         ],
         "viewport": {
-          "x": 0.7106170654296875,
-          "y": 1.579132080078125,
-          "width": 358.5787353515625,
-          "height": 796.841796875
+          "x": 0.7094573974609375,
+          "y": 1.576568603515625,
+          "width": 358.5810546875,
+          "height": 796.846923828125
         },
         "frame": {
-          "x": 0.7106170654296875,
-          "y": 1.579132080078125,
-          "width": 358.5787353515625,
-          "height": 796.841796875
+          "x": 0.7094573974609375,
+          "y": 1.576568603515625,
+          "width": 358.5810546875,
+          "height": 796.846923828125
         },
         "scrollHeight": 800,
         "clientHeight": 800,
@@ -509,7 +509,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:42669/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -524,7 +524,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:42669/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -567,16 +567,16 @@
           }
         ],
         "viewport": {
-          "x": 0.84844970703125,
-          "y": 1.838958740234375,
-          "width": 428.3031005859375,
-          "height": 928.322021484375
+          "x": 0.84716796875,
+          "y": 1.836212158203125,
+          "width": 428.3056640625,
+          "height": 928.32763671875
         },
         "frame": {
-          "x": 0.84844970703125,
-          "y": 1.838958740234375,
-          "width": 428.3031005859375,
-          "height": 928.322021484375
+          "x": 0.84716796875,
+          "y": 1.836212158203125,
+          "width": 428.3056640625,
+          "height": 928.32763671875
         },
         "scrollHeight": 932,
         "clientHeight": 932,

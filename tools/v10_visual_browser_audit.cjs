@@ -16,6 +16,7 @@ const chromiumPackage = require("@sparticuz/chromium");
 const root = path.resolve(__dirname, "../vitrine-video-app/src/main/assets/mockup/v10");
 const output = path.resolve(__dirname, "../docs/evidence/v10-adaptive-browser");
 const sizes = [
+  { id: "small", width: 320, height: 640 },
   { id: "compact", width: 360, height: 800 },
   { id: "large", width: 430, height: 932 },
 ];
@@ -216,16 +217,27 @@ async function main() {
         assert.deepEqual(await page.locator("#s-formats-commerce .adaptive-option-title").allInnerTexts(), language === "fr"
           ? ["Présente tes produits", "Montre tes nouveaux articles", "Montre comment utiliser ton produit", "Mets en avant tes promotions"]
           : ["Present your products", "Show your new arrivals", "Show how to use your product", "Feature your promotions"]);
+        if (size.id === "small") {
+          const commerceScroll = page.locator("#s-formats-commerce .adaptive-scroll");
+          const commerceScrollState = await commerceScroll.evaluate((node) => ({ scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }));
+          if (commerceScrollState.scrollHeight > commerceScrollState.clientHeight + 1) {
+            await commerceScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+            await snap("formats-commerce-bottom");
+            assert.equal(await page.locator('#s-formats-commerce [data-format="t4"]').isVisible(), true, "Commerce T4 remains reachable by explicit scroll on 320×640");
+            await commerceScroll.evaluate((node) => { node.scrollTop = 0; });
+          }
+        }
         await page.locator('#s-formats-commerce [data-format="t2"]').click();
         await snap("montre");
-        assert.ok(await page.locator("#s-montre .adaptive-template-presenter").evaluate((image) => image.complete && image.naturalWidth > 0));
-        assert.ok(await page.locator("#s-montre .adaptive-template-header-art").evaluate((image) => image.complete && image.naturalWidth > 0));
+        assert.ok(await page.locator("#s-montre .adaptive-template-poster-image").evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "montre-en.webp" : "montre.webp"), language), "Écoute bien keeps the exact localized official poster");
+        assert.equal(await page.locator("#s-montre .adaptive-template-poster-frame").evaluate((frame) => { const image = frame.querySelector(".adaptive-template-poster-image"); const box = frame.getBoundingClientRect(); return image && box.width > 0 && box.height > 0 && getComputedStyle(image).objectFit === "contain"; }), true, "Écoute bien uses one proportional poster frame");
         const montreListenBox = await page.locator("#montre-hot").boundingBox();
         const montreNextBox = await page.locator("#montre-next").boundingBox();
         assert.ok(montreListenBox && montreNextBox && montreNextBox.y - (montreListenBox.y + montreListenBox.height) <= 42, "Écoute bien keeps the validated compact gap without a white band");
         const montreNextBefore = montreNextBox;
         await page.locator("#montre-hot").click();
         await page.waitForFunction(() => document.querySelector("#montre-track")?.hidden === false, null, { timeout: 10000 });
+        assert.equal(await page.locator("#montre-hot").isHidden(), true, "Écoute bien hides the live listen control while playing");
         const montreNextDuring = await page.locator("#montre-next").boundingBox();
         assert.ok(montreNextBefore && montreNextDuring && Math.abs(montreNextBefore.y - montreNextDuring.y) < 1, "template Next stays fixed when audio starts");
         await page.waitForFunction((needle) => window.__auditAudios.some((candidate) => candidate.currentSrc.includes(needle) && Number.isFinite(candidate.duration) && candidate.duration > 0), "vo-montre-t2.mp3", { timeout: 15000 });
@@ -245,11 +257,12 @@ async function main() {
         await snap("questions-top");
         const inputs = page.locator("#s-questions .field:not([hidden]) input");
         for (let index = 0; index < await inputs.count(); index++) await inputs.nth(index).fill(`Visual ${index + 1}`);
-        await page.setViewportSize({ width: size.width, height: size.id === "compact" ? 420 : 560 });
+        const reducedHeight = size.id === "small" ? 360 : size.id === "compact" ? 420 : 560;
+        await page.setViewportSize({ width: size.width, height: reducedHeight });
         await inputs.last().focus();
         await inputs.last().scrollIntoViewIfNeeded();
         const inputBox = await inputs.last().boundingBox();
-        assert.ok(inputBox && inputBox.y >= 0 && inputBox.y + inputBox.height <= (size.id === "compact" ? 420 : 560), "focused question stays visible in reduced-height viewport");
+        assert.ok(inputBox && inputBox.y >= 0 && inputBox.y + inputBox.height <= reducedHeight, "focused question stays visible in reduced-height viewport");
         await page.setViewportSize({ width: size.width, height: size.height });
         await page.locator("#questions-next").click();
         assert.equal(await activeId(), "s-guide-intro");
@@ -366,8 +379,8 @@ async function main() {
     const report = [
       "# V10 responsive browser live-control audit", "",
       "- Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.",
-      "- Viewports: compact 360×800 CSS px and large 430×932 CSS px.",
-      "- Languages: French and English at both sizes.",
+      "- Viewports: small 320×640, compact 360×800 and large 430×932 CSS px.",
+      "- Languages: French and English at all three sizes.",
       "- Contract: approved artwork and compositions remain in place, but actions are rebuilt as visible HTML controls; Restauration formats use the contained official planche plus four painted live buttons, never transparent hitboxes. No new showcase cards replace the validated presentation screens.",
       "- Audio contract: localized browser media files are loaded and allowed to reach a natural ended event at 8× playback for evidence; this proves the browser simulation only, not Android audio output.",
       "- Result contract: the base result keeps its approved poster, renders the real 3/2/1/0 balance digit over the printed default, and defers final video playback to the native renderer; this browser audit makes no native rendering claim.",

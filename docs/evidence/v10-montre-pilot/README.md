@@ -3,7 +3,7 @@
 Statut : prêt pour accord visuel du fondateur. Ce dossier ne modifie pas les autres familles d’écrans.
 
 - Référence exacte : `vitrine-video-app/src/main/assets/mockup/v10/assets/images/montre.webp` et `assets/images/en/montre-en.webp`.
-- Candidate : reconstruction HTML/CSS avec `montre-header.webp`, `montre-presenter.webp`, vrais boutons `montre-hot`, `montre-track` et `montre-next`.
+- Candidate : composition officielle localisée affichée proportionnellement avec de vrais contrôles opaques `montre-hot`, `montre-track` et `montre-next` couvrant les commandes imprimées ; aucun hotspot transparent.
 - Modèle sélectionné pour le pilote : Commerce T2.
 - Voix existantes utilisées : `vo-montre-t2.mp3` FR/EN, sans génération de ressource.
 - États capturés : avant, pendant et après lecture naturelle (`audio.ended`).

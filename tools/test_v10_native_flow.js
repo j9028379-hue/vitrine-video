@@ -579,9 +579,10 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.equal(commerceFormats.querySelectorAll(".adaptive-option").length, 4, "commerce cards must remain individually interactive");
     assert.ok(document.querySelector("#s-guide-intro .guide-intro-speaker"), "guide intro must preserve the official orange speaker symbol");
     assert.equal(document.querySelector("#s-guide-intro .adaptive-guide-presenter"), null, "guide intro must not replace its official audio symbol with a presenter photo");
-    assert.ok(document.querySelector("#s-montre .adaptive-template-presenter"), "template preparation must use approved standalone presenter artwork");
-    assert.ok(document.querySelector("#s-montre #montre-hot") && document.querySelector("#s-montre #montre-next"), "template preparation must retain its real listen and next actions");
-    assert.equal(document.querySelector("#s-montre .presentation-img").closest(".adaptive-media-stash") != null, true, "the flattened poster may be retained for provenance but must remain in the hidden asset stash");
+    const montrePoster = document.querySelector("#s-montre .adaptive-template-poster-image");
+    assert.ok(montrePoster && !montrePoster.hidden && montrePoster.closest(".adaptive-template-poster-frame"), "template preparation must keep the exact official poster in its proportional frame");
+    assert.ok(document.querySelector("#s-montre #montre-hot") && document.querySelector("#s-montre #montre-track") && document.querySelector("#s-montre #montre-next"), "template preparation must retain real listen, player and next actions");
+    assert.equal(montrePoster.closest(".adaptive-media-stash"), null, "the official poster must be the visible visual layer, not a hidden-only provenance asset");
     assert.ok(document.querySelector("#s-film-intro .adaptive-film-poster-image"), "filming setup must use the approved localized poster visual");
     assert.ok(document.querySelector("#s-film-intro #film-intro-back") && document.querySelector("#s-film-intro #film-intro-start"), "filming setup must retain its real back and start controls");
     assert.ok(document.querySelector("#s-abo-choix .adaptive-pass-option") && !document.querySelector("#s-abo-choix .adaptive-hero img"), "Pass options must remain live controls and must not display a flattened mockup");

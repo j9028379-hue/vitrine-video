@@ -4,13 +4,13 @@ Captures navigateur Playwright/Chromium, même viewport pour chaque paire, éche
 
 ## Préparation du gabarit — avant les questions
 
-La référence est l’illustration officielle localisée (`montre.webp` / `en/montre-en.webp`) affichée à la taille du viewport. La candidate reconstruit l’interface avec des éléments HTML, l’en-tête officiel isolé et le crop du présentateur extrait de l’illustration d’origine; l’image complète et ses zones ne sont pas rendues dans l’interface.
+La référence et la candidate utilisent l’illustration officielle localisée (`montre.webp` / `en/montre-en.webp`) avec le même facteur proportionnel. La candidate garde cette composition comme couche visuelle et couvre uniquement les commandes imprimées avec de vrais contrôles HTML opaques : audio, lecteur et Suivant. L’image n’est pas une surface interactive et aucun hotspot transparent ne la remplace.
 
 | Langue / taille | Référence officielle | Candidate | Observation visuelle |
 |---|---|---|---|
-| FR · compacte 360×800 | [Référence](reference-compact-fr-montre.png) | [Candidate](compact-fr-montre.png) | En-tête officiel, présentateur en posture d’écoute, bulle « Écoute bien ! », commande audio orange et Suivant présents. Le fond photo détaillé, les traits d’emphase et les flèches décoratives du poster restent différents; les contrôles sont de vrais boutons. |
-| EN · compacte 360×800 | [Reference](reference-compact-en-montre.png) | [Candidate](compact-en-montre.png) | Même composition et localisation EN; commande Listen et Next utilisables. Les éléments décoratifs intégrés à l’image source ne sont pas reproduits comme fausses zones tactiles. |
-| FR · large 430×932 | [Référence](reference-large-fr-montre.png) | [Candidate](large-fr-montre.png) | Le crop du présentateur et les contrôles restent dans le viewport; la composition s’étire en hauteur selon le grand format. L’arrière-plan détaillé et les flèches restent une différence connue. |
+| FR · compacte 360×800 | [Référence](reference-compact-fr-montre.png) | [Candidate](compact-fr-montre.png) | Composition officielle, bulle, audio et Suivant conservés; les contrôles live couvrent les commandes imprimées sans hitbox transparente. La typographie de l’état lecteur reste la différence dynamique documentée. |
+| EN · compacte 360×800 | [Reference](reference-compact-en-montre.png) | [Candidate](compact-en-montre.png) | Même composition et localisation EN; les contrôles Listen, lecteur et Next sont opaques, réels et utilisables. Les éléments décoratifs intégrés à l’image source ne sont pas traités comme zones tactiles. |
+| FR · large 430×932 | [Référence](reference-large-fr-montre.png) | [Candidate](large-fr-montre.png) | La composition officielle reste proportionnelle dans le viewport; les contrôles live couvrent les commandes imprimées et restent accessibles. La typographie de l’état dynamique du lecteur reste une différence attendue. |
 | EN · large 430×932 | [Reference](reference-large-en-montre.png) | [Candidate](large-en-montre.png) | Texte EN ajusté sans débordement; commandes visibles et voice-over EN vérifié au clic. Différence décorative du fond signalée ci-dessus. |
 
 ## Guide avant tournage — symbole audio orange

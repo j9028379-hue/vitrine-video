@@ -1,17 +1,71 @@
 # V10 responsive browser live-control audit
 
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
-- Viewports: compact 360×800 CSS px and large 430×932 CSS px.
-- Languages: French and English at both sizes.
+- Viewports: small 320×640, compact 360×800 and large 430×932 CSS px.
+- Languages: French and English at all three sizes.
 - Contract: approved artwork and compositions remain in place, but actions are rebuilt as visible HTML controls; Restauration formats use the contained official planche plus four painted live buttons, never transparent hitboxes. No new showcase cards replace the validated presentation screens.
 - Audio contract: localized browser media files are loaded and allowed to reach a natural ended event at 8× playback for evidence; this proves the browser simulation only, not Android audio output.
 - Result contract: the base result keeps its approved poster, renders the real 3/2/1/0 balance digit over the printed default, and defers final video playback to the native renderer; this browser audit makes no native rendering claim.
 - Credit contract: the browser ledger shares one output identity across repeated Save/Share and simulated Pass expiry; a new video receives a new identity.
-- Screenshot files: 104
+- Screenshot files: 158
 - JavaScript errors: 0
 - Essential failed requests: 0
 
 ## Screenshots
+- [small-fr-intro.png](./small-fr-intro.png)
+- [small-fr-sector.png](./small-fr-sector.png)
+- [small-fr-formats-commerce.png](./small-fr-formats-commerce.png)
+- [small-fr-formats-commerce-bottom.png](./small-fr-formats-commerce-bottom.png)
+- [small-fr-montre.png](./small-fr-montre.png)
+- [small-fr-questions-top.png](./small-fr-questions-top.png)
+- [small-fr-scene-1-guide.png](./small-fr-scene-1-guide.png)
+- [small-fr-film-intro.png](./small-fr-film-intro.png)
+- [small-fr-presentation-resto.png](./small-fr-presentation-resto.png)
+- [small-fr-formats-resto.png](./small-fr-formats-resto.png)
+- [small-fr-presentation-beaute-coiffeur.png](./small-fr-presentation-beaute-coiffeur.png)
+- [small-fr-presentation-beaute-coiffeuse.png](./small-fr-presentation-beaute-coiffeuse.png)
+- [small-fr-presentation-beaute-estheticienne.png](./small-fr-presentation-beaute-estheticienne.png)
+- [small-fr-abonnement.png](./small-fr-abonnement.png)
+- [small-fr-pays.png](./small-fr-pays.png)
+- [small-fr-abo-choix.png](./small-fr-abo-choix.png)
+- [small-fr-payer.png](./small-fr-payer.png)
+- [small-fr-no-network.png](./small-fr-no-network.png)
+- [small-fr-loading.png](./small-fr-loading.png)
+- [small-fr-result-credits-3.png](./small-fr-result-credits-3.png)
+- [small-fr-result-credits-2.png](./small-fr-result-credits-2.png)
+- [small-fr-result-credits-1.png](./small-fr-result-credits-1.png)
+- [small-fr-result-credits-0.png](./small-fr-result-credits-0.png)
+- [small-fr-result.png](./small-fr-result.png)
+- [small-fr-result-express.png](./small-fr-result-express.png)
+- [small-fr-result-pro.png](./small-fr-result-pro.png)
+- [small-fr-fin-abo.png](./small-fr-fin-abo.png)
+- [small-en-intro.png](./small-en-intro.png)
+- [small-en-sector.png](./small-en-sector.png)
+- [small-en-formats-commerce.png](./small-en-formats-commerce.png)
+- [small-en-formats-commerce-bottom.png](./small-en-formats-commerce-bottom.png)
+- [small-en-montre.png](./small-en-montre.png)
+- [small-en-questions-top.png](./small-en-questions-top.png)
+- [small-en-scene-1-guide.png](./small-en-scene-1-guide.png)
+- [small-en-film-intro.png](./small-en-film-intro.png)
+- [small-en-presentation-resto.png](./small-en-presentation-resto.png)
+- [small-en-formats-resto.png](./small-en-formats-resto.png)
+- [small-en-presentation-beaute-coiffeur.png](./small-en-presentation-beaute-coiffeur.png)
+- [small-en-presentation-beaute-coiffeuse.png](./small-en-presentation-beaute-coiffeuse.png)
+- [small-en-presentation-beaute-estheticienne.png](./small-en-presentation-beaute-estheticienne.png)
+- [small-en-abonnement.png](./small-en-abonnement.png)
+- [small-en-pays.png](./small-en-pays.png)
+- [small-en-abo-choix.png](./small-en-abo-choix.png)
+- [small-en-payer.png](./small-en-payer.png)
+- [small-en-no-network.png](./small-en-no-network.png)
+- [small-en-loading.png](./small-en-loading.png)
+- [small-en-result-credits-3.png](./small-en-result-credits-3.png)
+- [small-en-result-credits-2.png](./small-en-result-credits-2.png)
+- [small-en-result-credits-1.png](./small-en-result-credits-1.png)
+- [small-en-result-credits-0.png](./small-en-result-credits-0.png)
+- [small-en-result.png](./small-en-result.png)
+- [small-en-result-express.png](./small-en-result-express.png)
+- [small-en-result-pro.png](./small-en-result-pro.png)
+- [small-en-fin-abo.png](./small-en-fin-abo.png)
 - [compact-fr-intro.png](./compact-fr-intro.png)
 - [compact-fr-sector.png](./compact-fr-sector.png)
 - [compact-fr-formats-commerce.png](./compact-fr-formats-commerce.png)
@@ -118,6 +172,32 @@
 - [large-en-fin-abo.png](./large-en-fin-abo.png)
 
 ## Route checks
+- small/fr: s-film-intro live controls=2
+- small/fr: s-presentation-resto live controls=3
+- small/fr: s-formats-resto live controls=5
+- small/fr: s-abonnement live controls=4
+- small/fr: s-pays live controls=16
+- small/fr: s-abo-choix live controls=5
+- small/fr: s-payer live controls=2
+- small/fr: s-no-network live controls=1
+- small/fr: s-loading live controls=0
+- small/fr: s-result live controls=4
+- small/fr: s-result-express live controls=4
+- small/fr: s-result-pro live controls=4
+- small/fr: s-fin-abo live controls=4
+- small/en: s-film-intro live controls=2
+- small/en: s-presentation-resto live controls=3
+- small/en: s-formats-resto live controls=5
+- small/en: s-abonnement live controls=4
+- small/en: s-pays live controls=16
+- small/en: s-abo-choix live controls=5
+- small/en: s-payer live controls=2
+- small/en: s-no-network live controls=1
+- small/en: s-loading live controls=0
+- small/en: s-result live controls=4
+- small/en: s-result-express live controls=4
+- small/en: s-result-pro live controls=4
+- small/en: s-fin-abo live controls=4
 - compact/fr: s-film-intro live controls=2
 - compact/fr: s-presentation-resto live controls=3
 - compact/fr: s-formats-resto live controls=5

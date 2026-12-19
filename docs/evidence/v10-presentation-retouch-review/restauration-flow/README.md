@@ -8,10 +8,10 @@ Cette série vérifie le parcours réel depuis le secteur Restauration, en fran�
 
 1. **Présentation** : `presentation-resto.webp` ou `presentation-resto-en.webp` reste visible dans `.adaptive-resto-poster-frame`. Aucun doublon `.adaptive-showcase-card` n'est ajouté.
 2. **Audio** : la voix existante `vo-secteur-resto.mp3` ou `assets/audio/en/vo-secteur-resto.mp3` est demandée par le bouton Écouter ; le lecteur réel et le bouton Suivant restent à des emplacements stables.
-3. **Formats** : `formats-resto.webp` ou `formats-resto-en.webp` reste la composition visuelle officielle. Quatre boutons réels `r1` à `r4` fournissent les hit targets et les libellés accessibles ; ils sont transparents pour ne pas peindre une seconde CTA sur l'image.
+3. **Formats** : `formats-resto.webp` ou `formats-resto-en.webp` reste la composition visuelle officielle. Quatre boutons réels `r1` à `r4` couvrent les boutons imprimés avec des labels/flèches visibles et accessibles ; aucun hit target transparent n'est utilisé.
 4. **Cadrage compact** : à `320×640`, le cadrage conserve l'en-tête et les quatre choix ; la marge décorative basse peut sortir du cadre, sans masquer un format ni son hit target.
 5. **Sélection** : chaque hit target mène à `s-montre` avec le bon `state.format` (`r1`, `r2`, `r3`, `r4`).
-6. **Écoute bien** : l'écran `s-montre` conserve volontairement sa reconstruction live depuis les crops `montre-header.webp` et `montre-presenter.webp` ; le poster aplati `montre.webp` reste une provenance cachée.
+6. **Écoute bien** : l'écran `s-montre` conserve maintenant la composition officielle localisée `montre.webp` / `montre-en.webp` avec un facteur proportionnel ; les contrôles audio, lecteur et Suivant sont des éléments DOM opaques alignés sur les commandes imprimées.
 7. **Masques** : aucun masque de pointeur ni bouton visuel de remplacement n'est ajouté sur la planche Restauration ; les pointeurs et CTA imprimés restent ceux de la référence officielle.
 
 ## Captures

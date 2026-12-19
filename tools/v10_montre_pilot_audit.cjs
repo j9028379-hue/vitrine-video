@@ -50,7 +50,7 @@ function startStaticServer() {
 async function captureReference(page, baseUrl, language, size) {
   const source = language === "en" ? "assets/images/en/montre-en.webp" : "assets/images/montre.webp";
   await page.setViewportSize({ width: size.width, height: size.height });
-  await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}img{display:block;width:100vw;height:100vh;object-fit:cover;object-position:center top}</style></head><body><img id="reference" src="${baseUrl}/${source}" alt=""></body></html>`);
+  await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#F6F5F1}img{display:block;width:100vw;height:100vh;object-fit:contain;object-position:center top;background:#F6F5F1}</style></head><body><img id="reference" src="${baseUrl}/${source}" alt=""></body></html>`);
   await page.locator("#reference").evaluate((image) => image.decode());
   const file = `${language}-${size.id}-reference.png`;
   await page.screenshot({ path: path.join(output, file), animations: "disabled" });
@@ -158,7 +158,7 @@ async function main() {
       "Statut : prêt pour accord visuel du fondateur. Ce dossier ne modifie pas les autres familles d’écrans.",
       "",
       "- Référence exacte : `vitrine-video-app/src/main/assets/mockup/v10/assets/images/montre.webp` et `assets/images/en/montre-en.webp`.",
-      "- Candidate : reconstruction HTML/CSS avec `montre-header.webp`, `montre-presenter.webp`, vrais boutons `montre-hot`, `montre-track` et `montre-next`.",
+      "- Candidate : composition officielle localisée affichée proportionnellement avec de vrais contrôles opaques `montre-hot`, `montre-track` et `montre-next` couvrant les commandes imprimées ; aucun hotspot transparent.",
       "- Modèle sélectionné pour le pilote : Commerce T2.",
       "- Voix existantes utilisées : `vo-montre-t2.mp3` FR/EN, sans génération de ressource.",
       "- États capturés : avant, pendant et après lecture naturelle (`audio.ended`).",
