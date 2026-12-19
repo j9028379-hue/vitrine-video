@@ -316,41 +316,40 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 /* Restauration formats: keep the official four-card planche intact and put
    four separate, accessible hit controls over its printed Choisir buttons. */
 #s-formats-resto > .adaptive-page.adaptive-resto-formats-poster-mode { display:block; overflow:hidden; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:hidden; margin:0; padding:0!important; background:#fff; }
-/* Use the same VX cover treatment for the four-model planche: the source stays
-   proportional and the decorative lower margin absorbs the small vertical crop. */
-#s-formats-resto .adaptive-resto-formats-frame { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; transform:none; background:#fff; }
-#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center top; }
+#s-formats-resto .adaptive-resto-formats-viewport { position:absolute; inset:0; overflow:auto; margin:0; padding:0!important; background:#fff; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:#F45100 transparent; }
+/* Contain the approved planche instead of cropping its bottom. The complete
+   artwork is therefore visible on a 320×640 phone; the viewport remains
+   scrollable for devices shorter than the source composition. */
+#s-formats-resto .adaptive-resto-formats-frame { position:relative; width:100%; min-width:100%; height:100%; min-height:100%; overflow:hidden; transform:none; background:#fff; }
+#s-formats-resto .adaptive-resto-formats-image { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:contain; object-position:center top; background:#fff; }
 #s-formats-resto .adaptive-resto-formats-back,
 #s-formats-resto .adaptive-resto-format-hit { position:absolute!important; z-index:7; box-sizing:border-box; margin:0!important; cursor:pointer; }
 #s-formats-resto .adaptive-resto-formats-back { left:1.5%!important; top:0!important; width:24%!important; height:8%!important; min-width:44px; min-height:44px; border:0!important; border-radius:50%; color:transparent!important; background:transparent!important; box-shadow:none!important; }
 #s-formats-resto .adaptive-resto-formats-back svg { opacity:0; }
-/* The printed orange pills and hand pointers are part of the approved poster.
-   The four real controls are transparent semantic hit targets; they never paint
-   a second CTA over the artwork. */
-#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:8%!important; width:auto!important; min-height:clamp(26px,8.2vw,36px)!important; display:flex!important; align-items:center; justify-content:center; gap:8px; padding:4px 12px; border:0!important; border-radius:999px; color:transparent!important; background:transparent!important; box-shadow:none!important; font:inherit; font-size:clamp(13px,4vw,20px); font-weight:850; }
+/* These visible controls are painted over the printed orange pills. A real
+   label and arrow remain readable after scaling; the poster is not the sole
+   interaction surface and no invisible hitbox is used. */
+#s-formats-resto .adaptive-resto-format-hit { left:51%!important; right:auto!important; width:auto!important; min-width:72px; min-height:clamp(26px,8.2vw,36px)!important; display:flex!important; align-items:center; justify-content:center; gap:clamp(3px,1.3vw,8px); padding:3px 9px; border:2px solid rgba(255,255,255,.95)!important; border-radius:999px; color:#fff!important; background:linear-gradient(100deg,#FF8A1E,#FF4A00)!important; box-shadow:0 3px 6px rgba(215,45,0,.28)!important; font:inherit; font-size:clamp(12px,3.7vw,19px); font-weight:850; text-shadow:0 1px 1px rgba(112,34,0,.25); }
 #s-formats-resto .adaptive-resto-format-hit::after { content:none; }
 #s-formats-resto .adaptive-resto-format-hit-r1 { top:40%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r2 { top:55%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r3 { top:70.2%!important; height:6.5%!important; }
 #s-formats-resto .adaptive-resto-format-hit-r4 { top:85.8%!important; height:6.5%!important; }
-#s-formats-resto .adaptive-resto-format-hit > * { opacity:0; }
+#s-formats-resto .adaptive-resto-format-hit > * { opacity:1!important; }
+#s-formats-resto .adaptive-resto-format-hit svg { display:block; width:clamp(14px,4.3vw,22px); height:clamp(14px,4.3vw,22px); flex:0 0 auto; color:#fff; }
 #s-formats-resto .adaptive-resto-format-pointer-mask { display:none!important; }
-/* The four live pills are sized from the printed source rectangles above;
-   their only extra touch area is the small white space immediately around each
-   printed pill, never the title or description lines. */
 @media(max-width:340px) {
   #s-presentation-resto .adaptive-resto-poster-image { object-position:center 0%; }
   #s-formats-resto .adaptive-resto-formats-image { object-position:center top; }
-  #s-formats-resto .adaptive-resto-format-hit { font-size:clamp(13px,4.2vw,15px); }
-  /* The cover crop removes the printed back circle on a 320 px viewport;
-     restore that single live control without painting over the brand mark. */
-  #s-formats-resto .adaptive-resto-formats-back { color:#14265D!important; background:transparent!important; }
-  #s-formats-resto .adaptive-resto-formats-back::before { position:absolute; z-index:0; left:7px; top:-8px; width:44px; height:44px; border-radius:50%; background:#fff; box-shadow:0 5px 14px rgba(20,38,93,.12); content:""; pointer-events:none; }
+  #s-formats-resto .adaptive-resto-format-hit { min-width:68px; font-size:clamp(12px,4vw,15px); padding-left:7px; padding-right:7px; }
+  /* The contained artwork leaves the printed back circle intact; keep the
+     semantic button visible without relying on that artwork for interaction. */
+  #s-formats-resto .adaptive-resto-formats-back { color:#14265D!important; background:#fff!important; box-shadow:0 5px 14px rgba(20,38,93,.12)!important; }
+  #s-formats-resto .adaptive-resto-formats-back::before { display:none; }
   #s-formats-resto .adaptive-resto-formats-back svg { position:relative; z-index:1; width:24px; height:24px; opacity:1!important; }
 }
 #s-formats-resto .adaptive-resto-formats-back:focus-visible,
-#s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:-3px; }
+#s-formats-resto .adaptive-resto-format-hit:focus-visible { outline:3px solid #14265D; outline-offset:2px; }
 @media(max-width:360px) {
   #s-presentation-beaute .adaptive-presentation-message { padding:5px 6px; border-width:3px; }
   #s-presentation-beaute .adaptive-presentation-message span,
@@ -377,10 +376,11 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-montre .adaptive-template-bubble-bottom { position:relative; margin-top:3px; color:#E92F25; font-size:clamp(18px,5.1vw,24px); line-height:.97; font-weight:900; font-style:italic; }
 #s-montre .adaptive-template-bubble-bottom::after { content:""; display:block; width:74%; height:3px; margin:7px auto 0; border-radius:999px; background:#EA3D25; transform:rotate(-3deg); }
 #s-montre .adaptive-template-preview > .adaptive-footer { position:relative; z-index:2; padding:0 16px calc(7.5vh + env(safe-area-inset-bottom)); background:#fff; }
-#s-montre .adaptive-template-preview .adaptive-audio-slot { flex-basis:48px; min-height:48px; }
+#s-montre .adaptive-template-preview .adaptive-audio-slot { flex-basis:0; min-height:0; height:0; overflow:hidden; }
+#s-montre .adaptive-template-preview .adaptive-audio-slot.is-audio-visible { flex-basis:48px; min-height:48px; height:48px; overflow:visible; }
 #s-montre .adaptive-template-listen { position:relative; z-index:1; min-height:clamp(58px,7.8vh,74px); border:4px solid #fff; outline:2px solid #F45A00; border-radius:999px; font-size:clamp(20px,6vw,28px); font-weight:900; box-shadow:0 5px 0 #D92D1D; }
 #s-montre .adaptive-template-listen svg { width:30px; height:30px; }
-#s-montre .adaptive-template-preview .adaptive-secondary { position:relative!important; z-index:1; min-height:clamp(50px,6.7vh,64px); margin-top:6.2vh; border:2px solid #1542AD; border-radius:999px; font-size:clamp(18px,5vw,23px); font-weight:850; }
+#s-montre .adaptive-template-preview .adaptive-secondary { position:relative!important; z-index:1; top:0!important; left:auto!important; right:auto!important; width:78%!important; height:auto!important; min-height:clamp(50px,6.7vh,64px); margin-top:2vh; border:2px solid #1542AD; border-radius:999px; font-size:clamp(18px,5vw,23px); font-weight:850; }
 #s-montre .adaptive-template-preview .adaptive-secondary svg { display:none!important; }
 #s-montre .adaptive-template-preview #montre-next::after { content:"→"; position:absolute; right:18px; color:#F45100; font-size:26px; line-height:1; }
 @media(max-height:760px){
@@ -485,6 +485,11 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-presentation-commerce > .adaptive-page.adaptive-commerce-poster-mode,
 #s-film-intro > .adaptive-page.adaptive-film-poster-mode,
 #s-result > .adaptive-page.adaptive-result-poster-mode { display:block; overflow:hidden; background:#fff; }
+/* The approved Accueil poster owns the whole phone canvas. The legacy header
+   and footer must not re-enter through their adaptive display rules, otherwise
+   a white band appears between the poster crop and the live controls. */
+#s-intro .adaptive-intro-poster-mode > .adaptive-header[hidden],
+#s-intro .adaptive-intro-poster-mode > .adaptive-footer[hidden] { display:none!important; }
 #s-intro .adaptive-intro-poster-viewport,
 #s-presentation-commerce .adaptive-commerce-viewport,
 #s-film-intro .adaptive-film-viewport,
@@ -583,8 +588,12 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-film-intro .adaptive-page .adaptive-film-poster-back,
 #s-film-intro .adaptive-page .adaptive-film-poster-start { position:absolute!important; }
 
-/* The approved result artwork already prints the current test balance. Keep
-   the native credit node in the poster DOM for state/bridge updates, but do
-   not paint a second number over the printed “3 crédits” badge. */
+/* The approved result artwork contains a printed default balance. Cover only
+   that digit with the live native/browser value: the rest of the composition,
+   labels and actions remain the approved poster. */
 #s-result .adaptive-result-poster-mode .adaptive-result-credit,
-#s-result .adaptive-result-poster-mode #credit-digit { display:none!important; }
+#s-result .adaptive-result-poster-mode #credit-digit { display:block!important; }
+#s-result .adaptive-result-poster-mode #credit-digit { color:#EE4003; background:transparent; border-radius:5px; }
+#s-result .adaptive-result-poster-mode #credit-digit::before { content:""; position:absolute; z-index:0; left:0; right:0; top:34%; bottom:0; border-radius:0 0 5px 5px; background:#FDE854; }
+#s-result .adaptive-result-poster-mode #credit-digit svg { position:relative; z-index:1; width:100%; height:100%; display:block; }
+#s-result .adaptive-result-poster-mode #credit-digit-t { font-weight:800; }

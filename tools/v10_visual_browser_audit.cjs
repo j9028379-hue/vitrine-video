@@ -2,8 +2,10 @@
 "use strict";
 
 // Browser-rendered V10 live-control audit. It deliberately runs without the
-// Android bridge so the browser preview exercises the real HTML controls. The
-// native bridge/camera/result contracts are covered by test_v10_native_flow.js.
+// Android bridge so the browser preview exercises the real HTML controls. Audio
+// checks use natural media completion at an accelerated playback rate; they do
+// not claim Android audio or native output behavior. The native bridge/camera/
+// result contracts are covered by test_v10_native_flow.js.
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
@@ -122,6 +124,46 @@ async function main() {
           results.push(`${size.id}/${language}: ${id} live controls=${data.buttons}`);
           return data;
         };
+        const completeSpokenAudio = async ({ button, track, fragment, label }) => {
+          await page.locator(button).click();
+          await page.waitForFunction((needle) => window.__auditAudios.some((candidate) => candidate.currentSrc.includes(needle) && Number.isFinite(candidate.duration) && candidate.duration > 0), fragment, { timeout: 15000 });
+          const duration = await page.evaluate((needle) => {
+            const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes(needle));
+            if (audio) audio.playbackRate = 8;
+            return audio?.duration || 0;
+          }, fragment);
+          assert.ok(duration > 0, `${label}: localized audio has real duration`);
+          await page.waitForFunction(({ needle, trackSelector }) => {
+            const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes(needle));
+            return Boolean(audio?.ended && (!trackSelector || document.querySelector(trackSelector)?.hidden === true));
+          }, { needle: fragment, trackSelector: track }, { timeout: 20000 });
+          assert.equal(await page.locator(button).isVisible(), true, `${label}: audio control remains available after natural ended`);
+          return duration;
+        };
+        const completeBeautyFormatAudio = async ({ button, fragment, label }) => {
+          const formatCode = await page.locator(button).getAttribute("data-beauty-audio-format");
+          assert.ok(formatCode, `${label}: format audio control carries its format code`);
+          await page.locator(button).click();
+          await page.waitForFunction(({ needle, code }) => {
+            const matches = window.__auditAudios.filter((candidate) => candidate.dataset.format === code && candidate.currentSrc.includes(needle));
+            const audio = matches[matches.length - 1];
+            return Boolean(audio && Number.isFinite(audio.duration) && audio.duration > 0);
+          }, { needle: fragment, code: formatCode }, { timeout: 15000 });
+          const duration = await page.evaluate(({ needle, code }) => {
+            const matches = window.__auditAudios.filter((candidate) => candidate.dataset.format === code && candidate.currentSrc.includes(needle));
+            const audio = matches[matches.length - 1];
+            if (audio) audio.playbackRate = 8;
+            return audio?.duration || 0;
+          }, { needle: fragment, code: formatCode });
+          await page.waitForFunction(({ needle, code, selector }) => {
+            const matches = window.__auditAudios.filter((candidate) => candidate.dataset.format === code && candidate.currentSrc.includes(needle));
+            const audio = matches[matches.length - 1];
+            const button = document.querySelector(selector);
+            return Boolean(audio?.ended && button?.getAttribute("aria-pressed") === "false");
+          }, { needle: fragment, code: formatCode, selector: button }, { timeout: 20000 });
+          assert.ok(duration > 0, `${label}: format audio has real duration`);
+          return duration;
+        };
 
         assert.equal(await activeId(), "s-intro");
         await snap("intro");
@@ -130,8 +172,12 @@ async function main() {
         await introPoster.evaluate((image) => image.decode());
         assert.ok(await introPoster.evaluate((image, language) => image.complete && image.naturalWidth > 0 && image.getAttribute("src").includes(language === "en" ? "presentation-accueil-en.webp" : "presentation-accueil.webp"), language), "the localized Accueil poster must load");
         assert.equal(await intro.locator(".adaptive-page > img.presentation-img").count(), 0, "the Accueil poster is owned by its responsive poster frame");
+        assert.equal(await intro.locator(".adaptive-page > .adaptive-header").evaluate((header) => getComputedStyle(header).display), "none", "Accueil must not reintroduce the legacy header band");
+        const introFrame = await intro.locator(".adaptive-intro-poster-frame").boundingBox();
+        assert.ok(introFrame && introFrame.y <= 1 && introFrame.height >= size.height - 2, "Accueil poster owns the full viewport without a white band");
         assert.equal(await intro.locator("#pres-hot-audio").isVisible(), true);
         assert.equal(await intro.locator("#intro-next").isVisible(), true);
+        const introAudioDuration = await completeSpokenAudio({ button: "#pres-hot-audio", track: "#pres-track", fragment: `vo-accueil-presentation.mp3`, label: `${size.id}/${language} Accueil voice` });
         await page.locator("#intro-next").click();
         await snap("sector");
 
@@ -149,6 +195,18 @@ async function main() {
         await page.waitForFunction(() => document.querySelector("#com-track")?.hidden === false, null, { timeout: 10000 });
         const commerceNextDuring = await page.locator("#com-next").boundingBox();
         assert.ok(commerceNextBefore && commerceNextDuring && Math.abs(commerceNextBefore.y - commerceNextDuring.y) < 1, "Commerce Next stays fixed when audio starts");
+        await page.waitForFunction((needle) => window.__auditAudios.some((candidate) => candidate.currentSrc.includes(needle) && Number.isFinite(candidate.duration) && candidate.duration > 0), "vo-secteur-commerce.mp3", { timeout: 15000 });
+        const commerceAudioDuration = await page.evaluate(() => {
+          const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-commerce.mp3"));
+          if (audio) audio.playbackRate = 8;
+          return audio?.duration || 0;
+        });
+        await page.waitForFunction(() => {
+          const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-commerce.mp3"));
+          return Boolean(audio?.ended && document.querySelector("#com-track")?.hidden === true);
+        }, null, { timeout: 20000 });
+        assert.ok(commerceAudioDuration > 0, `${size.id}/${language} Commerce voice has real duration`);
+        assert.equal(await page.locator("#com-pres-hot").isVisible(), true, `${size.id}/${language} Commerce voice returns after natural ended`);
         assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-secteur-commerce.mp3`)), "Commerce narration uses the selected language");
         await page.locator("#com-next").click();
         await snap("formats-commerce");
@@ -162,11 +220,26 @@ async function main() {
         await snap("montre");
         assert.ok(await page.locator("#s-montre .adaptive-template-presenter").evaluate((image) => image.complete && image.naturalWidth > 0));
         assert.ok(await page.locator("#s-montre .adaptive-template-header-art").evaluate((image) => image.complete && image.naturalWidth > 0));
-        const montreNextBefore = await page.locator("#montre-next").boundingBox();
+        const montreListenBox = await page.locator("#montre-hot").boundingBox();
+        const montreNextBox = await page.locator("#montre-next").boundingBox();
+        assert.ok(montreListenBox && montreNextBox && montreNextBox.y - (montreListenBox.y + montreListenBox.height) <= 42, "Écoute bien keeps the validated compact gap without a white band");
+        const montreNextBefore = montreNextBox;
         await page.locator("#montre-hot").click();
         await page.waitForFunction(() => document.querySelector("#montre-track")?.hidden === false, null, { timeout: 10000 });
         const montreNextDuring = await page.locator("#montre-next").boundingBox();
         assert.ok(montreNextBefore && montreNextDuring && Math.abs(montreNextBefore.y - montreNextDuring.y) < 1, "template Next stays fixed when audio starts");
+        await page.waitForFunction((needle) => window.__auditAudios.some((candidate) => candidate.currentSrc.includes(needle) && Number.isFinite(candidate.duration) && candidate.duration > 0), "vo-montre-t2.mp3", { timeout: 15000 });
+        const montreAudioDuration = await page.evaluate(() => {
+          const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes("vo-montre-t2.mp3"));
+          if (audio) audio.playbackRate = 8;
+          return audio?.duration || 0;
+        });
+        await page.waitForFunction(() => {
+          const audio = window.__auditAudios.find((candidate) => candidate.currentSrc.includes("vo-montre-t2.mp3"));
+          return Boolean(audio?.ended && document.querySelector("#montre-track")?.hidden === true);
+        }, null, { timeout: 15000 });
+        assert.ok(montreAudioDuration > 0, `${size.id}/${language} selected template voice has real duration`);
+        assert.equal(await page.locator("#montre-hot").isVisible(), true, `${size.id}/${language} selected template voice returns after natural ended`);
         assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}vo-montre-t2.mp3`)), "template narration uses the selected language");
         await page.locator("#montre-next").click();
         await snap("questions-top");
@@ -204,6 +277,20 @@ async function main() {
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-formats-image").isVisible(), true);
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-hit[data-format]").count(), 4);
         assert.equal(await page.locator("#s-formats-resto .adaptive-resto-format-pointer-mask").count(), 0);
+        const restoResponsive = await page.locator("#s-formats-resto").evaluate((screen) => {
+          const viewport = screen.querySelector(".adaptive-resto-formats-viewport");
+          const vr = viewport.getBoundingClientRect();
+          const controls = Array.from(screen.querySelectorAll(".adaptive-resto-format-hit[data-format]"));
+          return {
+            viewport: { y: vr.y, bottom: vr.bottom, height: vr.height },
+            boxes: controls.map((button) => { const r = button.getBoundingClientRect(); const s = getComputedStyle(button); return { y: r.y, bottom: r.bottom, width: r.width, height: r.height, color: s.color, background: s.backgroundImage, opacity: s.opacity }; }),
+            scrollHeight: viewport.scrollHeight,
+            clientHeight: viewport.clientHeight,
+          };
+        });
+        assert.ok(restoResponsive.boxes.every((box) => box.width > 0 && box.height > 0 && box.opacity !== "0" && box.background !== "none"), "Restauration format actions must be visible painted controls");
+        const fourthResto = restoResponsive.boxes[3];
+        assert.ok((fourthResto.bottom <= restoResponsive.viewport.bottom + 1) || restoResponsive.scrollHeight > restoResponsive.clientHeight + 1, "Restauration fourth action is visible or scroll is explicit");
         await snap("formats-resto");
 
         // Beauty keeps the selected specialty and real per-format narration.
@@ -214,13 +301,16 @@ async function main() {
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-showcase-card").count(), 0);
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").count(), 1);
           assert.equal(await page.locator("#s-presentation-beaute .adaptive-beauty-mascot").evaluate((image) => image.complete && image.naturalWidth > 0), true);
+          const expectedVoice = { coiffeur: "vo-presentation-coiffeur.mp3", coiffeuse: "vo-presentation-coiffeuse.mp3", estheticienne: "vo-presentation-esth.mp3" }[specialty];
+          const beautyPresentationDuration = await completeSpokenAudio({ button: "#beaute-pres-hot", track: "#beaute-pres-track", fragment: expectedVoice, label: `${size.id}/${language} ${specialty} presentation voice` });
+          assert.ok(beautyPresentationDuration > 0);
           await snap(`presentation-beaute-${specialty}`);
           await goTo("s-formats-beaute");
           assert.equal(await page.locator("#s-formats-beaute .adaptive-option").count(), 3);
           assert.equal(await page.locator("#s-formats-beaute .adaptive-format-audio").count(), 3);
-          const expectedVoice = { coiffeur: "vo-presentation-coiffeur.mp3", coiffeuse: "vo-presentation-coiffeuse.mp3", estheticienne: "vo-presentation-esth.mp3" }[specialty];
-          await page.locator('#s-formats-beaute [data-beauty-audio-format="b1"]').click();
-          await page.waitForTimeout(100);
+          const beautyFormatButton = '#s-formats-beaute [data-beauty-audio-format="b1"]';
+          const beautyFormatDuration = await completeBeautyFormatAudio({ button: beautyFormatButton, fragment: expectedVoice, label: `${size.id}/${language} ${specialty} format voice` });
+          assert.ok(beautyFormatDuration > 0);
           assert.ok(requestedAudio.some((url) => url.includes(`/${language === "en" ? "en/" : ""}${expectedVoice}`)), `${specialty} uses its available ${language.toUpperCase()} voice`);
           await page.locator('#s-formats-beaute [data-format="b1"]').click();
           assert.equal(await activeId(), "s-montre");
@@ -236,14 +326,29 @@ async function main() {
             assert.equal(await page.locator("#s-result .adaptive-result-poster-image").isVisible(), true);
             assert.equal(await page.locator("#s-result .adaptive-result-video").count(), 0, "native output owns the final video preview");
             assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "3");
+            assert.equal(await page.locator("#s-result #credit-digit").isVisible(), true, "the live balance digit is visible over the approved badge");
             await page.locator("#s-result #result-play").click();
             await page.waitForFunction(() => document.querySelector("#s-result #result-toast")?.classList.contains("is-visible") === true);
-            await page.evaluate(() => window.__vitrineCredits.set(2));
-            assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "2");
-            await page.evaluate(() => window.__vitrineCredits.set(1));
-            assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "1");
-            await page.evaluate(() => window.__vitrineCredits.set(0));
-            assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), "0");
+            await page.locator("#s-result #result-save").click();
+            await page.waitForTimeout(60);
+            assert.equal(await page.evaluate(() => window.__vitrineCredits.get()), 2, "first successful browser output uses one credit");
+            await page.locator("#s-result #result-whatsapp").click();
+            await page.locator("#s-result #result-save").click();
+            assert.equal(await page.evaluate(() => window.__vitrineCredits.get()), 2, "repeated share/save of one browser video never uses a second credit");
+            await page.evaluate(() => { window.__vitrineOfficial.state.abonne = "express"; window.__vitrineCredits.beginVideo(); });
+            await page.locator("#s-result #result-save").click();
+            await page.evaluate(() => { window.__vitrineOfficial.state.abonne = null; window.__vitrineOfficial.state.dejaAbonne = true; });
+            await page.locator("#s-result #result-whatsapp").click();
+            assert.equal(await page.evaluate(() => window.__vitrineCredits.get()), 2, "Pass output remains unlocked after simulated expiry");
+            await page.evaluate(() => { window.__vitrineOfficial.state.dejaAbonne = false; window.__vitrineCredits.beginVideo(); });
+            await page.locator("#s-result #result-save").click();
+            assert.equal(await page.evaluate(() => window.__vitrineCredits.get()), 1, "a genuinely new browser video uses the next credit");
+            await page.evaluate(() => window.__vitrineCredits.set(3));
+            for (const balance of [3, 2, 1, 0]) {
+              await page.evaluate((value) => window.__vitrineCredits.set(value), balance);
+              assert.equal(await page.locator("#s-result #credit-digit-t").evaluate((element) => element.textContent), String(balance));
+              await snap(`result-credits-${balance}`);
+            }
             await page.evaluate(() => window.__vitrineCredits.set(3));
           } else if (id.includes("result")) {
             assert.equal(await page.locator(`#${id} .adaptive-result-video`).count(), 0, `${id} waits for the native final video`);
@@ -263,8 +368,10 @@ async function main() {
       "- Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.",
       "- Viewports: compact 360×800 CSS px and large 430×932 CSS px.",
       "- Languages: French and English at both sizes.",
-      "- Contract: approved poster screens (Accueil, Commerce, Restauration, filming setup and base result) remain responsive poster surfaces with real HTML actions; Beauty and Écoute bien keep their approved live reconstructions; Restauration formats use one official poster plus four real hit controls.",
-      "- Result contract: the base result keeps its approved poster and defers final video playback to the native renderer; this browser audit makes no native rendering claim.",
+      "- Contract: approved artwork and compositions remain in place, but actions are rebuilt as visible HTML controls; Restauration formats use the contained official planche plus four painted live buttons, never transparent hitboxes. No new showcase cards replace the validated presentation screens.",
+      "- Audio contract: localized browser media files are loaded and allowed to reach a natural ended event at 8× playback for evidence; this proves the browser simulation only, not Android audio output.",
+      "- Result contract: the base result keeps its approved poster, renders the real 3/2/1/0 balance digit over the printed default, and defers final video playback to the native renderer; this browser audit makes no native rendering claim.",
+      "- Credit contract: the browser ledger shares one output identity across repeated Save/Share and simulated Pass expiry; a new video receives a new identity.",
       `- Screenshot files: ${screenshots.length}`, "- JavaScript errors: 0", "- Essential failed requests: 0", "",
       "## Screenshots", ...screenshots.map((file) => `- [${file}](./${file})`), "",
       "## Route checks", ...results.map((entry) => `- ${entry}`), "",

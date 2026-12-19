@@ -190,9 +190,12 @@ async function verifyResultCreditsAndActions() {
     result.querySelector("#result-whatsapp").click();
     assert.equal(result.querySelector("#credit-digit-t").textContent, "2", "share spends one credit");
     result.querySelector("#result-save").click();
-    assert.equal(result.querySelector("#credit-digit-t").textContent, "1", "save spends one credit");
+    assert.equal(result.querySelector("#credit-digit-t").textContent, "2", "repeated save of the same video is free");
     result.querySelector("#result-whatsapp").click();
-    assert.equal(result.querySelector("#credit-digit-t").textContent, "0", "the visible zero-credit state remains on the result screen");
+    assert.equal(result.querySelector("#credit-digit-t").textContent, "2", "repeated share of the same video is free");
+    resultDom.window.__vitrineCredits.beginVideo();
+    result.querySelector("#result-save").click();
+    assert.equal(result.querySelector("#credit-digit-t").textContent, "1", "a distinct browser video uses one additional credit");
     result.querySelector("#result-restart").click();
     assert.equal(document.querySelector(".screen.is-active")?.id, "s-formats-commerce", "restart returns to a usable format picker");
     assert.deepEqual(errors, []);
@@ -565,7 +568,10 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.equal(restoPresentation.querySelectorAll(".adaptive-showcase-card").length,0,"Restauration presentation keeps the approved poster without duplicate cards");
     assert.ok(restoPresentation.querySelector(".adaptive-resto-poster-image"),"Restauration presentation poster must remain visible");
     const restoFormats = document.querySelector("#s-formats-resto .adaptive-page");
-    assert.equal(restoFormats.querySelectorAll(".adaptive-resto-format-hit[data-format]").length,4,"Restauration must expose four real format hit controls");
+    const restoFormatButtons = restoFormats.querySelectorAll(".adaptive-resto-format-hit[data-format]");
+    assert.equal(restoFormatButtons.length,4,"Restauration must expose four real format controls");
+    assert.ok(Array.from(restoFormatButtons).every((button) => button.querySelector(".adaptive-resto-format-label") && button.querySelector("svg")),"Restauration controls must carry visible label and arrow content");
+    assert.equal(restoFormats.querySelectorAll(".adaptive-resto-format-pointer-mask").length,0,"Restauration must not use pointer cleanup masks");
     assert.ok(restoFormats.querySelector(".adaptive-resto-formats-image"),"Restauration format picker must retain the approved flattened reference");
     const commerceFormats = document.querySelector("#s-formats-commerce .adaptive-page");
     assert.equal(commerceFormats.querySelector(".adaptive-title").textContent, "Crée des vidéos pour vendre plus !", "commerce template title must match the official French reference exactly");

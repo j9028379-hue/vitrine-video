@@ -1,6 +1,6 @@
 {
   "date": "2026-11-25",
-  "contract": "official-poster-with-live-controls",
+  "contract": "approved-planche-with-visible-live-controls-and-contained-fourth-action",
   "reports": [
     {
       "language": "fr",
@@ -9,7 +9,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -24,7 +24,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -39,7 +39,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.498321533203125,
+          "y": 0.99664306640625,
+          "width": 319.00335693359375,
+          "height": 638.0067138671875
+        },
+        "frame": {
+          "x": 0.498321533203125,
+          "y": 0.99664306640625,
+          "width": 319.00335693359375,
+          "height": 638.0067138671875
+        },
+        "scrollHeight": 640,
+        "clientHeight": 640,
+        "fourthVisible": true
       },
       "selected": [
         {
@@ -68,7 +109,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -83,7 +124,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -98,7 +139,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.7102203369140625,
+          "y": 1.578277587890625,
+          "width": 358.57958984375,
+          "height": 796.843505859375
+        },
+        "frame": {
+          "x": 0.7102203369140625,
+          "y": 1.578277587890625,
+          "width": 358.57958984375,
+          "height": 796.843505859375
+        },
+        "scrollHeight": 800,
+        "clientHeight": 800,
+        "fourthVisible": true
       },
       "selected": [
         {
@@ -127,7 +209,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/presentation-resto.webp"
+          "src": "http://127.0.0.1:45835/assets/images/presentation-resto.webp"
         },
         "cards": 0,
         "listenLabel": "Écouter les explications",
@@ -142,7 +224,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/formats-resto.webp?v=1796808398"
+          "src": "http://127.0.0.1:45835/assets/images/formats-resto.webp?v=1796808398"
         },
         "hits": 4,
         "labels": [
@@ -157,7 +239,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.847747802734375,
+          "y": 1.83746337890625,
+          "width": 428.30450439453125,
+          "height": 928.3250732421875
+        },
+        "frame": {
+          "x": 0.847747802734375,
+          "y": 1.83746337890625,
+          "width": 428.30450439453125,
+          "height": 928.3250732421875
+        },
+        "scrollHeight": 932,
+        "clientHeight": 932,
+        "fourthVisible": true
       },
       "selected": [
         {
@@ -186,7 +309,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -201,7 +324,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -216,7 +339,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.630523681640625,
+          "y": 1.26104736328125,
+          "width": 318.73895263671875,
+          "height": 637.4779052734375
+        },
+        "frame": {
+          "x": 0.630523681640625,
+          "y": 1.26104736328125,
+          "width": 318.73895263671875,
+          "height": 637.4779052734375
+        },
+        "scrollHeight": 640,
+        "clientHeight": 640,
+        "fourthVisible": true
       },
       "selected": [
         {
@@ -245,7 +409,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -260,7 +424,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -275,7 +439,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.7106170654296875,
+          "y": 1.579132080078125,
+          "width": 358.5787353515625,
+          "height": 796.841796875
+        },
+        "frame": {
+          "x": 0.7106170654296875,
+          "y": 1.579132080078125,
+          "width": 358.5787353515625,
+          "height": 796.841796875
+        },
+        "scrollHeight": 800,
+        "clientHeight": 800,
+        "fourthVisible": true
       },
       "selected": [
         {
@@ -304,7 +509,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/presentation-resto-en.webp"
+          "src": "http://127.0.0.1:45835/assets/images/en/presentation-resto-en.webp"
         },
         "cards": 0,
         "listenLabel": "Listen to the explanations",
@@ -319,7 +524,7 @@
         "poster": {
           "count": 1,
           "visible": true,
-          "src": "http://127.0.0.1:33405/assets/images/en/formats-resto-en.webp?v=1797210000"
+          "src": "http://127.0.0.1:45835/assets/images/en/formats-resto-en.webp?v=1797210000"
         },
         "hits": 4,
         "labels": [
@@ -334,7 +539,48 @@
           "r3",
           "r4"
         ],
-        "masks": 0
+        "masks": 0,
+        "visibleControls": [
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          },
+          {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(100deg, rgb(255, 138, 30), rgb(255, 74, 0))",
+            "opacity": "1"
+          }
+        ],
+        "viewport": {
+          "x": 0.84844970703125,
+          "y": 1.838958740234375,
+          "width": 428.3031005859375,
+          "height": 928.322021484375
+        },
+        "frame": {
+          "x": 0.84844970703125,
+          "y": 1.838958740234375,
+          "width": 428.3031005859375,
+          "height": 928.322021484375
+        },
+        "scrollHeight": 932,
+        "clientHeight": 932,
+        "fourthVisible": true
       },
       "selected": [
         {

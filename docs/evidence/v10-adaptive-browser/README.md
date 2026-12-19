@@ -3,9 +3,11 @@
 - Environment: headless Chromium via Playwright; touch/mobile viewport emulation; static local HTTP preview.
 - Viewports: compact 360×800 CSS px and large 430×932 CSS px.
 - Languages: French and English at both sizes.
-- Contract: approved poster screens (Accueil, Commerce, Restauration, filming setup and base result) remain responsive poster surfaces with real HTML actions; Beauty and Écoute bien keep their approved live reconstructions; Restauration formats use one official poster plus four real hit controls.
-- Result contract: the base result keeps its approved poster and defers final video playback to the native renderer; this browser audit makes no native rendering claim.
-- Screenshot files: 88
+- Contract: approved artwork and compositions remain in place, but actions are rebuilt as visible HTML controls; Restauration formats use the contained official planche plus four painted live buttons, never transparent hitboxes. No new showcase cards replace the validated presentation screens.
+- Audio contract: localized browser media files are loaded and allowed to reach a natural ended event at 8× playback for evidence; this proves the browser simulation only, not Android audio output.
+- Result contract: the base result keeps its approved poster, renders the real 3/2/1/0 balance digit over the printed default, and defers final video playback to the native renderer; this browser audit makes no native rendering claim.
+- Credit contract: the browser ledger shares one output identity across repeated Save/Share and simulated Pass expiry; a new video receives a new identity.
+- Screenshot files: 104
 - JavaScript errors: 0
 - Essential failed requests: 0
 
@@ -28,6 +30,10 @@
 - [compact-fr-payer.png](./compact-fr-payer.png)
 - [compact-fr-no-network.png](./compact-fr-no-network.png)
 - [compact-fr-loading.png](./compact-fr-loading.png)
+- [compact-fr-result-credits-3.png](./compact-fr-result-credits-3.png)
+- [compact-fr-result-credits-2.png](./compact-fr-result-credits-2.png)
+- [compact-fr-result-credits-1.png](./compact-fr-result-credits-1.png)
+- [compact-fr-result-credits-0.png](./compact-fr-result-credits-0.png)
 - [compact-fr-result.png](./compact-fr-result.png)
 - [compact-fr-result-express.png](./compact-fr-result-express.png)
 - [compact-fr-result-pro.png](./compact-fr-result-pro.png)
@@ -50,6 +56,10 @@
 - [compact-en-payer.png](./compact-en-payer.png)
 - [compact-en-no-network.png](./compact-en-no-network.png)
 - [compact-en-loading.png](./compact-en-loading.png)
+- [compact-en-result-credits-3.png](./compact-en-result-credits-3.png)
+- [compact-en-result-credits-2.png](./compact-en-result-credits-2.png)
+- [compact-en-result-credits-1.png](./compact-en-result-credits-1.png)
+- [compact-en-result-credits-0.png](./compact-en-result-credits-0.png)
 - [compact-en-result.png](./compact-en-result.png)
 - [compact-en-result-express.png](./compact-en-result-express.png)
 - [compact-en-result-pro.png](./compact-en-result-pro.png)
@@ -72,6 +82,10 @@
 - [large-fr-payer.png](./large-fr-payer.png)
 - [large-fr-no-network.png](./large-fr-no-network.png)
 - [large-fr-loading.png](./large-fr-loading.png)
+- [large-fr-result-credits-3.png](./large-fr-result-credits-3.png)
+- [large-fr-result-credits-2.png](./large-fr-result-credits-2.png)
+- [large-fr-result-credits-1.png](./large-fr-result-credits-1.png)
+- [large-fr-result-credits-0.png](./large-fr-result-credits-0.png)
 - [large-fr-result.png](./large-fr-result.png)
 - [large-fr-result-express.png](./large-fr-result-express.png)
 - [large-fr-result-pro.png](./large-fr-result-pro.png)
@@ -94,6 +108,10 @@
 - [large-en-payer.png](./large-en-payer.png)
 - [large-en-no-network.png](./large-en-no-network.png)
 - [large-en-loading.png](./large-en-loading.png)
+- [large-en-result-credits-3.png](./large-en-result-credits-3.png)
+- [large-en-result-credits-2.png](./large-en-result-credits-2.png)
+- [large-en-result-credits-1.png](./large-en-result-credits-1.png)
+- [large-en-result-credits-0.png](./large-en-result-credits-0.png)
 - [large-en-result.png](./large-en-result.png)
 - [large-en-result-express.png](./large-en-result-express.png)
 - [large-en-result-pro.png](./large-en-result-pro.png)

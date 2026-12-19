@@ -84,7 +84,9 @@
         image: ".adaptive-result-poster-image",
         controls: [
           ["#result-play", [0.050, 0.235, 0.900, 0.365], [0.050, 0.235, 0.900, 0.365]],
-          ["#credit-digit", [0.672, 0.650, 0.105, 0.052], [0.672, 0.650, 0.105, 0.052]],
+          /* Only the printed numeral is live; the surrounding “crédits”
+             label and gift badge remain untouched from the approved artwork. */
+          ["#credit-digit", [0.665, 0.650, 0.060, 0.045], [0.665, 0.650, 0.060, 0.045]],
           ["#result-whatsapp", [0.032, 0.706, 0.936, 0.055], [0.032, 0.706, 0.936, 0.055]],
           ["#result-save", [0.032, 0.770, 0.936, 0.055], [0.032, 0.770, 0.936, 0.055]],
           ["#result-restart", [0.025, 0.835, 0.950, 0.075], [0.025, 0.835, 0.950, 0.075]],
@@ -107,20 +109,15 @@
         frame: ".adaptive-resto-formats-frame",
         image: ".adaptive-resto-formats-image",
         controls: [
-          [".adaptive-resto-formats-back", [0.015, 0, 0.24, 0.08], [0.015, 0.037, 0.24, 0.08]],
-          /* Match the printed orange pills, not the copy above them. These
-             source rectangles stay attached to the approved artwork through
-             every cover scale. */
+          [".adaptive-resto-formats-back", [0.035, 0.018, 0.16, 0.070], [0.035, 0.018, 0.16, 0.070]],
+          /* The approved composition remains the visual reference, but each
+             printed pill is covered by a visible live button. The rectangles
+             follow the artwork in contain mode, so the fourth action cannot be
+             clipped by a short phone viewport. */
           [".adaptive-resto-format-hit-r1", [0.5475, 0.4131, 0.3237, 0.0359], [0.5475, 0.4131, 0.3237, 0.0359]],
           [".adaptive-resto-format-hit-r2", [0.556, 0.5642, 0.3225, 0.0359], [0.556, 0.5642, 0.3225, 0.0359]],
           [".adaptive-resto-format-hit-r3", [0.557, 0.7185, 0.3237, 0.0359], [0.557, 0.7185, 0.3237, 0.0359]],
           [".adaptive-resto-format-hit-r4", [0.555, 0.879, 0.3213, 0.0359], [0.555, 0.879, 0.3213, 0.0359]],
-          /* Only the printed hand pointer is repainted white. The title,
-             description and orange pill remain visible below/left of it. */
-          [".adaptive-resto-format-pointer-mask-r1", [0.846, 0.427, 0.112, 0.043], [0.846, 0.427, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r2", [0.852, 0.578, 0.112, 0.043], [0.852, 0.578, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r3", [0.852, 0.733, 0.112, 0.043], [0.852, 0.733, 0.112, 0.043]],
-          [".adaptive-resto-format-pointer-mask-r4", [0.852, 0.894, 0.112, 0.043], [0.852, 0.894, 0.112, 0.043]],
         ],
       },
     ];
@@ -512,9 +509,10 @@
           p.back.setAttribute("title", document.documentElement.lang === "en" ? "Back" : "Retour");
           frame.appendChild(p.back);
         }
-        /* The source planche is the approved visual contract. Its printed
-           pointers, labels and orange pills stay in the image; the four real
-           buttons below are semantic transparent hit targets only. */
+        /* Keep the approved planche as the visual contract, while rebuilding
+           its four actions as visible, localized HTML buttons. They are not
+           transparent hitboxes: the live button owns the printed orange pill
+           and remains measurable at every compact viewport. */
         const formatLabels = {
           r1: { fr: "Plat du jour", en: "Special Menu" },
           r2: { fr: "Avant / Après", en: "Before / After" },
@@ -525,7 +523,7 @@
           const code = button.dataset.format;
           const label = formatLabels[code] || { fr: button.dataset.ariaFr, en: button.dataset.ariaEn };
           button.className = `adaptive-resto-format-hit adaptive-resto-format-hit-${code} adaptive-secondary`;
-          button.replaceChildren(text("span", "Choisir", "Choose", "adaptive-resto-format-label"));
+          button.replaceChildren(text("span", "Choisir", "Choose", "adaptive-resto-format-label"), icon("arrow"));
           button.setAttribute("aria-label", document.documentElement.lang === "en" ? label.en : label.fr);
           button.setAttribute("title", document.documentElement.lang === "en" ? label.en : label.fr);
           frame.appendChild(button);

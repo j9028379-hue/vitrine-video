@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 "use strict";
 
-// Browser evidence for the approved Restauration path. The presentation and
-// format screens intentionally keep their selected flattened references as
-// responsive poster surfaces; every action remains a real HTML control layered
-// on top of the artwork. The native bridge is audited separately.
+// Browser evidence for the approved Restauration path. The source planche is
+// retained as artwork, while visible localized HTML controls own every action;
+// this is deliberately not a transparent-hitbox contract. The native bridge is
+// audited separately.
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
@@ -135,15 +135,19 @@ function overlaps(first, second) {
         const nextDuringAudio = await page.locator("#resto-next").boundingBox();
         assert.ok(nextBeforeAudio && nextDuringAudio && Math.abs(nextBeforeAudio.y - nextDuringAudio.y) < 1, `${language}/${viewport.id}: Next stays fixed when audio starts`);
         assert.ok(requests.some((url) => url.includes(`assets/audio/${language === "en" ? "en/" : ""}vo-secteur-resto.mp3`)), `${language}/${viewport.id}: localized Restauration voice is requested`);
-        // This is a control-state regression check. Natural audio completion is
-        // deliberately not claimed here; the native ended path is covered by
-        // the application listener and must be verified on a real media run.
+        // Complete the real localized media in the browser at an accelerated
+        // playback rate; do not synthesize an ended event. The UI must return to
+        // its idle listen action only after the media element naturally ends.
+        await page.waitForFunction(() => window.__reviewAudios.some((candidate) => candidate.currentSrc.includes("vo-secteur-resto.mp3") && Number.isFinite(candidate.duration) && candidate.duration > 0), null, { timeout: 15000 });
         await page.evaluate(() => {
           const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-resto.mp3"));
-          audio?.dispatchEvent(new Event("ended"));
+          if (audio) audio.playbackRate = 8;
         });
-        await page.waitForFunction(() => document.querySelector("#resto-track")?.hidden === true);
-        assert.equal(await page.locator("#resto-pres-hot").isVisible(), true, `${language}/${viewport.id}: listen returns after ended`);
+        await page.waitForFunction(() => {
+          const audio = window.__reviewAudios.find((candidate) => candidate.currentSrc.includes("vo-secteur-resto.mp3"));
+          return Boolean(audio?.ended && document.querySelector("#resto-track")?.hidden === true);
+        }, null, { timeout: 15000 });
+        assert.equal(await page.locator("#resto-pres-hot").isVisible(), true, `${language}/${viewport.id}: listen returns after natural ended`);
         await page.screenshot({ path: path.join(evidenceDir, `poster-${language}-${viewport.id}-presentation-after.png`), animations: "disabled" });
 
         await page.locator("#resto-next").click();
@@ -162,6 +166,14 @@ function overlaps(first, second) {
             ariaLabels: choices.map((button) => button.getAttribute("aria-label")),
             codes: choices.map((button) => button.dataset.format),
             boxes: choices.map(rect),
+            visibleStyles: choices.map((button) => {
+              const style = getComputedStyle(button);
+              return { color: style.color, backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage, opacity: style.opacity };
+            }),
+            viewport: rect(screen.querySelector(".adaptive-resto-formats-viewport")),
+            frame: rect(screen.querySelector(".adaptive-resto-formats-frame")),
+            scrollHeight: screen.querySelector(".adaptive-resto-formats-viewport")?.scrollHeight || 0,
+            clientHeight: screen.querySelector(".adaptive-resto-formats-viewport")?.clientHeight || 0,
             masks: screen.querySelectorAll(".adaptive-resto-format-pointer-mask").length,
             expectedLabels,
           };
@@ -174,9 +186,15 @@ function overlaps(first, second) {
         assert.deepEqual(formats.codes, formatCodes);
         assert.deepEqual(formats.ariaLabels, formatLabels[language]);
         assert.deepEqual(formats.labels, language === "en" ? ["Choose", "Choose", "Choose", "Choose"] : ["Choisir", "Choisir", "Choisir", "Choisir"]);
-        assert.equal(formats.masks, 0, `${language}/${viewport.id}: the official poster needs no pointer cleanup overlay`);
-        assert.ok(formats.boxes.every((value) => value && value.width > 0 && value.height > 0), `${language}/${viewport.id}: all four hit controls have geometry`);
-        assert.ok(formats.boxes.every((value, index, all) => index === 0 || value.y > all[index - 1].y + all[index - 1].height - 0.5), `${language}/${viewport.id}: format hit controls do not overlap`);
+        assert.equal(formats.masks, 0, `${language}/${viewport.id}: no pointer cleanup overlay is used`);
+        assert.ok(formats.boxes.every((value) => value && value.width > 0 && value.height > 0), `${language}/${viewport.id}: all four visible controls have geometry`);
+        assert.ok(formats.boxes.every((value, index, all) => index === 0 || value.y > all[index - 1].y + all[index - 1].height - 0.5), `${language}/${viewport.id}: format controls do not overlap`);
+        assert.ok(formats.visibleStyles.every((style) => style.opacity !== "0" && style.color !== "rgba(0, 0, 0, 0)" && style.backgroundImage !== "none"), `${language}/${viewport.id}: format controls are visibly painted, not transparent hitboxes`);
+        const viewportBottom = (formats.viewport?.y || 0) + (formats.viewport?.height || 0);
+        const fourth = formats.boxes[3];
+        const fourthVisible = Boolean(fourth && fourth.y >= (formats.viewport?.y || 0) - 1 && fourth.y + fourth.height <= viewportBottom + 1);
+        const explicitScroll = formats.scrollHeight > formats.clientHeight + 1;
+        assert.ok(fourthVisible || explicitScroll, `${language}/${viewport.id}: fourth model is visible or the scroll container is measurably available`);
         await page.screenshot({ path: path.join(evidenceDir, `poster-${language}-${viewport.id}-formats.png`), animations: "disabled" });
 
         const selected = [];
@@ -194,7 +212,19 @@ function overlaps(first, second) {
           viewport: viewport.id,
           presentation: { poster: presentation.poster, cards: presentation.cards, listenLabel: presentation.listenLabel, nextLabel: presentation.nextLabel },
           playback: { requested: requests.some((url) => url.includes("vo-secteur-resto.mp3")), nextStable: true, endedStateReset: true },
-          formats: { poster: formats.poster, hits: formats.hits, labels: formats.ariaLabels, codes: formats.codes, masks: formats.masks },
+          formats: {
+            poster: formats.poster,
+            hits: formats.hits,
+            labels: formats.ariaLabels,
+            codes: formats.codes,
+            masks: formats.masks,
+            visibleControls: formats.visibleStyles,
+            viewport: formats.viewport,
+            frame: formats.frame,
+            scrollHeight: formats.scrollHeight,
+            clientHeight: formats.clientHeight,
+            fourthVisible: Boolean(formats.boxes[3] && formats.boxes[3].y >= (formats.viewport?.y || 0) - 1 && formats.boxes[3].y + formats.boxes[3].height <= (formats.viewport?.y || 0) + (formats.viewport?.height || 0) + 1),
+          },
           selected,
           errors,
         });
@@ -205,6 +235,6 @@ function overlaps(first, second) {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }
-  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: "2026-11-25", contract: "official-poster-with-live-controls", reports }, null, 2) + "\n");
-  console.log(`PASS Restauration poster flow: ${reports.length} language/viewport cases, 0 JS errors`);
+  fs.writeFileSync(path.join(evidenceDir, "restauration-flow-audit.json"), JSON.stringify({ date: "2026-11-25", contract: "approved-planche-with-visible-live-controls-and-contained-fourth-action", reports }, null, 2) + "\n");
+  console.log(`PASS Restauration responsive flow: ${reports.length} language/viewport cases, visible controls, natural audio completion, 0 JS errors`);
 })().catch((error) => { console.error(error); process.exit(1); });

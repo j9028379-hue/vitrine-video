@@ -140,8 +140,14 @@
       try { data = JSON.parse(raw); } catch (_) { return; }
     }
     if (!data || typeof data !== "object") return;
-    const digit = bridgeQuery("#credit-digit-t");
-    if (digit && Number.isFinite(Number(data.creditsRemaining))) digit.textContent = String(data.creditsRemaining);
+    const remaining = Number(data.creditsRemaining);
+    if (Number.isFinite(remaining)) {
+      if (window.__vitrineCredits && typeof window.__vitrineCredits.set === "function") window.__vitrineCredits.set(remaining);
+      else {
+        const digit = bridgeQuery("#credit-digit-t");
+        if (digit) digit.textContent = String(remaining);
+      }
+    }
     if (data.pass === "express" || data.pass === "pro") {
       state.pass = data.pass; state.abonne = data.pass; state.dejaAbonne = true;
     } else if (data.expiredPass === "express" || data.expiredPass === "pro") {

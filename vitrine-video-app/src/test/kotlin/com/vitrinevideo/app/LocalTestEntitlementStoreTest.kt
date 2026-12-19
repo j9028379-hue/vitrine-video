@@ -67,6 +67,33 @@ class LocalTestEntitlementStoreTest {
     }
 
     @Test
+    fun passOutputStaysFreeAfterExpiryAndRepeatedDestinationsNeverDebitGiftCredits() {
+        val dir = Files.createTempDirectory("vitrine-pass-video-unlock").toFile()
+        var now = 40_000L
+        val stateFile = dir.resolve("state.properties")
+        val videoId = "pass-rendered-video-01"
+        val store = LocalTestEntitlementStore(stateFile, { now })
+        store.activatePass("express")
+
+        assertEquals("express", store.beginOutput("pass-save-operation-01", videoId).source)
+        assertEquals("express", store.beginOutput("pass-share-operation-01", videoId).source)
+        assertTrue(store.finishOperation("pass-share-operation-01", success = true))
+        assertTrue(store.finishOperation("pass-save-operation-01", success = true))
+        assertEquals(3, store.snapshot().creditsRemaining)
+
+        now += 24L * 60L * 1000L
+        val reopened = LocalTestEntitlementStore(stateFile, { now })
+        assertEquals("express", reopened.snapshot().expiredPass)
+        assertEquals("free", reopened.beginOutput("pass-after-expiry-01", videoId).source)
+        assertTrue(reopened.finishOperation("pass-after-expiry-01", success = true))
+        assertEquals(3, reopened.snapshot().creditsRemaining)
+
+        assertEquals("gift", reopened.beginOutput("new-video-after-pass-01", "another-video-pass-01").source)
+        assertTrue(reopened.finishOperation("new-video-after-pass-01", success = true))
+        assertEquals(2, reopened.snapshot().creditsRemaining)
+    }
+
+    @Test
     fun saveFirstThenShareAfterRestartIsFreeForTheSameVideo() {
         val dir = Files.createTempDirectory("vitrine-video-save-first").toFile()
         val stateFile = dir.resolve("state.properties")

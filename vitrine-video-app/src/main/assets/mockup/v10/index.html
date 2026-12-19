@@ -1838,7 +1838,7 @@ html.is-native-app .caption{display:none;}
     </section>
     <section class="screen" id="s-result">
       <img class="result-img" src="assets/images/video-result.webp?v=1796991940" data-img-fr="assets/images/video-result.webp?v=1796991940" data-img-en="assets/images/en/video-result-en.webp?v=1797190000" data-alt-fr="Ta publicité est prête" data-alt-en="Your ad is ready">
-      <div class="credit-digit" id="credit-digit"><svg viewBox="0 0 18 36" preserveAspectRatio="xMidYMid meet"><text id="credit-digit-t" x="9" y="29.5" text-anchor="middle" font-size="30" font-weight="800" fill="#EE4003" font-family="Arial, sans-serif">3</text></svg></div>
+      <div class="credit-digit" id="credit-digit"><svg viewBox="0 0 18 36" preserveAspectRatio="xMidYMid meet"><text id="credit-digit-t" x="9" y="25" text-anchor="middle" font-size="20" font-weight="800" fill="#EE4003" font-family="Arial, sans-serif">3</text></svg></div>
       <button class="res-hot" id="result-play" type="button" data-aria-fr="Lecture de l'aperçu" data-aria-en="Preview playback"></button>
       <button class="res-hot" id="result-whatsapp" type="button" data-aria-fr="Partager sur WhatsApp" data-aria-en="Share on WhatsApp"></button>
       <button class="res-hot" id="result-save" type="button" data-aria-fr="Enregistrer dans mon téléphone" data-aria-en="Save to my phone"></button>
@@ -2335,7 +2335,14 @@ html.is-native-app .caption{display:none;}
   };
 
   /* ---------- 2. État de l'application -------------------- */
-  const state = { lang: "fr", sector: null, specialty: null, format: "t1", answers: {}, country: null, pass: null, abonne: null, dejaAbonne: false };
+  const state = {
+    lang: "fr", sector: null, specialty: null, format: "t1", answers: {}, country: null,
+    pass: null, abonne: null, dejaAbonne: false,
+    /* Browser-only output identity. Android uses its persisted native video ID;
+       this ledger deliberately makes the mock browser obey the same one-credit
+       maximum for repeated save/share actions on one result. */
+    outputVideoId: "browser-video-1",
+  };
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2497,7 +2504,10 @@ html.is-native-app .caption{display:none;}
     if (sc) sc.scrollTop = 0;
     if (ORDER[index] === "s-abo-choix") appliquePrix();
     /* Un abonné ne voit plus le décompte de crédits gratuits. */
-    if (ORDER[index] === "s-result") { const cd = $("#credit-digit"); if (cd) cd.style.display = (state.abonne || state.dejaAbonne) ? "none" : ""; }
+    if (ORDER[index] === "s-result") {
+      const cd = $("#credit-digit");
+      if (cd) cd.style.setProperty("display", (state.abonne || state.dejaAbonne) ? "none" : "block", "important");
+    }
     current = index;
   }
 
@@ -2765,6 +2775,9 @@ html.is-native-app .caption{display:none;}
     AUDIO_LAZY.push(() => { if (loadedFor) au.src = audioSrc(audioFileFor(loadedFor)); });
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
+    const audioSlot = track.closest(".adaptive-audio-slot");
+    const setAudioSlotVisible = (visible) => audioSlot?.classList.toggle("is-audio-visible", visible);
+    setAudioSlotVisible(false);
     const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {
       if (!dragging && au.duration) { seek.value = Math.round((au.currentTime / au.duration) * 1000); cur.textContent = fmt(au.currentTime); }
@@ -2814,6 +2827,7 @@ html.is-native-app .caption{display:none;}
     function showTrack() {
       hotA.hidden = true;
       track.hidden = false;
+      setAudioSlotVisible(true);
       if (au.duration) dur.textContent = fmt(au.duration);
       cancelAnimationFrame(raf); tick();
     }
@@ -2823,6 +2837,7 @@ html.is-native-app .caption{display:none;}
       cancelAnimationFrame(raf);
       dragging = false;
       track.hidden = true;
+      setAudioSlotVisible(false);
       hotA.hidden = false;
       seek.value = 0;
       cur.textContent = "0:00";
@@ -2845,7 +2860,7 @@ html.is-native-app .caption{display:none;}
     });
     back10.addEventListener("click", () => { au.currentTime = Math.max(0, au.currentTime - 10); });
     fwd10.addEventListener("click", () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); });
-    au.onended = () => { track.hidden = true; hotA.hidden = false; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
+    au.onended = () => { track.hidden = true; setAudioSlotVisible(false); hotA.hidden = false; seek.value = 0; cur.textContent = "0:00"; toggle.innerHTML = "&#9654;"; cancelAnimationFrame(raf); };
     const screenEl = document.getElementById("s-montre");
     if (screenEl && window.MutationObserver) {
       let wasActive = screenEl.classList.contains("is-active");
@@ -3353,7 +3368,13 @@ html.is-native-app .caption{display:none;}
     // synthesize a percentage or route to a result screen from a timer here.
     if(has("launchMontage")) bridge.launchMontage();
   };
-  const gotoFormats=()=>goTo(state.sector==="resto"?"s-formats-resto":state.sector==="beaute"?"s-formats-beaute":"s-formats-commerce",true);
+  const gotoFormats=()=>{
+    /* Restart/new-ad is the only browser event that creates a new rendered
+       result identity. Re-entering the current result never creates a second
+       billable video, even if Save and Share are repeated. */
+    if(["s-result","s-result-express","s-result-pro","s-fin-abo"].includes(ORDER[current])) beginBrowserVideo();
+    goTo(state.sector==="resto"?"s-formats-resto":state.sector==="beaute"?"s-formats-beaute":"s-formats-commerce",true);
+  };
   const resultToast=(msg)=>{const t=$("#result-toast");if(!t)return;t.textContent=msg;t.classList.add("is-visible");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("is-visible"),1900);};
   const playBrowserPreview=()=>{
     if(window.__vitrinePlayResultPreview?.())return;
@@ -3361,15 +3382,15 @@ html.is-native-app .caption{display:none;}
   };
   $("#result-restart").addEventListener("click",gotoFormats);
   const shareBrowserPreview=()=>{
-    if(!creditSpent())return;
     const title=state.lang==="fr"?"Ma vidéo Vitrine Vidéo":"My Vitrine Video ad";
     const message=state.lang==="fr"?"Aperçu vidéo local Vitrine Vidéo":"Local Vitrine Video preview";
     const done=state.lang==="fr"?"Partage prêt depuis l’aperçu vidéo (1 crédit utilisé)":"Share is ready from the video preview (1 credit used)";
+    const commitShare=()=>{ if(creditSpent()) resultToast(done); };
     if(navigator.share){
-      navigator.share({title,text:message,url:location.href}).then(()=>resultToast(done)).catch((error)=>{
+      navigator.share({title,text:message,url:location.href}).then(commitShare).catch((error)=>{
         if(error?.name!=="AbortError")resultToast(state.lang==="fr"?"Partage annulé, aucune livraison confirmée":"Share canceled, delivery not confirmed");
       });
-    }else resultToast(done);
+    }else commitShare();
   };
   const saveBrowserPreview=()=>{
     if(!creditSpent())return;
@@ -3385,18 +3406,56 @@ html.is-native-app .caption{display:none;}
   $("#result-save").addEventListener("click",saveBrowserPreview);
   $("#result-play").addEventListener("click",playBrowserPreview);
 
-  /* ---------- Credits cadeaux (compteur unique partage) ---------- */
-  if(state.credits==null)state.credits=3;
-  const updateCredits=()=>{const t=$("#credit-digit-t");if(t)t.textContent=String(state.credits);};
-  window.__vitrineCredits = { get:()=>state.credits, set:(value)=>{state.credits=Math.max(0,Math.min(3,Number(value)||0));updateCredits();} };
+  /* ---------- Credits cadeaux (un résultat = au plus un débit) ---------- */
+  const browserStorage = (() => {
+    try { return window.sessionStorage; } catch (_) { return null; }
+  })();
+  const storageJson = (key, fallback) => {
+    try {
+      const value = browserStorage?.getItem(key);
+      return value == null ? fallback : JSON.parse(value);
+    } catch (_) { return fallback; }
+  };
+  const storageSet = (key, value) => { try { browserStorage?.setItem(key, JSON.stringify(value)); } catch (_) {} };
+  const storedCredits = Number(storageJson("vitrine-v10-browser-credits", 3));
+  state.credits = Number.isFinite(storedCredits) ? Math.max(0, Math.min(3, storedCredits)) : 3;
+  const storedVideoId = browserStorage?.getItem("vitrine-v10-browser-current-video");
+  if (storedVideoId && /^[A-Za-z0-9_-]{8,80}$/.test(storedVideoId)) state.outputVideoId = storedVideoId;
+  const browserUnlockedVideos = new Set(
+    (storageJson("vitrine-v10-browser-unlocked-videos", []) || []).filter((id) => /^[A-Za-z0-9_-]{8,80}$/.test(String(id)))
+  );
+  const updateCredits=()=>{
+    const t=$("#credit-digit-t");
+    if(t)t.textContent=String(state.credits);
+    storageSet("vitrine-v10-browser-credits", state.credits);
+  };
+  const rememberUnlockedVideo=()=>{
+    browserUnlockedVideos.add(state.outputVideoId);
+    storageSet("vitrine-v10-browser-unlocked-videos", Array.from(browserUnlockedVideos).slice(-128));
+  };
+  const beginBrowserVideo=()=>{
+    const currentId=state.outputVideoId;
+    const currentNumber=Number(String(currentId).match(/(\d+)$/)?.[1] || 1);
+    state.outputVideoId=`browser-video-${Math.max(1,currentNumber+1)}`;
+    try { browserStorage?.setItem("vitrine-v10-browser-current-video", state.outputVideoId); } catch (_) {}
+  };
+  const currentVideoUnlocked=()=>browserUnlockedVideos.has(state.outputVideoId);
+  window.__vitrineCredits = {
+    get:()=>state.credits,
+    set:(value)=>{state.credits=Math.max(0,Math.min(3,Number(value)||0));updateCredits();},
+    videoId:()=>state.outputVideoId,
+    beginVideo:beginBrowserVideo,
+    unlocked:currentVideoUnlocked,
+  };
+  updateCredits();
   /* Écran d'abonnement : on retient l'écran d'origine (celui où la vidéo est
      déjà en prévisualisation) pour que « Recommencer une vidéo » y ramène. */
   let ecranAbonnement = "s-result";
   const versAbonnement = () => { ecranAbonnement = ORDER[current]; goTo("s-abonnement", false); };
   const creditSpent=()=>{
-    if(state.abonne) return true;
+    if(state.abonne || currentVideoUnlocked()) { rememberUnlockedVideo(); return true; }
     if(state.credits<=0){versAbonnement();return false;}
-    state.credits--;updateCredits();return true;
+    state.credits--;rememberUnlockedVideo();updateCredits();return true;
   };
   const showToast=(id,msg)=>{const t=$(id);if(!t)return;t.textContent=msg;t.classList.add("is-visible");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("is-visible"),1900);};
 
@@ -3575,7 +3634,15 @@ html.is-native-app .caption{display:none;}
   $("#resx-whatsapp-pro").addEventListener("click",()=>showToast("#resx-toast-pro",state.lang==="fr"?"Partage prêt depuis l’aperçu vidéo":"Share is ready from the video preview"));
   $("#resx-restart").addEventListener("click",gotoFormats);
   $("#resx-restart-pro").addEventListener("click",gotoFormats);
-  const finirAbonnement=()=>{state.abonne=null;state.credits=0;updateCredits();goTo("s-fin-abo",false);};
+  const finirAbonnement=()=>{
+    /* A Pass can have delivered the current video without using a gift credit.
+       Persist that unlock before the simulated expiry so later Save/Share calls
+       stay free for this same result. Expiry must not erase remaining gifts. */
+    if(state.abonne) rememberUnlockedVideo();
+    state.abonne=null;
+    updateCredits();
+    goTo("s-fin-abo",false);
+  };
   $("#fin-abo").addEventListener("click",finirAbonnement);
   $("#fin-abo-pro").addEventListener("click",finirAbonnement);
   $("#finabo-whatsapp").addEventListener("click",()=>{if(!creditSpent())return;showToast("#finabo-toast",state.lang==="fr"?"Partage WhatsApp — maquette":"WhatsApp sharing — mockup");});
