@@ -2775,8 +2775,7 @@ html.is-native-app .caption{display:none;}
     AUDIO_LAZY.push(() => { if (loadedFor) au.src = audioSrc(audioFileFor(loadedFor)); });
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let raf = null, dragging = false;
-    const audioSlot = track.closest(".adaptive-audio-slot");
-    const setAudioSlotVisible = (visible) => audioSlot?.classList.toggle("is-audio-visible", visible);
+    const setAudioSlotVisible = (visible) => track.closest(".adaptive-audio-slot")?.classList.toggle("is-audio-visible", visible);
     setAudioSlotVisible(false);
     const syncAudioControl = bindAudioControlState(au, toggle, track);
     function tick() {

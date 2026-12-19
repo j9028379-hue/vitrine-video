@@ -379,6 +379,7 @@ html.is-native-app #build-badge, html.is-touch #build-badge { display:none!impor
 #s-montre .adaptive-template-preview .adaptive-audio-slot { flex-basis:0; min-height:0; height:0; overflow:hidden; }
 #s-montre .adaptive-template-preview .adaptive-audio-slot.is-audio-visible { flex-basis:48px; min-height:48px; height:48px; overflow:visible; }
 #s-montre .adaptive-template-listen { position:relative; z-index:1; min-height:clamp(58px,7.8vh,74px); border:4px solid #fff; outline:2px solid #F45A00; border-radius:999px; font-size:clamp(20px,6vw,28px); font-weight:900; box-shadow:0 5px 0 #D92D1D; }
+#s-montre .adaptive-template-listen[hidden] { display:none!important; }
 #s-montre .adaptive-template-listen svg { width:30px; height:30px; }
 #s-montre .adaptive-template-preview .adaptive-secondary { position:relative!important; z-index:1; top:0!important; left:auto!important; right:auto!important; width:78%!important; height:auto!important; min-height:clamp(50px,6.7vh,64px); margin-top:2vh; border:2px solid #1542AD; border-radius:999px; font-size:clamp(18px,5vw,23px); font-weight:850; }
 #s-montre .adaptive-template-preview .adaptive-secondary svg { display:none!important; }

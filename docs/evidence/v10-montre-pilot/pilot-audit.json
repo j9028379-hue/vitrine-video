@@ -1,0 +1,134 @@
+{
+  "pilot": "Écoute bien",
+  "status": "PILOT_READY_FOR_FOUNDER_REVIEW",
+  "scope": "Commerce T2 selected model; one shared live interface; existing localized voice only",
+  "viewports": [
+    "320x640",
+    "360x800",
+    "430x932"
+  ],
+  "languages": [
+    "fr",
+    "en"
+  ],
+  "results": [
+    {
+      "language": "fr",
+      "viewport": "320x640",
+      "model": "Commerce T2",
+      "voice": "assets/audio/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.631833,
+      "reference": "fr-320x640-reference.png",
+      "states": {
+        "before": "fr-320x640-before.png",
+        "during": "fr-320x640-during.png",
+        "after": "fr-320x640-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    },
+    {
+      "language": "en",
+      "viewport": "320x640",
+      "model": "Commerce T2",
+      "voice": "assets/audio/en/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.422875,
+      "reference": "en-320x640-reference.png",
+      "states": {
+        "before": "en-320x640-before.png",
+        "during": "en-320x640-during.png",
+        "after": "en-320x640-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    },
+    {
+      "language": "fr",
+      "viewport": "360x800",
+      "model": "Commerce T2",
+      "voice": "assets/audio/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.631833,
+      "reference": "fr-360x800-reference.png",
+      "states": {
+        "before": "fr-360x800-before.png",
+        "during": "fr-360x800-during.png",
+        "after": "fr-360x800-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    },
+    {
+      "language": "en",
+      "viewport": "360x800",
+      "model": "Commerce T2",
+      "voice": "assets/audio/en/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.422875,
+      "reference": "en-360x800-reference.png",
+      "states": {
+        "before": "en-360x800-before.png",
+        "during": "en-360x800-during.png",
+        "after": "en-360x800-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    },
+    {
+      "language": "fr",
+      "viewport": "430x932",
+      "model": "Commerce T2",
+      "voice": "assets/audio/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.631833,
+      "reference": "fr-430x932-reference.png",
+      "states": {
+        "before": "fr-430x932-before.png",
+        "during": "fr-430x932-during.png",
+        "after": "fr-430x932-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    },
+    {
+      "language": "en",
+      "viewport": "430x932",
+      "model": "Commerce T2",
+      "voice": "assets/audio/en/vo-montre-t2.mp3",
+      "audioDurationSeconds": 10.422875,
+      "reference": "en-430x932-reference.png",
+      "states": {
+        "before": "en-430x932-before.png",
+        "during": "en-430x932-during.png",
+        "after": "en-430x932-after.png"
+      },
+      "controls": {
+        "nextStableWhilePlaying": true,
+        "before": "montre-hot visible / montre-track hidden",
+        "during": "montre-track visible",
+        "after": "montre-hot visible / montre-track hidden"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "androidClaim": false,
+  "compilationRun": false
+}
