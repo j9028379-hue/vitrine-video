@@ -47,13 +47,18 @@ def main() -> None:
         forbidden = [n for n in names if n.lower().endswith(FORBIDDEN_EXTENSIONS)
                      or any(part in ("/" + n.lower()) for part in FORBIDDEN_PATH_PARTS)]
         check("no WAV/PCM or excluded demo, fixture, screenshot, proof or report assets", not forbidden)
+        v10_audit_error = ""
         try:
             audit_apk_media(names, bundle.read)
             v10_asset_bundle_matches = True
         except ValueError as exc:
-            print(f"Official v10 asset audit: {exc}")
+            v10_audit_error = str(exc)
+            print(f"Official v10 asset audit: {v10_audit_error}")
             v10_asset_bundle_matches = False
-        check("v10 media and all 256 WebView assets match the before/after SHA ledger", v10_asset_bundle_matches)
+        v10_label = "v10 media and all 256 WebView assets match the before/after SHA ledger"
+        if v10_audit_error:
+            v10_label += f" (detail: {v10_audit_error})"
+        check(v10_label, v10_asset_bundle_matches)
         # Active v10 guide audio and only the two native-review recap tracks ship;
         # every other superseded v1 audio file stays excluded.
         v10_audio_mp3 = [n for n in names if n.startswith("assets/mockup/v10/assets/audio/") and n.lower().endswith(".mp3")]
