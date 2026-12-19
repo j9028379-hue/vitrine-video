@@ -22,7 +22,9 @@ android {
             // executable part optimized so the CI-only candidate stays below the
             // documented 100 MB transfer ceiling without removing any package or media.
             isMinifyEnabled = true
-            isShrinkResources = true
+            // Keep all approved XML drawables/resources; the size guard is met by
+            // code shrinking, while asset/package audits remain byte-for-byte exact.
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         create("candidate") {
