@@ -70,9 +70,38 @@ jobs:
 
       - name: Compile only the installable test candidate variant
         run: |
-          set -euo pipefail
+          set -o pipefail
           chmod +x gradlew
-          ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace
+          mkdir -p ci-artifacts/phase1/logs
+          set +e
+          ./gradlew :vitrine-video-app:assembleCandidate --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee ci-artifacts/phase1/logs/gradle-candidate-app.log
+          app_status=${PIPESTATUS[0]}
+          if [ "$app_status" -ne 0 ]; then
+            exit "$app_status"
+          fi
+          ./gradlew :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee ci-artifacts/phase1/logs/gradle-candidate-test.log
+          test_status=${PIPESTATUS[0]}
+          set -e
+          exit "$test_status"
+
+      - name: Report candidate Gradle failure details
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          echo "### Candidate Gradle failure details" >> "$GITHUB_STEP_SUMMARY"
+          for log in ci-artifacts/phase1/logs/gradle-candidate-app.log ci-artifacts/phase1/logs/gradle-candidate-test.log; do
+            if [ -f "$log" ]; then
+              echo "#### $log" >> "$GITHUB_STEP_SUMMARY"
+              tail -n 160 "$log" >> "$GITHUB_STEP_SUMMARY"
+              grep -E '^(FAILURE:|\* What went wrong:|Execution failed for task|Could not |e: |.*: error:|Caused by:|\* Exception is:)' "$log" | tail -n 40 | while IFS= read -r line; do
+                safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+                echo "::error title=Candidate Gradle failure::$safe"
+              done
+            fi
+          done
 
       - name: Stage candidate APKs and provenance
         run: |
