@@ -64,6 +64,26 @@ jobs:
       - name: local.properties
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
+      - name: Configure phase-1 Maven Central mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          mirror='https://maven-central.storage-download.googleapis.com/maven2'
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            "$mirror/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom" -o /dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('settings.gradle.kts')
+          text = path.read_text()
+          needle = '        google()\n        mavenCentral()'
+          replacement = '        google()\n        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }\n        mavenCentral()'
+          count = text.count(needle)
+          assert count == 2, f'expected two repository blocks, found {count}'
+          path.write_text(text.replace(needle, replacement))
+          print('phase1_maven_mirror=https://maven-central.storage-download.googleapis.com/maven2')
+          PY
+          grep -n 'maven-central.storage-download.googleapis.com' settings.gradle.kts
+
       - name: Gradle wrapper + cache
         uses: gradle/actions/setup-gradle@v4
         with:
