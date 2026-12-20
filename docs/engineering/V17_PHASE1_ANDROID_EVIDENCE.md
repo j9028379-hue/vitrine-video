@@ -1,12 +1,12 @@
 # Lot 17 — preuve Android du jalon phase 1
 
-## Statut
+## Statut historique — requalifié le 25 novembre 2026
 
-**Jalon exécuté et arrêté avant les scènes. Validation explicite du fondateur encore attendue.**
+**Ce compte rendu n’est plus une preuve de l’intégration originale demandée.** Il documente un ancien run V10/adaptateur réalisé avant la vérification des 15 sources originales. Son statut, ses captures et son manifeste Drive sont conservés pour traçabilité, mais ils ne démontrent pas que les six écrans ont été peints par les 15 fichiers Lot 17 exigés.
 
-Cette preuve ne vaut ni livraison finale, ni APK officielle, ni approbation physique sur téléphone. Aucun travail des questions, scènes, caméra, revue, montage, résultat, crédits, Pass ou paiement ne doit commencer avant le feu vert explicite du fondateur.
+La preuve courante est décrite dans [`V17_LOT17_ORIGINAL_EXECUTION.md`](V17_LOT17_ORIGINAL_EXECUTION.md). Elle doit encore être confirmée par un nouveau run Android, six captures et l’approbation visuelle explicite du fondateur. Aucun travail des questions, scènes, caméra, revue, montage, résultat, crédits, Pass ou paiement ne doit commencer avant ce feu vert.
 
-## Provenance de l’intégration
+## Provenance de l’intégration historique
 
 - branche : `arena/dd66abee-vitrine-video` ;
 - commit de l’application testé : `eb1c32cfbbfd1db19825a43d66b63751b314fb83` ;

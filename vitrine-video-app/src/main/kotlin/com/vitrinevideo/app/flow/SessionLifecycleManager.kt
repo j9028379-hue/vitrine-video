@@ -101,7 +101,12 @@ class SessionLifecycleManager(
     /** Persist the visible mockup screen without changing answers, captures, or session identity. */
     fun recordUiScreen(screenId: String) {
         if (uiRestorePending) return
-        if (screenId !in setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture")) return
+        if (screenId !in setOf(
+                "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats",
+                "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
+                "s-presentation-beaute", "s-formats-beaute", "s-montre",
+                "s-questions", "s-guide-intro", "s-capture"
+            )) return
         lastUiScreenId = screenId
         hasRestorableUiState = true
         persistActiveCheckpoint()

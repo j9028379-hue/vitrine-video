@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Écoute bien — aperçu Vitrine Vidéo</title>
+  <link rel="stylesheet" href="style.css?v=logo4">
+</head>
+<body>
+  <main class="screen" aria-labelledby="screen-title">
+    <h1 id="screen-title" class="sr-only">Écoute bien — aperçu visuel</h1>
+    <header class="header">
+      <div class="header__corner header__corner--left" aria-hidden="true"></div>
+      <div class="header__corner header__corner--right" aria-hidden="true"></div>
+      <button class="back" type="button" aria-label="Retour (aperçu uniquement)" data-preview-action="Retour">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 10 16l10 10M11 16h15"/></svg>
+      </button>
+      <img class="brand" src="assets/logo-vectoriel.svg?v=1" alt="Vitrine Vidéo">
+    </header>
+    <section class="hero" aria-label="Illustration de la mascotte, Écoute bien">
+      <img id="hero-image" src="assets/illustration.webp" alt="" width="1344" height="1620">
+    </section>
+    <section class="actions" aria-label="Écouter et continuer">
+      <div class="arrows" aria-hidden="true"><svg viewBox="0 0 180 44"><path d="M23 3h18v21h10L32 41 13 24h10z"/><path d="M81 1h18v23h10L90 43 71 24h10z"/><path d="M139 3h18v21h10l-19 17-19-17h10z"/></svg></div>
+      <div class="audio-slot">
+        <button id="listen" class="listen" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M4 18v12h9l12 9V9l-12 9H4z"/><path d="M30 16c4 3 4 13 0 16M35 11c8 6 8 20 0 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <span>Écouter</span>
+        </button>
+        <audio id="track" controls preload="metadata" hidden aria-label="Lecteur audio de démonstration : Commerce, premier modèle"></audio>
+      </div>
+      <button class="next" type="button" data-preview-action="Suivant">Suivant <span aria-hidden="true">➜</span></button>
+      <p id="notice" class="notice" role="status" hidden></p>
+    </section>
+    <div class="bottom-wave" aria-hidden="true"><svg viewBox="0 0 400 48" preserveAspectRatio="none"><path fill="#ffb11b" d="M0 17C67-17 89 48 170 20S293 4 400 17v31H0z"/><path fill="#ff7100" d="M0 28C68-6 97 56 174 30S296 14 400 29v19H0z"/><path fill="#f04200" d="M0 40c70-31 98 23 182 0s138-14 218 0v8H0z"/></svg></div>
+  </main>
+  <script src="preview.js?v=logo4"></script>
+</body>
+</html>

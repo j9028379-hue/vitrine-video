@@ -340,7 +340,8 @@ class AssetWebViewClient(
 
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
-        const val ENTRY_URL = "https://$HOST/mockup/v10/index.html"
+        const val ENTRY_URL = "https://$HOST/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
+        const val BRIDGE_URL = "https://$HOST/mockup/v17/android-v17-bridge.js?v=1"
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {

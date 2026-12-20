@@ -1,0 +1,266 @@
+/* ============================================================
+   Vitrine Vidéo — écrans d'étapes (langue, accueil, abonnement,
+   activations, réseau) — design system commun
+   ============================================================ */
+:root{
+  --navy:#0a1e5e;
+  --navy-deep:#071748;
+  --ink:#0b1c56;
+  --orange:#ff7a00;
+  --orange-deep:#ef4a00;
+  --amber:#ffb200;
+  --amber-soft:#fff6e6;
+  --card-warm:#fff9f0;
+  --line:#e4e9f5;
+  --grad-brand:linear-gradient(135deg,#ffab00 0%,#ff7a00 52%,#ef4a00 100%);
+  --grad-btn:linear-gradient(180deg,#ffa600 0%,#ef4a00 100%);
+  --grad-pro:linear-gradient(150deg,#0d2f8f 0%,#071748 78%);
+  --grad-ok:linear-gradient(180deg,#3ad13f 0%,#0c8a1d 100%);
+  --shadow-lg:0 16px 38px rgba(7,23,72,.16);
+  --shadow-md:0 8px 22px rgba(7,23,72,.10);
+  --shadow-btn:0 10px 22px rgba(239,74,0,.32);
+  --radius:24px;
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:#eef2fa;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+.screen{max-width:480px;min-height:100vh;min-height:100svh;background:#fff;margin:auto;
+  padding-bottom:max(22px,env(safe-area-inset-bottom))}
+
+/* ---------- En-tête commun ---------- */
+.header{height:76px;position:relative;overflow:hidden}
+.header::after{content:"";position:absolute;right:-46px;top:-104px;width:150px;height:150px;
+  border-radius:50%;background:var(--grad-brand)}
+.brand{display:block;position:absolute;left:50%;top:4px;transform:translateX(-50%);
+  height:68px;width:44%;object-fit:contain}
+.back{position:absolute;z-index:1;left:10px;top:16px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 2px 8px rgba(7,23,72,.08)}
+.back svg{width:24px;height:24px;fill:none;stroke:var(--navy-deep);stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Rythme général ---------- */
+.content{padding:8px 18px 26px;text-align:center}
+.content>*{animation:rise .45s ease both}
+.content>*:nth-child(2){animation-delay:.05s}
+.content>*:nth-child(3){animation-delay:.1s}
+.content>*:nth-child(4){animation-delay:.15s}
+.content>*:nth-child(5){animation-delay:.2s}
+.content>*:nth-child(6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(26px,7.6vw,36px);line-height:1.12;letter-spacing:-.02em;
+  margin:14px 6px 12px;font-weight:900;color:var(--navy);text-wrap:balance}
+p{font-size:clamp(15px,4.3vw,18px);line-height:1.4;margin:8px 0 14px}
+.grad-text{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;
+  color:transparent}
+.hero{display:block;width:calc(100% + 36px);margin:-8px -18px 6px;height:auto}
+
+/* ---------- Boutons ---------- */
+.btn{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--grad-btn);
+  font-size:clamp(17px,5vw,21px);font-weight:800;color:#fff;cursor:pointer;padding:10px 18px;
+  box-shadow:var(--shadow-btn);transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:scale(.97);box-shadow:0 5px 12px rgba(239,74,0,.3)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid #c9d4ee;box-shadow:none}
+.btn.ghost:active{transform:scale(.97);background:#f4f7ff}
+.actions{display:grid;gap:11px;margin-top:16px}
+
+/* ---------- Carte audio (identique à l'esprit Pass) ---------- */
+.audio-card{background:#fff;border:1.5px solid var(--line);border-radius:22px;
+  padding:10px;margin:14px 0 6px;box-shadow:var(--shadow-md)}
+.listen{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px 6px 8px;
+  border:0;border-radius:16px;background:var(--amber-soft);cursor:pointer;
+  font:inherit;color:var(--ink)}
+.listen:active{background:#ffefd6}
+.listen-disc{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:var(--grad-btn);box-shadow:0 4px 10px rgba(239,74,0,.35)}
+.listen-disc svg{width:22px;height:22px;fill:#fff}
+.listen-label{flex:1;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:800}
+.listen-wave{width:30px;height:24px;flex:none;fill:none;stroke:#ef6200;stroke-width:2.6;
+  stroke-linecap:round}
+.audio-card audio{display:block;width:100%;height:56px}
+.audio-error{color:#9a2100;font-size:14px;margin:6px 0 0}
+
+/* ---------- Écran langue ---------- */
+.language-icon{margin:20px auto 14px;width:98px;height:98px;display:grid;place-items:center;
+  font-size:44px;font-weight:900;color:#fff;border-radius:30px;background:var(--grad-brand);
+  box-shadow:0 10px 24px rgba(250,121,0,.35)}
+.languages{display:grid;gap:12px;margin:22px 0}
+.language{display:flex;align-items:center;gap:14px;text-align:left;min-height:74px;
+  border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 16px;
+  color:var(--ink);font-size:19px;font-weight:800;cursor:pointer;transition:border-color .15s,background .15s}
+.language[aria-pressed="true"]{border-color:var(--orange);background:var(--amber-soft);
+  box-shadow:0 6px 16px rgba(250,121,0,.16)}
+.flag{display:block;flex:0 0 34px;width:34px;height:34px;border-radius:50%;overflow:hidden;
+  border:1px solid #dce0e9}
+.flag svg{display:block;width:100%;height:100%}
+.language .tick{margin-left:auto;color:var(--orange);font-size:22px}
+
+/* ---------- Écran accueil (présentation) ---------- */
+.intro-chip{display:inline-flex;align-items:center;gap:8px;margin:0 auto 2px;
+  padding:7px 15px;border-radius:999px;background:var(--amber-soft);border:1.5px solid #ffd9a8;
+  font-size:clamp(13px,3.6vw,15px);font-weight:800;color:#9a4b00}
+.intro-chip svg{width:16px;height:16px;fill:none;stroke:#c96a00;stroke-width:2.4;
+  stroke-linecap:round}
+
+/* ---------- Cartes Pass (offre et ticket activé) ---------- */
+.passes{display:grid;gap:16px;margin:16px 0 4px}
+.pass-card{position:relative;border-radius:var(--radius);background:var(--card-warm);
+  border:2px solid #ffd9a8;box-shadow:var(--shadow-md);overflow:hidden;text-align:center}
+.pass-card.pro{background:var(--grad-pro);border-color:#f8cf17;box-shadow:0 14px 34px rgba(7,23,72,.35)}
+.pass-band{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 12px;
+  background:var(--grad-brand);color:#fff;font-size:clamp(19px,5.6vw,25px);font-weight:900;
+  letter-spacing:.04em}
+.pass-card.pro .pass-band{background:linear-gradient(180deg,#ffcf3d,#ffb200);color:var(--navy-deep);padding-top:31px}
+.pass-band svg{width:26px;height:26px;flex:none;fill:currentColor}
+.pass-flag{position:absolute;top:-1px;left:50%;transform:translateX(-50%);z-index:1;
+  padding:6px 16px 7px;border-radius:0 0 14px 14px;background:#ffda29;color:var(--navy-deep);
+  font-size:clamp(11.5px,3.2vw,13px);font-weight:900;letter-spacing:.06em;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(7,23,72,.25)}
+.perf{position:relative;margin:0 16px;border-top:2.5px dashed rgba(150,90,10,.3)}
+.pass-card.pro .perf{border-top-color:rgba(255,255,255,.35)}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;
+  border-radius:50%;background:#fff;border:1px solid rgba(150,90,10,.18)}
+.perf::before{left:-27px}
+.perf::after{right:-27px}
+.pass-card.pro .perf::before,.pass-card.pro .perf::after{border-color:rgba(255,255,255,.4)}
+.pass-body{padding:16px 14px 18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;
+  font-size:clamp(14px,3.9vw,17px);font-weight:900;line-height:1.15;white-space:nowrap}
+.chip svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.chip svg.fill{fill:currentColor;stroke:none}
+.chip .chip-inf{font-size:1.05em;line-height:1}
+.chip.ok{background:var(--grad-ok);color:#fff;box-shadow:0 5px 12px rgba(12,138,29,.3)}
+.chip.time{background:#ffda29;color:var(--navy-deep);box-shadow:0 4px 10px rgba(180,120,0,.25)}
+.chip.count{background:#fff;color:var(--navy);border:2px solid #c9d4ee}
+.pass-card.pro .chip.count{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45)}
+.pass-line{margin:0;font-size:clamp(15px,4.3vw,18px);font-weight:800;line-height:1.35}
+.pass-card.pro .pass-line{color:#fff}
+.pass-note{margin:2px 0 0;font-size:clamp(12.5px,3.4vw,14px);font-weight:700;color:#8a5a10}
+.pass-card.pro .pass-note{color:#ffd98a}
+
+/* ---------- Écran activation (badge succès + confettis) ---------- */
+.success{position:relative;margin:16px auto 6px;width:112px;height:112px}
+.badge-check{position:relative;z-index:1;width:112px;height:112px;border-radius:50%;
+  display:grid;place-items:center;background:var(--grad-ok);
+  box-shadow:0 0 0 11px rgba(58,209,63,.16),0 16px 34px rgba(12,138,29,.35)}
+.badge-check svg{width:58px;height:58px;fill:none;stroke:#fff;stroke-width:6.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.success::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:3px solid rgba(58,209,63,.45);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.9);opacity:.9}70%,100%{transform:scale(1.22);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;border-radius:3px;opacity:.9}
+.confetti i:nth-child(1){left:4%;top:18%;width:9px;height:14px;background:#ffb200;transform:rotate(24deg)}
+.confetti i:nth-child(2){left:14%;top:-6%;width:8px;height:12px;background:#ff7a00;transform:rotate(-18deg)}
+.confetti i:nth-child(3){left:88%;top:16%;width:9px;height:14px;background:#0d2f8f;transform:rotate(32deg)}
+.confetti i:nth-child(4){left:78%;top:-8%;width:8px;height:12px;background:#3ad13f;transform:rotate(-30deg)}
+.confetti i:nth-child(5){left:26%;top:-14%;width:7px;height:11px;background:#ffda29;transform:rotate(14deg)}
+.confetti i:nth-child(6){left:70%;top:-16%;width:7px;height:11px;background:#ff9d3f;transform:rotate(-12deg)}
+.state-copy{font-weight:700;margin:6px 4px 4px}
+
+/* ---------- Écran réseau ---------- */
+.net-hero{margin:20px auto 8px;width:150px;height:132px;display:grid;place-items:center;
+  border-radius:32px;background:#eaf2ff}
+.net-hero svg{width:112px;height:96px}
+.net-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:4px 0 2px}
+.net-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+  background:#fff;border:2px solid #c9d4ee;font-size:clamp(14px,3.9vw,16px);font-weight:800;color:var(--navy)}
+.net-chip svg{width:17px;height:17px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round}
+.net-chip svg.fill{fill:var(--orange);stroke:none}
+.info-card{background:var(--amber-soft);border:1.5px solid #ffd9a8;border-radius:20px;
+  padding:15px 16px;margin:16px 0;text-align:left}
+.info-card strong{display:block;color:var(--navy);margin-bottom:6px;
+  font-size:clamp(15.5px,4.4vw,18px)}
+.info-card p{font-size:clamp(14px,3.9vw,16px);margin:6px 0;font-weight:600}
+
+/* ---------- Icônes génériques ---------- */
+.icon-plate{margin:18px auto 10px;width:96px;height:96px;display:grid;place-items:center;
+  border-radius:28px;background:var(--amber-soft);border:1.5px solid #ffd9a8}
+.icon-plate svg{width:52px;height:52px}
+.tag-line{display:inline-flex;align-items:center;gap:8px;margin:12px auto 0;
+  padding:7px 16px;border-radius:999px;background:#eaf2ff;border:1.5px solid #c9d9ff;
+  font-size:clamp(13px,3.6vw,15px);font-weight:800;color:#274b9f}
+
+/* ---------- Accessibilité & desktop ---------- */
+.btn:focus-visible,.back:focus-visible,.language:focus-visible,.listen:focus-visible{
+  outline:3px solid #1871e9;outline-offset:2px}
+@media (min-width:481px){.screen{box-shadow:0 6px 30px rgba(7,23,72,.16)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* L’image est un décor ; le médaillon est un vrai élément SVG indépendant. */
+.intro-art{position:relative;display:grid;grid-template-columns:58% 42%;gap:10px;margin:-8px -18px 30px;padding:13px 18px 14px;line-height:0;background:linear-gradient(140deg,#dcecff,#f5f8ff 56%,#bfd6ff);overflow:visible}
+.intro-portrait{height:clamp(190px,60vw,250px);overflow:hidden;border-radius:22px;border:3px solid white;box-shadow:0 7px 20px #0b216025}
+.intro-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.intro-examples{display:grid;grid-template-rows:repeat(3,1fr);min-height:0;gap:8px;padding-right:10px}
+.intro-examples img{display:block;width:100%;height:100%;max-height:78px;min-height:0;object-fit:cover;border-radius:14px;border:3px solid white;box-shadow:0 5px 12px #0b216025}
+.intro-headphones{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);width:74px;height:74px;display:grid;place-items:center;border:5px solid white;border-radius:50%;background:var(--grad-btn);box-shadow:0 5px 17px rgba(239,74,0,.30)}
+.intro-headphones svg{width:40px;height:40px;fill:none;stroke:white;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+/* Garder Suivant fixe, y compris pendant le démarrage et la fin de l’audio. */
+.content>*{animation:none}
+/* Présentation des offres : cartes condensées pour garder Suivant à portée. */
+.screen[data-view="abonnement"] .content{padding-top:2px}
+.screen[data-view="abonnement"] h1{font-size:clamp(23px,6.6vw,30px);margin:6px 3px 9px}
+.screen[data-view="abonnement"] .audio-card{margin:8px 0}
+.screen[data-view="abonnement"] .passes{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.screen[data-view="abonnement"] .pass-card{border-radius:18px}
+.screen[data-view="abonnement"] .pass-band{font-size:clamp(12px,3.7vw,17px);padding:9px 3px;gap:4px;letter-spacing:0}
+.screen[data-view="abonnement"] .pass-card.pro .pass-band{padding-top:25px}
+.screen[data-view="abonnement"] .pass-band svg{width:16px;height:16px}
+.screen[data-view="abonnement"] .pass-flag{font-size:9px;padding:5px 8px}
+.screen[data-view="abonnement"] .pass-body{padding:10px 5px 12px;gap:8px}
+.screen[data-view="abonnement"] .chips{gap:5px}
+.screen[data-view="abonnement"] .chip{font-size:12px;gap:4px;padding:5px 7px}
+.screen[data-view="abonnement"] .chip svg{width:13px;height:13px}
+.screen[data-view="abonnement"] .pass-line{font-size:12px;line-height:1.25}
+.screen[data-view="abonnement"] .free-note{font-size:13px;font-weight:700;margin:8px 4px;line-height:1.25}
+.screen[data-view="abonnement"] .actions{margin-top:10px;gap:8px}
+.screen[data-view="abonnement"] .btn{min-height:48px;font-size:16px;padding:7px 12px}
+
+/* Confirmation PRO : bleu profond, fond clair et accents discrets. */
+.screen[data-view="actif-pro"] .pass-card.pro{background:#fff;border-color:#dbe5f7;box-shadow:0 12px 30px rgba(7,23,72,.12)}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-band{background:linear-gradient(120deg,#102c70,#1c4ca0);color:#fff;padding:16px 12px}
+.screen[data-view="actif-pro"] .pass-card.pro .perf{border-top-color:#cedbf0}
+.screen[data-view="actif-pro"] .pass-card.pro .perf::before,.screen[data-view="actif-pro"] .pass-card.pro .perf::after{border-color:#dbe5f7}
+.screen[data-view="actif-pro"] .pass-card.pro .chip.time{background:#eef4ff;color:#173c81;box-shadow:none;border:1px solid #d7e4fb}
+.screen[data-view="actif-pro"] .pass-card.pro .chip.ok{background:#e2f7e9;color:#137436;border:1px solid #b9e8c9;box-shadow:none}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-line{color:#10285f}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-note{color:#596b8f}
+
+/* Présentation générale V10 : aucune offre détaillée avant le choix du pays. */
+.screen[data-view="abonnement"] .abo-symbols{height:48px;display:grid;place-items:center;margin:0 auto 3px}
+.screen[data-view="abonnement"] .abo-symbols svg{width:84px;height:50px}
+.screen[data-view="abonnement"] h1 .grad-text{display:block;font-size:inherit}
+.screen[data-view="abonnement"] .abo-message{margin:12px 0 0;border:1.5px solid #f5ddba;border-radius:22px;background:linear-gradient(145deg,#fffaf2,#fff);padding:12px;text-align:left;box-shadow:0 8px 24px rgba(12,31,83,.07)}
+.abo-message-head{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.abo-portrait{width:72px;height:72px;flex:none;object-fit:cover;object-position:center 18%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ffe1b9}
+.abo-kicker{font-size:10px;color:#be5600;font-weight:900;letter-spacing:.1em}
+.abo-message h2{font-size:clamp(17px,5vw,21px);color:#0a1e5e;line-height:1.12;margin:3px 0;text-wrap:balance}
+.abo-benefits{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.abo-benefits li{display:flex;align-items:center;gap:10px;border-top:1px solid #f3e4cd;padding:7px 0}
+.abo-benefits li>span{display:grid;place-items:center;flex:none;width:27px;height:27px;background:#fff0d9;border-radius:9px;color:#e86000;font-weight:900;font-size:15px}
+.abo-benefits p{margin:0;font-size:clamp(13px,3.7vw,15px);line-height:1.23;font-weight:700;color:#14285c}
+
+/* V17 : laisser les libellés et commandes se réorganiser si l'espace diminue,
+   notamment en fenêtre réduite ou lorsque l'utilisateur agrandit le texte. */
+.languages{grid-template-columns:minmax(0,1fr)}
+.language{min-width:0;max-width:100%;gap:clamp(4px,2vw,14px);padding-inline:clamp(6px,3vw,16px)}
+.language>span:not(.flag):not(.tick){min-width:0;overflow-wrap:anywhere}
+.actions{grid-template-columns:minmax(0,1fr)}
+.btn{min-width:0;max-width:100%;overflow-wrap:anywhere}
+h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
+.listen{min-width:0;flex-wrap:wrap}
+.listen-label{min-width:0;overflow-wrap:anywhere}
+.abo-message-head{flex-wrap:wrap}
+.abo-message-head>div{min-width:0;flex:1 1 6rem}
+.net-hero{max-width:100%}
+.net-hero svg{max-width:100%;height:auto}
+.pass-body{min-width:0;grid-template-columns:minmax(0,1fr)}
+.chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.pass-line,.pass-note{overflow-wrap:anywhere}

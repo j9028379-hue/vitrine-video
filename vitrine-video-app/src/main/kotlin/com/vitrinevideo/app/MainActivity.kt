@@ -332,7 +332,10 @@ class MainActivity : AppCompatActivity() {
         val controller = WindowInsetsControllerCompat(window, rootContainer)
         val useLightTextBars = when (overlayState) {
             OverlayState.CAMERA -> true
-            OverlayState.NONE -> currentWebScreenId == "s-intro"
+            // The active Lot 17 documents have white headers/backgrounds; keep
+            // dark system-bar icons and let their own env(safe-area-inset-*)
+            // rules account for the cutout without host padding.
+            OverlayState.NONE -> false
             else -> false
         }
         controller.isAppearanceLightStatusBars = !useLightTextBars
@@ -346,7 +349,7 @@ class MainActivity : AppCompatActivity() {
         "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture" -> screenId
         "s-film-intro" -> "s-capture"
         "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
-        "s-presentation-beaute", "s-formats-beaute", "s-montre" -> "s-formats"
+        "s-presentation-beaute", "s-formats-beaute", "s-montre" -> screenId
         else -> null
     }
 
@@ -1204,9 +1207,15 @@ class MainActivity : AppCompatActivity() {
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
         webView.webViewClient = AssetWebViewClient(this) {
-            // onPageFinished may run after the bridge's restoration callback. Never push
-            // stale session answers here: that would overwrite typed UI state post-restore.
+            // The Lot 17 documents are loaded unchanged. The only injected code is the
+            // separate Android binding, after the original page has finished executing.
+            // Never push stale session answers here: that would overwrite typed UI state
+            // post-restore.
             pushSystemInsetsToWeb()
+            webView.evaluateJavascript(
+                "(function(){if(window.__vitrineV17BridgeRequested)return;window.__vitrineV17BridgeRequested=true;var s=document.createElement('script');s.src='${AssetWebViewClient.BRIDGE_URL}';document.head.appendChild(s);})();",
+                null
+            )
         }
         webView.loadUrl(AssetWebViewClient.ENTRY_URL)
     }
@@ -2444,7 +2453,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun onWebReady() {
             mainHandler.post {
-                if (webRestoreStarted) return@post
+                if (webRestoreStarted) {
+                    // A saved V17 checkpoint may have navigated to a second original
+                    // document before the first evaluateJavascript callback returned.
+                    // The new document is already restored by its sessionStorage marker.
+                    webView.visibility = View.VISIBLE
+                    return@post
+                }
                 webRestoreStarted = true
                 pushSystemInsetsToWeb()
                 pushSavedResponsesToWeb()
@@ -2582,6 +2597,22 @@ class MainActivity : AppCompatActivity() {
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }
+        }
+
+        /** Resource evidence emitted by the separate Lot 17 Android binding. */
+        @JavascriptInterface
+        fun onV17ResourcesLoaded(manifestJson: String) {
+            android.util.Log.i("VitrineV17", manifestJson)
+        }
+
+        @JavascriptInterface
+        fun onV17OutOfScopeSelection(selection: String) {
+            android.util.Log.i("VitrineV17", "out_of_scope_selection=$selection")
+        }
+
+        @JavascriptInterface
+        fun onV17ReviewStop(screen: String, selectedFormat: String) {
+            android.util.Log.i("VitrineV17", "founder_review_stop screen=$screen format=$selectedFormat")
         }
 
         @JavascriptInterface

@@ -1,0 +1,37 @@
+(() => {
+  'use strict';
+  const listen = document.getElementById('listen');
+  const track = document.getElementById('track');
+  const notice = document.getElementById('notice');
+  const image = document.getElementById('hero-image');
+  const validFormats = ['t1','t2','t3','t4','r1','r2','r3','r4'];
+  let format = 't1', language = 'fr';
+  function configure(next) {
+    const f=next.format, l=next.language;
+    if (!validFormats.includes(f) || !['fr','en'].includes(l)) throw new Error('Format ou langue non disponible pour Écoute bien.');
+    track.pause(); track.hidden=true; listen.hidden=false; notice.hidden=true;
+    format=f; language=l; document.documentElement.lang=l;
+    image.src=l==='en'?'assets/illustration-en.webp':'assets/illustration.webp';
+    track.src=`assets/audio/${l}/vo-montre-${f}.mp3`;
+    track.setAttribute('aria-label',l==='en'?'Model voice player':'Lecteur de la voix du modèle');
+    document.querySelector('#screen-title').textContent=l==='en'?'Listen carefully':'Écoute bien';
+    listen.querySelector('span').textContent=l==='en'?'Listen':'Écouter';
+    document.querySelector('.next').firstChild.textContent=l==='en'?'Next ':'Suivant ';
+    document.querySelector('.back').setAttribute('aria-label',l==='en'?'Back':'Retour');
+  }
+  function reset(){track.hidden=true;listen.hidden=false;}
+  listen.addEventListener('click',async()=>{notice.hidden=true;listen.hidden=true;track.hidden=false;try{await track.play();}catch(error){reset();notice.textContent=language==='en'?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";notice.hidden=false;}});
+  track.addEventListener('ended',reset);
+  track.addEventListener('error',()=>{reset();notice.textContent=language==='en'?"The audio file could not be loaded.":"Le fichier audio n’a pas pu être chargé.";notice.hidden=false;});
+  document.querySelectorAll('[data-preview-action]').forEach(button=>button.addEventListener('click',()=>{
+    const action=button.dataset.previewAction==='Retour'?'back':'next';
+    const event=new CustomEvent('vitrine:montre-action',{bubbles:true,cancelable:true,detail:{action,format,language}});
+    button.dispatchEvent(event);
+  }));
+  window.addEventListener('pagehide',()=>track.pause());
+  // API de travail pour l’hôte : synchroniser sa sélection de modèle et sa langue.
+  window.vitrineMontrePreview={configure};
+  const params=new URLSearchParams(location.search);
+  try {configure({format:params.get('format')||'t1',language:params.get('lang')||'fr'});}
+  catch(e){listen.disabled=true;notice.textContent=e.message;notice.hidden=false;}
+})();
