@@ -118,9 +118,14 @@ class V5Lot17Phase1InstrumentedTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ) as Activity
         val webView = webView(activity)
-        val root = File(context.getExternalFilesDir("v5-lot17-phase1") ?: context.filesDir, "captures")
-        root.mkdirs()
-        root.listFiles()?.forEach { it.delete() }
+        // Keep the evidence on the target app's externally pullable directory. Falling
+        // back to filesDir would make a green instrumentation test impossible to pull
+        // from the runner and would hide the evidence failure until after the test.
+        val externalRoot = context.getExternalFilesDir("v5-lot17-phase1")
+            ?: error("External app files directory is unavailable; cannot export Android evidence")
+        val root = File(externalRoot, "captures")
+        root.deleteRecursively()
+        check(root.mkdirs() || root.isDirectory) { "Could not create Android evidence directory: $root" }
         val entries = JSONArray()
         val commit = InstrumentationRegistry.getArguments().getString("v17_commit") ?: "unknown"
         try {

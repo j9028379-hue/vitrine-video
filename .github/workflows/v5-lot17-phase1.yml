@@ -342,9 +342,17 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$AVDMANAGER"):$PATH"
           command -v adb
           mkdir -p ci-artifacts/phase1/captures
-          adb -s "$serial" pull \
-            /sdcard/Android/data/com.vitrinevideo.app.founderqa/files/v5-lot17-phase1/captures/. \
-            ci-artifacts/phase1/captures/ | tee ci-artifacts/phase1/logs/adb-pull.log
+          package="com.vitrinevideo.app.founderqa"
+          remote_capture=$(adb -s "$serial" shell "for p in /sdcard/Android/data/$package/files/v5-lot17-phase1/captures /storage/emulated/0/Android/data/$package/files/v5-lot17-phase1/captures; do if [ -f \"\$p/index.json\" ]; then printf '%s' \"\$p\"; break; fi; done" | tr -d '\r')
+          if [ -z "$remote_capture" ]; then
+            echo "Android instrumentation completed but no externally pullable capture index was found." | tee ci-artifacts/phase1/logs/adb-pull.log
+            adb -s "$serial" shell "ls -la /sdcard/Android/data/$package/files/v5-lot17-phase1/captures /storage/emulated/0/Android/data/$package/files/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+            adb -s "$serial" shell "find /sdcard/Android/data/$package /storage/emulated/0/Android/data/$package -maxdepth 7 -type f -print" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+            exit 1
+          fi
+          echo "remote_capture=$remote_capture" | tee ci-artifacts/phase1/logs/adb-pull.log
+          adb -s "$serial" pull "$remote_capture/." \
+            ci-artifacts/phase1/captures/ | tee -a ci-artifacts/phase1/logs/adb-pull.log
           test -s ci-artifacts/phase1/captures/index.json
           test "$(find ci-artifacts/phase1/captures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 6
           sha256sum ci-artifacts/phase1/captures/*.png ci-artifacts/phase1/captures/index.json | tee ci-artifacts/phase1/captures/SHA256SUMS.txt
