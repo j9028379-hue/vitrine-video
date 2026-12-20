@@ -1,0 +1,267 @@
+name: V5 Lot 17 — phase 1 Android evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      v17_commit:
+        description: Commit label written into the private Android screenshot index (defaults to this run SHA)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# This workflow is intentionally separate from the release/complete CI. It builds
+# only the debuggable founderqa candidate variant and its instrumentation APK;
+# it never assembles Release and never runs the protected render/montage suites.
+jobs:
+  phase1-android:
+    name: Build candidate, navigate real WebView, capture Lot 17 PNGs
+    if: github.ref == 'refs/heads/arena/dd66abee-vitrine-video'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Node.js 22 + phase-1 smoke test
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Run V17 phase-1 JSDOM smoke test
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:v17-phase1
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK Platform 35 + Build Tools
+        uses: ./.github/actions/setup-android
+
+      - name: local.properties
+        run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+
+      - name: Gradle wrapper + cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Compile only the installable test candidate variant
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace
+
+      - name: Stage candidate APKs and provenance
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts/phase1/apk ci-artifacts/phase1/logs
+          app_apk=$(find vitrine-video-app/build/outputs/apk/candidate -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/candidate -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -s "$app_apk"
+          test -s "$test_apk"
+          cp "$app_apk" ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk
+          cp "$test_apk" ci-artifacts/phase1/apk/vitrine-video-app-candidate-androidTest.apk
+          {
+            echo "branch=$GITHUB_REF_NAME"
+            echo "commit=$GITHUB_SHA"
+            echo "variant=candidate (applicationId=com.vitrinevideo.app.founderqa)"
+            stat -c 'candidate_apk_bytes=%s' ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk
+            stat -c 'instrumentation_apk_bytes=%s' ci-artifacts/phase1/apk/vitrine-video-app-candidate-androidTest.apk
+            sha256sum ci-artifacts/phase1/apk/*.apk
+            echo "release_build=not_run"
+            echo "scope=Lot 17 phase 1; stopped before questions/scenes"
+          } | tee ci-artifacts/phase1/apk/BUILD_PROVENANCE.txt
+
+      - name: Install emulator images and record runner hypotheses
+        id: emulator
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p ci-artifacts/phase1/emulator
+          SDKMANAGER="${SDKMANAGER:-$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager}"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager 2>/dev/null || true)"
+          fi
+          test -x "$SDKMANAGER"
+          AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+          export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$HOME/.android}"
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$ANDROID_USER_HOME/avd}"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$SDKMANAGER"):$PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          if [ -c /dev/kvm ]; then
+            sudo chmod a+rw /dev/kvm || true
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then ACCEL=on; else ACCEL=off; fi
+          else
+            ACCEL=off
+          fi
+          echo "runner=$(uname -a)" | tee ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          echo "kvm_device=$([ -e /dev/kvm ] && echo present || echo absent)" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          echo "selected_acceleration=$ACCEL" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          for image in \
+            'system-images;android-35;google_apis;x86_64' \
+            'system-images;android-35;default;x86_64' \
+            'system-images;android-34;google_apis;x86_64'; do
+            echo "--- install $image ---" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "$image" >> ci-artifacts/phase1/emulator/sdkmanager.log 2>&1 || echo "install_failed=$image" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          done
+          test -x "$ANDROID_HOME/emulator/emulator"
+          test -x "$AVDMANAGER"
+          echo "sdkmanager=$(command -v sdkmanager || true)" >> ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          echo "emulator=$("$ANDROID_HOME/emulator/emulator" -version 2>&1 | head -n 1)" >> ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+          echo "acceleration=$ACCEL" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
+
+      - name: Boot real Android emulator with fallback image/API hypotheses
+        id: boot
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p ci-artifacts/phase1/emulator
+          AVDMANAGER="${AVDMANAGER:-${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager}"
+          if [ ! -x "$AVDMANAGER" ]; then
+            AVDMANAGER="$(find "$ANDROID_HOME" -type f -path '*/bin/avdmanager' -print -quit 2>/dev/null || true)"
+          fi
+          test -x "$AVDMANAGER"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$AVDMANAGER"):$PATH"
+          export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$HOME/.android}"
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$ANDROID_USER_HOME/avd}"
+          serial=emulator-5554
+          booted=0
+          try_boot() {
+            local avd="$1" image="$2" api="$3"
+            local log="ci-artifacts/phase1/emulator/boot-${avd}.log"
+            echo "attempt=$avd image=$image api=$api acceleration=${acceleration:-off}" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+            if ! printf 'no\n' | "$AVDMANAGER" create avd --force -n "$avd" -k "$image" --device pixel_2 > "${log}.create" 2>&1; then
+              echo "avd_create_failed=$avd" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+              return 1
+            fi
+            "$ANDROID_HOME/emulator/emulator" -avd "$avd" -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel "${acceleration:-off}" > "$log" 2>&1 &
+            local pid=$!
+            local state=""
+            local completed=""
+            for attempt in $(seq 1 180); do
+              state=$(adb -s "$serial" get-state 2>/dev/null || true)
+              if [ "$state" = "device" ]; then
+                completed=$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+                if [ "$completed" = "1" ]; then
+                  echo "boot_pass=$avd serial=$serial" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+                  echo "ANDROID_SERIAL=$serial" >> "$GITHUB_ENV"
+                  echo "emulator_pid=$pid" >> "$GITHUB_ENV"
+                  return 0
+                fi
+              fi
+              sleep 2
+            done
+            echo "boot_failed=$avd state=${state:-missing} sys_boot_completed=${completed:-empty}" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+            adb devices -l >> "$log" 2>&1 || true
+            tail -n 120 "$log" >> ci-artifacts/phase1/emulator/boot-failure-tail.log || true
+            adb -s "$serial" emu kill >/dev/null 2>&1 || kill "$pid" >/dev/null 2>&1 || true
+            wait "$pid" 2>/dev/null || true
+            adb kill-server >/dev/null 2>&1 || true
+            adb start-server >/dev/null 2>&1 || true
+            return 1
+          }
+          acceleration="${acceleration:-off}"
+          try_boot vitrine-lot17-google35 'system-images;android-35;google_apis;x86_64' 35 || \
+          try_boot vitrine-lot17-default35 'system-images;android-35;default;x86_64' 35 || \
+          try_boot vitrine-lot17-google34 'system-images;android-34;google_apis;x86_64' 34 || true
+          if [ -z "${ANDROID_SERIAL:-}" ]; then
+            echo "No emulator hypothesis booted; ADB/installation/navigation/PNG stages were not skipped silently." >&2
+            cat ci-artifacts/phase1/emulator/runner-hypotheses.tsv >&2 || true
+            exit 1
+          fi
+          adb -s "$ANDROID_SERIAL" shell settings put global window_animation_scale 0.0
+          adb -s "$ANDROID_SERIAL" shell settings put global transition_animation_scale 0.0
+          adb -s "$ANDROID_SERIAL" shell settings put global animator_duration_scale 0.0
+          adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tee ci-artifacts/phase1/emulator/api.txt
+          adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abi | tee ci-artifacts/phase1/emulator/abi.txt
+
+      - name: Install candidate and run only Lot 17 phase-1 instrumentation
+        shell: bash
+        env:
+          V17_COMMIT: ${{ inputs.v17_commit }}
+        run: |
+          set -euo pipefail
+          serial="${ANDROID_SERIAL:-emulator-5554}"
+          mkdir -p ci-artifacts/phase1/logs
+          adb -s "$serial" install -r ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk | tee ci-artifacts/phase1/logs/install-app.log
+          adb -s "$serial" install -r ci-artifacts/phase1/apk/vitrine-video-app-candidate-androidTest.apk | tee ci-artifacts/phase1/logs/install-test.log
+          entry=$(adb -s "$serial" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app.founderqa')
+          component=$(printf '%s\n' "$entry" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
+          test -n "$component"
+          echo "instrumentation=$component" | tee ci-artifacts/phase1/logs/instrumentation.txt
+          set +e
+          adb -s "$serial" shell am instrument -w -r \
+            -e class 'com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest#capturesRealAndroidLot17Phase1CommercePathAndStopsBeforeScenes' \
+            -e v17_commit "${V17_COMMIT:-$GITHUB_SHA}" \
+            "$component" 2>&1 | tee ci-artifacts/phase1/logs/phase1-instrumentation.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            adb -s "$serial" logcat -d > ci-artifacts/phase1/logs/logcat-after-failure.txt || true
+            exit "$status"
+          fi
+
+      - name: Pull and validate private Android PNG artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          serial="${ANDROID_SERIAL:-emulator-5554}"
+          mkdir -p ci-artifacts/phase1/captures
+          adb -s "$serial" pull \
+            /sdcard/Android/data/com.vitrinevideo.app.founderqa/files/v5-lot17-phase1/captures/. \
+            ci-artifacts/phase1/captures/ | tee ci-artifacts/phase1/logs/adb-pull.log
+          test -s ci-artifacts/phase1/captures/index.json
+          test "$(find ci-artifacts/phase1/captures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 6
+          sha256sum ci-artifacts/phase1/captures/*.png ci-artifacts/phase1/captures/index.json | tee ci-artifacts/phase1/captures/SHA256SUMS.txt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('ci-artifacts/phase1/captures')
+          index=json.loads((p/'index.json').read_text())
+          assert index['status']=='STOPPED_BEFORE_SCENES'
+          assert index['source_archive_sha256']=='8b4477719c5c9b7d9a726735b9406fd6ff5ff30907b6c8fdd5368c1261f16848'
+          assert len(index['screens'])==6
+          expected=['01-langue.png','02-accueil.png','03-secteur.png','04-commerce-presentation.png','05-modeles-commerce.png','06-ecoute-t1.png']
+          assert [x['file'] for x in index['screens']]==expected
+          for item in index['screens']:
+              f=p/item['file']; assert f.is_file() and f.stat().st_size>0
+              assert item['display_width_px']>0 and item['display_height_px']>0
+              assert item['api']>=23 and item['density']>0
+          print('PASS real Android PNG/index validation:', ', '.join(expected))
+          PY
+
+      - name: Capture final Android diagnostics and stop emulator
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          serial="${ANDROID_SERIAL:-emulator-5554}"
+          mkdir -p ci-artifacts/phase1/logs
+          adb -s "$serial" logcat -d > ci-artifacts/phase1/logs/logcat-final.txt 2>&1 || true
+          adb devices -l > ci-artifacts/phase1/logs/adb-devices-final.txt 2>&1 || true
+          adb -s "$serial" emu kill >/dev/null 2>&1 || true
+
+      - name: Upload private Lot 17 Android screenshots, index, candidate and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v5-lot17-phase1-android-evidence
+          path: |
+            ci-artifacts/phase1/captures/**
+            ci-artifacts/phase1/apk/**
+            ci-artifacts/phase1/emulator/**
+            ci-artifacts/phase1/logs/**
+          if-no-files-found: warn
+          retention-days: 30

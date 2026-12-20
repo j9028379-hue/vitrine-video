@@ -110,6 +110,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run test:v10-native-flow
+          npm run test:v17-phase1
 
       - name: V10 responsive viewport fit matrix (real sizing function)
         run: node tools/test_v10_canvas_fit.js

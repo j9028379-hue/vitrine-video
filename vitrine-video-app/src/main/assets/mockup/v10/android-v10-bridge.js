@@ -536,6 +536,7 @@
       const backs = {
         "s-guide-intro": "s-questions", "s-questions": formatScreen,
         "s-formats-commerce": "s-presentation-commerce", "s-presentation-commerce": "s-sector",
+        "s-montre": formatScreen,
         "s-formats-resto": "s-presentation-resto", "s-presentation-resto": "s-sector",
         "s-formats-beaute": "s-presentation-beaute", "s-presentation-beaute": "s-specialty",
         "s-specialty": "s-sector", "s-sector": "s-intro", "s-intro": "s-lang",

@@ -3,7 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test:v10-native-flow": "node tools/test_v10_native_flow.js"
+    "test:v10-native-flow": "node tools/test_v10_native_flow.js",
+    "test:v17-phase1": "node tools/test_v17_phase1.js"
   },
   "devDependencies": {
     "jsdom": "26.1.0"
