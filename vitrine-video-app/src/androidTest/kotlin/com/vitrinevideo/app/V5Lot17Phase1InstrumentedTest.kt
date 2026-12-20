@@ -110,7 +110,12 @@ class V5Lot17Phase1InstrumentedTest {
         }
     }
 
+    private fun checkpoint(root: File, label: String) {
+        File(root, "progress.log").appendText("${System.currentTimeMillis()} $label\n")
+    }
+
     private fun capture(root: File, name: String): File {
+        checkpoint(root, "capture:start:$name")
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
             ?: error("UiAutomation did not return an Android display screenshot for $name")
         val file = File(root, name)
@@ -122,6 +127,7 @@ class V5Lot17Phase1InstrumentedTest {
         }
         bitmap.recycle()
         check(file.isFile && file.length() > 0L) { "Android screenshot is empty: $file" }
+        checkpoint(root, "capture:written:$name:${file.length()}")
         val decoded = BitmapFactory.decodeFile(file.absolutePath)
             ?: error("Android screenshot is not a decodable PNG: $file")
         check(decoded.width > 0 && decoded.height > 0) { "Android screenshot has invalid dimensions: $file" }
@@ -190,17 +196,23 @@ class V5Lot17Phase1InstrumentedTest {
         check(root.mkdirs() || root.isDirectory) { "Could not create Android evidence directory: $root" }
         val entries = JSONArray()
         val commit = InstrumentationRegistry.getArguments().getString("v17_commit") ?: "unknown"
+        checkpoint(root, "test:start")
         try {
             waitFor(webView, "String(window.__vitrineV17BridgeInstalled===true)", "true", 45)
+            checkpoint(root, "ready:bridge")
             waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 45)
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/etapes/index.html') && new URLSearchParams(location.search).get('ecran')==='langue')", "true", 30)
             screenshotEntry(
                 "01-langue.png", "s-lang",
                 "etapes/index.html", "etapes/etapes.css", "etapes/etapes.js", root, webView, entries
             )
+            checkpoint(root, "screen:01:done")
 
+            checkpoint(root, "tap:lang-next:start")
             tap(webView, "[data-action='next']")
+            checkpoint(root, "tap:lang-next:done")
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
+            checkpoint(root, "route:accueil")
             waitFor(webView, "String(document.querySelector('.intro-portrait img')?.complete===true && document.querySelector('.intro-portrait img')?.naturalWidth>0)", "true")
             tap(webView, "#listen")
             waitFor(webView, "String(document.querySelector('#audio') && !document.querySelector('#audio').paused)", "true", 20)
