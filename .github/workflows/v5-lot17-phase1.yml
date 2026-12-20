@@ -284,6 +284,13 @@ jobs:
         run: |
           set -euo pipefail
           serial="${ANDROID_SERIAL:-emulator-5554}"
+          AVDMANAGER="${AVDMANAGER:-${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager}"
+          if [ ! -x "$AVDMANAGER" ]; then
+            AVDMANAGER="$(find "$ANDROID_HOME" -type f -path '*/bin/avdmanager' -print -quit 2>/dev/null || true)"
+          fi
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$AVDMANAGER"):$PATH"
+          command -v adb
+          command -v emulator
           mkdir -p ci-artifacts/phase1/logs
           adb -s "$serial" install -r ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk | tee ci-artifacts/phase1/logs/install-app.log
           adb -s "$serial" install -r ci-artifacts/phase1/apk/vitrine-video-app-candidate-androidTest.apk | tee ci-artifacts/phase1/logs/install-test.log
