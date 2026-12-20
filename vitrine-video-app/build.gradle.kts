@@ -35,6 +35,9 @@ android {
             applicationIdSuffix = ".founderqa"
             versionNameSuffix = "-candidate"
             isDebuggable = true
+            // R8 is intentionally disabled for the installable instrumentation
+            // candidate; the protected Release build keeps its own shrinking.
+            isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
