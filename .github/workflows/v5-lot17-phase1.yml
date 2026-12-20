@@ -352,14 +352,14 @@ jobs:
           command -v adb
           mkdir -p ci-artifacts/phase1/captures
           package="com.vitrinevideo.app.founderqa"
-          remote_capture="cache/v5-lot17-phase1/captures"
-          echo "export_method=adb_exec_out_run_as" | tee ci-artifacts/phase1/logs/adb-pull.log
+          remote_capture="/data/user/0/$package/cache/v5-lot17-phase1/captures"
+          echo "export_method=adb_exec_out_run_as_absolute_path" | tee ci-artifacts/phase1/logs/adb-pull.log
           echo "package=$package" | tee -a ci-artifacts/phase1/logs/adb-pull.log
           echo "remote_capture=$remote_capture" | tee -a ci-artifacts/phase1/logs/adb-pull.log
           if ! adb -s "$serial" exec-out run-as "$package" cat "$remote_capture/index.json" \
             > ci-artifacts/phase1/captures/index.json 2>> ci-artifacts/phase1/logs/adb-pull.log; then
             echo "Android instrumentation completed but run-as could not export index.json." | tee -a ci-artifacts/phase1/logs/adb-pull.log
-            adb -s "$serial" shell "run-as $package ls -la cache/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+            adb -s "$serial" shell "run-as $package ls -la /data/user/0/$package/cache/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             exit 1
           fi
           for file in \
@@ -370,6 +370,19 @@ jobs:
           done
           test -s ci-artifacts/phase1/captures/index.json
           test "$(find ci-artifacts/phase1/captures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 6
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          root=Path('ci-artifacts/phase1/captures')
+          expected=['01-langue.png','02-accueil.png','03-secteur.png','04-commerce-presentation.png','05-modeles-commerce.png','06-ecoute-t1.png']
+          for name in expected:
+              data=(root/name).read_bytes()
+              assert data[:8] == b'\x89PNG\r\n\x1a\n', f'{name} is not a PNG'
+              assert len(data) >= 24, f'{name} is truncated'
+              width,height=struct.unpack('>II', data[16:24])
+              assert width > 0 and height > 0, f'{name} has invalid dimensions'
+              print(f'PNG_OK {name} {width}x{height} bytes={len(data)}')
+          PY
           sha256sum ci-artifacts/phase1/captures/*.png ci-artifacts/phase1/captures/index.json | tee ci-artifacts/phase1/captures/SHA256SUMS.txt
           python3 - <<'PY'
           import json

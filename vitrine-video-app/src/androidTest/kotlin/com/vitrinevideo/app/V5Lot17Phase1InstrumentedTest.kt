@@ -3,6 +3,7 @@ package com.vitrinevideo.app
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
 import android.webkit.WebView
@@ -72,6 +73,12 @@ class V5Lot17Phase1InstrumentedTest {
         }
         bitmap.recycle()
         check(file.isFile && file.length() > 0L) { "Android screenshot is empty: $file" }
+        val decoded = BitmapFactory.decodeFile(file.absolutePath)
+            ?: error("Android screenshot is not a decodable PNG: $file")
+        check(decoded.width > 0 && decoded.height > 0) {
+            "Android screenshot has invalid dimensions: $file"
+        }
+        decoded.recycle()
         return file
     }
 
