@@ -6,6 +6,9 @@ plugins {
 android {
     namespace = "com.vitrinevideo.app"
     compileSdk = 35
+    // The phase-1 evidence APK and its instrumentation APK must share the
+    // debuggable founderqa applicationId; do not silently fall back to debug.
+    testBuildType = "candidate"
 
     defaultConfig {
         applicationId = "com.vitrinevideo.app"

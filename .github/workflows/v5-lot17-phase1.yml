@@ -14,6 +14,7 @@ on:
       - 'vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js'
       - 'vitrine-video-app/src/main/assets/mockup/v17/**'
       - 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'
+      - 'vitrine-video-app/build.gradle.kts'
       - 'tools/test_v17_phase1.js'
   workflow_dispatch:
     inputs:

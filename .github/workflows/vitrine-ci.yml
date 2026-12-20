@@ -12,6 +12,7 @@ on:
       - 'vitrine-video-app/src/main/assets/mockup/v10/**'
       - 'vitrine-video-app/src/main/assets/mockup/v17/**'
       - 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'
+      - 'vitrine-video-app/build.gradle.kts'
       - '.github/workflows/v5-lot17-phase1.yml'
       - 'tools/capture_v10_beauty_states.cjs'
       - 'tools/v10_visual_browser_audit.cjs'
