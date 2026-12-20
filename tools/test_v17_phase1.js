@@ -92,12 +92,28 @@ async function main() {
     assert.equal(dom.window.__vitrineV17Phase1 === undefined, false, 'V17 adapter initialized');
     assert.equal(activeRoute(), 's-lang');
     assert.match(document.querySelector('#s-lang')?.textContent || '', /Français/);
+    assert.equal(calls.filter((call) => call === 'lang:fr').length, 1, 'initial language is sent once');
+
+    click('#s-lang [data-lang="en"]');
+    await wait(20);
+    assert.equal(calls.filter((call) => call === 'lang:en').length, 1, 'language selection sends one native call');
+    click('#s-lang [data-lang="en"]');
+    await wait(20);
+    assert.equal(calls.filter((call) => call === 'lang:en').length, 1, 'reselecting a language is deduplicated');
+    click('#s-lang [data-lang="fr"]');
+    await wait(20);
+    assert.equal(calls.filter((call) => call === 'lang:fr').length, 2, 'switching back to French sends one additional call');
 
     click('#lang-next');
     await wait(20);
     assert.equal(activeRoute(), 's-intro');
     assert.ok(document.querySelector('#pres-track')?.src.endsWith('/mockup/v10/assets/audio/vo-accueil-presentation.mp3'));
 
+    const vetoIntroNavigation = (event) => event.preventDefault();
+    document.querySelector('#s-intro').addEventListener('vitrine:etapes-action', vetoIntroNavigation, { once: true });
+    click('#intro-next');
+    await wait(20);
+    assert.equal(activeRoute(), 's-intro', 'cancelable V17 action can veto navigation');
     click('#intro-next');
     await wait(20);
     assert.equal(activeRoute(), 's-sector');
@@ -121,7 +137,33 @@ async function main() {
     assert.equal(document.querySelector('#montre-toggle')?.dataset.audioState, 'paused');
     assert.equal(dom.window.__vitrineOfficial.state.format, 't1');
     assert.ok(calls.includes('template:COMMERCE-T1'));
+    assert.equal(calls.filter((call) => call === 'template:COMMERCE-T1').length, 1, 'template selection commits once');
 
+    click('#montre-back');
+    await wait(20);
+    assert.equal(activeRoute(), 's-formats-commerce', 'Commerce back returns to Commerce formats');
+
+    dom.window.__vitrineOfficial.state.sector = 'resto';
+    dom.window.__vitrineOfficial.state.format = 'r1';
+    dom.window.__vitrineOfficial.goTo('s-montre', false);
+    await wait(25);
+    click('#montre-back');
+    await wait(20);
+    assert.equal(activeRoute(), 's-formats-resto', 'Restaurant back returns to Restaurant formats');
+
+    dom.window.__vitrineOfficial.state.sector = 'beaute';
+    dom.window.__vitrineOfficial.state.specialty = 'coiffeur';
+    dom.window.__vitrineOfficial.state.format = 'b1';
+    dom.window.__vitrineOfficial.goTo('s-montre', false);
+    await wait(25);
+    click('#montre-back');
+    await wait(20);
+    assert.equal(activeRoute(), 's-formats-beaute', 'Beauty back returns to Beauty formats');
+
+    dom.window.__vitrineOfficial.state.sector = 'commerce';
+    dom.window.__vitrineOfficial.state.format = 't1';
+    dom.window.__vitrineOfficial.goTo('s-montre', false);
+    await wait(25);
     click('#montre-next');
     await wait(20);
     assert.equal(activeRoute(), 's-questions');

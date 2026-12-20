@@ -36,6 +36,11 @@
   const qa = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const pick = (fr, en) => state.lang === "en" ? en : fr;
   const isPhaseRoute = (id) => Object.prototype.hasOwnProperty.call(phaseRoutes, id);
+  const formatRouteForState = () => state.sector === "resto"
+    ? "s-formats-resto"
+    : state.sector === "beaute"
+      ? "s-formats-beaute"
+      : "s-formats-commerce";
 
   let styleLink = null;
   let renderedRoute = "";
@@ -176,14 +181,14 @@
       <div class="actions"><button class="btn btn--primary" id="lang-next" type="button">${pick("Continuer →", "Continue →")}</button></div>`;
     screen.appendChild(content);
     qa(".lang-card", screen).forEach((button) => button.addEventListener("click", () => {
-      state.lang = button.dataset.lang === "en" ? "en" : "fr";
+      const nextLanguage = button.dataset.lang === "en" ? "en" : "fr";
+      if (!dispatch(screen, "vitrine:etapes-action", { screen: "langue", action: "language", selected: nextLanguage, language: nextLanguage })) return;
+      state.lang = nextLanguage;
       document.documentElement.lang = state.lang;
-      if (window.VitrineAndroid && typeof window.VitrineAndroid.setLanguage === "function") window.VitrineAndroid.setLanguage(state.lang);
-      dispatch(screen, "vitrine:etapes-action", { screen: "langue", action: "language", selected: state.lang, language: state.lang });
       renderActive(true);
     }));
     q("#lang-next", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:etapes-action", { screen: "langue", action: "next", language: state.lang });
+      if (!dispatch(screen, "vitrine:etapes-action", { screen: "langue", action: "next", language: state.lang })) return;
       route("s-intro");
     });
   }
@@ -209,9 +214,12 @@
     actions.innerHTML = `<button class="btn btn--primary" id="intro-next" type="button" aria-label="${pick("Suivant", "Next")}">${pick("Suivant →", "Next →")}</button>`;
     content.appendChild(actions);
     screen.appendChild(content);
-    q("#intro-back", screen).addEventListener("click", () => route("s-lang", true));
+    q("#intro-back", screen).addEventListener("click", () => {
+      if (!dispatch(screen, "vitrine:etapes-action", { screen: "accueil", action: "back", language: state.lang })) return;
+      route("s-lang", true);
+    });
     q("#intro-next", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:etapes-action", { screen: "accueil", action: "next", language: state.lang });
+      if (!dispatch(screen, "vitrine:etapes-action", { screen: "accueil", action: "next", language: state.lang })) return;
       route("s-sector");
     });
   }
@@ -234,8 +242,8 @@
       card.dataset.sec = id;
       card.innerHTML = `<img src="${asset(image)}" alt=""><div class="info"><h2>${title}</h2><p>${description}</p><button type="button" class="choose" data-sec="${id}">${pick("Choisir ›", "Choose ›")}</button></div>`;
       const select = () => {
+        if (!dispatch(card, "vitrine:parcours-action", { screen: "secteurs", action: "select", choice: id, language: state.lang })) return;
         state.sector = id;
-        dispatch(card, "vitrine:parcours-action", { screen: "secteurs", action: "select", choice: id, language: state.lang });
         if (id === "commerce") route("s-presentation-commerce");
         else if (id === "resto") route("s-presentation-resto");
         else route("s-specialty");
@@ -246,7 +254,10 @@
       q(".choose", card).addEventListener("click", (event) => { event.stopPropagation(); select(); });
       cards.appendChild(card);
     });
-    q("#sector-back", screen).addEventListener("click", () => route("s-intro", true));
+    q("#sector-back", screen).addEventListener("click", () => {
+      if (!dispatch(screen, "vitrine:parcours-action", { screen: "secteurs", action: "back", language: state.lang })) return;
+      route("s-intro", true);
+    });
   }
 
   function renderCommercePresentation(screen) {
@@ -266,11 +277,11 @@
     presentationButton.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 18v12h10l12 9V9l-12 9z"/><path d="M29 16c4 3 4 13 0 16M35 11c8 6 8 20 0 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>${pick("Écouter les<br>explications", "Listen to the<br>explanations")}</span>`;
     q(".vv-audio-slot", screen).replaceWith(audio);
     q("#com-back", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:presentation-action", { action: "back", screen: "commerce", language: state.lang });
+      if (!dispatch(screen, "vitrine:presentation-action", { action: "back", screen: "commerce", language: state.lang })) return;
       route("s-sector", true);
     });
     q("#com-next", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:presentation-action", { action: "next", screen: "commerce", language: state.lang });
+      if (!dispatch(screen, "vitrine:presentation-action", { action: "next", screen: "commerce", language: state.lang })) return;
       route("s-formats-commerce");
     });
   }
@@ -290,20 +301,20 @@
       card.innerHTML = `<img src="${asset(`formats/commerce-${index + 1}.webp`)}" alt=""><div class="vv-card-info"><h2 class="vv-card-title">${label}</h2><button class="vv-choose" type="button" data-format="${format}" aria-label="${fr ? "Choisir " : "Choose "}${label}">${fr ? "Choisir  ›" : "Choose  ›"}</button></div>`;
       const choose = q("[data-format]", card);
       choose.addEventListener("click", () => {
+        if (!dispatch(card, "vitrine:formats-action", { action: "select", sector: "commerce", format, language: state.lang })) return;
         state.sector = "commerce";
         state.format = format;
         ui.flow.template = format;
         ui.flow.scene = 0;
         ui.flow.stage = "guide";
         if (typeof ui.applyQuestionTemplate === "function") ui.applyQuestionTemplate();
-        dispatch(card, "vitrine:formats-action", { action: "select", sector: "commerce", format, language: state.lang });
         if (window.VitrineNativeCallback && typeof window.VitrineNativeCallback.onTemplateSelectionCommitted === "function") window.VitrineNativeCallback.onTemplateSelectionCommitted();
         route("s-montre");
       });
       cards.appendChild(card);
     });
     q("#com-formats-back", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:formats-action", { action: "back", sector: "commerce", language: state.lang });
+      if (!dispatch(screen, "vitrine:formats-action", { action: "back", sector: "commerce", language: state.lang })) return;
       route("s-presentation-commerce", true);
     });
   }
@@ -333,11 +344,11 @@
     audio.className = "audio-slot";
     q("#montre-audio-slot", screen).replaceWith(audio);
     q("#montre-back", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:montre-action", { action: "back", format: state.format, language: state.lang });
-      route("s-formats-commerce", true);
+      if (!dispatch(screen, "vitrine:montre-action", { action: "back", format: state.format, language: state.lang })) return;
+      route(formatRouteForState(), true);
     });
     q("#montre-next", screen).addEventListener("click", () => {
-      dispatch(screen, "vitrine:montre-action", { action: "next", format: state.format, language: state.lang });
+      if (!dispatch(screen, "vitrine:montre-action", { action: "next", format: state.format, language: state.lang })) return;
       route("s-questions");
     });
   }

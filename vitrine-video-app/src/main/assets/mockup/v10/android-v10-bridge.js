@@ -16,6 +16,7 @@
   let lastSavedJson = "";
   let screenObserver = null;
   let captureObserver = null;
+  let lastNotifiedLanguage = null;
   // No WebView-originated checkpoint write is valid until native has read and
   // applied the prior checkpoint. Startup MutationObserver/input callbacks can
   // otherwise race the native restore callback and replace the saved route.
@@ -211,13 +212,18 @@
 
   function notifyNativeScreen() {
     const currentScreen = activeScreenId();
-    if (currentScreen !== lastNotifiedScreen) {
+    const screenChanged = currentScreen !== lastNotifiedScreen;
+    if (screenChanged) {
       if (typeof window.__vitrineStopSpokenAudio === "function") window.__vitrineStopSpokenAudio();
       lastNotifiedScreen = currentScreen;
     }
     placeTestBadge();
-    if (has("onScreenChanged")) bridge.onScreenChanged(currentScreen);
-    if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr");
+    if (screenChanged && has("onScreenChanged")) bridge.onScreenChanged(currentScreen);
+    const language = state.lang === "en" ? "en" : "fr";
+    if (language !== lastNotifiedLanguage && has("setLanguage")) {
+      lastNotifiedLanguage = language;
+      bridge.setLanguage(language);
+    }
     addPassResultSaveButtons();
     if (activeScreenId() === "s-capture") {
       window.setTimeout(syncCaptureScene, 0);
@@ -568,7 +574,11 @@
     if (!target) return;
 
     const langCard = target.closest(".lang-card");
-    if (langCard) setTimeout(() => { if (has("setLanguage")) bridge.setLanguage(state.lang === "en" ? "en" : "fr"); if (has("getTestEntitlementJson")) updateEntitlementUi(bridge.getTestEntitlementJson()); addPassResultSaveButtons(); }, 0);
+    if (langCard) setTimeout(() => {
+      // The V17 language handler updates state first; notifyNativeScreen deduplicates
+      // the native call and keeps a language tap to exactly one setLanguage().
+      notifyNativeScreen();
+    }, 0);
 
     if (target.id === "questions-next") setTimeout(persistResponses, 0);
     if (target.id === "nn-retry") {
