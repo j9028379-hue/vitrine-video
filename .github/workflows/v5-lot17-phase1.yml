@@ -256,6 +256,22 @@ jobs:
           adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tee ci-artifacts/phase1/emulator/api.txt
           adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abi | tee ci-artifacts/phase1/emulator/abi.txt
 
+      - name: Report emulator boot diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          echo "### Emulator boot diagnostics" >> "$GITHUB_STEP_SUMMARY"
+          for file in ci-artifacts/phase1/emulator/runner-hypotheses.tsv ci-artifacts/phase1/emulator/api.txt ci-artifacts/phase1/emulator/abi.txt ci-artifacts/phase1/emulator/sdkmanager.log ci-artifacts/phase1/emulator/boot-failure-tail.log ci-artifacts/phase1/emulator/boot-vitrine-lot17-google35.log ci-artifacts/phase1/emulator/boot-vitrine-lot17-default35.log ci-artifacts/phase1/emulator/boot-vitrine-lot17-google34.log; do
+            if [ -f "$file" ]; then
+              echo "#### $file" >> "$GITHUB_STEP_SUMMARY"
+              tail -n 100 "$file" >> "$GITHUB_STEP_SUMMARY"
+              tail_block=$(tail -n 25 "$file")
+              safe_tail=$(printf '%s' "$tail_block" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"), end="")')
+              echo "::error title=Emulator diagnostic::$safe_tail"
+            fi
+          done
+
       - name: Install candidate and run only Lot 17 phase-1 instrumentation
         shell: bash
         env:
