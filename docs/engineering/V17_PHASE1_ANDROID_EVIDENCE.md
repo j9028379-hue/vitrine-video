@@ -4,99 +4,99 @@
 
 **Jalon exécuté et arrêté avant les scènes. Validation explicite du fondateur encore attendue.**
 
-Cette preuve ne vaut pas livraison finale et ne vaut pas approbation physique sur téléphone.
+Cette preuve ne vaut ni livraison finale, ni APK officielle, ni approbation physique sur téléphone. Aucun travail des questions, scènes, caméra, revue, montage, résultat, crédits, Pass ou paiement ne doit commencer avant le feu vert explicite du fondateur.
 
-## Base Founder QA : provenance non remplacée par le candidat CI
+## Provenance de l’intégration
 
-La base demandée reste l’APK Founder QA exacte de **97 282 787 octets** :
+- branche : `arena/dd66abee-vitrine-video` ;
+- commit de l’application testé : `eb1c32cfbbfd1db19825a43d66b63751b314fb83` ;
+- archive Lot 17 : `77 870 297` octets ;
+- SHA-256 de l’archive : `8b4477719c5c9b7d9a726735b9406fd6ff5ff30907b6c8fdd5368c1261f16848` ;
+- point d’entrée Android conservé : `assets/mockup/v10/index.html` ;
+- source V17 adaptateur : `mockup/v10/v17-phase1.js` ;
+- correctif secteur phase 1 : `parcours.css`, SHA-256 `63a0d7b3cc254523e2b781d9726395bc5fad45957e8a76a29d3de7898cdbe5a3` ;
+- le bridge `VitrineAndroid`, `WebViewAssetLoader`, les routes V10, la persistance et les moteurs natifs restent en place.
 
-- run historique : `50554863555` ;
-- applicationId rapporté : `com.vitrinevideo.app.founderqa` ;
-- SHA-256 rapporté : `3509fa92bad23565aaebc9cabe72d07b66c6ac751c30c7571f15ae7a3175631f` ;
-- certificat rapporté : `633b4630a2aec22b36c916da9511db7029cef3caa2b7b206e6fb0abdb4056a7e` ;
-- signature rapportée : `fresh-per-run-CI-key`.
+Les sources V17 suivies dans l’application restent le sous-ensemble phase 1 vérifié, sans importer les pages de démonstration comme prises caméra et sans remplacer CameraX, les sessions, les packages, Media3 ou le moteur de rendu.
 
-Le binaire correspondant n’a pas pu être récupéré localement : l’archive GitHub de l’artefact `17337196509` a échoué au téléchargement sur le blob externe avec `EOF`. Ces valeurs restent donc la preuve historique du run, pas une inspection locale de l’APK. Le candidat CI ci-dessous n’a **pas** été choisi comme base de remplacement et ne doit pas être présenté comme l’APK Founder exacte.
+## Variante Android ciblée
 
-## Candidat utilisé uniquement pour l’instrumentation Android
+Le run GitHub Actions `50645181737` ([workflow](https://github.com/j9028379-hue/vitrine-video/actions/runs/50645181737), job `156274071719`) a réussi :
 
-Après contrôle du premier transfert, les six objets issus de l’artefact `17365110392` se sont révélés être des sorties texte `cat: ... No such file or directory` de `77` à `92` octets, et non des PNG. Ils ne sont donc pas retenus comme preuve visuelle. Ils avaient été déplacés à la corbeille avant la correction, sans purge définitive.
+- `assembleCandidate` ;
+- `assembleCandidateAndroidTest` ;
+- installation de la candidate et de l’APK d’instrumentation ;
+- démarrage d’un émulateur Android réel ;
+- instrumentation `V5Lot17Phase1InstrumentedTest#capturesRealAndroidLot17Phase1CommercePathAndStopsBeforeScenes` ;
+- validation des six PNG et de `index.json`.
 
-Une relance **ciblée phase 1 uniquement**, sans scène ni abonnement, a corrigé le chemin de capture du test Android et produit les PNG réels :
+Candidate privée, explicitement non officielle :
 
-- run : `50628167367` — [workflow GitHub](https://github.com/j9028379-hue/vitrine-video/actions/runs/50628167367) ;
-- job : `156220718367` ;
-- commit testé : `640246ca3af95766b48c548a2d443bc50b07e6ba` ;
 - applicationId : `com.vitrinevideo.app.founderqa` ;
-- APK candidate : `129 539 824` octets ;
-- SHA-256 APK candidate : `713d703f8d9db4917990efd9d41de9bd854e11f8bcbc559064c45d0da6c55cf4` ;
-- certificat du candidat : `816444b3a63381eb4acccc1df29c39596aaee31414d7c811778073ce4f31f28d` ;
-- artefact privé de preuve : `v5-lot17-phase1-android-evidence`, ID `17367600025`, archive `128 368 588` octets, non expirée au moment du contrôle.
+- taille : `85 906 057` octets, strictement sous `100 000 000` ;
+- SHA-256 APK : `ef5b295d6df108589a524b893bcb6e74fda33fc9d37d47d1f92e239eddd303b6` ;
+- certificat SHA-256 : `d31182078c9209d57fe8149f1fcc7aeac5fab94b4c803184c12e992a7969de78` ;
+- signature : clé CI temporaire, non production ;
+- artefact Android : `v5-lot17-phase1-android-evidence`, ID `17374142027`, archive `85 840 977` octets.
 
-Ce candidat de **129 Mo** est volontairement limité à la preuve phase 1. Il est au-dessus de la limite finale de `100 000 000` octets et n’est ni une release ni la base Founder exacte. Aucune APK finale signée n’a été produite.
+La candidate reste limitée au jalon phase 1. Le code source, les packages, la musique et la livraison officielle ne sont pas remplacés ni amputés. Pour respecter la limite de transfert de la candidate ciblée, son APK seulement filtre le payload WebView historique obsolète et les vidéos de guide navigateur qui ne sont pas ouvertes par ce test ; aucune prise caméra ni faux média n’est introduit. Aucun APK n’a été placé dans le dossier privé des captures.
 
-## Archive Lot 17 et comparaison
+## Métadonnées Android de la preuve
 
-- archive : `google_drive/VITRINE-VIDEO-LOT17-ECRANS-ADAPTATIFS-ET-VOIX.zip` ;
-- taille : `77 870 297` octets ;
-- SHA-256 : `8b4477719c5c9b7d9a726735b9406fd6ff5ff30907b6c8fdd5368c1261f16848` ;
-- racine : `vitrine-studio-adaptatif-v17/` ;
-- contrôle ZIP : réussi ;
-- fichiers dans l’archive : `434` ;
-- comparaison complète avec `/tmp/vitrine-lot17/vitrine-studio-adaptatif-v17/` : `434/434` chemins et empreintes identiques, aucune différence ;
-- sources V17 suivies dans l’application : `30` fichiers sous `vitrine-video-app/src/main/assets/mockup/v17/`, soit le sous-ensemble phase 1, sans importer les pages `preuves-v17`, `tests`, `demo` ou vidéos de démonstration comme prises caméra.
+Les six captures proviennent de `UiAutomation.takeScreenshot()` dans le vrai WebView Android, pas d’un navigateur ou d’une prévisualisation :
 
-Le point d’entrée Android reste `assets/mockup/v10/index.html`. `v17-phase1.js` adapte les actions des sources V17 vers les routes V10 et leurs contrats existants ; les scripts autonomes du ZIP ne remplacent pas le moteur natif.
+- état : `STOPPED_BEFORE_SCENES` ;
+- affichage : `1080 × 1920` px ;
+- densité : `2.625`, soit `420 dpi` ;
+- Android : API `35` ;
+- WebView : `com.google.android.webview`, version `124.0.6367.219` ;
+- URL locale : `https://appassets.vitrinevideo.local/mockup/v10/index.html` ;
+- index privé : `index.json`, `4 365` octets, SHA-256 `cced9ce4e9922a3d91d7d1a471828d97118df729c526562ca69a48174e580ebe`.
 
 ## Captures Android réellement obtenues
 
-Le run `50628167367` a réussi l’installation, l’instrumentation Android, la capture par `UiAutomation.takeScreenshot()`, l’export et la validation des six PNG. L’index indique API Android `35`, état `STOPPED_BEFORE_SCENES` et six écrans en `1080 × 1920` pixels :
+La preuve s’arrête après le choix du secteur Commerce et du modèle `t1`. Les assertions ont confirmé que `s-capture`, `s-result` et `s-abonnement` n’étaient pas actifs. Les questions, guides, CameraX, prises réelles, revue, montage, résultat, partage, crédits et abonnement n’ont pas été ouverts par ce jalon.
 
-| Fichier | Route Android | Écran couvert |
-|---|---|---|
-| `01-langue.png` | `s-lang` | Choix de la langue |
-| `02-accueil.png` | `s-intro` | Accueil / écoute de la présentation |
-| `03-secteur.png` | `s-sector` | Choix du secteur |
-| `04-commerce-presentation.png` | `s-presentation-commerce` | Présentation Commerce général |
-| `05-modeles-commerce.png` | `s-formats-commerce` | Choix des modèles Commerce `t1` à `t4` |
-| `06-ecoute-t1.png` | `s-montre` | Choix `t1`, écran « Écoute bien » |
+| Fichier | Route Android | Écran couvert | Octets | SHA-256 calculé par le workflow |
+|---|---|---|---:|---|
+| `01-langue.png` | `s-lang` | Choix de la langue | `147 569` | `699c59c7a4882c39a7bf49119d5bd8a95f492f9c850f50cecca508c51e0e7d5c` |
+| `02-accueil.png` | `s-intro` | Accueil / présentation | `143 599` | `b0acd1358831f94822acdb72daf4434261b77d75ba9bbeb377b14a1f7b1cf132` |
+| `03-secteur.png` | `s-sector` | Choix du secteur | `355 925` | `e9439ef15abfd0058e6baffc89f3e0ccc7ba77cd31396ddace6b83cde252e94d` |
+| `04-commerce-presentation.png` | `s-presentation-commerce` | Présentation Commerce général | `14 671` | `4df4a54202973103af21605fc132965f686b93b8edb7c31eabef51c4c646ca4c` |
+| `05-modeles-commerce.png` | `s-formats-commerce` | Modèles Commerce `t1` à `t4` | `88 923` | `e991028caed497ed150106a1154a5fe9ad69eeebd171873b00a82e4517d72cd9` |
+| `06-ecoute-t1.png` | `s-montre` | Écran « Écoute bien » pour `t1` | `14 670` | `249eff27944251198f0f688864b42b8b8facf78e6c73525651589e59e8f3ecde` |
 
-La preuve s’arrête après la sélection `commerce` + `t1`. Les assertions ont confirmé que `s-capture`, `s-result` et `s-abonnement` n’étaient pas actifs. Les questions, guides, CameraX, prises réelles, montage, résultat, partage et abonnement n’ont pas été ouverts par ce jalon.
+Le SHA-256 de l’archive source, les routes, les dimensions, la densité, l’API et la version WebView sont également répétés dans l’index JSON privé joint aux captures.
 
-Les six fichiers ont été contrôlés après téléchargement depuis Drive : en-tête PNG, décodage Pillow, dimensions `1080 × 1920`, taille et SHA-256 identiques aux valeurs calculées par le job de transfert depuis l’artefact Android `17367600025`.
+## Transmission privée au fondateur
 
-| Fichier | Octets | SHA-256 Android / Drive |
-|---|---:|---|
-| `01-langue.png` | `14 243` | `ea6b4f813b36c0eae35566a02697d76ffd4baf70c2b9f047afda2f36917f775e` |
-| `02-accueil.png` | `146 783` | `027c5cb4308371a623a96ef42748ed8f6dec5e0b0c3857a3d116ee4e43ddf5cc` |
-| `03-secteur.png` | `221 858` | `8fa21c9ba7d828e0535e10cf247d48f9fa1e969068ab11d83f819d0983ca958d` |
-| `04-commerce-presentation.png` | `14 271` | `13097e63d6b7b3417f1a63dafdc58f1c23b2760ddbe3942daf07181b2ac2e6de` |
-| `05-modeles-commerce.png` | `88 563` | `585f26d165de084aef345ed2ef5e89db7437febb80283ac65a5ee9e569323ecf` |
-| `06-ecoute-t1.png` | `14 281` | `48050abc1ce2663bd971e7cba86163a99fa8cd5eb9b224df844ce9a20db9a3b4` |
+Les six PNG, `index.json` et un manifeste de provenance ont été transmis dans le dossier Drive privé : **`V17 Lot 17 — captures Android 1080x1920 — eb1c32c — founder review`**.
 
-Le dossier Drive séparé `V17 Lot 17 — captures Android 1080x1920 (validation)` contient exactement ces six fichiers, aucun APK ni manifeste. Il est partagé `anyoneWithLink / reader / allowFileDiscovery=false`; le dossier parent reste privé.
+- export des six PNG : run `50646008763` ;
+- export de l’index sans duplication des PNG : run `50646156774` ;
+- permissions vérifiées après transfert : dossier, index, manifeste et PNG en `PRIVATE`, propriétaire fondateur uniquement ;
+- contenu : six PNG + `index.json` + `FOUNDER_REVIEW.md.txt` ;
+- APK : non transférée dans ce dossier.
 
-## Voix et duplication
+Le manifeste privé contient les liens Drive individuels, les tailles, les SHA-256 et la provenance de la candidate. Il ne contient aucun secret, jeton, clé ou keystore.
 
-Les empreintes ont été comparées entre l’archive vérifiée et les ressources déjà présentes :
+## Voix, duplication et contrats
 
-- `vo-accueil-presentation.mp3` FR : identique, SHA-256 `6ed663bc807851a95fc12b8de910cf0d6af717c369dde07aecf5b407fcf49bbc` ;
-- `vo-accueil-presentation.mp3` EN : identique, SHA-256 `634efa568cebb2760467b24863ef38c8134c6c01041fc3d66be7a46e6844d7d1` ;
-- voix de présentation Commerce : identique entre `presentations/assets/commerce.mp3` et `assets/audio/vo-secteur-commerce.mp3`, SHA-256 `f883914fa4898cd2385c9097e7feb77bd6ef187d1670554f0453e349d384995f` ;
-- voix de montre `t1` à `t4`, FR et EN : `16/16` fichiers identiques entre Lot 17 et `mockup/v10/assets/audio/` ;
-- récapitulatif natif FR conservé : `assets/mockup/assets/audio/vo-recap-scene1.mp3`, SHA-256 `71d45cf0008d4ae30ff5dac79b077c0ae06f3b8a600b90fc2ff8e3c8adf94e2e` ;
-- récapitulatif natif EN conservé : `assets/mockup/assets/audio/en/vo-recap-scene1.mp3`, SHA-256 `3099a927a9fbc51d9ef2fafb48e0a9948ea20858fcd892d877df2876c147c4d7`.
+Les voix de Lot 17 comparées aux ressources existantes restent identiques :
 
-L’adaptateur arrête l’audio actif à chaque changement de route et n’ajoute pas de seconde copie pour les voix identiques. Le jalon vérifie les chemins et les empreintes ; il ne constitue pas une validation d’écoute exhaustive sur téléphone.
+- `vo-accueil-presentation.mp3` FR et EN : empreintes identiques aux sources existantes ;
+- voix de présentation Commerce : identique entre la source Lot 17 et `assets/audio/vo-secteur-commerce.mp3` ;
+- voix « Écoute bien » `t1` à `t4`, FR et EN : `16/16` fichiers identiques entre Lot 17 et `mockup/v10/assets/audio/` ;
+- récapitulatif natif FR/EN conservé dans `assets/mockup/assets/audio/`.
+
+L’adaptateur arrête l’audio actif à chaque changement de route. Le bridge déduplique les initialisations d’écran et de langue, valide les contrats existants et ne crée pas de second moteur métier.
 
 ## Tests réellement exécutés
 
-- `npm run test:v17-phase1` : réussi ; smoke test JSDOM des routes, callbacks du bridge et scripts sources ;
-- build Android candidat `assembleCandidate` : réussi dans le run ;
-- build de l’APK d’instrumentation `assembleCandidateAndroidTest` : réussi dans le run ;
-- installation de l’APK candidate et de l’APK de test : réussie ;
-- démarrage d’un émulateur Android réel API 35 : réussi ;
-- instrumentation `V5Lot17Phase1InstrumentedTest#capturesRealAndroidLot17Phase1CommercePathAndStopsBeforeScenes` : réussie ;
-- validation CI des six PNG, de `index.json`, des dimensions, du commit, du statut d’arrêt et du SHA de l’archive : réussie.
+- `npm run test:v17-phase1` : réussi ; routes, callbacks du bridge, déduplication de langue, veto d’action et retours contextuels Commerce/Restauration/Beauté ;
+- `npm run test:v10-native-flow` : réussi ; contrats de packages, persistance/restauration, capture native et absence de faux enregistrement caméra ;
+- workflow Android `50645181737` : réussi ; build, signature CI de la candidate ciblée, émulateur API 35, instrumentation et six PNG réels ;
+- export privé des six PNG : réussi ;
+- export privé de l’index : réussi.
 
-Aucun aperçu navigateur, test JSDOM ou hash statique n’est présenté comme capture Android. Aucun développement des scènes ou de la livraison finale ne doit commencer avant le feu vert explicite du fondateur.
+Aucun hash statique, aperçu navigateur ou test JSDOM n’est présenté comme capture Android. Aucune APK officielle n’a été produite. Le jalon est en attente du feu vert explicite du fondateur.
