@@ -225,8 +225,13 @@ jobs:
                 completed=$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
                 if [ "$completed" = "1" ]; then
                   echo "boot_pass=$avd serial=$serial" | tee -a ci-artifacts/phase1/emulator/runner-hypotheses.tsv
+                  # GITHUB_ENV affects later steps, not this shell. Export the
+                  # successful serial here too so the guard below cannot reject
+                  # a boot that already passed sys.boot_completed.
+                  export ANDROID_SERIAL="$serial"
+                  export EMULATOR_PID="$pid"
                   echo "ANDROID_SERIAL=$serial" >> "$GITHUB_ENV"
-                  echo "emulator_pid=$pid" >> "$GITHUB_ENV"
+                  echo "EMULATOR_PID=$pid" >> "$GITHUB_ENV"
                   return 0
                 fi
               fi
