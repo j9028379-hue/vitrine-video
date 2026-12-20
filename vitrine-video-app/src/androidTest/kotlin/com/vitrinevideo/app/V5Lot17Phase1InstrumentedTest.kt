@@ -225,6 +225,7 @@ class V5Lot17Phase1InstrumentedTest {
                 "02-accueil.png", "s-intro",
                 "etapes/index.html?ecran=accueil&lang=fr", "etapes/etapes.css", "etapes/etapes.js", root, webView, entries
             )
+            checkpoint(root, "screen:02:done")
 
             tap(webView, "[data-action='next']")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/parcours/index.html') && new URLSearchParams(location.search).get('ecran')==='secteurs')", "true")
@@ -233,6 +234,7 @@ class V5Lot17Phase1InstrumentedTest {
                 "03-secteur.png", "s-sector",
                 "parcours/index.html?ecran=secteurs&lang=fr", "parcours/parcours.css", "parcours/parcours.js", root, webView, entries
             )
+            checkpoint(root, "screen:03:done")
 
             tap(webView, ".card:first-child .choose")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/presentations/index.html') && new URLSearchParams(location.search).get('ecran')==='commerce')", "true")
@@ -244,6 +246,7 @@ class V5Lot17Phase1InstrumentedTest {
                 "04-commerce-presentation.png", "s-presentation-commerce",
                 "presentations/index.html?ecran=commerce&lang=fr", "presentations/presentation.css", "presentations/presentation.js", root, webView, entries
             )
+            checkpoint(root, "screen:04:done")
 
             tap(webView, "#presentation-next")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/formats/index.html') && new URLSearchParams(location.search).get('secteur')==='commerce')", "true")
@@ -252,9 +255,13 @@ class V5Lot17Phase1InstrumentedTest {
                 "05-modeles-commerce.png", "s-formats-commerce",
                 "formats/index.html?secteur=commerce&lang=fr", "formats/formats.css", "formats/formats.js", root, webView, entries
             )
+            checkpoint(root, "screen:05:done")
 
+            checkpoint(root, "tap:format:start")
             tap(webView, ".vv-card:first-child .vv-choose")
+            checkpoint(root, "tap:format:done")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/index.html') && new URLSearchParams(location.search).get('format')==='t1')", "true")
+            checkpoint(root, "route:montre")
             waitFor(webView, "String(document.querySelector('#hero-image')?.complete===true && document.querySelector('#hero-image')?.naturalWidth>0)", "true")
             tap(webView, "#listen")
             waitFor(webView, "String(document.querySelector('#track') && !document.querySelector('#track').paused)", "true", 20)
@@ -263,6 +270,7 @@ class V5Lot17Phase1InstrumentedTest {
                 "06-ecoute-t1.png", "s-montre",
                 "index.html?format=t1&lang=fr", "style.css", "preview.js", root, webView, entries
             )
+            checkpoint(root, "screen:06:done")
 
             assertEquals("/mockup/v17/index.html", evaluate(webView, "location.pathname"))
             assertEquals("t1", evaluate(webView, "new URLSearchParams(location.search).get('format')"))
