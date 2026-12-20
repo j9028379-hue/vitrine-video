@@ -192,6 +192,8 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(error.stack || error);
+  const message = String(error && (error.stack || error)).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.error(message);
+  console.error(`::error title=Lot 17 source contract::${message}`);
   process.exitCode = 1;
 });
