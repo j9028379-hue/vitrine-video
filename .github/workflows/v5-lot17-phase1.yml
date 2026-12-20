@@ -471,7 +471,12 @@ jobs:
             failure_file=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/failure.txt" -print -quit 2>/dev/null' 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
             if [ -n "$failure_file" ]; then
               echo "failure_file=$failure_file" | tee -a ci-artifacts/phase1/logs/adb-pull.log
-              run_as sh -c "cat '$failure_file'" | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+              run_as sh -c "cat '$failure_file'" | sed 's/^/failure_detail=/' | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+            fi
+            progress_file=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/progress.log" -print -quit 2>/dev/null' 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
+            if [ -n "$progress_file" ]; then
+              echo "progress_file=$progress_file" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+              run_as sh -c "cat '$progress_file'" | sed 's/^/progress_detail=/' | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             fi
             echo "run_as_root_listing=" | tee -a ci-artifacts/phase1/logs/adb-pull.log
             run_as sh -c 'find . -maxdepth 5 -type f -print 2>/dev/null | sort' 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
@@ -548,7 +553,7 @@ jobs:
               [ -n "$diagnostic" ] || continue
               safe=$(printf '%s' "$diagnostic" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A").replace(":", "%3A").replace(",", "%2C"), end="")')
               echo "::error title=Android capture export diagnostics::$safe"
-            done < <(grep -E '^(export_method|package|capture_suffix|run_as_pwd|run_as_capture_paths|capture_index|capture_file|failure_file|run_as_root_listing|Android instrumentation|\./cache/)' ci-artifacts/phase1/logs/adb-pull.log || true)
+            done < <(grep -E '^(export_method|package|capture_suffix|run_as_pwd|run_as_capture_paths|capture_index|capture_file|failure_file|failure_detail=|progress_file|progress_detail=|run_as_root_listing|Android instrumentation|\./cache/)' ci-artifacts/phase1/logs/adb-pull.log || true)
           fi
 
       - name: Capture final Android diagnostics and stop emulator
