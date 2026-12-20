@@ -75,15 +75,39 @@ jobs:
           chmod +x gradlew
           mkdir -p ci-artifacts/phase1/logs
           set +e
-          ./gradlew :vitrine-video-app:assembleCandidate --no-daemon --stacktrace --console=plain 2>&1 \
-            | tee ci-artifacts/phase1/logs/gradle-candidate-app.log
-          app_status=${PIPESTATUS[0]}
+          run_gradle_with_network_retry() {
+            local task="$1" log="$2"
+            local attempt attempt_log status
+            for attempt in 1 2 3; do
+              attempt_log="${log}.attempt${attempt}"
+              echo "--- Gradle task=$task attempt=$attempt ---" | tee -a "$log"
+              ./gradlew "$task" --no-daemon --stacktrace --console=plain 2>&1 \
+                | tee "$attempt_log" | tee -a "$log"
+              status=${PIPESTATUS[0]}
+              if [ "$status" -eq 0 ]; then
+                return 0
+              fi
+              if [ "$attempt" -lt 3 ] && grep -Eqi '429|Too Many Requests|Could not (GET|get resource)' "$attempt_log"; then
+                delay=$((attempt * 45))
+                echo "Gradle dependency service returned a transient network error; retrying in ${delay}s." | tee -a "$log"
+                sleep "$delay"
+                continue
+              fi
+              return "$status"
+            done
+            return 1
+          }
+          run_gradle_with_network_retry \
+            :vitrine-video-app:assembleCandidate \
+            ci-artifacts/phase1/logs/gradle-candidate-app.log
+          app_status=$?
           if [ "$app_status" -ne 0 ]; then
             exit "$app_status"
           fi
-          ./gradlew :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain 2>&1 \
-            | tee ci-artifacts/phase1/logs/gradle-candidate-test.log
-          test_status=${PIPESTATUS[0]}
+          run_gradle_with_network_retry \
+            :vitrine-video-app:assembleCandidateAndroidTest \
+            ci-artifacts/phase1/logs/gradle-candidate-test.log
+          test_status=$?
           set -e
           exit "$test_status"
 
