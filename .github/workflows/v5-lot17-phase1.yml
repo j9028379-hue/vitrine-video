@@ -131,6 +131,60 @@ jobs:
           set -e
           exit "$test_status"
 
+      - name: Filter and sign the phase-1 candidate under the delivery ceiling
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_apk=$(find vitrine-video-app/build/outputs/apk/candidate -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/candidate -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -s "$app_apk"
+          test -s "$test_apk"
+          apksigner_bin="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
+          zipalign_bin="${ANDROID_HOME}/build-tools/35.0.0/zipalign"
+          if [ ! -x "$apksigner_bin" ]; then apksigner_bin="$(find "$ANDROID_HOME" -type f -path '*/build-tools/*/apksigner' -print -quit 2>/dev/null || true)"; fi
+          if [ ! -x "$zipalign_bin" ]; then zipalign_bin="$(find "$ANDROID_HOME" -type f -path '*/build-tools/*/zipalign' -print -quit 2>/dev/null || true)"; fi
+          test -x "$apksigner_bin"
+          test -x "$zipalign_bin"
+          mkdir -p ci-artifacts/phase1/apk
+          # The source tree and the official release keep every approved asset.
+          # This separate, debuggable phase-1 candidate removes only the
+          # superseded legacy mockup payload already covered by the repository
+          # verifier; no package, music, camera, scene or native engine asset is
+          # removed. The six screenshots stop before those later routes.
+          python3 tools/strip_legacy_apk_assets.py "$app_apk"
+          "$zipalign_bin" -f -p 4 "$app_apk" "${app_apk}.aligned"
+          mv "${app_apk}.aligned" "$app_apk"
+          candidate_keystore="$RUNNER_TEMP/vitrine-video-lot17-candidate.keystore"
+          keytool -genkeypair -noprompt \
+            -keystore "$candidate_keystore" \
+            -storepass candidate-only -keypass candidate-only \
+            -alias candidate-only -dname "CN=Vitrine Video Lot 17 phase 1 candidate, OU=Test Only, O=Vitrine Video, C=BJ" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          # Sign the app and its instrumentation APK with the same CI-only key
+          # so the filtered candidate is the binary that the emulator tests.
+          "$apksigner_bin" sign --ks "$candidate_keystore" \
+            --ks-pass pass:candidate-only --key-pass pass:candidate-only \
+            --ks-key-alias candidate-only "$app_apk"
+          "$apksigner_bin" sign --ks "$candidate_keystore" \
+            --ks-pass pass:candidate-only --key-pass pass:candidate-only \
+            --ks-key-alias candidate-only "$test_apk"
+          "$apksigner_bin" verify --verbose "$app_apk"
+          "$apksigner_bin" verify --verbose "$test_apk"
+          candidate_bytes=$(stat -c '%s' "$app_apk")
+          if [ "$candidate_bytes" -ge 100000000 ]; then
+            echo "Candidate APK is ${candidate_bytes} bytes; the strict limit is <100000000 bytes." >&2
+            exit 1
+          fi
+          candidate_sha=$(sha256sum "$app_apk" | awk '{print $1}')
+          candidate_cert=$("$apksigner_bin" verify --verbose --print-certs "$app_apk" 2>/dev/null | awk -F': ' '/certificate SHA-256 digest:/{print $2; exit}')
+          {
+            echo "candidate_scope=Lot 17 phase 1 only; stopped before questions/scenes"
+            echo "candidate_assets=source tree unchanged; superseded legacy mockup payload filtered from this candidate only"
+            echo "candidate_apk_bytes=$candidate_bytes"
+            echo "candidate_apk_sha256=$candidate_sha"
+            echo "candidate_certificate_sha256=${candidate_cert:-unavailable}"
+          } | tee ci-artifacts/phase1/apk/CANDIDATE_FILTER_PROVENANCE.txt
+
       - name: Report candidate Gradle failure details
         if: failure()
         shell: bash
