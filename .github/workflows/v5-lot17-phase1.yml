@@ -343,28 +343,21 @@ jobs:
           command -v adb
           mkdir -p ci-artifacts/phase1/captures
           package="com.vitrinevideo.app.founderqa"
-          remote_capture=""
-          for candidate in \
-            "/sdcard/Android/data/$package/files/v5-lot17-phase1/captures" \
-            "/storage/emulated/0/Android/data/$package/files/v5-lot17-phase1/captures"; do
-            echo "probe_remote_capture=$candidate" | tee -a ci-artifacts/phase1/logs/adb-pull.log
-            if adb -s "$serial" pull "$candidate/index.json" ci-artifacts/phase1/captures/index.json >> ci-artifacts/phase1/logs/adb-pull.log 2>&1; then
-              remote_capture="$candidate"
-              break
-            fi
-          done
-          if [ -z "$remote_capture" ]; then
-            echo "Android instrumentation completed but no externally pullable capture index was found." | tee -a ci-artifacts/phase1/logs/adb-pull.log
-            adb -s "$serial" shell "ls -la /sdcard/Android/data/$package/files/v5-lot17-phase1/captures /storage/emulated/0/Android/data/$package/files/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
-            adb -s "$serial" shell "find /sdcard/Android/data/$package /storage/emulated/0/Android/data/$package -maxdepth 7 -type f -print" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+          remote_capture="cache/v5-lot17-phase1/captures"
+          echo "export_method=adb_exec_out_run_as" | tee ci-artifacts/phase1/logs/adb-pull.log
+          echo "package=$package" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+          echo "remote_capture=$remote_capture" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+          if ! adb -s "$serial" exec-out run-as "$package" cat "$remote_capture/index.json" \
+            > ci-artifacts/phase1/captures/index.json 2>> ci-artifacts/phase1/logs/adb-pull.log; then
+            echo "Android instrumentation completed but run-as could not export index.json." | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            adb -s "$serial" shell "run-as $package ls -la cache/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             exit 1
           fi
-          echo "remote_capture=$remote_capture" | tee -a ci-artifacts/phase1/logs/adb-pull.log
           for file in \
             01-langue.png 02-accueil.png 03-secteur.png \
             04-commerce-presentation.png 05-modeles-commerce.png 06-ecoute-t1.png; do
-            adb -s "$serial" pull "$remote_capture/$file" "ci-artifacts/phase1/captures/$file" \
-              | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            adb -s "$serial" exec-out run-as "$package" cat "$remote_capture/$file" \
+              > "ci-artifacts/phase1/captures/$file" 2>> ci-artifacts/phase1/logs/adb-pull.log
           done
           test -s ci-artifacts/phase1/captures/index.json
           test "$(find ci-artifacts/phase1/captures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 6
