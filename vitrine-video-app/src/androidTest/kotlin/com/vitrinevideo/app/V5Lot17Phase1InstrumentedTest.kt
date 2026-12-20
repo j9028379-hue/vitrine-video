@@ -199,7 +199,7 @@ class V5Lot17Phase1InstrumentedTest {
                 "etapes/index.html", "etapes/etapes.css", "etapes/etapes.js", root, webView, entries
             )
 
-            tap(webView, "#lang-next")
+            tap(webView, "[data-action='next']")
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
             waitFor(webView, "String(document.querySelector('.intro-portrait img')?.complete===true && document.querySelector('.intro-portrait img')?.naturalWidth>0)", "true")
             tap(webView, "#listen")

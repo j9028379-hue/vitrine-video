@@ -473,6 +473,8 @@ jobs:
               echo "failure_file=$failure_file" | tee -a ci-artifacts/phase1/logs/adb-pull.log
               run_as sh -c "cat '$failure_file'" | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             fi
+            echo "run_as_root_listing=" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            run_as sh -c 'find . -maxdepth 5 -type f -print 2>/dev/null | sort' 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             adb -s "$serial" shell "run-as $package ls -la" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             exit 1
           fi
