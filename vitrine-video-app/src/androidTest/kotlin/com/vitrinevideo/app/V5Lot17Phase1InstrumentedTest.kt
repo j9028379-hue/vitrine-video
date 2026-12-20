@@ -292,7 +292,10 @@ class V5Lot17Phase1InstrumentedTest {
             assertTrue(index.isFile && index.length() > 0L)
         } catch (failure: Throwable) {
             val currentUrl = runCatching { evaluate(webView, "location.href") }.getOrDefault("<url-unavailable>")
-            File(root, "failure.txt").writeText("${failure.stackTraceToString()}\ncurrent_url=$currentUrl\n")
+            val mediaDebug = runCatching {
+                evaluate(webView, """JSON.stringify(Array.from(document.querySelectorAll('audio')).map(audio => ({src:audio.src,paused:audio.paused,readyState:audio.readyState,networkState:audio.networkState,currentTime:audio.currentTime,error:audio.error?.code||0})))""")
+            }.getOrDefault("<media-unavailable>")
+            File(root, "failure.txt").writeText("${failure.stackTraceToString()}\ncurrent_url=$currentUrl\nmedia_detail=$mediaDebug\n")
             throw failure
         } finally {
             instrumentation.runOnMainSync { activity.finish() }

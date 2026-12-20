@@ -553,7 +553,7 @@ jobs:
               [ -n "$diagnostic" ] || continue
               safe=$(printf '%s' "$diagnostic" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A").replace(":", "%3A").replace(",", "%2C"), end="")')
               echo "::error title=Android capture export diagnostics::$safe"
-            done < <(grep -E '^(export_method|package|capture_suffix|run_as_pwd|run_as_capture_paths|capture_index|capture_file|failure_file|failure_detail=|progress_file|progress_detail=|run_as_root_listing|Android instrumentation|\./cache/)' ci-artifacts/phase1/logs/adb-pull.log || true)
+            done < <(grep -E '^(export_method|package|capture_suffix|run_as_pwd|run_as_capture_paths|capture_index|capture_file|failure_file|failure_detail=|current_url=|media_detail=|progress_file|progress_detail=|run_as_root_listing|Android instrumentation|\./cache/)' ci-artifacts/phase1/logs/adb-pull.log || true)
           fi
 
       - name: Capture final Android diagnostics and stop emulator
