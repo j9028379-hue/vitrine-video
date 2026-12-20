@@ -352,21 +352,32 @@ jobs:
           command -v adb
           mkdir -p ci-artifacts/phase1/captures
           package="com.vitrinevideo.app.founderqa"
-          remote_capture="/data/user/0/$package/cache/v5-lot17-phase1/captures"
-          echo "export_method=adb_exec_out_run_as_absolute_path" | tee ci-artifacts/phase1/logs/adb-pull.log
+          capture_suffix="v5-lot17-phase1/captures"
+          echo "export_method=adb_exec_out_run_as_discovered_app_path" | tee ci-artifacts/phase1/logs/adb-pull.log
           echo "package=$package" | tee -a ci-artifacts/phase1/logs/adb-pull.log
-          echo "remote_capture=$remote_capture" | tee -a ci-artifacts/phase1/logs/adb-pull.log
-          if ! adb -s "$serial" exec-out run-as "$package" cat "$remote_capture/index.json" \
-            > ci-artifacts/phase1/captures/index.json 2>> ci-artifacts/phase1/logs/adb-pull.log; then
-            echo "Android instrumentation completed but run-as could not export index.json." | tee -a ci-artifacts/phase1/logs/adb-pull.log
-            adb -s "$serial" shell "run-as $package ls -la /data/user/0/$package/cache/v5-lot17-phase1/captures" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+          echo "capture_suffix=$capture_suffix" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+          run_as() {
+            adb -s "$serial" exec-out run-as "$package" "$@"
+          }
+          {
+            echo "run_as_pwd=$(run_as pwd 2>&1 || true)"
+            echo "run_as_capture_paths=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/*" -print 2>/dev/null' 2>&1 || true)"
+          } | tee -a ci-artifacts/phase1/logs/adb-pull.log
+          capture_index=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/index.json" -print -quit 2>/dev/null' 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
+          if [ -z "$capture_index" ]; then
+            echo "Android instrumentation completed but run-as could not discover index.json." | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            adb -s "$serial" shell "run-as $package ls -la" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             exit 1
           fi
+          echo "capture_index=$capture_index" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+          run_as sh -c "cat '$capture_index'" > ci-artifacts/phase1/captures/index.json
           for file in \
             01-langue.png 02-accueil.png 03-secteur.png \
             04-commerce-presentation.png 05-modeles-commerce.png 06-ecoute-t1.png; do
-            adb -s "$serial" exec-out run-as "$package" cat "$remote_capture/$file" \
-              > "ci-artifacts/phase1/captures/$file" 2>> ci-artifacts/phase1/logs/adb-pull.log
+            capture_file=$(run_as sh -c "find . -type f -path '*/v5-lot17-phase1/captures/$file' -print -quit 2>/dev/null" 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
+            test -n "$capture_file"
+            echo "capture_file=$file:$capture_file" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            run_as sh -c "cat '$capture_file'" > "ci-artifacts/phase1/captures/$file"
           done
           test -s ci-artifacts/phase1/captures/index.json
           test "$(find ci-artifacts/phase1/captures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 6
