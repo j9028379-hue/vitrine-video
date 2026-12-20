@@ -98,11 +98,9 @@ jobs:
               tail -n 160 "$log" >> "$GITHUB_STEP_SUMMARY"
               failure_block=$(awk '/\* What went wrong:/{seen=1} seen{print} /\* Try:/{if(seen){exit}}' "$log" | tail -n 100)
               if [ -z "$failure_block" ]; then failure_block=$(tail -n 100 "$log"); fi
-              while IFS= read -r line; do
-                [ -z "$line" ] && continue
-                safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g; s/\n/%0A/g')
-                echo "::error title=Candidate Gradle failure::$safe"
-              done <<< "$failure_block"
+              tail_block=$(printf '%s\n' "$failure_block" | tail -n 35)
+              safe_tail=$(printf '%s' "$tail_block" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"), end="")')
+              echo "::error title=Candidate Gradle tail::$safe_tail"
             fi
           done
 
