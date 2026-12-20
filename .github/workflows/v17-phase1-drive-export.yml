@@ -1,14 +1,34 @@
 name: V17 phase-1 PNG export to private Drive
 
 on:
-  # Temporary, branch-scoped bridge only. It downloads the already successful
+  # Manual, branch-scoped bridge only. It downloads the already successful
   # phase-1 artifact; it does not build, install, render, or touch native code.
-  push:
-    branches:
-      - arena/dd66abee-vitrine-video
-    paths:
-      - '.github/workflows/v17-phase1-drive-export.yml'
   workflow_dispatch:
+    inputs:
+      session_01:
+        description: Temporary Drive resumable session for 01-langue.png
+        required: true
+        type: string
+      session_02:
+        description: Temporary Drive resumable session for 02-accueil.png
+        required: true
+        type: string
+      session_03:
+        description: Temporary Drive resumable session for 03-secteur.png
+        required: true
+        type: string
+      session_04:
+        description: Temporary Drive resumable session for 04-commerce-presentation.png
+        required: true
+        type: string
+      session_05:
+        description: Temporary Drive resumable session for 05-modeles-commerce.png
+        required: true
+        type: string
+      session_06:
+        description: Temporary Drive resumable session for 06-ecoute-t1.png
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -29,11 +49,15 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 50622436732
 
-      - name: Send only the six PNGs to the temporary private receiver
+      - name: Upload only the six PNGs to Drive
         shell: bash
         env:
-          RECEIVER_URL: https://8765-i6xtirnk4memaqt8s7h22.e2b.app
-          RECEIVER_TOKEN: NqNt6_H1No1S3XGqkkRGdZz4FPcYOEQiJnUviwuTjXg
+          SESSION_01: ${{ inputs.session_01 }}
+          SESSION_02: ${{ inputs.session_02 }}
+          SESSION_03: ${{ inputs.session_03 }}
+          SESSION_04: ${{ inputs.session_04 }}
+          SESSION_05: ${{ inputs.session_05 }}
+          SESSION_06: ${{ inputs.session_06 }}
         run: |
           set -euo pipefail
           set +x
@@ -46,26 +70,36 @@ jobs:
             05-modeles-commerce.png
             06-ecoute-t1.png
           )
-          for name in "${names[@]}"; do
+          sessions=(
+            "$SESSION_01" "$SESSION_02" "$SESSION_03"
+            "$SESSION_04" "$SESSION_05" "$SESSION_06"
+          )
+          for i in "${!names[@]}"; do
+            name="${names[$i]}"
+            session="${sessions[$i]}"
+            test -n "$session"
             source=$(find ci-artifacts/source -type f -name "$name" -print -quit)
             test -s "$source"
             cp "$source" "ci-artifacts/exported/$name"
             bytes=$(stat -c '%s' "$source")
             sha=$(sha256sum "$source" | awk '{print $1}')
             echo "uploading=$name bytes=$bytes sha256=$sha"
-            curl --fail --silent --show-error --retry 6 --retry-all-errors \
+            curl --fail --silent --show-error --retry 3 --retry-all-errors \
               --connect-timeout 20 --max-time 300 \
+              -X PUT \
+              -H "Content-Length: $bytes" \
               -H 'Content-Type: image/png' \
-              --data-binary "@$source" \
-              "$RECEIVER_URL/upload/$RECEIVER_TOKEN/$name" >/dev/null
+              -H 'X-Goog-Upload-Offset: 0' \
+              -H 'X-Goog-Upload-Command: upload, finalize' \
+              --data-binary "@$source" "$session" > "ci-artifacts/exported/$name.response.json"
           done
-          echo "PASS six existing PNGs exported without the APK candidate"
+          echo "PASS six existing PNGs uploaded; APK candidate was not uploaded"
 
       - name: Upload transfer diagnostics only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v17-phase1-drive-export-diagnostics
-          path: ci-artifacts/exported/*.png
+          path: ci-artifacts/exported/*.response.json
           if-no-files-found: warn
           retention-days: 1
