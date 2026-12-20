@@ -1,0 +1,71 @@
+name: V17 phase-1 PNG export to private Drive
+
+on:
+  # Temporary, branch-scoped bridge only. It downloads the already successful
+  # phase-1 artifact; it does not build, install, render, or touch native code.
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
+    paths:
+      - '.github/workflows/v17-phase1-drive-export.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  export-six-pngs:
+    name: Export six existing Android PNGs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download the existing phase-1 artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: v5-lot17-phase1-android-evidence
+          path: ci-artifacts/source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50622436732
+
+      - name: Send only the six PNGs to the temporary private receiver
+        shell: bash
+        env:
+          RECEIVER_URL: https://8765-i6xtirnk4memaqt8s7h22.e2b.app
+          RECEIVER_TOKEN: NqNt6_H1No1S3XGqkkRGdZz4FPcYOEQiJnUviwuTjXg
+        run: |
+          set -euo pipefail
+          set +x
+          mkdir -p ci-artifacts/exported
+          names=(
+            01-langue.png
+            02-accueil.png
+            03-secteur.png
+            04-commerce-presentation.png
+            05-modeles-commerce.png
+            06-ecoute-t1.png
+          )
+          for name in "${names[@]}"; do
+            source=$(find ci-artifacts/source -type f -name "$name" -print -quit)
+            test -s "$source"
+            cp "$source" "ci-artifacts/exported/$name"
+            bytes=$(stat -c '%s' "$source")
+            sha=$(sha256sum "$source" | awk '{print $1}')
+            echo "uploading=$name bytes=$bytes sha256=$sha"
+            curl --fail --silent --show-error --retry 6 --retry-all-errors \
+              --connect-timeout 20 --max-time 300 \
+              -H 'Content-Type: image/png' \
+              --data-binary "@$source" \
+              "$RECEIVER_URL/upload/$RECEIVER_TOKEN/$name" >/dev/null
+          done
+          echo "PASS six existing PNGs exported without the APK candidate"
+
+      - name: Upload transfer diagnostics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v17-phase1-drive-export-diagnostics
+          path: ci-artifacts/exported/*.png
+          if-no-files-found: warn
+          retention-days: 1
