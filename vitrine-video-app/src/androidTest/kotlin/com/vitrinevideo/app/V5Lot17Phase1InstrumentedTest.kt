@@ -90,9 +90,13 @@ class V5Lot17Phase1InstrumentedTest {
             .mapNotNull { it.toFloatOrNull() }
         check(rect.size == 4) { "Cannot find visible WebView target $selector" }
         val location = IntArray(2)
-        instrumentation.runOnMainSync { webView.getLocationOnScreen(location) }
-        val x = location[0] + rect[0] + rect[2] / 2f
-        val y = location[1] + rect[1] + rect[3] / 2f
+        var scale = 1f
+        instrumentation.runOnMainSync {
+            webView.getLocationOnScreen(location)
+            scale = webView.scale.takeIf { it > 0f } ?: 1f
+        }
+        val x = location[0] + (rect[0] + rect[2] / 2f) * scale
+        val y = location[1] + (rect[1] + rect[3] / 2f) * scale
         val downTime = SystemClock.uptimeMillis()
         val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0).apply {
             source = InputDevice.SOURCE_TOUCHSCREEN
