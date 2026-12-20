@@ -33,6 +33,10 @@ on:
         description: Successful phase-1 Android evidence run whose six PNGs should be transferred
         required: true
         type: string
+      index_session:
+        description: Temporary Drive resumable session for the Android capture index.json
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -53,7 +57,7 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.source_run_id }}
 
-      - name: Upload only the six PNGs to Drive
+      - name: Upload six PNGs and the Android evidence index to Drive
         shell: bash
         env:
           SESSION_01: ${{ inputs.session_01 }}
@@ -62,6 +66,7 @@ jobs:
           SESSION_04: ${{ inputs.session_04 }}
           SESSION_05: ${{ inputs.session_05 }}
           SESSION_06: ${{ inputs.session_06 }}
+          INDEX_SESSION: ${{ inputs.index_session }}
         run: |
           set -euo pipefail
           set +x
@@ -98,7 +103,22 @@ jobs:
               -H 'X-Goog-Upload-Command: upload, finalize' \
               --data-binary "@$source" "$session" > "ci-artifacts/exported/$name.response.json"
           done
-          echo "PASS six existing PNGs uploaded; APK candidate was not uploaded"
+          test -n "$INDEX_SESSION"
+          source_index=$(find ci-artifacts/source -type f -name index.json -print -quit)
+          test -s "$source_index"
+          index_bytes=$(stat -c '%s' "$source_index")
+          index_sha=$(sha256sum "$source_index" | awk '{print $1}')
+          echo "uploading=index.json bytes=$index_bytes sha256=$index_sha"
+          echo "::notice title=Android evidence index provenance::index.json;source_run=${{ inputs.source_run_id }};artifact=v5-lot17-phase1-android-evidence;bytes=$index_bytes;sha256=$index_sha"
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --connect-timeout 20 --max-time 300 \
+            -X PUT \
+            -H "Content-Length: $index_bytes" \
+            -H 'Content-Type: application/json' \
+            -H 'X-Goog-Upload-Offset: 0' \
+            -H 'X-Goog-Upload-Command: upload, finalize' \
+            --data-binary "@$source_index" "$INDEX_SESSION" > ci-artifacts/exported/index.json.response.json
+          echo "PASS six existing PNGs and the Android evidence index uploaded; APK candidate was not uploaded"
 
       - name: Upload transfer diagnostics only
         if: always()
