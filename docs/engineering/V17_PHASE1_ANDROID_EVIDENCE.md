@@ -20,16 +20,18 @@ Le binaire correspondant n’a pas pu être récupéré localement : l’archive
 
 ## Candidat utilisé uniquement pour l’instrumentation Android
 
-Le workflow de preuve a compilé un candidat debuggable isolé afin d’installer l’application et de capturer le WebView réel :
+Après contrôle du premier transfert, les six objets issus de l’artefact `17365110392` se sont révélés être des sorties texte `cat: ... No such file or directory` de `77` à `92` octets, et non des PNG. Ils ne sont donc pas retenus comme preuve visuelle. Ils avaient été déplacés à la corbeille avant la correction, sans purge définitive.
 
-- run : `50622436732` — [workflow GitHub](https://github.com/j9028379-hue/vitrine-video/actions/runs/50622436732) ;
-- job : `156202873491` ;
-- commit testé : `41215e9ce3665b0b0a712371bff2fc8d65c81689` ;
+Une relance **ciblée phase 1 uniquement**, sans scène ni abonnement, a corrigé le chemin de capture du test Android et produit les PNG réels :
+
+- run : `50628167367` — [workflow GitHub](https://github.com/j9028379-hue/vitrine-video/actions/runs/50628167367) ;
+- job : `156220718367` ;
+- commit testé : `640246ca3af95766b48c548a2d443bc50b07e6ba` ;
 - applicationId : `com.vitrinevideo.app.founderqa` ;
-- APK candidate : `129 539 820` octets ;
-- SHA-256 APK candidate : `62914b758ee36c25fda6a049c2a0a0f8372c3c2009ff19e9bbed6e7d72a15fa5` ;
-- certificat du candidat : `421816975eef13ce32e679387a379f84f8bcf963db554e72442b1803979dd29e` ;
-- artefact privé de preuve : `v5-lot17-phase1-android-evidence`, ID `17365110392`, archive `127 925 452` octets, non expirée au moment du run.
+- APK candidate : `129 539 824` octets ;
+- SHA-256 APK candidate : `713d703f8d9db4917990efd9d41de9bd854e11f8bcbc559064c45d0da6c55cf4` ;
+- certificat du candidat : `816444b3a63381eb4acccc1df29c39596aaee31414d7c811778073ce4f31f28d` ;
+- artefact privé de preuve : `v5-lot17-phase1-android-evidence`, ID `17367600025`, archive `128 368 588` octets, non expirée au moment du contrôle.
 
 Ce candidat de **129 Mo** est volontairement limité à la preuve phase 1. Il est au-dessus de la limite finale de `100 000 000` octets et n’est ni une release ni la base Founder exacte. Aucune APK finale signée n’a été produite.
 
@@ -48,7 +50,7 @@ Le point d’entrée Android reste `assets/mockup/v10/index.html`. `v17-phase1.j
 
 ## Captures Android réellement obtenues
 
-La job a réussi l’installation, l’instrumentation Android, la capture par `UiAutomation.takeScreenshot()`, l’export et la validation des six PNG. L’index indique API Android `35`, état `STOPPED_BEFORE_SCENES` et six écrans en `1080 × 1920` pixels :
+Le run `50628167367` a réussi l’installation, l’instrumentation Android, la capture par `UiAutomation.takeScreenshot()`, l’export et la validation des six PNG. L’index indique API Android `35`, état `STOPPED_BEFORE_SCENES` et six écrans en `1080 × 1920` pixels :
 
 | Fichier | Route Android | Écran couvert |
 |---|---|---|
@@ -61,7 +63,18 @@ La job a réussi l’installation, l’instrumentation Android, la capture par `
 
 La preuve s’arrête après la sélection `commerce` + `t1`. Les assertions ont confirmé que `s-capture`, `s-result` et `s-abonnement` n’étaient pas actifs. Les questions, guides, CameraX, prises réelles, montage, résultat, partage et abonnement n’ont pas été ouverts par ce jalon.
 
-Les PNG et `index.json` sont conservés dans l’artefact privé du run. Leur téléchargement direct dans cet environnement n’est pas nécessaire à la validation CI et reste limité par la redirection GitHub vers le stockage blob externe ; le workflow a toutefois validé leur présence, leurs dimensions et leurs empreintes dans l’artefact.
+Les six fichiers ont été contrôlés après téléchargement depuis Drive : en-tête PNG, décodage Pillow, dimensions `1080 × 1920`, taille et SHA-256 identiques aux valeurs calculées par le job de transfert depuis l’artefact Android `17367600025`.
+
+| Fichier | Octets | SHA-256 Android / Drive |
+|---|---:|---|
+| `01-langue.png` | `14 243` | `ea6b4f813b36c0eae35566a02697d76ffd4baf70c2b9f047afda2f36917f775e` |
+| `02-accueil.png` | `146 783` | `027c5cb4308371a623a96ef42748ed8f6dec5e0b0c3857a3d116ee4e43ddf5cc` |
+| `03-secteur.png` | `221 858` | `8fa21c9ba7d828e0535e10cf247d48f9fa1e969068ab11d83f819d0983ca958d` |
+| `04-commerce-presentation.png` | `14 271` | `13097e63d6b7b3417f1a63dafdc58f1c23b2760ddbe3942daf07181b2ac2e6de` |
+| `05-modeles-commerce.png` | `88 563` | `585f26d165de084aef345ed2ef5e89db7437febb80283ac65a5ee9e569323ecf` |
+| `06-ecoute-t1.png` | `14 281` | `48050abc1ce2663bd971e7cba86163a99fa8cd5eb9b224df844ce9a20db9a3b4` |
+
+Le dossier Drive séparé `V17 Lot 17 — captures Android 1080x1920 (validation)` contient exactement ces six fichiers, aucun APK ni manifeste. Il est partagé `anyoneWithLink / reader / allowFileDiscovery=false`; le dossier parent reste privé.
 
 ## Voix et duplication
 
