@@ -1,6 +1,20 @@
 name: V5 Lot 17 — phase 1 Android evidence
 
 on:
+  # GitHub only exposes workflow_dispatch for workflows present on the default
+  # branch. This branch-scoped push trigger is the deliberate phase-1 escape
+  # hatch: it runs this file from the pushed commit without touching main.
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
+    paths:
+      - '.github/workflows/v5-lot17-phase1.yml'
+      - 'vitrine-video-app/src/main/assets/mockup/v10/v17-phase1.js'
+      - 'vitrine-video-app/src/main/assets/mockup/v10/index.html'
+      - 'vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js'
+      - 'vitrine-video-app/src/main/assets/mockup/v17/**'
+      - 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'
+      - 'tools/test_v17_phase1.js'
   workflow_dispatch:
     inputs:
       v17_commit:
@@ -190,7 +204,7 @@ jobs:
       - name: Install candidate and run only Lot 17 phase-1 instrumentation
         shell: bash
         env:
-          V17_COMMIT: ${{ inputs.v17_commit }}
+          V17_COMMIT: ${{ inputs.v17_commit || github.sha }}
         run: |
           set -euo pipefail
           serial="${ANDROID_SERIAL:-emulator-5554}"
