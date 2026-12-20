@@ -169,6 +169,15 @@ jobs:
             echo "release_build=not_run"
             echo "scope=Lot 17 phase 1; stopped before questions/scenes"
           } | tee ci-artifacts/phase1/apk/BUILD_PROVENANCE.txt
+          candidate_bytes=$(stat -c '%s' ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk)
+          candidate_sha=$(sha256sum ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk | awk '{print $1}')
+          apksigner_bin="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
+          if [ ! -x "$apksigner_bin" ]; then apksigner_bin="$(find "$ANDROID_HOME" -type f -path '*/build-tools/*/apksigner' -print -quit 2>/dev/null || true)"; fi
+          candidate_cert="unavailable"
+          if [ -x "$apksigner_bin" ]; then candidate_cert=$("$apksigner_bin" verify --verbose --print-certs ci-artifacts/phase1/apk/vitrine-video-app-candidate.apk 2>/dev/null | awk -F': ' '/certificate SHA-256 digest:/{print $2; exit}' || true); fi
+          candidate_notice="applicationId=com.vitrinevideo.app.founderqa; variant=candidate; bytes=${candidate_bytes}; sha256=${candidate_sha}; certificate_sha256=${candidate_cert:-unavailable}; commit=${GITHUB_SHA}"
+          echo "${candidate_notice}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Phase-1 candidate provenance::${candidate_notice}"
 
       - name: Install emulator images and record runner hypotheses
         id: emulator
@@ -376,7 +385,9 @@ jobs:
               f=p/item['file']; assert f.is_file() and f.stat().st_size>0
               assert item['display_width_px']>0 and item['display_height_px']>0
               assert item['api']>=23 and item['density']>0
+          dimensions=';'.join(f"{item['file']}={item['display_width_px']}x{item['display_height_px']}" for item in index['screens'])
           print('PASS real Android PNG/index validation:', ', '.join(expected))
+          print(f"::notice title=Android capture evidence::commit={index['commit']}; status={index['status']}; api={index['api']}; screens={dimensions}")
           PY
 
       - name: Capture final Android diagnostics and stop emulator
