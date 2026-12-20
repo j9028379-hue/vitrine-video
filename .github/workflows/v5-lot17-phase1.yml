@@ -414,6 +414,19 @@ jobs:
           print(f"::notice title=Android capture evidence::commit={index['commit']}; status={index['status']}; api={index['api']}; screens={dimensions}")
           PY
 
+      - name: Report capture export diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          if [ -f ci-artifacts/phase1/logs/adb-pull.log ]; then
+            echo "### Android capture export diagnostics" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 ci-artifacts/phase1/logs/adb-pull.log >> "$GITHUB_STEP_SUMMARY"
+            diagnostic=$(tail -n 40 ci-artifacts/phase1/logs/adb-pull.log | tr '\\r\\n' '  ' | cut -c1-5000)
+            safe=$(printf '%s' "$diagnostic" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=Android capture export diagnostics::$safe"
+          fi
+
       - name: Capture final Android diagnostics and stop emulator
         if: always()
         shell: bash
