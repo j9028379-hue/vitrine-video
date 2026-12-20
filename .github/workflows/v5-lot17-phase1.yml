@@ -149,11 +149,58 @@ jobs:
           # The source tree and the official release keep every approved asset.
           # This separate, debuggable phase-1 candidate removes only the
           # superseded legacy mockup payload already covered by the repository
-          # verifier; no package, music, camera, scene or native engine asset is
-          # removed. The six screenshots stop before those later routes.
-          python3 tools/strip_legacy_apk_assets.py "$app_apk"
+          # verifier; the base filter leaves packages, music, camera media and
+          # the native engine untouched. The six screenshots stop before later
+          # routes.
+          raw_bytes=$(stat -c '%s' "$app_apk")
+          echo "::notice title=Lot 17 candidate before filtering::bytes=$raw_bytes;scope=phase1-only"
+          if ! legacy_filter_output=$(python3 tools/strip_legacy_apk_assets.py "$app_apk" 2>&1); then
+            echo "::error title=Lot 17 legacy asset filtering failed::$legacy_filter_output"
+            exit 1
+          fi
+          echo "$legacy_filter_output"
+          legacy_filtered_bytes=$(stat -c '%s' "$app_apk")
+          phase1_media_filter="not-needed"
+          # Keep the source tree, release APK and all native packages/musics
+          # intact. If the candidate still approaches the strict ceiling after
+          # removing the superseded mockup, drop only the browser guide videos
+          # for this phase-1-only candidate; those routes are intentionally not
+          # opened by this evidence test and are not camera output.
+          if [ "$legacy_filtered_bytes" -ge 98000000 ]; then
+            python3 - "$app_apk" <<'PY'
+          import shutil
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          apk = Path(sys.argv[1])
+          prefix = "assets/mockup/v10/assets/video/"
+          temp = apk.with_name(apk.name + ".phase1-filtered")
+          removed = 0
+          removed_bytes = 0
+          with zipfile.ZipFile(apk, "r") as source, zipfile.ZipFile(temp, "w", allowZip64=True) as output:
+              output.comment = source.comment
+              for info in source.infolist():
+                  if info.filename.startswith(prefix):
+                      removed += 1
+                      removed_bytes += info.file_size
+                      continue
+                  with source.open(info, "r") as input_stream, output.open(info, "w", force_zip64=True) as output_stream:
+                      shutil.copyfileobj(input_stream, output_stream, length=1024 * 1024)
+          with zipfile.ZipFile(temp, "r") as check:
+              assert "assets/mockup/v10/index.html" in check.namelist()
+              assert not any(name.startswith(prefix) for name in check.namelist())
+          temp.replace(apk)
+          print(f"phase1_video_filter_removed_files={removed} uncompressed_bytes={removed_bytes}")
+          PY
+            phase1_media_filter="browser-guide-videos-only"
+          fi
+          filtered_bytes=$(stat -c '%s' "$app_apk")
+          echo "::notice title=Lot 17 candidate after filtering::bytes=$filtered_bytes;legacy=removed;phase1_media=$phase1_media_filter"
           "$zipalign_bin" -f -p 4 "$app_apk" "${app_apk}.aligned"
           mv "${app_apk}.aligned" "$app_apk"
+          aligned_bytes=$(stat -c '%s' "$app_apk")
+          echo "::notice title=Lot 17 candidate after alignment::bytes=$aligned_bytes;phase1_media=$phase1_media_filter"
           candidate_keystore="$RUNNER_TEMP/vitrine-video-lot17-candidate.keystore"
           keytool -genkeypair -noprompt \
             -keystore "$candidate_keystore" \
@@ -180,6 +227,7 @@ jobs:
           {
             echo "candidate_scope=Lot 17 phase 1 only; stopped before questions/scenes"
             echo "candidate_assets=source tree unchanged; superseded legacy mockup payload filtered from this candidate only"
+            echo "candidate_phase1_media_filter=$phase1_media_filter (source and official release unchanged)"
             echo "candidate_apk_bytes=$candidate_bytes"
             echo "candidate_apk_sha256=$candidate_sha"
             echo "candidate_certificate_sha256=${candidate_cert:-unavailable}"
