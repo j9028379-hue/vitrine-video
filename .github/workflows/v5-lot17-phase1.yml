@@ -468,6 +468,11 @@ jobs:
           capture_index=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/index.json" -print -quit 2>/dev/null' 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
           if [ -z "$capture_index" ]; then
             echo "Android instrumentation completed but run-as could not discover index.json." | tee -a ci-artifacts/phase1/logs/adb-pull.log
+            failure_file=$(run_as sh -c 'find . -type f -path "*/v5-lot17-phase1/captures/failure.txt" -print -quit 2>/dev/null' 2>> ci-artifacts/phase1/logs/adb-pull.log | tr -d '\r' | tail -n 1)
+            if [ -n "$failure_file" ]; then
+              echo "failure_file=$failure_file" | tee -a ci-artifacts/phase1/logs/adb-pull.log
+              run_as sh -c "cat '$failure_file'" | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
+            fi
             adb -s "$serial" shell "run-as $package ls -la" 2>&1 | tee -a ci-artifacts/phase1/logs/adb-pull.log || true
             exit 1
           fi

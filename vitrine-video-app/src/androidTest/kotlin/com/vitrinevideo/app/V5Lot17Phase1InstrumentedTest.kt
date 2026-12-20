@@ -274,6 +274,10 @@ class V5Lot17Phase1InstrumentedTest {
                 put("screens", entries)
             }.toString(2))
             assertTrue(index.isFile && index.length() > 0L)
+        } catch (failure: Throwable) {
+            val currentUrl = runCatching { evaluate(webView, "location.href") }.getOrDefault("<url-unavailable>")
+            File(root, "failure.txt").writeText("${failure.stackTraceToString()}\ncurrent_url=$currentUrl\n")
+            throw failure
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
         }
