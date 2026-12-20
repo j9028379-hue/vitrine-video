@@ -95,7 +95,7 @@ class V5Lot17Phase1InstrumentedTest {
         // Let the real WebView settle layout and local-image decode before capture.
         Thread.sleep(350)
         val display = instrumentation.targetContext.resources.displayMetrics
-        val image = capture(file.parentFile!!, name)
+        val image = capture(file, name)
         val webViewPackage = WebView.getCurrentWebViewPackage()
         entries.put(JSONObject().apply {
             put("file", image.name)
