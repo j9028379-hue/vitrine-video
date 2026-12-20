@@ -431,7 +431,7 @@ jobs:
           echo "instrumentation=$component" | tee ci-artifacts/phase1/logs/instrumentation.txt
           set +e
           adb -s "$serial" shell am instrument -w -r \
-            -e class 'com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest#capturesRealAndroidLot17Phase1CommercePathAndStopsBeforeScenes' \
+            -e class 'com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest#capturesRealAndroidLot17OriginalCommercePathAndStopsBeforeScenes' \
             -e v17_commit "${V17_COMMIT:-$GITHUB_SHA}" \
             "$component" 2>&1 | tee ci-artifacts/phase1/logs/phase1-instrumentation.log
           status=${PIPESTATUS[0]}
