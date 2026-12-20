@@ -7,27 +7,27 @@ on:
     inputs:
       session_01:
         description: Temporary Drive resumable session for 01-langue.png
-        required: true
+        required: false
         type: string
       session_02:
-        description: Temporary Drive resumable session for 02-accueil.png
-        required: true
+        description: Temporary Drive resumable session for 02-accueil.png (omit when upload_pngs is false)
+        required: false
         type: string
       session_03:
-        description: Temporary Drive resumable session for 03-secteur.png
-        required: true
+        description: Temporary Drive resumable session for 03-secteur.png (omit when upload_pngs is false)
+        required: false
         type: string
       session_04:
-        description: Temporary Drive resumable session for 04-commerce-presentation.png
-        required: true
+        description: Temporary Drive resumable session for 04-commerce-presentation.png (omit when upload_pngs is false)
+        required: false
         type: string
       session_05:
-        description: Temporary Drive resumable session for 05-modeles-commerce.png
-        required: true
+        description: Temporary Drive resumable session for 05-modeles-commerce.png (omit when upload_pngs is false)
+        required: false
         type: string
       session_06:
-        description: Temporary Drive resumable session for 06-ecoute-t1.png
-        required: true
+        description: Temporary Drive resumable session for 06-ecoute-t1.png (omit when upload_pngs is false)
+        required: false
         type: string
       source_run_id:
         description: Successful phase-1 Android evidence run whose six PNGs should be transferred
@@ -37,6 +37,11 @@ on:
         description: Temporary Drive resumable session for the Android capture index.json
         required: true
         type: string
+      upload_pngs:
+        description: Upload the six PNGs; set false to transfer only index.json into an existing private folder
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   actions: read
@@ -67,42 +72,47 @@ jobs:
           SESSION_05: ${{ inputs.session_05 }}
           SESSION_06: ${{ inputs.session_06 }}
           INDEX_SESSION: ${{ inputs.index_session }}
+          UPLOAD_PNGS: ${{ inputs.upload_pngs }}
         run: |
           set -euo pipefail
           set +x
           mkdir -p ci-artifacts/exported
-          names=(
-            01-langue.png
-            02-accueil.png
-            03-secteur.png
-            04-commerce-presentation.png
-            05-modeles-commerce.png
-            06-ecoute-t1.png
-          )
-          sessions=(
-            "$SESSION_01" "$SESSION_02" "$SESSION_03"
-            "$SESSION_04" "$SESSION_05" "$SESSION_06"
-          )
-          for i in "${!names[@]}"; do
-            name="${names[$i]}"
-            session="${sessions[$i]}"
-            test -n "$session"
-            source=$(find ci-artifacts/source -type f -name "$name" -print -quit)
-            test -s "$source"
-            cp "$source" "ci-artifacts/exported/$name"
-            bytes=$(stat -c '%s' "$source")
-            sha=$(sha256sum "$source" | awk '{print $1}')
-            echo "uploading=$name bytes=$bytes sha256=$sha"
-            echo "::notice title=PNG provenance::$name;source_run=${{ inputs.source_run_id }};artifact=v5-lot17-phase1-android-evidence;bytes=$bytes;sha256=$sha"
-            curl --fail --silent --show-error --retry 3 --retry-all-errors \
-              --connect-timeout 20 --max-time 300 \
-              -X PUT \
-              -H "Content-Length: $bytes" \
-              -H 'Content-Type: image/png' \
-              -H 'X-Goog-Upload-Offset: 0' \
-              -H 'X-Goog-Upload-Command: upload, finalize' \
-              --data-binary "@$source" "$session" > "ci-artifacts/exported/$name.response.json"
-          done
+          if [ "$UPLOAD_PNGS" = "true" ]; then
+            names=(
+              01-langue.png
+              02-accueil.png
+              03-secteur.png
+              04-commerce-presentation.png
+              05-modeles-commerce.png
+              06-ecoute-t1.png
+            )
+            sessions=(
+              "$SESSION_01" "$SESSION_02" "$SESSION_03"
+              "$SESSION_04" "$SESSION_05" "$SESSION_06"
+            )
+            for i in "${!names[@]}"; do
+              name="${names[$i]}"
+              session="${sessions[$i]}"
+              test -n "$session"
+              source=$(find ci-artifacts/source -type f -name "$name" -print -quit)
+              test -s "$source"
+              cp "$source" "ci-artifacts/exported/$name"
+              bytes=$(stat -c '%s' "$source")
+              sha=$(sha256sum "$source" | awk '{print $1}')
+              echo "uploading=$name bytes=$bytes sha256=$sha"
+              echo "::notice title=PNG provenance::$name;source_run=${{ inputs.source_run_id }};artifact=v5-lot17-phase1-android-evidence;bytes=$bytes;sha256=$sha"
+              curl --fail --silent --show-error --retry 3 --retry-all-errors \
+                --connect-timeout 20 --max-time 300 \
+                -X PUT \
+                -H "Content-Length: $bytes" \
+                -H 'Content-Type: image/png' \
+                -H 'X-Goog-Upload-Offset: 0' \
+                -H 'X-Goog-Upload-Command: upload, finalize' \
+                --data-binary "@$source" "$session" > "ci-artifacts/exported/$name.response.json"
+            done
+          else
+            echo "upload_pngs=false; existing private PNGs are not duplicated"
+          fi
           test -n "$INDEX_SESSION"
           source_index=$(find ci-artifacts/source -type f -name index.json -print -quit)
           test -s "$source_index"
