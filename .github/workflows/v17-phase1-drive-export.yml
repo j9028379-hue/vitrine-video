@@ -29,6 +29,10 @@ on:
         description: Temporary Drive resumable session for 06-ecoute-t1.png
         required: true
         type: string
+      source_run_id:
+        description: Successful phase-1 Android evidence run whose six PNGs should be transferred
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -47,7 +51,7 @@ jobs:
           path: ci-artifacts/source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: 50628167367
+          run-id: ${{ inputs.source_run_id }}
 
       - name: Upload only the six PNGs to Drive
         shell: bash
@@ -84,7 +88,7 @@ jobs:
             bytes=$(stat -c '%s' "$source")
             sha=$(sha256sum "$source" | awk '{print $1}')
             echo "uploading=$name bytes=$bytes sha256=$sha"
-            echo "::notice title=PNG provenance::$name;source_run=50628167367;source_artifact=17367600025;bytes=$bytes;sha256=$sha"
+            echo "::notice title=PNG provenance::$name;source_run=${{ inputs.source_run_id }};artifact=v5-lot17-phase1-android-evidence;bytes=$bytes;sha256=$sha"
             curl --fail --silent --show-error --retry 3 --retry-all-errors \
               --connect-timeout 20 --max-time 300 \
               -X PUT \
