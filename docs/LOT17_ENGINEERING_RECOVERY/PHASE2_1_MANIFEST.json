@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_type": "LOT17_ENGINEERING_RECOVERY_PHASE2_1_DOSSIER",
+  "phase": "PHASE_2_1_STATIC_PACKAGE_RESOURCE_COMPATIBILITY",
+  "audit_date": "2026-11-25",
+  "checkout": {
+    "branch": "arena/dd66abee-vitrine-video",
+    "source_head_before_phase2_1": "f9299261f52eb9e9eaa91e507266ec44c3753bc8",
+    "merge_base_main": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+    "working_tree_expected": "only four phase 2.1 deliverables added"
+  },
+  "evidence_level": "SOURCE_INSPECTION_AND_HASH_RECOMPUTATION_ONLY",
+  "parent_phase2_manifest": {
+    "path": "docs/LOT17_ENGINEERING_RECOVERY/PHASE2_MANIFEST.json",
+    "bytes": 4198,
+    "sha256": "4a2baed115013eedb8d7d22d76ce52ae3565ef1bbfebadd08f8a39895f21274a",
+    "role": "phase-two manifest; not regenerated"
+  },
+  "deliverables": [
+    {
+      "order": 19,
+      "path": "docs/LOT17_ENGINEERING_RECOVERY/19_PACKAGE_RESOURCE_COMPATIBILITY_MATRIX.md",
+      "type": "markdown",
+      "bytes": 44669,
+      "sha256": "8c35ba39243cd001b10fa27237dd1c9ca90448762c1ab98e23735d07e667c129",
+      "role": "human package/archive/ID/resource compatibility matrix"
+    },
+    {
+      "order": 20,
+      "path": "docs/LOT17_ENGINEERING_RECOVERY/20_VOICEOVER_AND_PEDAGOGICAL_VIDEO_REGISTRY.md",
+      "type": "markdown",
+      "bytes": 98600,
+      "sha256": "b8101e426b41f9ad2beffc856ec49c4c8878b43f0b92d963aab9c7a638bcec10",
+      "role": "physical v17 voiceover and pedagogical-video registry"
+    },
+    {
+      "order": 21,
+      "path": "docs/LOT17_ENGINEERING_RECOVERY/21_PACKAGE_TO_RESOURCE_DEPENDENCY_MAP.json",
+      "type": "json",
+      "bytes": 475508,
+      "sha256": "281fbd8329c6ed021b9c825884f9858cfb08264418b92d9089523b523cd7f47d",
+      "role": "machine-readable package-to-resource dependency map"
+    }
+  ],
+  "coverage": {
+    "physical_zip_archives": 11,
+    "application_ids": 19,
+    "profiles": 11,
+    "declared_music_rows": 44,
+    "global_catalogue_songs": 30,
+    "global_catalogue_audio_versions": 31,
+    "zip_audio_files": 11,
+    "encrypted_vault_files": 24,
+    "active_voiceover_mp3_files": 134,
+    "active_pedagogical_video_logical_files": 49,
+    "active_pedagogical_video_physical_mp4_files": 49,
+    "active_pedagogical_video_physical_webm_files": 49,
+    "pedagogical_video_reference_slots": 68,
+    "poster_jpg_files": 49,
+    "phase2_graph_nodes_preserved": 36,
+    "phase2_graph_relations_preserved": 38
+  },
+  "provenance_gaps": [
+    {
+      "class": "active_v17_voiceover_files",
+      "count": 134,
+      "definition": "file origin/speaker/provider not established by checkout; physical presence and hash established"
+    },
+    {
+      "class": "package_declared_voice_files_missing",
+      "count": 4,
+      "definition": "COMMERCE-T2 audio/voix/S1.wav..S4.wav references have no physical member; provenance non établie"
+    },
+    {
+      "class": "direct_commerce_t4_track_2",
+      "count": 1,
+      "definition": "profile has URL but no direct member; original C4 download provenance non établie"
+    },
+    {
+      "class": "pedagogical_video_source_origin",
+      "count": 98,
+      "definition": "98 physical encodings present and referenced, production/source lineage provenance non établie"
+    }
+  ],
+  "dependency_counts": {
+    "application_id_to_archive_edges": 19,
+    "archive_to_audio_profile_edges": 11,
+    "profile_track_rows": 44,
+    "profile_to_direct_zip_audio_edges": 11,
+    "profile_to_library_or_vault_edges": 32,
+    "scene_example_reference_edges": 68,
+    "voiceover_file_records": 134
+  },
+  "validation_policy": {
+    "json_files_to_validate": [
+      "21_PACKAGE_TO_RESOURCE_DEPENDENCY_MAP.json",
+      "PHASE2_1_MANIFEST.json"
+    ],
+    "hash_algorithm": "SHA-256 over exact workspace bytes",
+    "self_hash": "excluded to avoid self-reference",
+    "allowed_change_root": "docs/LOT17_ENGINEERING_RECOVERY/",
+    "implementation_files_changed": false,
+    "media_zip_or_asset_files_changed": false,
+    "phase1_and_phase2_reports_replaced": false,
+    "gradle_build_executed": false,
+    "jvm_tests_executed": false,
+    "android_tests_executed": false,
+    "apk_built": false,
+    "emulator_or_device_executed": false
+  },
+  "static_checks": {
+    "zip_count_is_11": true,
+    "zip_manifest_hashes_all_match": true,
+    "application_id_count_is_19": true,
+    "application_ids_unique": true,
+    "aliases_are_not_archives": true,
+    "music_profile_count_is_11": true,
+    "global_song_and_version_counts_match": true,
+    "voice_file_count_and_hashes_match": true,
+    "video_reference_and_file_counts_match": true,
+    "phase2_graph_cardinality_observed": {
+      "nodes": 36,
+      "relations": 38,
+      "requirement": "36 nodes and 38 relations preserved"
+    },
+    "only_requested_files_created": true
+  },
+  "notes": [
+    "The manifest lists sizes and SHA-256 for the three other new deliverables; it deliberately excludes its own hash.",
+    "No changes were made to Kotlin, Java, JavaScript, HTML, CSS, production JSON, ZIP, media or resource files.",
+    "The final Git commit SHA is reported by the delivery response; the source snapshot used to generate this manifest is recorded above."
+  ]
+}
