@@ -1,0 +1,891 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "LOT17_ENGINEERING_RECOVERY_PHASE2_STATIC_FUNCTIONAL_MAPPING",
+  "audit_date": "2026-11-25",
+  "checkout": {
+    "branch": "arena/dd66abee-vitrine-video",
+    "head": "0077b02a52245adbe5fb0f7ddd1d7e7e7b24143b",
+    "merge_base_main": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+    "source_state": "current checkout; phase 2 documents are additions only"
+  },
+  "evidence": {
+    "level": "STATIC_SOURCE_MAPPING_ONLY",
+    "source_inspected": true,
+    "hash_recomputation_reused_from": "02_PACKAGE_INVENTORY.json",
+    "gradle_or_jvm_execution": false,
+    "android_or_device_execution": false,
+    "render_or_media_playback_execution": false,
+    "production_execution": false,
+    "status_vocabulary": [
+      "CURRENT_SOURCE_FACT",
+      "DECLARED_CONTRACT",
+      "STATIC_ORCHESTRATION_GAP",
+      "RUNTIME_UNVERIFIED",
+      "PRODUCTION_UNPROVEN"
+    ]
+  },
+  "scope": {
+    "primary_question": "How do merchant answers, accepted CameraX captures, package JSON, Media3 timing, export verification, and WebView/native restoration depend on one another?",
+    "entrypoints": [
+      "VitrineRenderEngine.renderPackage",
+      "VitrineRenderEngine.renderGuidedSession",
+      "VitrineAndroid.handleHostRequest",
+      "SessionLifecycleManager.initialize"
+    ],
+    "terminal_paths": [
+      "verified private result and completed session",
+      "preserved failed session",
+      "explicit save/share hand-off",
+      "restoration failure with checkpoint retained"
+    ],
+    "out_of_scope": [
+      "creative visual parity",
+      "real microphone/camera quality",
+      "device codec availability",
+      "APK/build identity",
+      "payment provider, deployment, or delivery"
+    ]
+  },
+  "source_documents": [
+    "README.md",
+    "00_AUDIT_SCOPE.md",
+    "01_CURRENT_STATE.md",
+    "02_PACKAGE_INVENTORY.json",
+    "03_PACKAGE_CONTRACT_MATRIX.md",
+    "04_FORMS_AND_CAPTURE_GUIDES.md",
+    "05_AUDIO_AND_ASSET_PROVENANCE.md",
+    "06_RENDER_ENGINE_TRACE.md",
+    "07_ANDROID_RUNTIME_AND_SESSION_TRACE.md",
+    "08_V17_HOST_PROTOCOL.md",
+    "09_TEST_EVIDENCE_MATRIX.md",
+    "10_HISTORICAL_RECONCILIATION.md",
+    "11_RISKS_AND_RECOVERY_PLAN.md"
+  ],
+  "nodes": [
+    {
+      "id": "web.v17.form",
+      "kind": "webview_ui",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17",
+      "symbol": "official Lot 17 pages and form",
+      "line_range": null,
+      "input": "merchant text, selected template, language",
+      "output": "saveResponses JSON and V17 state",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.bridge.save_responses",
+      "kind": "android_bridge",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "VitrineJsBridge.saveResponses",
+      "line_range": "3095-3099",
+      "input": "JSON string from WebView",
+      "output": "mapped response map to SessionLifecycleManager",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.response_mapper",
+      "kind": "contract_adapter",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+      "symbol": "MockupResponseMapper.parseFromWebJson/normalizeRawResponses",
+      "line_range": "72-169",
+      "input": "string-valued WebView object and application template ID",
+      "output": "canonicalized package-facing keys",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.session.responses",
+      "kind": "session_state",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "symbol": "responses/updateResponses/persistActiveCheckpoint",
+      "line_range": "69-70,161-168,335-380",
+      "input": "mapped merchant answers",
+      "output": "durable answers associated with creation_id",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "pkg.loader",
+      "kind": "package_loader",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+      "symbol": "importZip/load and cross-file checks",
+      "line_range": "140-345,347-439,515-607",
+      "input": "versioned ZIP or staged package",
+      "output": "LoadedTemplatePackage with plan, form, guide, schema, audio, and manifest",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "pkg.manifest",
+      "kind": "integrity_contract",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+      "symbol": "parseAndVerifyManifest",
+      "line_range": "393-439",
+      "input": "MANIFEST.json and package bytes",
+      "output": "verified member paths, sizes, and SHA-256 values",
+      "status": "DECLARED_CONTRACT"
+    },
+    {
+      "id": "pkg.form_contract",
+      "kind": "package_contract",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "symbol": "TemplateFormParser.parseQuestions/parseRenderJobSchema",
+      "line_range": "56-217",
+      "input": "form/questions.json and schemas/render-job.json",
+      "output": "TemplateFormSpec and RenderJobSchemaConstraints",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "pkg.capture_guide",
+      "kind": "package_contract",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/GuidedCaptureContract.kt",
+      "symbol": "GuidedCaptureGuideParser",
+      "line_range": "151-284",
+      "input": "package guide JSON",
+      "output": "scene guide specifications and duration metadata",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.progression",
+      "kind": "capture_state_machine",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+      "symbol": "CaptureProgressionStateMachine",
+      "line_range": "182-323",
+      "input": "CameraX take, scene index, merchant accept/retake",
+      "output": "ordered pending/validated takes and visited screens",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.camera_recorder",
+      "kind": "android_capture",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "symbol": "startRecording/finalization callback",
+      "line_range": null,
+      "input": "permission, scene guide, session capture directory",
+      "output": "CapturedSceneTake tagged CAMERAX_REAL",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "app.session_verified_inputs",
+      "kind": "session_gate",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "symbol": "buildVerifiedRenderInputs",
+      "line_range": "218-259",
+      "input": "current session, accepted takes, package",
+      "output": "validated responses/descriptors and rejected-session/hash sets",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.real_session_guard",
+      "kind": "production_flow_guard",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+      "symbol": "RealSessionGuard.verifyAndBuildDescriptors",
+      "line_range": "329-441",
+      "input": "REAL_APPLICATION mode, package, session, answers, takes",
+      "output": "validated SceneCaptureDescriptor list",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.job_assembler",
+      "kind": "job_assembly",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+      "symbol": "assemble/validateResponses/validateCaptures",
+      "line_range": "31-143,145-301",
+      "input": "LoadedTemplatePackage, answers, descriptors, session and output paths",
+      "output": "job.json object, GuidedCaptureSession, RenderRequest",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.guided_validator",
+      "kind": "guided_session_gate",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/GuidedCaptureContract.kt",
+      "symbol": "GuidedCaptureValidator.validateAndMap",
+      "line_range": "416-548",
+      "input": "GuidedCaptureSession",
+      "output": "RenderPlan and RenderRequest",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.interpreter_dispatch",
+      "kind": "json_interpreter",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt",
+      "symbol": "parsePartitionJson",
+      "line_range": "7-29",
+      "input": "package partition JSON",
+      "output": "canonical RenderPlan after capabilities and structure gates",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.interpreter_integrity",
+      "kind": "plan_integrity",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt",
+      "symbol": "validateStructuralIntegrity",
+      "line_range": "121-162",
+      "input": "RenderPlan",
+      "output": "contiguous frames, bounded shots/speeds/transitions",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.preflight",
+      "kind": "preflight_gate",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+      "symbol": "validate/validateSingleCapture",
+      "line_range": "40-195,197-275",
+      "input": "RenderRequest, RenderPlan, AudioProfileSpec, EngineConfig",
+      "output": "PreFlightReport and deterministic runId",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.timeline",
+      "kind": "frame_clock",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/TimelineEngine.kt",
+      "symbol": "frameToUs/usToFrame/stateAtFrame/computeRunId",
+      "line_range": "16-78",
+      "input": "RenderPlan and frame index",
+      "output": "presentation time, scene/shot/transition state, run identity",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.clip_window",
+      "kind": "media3_timing",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/Media3SourceClipWindow.kt",
+      "symbol": "Media3SourceClipWindowCalculator.forShot",
+      "line_range": "14-65",
+      "input": "CutSegmentSpec, TimelineEngine, probed source duration",
+      "output": "millisecond clipping window and planned output duration",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.layer_scheduler",
+      "kind": "layer_scheduler",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/LayeredTimelineScheduler.kt",
+      "symbol": "LayeredTimelineScheduler.schedule",
+      "line_range": "9-133",
+      "input": "LayeredMontageSpec and optional S3 reuse",
+      "output": "lane-preserving LayeredTimelineSchedule",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.music_rotation",
+      "kind": "audio_selection",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "symbol": "render reservation/materialization block",
+      "line_range": "217-265",
+      "input": "runId, global catalogue, profile",
+      "output": "selected approved track and decoded PCM source",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.audio_decode",
+      "kind": "audio_decode",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "symbol": "decodeTo48kStereoPcm",
+      "line_range": "45-152",
+      "input": "selected MP3/vault materialization",
+      "output": "streaming PCM with rate/channel normalization",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "engine.audio_mix",
+      "kind": "audio_dsp",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "symbol": "processInterleavedPcm16/telemetry",
+      "line_range": "10-193",
+      "input": "capture voice PCM and music PCM",
+      "output": "ducked, limited PCM and mix telemetry",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "engine.pipeline_standard",
+      "kind": "media3_pipeline",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "symbol": "execute",
+      "line_range": "67-278",
+      "input": "plan, captures, responses, music PCM, mix config",
+      "output": "temporary MP4 and encoder completion status",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "engine.pipeline_layered",
+      "kind": "media3_layered_pipeline",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "symbol": "executeLayered",
+      "line_range": "280-499",
+      "input": "layer schedule, source captures, music/voice composition",
+      "output": "temporary layered MP4",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "engine.postverify",
+      "kind": "export_gate",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "symbol": "verifyAndBuildReport",
+      "line_range": "16-128",
+      "input": "temporary MP4, plan, PreFlightReport, EngineConfig",
+      "output": "RenderReport or ExportVerificationException",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "engine.orchestrator",
+      "kind": "render_orchestrator",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "symbol": "render/renderPackage/renderGuidedSession",
+      "line_range": "72-218,267-363",
+      "input": "package/session/request",
+      "output": "Film.mp4, resultat.json, controle.json, credits or failure artifacts",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "app.host_capture",
+      "kind": "native_protocol_dispatch",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "processHostCameraRequest/sendHostCaptureResponse",
+      "line_range": "2249-2330",
+      "input": "V17 camera.open with requestId and scene",
+      "output": "correlated capture terminal callback with FileProvider URI",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.host_render",
+      "kind": "native_protocol_dispatch",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "processHostRenderRequest/launchRealMontageRender",
+      "line_range": "1883-2010,2332-2425",
+      "input": "V17 render.prepare with four video IDs",
+      "output": "monotonic progress, ready/error terminal callback",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.ui_checkpoint",
+      "kind": "ui_persistence",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt",
+      "symbol": "recordState/read/validation",
+      "line_range": "6-95",
+      "input": "session UUID, screen ID, bounded state JSON",
+      "output": "atomic UI checkpoint scoped to current creation",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.session_restore",
+      "kind": "session_restore",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "symbol": "initialize/tryRestoreUnfinishedCheckpoint",
+      "line_range": "76-95,383-474",
+      "input": "active checkpoint, closed-session/hash registry",
+      "output": "restored session or retained restore failure",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "web.v17_restore",
+      "kind": "webview_restore",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "symbol": "restoreSessionUi/showFinalResult",
+      "line_range": "887-1000",
+      "input": "native restore payload with validated captures or private result",
+      "output": "validated page state and official route",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.private_result",
+      "kind": "private_output",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "privateContentUri/outputVideoId/showFinalPlayer",
+      "line_range": "2040-2185,2241-2247",
+      "input": "verified private Film.mp4",
+      "output": "app-owned content URI and result state",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "app.explicit_output",
+      "kind": "save_share_boundary",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "requestVideoSaveForHost/requestVideoShareForHost",
+      "line_range": "2450-2778",
+      "input": "rendered videoId and explicit action",
+      "output": "verified local copy or chooser hand-off",
+      "status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "app.session.success",
+      "kind": "session_terminal_success",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "symbol": "onRenderSucceededAndVerified",
+      "line_range": "270-310",
+      "input": "verified private MP4 and durable publishedLocation",
+      "output": "closed session registry, consumed hashes, fresh UUID",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "id": "app.session.failure",
+      "kind": "session_terminal_failure",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "symbol": "onRenderFailed",
+      "line_range": "261-268",
+      "input": "render failure outcome",
+      "output": "FAILED_PRESERVED checkpoint and retryable session",
+      "status": "CURRENT_SOURCE_FACT"
+    }
+  ],
+  "edges": [
+    {
+      "from": "web.v17.form",
+      "to": "app.bridge.save_responses",
+      "event": "VitrineAndroid.saveResponses",
+      "data": "string-valued answers",
+      "gate": "bridge method receives JSON",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.bridge.save_responses",
+      "to": "app.response_mapper",
+      "event": "parseFromWebJson",
+      "data": "raw JSON plus session template ID",
+      "gate": "all values must be strings",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.response_mapper",
+      "to": "app.session.responses",
+      "event": "updateResponses",
+      "data": "canonical response map",
+      "gate": "invalid JSON/type is dropped by the bridge caller",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "pkg.loader",
+      "to": "pkg.manifest",
+      "event": "package import",
+      "data": "ZIP entries and MANIFEST files",
+      "gate": "safe paths, declared bytes and SHA-256",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "pkg.loader",
+      "to": "pkg.form_contract",
+      "event": "load form and job schema",
+      "data": "form/questions.json and schemas/render-job.json",
+      "gate": "required keys and schema paths/coherence",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "pkg.loader",
+      "to": "pkg.capture_guide",
+      "event": "load capture guide",
+      "data": "guide JSON",
+      "gate": "scene count/order and duration consistency with plan",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.progression",
+      "to": "app.session_verified_inputs",
+      "event": "buildVerifiedRenderInputs",
+      "data": "ordered accepted CameraX takes",
+      "gate": "closed session, real source, ownership, hashes, structural capture checks",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.session.responses",
+      "to": "app.session_verified_inputs",
+      "event": "read current answers",
+      "data": "merchant response map",
+      "gate": "same creation_id checkpoint",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.session_verified_inputs",
+      "to": "engine.job_assembler",
+      "event": "renderPackage inputs",
+      "data": "session ID, descriptors, responses, rejected registries",
+      "gate": "package accepted template alias",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "pkg.form_contract",
+      "to": "engine.job_assembler",
+      "event": "validateResponses/validateCaptures",
+      "data": "required keys, allowed keys, conditional rules, scene schema",
+      "gate": "missing/unknown/conditional answers and descriptor integrity",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.job_assembler",
+      "to": "engine.guided_validator",
+      "event": "GuidedCaptureSession construction",
+      "data": "preparsed plan/profile, paths, responses, captures",
+      "gate": "session starts READY_FOR_RENDER",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.job_assembler",
+      "to": "engine.preflight",
+      "event": "renderPackage -> renderGuidedSession -> render",
+      "data": "RenderRequest with local CaptureClip files",
+      "gate": "pre-flight is rerun before export",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.guided_validator",
+      "to": "engine.preflight",
+      "event": "validateGuidedSession/render",
+      "data": "RenderRequest and plan",
+      "gate": "permissions, interruption, file, duration, session checks",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "pkg.loader",
+      "to": "engine.interpreter_dispatch",
+      "event": "loaded/preparsed partition",
+      "data": "partition JSON and supporting files",
+      "gate": "recognized parser family",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.interpreter_dispatch",
+      "to": "engine.interpreter_integrity",
+      "event": "parse result",
+      "data": "RenderPlan",
+      "gate": "EngineCapabilities.assertSupported then structural validation",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.interpreter_integrity",
+      "to": "engine.timeline",
+      "event": "plan accepted",
+      "data": "fps, frames, scenes, shots, transitions",
+      "gate": "contiguous scene frame ranges",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.preflight",
+      "to": "engine.timeline",
+      "event": "runId calculation",
+      "data": "template/version, sorted responses, ordered capture SHA pairs",
+      "gate": "all captures validated",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.timeline",
+      "to": "engine.clip_window",
+      "event": "per-shot window calculation",
+      "data": "source/output frame ranges and playback speed",
+      "gate": "source range and speed-compatible sampling",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.interpreter_dispatch",
+      "to": "engine.layer_scheduler",
+      "event": "layered plan selection",
+      "data": "LayeredMontageSpec",
+      "gate": "source scene frames and no same-lane overlap",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.clip_window",
+      "to": "engine.pipeline_standard",
+      "event": "EditedMediaItem construction",
+      "data": "absolute millisecond clipping and planned duration",
+      "gate": "source duration positive and clip bounded",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.layer_scheduler",
+      "to": "engine.pipeline_layered",
+      "event": "lane schedule construction",
+      "data": "parallel lanes, filler intervals, layer transforms",
+      "gate": "every lane covers totalFrames",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.music_rotation",
+      "to": "engine.audio_decode",
+      "event": "materialize selected source",
+      "data": "approved track path, source offset, SHA",
+      "gate": "catalogue duration and bytes/hash",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.audio_decode",
+      "to": "engine.audio_mix",
+      "event": "PCM source preparation",
+      "data": "48 kHz stereo PCM",
+      "gate": "non-empty aligned decoded stream",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.audio_mix",
+      "to": "engine.pipeline_standard",
+      "event": "VitrineAudioProcessor",
+      "data": "voice/music PCM and profile gains",
+      "gate": "profile-driven include voice and telemetry",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.pipeline_standard",
+      "to": "engine.postverify",
+      "event": "Transformer completion",
+      "data": "temporary export MP4",
+      "gate": "export did not cancel or throw",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.pipeline_layered",
+      "to": "engine.postverify",
+      "event": "layered Transformer completion",
+      "data": "temporary layered export MP4",
+      "gate": "all lanes/composition sequences built",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.postverify",
+      "to": "engine.orchestrator",
+      "event": "verified RenderReport",
+      "data": "dimensions, duration, tracks, SHA, scene report",
+      "gate": "MP4 passes technical verification",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.orchestrator",
+      "to": "app.private_result",
+      "event": "result finalization",
+      "data": "Film.mp4 and result metadata",
+      "gate": "final placement and metadata writes succeed",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.orchestrator",
+      "to": "app.session.success",
+      "event": "onRenderSucceededAndVerified",
+      "data": "verified private file and private publishedLocation",
+      "gate": "only success callback path",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "engine.orchestrator",
+      "to": "app.session.failure",
+      "event": "failure callback/failure outcome",
+      "data": "stage/code/cause chain",
+      "gate": "render or verification exception",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "web.v17.form",
+      "to": "app.host_capture",
+      "event": "camera.open",
+      "data": "requestId and scene number",
+      "gate": "native correlation and progression order",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.host_capture",
+      "to": "app.progression",
+      "event": "CameraX completion",
+      "data": "CapturedSceneTake",
+      "gate": "real source and session hash ownership",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "web.v17_restore",
+      "to": "app.host_render",
+      "event": "render.prepare",
+      "data": "four ordered video IDs",
+      "gate": "native IDs equal current accepted takes",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.host_render",
+      "to": "app.session_verified_inputs",
+      "event": "launchRealMontageRender",
+      "data": "current package and session",
+      "gate": "all four accepted scenes",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.session_restore",
+      "to": "app.ui_checkpoint",
+      "event": "read/write restoration boundary",
+      "data": "screen, scene, bounded UI JSON",
+      "gate": "UUID and allowed screen grammar",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.ui_checkpoint",
+      "to": "web.v17_restore",
+      "event": "VitrineNativeCallback.restoreSessionUi",
+      "data": "protocolVersion, state, captures, optional private result",
+      "gate": "page validates complete snapshot before mutation",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.private_result",
+      "to": "web.v17_restore",
+      "event": "private content URI",
+      "data": "app-owned content:// URI and stable video ID",
+      "gate": "file exists and is non-empty",
+      "status": "CURRENT_SOURCE_FACT"
+    },
+    {
+      "from": "app.private_result",
+      "to": "app.explicit_output",
+      "event": "export.save/share.whatsapp",
+      "data": "current output video ID",
+      "gate": "explicit user action, local entitlement, network check",
+      "status": "CURRENT_SOURCE_FACT"
+    }
+  ],
+  "functional_paths": [
+    {
+      "id": "merchant_to_job",
+      "sequence": [
+        "web.v17.form",
+        "app.bridge.save_responses",
+        "app.response_mapper",
+        "app.session.responses",
+        "app.session_verified_inputs",
+        "engine.job_assembler"
+      ],
+      "terminal": "AssembledTemplateJob",
+      "runtime_status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "capture_to_preflight",
+      "sequence": [
+        "app.camera_recorder",
+        "app.progression",
+        "app.real_session_guard",
+        "engine.job_assembler",
+        "engine.guided_validator",
+        "engine.preflight"
+      ],
+      "terminal": "PreFlightReport",
+      "runtime_status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "package_to_plan",
+      "sequence": [
+        "pkg.loader",
+        "pkg.manifest",
+        "pkg.form_contract",
+        "pkg.capture_guide",
+        "engine.interpreter_dispatch",
+        "engine.interpreter_integrity"
+      ],
+      "terminal": "RenderPlan",
+      "runtime_status": "RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "plan_to_export",
+      "sequence": [
+        "engine.timeline",
+        "engine.clip_window",
+        "engine.layer_scheduler",
+        "engine.music_rotation",
+        "engine.audio_decode",
+        "engine.audio_mix",
+        "engine.pipeline_standard",
+        "engine.postverify",
+        "engine.orchestrator"
+      ],
+      "terminal": "verified private Film.mp4 or preserved failure",
+      "runtime_status": "RUNTIME_UNVERIFIED",
+      "alternative_layered_sequence": [
+        "engine.timeline",
+        "engine.layer_scheduler",
+        "engine.music_rotation",
+        "engine.audio_decode",
+        "engine.audio_mix",
+        "engine.pipeline_layered",
+        "engine.postverify",
+        "engine.orchestrator"
+      ],
+      "note": "standard and layered pipeline nodes are alternatives after the shared timing/audio preparation"
+    },
+    {
+      "id": "restore_and_output",
+      "sequence": [
+        "app.session_restore",
+        "app.ui_checkpoint",
+        "web.v17_restore",
+        "app.private_result",
+        "app.explicit_output"
+      ],
+      "terminal": "restored UI, local save, or chooser hand-off",
+      "runtime_status": "RUNTIME_UNVERIFIED"
+    }
+  ],
+  "contract_orchestration_findings": [
+    {
+      "id": "F2-01",
+      "class": "STATIC_ORCHESTRATION_GAP",
+      "title": "job.json capture URIs are schema placeholders, while RenderRequest carries local files",
+      "observation": "TemplateJobAssembler writes schema captureUris or '<scene>.mp4' into jobJson, but the RenderRequest separately carries File(localVideoPath). The JSON artifact is therefore an audit/job envelope, not by itself the executable media binding.",
+      "references": [
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt:59-88",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt:113-140"
+      ],
+      "required_resolution": "Document or test the authoritative media binding; do not treat job.json URI text as proof of a playable capture."
+    },
+    {
+      "id": "F2-02",
+      "class": "STATIC_ORCHESTRATION_GAP",
+      "title": "Commerce T4 optional fin versus schema required",
+      "observation": "MockupResponseMapper adds fin as an empty value when omitted and comments that the founder form treats it as optional; TemplateFormParser still adds schema requiredResponses to the required set, so an empty fin can be rejected by TemplateJobAssembler.",
+      "references": [
+        "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt:96-103",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt:168-203",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt:140-154"
+      ],
+      "required_resolution": "Run the package-specific form/job contract test or reconcile the declared optionality before release; this mapping does not silently choose a side."
+    },
+    {
+      "id": "F2-03",
+      "class": "STATIC_ORCHESTRATION_GAP",
+      "title": "Generic RenderRequest pre-flight has less provenance than the real-session path",
+      "observation": "RealSessionGuard and SceneCaptureValidator enforce CameraX provenance and portrait geometry for the application flow. PreFlightValidator's CaptureClip path verifies file/session/hash/video/duration, but CaptureClip has no source-provenance field and the direct engine API can be called without the app guard.",
+      "references": [
+        "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt:329-441",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt:197-274",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt:192-218"
+      ],
+      "required_resolution": "Keep direct technical/test entrypoints distinct from the production CameraX route and report which gate was exercised."
+    },
+    {
+      "id": "F2-04",
+      "class": "STATIC_ORCHESTRATION_GAP",
+      "title": "Host render call assumes twelve visited screens",
+      "observation": "MainActivity supplies (1..12) to renderPackage, while the generic assembler can derive package screen expectations and some legacy guides are four scene records. The current shipped matrix mostly resolves to twelve schema screens, but the host literal is an orchestration assumption.",
+      "references": [
+        "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt:1921-1931",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt:51-57",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt:83-91"
+      ],
+      "required_resolution": "Keep the package matrix and host argument synchronized; exercise Commerce T1 and all alias families in the acceptance matrix."
+    },
+    {
+      "id": "F2-05",
+      "class": "STATIC_ORCHESTRATION_GAP",
+      "title": "Requested codec profile is not the same as post-verification evidence",
+      "observation": "LowRamEncoderFactory requests H.264 Baseline Level 3.1, AAC bitrate, and optional software fallback. PostRenderVerifier checks MIME, audio rate/channels, dimensions, duration, tracks, and SHA, but does not inspect the resulting H.264 profile/level or bitrate.",
+      "references": [
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/LowRamEncoderFactory.kt:24-50",
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt:31-92"
+      ],
+      "required_resolution": "If Baseline/Level/bitrate is a delivery acceptance criterion, add independent MediaFormat/codec evidence in the Android validation run."
+    },
+    {
+      "id": "F2-06",
+      "class": "RUNTIME_UNVERIFIED",
+      "title": "Static correlation and restore logic have no fresh Android observation in this phase",
+      "observation": "The bridge and native host validate request IDs, ordered scenes, terminal replay, content URIs, and checkpoint application, but this phase did not run WebView, CameraX, Media3, FileProvider, chooser, or process-death behavior.",
+      "references": [
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js:72-87,214-328,887-1000",
+        "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt:1263-1377,2295-2425"
+      ],
+      "required_resolution": "Perform the device acceptance sequence described in 11_RISKS_AND_RECOVERY_PLAN.md."
+    }
+  ],
+  "acceptance_tasks": [
+    "Resolve F2-02 with a package-level form/job test and one real UI submission.",
+    "Run at least one full four-scene CameraX session and record metadata, hashes, and request IDs.",
+    "Run a verified Media3 export for representative standard and layered plans.",
+    "Independently inspect output H.264 profile/level/bitrate if those settings are contractual.",
+    "Interrupt and restore during form, guide, review, render, and result states.",
+    "Keep all claims separated into source, contract, Android-tested, render-verified, and production-delivered evidence."
+  ]
+}
