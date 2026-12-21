@@ -8,3 +8,5 @@
 .guide-audio-skip::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}
 /* Sur une fenêtre de faible hauteur, le média se redimensionne sans déformation. */
 @media(max-height:549px){.guide-readable{height:100dvh}.guide-readable-main{overflow:auto}.guide-scene-image{min-height:120px;flex:1 1 120px}.guide-readable-footer{flex:none}}
+
+[hidden]{display:none!important}

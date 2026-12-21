@@ -3,4 +3,5 @@
     <files-path name="vitrine_exports_private" path="vitrine_exports/" />
     <external-files-path name="legacy_vitrine_exports" path="vitrine_exports/" />
     <files-path name="vitrine_captures" path="captures/" />
+    <files-path name="vitrine_sessions" path="sessions_tmp/" />
 </paths>

@@ -18,19 +18,19 @@ const root = path.resolve(__dirname, '..');
 const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
-  'etapes/index.html': '8be5a6cf6067ceed953f7e318bed0ffc0da1be85d99aac4d65eefbbbd393e286',
+  'etapes/index.html': '20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e',
   'etapes/etapes.css': 'b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a',
   'etapes/etapes.js': 'ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3',
-  'parcours/index.html': '92739aeeeeaf39e5bb9eaa82c39b96afc143f0506240c599d8987964f5cc7747',
-  'parcours/parcours.css': 'a594b1475f4a846201ca314ce9cdc8da5bd4b613c00a8ae723af3f02791d36f6',
+  'parcours/index.html': '1e3bd2f5017f3b44e524a6b1b22c720373dd59dbf1ec5516ec5d1e0e1d878182',
+  'parcours/parcours.css': 'f0dc1dbff7adecf7ec8e45dce796552ee643056d7fbc5ff7c517309439ee8f35',
   'parcours/parcours.js': '149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0',
-  'presentations/index.html': 'bbc94112c83df59d6bf3fff3d9c6249725fce622dba3078dba8d80bf5145a7cd',
+  'presentations/index.html': 'be00758bb97da4f711d147610adb11bbcb83ec1257aeefba7eba35dd04bd3c4e',
   'presentations/presentation.css': 'fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826',
   'presentations/presentation.js': '492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2',
-  'formats/index.html': 'a49758e295d9114428f43fd11653aef05c3b317681396d3f4ef33511b5161374',
+  'formats/index.html': 'f0eee6ff709a9b5a6bd62f7cd0455ed47f6bf5a2bd7c2377a2f4e55e41f81591',
   'formats/formats.css': 'd32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63',
   'formats/formats.js': '5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a',
-  'index.html': 'c1d8388361ec8de504fb2328ba24c0baab5f60a5fefda2cf3adad3f7d532511b',
+  'index.html': '1b7492e1cf8100a8f14b4bf46a3f70013b62769f2f90e7793b3f751340a0ede7',
   'style.css': 'aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a',
   'preview.js': 'c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c',
 };
@@ -95,6 +95,103 @@ function assertNoRuntimeErrors(errors, sourceFile) {
   assert.deepEqual(errors.map(error => error.message), [], `${sourceFile} executed without JSDOM runtime errors`);
 }
 
+function hostProtocolSmoke(bridgeSource) {
+  const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
+    url: 'https://appassets.vitrinevideo.local/mockup/v17/scenes/guide.html?format=t1&scene=1&lang=fr',
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  const requests = [];
+  dom.window.addEventListener('vitrine:host-request', event => requests.push(event.detail));
+  try {
+    dom.window.eval(bridgeSource);
+    for (let scene = 1; scene <= 4; scene += 1) {
+      const requestId = dom.window.vitrineParcours.requestCapture(scene);
+      assert.ok(requestId, `capture scene ${scene} has a request id`);
+      assert.equal(requests.at(-1).version, 1);
+      assert.equal(requests.at(-1).action, 'camera.open');
+      assert.equal(requests.at(-1).payload.requestId, requestId);
+      const response = {
+        requestId,
+        scene,
+        status: 'success',
+        videoId: `opaque-capture-${scene}`,
+        videoUri: `content://app/captures/${scene}.mp4`,
+      };
+      assert.equal(dom.window.vitrineParcours.receiveCapture(response), true);
+      assert.equal(dom.window.vitrineParcours.receiveCapture({ ...response }), true, 'duplicate capture is idempotent');
+      assert.equal(dom.window.vitrineParcours.receiveCapture({ ...response, videoId: 'different-video' }), false, 'mismatched duplicate is rejected');
+    }
+    const actionStates = [];
+    dom.window.vitrineResultat = { setActionState: state => actionStates.push(state) };
+    dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:result-action', {
+      bubbles: true,
+      cancelable: true,
+      detail: { action: 'share', videoId: 'opaque-rendered-video' },
+    }));
+    const actionRequest = requests.at(-1);
+    assert.equal(actionRequest.action, 'share.whatsapp');
+    assert.ok(actionRequest.payload.requestId);
+    const actionPending = { requestId: actionRequest.payload.requestId, action: 'share', videoId: 'opaque-rendered-video', status: 'pending' };
+    assert.equal(dom.window.vitrineParcours.receiveAction(actionPending), true);
+    const actionSuccess = { ...actionPending, status: 'success' };
+    assert.equal(dom.window.vitrineParcours.receiveAction(actionSuccess), true);
+    assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess, videoId: 'different-video' }), false, 'mismatched action is rejected');
+    assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess }), true, 'duplicate action terminal is idempotent');
+    assert.equal(actionStates.at(-1).status, 'success');
+    const renderId = dom.window.vitrineParcours.requestRender();
+    assert.equal(requests.at(-1).action, 'render.prepare');
+    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 20 }), true);
+    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 10 }), false, 'render progress cannot decrease');
+    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 100 }), false, 'rendering at 100 percent is not terminal readiness');
+    const error = { requestId: renderId, renderStatus: 'error', errorMessage: 'render failed' };
+    assert.equal(dom.window.vitrineParcours.receiveRender(error), true);
+    assert.equal(dom.window.vitrineParcours.receiveRender({ ...error }), true, 'duplicate render terminal is idempotent');
+    assert.equal(dom.window.vitrineParcours.receiveRender({ ...error, errorMessage: 'different failure' }), false, 'mismatched render terminal is rejected');
+    assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [1, 2, 3, 4]);
+    assert.equal(dom.window.vitrineParcours.getState().renderStatus, 'error');
+
+    const readyDom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
+      url: 'https://appassets.vitrinevideo.local/mockup/v17/resultat/index.html?lang=fr',
+      runScripts: 'outside-only',
+      pretendToBeVisual: true,
+    });
+    try {
+      readyDom.window.eval(bridgeSource);
+      for (let scene = 1; scene <= 4; scene += 1) {
+        const captureId = readyDom.window.vitrineParcours.requestCapture(scene);
+        assert.equal(readyDom.window.vitrineParcours.receiveCapture({
+          requestId: captureId,
+          scene,
+          status: 'success',
+          videoId: `ready-capture-${scene}`,
+          videoUri: `content://app/captures/ready-${scene}.mp4`,
+        }), true);
+      }
+      const readyRequestId = readyDom.window.vitrineParcours.requestRender();
+      assert.equal(readyDom.window.vitrineParcours.receiveRender({
+        requestId: readyRequestId,
+        renderStatus: 'rendering',
+        progress: 80,
+      }), true);
+      const ready = {
+        requestId: readyRequestId,
+        renderStatus: 'ready',
+        videoId: 'opaque-rendered-video',
+        videoUri: 'content://app/exports/result.mp4',
+      };
+      assert.equal(readyDom.window.vitrineParcours.receiveRender(ready), true);
+      assert.equal(readyDom.window.vitrineParcours.receiveRender({ ...ready }), true, 'duplicate ready is idempotent');
+      assert.equal(readyDom.window.vitrineParcours.receiveRender({ ...ready, videoUri: 'content://app/exports/other.mp4' }), false, 'mismatched ready is rejected');
+      assert.equal(readyDom.window.vitrineParcours.receiveRender({ requestId: readyRequestId, renderStatus: 'rendering', progress: 90 }), false, 'late progress after ready is rejected');
+    } finally {
+      readyDom.window.close();
+    }
+  } finally {
+    dom.window.close();
+  }
+}
+
 async function main() {
   for (const [relative, expected] of Object.entries(sources)) {
     const file = path.join(mockup, relative);
@@ -121,6 +218,16 @@ async function main() {
   ]) assert.ok(fs.statSync(path.join(mockup, required)).isFile(), `missing official Lot 17 runtime file ${required}`);
   assert.match(mainActivity, /VitrineJsBridge\(\)/);
   assert.doesNotMatch(mainActivity, /v17-phase1\.js/);
+  assert.match(bridge, /vitrine:host-request/);
+  for (const callback of ['receiveCapture', 'receiveRender', 'receiveAction', 'receivePayment', 'getState']) {
+    assert.match(bridge, new RegExp(`\\b${callback}\\b`), `bridge exposes ${callback}`);
+  }
+  for (const nativeOperation of ['openSceneCamera', 'launchMontage', 'requestVideoShare', 'requestVideoSave']) {
+    assert.doesNotMatch(bridge, new RegExp(`callNative\\('` + nativeOperation), `route must not call ${nativeOperation} directly`);
+  }
+  assert.match(mainActivity, /handleHostRequest/);
+  assert.match(mainActivity, /requestId/);
+  hostProtocolSmoke(bridge);
   for (const eventName of [
     'vitrine:etapes-action', 'vitrine:parcours-action', 'vitrine:presentation-action',
     'vitrine:formats-action', 'vitrine:montre-action', 'vitrine:suite-action',

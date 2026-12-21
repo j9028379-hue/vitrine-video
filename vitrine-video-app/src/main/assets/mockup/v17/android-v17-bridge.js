@@ -28,6 +28,309 @@
     return undefined;
   };
 
+  // The host protocol is deliberately kept in this one adapter. Page scripts only
+  // describe an intent; they never call a camera, renderer, share sheet, or export
+  // API directly. This also gives a browser harness a real CustomEvent to observe.
+  const HOST_PROTOCOL_VERSION = 1;
+  const RESTORABLE_SCREENS = new Set([
+    's-lang', 's-intro', 's-sector', 's-specialty',
+    's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
+    's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
+    's-guide-intro', 's-film-intro', 's-capture', 's-result'
+  ]);
+  const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
+  const hostTerminalResponses = new Map();
+  let captureRecords = Object.create(null);
+  let renderState = {
+    requestId: null,
+    renderStatus: 'pending',
+    progress: null,
+    videoId: null,
+    videoUri: null,
+    posterUri: null,
+    duration: null,
+    aspectRatio: null,
+    errorMessage: null
+  };
+  let nativeProtocolRestored = false;
+
+  const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
+  const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
+  const absoluteMediaUri = value => {
+    try {
+      return typeof value === 'string' && ['http:', 'https:', 'blob:', 'content:'].includes(new URL(value).protocol);
+    } catch (_) {
+      return false;
+    }
+  };
+  const nextRequestId = kind => `lot17-${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const protocolObject = value => {
+    if (value && typeof value === 'object') return value;
+    return parseJson(value, null);
+  };
+
+  function emitHostRequest(action, payload) {
+    const request = { version: HOST_PROTOCOL_VERSION, action, payload };
+    try {
+      window.dispatchEvent(new CustomEvent('vitrine:host-request', {
+        detail: request,
+        bubbles: false,
+        cancelable: false
+      }));
+    } catch (error) {
+      console.error('Lot 17 host request event failed', error);
+    }
+    // Android cannot subscribe to DOM events from the JavaScript interface. The
+    // serialized event is therefore handed to the one native dispatcher as the
+    // implementation of the event boundary, never as a page-specific call.
+    callNative('handleHostRequest', JSON.stringify(request));
+    return payload.requestId;
+  }
+
+  function scenePayload(scene) {
+    const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    return {
+      requestId: nextRequestId('capture'),
+      sector: state.sector,
+      format: state.format,
+      specialty: state.specialty,
+      scene: sceneNumber,
+      answers: state.answers && typeof state.answers === 'object' ? state.answers : {},
+      language: state.language
+    };
+  }
+
+  function requestCapture(scene = state.scene + 1) {
+    const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    if (hostPending.capture) {
+      if (hostPending.capture.scene === sceneNumber) return hostPending.capture.requestId;
+      showStatus(state.language === 'en' ? 'Finish the current scene first.' : 'Termine la scène en cours avant de continuer.');
+      return null;
+    }
+    state.scene = sceneNumber - 1;
+    const payload = scenePayload(sceneNumber);
+    hostPending.capture = { requestId: payload.requestId, scene: sceneNumber };
+    return emitHostRequest('camera.open', payload);
+  }
+
+  function requestCaptureRetry(scene = state.scene + 1) {
+    const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    delete captureRecords[String(sceneNumber)];
+    return requestCapture(sceneNumber);
+  }
+
+  function invalidateCapture(scene) {
+    const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    delete captureRecords[String(sceneNumber)];
+    persistUiCheckpoint();
+    return true;
+  }
+
+  function renderPayload() {
+    const scenes = [];
+    for (let scene = 1; scene <= 4; scene += 1) {
+      const record = captureRecords[String(scene)];
+      if (!record || !safeVideoId(record.videoId)) return null;
+      scenes.push({ scene, videoId: record.videoId });
+    }
+    return scenes;
+  }
+
+  function requestRender() {
+    if (hostPending.render) return hostPending.render.requestId;
+    const scenes = renderPayload();
+    if (!scenes) {
+      showStatus(state.language === 'en' ? 'The four recorded scenes are not ready.' : 'Les quatre scènes filmées ne sont pas prêtes.');
+      return null;
+    }
+    const requestId = nextRequestId('render');
+    hostPending.render = { requestId };
+    renderState = {
+      requestId,
+      renderStatus: 'pending',
+      progress: null,
+      videoId: null,
+      videoUri: null,
+      posterUri: null,
+      duration: null,
+      aspectRatio: null,
+      errorMessage: null
+    };
+    return emitHostRequest('render.prepare', {
+      requestId,
+      format: state.format,
+      sector: state.sector,
+      specialty: state.specialty,
+      scenes,
+      language: state.language
+    });
+  }
+
+  function requestRenderRetry() {
+    if (hostPending.render) return hostPending.render.requestId;
+    if (renderState.renderStatus !== 'error') return requestRender();
+    return requestRender();
+  }
+
+  function requestOutputAction(action, videoId) {
+    if (!['share', 'save'].includes(action) || !safeVideoId(videoId)) return null;
+    const actionName = action === 'share' ? 'share.whatsapp' : 'export.save';
+    const existing = hostPending.actions[actionName];
+    if (existing) return existing.requestId;
+    const requestId = nextRequestId(action === 'share' ? 'share' : 'save');
+    hostPending.actions[actionName] = { requestId, videoId, action };
+    return emitHostRequest(actionName, { requestId, videoId, language: state.language });
+  }
+
+  function requestPayment(pass) {
+    if (!['express', 'pro'].includes(pass)) return null;
+    if (hostPending.payment) return hostPending.payment.requestId;
+    const requestId = nextRequestId('payment');
+    hostPending.payment = { requestId, pass };
+    return emitHostRequest('payment.request', {
+      requestId,
+      pass,
+      country: state.country,
+      language: state.language
+    });
+  }
+
+  function completedResponse(requestId, kind, payload) {
+    if (!safeRequestId(requestId)) return false;
+    const prior = hostTerminalResponses.get(requestId);
+    if (!prior) return false;
+    if (prior.kind !== kind) return false;
+    return JSON.stringify(prior.payload) === JSON.stringify(payload);
+  }
+
+  function rememberTerminal(requestId, kind, payload) {
+    hostTerminalResponses.set(requestId, { kind, payload });
+    while (hostTerminalResponses.size > 96) {
+      const first = hostTerminalResponses.keys().next().value;
+      hostTerminalResponses.delete(first);
+    }
+  }
+
+  function receiveCapture(raw) {
+    const input = protocolObject(raw);
+    if (!input || !safeRequestId(input.requestId) || !Number.isInteger(Number(input.scene)) ||
+        Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+    const scene = Number(input.scene);
+    const pending = hostPending.capture;
+    if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
+      return completedResponse(input.requestId, 'capture', input);
+    }
+    if (input.status === 'success' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
+        (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
+    if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
+    hostPending.capture = null;
+    if (input.status === 'success') {
+      captureRecords[String(scene)] = {
+        requestId: input.requestId,
+        scene,
+        videoId: input.videoId,
+        videoUri: input.videoUri,
+        posterUri: input.posterUri || null
+      };
+      state.scene = scene - 1;
+    }
+    rememberTerminal(input.requestId, 'capture', input);
+    persistUiCheckpoint();
+    return true;
+  }
+
+  function renderResponseIsDuplicate(input) {
+    return renderState.requestId === input.requestId && renderState.renderStatus === 'ready' &&
+      input.renderStatus === 'ready' && input.videoId === renderState.videoId && input.videoUri === renderState.videoUri;
+  }
+
+  function receiveRender(raw) {
+    const input = protocolObject(raw);
+    if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus)) return false;
+    if (renderResponseIsDuplicate(input)) return true;
+    const pending = hostPending.render;
+    if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'render', input);
+    const currentProgress = Number.isFinite(renderState.progress) ? renderState.progress : null;
+    if (input.progress != null && (!Number.isFinite(Number(input.progress)) || Number(input.progress) < 0 || Number(input.progress) > 100)) return false;
+    if (input.renderStatus === 'rendering' && input.progress != null && Number(input.progress) >= 100) return false;
+    if (input.progress != null && currentProgress != null && Number(input.progress) < currentProgress) return false;
+    if (renderState.renderStatus === 'ready' || renderState.renderStatus === 'error') return false;
+    if (input.renderStatus === 'ready' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
+        (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
+    if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
+    renderState = {
+      requestId: input.requestId,
+      renderStatus: input.renderStatus,
+      progress: input.progress == null ? currentProgress : Number(input.progress),
+      videoId: input.videoId || null,
+      videoUri: input.videoUri || null,
+      posterUri: input.posterUri || null,
+      duration: input.duration == null ? null : Number(input.duration),
+      aspectRatio: input.aspectRatio || null,
+      errorMessage: typeof input.errorMessage === 'string' ? input.errorMessage.slice(0, 300) : null
+    };
+    if (input.renderStatus === 'ready' || input.renderStatus === 'error') {
+      hostPending.render = null;
+      rememberTerminal(input.requestId, 'render', input);
+    }
+    if (input.renderStatus === 'ready') {
+      showFinalResult({
+        requestId: input.requestId,
+        videoId: input.videoId,
+        videoUrl: input.videoUri,
+        posterUri: input.posterUri,
+        duration: input.duration,
+        aspectRatio: input.aspectRatio
+      });
+    } else if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setRenderResult === 'function') {
+      try { window.vitrineResultat.setRenderResult(renderState); } catch (_) {}
+    }
+    return true;
+  }
+
+  function receiveAction(raw) {
+    const input = protocolObject(raw);
+    if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
+        !['pending', 'success', 'error'].includes(input.status)) return false;
+    const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
+    if (!actionName) return false;
+    const pending = hostPending.actions[actionName];
+    if (!pending || pending.requestId !== input.requestId || pending.videoId !== input.videoId) {
+      return completedResponse(input.requestId, 'action', input);
+    }
+    if (input.status === 'pending') {
+      if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
+        try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: 'pending' }); } catch (_) {}
+      }
+      return true;
+    }
+    delete hostPending.actions[actionName];
+    rememberTerminal(input.requestId, 'action', input);
+    if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
+      try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: input.status }); } catch (_) {}
+    }
+    return true;
+  }
+
+  function receivePayment(raw) {
+    const input = protocolObject(raw);
+    if (!input || !safeRequestId(input.requestId) || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+    const pending = hostPending.payment;
+    if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
+    if (input.status === 'success') {
+      hostPending.payment = null;
+      rememberTerminal(input.requestId, 'payment', input);
+      return navigate('etapes/index.html', { ecran: pending.pass === 'pro' ? 'actif-pro' : 'actif-express' });
+    }
+    hostPending.payment = null;
+    rememberTerminal(input.requestId, 'payment', input);
+    return true;
+  }
+
+  function nativeCaptureRetry(scene) {
+    return requestCaptureRetry(scene);
+  }
+
   const readJson = (key, fallback = {}) => {
     try {
       const value = JSON.parse(sessionStorage.getItem(key) || 'null');
@@ -427,7 +730,7 @@
         if (action === 'back') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
         if (action === 'start') {
           persistQuestions();
-          return callNative('openSceneCamera', state.scene);
+          return requestCapture(state.scene + 1);
         }
       }
       return;
@@ -445,10 +748,10 @@
       if (action === 'back') return navigate('pays/index.html');
       if (action === 'restart') return navigate('parcours/index.html', { ecran: 'secteurs' });
       if (action === 'choose' && detail.pass) {
-        // The available pass pages are explicitly a local test simulation. Native
-        // activation only changes the durable test ledger; there is no payment.
-        callNative('activateTestPass', detail.pass);
-        return navigate('etapes/index.html', { ecran: detail.pass === 'pro' ? 'actif-pro' : 'actif-express' });
+        // The available pass pages are explicitly a local test simulation. The
+        // native host confirms the durable test ledger through the same correlated
+        // request boundary as the other external operations.
+        return requestPayment(detail.pass);
       }
       return;
     }
@@ -463,7 +766,7 @@
         if (state.scene === 0) return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.specialty, scene: 1 });
         return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene });
       }
-      if (action === 'start-filming') return callNative('openSceneCamera', state.scene);
+      if (action === 'start-filming') return requestCapture(state.scene + 1);
       return;
     }
 
@@ -473,13 +776,13 @@
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
       if (action === 'back' || action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       if (action === 'next-scene') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 2 });
-      if (action === 'editing') return callNative('launchMontage');
+      if (action === 'editing') return requestRender();
       return;
     }
 
     if (event.type === 'vitrine:result-action') {
-      if (action === 'share') return callNative('requestVideoShare');
-      if (action === 'save') return callNative('requestVideoSave');
+      if (action === 'share') return requestOutputAction('share', detail.videoId);
+      if (action === 'save') return requestOutputAction('save', detail.videoId);
       if (action === 'restart') return callNative('startNewSessionFromUi');
       if (action === 'back') return callNative('navigationBack');
     }
@@ -515,7 +818,17 @@
     const result = readJson(RESULT_KEY, {});
     if (!window.vitrineResultat || typeof window.vitrineResultat.setState !== 'function') return;
     const credits = Number(result.credits);
-    const next = { language: state.language, videoUrl: result.videoUrl || undefined };
+    const next = { language: state.language };
+    if (result.videoUrl && safeVideoId(result.videoId)) {
+      next.renderStatus = 'ready';
+      next.requestId = safeRequestId(result.requestId) ? result.requestId : undefined;
+      next.videoId = result.videoId;
+      next.videoUri = result.videoUrl;
+      if (result.posterUri) next.posterUri = result.posterUri;
+      if (Number.isFinite(Number(result.duration))) next.duration = Number(result.duration);
+      if (result.aspectRatio) next.aspectRatio = result.aspectRatio;
+    }
+    if (next.requestId === undefined) delete next.requestId;
     if (Number.isInteger(credits) && credits >= 0) next.credits = credits;
     try { window.vitrineResultat.setState(next); } catch (error) { console.error('Lot 17 result state failed', error); }
   }
@@ -573,23 +886,65 @@
 
   function restoreSessionUi(raw) {
     const saved = parseJson(raw, {});
-    restoredUi = parseJson(saved.uiStateJson, {});
-    const fromUi = restoredUi && typeof restoredUi === 'object' ? restoredUi : {};
+    if (Number(saved.protocolVersion) !== HOST_PROTOCOL_VERSION) throw Error('Version de restauration native inconnue');
+    const candidateUi = parseJson(saved.uiStateJson, {});
+    const fromUi = candidateUi && typeof candidateUi === 'object' ? candidateUi : {};
     const fromTemplate = selectionFromTemplate(saved.templateId || fromUi.templateId);
+    const candidateScreen = String(saved.screenId || fromUi.screenId || 's-lang');
+    const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
+    const candidateCaptures = Object.create(null);
+    const nativeCaptures = Array.isArray(saved.validatedCaptures) ? saved.validatedCaptures : [];
+    let expectedCaptureScene = 1;
+    for (const item of nativeCaptures) {
+      const scene = Number(item && item.scene);
+      if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+          !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
+        throw Error('État natif de prise invalide ou hors ordre');
+      }
+      expectedCaptureScene += 1;
+      if (item.posterUri != null && !absoluteMediaUri(item.posterUri)) throw Error('URI poster native invalide');
+      if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
+      candidateCaptures[String(scene)] = {
+        requestId: safeRequestId(item.requestId) ? item.requestId : `restored-capture-${scene}`,
+        scene,
+        videoId: item.videoId,
+        videoUri: item.videoUri,
+        posterUri: item.posterUri || null
+      };
+    }
+    // Validate the complete snapshot before changing the live controller state.
+    const wantsLatestResult = saved.restoreLatestResult === true;
+    if (wantsLatestResult && (!saved.videoUrl || !safeVideoId(saved.videoId) || saved.renderStatus !== 'ready')) {
+      throw Error('Résultat natif incomplet');
+    }
+    const candidateResult = wantsLatestResult
+      ? { videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
+      : null;
+    if (candidateResult && !absoluteMediaUri(candidateResult.videoUrl)) throw Error('URI du résultat natif invalide');
+    if (candidateResult && candidateResult.posterUri != null && !absoluteMediaUri(candidateResult.posterUri)) {
+      throw Error('URI poster du résultat natif invalide');
+    }
+    if (!candidateScreen.match(/^s-[a-z0-9-]{1,56}$/) || !RESTORABLE_SCREENS.has(candidateScreen)) {
+      throw Error('Écran natif invalide');
+    }
+
+    restoredUi = fromUi;
     Object.assign(state, {
       language: langOf(fromUi.language || fromUi.lang || saved.language || state.language),
       sector: fromUi.sector || saved.sector || fromTemplate.sector || state.sector,
       specialty: fromUi.specialty || saved.specialty || fromTemplate.specialty || state.specialty,
       format: fromUi.format || saved.format || fromTemplate.format || state.format,
       country: fromUi.country || saved.country || state.country,
-      scene: Math.max(0, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0)
+      scene: candidateScene
     });
-    const savedScreen = String(saved.screenId || fromUi.screenId || 's-lang');
-    if (saved.restoreLatestResult) {
+    captureRecords = candidateCaptures;
+    nativeProtocolRestored = true;
+    if (candidateResult) {
       const result = readJson(RESULT_KEY, {});
-      if (saved.videoUrl) result.videoUrl = saved.videoUrl;
+      Object.assign(result, candidateResult);
       writeJson(RESULT_KEY, result);
     }
+    const savedScreen = candidateScreen;
     const target = routeForScreen(savedScreen, saved);
     const targetUrl = route(target[0], target[1]);
     try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
@@ -604,13 +959,92 @@
 
   function showFinalResult(raw) {
     const data = parseJson(raw, {});
+    const videoUrl = data.videoUri || data.videoUrl || data.url || '';
+    const duration = data.duration == null ? null : Number(data.duration);
+    if (!safeVideoId(data.videoId) || !absoluteMediaUri(videoUrl) ||
+        (data.posterUri != null && !absoluteMediaUri(data.posterUri)) ||
+        (duration != null && (!Number.isFinite(duration) || duration < 0))) {
+      showStatus(state.language === 'en' ? 'The verified video is not available.' : 'La vidéo vérifiée n’est pas disponible.');
+      return false;
+    }
+    const storedResult = readJson(RESULT_KEY, {});
+    const sameStoredVideo = storedResult.videoId === data.videoId && storedResult.videoUrl === videoUrl;
+    const resolvedRequestId = safeRequestId(data.requestId)
+      ? data.requestId
+      : (sameStoredVideo && safeRequestId(storedResult.requestId) ? storedResult.requestId : undefined);
     const result = {
-      videoUrl: data.videoUrl || data.url || '',
+      requestId: resolvedRequestId,
+      videoUrl,
+      videoId: data.videoId,
+      posterUri: data.posterUri || null,
+      duration,
+      aspectRatio: data.aspectRatio || null,
       credits: Number.isInteger(Number(data.credits)) ? Number(data.credits) : undefined
     };
     writeJson(RESULT_KEY, result);
+    renderState = {
+      requestId: resolvedRequestId || renderState.requestId,
+      renderStatus: 'ready',
+      progress: 100,
+      videoId: result.videoId,
+      videoUri: result.videoUrl,
+      posterUri: result.posterUri,
+      duration: result.duration,
+      aspectRatio: result.aspectRatio,
+      errorMessage: null
+    };
+    if (hostPending.render && (!data.requestId || hostPending.render.requestId === data.requestId)) hostPending.render = null;
     state.screenId = 's-result';
     navigate('resultat/index.html');
+    return true;
+  }
+
+  function playerState() {
+    if (!window.vitrineResultat || typeof window.vitrineResultat.getState !== 'function') return null;
+    try {
+      const value = window.vitrineResultat.getState();
+      return value && typeof value === 'object' ? {
+        usable: !!value.usable,
+        renderStatus: value.renderStatus || renderState.renderStatus,
+        paused: !!document.querySelector('#video')?.paused,
+        position: Number.isFinite(document.querySelector('#video')?.currentTime) ? document.querySelector('#video').currentTime : null,
+        duration: Number.isFinite(document.querySelector('#video')?.duration) ? document.querySelector('#video').duration : null
+      } : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function currentInstruction() {
+    const scene = Math.max(1, Math.min(4, state.scene + 1));
+    const data = window.vitrineSceneData;
+    const entry = data && data.scenes && data.scenes[state.format] && data.scenes[state.format][state.language]
+      ? data.scenes[state.format][state.language][scene - 1]
+      : null;
+    const text = entry && typeof entry.instruction === 'string' && !entry.instruction.includes('{')
+      ? entry.instruction
+      : null;
+    return { text, textKind: text ? 'instruction' : 'scene-title' };
+  }
+
+  function parcoursState() {
+    const captures = Object.values(captureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
+    return {
+      version: HOST_PROTOCOL_VERSION,
+      screenId: state.screenId || screenForLocation(),
+      currentScene: state.scene + 1,
+      language: state.language,
+      sector: state.sector,
+      specialty: state.specialty,
+      format: state.format,
+      answers: { ...(state.answers || {}) },
+      instruction: currentInstruction(),
+      captures,
+      validatedScenes: captures.filter(item => item.videoId).map(item => item.scene),
+      renderStatus: renderState.renderStatus,
+      render: { ...renderState },
+      player: playerState()
+    };
   }
 
   function onOutputResult(raw) {
@@ -631,6 +1065,22 @@
 
   window.__vitrinePauseSpokenAudio = () => {
     document.querySelectorAll('audio').forEach(audio => { try { audio.pause(); } catch (_) {} });
+  };
+
+  // Public parent-window contract used by the native host and by browser harnesses.
+  // It is intentionally the only place where native operation responses enter the
+  // official pages.
+  window.vitrineParcours = {
+    receiveCapture,
+    receiveRender,
+    receiveAction,
+    receivePayment,
+    requestCapture,
+    requestCaptureRetry: nativeCaptureRetry,
+    requestRender,
+    requestRenderRetry,
+    invalidateCapture,
+    getState: parcoursState
   };
 
   window.VitrineNativeCallback = {
@@ -657,6 +1107,13 @@
     resetSessionToBlank: screen => {
       state.answers = {};
       state.scene = 0;
+      captureRecords = Object.create(null);
+      hostPending.capture = null;
+      hostPending.render = null;
+      hostPending.payment = null;
+      hostPending.actions = Object.create(null);
+      renderState = { requestId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+      try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
     handleAndroidBack: () => {
@@ -692,6 +1149,7 @@
   document.addEventListener('vitrine:avant-tournage-action', dispatchRoute, true);
   document.addEventListener('vitrine:pays-action', dispatchRoute, true);
   document.addEventListener('vitrine:pass-action', dispatchRoute, true);
+  document.addEventListener('vitrine:result-action', dispatchRoute, true);
   window.addEventListener('vitrine:scene-action', dispatchRoute, true);
   window.addEventListener('vitrine:review-action', dispatchRoute, true);
 

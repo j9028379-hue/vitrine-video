@@ -199,6 +199,22 @@ class MainActivity : AppCompatActivity() {
     private var insetLeftCss: Float = 0f
     private var insetKbCss: Float = 0f
 
+    private data class HostCaptureRequest(val requestId: String, val scene: Int)
+    private data class HostActionRequest(val requestId: String, val action: String, val videoId: String)
+    private data class HostTerminalResponse(val callback: String, val payload: String)
+
+    // All host-protocol state is owned by the main thread. A duplicate request is
+    // replayed from this small terminal cache instead of opening a second camera,
+    // renderer, chooser, or export operation.
+    private var hostCaptureRequest: HostCaptureRequest? = null
+    private var hostRenderRequestId: String? = null
+    private var hostRenderProgress: Int = -1
+    private var hostPaymentRequestId: String? = null
+    private var hostPaymentPass: String? = null
+    private var hostShareRequest: HostActionRequest? = null
+    private var hostSaveRequest: HostActionRequest? = null
+    private val hostTerminalResponses = linkedMapOf<String, HostTerminalResponse>()
+
     private var pendingLegacySaveOperationId: String? = null
     private val createDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("video/mp4")
@@ -973,7 +989,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             background = pillDrawable("#FF5F00")
             isAllCaps = false
-            setOnClickListener { launchRealMontageRender() }
+            setOnClickListener { onRenderRetryClick() }
         }
         rndBackScenesBtn = Button(this).apply {
             textSize = 15f
@@ -1193,7 +1209,10 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
-            allowContentAccess = false
+            // Native capture/result URIs are app-owned FileProvider content URIs.
+            // No arbitrary file path is exposed; the provider grants only the
+            // validated session/export roots listed in file_paths.xml.
+            allowContentAccess = true
             // The v10 document declares width=device-width and performs one
             // uniform 412x892 fit itself. Android's overview scaler would apply
             // a second, device-wide scale on top of that responsive fit.
@@ -1258,7 +1277,12 @@ class MainActivity : AppCompatActivity() {
             // to discard the user's state or continue at the introduction.
             val savedUi = savedUiJson?.let(::JSONObject)
             val savedScreen = if (hasDraft) {
-                v10UiCheckpointStore.screenForSession(sessionManager.creationId) ?: sessionManager.lastUiScreenId
+                val persistedScreen = v10UiCheckpointStore.screenForSession(sessionManager.creationId)
+                    ?: sessionManager.lastUiScreenId
+                // A review overlay is never restored as an active player; the
+                // native capture state remains the source of truth and reopens
+                // the corresponding official scene guide.
+                if (persistedScreen == "s-review") "s-capture" else persistedScreen
             } else {
                 savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
             }
@@ -1274,9 +1298,28 @@ class MainActivity : AppCompatActivity() {
                 put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
                 put("responses", JSONObject(sessionManager.responses as Map<*, *>))
                 put("uiStateJson", savedUiJson ?: "")
+                put("protocolVersion", 1)
                 put("restoreLatestResult", !hasDraft && latestVideo != null)
+                put("validatedCaptures", org.json.JSONArray().apply {
+                    sessionManager.progression.allValidatedTakes().forEach { take ->
+                        val file = File(take.filePath)
+                        val uri = privateContentUri(file)
+                        require(uri != null && file.isFile && file.length() > 0L) {
+                            "Validated capture ${take.sceneId} is no longer readable"
+                        }
+                        put(JSONObject().apply {
+                            put("requestId", "restored-${take.sceneId}")
+                            put("scene", take.sceneIndex + 1)
+                            put("videoId", captureVideoId(take))
+                            put("videoUri", uri.toString())
+                        })
+                    }
+                })
                 if (!hasDraft && latestVideo != null) {
-                    put("videoUrl", FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", latestVideo).toString())
+                    put("videoUrl", privateContentUri(latestVideo)?.toString()
+                        ?: error("Could not create a private restore URI"))
+                    put("videoId", outputVideoId(latestVideo))
+                    put("renderStatus", "ready")
                 }
             }
             val quoted = JSONObject.quote(state.toString())
@@ -1443,6 +1486,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun onCameraError(code: String, message: String) {
                 isRecordingNow = false
+                hostCaptureRequest?.let { sendHostCaptureResponse(it, "error", message = message) }
                 if (code == "PERMISSIONS_MISSING") {
                     showPermissionError(message)
                 } else {
@@ -1460,12 +1504,14 @@ class MainActivity : AppCompatActivity() {
             override fun onRecordingFinished(take: CapturedSceneTake) {
                 isRecordingNow = false
                 sessionManager.onSceneRecordingCompleted(take)
+                completeHostCapture(take)
                 cameraRecorder.unbind()
                 openSceneReview(take.sceneIndex)
             }
 
             override fun onRecordingAborted() {
                 isRecordingNow = false
+                cancelHostCapture()
                 val spec = getSceneGuideSpec(activeSceneIndex)
                 camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                 camRecIndicator.background = pillDrawable("#2D3347")
@@ -1485,6 +1531,15 @@ class MainActivity : AppCompatActivity() {
     private fun onCameraActionClick() {
         if (isRecordingNow) {
             cameraRecorder.cancelActiveRecording()
+            return
+        }
+        if (hostCaptureRequest == null && ::webView.isInitialized) {
+            // A cancelled native attempt is terminal for its request. Ask the
+            // parent controller for a fresh requestId before trying CameraX again.
+            webView.evaluateJavascript(
+                "window.vitrineParcours && window.vitrineParcours.requestCaptureRetry(${activeSceneIndex + 1});",
+                null
+            )
             return
         }
         // The shared 3-2-1 / ON FILME ! sequence runs for every shipped template,
@@ -1518,6 +1573,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onCameraError(code: String, message: String) {
                     isRecordingNow = false
+                    hostCaptureRequest?.let { sendHostCaptureResponse(it, "error", message = message) }
                     showCameraFailurePanel(message)
                 }
 
@@ -1531,12 +1587,14 @@ class MainActivity : AppCompatActivity() {
                 override fun onRecordingFinished(take: CapturedSceneTake) {
                     isRecordingNow = false
                     sessionManager.onSceneRecordingCompleted(take)
+                    completeHostCapture(take)
                     cameraRecorder.unbind()
                     openSceneReview(take.sceneIndex)
                 }
 
                 override fun onRecordingAborted() {
                     isRecordingNow = false
+                    cancelHostCapture()
                     camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                     camRecIndicator.background = pillDrawable("#2D3347")
                     camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
@@ -1568,6 +1626,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun returnToGuideFromCamera() {
+        cancelHostCapture()
         cameraRecorder.unbind()
         returnToSceneGuide(activeSceneIndex)
     }
@@ -1768,6 +1827,12 @@ class MainActivity : AppCompatActivity() {
     private fun onRetakeCurrentScene() {
         mediaPlayer.release()
         sessionManager.retakeScene(activeSceneIndex)
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript(
+                "window.vitrineParcours && window.vitrineParcours.invalidateCapture(${activeSceneIndex + 1});",
+                null
+            )
+        }
         returnToSceneGuide(activeSceneIndex)
     }
 
@@ -1786,7 +1851,17 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         } else {
-            launchRealMontageRender()
+            // The render request is created by the parent controller only after
+            // all four native accepts; Android then validates its requestId and
+            // launches the existing Media3/OpenGL engine once.
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript(
+                    "window.vitrineParcours && window.vitrineParcours.requestRender();",
+                    null
+                )
+            } else {
+                launchRealMontageRender()
+            }
         }
     }
 
@@ -1805,7 +1880,11 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun launchRealMontageRender() {
+    private fun launchRealMontageRender(hostRequestId: String? = null) {
+        if (hostRequestId != null) {
+            this.hostRenderRequestId = hostRequestId
+            hostRenderProgress = -1
+        }
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
@@ -1854,11 +1933,13 @@ class MainActivity : AppCompatActivity() {
                         override fun onProgress(progress: RenderProgress) {
                             // The engine's stage text is diagnostic; the merchant gets
                             // the same progress in commercial words.
+                            val visiblePercent = progress.percent.coerceIn(0, 99)
                             android.util.Log.d("VitrineRender", "${progress.stage} ${progress.percent}% ${progress.message}")
+                            hostRequestId?.let { sendHostRenderProgress(it, visiblePercent) }
                             runOnUiThread {
-                                rndPercentText.text = "${progress.percent}%"
-                                rndProgressRing.setProgress(progress.percent)
-                                rndStageText.text = merchantRenderStage(progress)
+                                rndPercentText.text = "${visiblePercent}%"
+                                rndProgressRing.setProgress(visiblePercent)
+                                rndStageText.text = merchantRenderStage(progress.copy(percent = visiblePercent))
                             }
                         }
 
@@ -1873,16 +1954,19 @@ class MainActivity : AppCompatActivity() {
                             // Confirmed Media3 success + verified MP4 + durable app-private file:
                             // close the capture session but retain the final video for offline use.
                             sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
+                            val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File) }
                             runOnUiThread {
-                                // The final visible screen is the official Lot 17 result
-                                // document. Native Media3 verifies the MP4; the WebView only
-                                // receives its private content URI after that verification.
-                                showFinalPlayer(result, mp4File)
+                                if (hostRequestId != null && completedVideoId != null) {
+                                    showFinalPlayer(result, mp4File, hostRequestId, completedVideoId)
+                                } else {
+                                    showFinalPlayer(result, mp4File)
+                                }
                             }
                         }
 
                         override fun onFailed(error: RenderOutcome.Failure) {
                             sessionManager.onRenderFailed()
+                            hostRequestId?.let { sendHostRenderError(it, error.error.message) }
                             runOnUiThread {
                                 // Internal stage/code stays in the diagnostics log.
                                 android.util.Log.e(
@@ -1896,6 +1980,7 @@ class MainActivity : AppCompatActivity() {
                 )
                 if (outcome is RenderOutcome.Failure && rndErrorBox.visibility != View.VISIBLE) {
                     sessionManager.onRenderFailed()
+                    hostRequestId?.let { sendHostRenderError(it, outcome.error.message) }
                     runOnUiThread {
                         android.util.Log.e(
                             "VitrineRender",
@@ -1906,12 +1991,14 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: RealSessionViolationException) {
                 sessionManager.onRenderFailed()
+                hostRequestId?.let { sendHostRenderError(it, e.message.orEmpty()) }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
                     showRenderError(e.message.orEmpty())
                 }
             } catch (t: Throwable) {
                 sessionManager.onRenderFailed()
+                hostRequestId?.let { sendHostRenderError(it, t.message ?: "Rendering failed") }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "unexpected render failure", t)
                     showRenderError(
@@ -1942,6 +2029,17 @@ class MainActivity : AppCompatActivity() {
         finCreditText.text = if (fr()) "Crédits test restants · $remaining" else "Test credits remaining · $remaining"
     }
 
+    private fun onRenderRetryClick() {
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript(
+                "window.vitrineParcours && window.vitrineParcours.requestRenderRetry();",
+                null
+            )
+        } else {
+            launchRealMontageRender()
+        }
+    }
+
     private fun showRenderError(details: String) {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
         rndErrorDetails.text = details
@@ -1953,11 +2051,21 @@ class MainActivity : AppCompatActivity() {
      * success. The page remains the only visible result UI; the private MP4 is
      * exposed to that page through the app-owned FileProvider URI.
      */
-    private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File) {
+    private fun showFinalPlayer(
+        success: RenderOutcome.Success,
+        mp4File: File,
+        hostRequestId: String? = null,
+        hostVideoId: String? = null
+    ) {
         try {
-            val videoUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", mp4File)
+            val videoUri = privateContentUri(mp4File) ?: error("Could not create a private preview URI")
             val payload = JSONObject().apply {
+                put("requestId", hostRequestId ?: JSONObject.NULL)
+                put("videoId", hostVideoId ?: outputVideoId(mp4File))
+                put("videoUri", videoUri.toString())
                 put("videoUrl", videoUri.toString())
+                put("duration", success.report.durationSec)
+                put("aspectRatio", if (success.report.height > 0) "${success.report.width}:${success.report.height}" else "9:16")
                 put("credits", localTestEntitlements.snapshot().creditsRemaining)
                 put("musicCredit", success.result.musicCredit ?: "")
             }
@@ -2082,24 +2190,369 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestVideoSave() {
-        if (pendingSaveOperationId != null) return
+    private fun validHostRequestId(value: String): Boolean =
+        value.isNotBlank() && value.length <= 256 && value.matches(Regex("[A-Za-z0-9._:-]+"))
+
+    private fun validHostVideoId(value: String): Boolean =
+        value.isNotBlank() && value.length <= 256 && value.matches(Regex("[A-Za-z0-9._:-]+"))
+
+    private fun sendHostCallback(callback: String, payload: JSONObject) {
+        val deliver = {
+            if (::webView.isInitialized) {
+                // callback is selected only from this class; payload is serialized by
+                // JSONObject, never interpolated from a page-provided script.
+                webView.evaluateJavascript(
+                    "window.vitrineParcours && typeof window.vitrineParcours.$callback === 'function' && window.vitrineParcours.$callback(${payload});",
+                    null
+                )
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
+    }
+
+    private fun rememberHostTerminal(requestId: String, callback: String, payload: JSONObject) {
+        if (!validHostRequestId(requestId)) return
+        hostTerminalResponses[requestId] = HostTerminalResponse(callback, payload.toString())
+        while (hostTerminalResponses.size > 96) {
+            hostTerminalResponses.remove(hostTerminalResponses.keys.firstOrNull())
+        }
+    }
+
+    private fun replayHostTerminal(
+        requestId: String,
+        callback: String,
+        action: String? = null,
+        scene: Int? = null,
+        videoId: String? = null
+    ): Boolean {
+        val response = hostTerminalResponses[requestId] ?: return false
+        if (response.callback != callback) return false
+        val payload = runCatching { JSONObject(response.payload) }.getOrNull() ?: return false
+        if (action != null && payload.optString("action") != action) return false
+        if (scene != null && payload.optInt("scene", -1) != scene) return false
+        if (videoId != null && payload.optString("videoId") != videoId) return false
+        runCatching { sendHostCallback(response.callback, payload) }
+        return true
+    }
+
+    private fun captureVideoId(take: CapturedSceneTake): String =
+        "capture-${sessionManager.creationId}-${take.sceneId}-${take.sha256.take(16)}"
+
+    private fun privateContentUri(file: File): Uri? = runCatching {
+        FileProvider.getUriForFile(this, "$packageName.fileprovider", file).also { uri ->
+            // WebView may read through its renderer process; grant only this
+            // app's package the read capability for this specific app-owned URI.
+            grantUriPermission(packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }.getOrNull()
+
+    private fun sendHostCaptureResponse(
+        request: HostCaptureRequest,
+        status: String,
+        take: CapturedSceneTake? = null,
+        message: String? = null
+    ) {
+        if (status !in setOf("success", "error", "cancelled")) return
+        val payload = JSONObject().apply {
+            put("requestId", request.requestId)
+            put("scene", request.scene)
+            put("status", status)
+            if (take != null) {
+                val file = File(take.filePath)
+                val uri = privateContentUri(file)
+                if (uri != null && file.isFile && file.length() > 0L) {
+                    put("videoId", captureVideoId(take))
+                    put("videoUri", uri.toString())
+                    put("duration", take.durationUs / 1_000_000.0)
+                    if (take.width > 0 && take.height > 0) put("aspectRatio", "${take.width}:${take.height}")
+                } else {
+                    payload.put("status", "error")
+                }
+            }
+            if (!message.isNullOrBlank()) put("errorMessage", message.take(300))
+        }
+        val actualStatus = payload.optString("status", status)
+        payload.put("status", actualStatus)
+        rememberHostTerminal(request.requestId, "receiveCapture", payload)
+        sendHostCallback("receiveCapture", payload)
+        if (hostCaptureRequest?.requestId == request.requestId) hostCaptureRequest = null
+    }
+
+    private fun completeHostCapture(take: CapturedSceneTake) {
+        val request = hostCaptureRequest ?: return
+        if (request.scene != take.sceneIndex + 1) return
+        sendHostCaptureResponse(request, "success", take)
+    }
+
+    private fun cancelHostCapture(message: String? = null) {
+        val request = hostCaptureRequest ?: return
+        sendHostCaptureResponse(request, "cancelled", message = message)
+    }
+
+    private fun actualCaptureVideoIds(): Map<Int, String> =
+        sessionManager.progression.allValidatedTakes().associate { it.sceneIndex + 1 to captureVideoId(it) }
+
+    private fun processHostCameraRequest(payload: JSONObject) {
+        val requestId = payload.optString("requestId", "")
+        val scene = payload.optInt("scene", 0)
+        if (!validHostRequestId(requestId) || scene !in 1..4) return
+        if (replayHostTerminal(requestId, "receiveCapture", scene = scene)) return
+        val active = hostCaptureRequest
+        if (active != null) {
+            if (active.requestId == requestId && active.scene == scene) return
+            sendHostCaptureResponse(
+                HostCaptureRequest(requestId, scene),
+                "error",
+                message = if (fr()) "Une autre prise est déjà en cours." else "Another capture is already active."
+            )
+            return
+        }
+        if (!sessionManager.progression.canOpenSceneCamera(scene - 1)) {
+            sendHostCaptureResponse(
+                HostCaptureRequest(requestId, scene),
+                "error",
+                message = if (fr()) "Cette scène n’est pas encore disponible." else "This scene is not available yet."
+            )
+            return
+        }
+        hostCaptureRequest = HostCaptureRequest(requestId, scene)
+        try {
+            if (overlayState == OverlayState.CAMERA && activeSceneIndex == scene - 1 && !isRecordingNow) {
+                // The camera is already visible after a user cancellation; the new
+                // correlated request only arms the next real CameraX attempt.
+                onCameraActionClick()
+            } else {
+                openSceneCamera(scene - 1)
+            }
+        } catch (failure: Throwable) {
+            sendHostCaptureResponse(hostCaptureRequest!!, "error", message = failure.message)
+        }
+    }
+
+    private fun processHostRenderRequest(payload: JSONObject) {
+        val requestId = payload.optString("requestId", "")
+        if (!validHostRequestId(requestId)) return
+        if (replayHostTerminal(requestId, "receiveRender")) return
+        val active = hostRenderRequestId
+        if (active != null) {
+            if (active == requestId) return
+            sendHostRenderError(requestId, if (fr()) "Un autre montage est déjà en cours." else "Another render is already active.")
+            return
+        }
+        if (!sessionManager.progression.isAllScenesValidated()) {
+            sendHostRenderError(requestId, if (fr()) "Les quatre scènes doivent être validées." else "All four scenes must be validated.")
+            return
+        }
+        val expected = actualCaptureVideoIds()
+        val scenes = payload.optJSONArray("scenes")
+        if (scenes == null || scenes.length() != 4 || (1..4).any { scene ->
+                val item = scenes.optJSONObject(scene - 1)
+                item == null || item.optInt("scene", 0) != scene || item.optString("videoId", "") != expected[scene]
+            }) {
+            sendHostRenderError(requestId, if (fr()) "Les prises ne correspondent pas à la session native." else "The captures do not match the native session.")
+            return
+        }
+        hostRenderRequestId = requestId
+        hostRenderProgress = -1
+        try {
+            launchRealMontageRender(requestId)
+        } catch (failure: Throwable) {
+            sendHostRenderError(requestId, failure.message ?: "Render could not start")
+        }
+    }
+
+    private fun sendHostRenderProgress(requestId: String, progress: Int) {
+        val deliver = {
+            val visibleProgress = progress.coerceIn(0, 99)
+            if (hostRenderRequestId == requestId && visibleProgress >= hostRenderProgress) {
+                hostRenderProgress = visibleProgress
+                sendHostCallback("receiveRender", JSONObject().apply {
+                    put("requestId", requestId)
+                    put("renderStatus", "rendering")
+                    put("progress", hostRenderProgress)
+                })
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
+    }
+
+    private fun sendHostRenderError(requestId: String, message: String) {
+        if (!validHostRequestId(requestId)) return
+        val deliver = {
+            val payload = JSONObject().apply {
+                put("requestId", requestId)
+                put("renderStatus", "error")
+                put("errorMessage", message.take(300))
+            }
+            rememberHostTerminal(requestId, "receiveRender", payload)
+            sendHostCallback("receiveRender", payload)
+            if (hostRenderRequestId == requestId) {
+                hostRenderRequestId = null
+                hostRenderProgress = -1
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
+    }
+
+    private fun sendHostRenderReady(requestId: String, success: RenderOutcome.Success, file: File): String? {
+        val uri = privateContentUri(file) ?: run {
+            sendHostRenderError(requestId, if (fr()) "La vidéo rendue n’est pas lisible." else "The rendered video is not readable.")
+            return null
+        }
+        val videoId = outputVideoId(file)
+        if (!validHostVideoId(videoId)) {
+            sendHostRenderError(requestId, if (fr()) "Identifiant vidéo invalide." else "Invalid video identifier.")
+            return null
+        }
+        val payload = JSONObject().apply {
+            put("requestId", requestId)
+            put("renderStatus", "ready")
+            put("videoId", videoId)
+            put("videoUri", uri.toString())
+            put("duration", success.report.durationSec)
+            put("aspectRatio", if (success.report.height > 0) "${success.report.width}:${success.report.height}" else "9:16")
+        }
+        val deliver = {
+            rememberHostTerminal(requestId, "receiveRender", payload)
+            sendHostCallback("receiveRender", payload)
+            if (hostRenderRequestId == requestId) {
+                hostRenderRequestId = null
+                hostRenderProgress = -1
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
+        return videoId
+    }
+
+    private fun sendHostActionResponse(request: HostActionRequest, status: String) {
+        if (status !in setOf("success", "error")) return
+        val payload = JSONObject().apply {
+            put("requestId", request.requestId)
+            put("action", if (request.action == "share.whatsapp") "share" else "save")
+            put("videoId", request.videoId)
+            put("status", status)
+        }
+        rememberHostTerminal(request.requestId, "receiveAction", payload)
+        sendHostCallback("receiveAction", payload)
+        if (hostShareRequest?.requestId == request.requestId) hostShareRequest = null
+        if (hostSaveRequest?.requestId == request.requestId) hostSaveRequest = null
+    }
+
+    private fun sendHostActionPending(request: HostActionRequest) {
+        sendHostCallback("receiveAction", JSONObject().apply {
+            put("requestId", request.requestId)
+            put("action", if (request.action == "share.whatsapp") "share" else "save")
+            put("videoId", request.videoId)
+            put("status", "pending")
+        })
+    }
+
+    private fun processHostActionRequest(action: String, payload: JSONObject) {
+        val requestId = payload.optString("requestId", "")
+        val videoId = payload.optString("videoId", "")
+        if (!validHostRequestId(requestId) || !validHostVideoId(videoId)) return
+        val callbackAction = if (action == "share.whatsapp") "share" else "save"
+        if (replayHostTerminal(requestId, "receiveAction", callbackAction, videoId = videoId)) return
+        val request = HostActionRequest(requestId, action, videoId)
+        val current = if (action == "share.whatsapp") hostShareRequest else hostSaveRequest
+        if (current != null) {
+            if (current == request) return
+            sendHostActionResponse(request, "error")
+            return
+        }
+        val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
+        if (source == null || outputVideoId(source) != videoId) {
+            sendHostActionResponse(request, "error")
+            return
+        }
+        if (action == "share.whatsapp") {
+            hostShareRequest = request
+            requestVideoShareForHost(request)
+        } else {
+            hostSaveRequest = request
+            requestVideoSaveForHost(request)
+        }
+    }
+
+    private fun sendHostPaymentResponse(requestId: String, status: String) {
+        if (status !in setOf("success", "error", "cancelled")) return
+        val payload = JSONObject().apply { put("requestId", requestId); put("status", status) }
+        rememberHostTerminal(requestId, "receivePayment", payload)
+        sendHostCallback("receivePayment", payload)
+        if (hostPaymentRequestId == requestId) {
+            hostPaymentRequestId = null
+            hostPaymentPass = null
+        }
+    }
+
+    private fun processHostPaymentRequest(payload: JSONObject) {
+        val requestId = payload.optString("requestId", "")
+        val pass = payload.optString("pass", "")
+        if (!validHostRequestId(requestId) || pass !in setOf("express", "pro")) return
+        if (replayHostTerminal(requestId, "receivePayment")) return
+        if (hostPaymentRequestId != null) {
+            if (hostPaymentRequestId == requestId) return
+            sendHostPaymentResponse(requestId, "error")
+            return
+        }
+        hostPaymentRequestId = requestId
+        hostPaymentPass = pass
+        runCatching {
+            localTestEntitlements.activatePass(pass)
+            recordLocalEvent("test.pass_activated")
+            notifyWebEntitlements()
+            sendHostPaymentResponse(requestId, "success")
+        }.onFailure {
+            sendHostPaymentResponse(requestId, "error")
+        }
+    }
+
+    private fun processHostRequest(raw: String) {
+        val root = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        if (root.optInt("version", -1) != 1) return
+        val action = root.optString("action", "")
+        val payload = root.optJSONObject("payload") ?: return
+        when (action) {
+            "camera.open" -> processHostCameraRequest(payload)
+            "render.prepare" -> processHostRenderRequest(payload)
+            "share.whatsapp", "export.save" -> processHostActionRequest(action, payload)
+            "payment.request" -> processHostPaymentRequest(payload)
+            else -> Unit
+        }
+    }
+
+    private fun requestVideoSave() = requestVideoSaveForHost(null)
+
+    private fun requestVideoSaveForHost(hostRequest: HostActionRequest?) {
+        if (pendingSaveOperationId != null) {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
+            return
+        }
         val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
         if (source == null) {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("failed")
             return
         }
+        val sourceVideoId = outputVideoId(source)
+        if (hostRequest != null && hostRequest.videoId != sourceVideoId) {
+            sendHostActionResponse(hostRequest, "error")
+            return
+        }
         val operationId = UUID.randomUUID().toString()
-        val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(source))
+        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("no_credit")
             return
         }
         if (!hasValidatedNetwork()) {
             localTestEntitlements.finishOperation(operationId, success = false)
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("offline")
             return
         }
+        if (hostRequest != null) sendHostActionPending(hostRequest)
         pendingSaveOperationId = operationId
         recordLocalEvent("video.save_requested", operationId)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -2107,6 +2560,7 @@ class MainActivity : AppCompatActivity() {
                 .onFailure {
                     pendingSaveOperationId = null
                     failOutputOperation(operationId)
+                    hostRequest?.let { sendHostActionResponse(it, "error") }
                     notifyWebOutputResult("failed")
                 }
         } else {
@@ -2116,6 +2570,7 @@ class MainActivity : AppCompatActivity() {
                     pendingLegacySaveOperationId = null
                     pendingSaveOperationId = null
                     failOutputOperation(operationId)
+                    hostRequest?.let { sendHostActionResponse(it, "error") }
                     notifyWebOutputResult("failed")
                 }
         }
@@ -2147,13 +2602,20 @@ class MainActivity : AppCompatActivity() {
             check(localTestEntitlements.finishOperation(operationId, success = true))
             recordLocalEvent("video.saved", operationId)
             pendingSaveOperationId = null
-            runOnUiThread { refreshFinalCreditLabel(); notifyWebOutputResult("saved") }
+            runOnUiThread {
+                hostSaveRequest?.let { sendHostActionResponse(it, "success") }
+                refreshFinalCreditLabel()
+                notifyWebOutputResult("saved")
+            }
         } catch (t: Throwable) {
             uri?.let { runCatching { contentResolver.delete(it, null, null) } }
             failOutputOperation(operationId)
             pendingSaveOperationId = null
             android.util.Log.e("VitrineExport", "Explicit gallery save failed", t)
-            runOnUiThread { notifyWebOutputResult("failed") }
+            runOnUiThread {
+                hostSaveRequest?.let { sendHostActionResponse(it, "error") }
+                notifyWebOutputResult("failed")
+            }
         }
     }
 
@@ -2164,6 +2626,7 @@ class MainActivity : AppCompatActivity() {
         if (uri == null || source == null) {
             pendingSaveOperationId = null
             failOutputOperation(operationId)
+            hostSaveRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("failed")
             return
         }
@@ -2180,42 +2643,64 @@ class MainActivity : AppCompatActivity() {
                     check(localTestEntitlements.finishOperation(operationId, success = true))
                     recordLocalEvent("video.saved", operationId)
                     pendingSaveOperationId = null
-                    runOnUiThread { refreshFinalCreditLabel(); notifyWebOutputResult("saved") }
+                    runOnUiThread {
+                        hostSaveRequest?.let { sendHostActionResponse(it, "success") }
+                        refreshFinalCreditLabel()
+                        notifyWebOutputResult("saved")
+                    }
                 } catch (t: Throwable) {
                     failOutputOperation(operationId)
                     pendingSaveOperationId = null
                     android.util.Log.e("VitrineExport", "Explicit document save failed", t)
-                    runOnUiThread { notifyWebOutputResult("failed") }
+                    runOnUiThread {
+                        hostSaveRequest?.let { sendHostActionResponse(it, "error") }
+                        notifyWebOutputResult("failed")
+                    }
                 }
             }
         } catch (t: Throwable) {
             failOutputOperation(operationId)
             pendingSaveOperationId = null
             android.util.Log.e("VitrineExport", "Could not schedule explicit document save", t)
+            hostSaveRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("failed")
         }
     }
 
-    private fun requestVideoShare() {
-        if (pendingShareOperationId != null) return
+    private fun requestVideoShare() = requestVideoShareForHost(null)
+
+    private fun requestVideoShareForHost(hostRequest: HostActionRequest?) {
+        if (pendingShareOperationId != null) {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
+            return
+        }
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
         if (file == null) {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("failed")
             return
         }
+        val sourceVideoId = outputVideoId(file)
+        if (hostRequest != null && hostRequest.videoId != sourceVideoId) {
+            sendHostActionResponse(hostRequest, "error")
+            return
+        }
         val operationId = UUID.randomUUID().toString()
-        val reservation = localTestEntitlements.beginOutput(operationId, outputVideoId(file))
+        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("no_credit")
             return
         }
         if (!hasValidatedNetwork()) {
             localTestEntitlements.finishOperation(operationId, success = false)
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("offline")
             return
         }
+        if (hostRequest != null) sendHostActionPending(hostRequest)
         try {
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val uri = privateContentUri(file) ?: error("Could not create a private share URI")
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "video/mp4"
                 putExtra(Intent.EXTRA_STREAM, uri)
@@ -2242,6 +2727,7 @@ class MainActivity : AppCompatActivity() {
         } catch (t: Throwable) {
             pendingShareOperationId = null
             failOutputOperation(operationId)
+            hostRequest?.let { sendHostActionResponse(it, "error") }
             android.util.Log.e("VitrineShare", "Could not open Android share chooser", t)
             notifyWebOutputResult("failed")
         }
@@ -2261,12 +2747,15 @@ class MainActivity : AppCompatActivity() {
                     data.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT) as? ComponentName
                 }
                 pendingShareOperationId = null
+                val hostRequest = hostShareRequest
                 if (chosen == null) {
                     failOutputOperation(operationId)
+                    hostRequest?.let { sendHostActionResponse(it, "error") }
                     notifyWebOutputResult("share_unknown")
                     return
                 }
                 localTestEntitlements.finishOperation(operationId, success = true)
+                hostRequest?.let { sendHostActionResponse(it, "success") }
                 refreshFinalCreditLabel()
                 recordLocalEvent("video.share_target_selected", operationId)
                 // Android reports which target the user selected, not whether that app
@@ -2291,8 +2780,12 @@ class MainActivity : AppCompatActivity() {
     private fun openFinalPreviewFromWeb() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         runCatching {
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-            val payload = JSONObject().put("videoUrl", uri.toString())
+            val uri = privateContentUri(file) ?: error("Could not create a private preview URI")
+            val payload = JSONObject().apply {
+                put("videoId", outputVideoId(file))
+                put("videoUri", uri.toString())
+                put("videoUrl", uri.toString())
+            }
             showOverlay(OverlayState.NONE)
             webView.evaluateJavascript(
                 "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult(${JSONObject.quote(payload.toString())});",
@@ -2378,6 +2871,7 @@ class MainActivity : AppCompatActivity() {
                 if (pendingShareOperationId == operationId) {
                     pendingShareOperationId = null
                     failOutputOperation(operationId)
+                    hostShareRequest?.let { sendHostActionResponse(it, "error") }
                     notifyWebOutputResult("share_unknown")
                 }
             }, 2_500L)
@@ -2418,6 +2912,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class VitrineJsBridge {
+        @JavascriptInterface
+        fun handleHostRequest(requestJson: String) {
+            mainHandler.post { processHostRequest(requestJson) }
+        }
+
         @JavascriptInterface
         fun onWebReady() {
             mainHandler.post {
