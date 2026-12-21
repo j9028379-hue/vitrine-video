@@ -430,6 +430,36 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Publish Candidate verification summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          report=ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
+          if [ -s "$report" ]; then
+            grep -E 'candidate_(apk|bytes|sha256|size_gate)=|^bytes=|^sha256=|^package:|^sdkVersion:|^targetSdkVersion:|Verification successful|Verified using|PASS|FAIL|Taille exacte|SHA-256|Seuil|APK (mockup|packages|music)|Doublons' "$report" \
+              | head -n 40 \
+              | while IFS= read -r line; do
+                  safe_line=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+                  echo "::notice title=Lot 17 Candidate::$safe_line"
+                done || true
+          fi
+          candidate_apk=$(find vitrine-video-app/build/outputs/apk/candidate -maxdepth 1 -type f -name '*.apk' -print -quit 2>/dev/null || true)
+          if [ -n "$candidate_apk" ] && [ -s "$candidate_apk" ]; then
+            python3 - "$candidate_apk" <<'PY'
+          import hashlib
+          import pathlib
+          import sys
+          apk = pathlib.Path(sys.argv[1])
+          size = apk.stat().st_size
+          sha = hashlib.sha256(apk.read_bytes()).hexdigest()
+          print(f"::notice title=Lot 17 Candidate::candidate_exact_bytes={size}")
+          print(f"::notice title=Lot 17 Candidate::candidate_decimal_mb={size / 1_000_000:.3f}")
+          print(f"::notice title=Lot 17 Candidate::candidate_headroom_bytes={100_000_000 - size}")
+          print(f"::notice title=Lot 17 Candidate::candidate_sha256={sha}")
+          PY
+          fi
+
       - name: Fail build job if tests, APK build or APK verification failed
         if: always()
         shell: bash
