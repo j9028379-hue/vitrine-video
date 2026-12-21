@@ -136,21 +136,28 @@ class RestaurationT5AppFlowTest {
     }
 
     @Test
-    fun finalScreenShowsNoTechnicalDiagnosticsToTheMerchant() {
+    fun finalScreenUsesOnlyTheOfficialLot17ResultAndHidesNativeDiagnostics() {
         val activity = File(
             listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
             "com/vitrinevideo/app/MainActivity.kt"
         ).readText()
-        // The verified format proof stays in the engine report and logcat only.
+        val resultPage = File(assetsRoot(), "mockup/v17/resultat/index.html").readText()
+
+        // The verified format proof stays in the engine report and logcat only;
+        // the merchant sees the official Lot 17 result document.
         for (hidden in listOf("Format vérifié", "Verified format", "Codecs :", "Codecs:")) {
-            assertFalse("final screen must not show '$hidden'", activity.contains("\"$hidden"))
+            assertFalse("native result path must not show '$hidden'", activity.contains("\"$hidden"))
         }
-        assertTrue(activity.contains("Ta vidéo est prête. La copie privée dans l’application reste disponible hors connexion."))
-        // The internal template id must never reach the final screen either.
+        assertTrue(activity.contains("window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult"))
+        assertTrue(activity.contains("FileProvider.getUriForFile"))
+        assertTrue(activity.contains("VitrineResult"))
+        assertTrue(resultPage.contains("Ta publicité est prête !"))
+        assertTrue(resultPage.contains("data-action=\"share\""))
+        assertTrue(resultPage.contains("data-action=\"save\""))
+        // Internal template IDs and native legacy final-player diagnostics must
+        // not be part of the visible Lot 17 result path.
         assertFalse(activity.contains("Ta publicité \$" + "renderedTemplate"))
-        assertTrue(activity.contains("Ta publicité est prête !"))
-        assertTrue(activity.contains("Log.e(\"VitrineRender\""))
-        assertTrue(activity.contains("Log.w(\"VitrineFinalPlayer\""))
+        assertFalse(activity.contains("VitrineFinalPlayer"))
     }
 
     @Test
