@@ -1,0 +1,19 @@
+FAIL: Expected values to be strictly equal:
+
+1 !== 0
+ Aucun écrasement des réponses au démarrage hors formulaire
+FAIL: Expected values to be strictly equal:
++ actual - expected
+
++ ''
+- 'COMMERCE-T3' Restauration COMMERCE-T3
+FAIL: Expected values to be strictly equal:
++ actual - expected
+
++ ''
+- 'RESTAURATION-T5' Restauration RESTAURATION-T5
+PASS Restauration BEAUTE-COIFFEUR-T4
+FAIL: Expected values to be strictly equal:
+
+0 !== 1
+ Projection des prises entre documents

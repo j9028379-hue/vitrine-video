@@ -1,0 +1,32 @@
+=== Ordre demandé et corrélation caméra ===
+PASS 8 parcours FR/EN : exemple → Parle fort → une demande caméra corrélée, retours même scène, audio conservé, pas de caméra anticipée. Hôte simulé.
+=== Continuité prises ===
+PASS continuity simulation: 4 captures, review-before-accept, ordered render, document replacement, retake, review back, sparse/invalid restore, session isolation and verified completion cleanup.
+=== Retours et alignement ===
+PASS 42 navigateur Chromium simulé : retours comparés, dialogue, 4 scènes et 4 tailles. Ni WebView ni Android.
+=== Onze formulaires et conservation ===
+PASS 11 parcours formulaires Chromium : saisie, consignes, exemple scène 1, Parle fort, retours et conservation ; hôte simulé.
+=== Audio scène 1 ===
+PASS 4 lectures MP3 réelles en Chromium headless : lecture, pause, reprise, fin et nouvelle écoute. Pas de validation sonore humaine ni Android.
+=== Résultat et chemins ===
+PASS résultat : erreur sans URI/chemin brut et réessai rendu corrélé (hôte simulé).
+=== Intégration front-end ===
+PASS 31 contrôles front-end (11 formulaires, Parle fort, 17 identifiants marchands, 2 aliases historiques sans deviner la spécialité). Pas de test Android.
+=== Contrat sources ===
+
+> vitrine-video-quality-tests@1.0.0 test:v17-phase1
+> node tools/test_v17_phase1.js
+
+PASS Lot 17 original source execution contract: 15 hashes, 16 dependencies, six official source documents plus the full Lot 17 runtime.
+=== Aperçu navigateur ===
+PASS aperçu navigateur identifié : navigation, demande caméra refusée, aucun succès natif inventé.
+=== Reproduction Retour système précoce (NON CONFORME) ===
+FENÊTRE REPRODUITE : etapes/index.html?ecran=accueil&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
+FENÊTRE REPRODUITE : scenes/guide.html?format=t1&scene=1&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
+NON CONFORME : le retour Android ne peut pas être garanti avant le premier JavaScript sans adaptation de la gestion native.
+=== git diff --check ===
+=== Revue audio ===
+PASS prévisualisation : exclusivité vidéo/audio et retour visible (états média simulés).
+=== Pass simulé ===
+PASS Pass : double activation, callbacks non corrélés, annulation, erreur, réessai (simulation JS, aucun paiement).
+=== Vérification fichiers ===

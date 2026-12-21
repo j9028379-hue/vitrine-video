@@ -1,0 +1,5 @@
+'use strict';
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const assert=require('assert/strict');
+const root='vitrine-video-app/src/main/assets/mockup/v17/';const read=p=>fs.readFileSync(root+p,'utf8');
+const dom=new JSDOM(read('pass/index.html'),{url:'https://appassets.vitrinevideo.local/mockup/v17/pass/index.html?lang=fr&country=BJ',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});const w=dom.window;w.HTMLMediaElement.prototype.pause=function(){};let requests=[];w.VitrineAndroid={handleHostRequest:x=>requests.push(JSON.parse(x))};w.eval(read('pays/prices.js'));w.eval(read('pass/pass.js'));w.eval(read('android-v17-bridge.js'));
+const choose=w.document.querySelector('#choose-express');choose.click();assert.equal(requests.length,1);assert.equal(choose.disabled,true);assert.equal(w.vitrineParcours.receivePayment({requestId:requests[0].payload.requestId,status:'cancelled'}),true);try{assert.equal(choose.disabled,false);console.log('PASS boutons Pass réactivés après annulation simulée')}catch(e){console.log('FAIL boutons Pass restent désactivés après annulation simulée');process.exitCode=1}w.close();

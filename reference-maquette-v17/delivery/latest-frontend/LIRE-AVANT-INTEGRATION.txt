@@ -1,0 +1,7 @@
+LOT 17 — TRANSMISSION FRONT-END AVEC RÉSERVES
+
+Cette archive fournit les fichiers de CODE web disponibles, les patches, les tests et les rapports. Elle n'est PAS une application complète : la copie actuelle ne comprend pas tous les médias ni le dépôt Git. Ne pas écraser un dépôt complet avec son contenu.
+
+Veuillez commencer par lire LOT17-CONTRAT-TRANSMISSION-ANDROID.md. Le Retour Android avant le premier JavaScript reste à traiter à l’étape d’intégration native. Aucun APK, aucune modification Kotlin et aucun test Android réel.
+
+La maquette complète antérieure avec médias est sur Drive : [source Google Drive non publiée] Elle date d’avant la correction du parcours « Commencer à filmer ». Utiliser les patches documentés, après vérification de leur base.

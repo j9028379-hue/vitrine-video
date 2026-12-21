@@ -1,0 +1,409 @@
+From 7f15a9b5359588c21f2a0122100a22b7b9c38c19 Mon Sep 17 00:00:00 2001
+From: Arena <arena@localhost>
+Date: Mon, 21 Dec 2026 21:48:05 +0000
+Subject: [PATCH 1/2] test(v17): document early Android back limitation
+
+---
+ LOT17_REPRISE_RETOUR_ET_VERIFICATIONS.md     | 30 ++++++++++++++++++++
+ tools/test_v17_back_boot_window.cjs          | 25 ++++++++++++++++
+ work-evidence/TESTS-REPRISE-RETOUR-FINAL.log | 18 ++++++++++++
+ 3 files changed, 73 insertions(+)
+ create mode 100644 LOT17_REPRISE_RETOUR_ET_VERIFICATIONS.md
+ create mode 100644 tools/test_v17_back_boot_window.cjs
+ create mode 100644 work-evidence/TESTS-REPRISE-RETOUR-FINAL.log
+
+diff --git a/LOT17_REPRISE_RETOUR_ET_VERIFICATIONS.md b/LOT17_REPRISE_RETOUR_ET_VERIFICATIONS.md
+new file mode 100644
+index 0000000..8243cb5
+--- /dev/null
++++ b/LOT17_REPRISE_RETOUR_ET_VERIFICATIONS.md
+@@ -0,0 +1,30 @@
++# Lot 17 — reprise ciblée : vérifications et blocage du Retour très précoce
++
++## État honnête
++
++La correction demandée n'est **pas terminée** : le Retour système avant le premier JavaScript ne peut pas être garanti par une modification du seul contenu web. Aucun changement de code applicatif n'a été appliqué pour masquer ce défaut. Le commit `786b330579c6037301cdcb5538766dee56b15110` est conservé. Les overlays, moteurs et classes natives ne sont pas modifiés.
++
++`MainActivity.kt`, `setupBackNavigation()`, traite d'abord les overlays natifs, puis évalue côté WebView `window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP'`. Si le document n'a pas encore exécuté le code d'installation du callback — notamment avant son premier script — l'expression renvoie `EXIT_APP` et le callback natif peut fermer l'activité. Aucun script présent dans un fichier web ne peut intercepter une action qui survient avant son exécution. Une rustine déposant un callback précoce mais rejouant aveuglément plus tard ne garantit pas la priorité des overlays, la restauration de session ni l'absence de double navigation.
++
++Une garantie de bout en bout nécessite un traitement natif de la phase non prête : ne pas déduire `EXIT_APP` de l'absence momentanée du callback, conserver/corréler un retour en attente et ne le traiter qu'après disponibilité et restauration confirmées, en réexaminant d'abord l'overlay actif, avec une stratégie explicite pour la page racine, les changements de document et les échecs de chargement. C'est une indication d'interface au responsable Android, pas un changement natif effectué ici. La conception exacte et sa validation sur appareil restent ouvertes.
++
++Le nouveau test `tools/test_v17_back_boot_window.cjs` retarde artificiellement le chargement du bridge et exécute l'expression réellement utilisée par l'hôte. Il reproduit `EXIT_APP` sur l'accueil et le guide scène 1 avant l'installation, puis `HANDLED` après installation. Ce test confirme un **échec d'acceptation** ; sa sortie réussie signifie seulement que le défaut a bien été reproduit.
++
++## Vérifications refaites
++
++Journal exact : `work-evidence/TESTS-REPRISE-RETOUR-FINAL.log`.
++
++- `node tools/test_v17_capture_continuity.cjs` : quatre identifiants de capture simulés transmis dans l'ordre au rendu ; changements de document, reprise de scène 2, retour revue, restauration lacunaire ou incorrecte et isolation de session. Android reste autorité ; pas de capture CameraX réelle.
++- `node tools/test_v17_browser.cjs` : 42 contrôles dont retours visibles/système simulés, quatre boutons de scène de géométrie identique à quatre tailles de viewport, absence des chaînes de chemin privé testées et insets simulés. Aucun geste Android réel.
++- `node tools/test_v17_audio_browser.cjs` : bouton d'écoute de scène 1 et lecture, pause, reprise, fin et nouvelle lecture pour quatre ressources en Chromium headless. Aucun changement ni réapprobation des voix.
++- `node tools/test_v17_result.cjs` : erreurs et réessai simulés, absence des chemins/URI bruts dans les cas couverts. Cela ne prouve pas l'absence universelle de fuite dans l'interface native.
++- `npm run test:v17-phase1` : 15 empreintes et 16 dépendances sources contrôlées.
++- `git diff --check` : succès au moment des tests.
++
++La présentation, les médias, les enregistrements et les associations audio du commit `786b330` sont conservés. Le compteur des overlays natifs et l'origine éventuelle du texte `,N` ne sont pas modifiés. Le commit reste local, non poussé. Aucun APK, WebView Android, CameraX, Media3, export ni partage réel n'ont été testés.
++
++## Sauvegardes
++
++- Archive front-end précédente vérifiée sur Drive : [source Google Drive non publiée]
++- Maquette complète avec médias, correspondant à l'état `786b330` : [source Google Drive non publiée]
++- Un dépôt Git complet a été préparé en quatre parties pour alléger le workspace, mais l'envoi a été limité après trois parties. La quatrième n'est pas sur Drive ; ces trois parties ne constituent pas une sauvegarde complète. Le dépôt local complet a donc été conservé.
+diff --git a/tools/test_v17_back_boot_window.cjs b/tools/test_v17_back_boot_window.cjs
+new file mode 100644
+index 0000000..06b83bb
+--- /dev/null
++++ b/tools/test_v17_back_boot_window.cjs
+@@ -0,0 +1,25 @@
++'use strict';
++// Reproduces the native expression while the JS bridge download is delayed.
++// This is a Chromium/host simulation, not an Android WebView test.
++const {chromium}=require('./v17_playwright.cjs');
++const assert=require('node:assert/strict');
++(async()=>{
++ const browser=await chromium.launch({headless:true});
++ for(const uri of ['etapes/index.html?ecran=accueil&lang=fr','scenes/guide.html?format=t1&scene=1&lang=fr']){
++  const c=await browser.newContext();
++  await c.addInitScript(()=>{window.VitrineAndroid={onWebReady(){},setLanguage(){},onScreenChanged(){},handleHostRequest(){}}});
++  const p=await c.newPage();let arrived,release;const requested=new Promise(r=>arrived=r),gate=new Promise(r=>release=r);
++  await p.route('**/android-v17-bridge.js*',async route=>{arrived();await gate;await route.continue()});
++  await p.goto('http://127.0.0.1:4246/mockup/v17/'+uri,{waitUntil:'domcontentloaded'});
++  await requested;
++  const before=await p.evaluate(()=>window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP');
++  assert.equal(before,'EXIT_APP','expression utilisée par MainActivity avant installation du bridge');
++  release();await p.waitForFunction(()=>typeof window.VitrineNativeCallback?.handleAndroidBack==='function');
++  const after=await p.evaluate(()=>window.VitrineNativeCallback.handleAndroidBack());
++  assert.equal(after,'HANDLED','le contrôleur de retour existe après installation');
++  console.log('FENÊTRE REPRODUITE : '+uri+' — avant bridge EXIT_APP, après bridge HANDLED.');
++  await c.close();
++ }
++ await browser.close();
++ console.log('NON CONFORME : le retour Android ne peut pas être garanti avant le premier JavaScript sans adaptation de la gestion native.');
++})().catch(e=>{console.error(e);process.exit(1)});
+diff --git a/work-evidence/TESTS-REPRISE-RETOUR-FINAL.log b/work-evidence/TESTS-REPRISE-RETOUR-FINAL.log
+new file mode 100644
+index 0000000..6be929c
+--- /dev/null
++++ b/work-evidence/TESTS-REPRISE-RETOUR-FINAL.log
+@@ -0,0 +1,18 @@
++=== Continuité des quatre identifiants ===
++PASS continuity simulation: 4 captures, review-before-accept, ordered render, document replacement, retake, review back, sparse/invalid restore, session isolation and verified completion cleanup.
++=== Retours et alignement des quatre scènes ===
++PASS 42 navigateur Chromium simulé : retours comparés, dialogue, 4 scènes et 4 tailles. Ni WebView ni Android.
++=== Écoute scène 1 ===
++PASS 4 lectures MP3 réelles en Chromium headless : lecture, pause, reprise, fin et nouvelle écoute. Pas de validation sonore humaine ni Android.
++=== Résultat, masquage erreurs et réessai ===
++PASS résultat : erreur sans URI/chemin brut et réessai rendu corrélé (hôte simulé).
++=== Contrat des fichiers et médias sources ===
++
++> vitrine-video-quality-tests@1.0.0 test:v17-phase1
++> node tools/test_v17_phase1.js
++
++PASS Lot 17 original source execution contract: 15 hashes, 16 dependencies, six official source documents plus the full Lot 17 runtime.
++=== Vérification des différences ===
++FENÊTRE REPRODUITE : etapes/index.html?ecran=accueil&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
++FENÊTRE REPRODUITE : scenes/guide.html?format=t1&scene=1&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
++NON CONFORME : le retour Android ne peut pas être garanti avant le premier JavaScript sans adaptation de la gestion native.
+-- 
+2.47.3
+
+
+From d449315ca8305f50ba589d3e50fe23716270a2c3 Mon Sep 17 00:00:00 2001
+From: Arena <arena@localhost>
+Date: Mon, 21 Dec 2026 21:53:11 +0000
+Subject: [PATCH 2/2] fix(v17): show speak-up after scene example before
+ filming
+
+---
+ LOT17_BACK_NAVIGATION_ACCEPTANCE.md           |  3 ++
+ LOT17_CORRECTION_COMMENCER_FILMER.md          | 26 ++++++++++++
+ LOT17_INTEGRATION_CHANGELOG.md                |  3 ++
+ LOT17_INTEGRATION_SCREEN_ACTION_MATRIX.md     |  3 ++
+ tools/test_v17_browser.cjs                    |  4 +-
+ tools/test_v17_filming_order.cjs              | 42 +++++++++++++++++++
+ tools/test_v17_forms_browser.cjs              |  8 ++--
+ tools/test_v17_preview.cjs                    |  2 +-
+ .../assets/mockup/v17/android-v17-bridge.js   | 10 ++---
+ .../v17/avant-tournage/avant-tournage.js      |  2 +-
+ .../mockup/v17/avant-tournage/parle-fort.html |  2 +-
+ .../main/assets/mockup/v17/scenes/guide.js    |  2 +-
+ .../TESTS-PARCOURS-COMMENCER-FILMER.log       | 32 ++++++++++++++
+ 13 files changed, 124 insertions(+), 15 deletions(-)
+ create mode 100644 LOT17_CORRECTION_COMMENCER_FILMER.md
+ create mode 100644 tools/test_v17_filming_order.cjs
+ create mode 100644 work-evidence/TESTS-PARCOURS-COMMENCER-FILMER.log
+
+diff --git a/LOT17_BACK_NAVIGATION_ACCEPTANCE.md b/LOT17_BACK_NAVIGATION_ACCEPTANCE.md
+index 46dd270..2cd5390 100644
+--- a/LOT17_BACK_NAVIGATION_ACCEPTANCE.md
++++ b/LOT17_BACK_NAVIGATION_ACCEPTANCE.md
+@@ -1,5 +1,8 @@
+ # Retour — état de réception front-end
+ 
++> **Actualisation du parcours :** les descriptions antérieures ci-dessous sont conservées à titre historique. L’ordre courant est questions → introduction aux consignes → exemple de la scène et écoute → « Commencer à filmer » → Parle fort → « Commencer à filmer » → demande caméra native. Voir `LOT17_CORRECTION_COMMENCER_FILMER.md`. Le Retour système avant le premier script reste non résolu.
++
++
+ ## Implémentation
+ 
+ `handleBack()` dans `android-v17-bridge.js` est appelé par `handleAndroidBack` et par les événements web `action=back`. Le bouton Pays émet désormais l'événement au lieu de naviguer directement. Dialogue HTML ouvert d'abord ; puis route précédente. Kotlin traite déjà les overlays natifs caméra/revue avant l'appel Web ; ce code n'est pas modifié. Le chargement via `assets/touch.js` installe le bridge dès l'exécution des scripts différés ; l'injection Android existante reste le repli.
+diff --git a/LOT17_CORRECTION_COMMENCER_FILMER.md b/LOT17_CORRECTION_COMMENCER_FILMER.md
+new file mode 100644
+index 0000000..d9931c7
+--- /dev/null
++++ b/LOT17_CORRECTION_COMMENCER_FILMER.md
+@@ -0,0 +1,26 @@
++# Lot 17 — correction du parcours « Commencer à filmer »
++
++## Parcours désormais implémenté
++
++Questions complétées → introduction à l’écoute des consignes → écran d’exemple de la scène (avec bouton d’écoute existant) → **COMMENCER À FILMER** → écran « Parle fort » → **Commencer à filmer** → demande `camera.open` de la scène courante au dispatcher natif. La maquette ne crée aucune prise ni caméra fictive. Ce passage par « Parle fort » est appliqué à chacune des quatre scènes ; la scène sélectionnée, la langue, le gabarit et les réponses sont conservés. Le second bouton est protégé contre une seconde demande tant qu’une capture est en attente.
++
++Retour de « Parle fort » vers l’exemple de la même scène ; retour de l’introduction des consignes vers les questions ; autres retours des scènes inchangés. Une réponse caméra et son acceptation restent sous l’autorité du code Android existant. Si Android refuse ou annule, le navigateur n’invente pas de succès.
++
++## Fichiers applicatifs modifiés
++
++- `vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js` : ordre des transitions, retour commun et envoi existant de `camera.open` depuis Parle fort.
++- `vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js` : libellé de l’exemple FR/EN, sans changement d’association vidéo/audio.
++- `vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html` : libellé français du bouton.
++- `vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js` : libellé anglais et son libellé d’accessibilité.
++
++Aucun fichier audio, image, vidéo, CSS ni Kotlin/Java modifié. Les audios et associations restent ceux précédemment validés. Le commit initial `786b330` et ses tests et documents restent dans l’historique.
++
++## Vérifications exécutées
++
++Journal : `work-evidence/TESTS-PARCOURS-COMMENCER-FILMER.log`. `tools/test_v17_filming_order.cjs` couvre les quatre scènes en français et anglais : pas de caméra sur le premier bouton, retour de Parle fort vers la même scène, source audio inchangée, un seul `camera.open` pour deux clics, identifiant de demande, numéro de scène, réponses et langue. Autres tests relancés : continuité des quatre identifiants, 42 contrôles de retours/alignement, 11 formulaires, quatre lectures audio, masquage d’erreurs dans les cas couverts, intégration jsdom et contrat source. Le test de l’aperçu vérifie qu’il ne prétend pas ouvrir la caméra.
++
++Les tests de retour/formulaire/aperçu existants sont adaptés au nouvel ordre sans supprimer leur couverture ; les journaux précédents restent conservés. Toutes les interactions natives des nouveaux tests sont simulées. Aucun appareil, WebView Android, caméra CameraX, moteur de montage, export ni partage réels n’ont été testés. L’absence de chemin interne est vérifiée sur les cas testés, pas démontrée pour toutes les surfaces natives.
++
++## Limite non résolue : Retour Android avant JavaScript
++
++Le comportement `EXIT_APP` avant l’installation du callback est reproduit par `tools/test_v17_back_boot_window.cjs`. Une page web ne peut pas intercepter un événement antérieur à son premier script. La fermeture complète de cette fenêtre exige une coordination de la gestion du retour dans l’hôte natif ; aucune classe ni aucun overlay Kotlin n’a été modifié ici. Le patch ne doit donc pas être présenté comme satisfaisant cette exigence. Le compteur des overlays et l’origine éventuelle de `,N` ne sont pas modifiés.
+diff --git a/LOT17_INTEGRATION_CHANGELOG.md b/LOT17_INTEGRATION_CHANGELOG.md
+index fcec5de..39f7ca5 100644
+--- a/LOT17_INTEGRATION_CHANGELOG.md
++++ b/LOT17_INTEGRATION_CHANGELOG.md
+@@ -1,5 +1,8 @@
+ # Journal d'intégration Lot 17
+ 
++> **Actualisation du parcours :** les descriptions antérieures ci-dessous sont conservées à titre historique. L’ordre courant est questions → introduction aux consignes → exemple de la scène et écoute → « Commencer à filmer » → Parle fort → « Commencer à filmer » → demande caméra native. Voir `LOT17_CORRECTION_COMMENCER_FILMER.md`. Le Retour système avant le premier script reste non résolu.
++
++
+ Base `9f281544d394847d0e49bbda706ca2fd1f668d39`. Changements dans la maquette et son adaptateur web uniquement.
+ 
+ 1. Projection inter-documents des IDs natifs, distinction capture provisoire/acceptée, reprise isolée, restauration native avec trous, rendu ordonné et nettoyage de la projection après rendu vérifié. Voir `LOT17_CAPTURE_ID_CONTINUITY.md`.
+diff --git a/LOT17_INTEGRATION_SCREEN_ACTION_MATRIX.md b/LOT17_INTEGRATION_SCREEN_ACTION_MATRIX.md
+index e584aa3..e1a7cab 100644
+--- a/LOT17_INTEGRATION_SCREEN_ACTION_MATRIX.md
++++ b/LOT17_INTEGRATION_SCREEN_ACTION_MATRIX.md
+@@ -1,5 +1,8 @@
+ # Lot 17 — matrice écran / données / actions
+ 
++> **Actualisation du parcours :** les descriptions antérieures ci-dessous sont conservées à titre historique. L’ordre courant est questions → introduction aux consignes → exemple de la scène et écoute → « Commencer à filmer » → Parle fort → « Commencer à filmer » → demande caméra native. Voir `LOT17_CORRECTION_COMMENCER_FILMER.md`. Le Retour système avant le premier script reste non résolu.
++
++
+ Base de travail : `arena/dd66abee-vitrine-video` à `9f281544d394847d0e49bbda706ca2fd1f668d39`. Entrée réelle `AssetWebViewClient.ENTRY_URL` : `mockup/v17/etapes/index.html?ecran=langue&lang=fr`. Statuts = source et tests front-end, sauf mention contraire ; aucun appareil Android.
+ 
+ | État | Données et action | Pont / rappel / erreurs | Retour et reprise |
+diff --git a/tools/test_v17_browser.cjs b/tools/test_v17_browser.cjs
+index 1b9f0f2..5939b2a 100644
+--- a/tools/test_v17_browser.cjs
++++ b/tools/test_v17_browser.cjs
+@@ -20,8 +20,8 @@ const BASE='http://127.0.0.1:4246/mockup/v17/';
+   ['suite/index.html?lang=fr&ecran=questions&format=t1','#back','index.html',null,{sector:'commerce',format:'t1'}],
+   ['previsualisation/vue.html?lang=fr&format=t1&scene=2','#flow-back','scenes/guide.html',null,{sector:'commerce',format:'t1',scene:2}],
+   ['resultat/index.html?lang=fr','[data-action=back]','parcours/index.html','secteurs',{sector:'commerce',format:'t1'}],
+-  ['avant-tournage/parle-fort.html?lang=fr&format=t1&scene=1','#film-intro-back','suite/index.html','questions',{sector:'commerce',format:'t1'}],
+-  ['avant-tournage/guide-intro.html?lang=fr&format=t1&scene=1','#guide-intro-back','avant-tournage/parle-fort.html',null,{sector:'commerce',format:'t1'}],
++  ['avant-tournage/parle-fort.html?lang=fr&format=t1&scene=1','#film-intro-back','scenes/guide.html',null,{sector:'commerce',format:'t1',scene:1}],
++  ['avant-tournage/guide-intro.html?lang=fr&format=t1&scene=1','#guide-intro-back','suite/index.html','questions',{sector:'commerce',format:'t1'}],
+   ['pays/index.html?lang=fr','#back','etapes/index.html','abonnement',{sector:'commerce',format:'t1'}],
+   ['pass/index.html?lang=fr&country=BJ','[data-action=back]','pays/index.html',null,{sector:'commerce',format:'t1'}],
+   ['index.html?lang=fr&format=b1&specialite=coiffeur','.back','parcours/index.html','formats-beaute',{sector:'beaute',specialty:'coiffeur',format:'b1'}],
+diff --git a/tools/test_v17_filming_order.cjs b/tools/test_v17_filming_order.cjs
+new file mode 100644
+index 0000000..58096e5
+--- /dev/null
++++ b/tools/test_v17_filming_order.cjs
+@@ -0,0 +1,42 @@
++'use strict';
++// Chromium host simulation only: no CameraX, native overlay, nor Android.
++const {chromium}=require('./v17_playwright.cjs');
++const assert=require('node:assert/strict');
++const base='http://127.0.0.1:4246/mockup/v17/';
++(async()=>{
++ const browser=await chromium.launch({headless:true});let checks=0;
++ for(const lang of ['fr','en']) for(let scene=1;scene<=4;scene++){
++  const context=await browser.newContext({viewport:{width:390,height:844}});
++  await context.addInitScript(()=>{
++   window.VitrineAndroid={onWebReady(){},setLanguage(){},onScreenChanged(){},handleHostRequest(raw){
++    const items=JSON.parse(sessionStorage.getItem('host-requests')||'[]');items.push(JSON.parse(raw));sessionStorage.setItem('host-requests',JSON.stringify(items));
++   }};
++  });
++  const p=await context.newPage();
++  await p.goto(base+`scenes/guide.html?lang=${lang}&format=t1&scene=${scene}`);
++  await p.evaluate(({scene})=>{sessionStorage.setItem('vitrine-lot17-state',JSON.stringify({sector:'commerce',format:'t1',scene,answers:{nom:'Réponse conservée'}}));},{scene});
++  await p.reload();await p.waitForFunction(()=>!!window.vitrineParcours);
++  assert.equal(await p.locator('#start-label').innerText(),lang==='fr'?'COMMENCER À FILMER':'START FILMING');
++  assert.ok(await p.locator('#guide-audio-toggle').isVisible());
++  const audioSrc=await p.locator('#guide-audio').getAttribute('src');assert.ok(audioSrc);
++  await p.click('#flow-start');await p.waitForURL(u=>u.pathname.endsWith('/avant-tournage/parle-fort.html')&&u.searchParams.get('scene')===String(scene));
++  await p.waitForFunction(()=>!!window.vitrineParcours);
++  assert.equal(await p.locator('#film-start-label').innerText(),lang==='fr'?'Commencer à filmer':'Start filming');
++  assert.deepEqual(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('host-requests')||'[]')),[],'pas de caméra sur le bouton de l’exemple');
++  // Both visible and Android-style back return to the same guide and preserve audio association.
++  if(scene%2)await p.click('#film-intro-back');else assert.equal(await p.evaluate(()=>window.VitrineNativeCallback.handleAndroidBack()),'HANDLED');
++  await p.waitForURL(u=>u.pathname.endsWith('/scenes/guide.html')&&u.searchParams.get('scene')===String(scene));
++  await p.waitForFunction(()=>!!window.vitrineParcours);
++  assert.equal(await p.locator('#guide-audio').getAttribute('src'),audioSrc);
++  await p.click('#flow-start');await p.waitForURL(u=>u.pathname.endsWith('/avant-tournage/parle-fort.html')&&u.searchParams.get('scene')===String(scene));
++  await p.waitForFunction(()=>!!window.vitrineParcours);
++  await p.evaluate(()=>{document.querySelector('#film-intro-start').click();document.querySelector('#film-intro-start').click()});
++  const requests=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('host-requests')||'[]'));
++  assert.equal(requests.length,1,'une seule demande même en cas de double clic');
++  const r=requests[0];assert.equal(r.action,'camera.open');assert.equal(r.payload.scene,scene);assert.equal(r.payload.language,lang);
++  assert.equal(r.payload.format,'t1');assert.equal(r.payload.answers.nom,'Réponse conservée');assert.ok(r.payload.requestId);
++  const visible=await p.locator('body').innerText();assert.ok(!visible.includes('content://')&&!visible.includes('/data/user/'));
++  await context.close();checks++;
++ }
++ await browser.close();console.log(`PASS ${checks} parcours FR/EN : exemple → Parle fort → une demande caméra corrélée, retours même scène, audio conservé, pas de caméra anticipée. Hôte simulé.`);
++})().catch(e=>{console.error(e);process.exit(1)});
+diff --git a/tools/test_v17_forms_browser.cjs b/tools/test_v17_forms_browser.cjs
+index 55c3108..7e33000 100644
+--- a/tools/test_v17_forms_browser.cjs
++++ b/tools/test_v17_forms_browser.cjs
+@@ -7,12 +7,12 @@ const p=await c.newPage();let count=0;for(const [sector,formats] of [['commerce'
+  const url=`http://127.0.0.1:4246/mockup/v17/suite/index.html?ecran=questions&format=${format}&lang=fr`;
+  await p.goto(url);await p.evaluate(x=>{sessionStorage.clear();sessionStorage.setItem('vitrine-lot17-state',JSON.stringify(x))},{sector,format,specialty:'coiffeur'});await p.reload();await p.waitForFunction(()=>!!window.VitrineNativeCallback);
+  const inputs=p.locator('#form input');const n=await inputs.count();assert.ok(n>=4,format);for(let i=0;i<n;i++)await inputs.nth(i).fill('test'+(i+1));
+- await p.click('#questions-submit');await p.waitForURL('**/avant-tournage/parle-fort.html?**');
++ await p.click('#questions-submit');await p.waitForURL('**/avant-tournage/guide-intro.html?**');
+  const saved=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('test-last-save')));assert.ok(Object.values(saved).some(x=>x==='test1'),format);
+- await p.click('#film-intro-start');await p.waitForURL('**/avant-tournage/guide-intro.html?**');await p.click('#guide-intro-next');await p.waitForURL('**/scenes/guide.html?**');
++ await p.click('#guide-intro-next');await p.waitForURL('**/scenes/guide.html?**');await p.click('#flow-start');await p.waitForURL('**/avant-tournage/parle-fort.html?**');await p.click('#film-intro-back');await p.waitForURL('**/scenes/guide.html?**');
+  let text=await p.locator('body').innerText();assert.ok(!text.includes(',N'));assert.ok(!text.includes('content://'));assert.ok(!text.includes('/data/user/'));
+- await p.click('#flow-back');await p.waitForURL('**/avant-tournage/guide-intro.html?**');await p.click('#guide-intro-back');await p.waitForURL('**/avant-tournage/parle-fort.html?**');await p.click('#film-intro-back');await p.waitForURL('**/suite/index.html?**');
++ await p.click('#flow-back');await p.waitForURL('**/avant-tournage/guide-intro.html?**');await p.click('#guide-intro-back');await p.waitForURL('**/suite/index.html?**');
+  await p.waitForSelector('#q-nom');assert.equal(await p.locator('#q-nom').inputValue(),'test1',format+' preserved');count++;
+ }
+-await b.close();console.log(`PASS ${count} parcours formulaires Chromium : saisie, Parle fort, consignes, scène 1, retour et conservation ; hôte simulé.`)
++await b.close();console.log(`PASS ${count} parcours formulaires Chromium : saisie, consignes, exemple scène 1, Parle fort, retours et conservation ; hôte simulé.`)
+ })().catch(e=>{console.error(e);process.exit(1)});
+diff --git a/tools/test_v17_preview.cjs b/tools/test_v17_preview.cjs
+index 2100d43..0ab8502 100644
+--- a/tools/test_v17_preview.cjs
++++ b/tools/test_v17_preview.cjs
+@@ -4,5 +4,5 @@ const {chromium}=require('./v17_playwright.cjs');const assert=require('node:asse
+ (async()=>{const b=await chromium.launch({headless:true}),p=await b.newPage({viewport:{width:390,height:844}});
+ await p.goto('http://127.0.0.1:4250/');await p.waitForFunction(()=>!!window.VitrineNativeCallback);assert.match(await p.locator('#browser-preview-notice').innerText(),/aucune caméra/i);
+ await p.locator('[data-action=next]').click();await p.waitForURL('**/etapes/index.html?**ecran=accueil**');
+-await p.goto('http://127.0.0.1:4250/mockup/v17/scenes/guide.html?lang=fr&format=t1&scene=1');await p.waitForFunction(()=>!!window.vitrineParcours);await p.click('#flow-start');
++await p.goto('http://127.0.0.1:4250/mockup/v17/scenes/guide.html?lang=fr&format=t1&scene=1');await p.waitForFunction(()=>!!window.vitrineParcours);await p.click('#flow-start');await p.waitForURL('**/avant-tournage/parle-fort.html?**');await p.waitForFunction(()=>!!window.vitrineParcours);await p.click('#film-intro-start');
+ await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.vitrineParcours.getState().captures.length),0);assert.match(await p.locator('#browser-preview-notice').innerText(),/aucun montage/i);await b.close();console.log('PASS aperçu navigateur identifié : navigation, demande caméra refusée, aucun succès natif inventé.');})().catch(e=>{console.error(e);process.exit(1)});
+diff --git a/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js b/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
+index 3e406bf..9548e10 100644
+--- a/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
++++ b/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
+@@ -736,8 +736,8 @@
+         ? ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty }]
+         : ['formats/index.html', { secteur: state.sector || 'commerce' }],
+       's-questions': ['index.html', common],
+-      's-guide-intro': ['avant-tournage/parle-fort.html', { ...common, scene: 1 }],
+-      's-film-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
++      's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
++      's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
+       's-capture': state.scene === 0
+         ? ['avant-tournage/guide-intro.html', { ...common, scene: 1 }]
+         : ['scenes/guide.html', { ...common, scene: state.scene }],
+@@ -896,7 +896,7 @@
+         state.__lastAnswers = '';
+         persistQuestions();
+         state.scene = 0;
+-        return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
++        return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+       }
+       return;
+     }
+@@ -907,7 +907,7 @@
+       if (screen === 'guide-intro') {
+         if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+       } else if (screen === 'parle-fort') {
+-        if (action === 'start') return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
++        if (action === 'start') return requestCapture(state.scene + 1);
+       }
+       return;
+     }
+@@ -937,7 +937,7 @@
+       state.language = langOf(detail.language || state.language);
+       const sceneOneBased = Number(detail.scene) || (state.scene + 1);
+       state.scene = Math.max(0, Math.min(3, sceneOneBased - 1));
+-      if (action === 'start-filming') return requestCapture(state.scene + 1);
++      if (action === 'start-filming') return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
+       return;
+     }
+ 
+diff --git a/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js b/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js
+index 908def7..41adef1 100644
+--- a/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js
++++ b/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js
+@@ -1 +1 @@
+-(()=>{'use strict';const q=new URLSearchParams(location.search),en=q.get('lang')==='en',film=!!document.getElementById('film-screen');document.documentElement.lang=en?'en':'fr';const emit=action=>document.dispatchEvent(new CustomEvent('vitrine:avant-tournage-action',{bubbles:true,detail:{screen:film?'parle-fort':'guide-intro',action,language:en?'en':'fr'}}));if(film){const back=document.getElementById('film-intro-back'),start=document.getElementById('film-intro-start');if(en){document.getElementById('film-logo').setAttribute('aria-label','Vitrine Video');document.getElementById('film-eyebrow').textContent='Before filming';document.getElementById('film-footer-note').textContent='A tip for a great video';document.getElementById('film-title-first').textContent='In your video,';document.getElementById('film-title-strong').textContent='speak up!';document.getElementById('film-copy').textContent='If you want to say something (present your product, an offer, a price...), speak loudly and clearly.';document.getElementById('film-start-label').textContent='Continue';back.setAttribute('aria-label','Back');start.setAttribute('aria-label','Continue')}back.onclick=()=>emit('back');start.onclick=()=>emit('start')}else{const back=document.getElementById('guide-intro-back'),next=document.getElementById('guide-intro-next');if(en){document.getElementById('guide-title').textContent='Listen before you start filming!';document.getElementById('guide-body').innerHTML='On the next screen, first tap the orange <strong>LISTEN TO THE INSTRUCTIONS</strong> button to understand how to film your item.';next.firstElementChild.textContent='GOT IT, CONTINUE';back.setAttribute('aria-label','Back')}back.onclick=()=>emit('back');next.onclick=()=>emit('next')}})();
++(()=>{'use strict';const q=new URLSearchParams(location.search),en=q.get('lang')==='en',film=!!document.getElementById('film-screen');document.documentElement.lang=en?'en':'fr';const emit=action=>document.dispatchEvent(new CustomEvent('vitrine:avant-tournage-action',{bubbles:true,detail:{screen:film?'parle-fort':'guide-intro',action,language:en?'en':'fr'}}));if(film){const back=document.getElementById('film-intro-back'),start=document.getElementById('film-intro-start');if(en){document.getElementById('film-logo').setAttribute('aria-label','Vitrine Video');document.getElementById('film-eyebrow').textContent='Before filming';document.getElementById('film-footer-note').textContent='A tip for a great video';document.getElementById('film-title-first').textContent='In your video,';document.getElementById('film-title-strong').textContent='speak up!';document.getElementById('film-copy').textContent='If you want to say something (present your product, an offer, a price...), speak loudly and clearly.';document.getElementById('film-start-label').textContent='Start filming';back.setAttribute('aria-label','Back');start.setAttribute('aria-label','Start filming')}back.onclick=()=>emit('back');start.onclick=()=>emit('start')}else{const back=document.getElementById('guide-intro-back'),next=document.getElementById('guide-intro-next');if(en){document.getElementById('guide-title').textContent='Listen before you start filming!';document.getElementById('guide-body').innerHTML='On the next screen, first tap the orange <strong>LISTEN TO THE INSTRUCTIONS</strong> button to understand how to film your item.';next.firstElementChild.textContent='GOT IT, CONTINUE';back.setAttribute('aria-label','Back')}back.onclick=()=>emit('back');next.onclick=()=>emit('next')}})();
+diff --git a/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html b/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html
+index 82e9397..2c731b3 100644
+--- a/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html
++++ b/vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html
+@@ -17,4 +17,4 @@
+ <path d="M488.55,169.86c.78,0,1.55,.01,2.35,.01c.8,0,1.59,0,2.41-.01c1.68,0,3.36,.01,5.04,.01c2.57,0,5.15,0,7.73-.01c1.63,0,3.26,.01,4.88,.01c.78,0,1.55-.01,2.35-.01c5.46,.03,5.46,.03,7.69,1.14c0,4,0,8,0,12c-8,0-16,0-24,0c0,3.3,0,6.6,0,10c1.43-.01,2.86-.02,4.34-.04c1.87,0,3.73-.01,5.6-.02c.94-.01,1.89-.02,2.86-.03c.45,0,.45,0,2.73-.01c.41,0,.41,0,2.52-.01C517,193,517,193,518,194c.1,1.66,.13,3.33,.13,5c0,.45,0,.45,0,2.75C518,204,518,204,517,205c-1.56,.16-3.13,.25-4.69,.32c-.95,.04-1.89,.08-2.86,.12c-1,.04-1.99,.08-3.01,.12c-1,.05-2,.09-3.02,.13c-2.48,.11-4.95,.21-7.42,.31c.14,1.3,.29,2.6,.44,3.94c.08,.73,.16,1.46,.24,2.21C497,214,497,214,498,215c1.69,.15,3.39,.23,5.09,.28c.52,.02,.52,.02,3.12,.11c1.09,.04,2.17,.07,3.29,.11c2.14,.07,4.27,.14,6.41,.22c.95,.03,1.9,.06,2.88,.09C521,216,521,216,522,217c.1,1.66,.13,3.33,.13,5c0,.45,0,.45,0,2.75C522,227,522,227,521,228c-2.81,.09-5.6,.12-8.41,.1c-.84,0-1.68-.01-2.55-.01c-2.7,0-5.4-.01-8.1-.03c-1.83,0-3.65-.01-5.48-.01c-4.49-.01-8.97-.03-13.46-.05c-.88-13.23-1.11-26.43-1.12-39.69c-.01-.84-.01-1.69-.01-2.56c-.01-2.42-.01-4.84,0-7.26c0-.74-.01-1.48-.01-2.25c.03-6.28,.44-6.35,6.69-6.38Z" fill="url(#orange)" />
+ <path d="M397.81,169.88c.4,0,.4,0,2.4,.05c.59,.02,1.18,.05,1.79,.07c1.54,3.94,.4,6.53-.99,10.4c-.22,.62-.45,1.25-.67,1.89c-.73,2.03-1.47,4.06-2.21,6.09c-.51,1.39-1.01,2.79-1.52,4.18C384.76,225.24,384.76,225.24,382,228c-2.12,.2-4.25,.31-6.37,.38c-1.17,.04-2.33,.09-3.53,.14c-3.1-.52-3.1-.52-4.64-2.67c-1.51-2.96-2.75-5.9-3.91-9.01c-.45-1.2-.91-2.4-1.37-3.63c-.48-1.28-.95-2.56-1.43-3.83c-.49-1.31-.98-2.62-1.47-3.92c-.98-2.61-1.95-5.21-2.92-7.81c-1.2-3.22-2.42-6.43-3.64-9.65c-.63-1.68-1.27-3.37-1.91-5.06c-.29-.76-.58-1.52-.88-2.3c-1.29-3.47-1.93-5.89-1.93-9.64c4.67,0,9.33,0,14,0c3.25,6.99,5.84,14.06,8.25,21.38c.36,1.07,.73,2.15,1.1,3.26c.34,1.04,.69,2.07,1.04,3.13c.31,.94,.62,1.87,.94,2.83C374,204,374,204,374,207c.99,0,1.98,0,3,0c.24-1.21,.48-2.42,.73-3.66c1.43-6.4,3.49-12.57,5.58-18.78c.38-1.18,.76-2.36,1.15-3.58c.38-1.13,.76-2.25,1.15-3.41c.34-1.03,.68-2.05,1.03-3.1C388,172,388,172,390.5,170.66c2.56-.68,4.67-.86,7.31-.78Z" fill="url(#orange)" />
+ <path d="M558.75,244c.35,.04,.35,.04,2.13,.21c3.47,.41,6.06,1.15,9.12,2.79c-.53,.01-.53,.01-3.24,.06c-23.62,.45-47.2,1.07-70.76,2.94c-.37,.03-.37,.03-2.22,.17C458.07,253,422.63,258.8,388,268c-1.1,.28-2.19,.57-3.32,.86c-14.51,3.75-28.76,8.02-42.93,12.89c-.68,.23-1.36,.46-2.05,.7c-6.76,2.33-13.44,4.7-19.89,7.8c-3.14,1.3-5.49,1.31-8.81,.75c-3.32-1.83-5.56-3.96-7.06-7.5c.08-3.4,.95-4.84,3.06-7.5c5.39-4.28,11.45-6.14,17.94-8.25c1.18-.39,2.36-.78,3.58-1.18c73.7-23.7,153.38-30.56,230.23-22.57Z" fill="#f01806" />
+-</svg><span class="header-spacer" aria-hidden="true"></span></header><section class="content" aria-labelledby="title"><p class="eyebrow"><span class="eyebrow-dot"></span><span id="film-eyebrow">Avant de filmer</span></p><h1 id="title"><span class="headline-first" id="film-title-first">Dans ta vidéo,</span><span id="film-title-strong">parle fort !</span></h1><div class="visual" aria-hidden="true"><svg class="megaphone" viewBox="0 0 180 180" fill="none"><defs><linearGradient id="horn" x1="30" y1="36" x2="146" y2="122" gradientUnits="userSpaceOnUse"><stop stop-color="#ffad32"/><stop offset="1" stop-color="#f5680b"/></linearGradient><linearGradient id="blue" x1="69" y1="120" x2="95" y2="161" gradientUnits="userSpaceOnUse"><stop stop-color="#2856a7"/><stop offset="1" stop-color="#142f77"/></linearGradient></defs><path d="M57 111L72 149c2 5 8 7 13 5l11-5c5-2 6-7 4-12l-12-28" fill="url(#blue)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 64c-9 0-16 7-16 16v16c0 9 7 16 16 16h24V64H50Z" fill="#ff9221" stroke="#fff" stroke-width="5"/><path d="M73 65 126 40c6-3 13 1 13 8v80c0 7-7 11-13 8l-53-25V65Z" fill="url(#horn)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M87 65l35-16v71l-35-16V65Z" fill="#fff" opacity=".9"/><rect x="128" y="36" width="18" height="104" rx="9" fill="#183c88" stroke="#fff" stroke-width="5"/><path d="M150 70c7 4 7 18 0 22" stroke="#f67c16" stroke-width="6" stroke-linecap="round"/><path d="M156 55c14 7 17 32 2 43" stroke="#f9a12b" stroke-width="5" stroke-linecap="round"/><path d="M44 50l-6-7M53 43l-2-10M36 60l-9-3" stroke="#f2a525" stroke-width="4" stroke-linecap="round"/></svg></div><div class="advice"><span class="advice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M6.5 11.5v.5a5.5 5.5 0 0011 0v-.5M12 17.5V21m-3 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p id="film-copy">Si tu veux dire quelque chose (présenter ton produit, une offre, un prix...), <strong>parle bien fort et clairement.</strong></p></div></section><footer class="footer"><button class="start" id="film-intro-start" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5" width="13" height="14" rx="3" fill="currentColor"/><path d="m17 9 4.5-2.5v11L17 15V9Z" fill="currentColor"/></svg><span id="film-start-label">Continuer</span></button><p id="film-footer-note" class="footer-note">Un conseil pour une vidéo réussie</p></footer></main><script src="avant-tournage.js"></script></body></html>
+\ No newline at end of file
++</svg><span class="header-spacer" aria-hidden="true"></span></header><section class="content" aria-labelledby="title"><p class="eyebrow"><span class="eyebrow-dot"></span><span id="film-eyebrow">Avant de filmer</span></p><h1 id="title"><span class="headline-first" id="film-title-first">Dans ta vidéo,</span><span id="film-title-strong">parle fort !</span></h1><div class="visual" aria-hidden="true"><svg class="megaphone" viewBox="0 0 180 180" fill="none"><defs><linearGradient id="horn" x1="30" y1="36" x2="146" y2="122" gradientUnits="userSpaceOnUse"><stop stop-color="#ffad32"/><stop offset="1" stop-color="#f5680b"/></linearGradient><linearGradient id="blue" x1="69" y1="120" x2="95" y2="161" gradientUnits="userSpaceOnUse"><stop stop-color="#2856a7"/><stop offset="1" stop-color="#142f77"/></linearGradient></defs><path d="M57 111L72 149c2 5 8 7 13 5l11-5c5-2 6-7 4-12l-12-28" fill="url(#blue)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 64c-9 0-16 7-16 16v16c0 9 7 16 16 16h24V64H50Z" fill="#ff9221" stroke="#fff" stroke-width="5"/><path d="M73 65 126 40c6-3 13 1 13 8v80c0 7-7 11-13 8l-53-25V65Z" fill="url(#horn)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M87 65l35-16v71l-35-16V65Z" fill="#fff" opacity=".9"/><rect x="128" y="36" width="18" height="104" rx="9" fill="#183c88" stroke="#fff" stroke-width="5"/><path d="M150 70c7 4 7 18 0 22" stroke="#f67c16" stroke-width="6" stroke-linecap="round"/><path d="M156 55c14 7 17 32 2 43" stroke="#f9a12b" stroke-width="5" stroke-linecap="round"/><path d="M44 50l-6-7M53 43l-2-10M36 60l-9-3" stroke="#f2a525" stroke-width="4" stroke-linecap="round"/></svg></div><div class="advice"><span class="advice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M6.5 11.5v.5a5.5 5.5 0 0011 0v-.5M12 17.5V21m-3 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><p id="film-copy">Si tu veux dire quelque chose (présenter ton produit, une offre, un prix...), <strong>parle bien fort et clairement.</strong></p></div></section><footer class="footer"><button class="start" id="film-intro-start" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5" width="13" height="14" rx="3" fill="currentColor"/><path d="m17 9 4.5-2.5v11L17 15V9Z" fill="currentColor"/></svg><span id="film-start-label">Commencer à filmer</span></button><p id="film-footer-note" class="footer-note">Un conseil pour une vidéo réussie</p></footer></main><script src="avant-tournage.js"></script></body></html>
+\ No newline at end of file
+diff --git a/vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js b/vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js
+index eedefd8..72b353a 100644
+--- a/vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js
++++ b/vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js
+@@ -1 +1 @@
+-(()=>{'use strict';const q=new URLSearchParams(location.search),data=window.vitrineSceneData,byId=id=>document.getElementById(id);const format=q.get('format')||'t1',spec=q.get('specialite')||'coiffeur',lang=q.get('lang')==='en'?'en':'fr',fr=lang==='fr',num=Number(q.get('scene')||1);document.documentElement.lang=lang;const bank=format==='b4'?'commun':format==='b1'&&spec==='estheticienne'?'estheticienne':'coiffeur';const key=format+(format.startsWith('b')?'|'+spec:'');const audioKey=format+(format.startsWith('b')?'|'+bank:'');const videoList=data.videos[key],sceneList=data.scenes[format]?.[lang],audioSrc=data.audios[audioKey]?.[String(num)]?.[lang];if(!Number.isInteger(num)||num<1||num>4||!videoList||!sceneList||!audioSrc){document.body.textContent=fr?'Cette scène est indisponible.':'This scene is unavailable.';return}const model={format,specialty:format.startsWith('b')?spec:null,language:lang,scene:num};const video=byId('guide-scene-video'),audio=byId('guide-audio'),toggle=byId('guide-audio-toggle'),transport=byId('guide-audio-transport'),seek=byId('guide-audio-seek'),err=byId('audio-error');byId('scene-number').textContent='';byId('guide-example-label').textContent=fr?'VIDÉO D’EXEMPLE':'EXAMPLE VIDEO';byId('flow-back').setAttribute('aria-label',fr?'Retour':'Back');byId('start-label').textContent=fr?'CONTINUER':'CONTINUE';const sourceVideo=videoList[num-1];video.poster=sourceVideo.replace(/\.mp4$/,'.jpg');video.addEventListener('error',()=>{if(!video.dataset.fallback){video.dataset.fallback='webm';video.src=sourceVideo.replace(/\.mp4$/,'.webm');video.load();video.play().catch(()=>{})}});video.src=sourceVideo;video.setAttribute('aria-label',(fr?'Vidéo de démonstration de la scène ':'Demonstration video for scene ')+num+': '+sceneList[num-1].title);audio.src=audioSrc;seek.setAttribute('aria-label',fr?'Position dans le conseil audio':'Position in the audio guide');byId('guide-audio-back').setAttribute('aria-label',fr?'Reculer de dix secondes':'Back ten seconds');byId('guide-audio-forward').setAttribute('aria-label',fr?'Avancer de dix secondes':'Forward ten seconds');const time=x=>{if(!Number.isFinite(x))return '0:00';return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};function update(){const playing=!audio.paused;toggle.classList.toggle('is-playing',playing);toggle.setAttribute('aria-pressed',String(playing));byId('audio-icon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');byId('guide-audio-label').textContent=playing?(fr?'METTRE EN PAUSE':'PAUSE'):(fr?'ÉCOUTER LES CONSIGNES':'LISTEN TO THE INSTRUCTIONS');byId('guide-audio-current').textContent=time(audio.currentTime);byId('guide-audio-duration').textContent=time(audio.duration);seek.value=Number.isFinite(audio.duration)&&audio.duration?Math.round(audio.currentTime/audio.duration*1000):0}toggle.onclick=async()=>{err.hidden=true;transport.hidden=false;if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){err.textContent=fr?"Impossible de lire l’audio sur cet appareil.":'Audio could not be played on this device.';err.hidden=false;update()}};['play','pause','ended','durationchange','timeupdate','loadedmetadata'].forEach(e=>audio.addEventListener(e,update));audio.addEventListener('error',()=>{err.textContent=fr?"Impossible de charger le conseil audio.":'The audio guide could not be loaded.';err.hidden=false});seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=(Number(seek.value)/1000)*audio.duration};byId('guide-audio-back').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.max(0,audio.currentTime-10)};byId('guide-audio-forward').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+10)};function action(name){audio.pause();video.pause();window.dispatchEvent(new CustomEvent('vitrine:scene-action',{detail:{...model,action:name}}))}byId('flow-back').onclick=()=>action('back');byId('flow-start').onclick=()=>action('start-filming');window.addEventListener('pagehide',()=>{audio.pause();video.pause()});update()})();
++(()=>{'use strict';const q=new URLSearchParams(location.search),data=window.vitrineSceneData,byId=id=>document.getElementById(id);const format=q.get('format')||'t1',spec=q.get('specialite')||'coiffeur',lang=q.get('lang')==='en'?'en':'fr',fr=lang==='fr',num=Number(q.get('scene')||1);document.documentElement.lang=lang;const bank=format==='b4'?'commun':format==='b1'&&spec==='estheticienne'?'estheticienne':'coiffeur';const key=format+(format.startsWith('b')?'|'+spec:'');const audioKey=format+(format.startsWith('b')?'|'+bank:'');const videoList=data.videos[key],sceneList=data.scenes[format]?.[lang],audioSrc=data.audios[audioKey]?.[String(num)]?.[lang];if(!Number.isInteger(num)||num<1||num>4||!videoList||!sceneList||!audioSrc){document.body.textContent=fr?'Cette scène est indisponible.':'This scene is unavailable.';return}const model={format,specialty:format.startsWith('b')?spec:null,language:lang,scene:num};const video=byId('guide-scene-video'),audio=byId('guide-audio'),toggle=byId('guide-audio-toggle'),transport=byId('guide-audio-transport'),seek=byId('guide-audio-seek'),err=byId('audio-error');byId('scene-number').textContent='';byId('guide-example-label').textContent=fr?'VIDÉO D’EXEMPLE':'EXAMPLE VIDEO';byId('flow-back').setAttribute('aria-label',fr?'Retour':'Back');byId('start-label').textContent=fr?'COMMENCER À FILMER':'START FILMING';const sourceVideo=videoList[num-1];video.poster=sourceVideo.replace(/\.mp4$/,'.jpg');video.addEventListener('error',()=>{if(!video.dataset.fallback){video.dataset.fallback='webm';video.src=sourceVideo.replace(/\.mp4$/,'.webm');video.load();video.play().catch(()=>{})}});video.src=sourceVideo;video.setAttribute('aria-label',(fr?'Vidéo de démonstration de la scène ':'Demonstration video for scene ')+num+': '+sceneList[num-1].title);audio.src=audioSrc;seek.setAttribute('aria-label',fr?'Position dans le conseil audio':'Position in the audio guide');byId('guide-audio-back').setAttribute('aria-label',fr?'Reculer de dix secondes':'Back ten seconds');byId('guide-audio-forward').setAttribute('aria-label',fr?'Avancer de dix secondes':'Forward ten seconds');const time=x=>{if(!Number.isFinite(x))return '0:00';return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};function update(){const playing=!audio.paused;toggle.classList.toggle('is-playing',playing);toggle.setAttribute('aria-pressed',String(playing));byId('audio-icon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');byId('guide-audio-label').textContent=playing?(fr?'METTRE EN PAUSE':'PAUSE'):(fr?'ÉCOUTER LES CONSIGNES':'LISTEN TO THE INSTRUCTIONS');byId('guide-audio-current').textContent=time(audio.currentTime);byId('guide-audio-duration').textContent=time(audio.duration);seek.value=Number.isFinite(audio.duration)&&audio.duration?Math.round(audio.currentTime/audio.duration*1000):0}toggle.onclick=async()=>{err.hidden=true;transport.hidden=false;if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){err.textContent=fr?"Impossible de lire l’audio sur cet appareil.":'Audio could not be played on this device.';err.hidden=false;update()}};['play','pause','ended','durationchange','timeupdate','loadedmetadata'].forEach(e=>audio.addEventListener(e,update));audio.addEventListener('error',()=>{err.textContent=fr?"Impossible de charger le conseil audio.":'The audio guide could not be loaded.';err.hidden=false});seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=(Number(seek.value)/1000)*audio.duration};byId('guide-audio-back').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.max(0,audio.currentTime-10)};byId('guide-audio-forward').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+10)};function action(name){audio.pause();video.pause();window.dispatchEvent(new CustomEvent('vitrine:scene-action',{detail:{...model,action:name}}))}byId('flow-back').onclick=()=>action('back');byId('flow-start').onclick=()=>action('start-filming');window.addEventListener('pagehide',()=>{audio.pause();video.pause()});update()})();
+diff --git a/work-evidence/TESTS-PARCOURS-COMMENCER-FILMER.log b/work-evidence/TESTS-PARCOURS-COMMENCER-FILMER.log
+new file mode 100644
+index 0000000..70be1fc
+--- /dev/null
++++ b/work-evidence/TESTS-PARCOURS-COMMENCER-FILMER.log
+@@ -0,0 +1,32 @@
++=== Ordre demandé et corrélation caméra ===
++PASS 8 parcours FR/EN : exemple → Parle fort → une demande caméra corrélée, retours même scène, audio conservé, pas de caméra anticipée. Hôte simulé.
++=== Continuité prises ===
++PASS continuity simulation: 4 captures, review-before-accept, ordered render, document replacement, retake, review back, sparse/invalid restore, session isolation and verified completion cleanup.
++=== Retours et alignement ===
++PASS 42 navigateur Chromium simulé : retours comparés, dialogue, 4 scènes et 4 tailles. Ni WebView ni Android.
++=== Onze formulaires et conservation ===
++PASS 11 parcours formulaires Chromium : saisie, consignes, exemple scène 1, Parle fort, retours et conservation ; hôte simulé.
++=== Audio scène 1 ===
++PASS 4 lectures MP3 réelles en Chromium headless : lecture, pause, reprise, fin et nouvelle écoute. Pas de validation sonore humaine ni Android.
++=== Résultat et chemins ===
++PASS résultat : erreur sans URI/chemin brut et réessai rendu corrélé (hôte simulé).
++=== Intégration front-end ===
++PASS 31 contrôles front-end (11 formulaires, Parle fort, 17 identifiants marchands, 2 aliases historiques sans deviner la spécialité). Pas de test Android.
++=== Contrat sources ===
++
++> vitrine-video-quality-tests@1.0.0 test:v17-phase1
++> node tools/test_v17_phase1.js
++
++PASS Lot 17 original source execution contract: 15 hashes, 16 dependencies, six official source documents plus the full Lot 17 runtime.
++=== Aperçu navigateur ===
++PASS aperçu navigateur identifié : navigation, demande caméra refusée, aucun succès natif inventé.
++=== Reproduction Retour système précoce (NON CONFORME) ===
++FENÊTRE REPRODUITE : etapes/index.html?ecran=accueil&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
++FENÊTRE REPRODUITE : scenes/guide.html?format=t1&scene=1&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
++NON CONFORME : le retour Android ne peut pas être garanti avant le premier JavaScript sans adaptation de la gestion native.
++=== git diff --check ===
++=== Revue audio ===
++PASS prévisualisation : exclusivité vidéo/audio et retour visible (états média simulés).
++=== Pass simulé ===
++PASS Pass : double activation, callbacks non corrélés, annulation, erreur, réessai (simulation JS, aucun paiement).
++=== Vérification fichiers ===
+-- 
+2.47.3
+

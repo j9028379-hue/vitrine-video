@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Central public GitHub reference for the V17 browser maquette; original Drive archives are not modified or copied into Git.",
+  "audit_clock": "2026-11-25 UTC",
+  "drive_ordering_note": "Drive returned modifiedTime values on 2026-12-21, which are later than the session clock. The source ordering below follows Drive metadata and is flagged as an anomaly rather than treated as a local clock fact.",
+  "selected_sources": [
+    {
+      "role": "latest_frontend_delivery",
+      "name": "LOT17-TRANSMISSION-FRONTEND-AVEC-RESERVES.zip",
+      "drive_file_id": "1BfjYwyuUvdIoVxZIO2Sq-yG-TqYpq2Mj",
+      "modified_time_from_drive": "2026-12-21T22:13:56.107Z",
+      "size": 6127015,
+      "md5": "c0aac74414a0cda0e246145dadfe4961",
+      "sha256": "d5c3047a6bd1fd50d1f4a0f4ce540d356ea5feb523d3a231abdc0e9de4fade97",
+      "archive_file_count": 97,
+      "v17_source_file_count": 47,
+      "description": "Front-end transmission, patches, tests and reports; explicitly says it does not contain all media."
+    },
+    {
+      "role": "complete_prior_media_backup",
+      "name": "MISE-A-JOUR-LOT17-MAQUETTE-COMPLETE.zip",
+      "drive_file_id": "14De0JO1IyNl5H4yD8Xt85zn294-bBnzI",
+      "modified_time_from_drive": "2026-12-21T21:13:42.449Z",
+      "size": 80027127,
+      "md5": "871eb848d9da2d3e0d48a3558f97f8dc",
+      "sha256": "c52e6b3ca2ad6c3cd81bd91b95c74805a0a23fcf8aa3f49d66198166ca3b5fe6",
+      "archive_file_count": 440,
+      "v17_site_file_count": 431,
+      "description": "Complete V17 update with validated media retained; browser preview only."
+    }
+  ],
+  "merge": {
+    "base": "complete_prior_media_backup",
+    "overlay": "latest_frontend_delivery",
+    "base_site_files": 431,
+    "overlay_source_files": 47,
+    "overlay_identical_files": 43,
+    "overlay_changed_files": 4,
+    "overlay_new_files": 0,
+    "base_only_files": 384,
+    "changed_paths": [
+      "android-v17-bridge.js",
+      "avant-tournage/avant-tournage.js",
+      "avant-tournage/parle-fort.html",
+      "scenes/guide.js"
+    ]
+  },
+  "originals_preserved": {
+    "drive_archives_modified": false,
+    "drive_archives_published_as_zip": false,
+    "repository_existing_v17_overwritten": false,
+    "android_architecture_modified": false,
+    "kotlin_modified": false,
+    "android_build_executed": false,
+    "apk_generated": false
+  },
+  "publication_scope": {
+    "site_snapshot_published": true,
+    "latest_source_subset_published": true,
+    "delivery_docs_tests_published": true,
+    "full_zip_containers_published": false,
+    "apk_or_android_source_published": false,
+    "secrets_published": false,
+    "other_drive_projects_or_private_media_published": false,
+    "rights_basis": "owner-provided V17 delivery plus preserved in-archive flag licence; independent legal rights verification remains outside this coding operation"
+  },
+  "missing_or_unresolved": {
+    "site_direct_reference_paths": [
+      {
+        "source": "previsualisation/index.html",
+        "reference": "../sommaire.html",
+        "resolved": "sommaire.html",
+        "exists": false
+      },
+      {
+        "source": "scenes/index.html",
+        "reference": "../sommaire.html",
+        "resolved": "sommaire.html",
+        "exists": false
+      }
+    ],
+    "native_host_and_android_engine": [
+      "Android host, CameraX, Media3/render engine, Kotlin and APK are not part of the browser maquette archives and are intentionally not copied."
+    ],
+    "unpublished_archive_containers": [
+      "LOT17-TRANSMISSION-FRONTEND-AVEC-RESERVES.zip",
+      "MISE-A-JOUR-LOT17-MAQUETTE-COMPLETE.zip",
+      "nested LOT17-PARCOURS-FILMER-AVEC-RESERVES.zip"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+MISE À JOUR LOT 17 — MAQUETTE WEB COMPLÈTE
+
+Cette archive contient les fichiers exacts de la maquette V17 issue du commit local 786b330579c6037301cdcb5538766dee56b15110, y compris ses images, vidéos et voix associées, ainsi que les documents de suivi et le serveur de prévisualisation. Aucune voix ni aucun média n'a été modifié.
+
+Pour la voir : décompresser l'archive ; avec Node.js installé, lancer depuis le dossier décompressé : node tools/v17_preview_server.cjs ; ouvrir http://127.0.0.1:4250/. C'est un aperçu navigateur et non une application Android : il ne produit ni capture CameraX ni rendu, paiement, sauvegarde ou partage réels.
+
+Cette archive ne contient pas l'intégralité du dépôt Android ni ses moteurs. Le patch d'intégration et les preuves détaillées sont disponibles séparément dans LOT17-INTEGRATION-FRONTEND-AVEC-RESERVES.zip. Le compteur de scène natif n'a pas été modifié.

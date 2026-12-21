@@ -1,0 +1,12 @@
+.world{display:grid;place-items:center;background:#fff3df;border-radius:20px;width:64px;height:64px;margin:2px auto 8px;font-size:34px}.content h1{margin:6px 0}.content>p{font-size:15px;line-height:1.35;color:#5c6b91}.region{text-align:left;margin-top:17px}.region h2{font-size:14px;color:#50628b;margin:0 4px 7px}.country-list{display:grid;gap:7px}.country{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1.5px solid #dfe6f5;border-radius:15px;color:#101e59;font-size:16px;font-weight:750;text-align:left;cursor:pointer}.country:hover,.country:focus-visible{border-color:#fa8200;background:#fffaf2;outline:none}.flag{font-size:25px;line-height:1}.next-arrow{margin-left:auto;color:#f07800;font-size:22px}
+
+.world svg{width:38px;height:38px;fill:none;stroke:#f07800;stroke-width:2;stroke-linecap:round}.flag{display:grid;place-items:center;width:32px;height:32px;background:#f0f4ff;border-radius:50%}.flag svg{width:21px;height:21px;fill:none;stroke:#2c509f;stroke-width:1.6}
+
+/* Drapeaux intégrés localement : pas de police emoji ni de réseau requis. */
+.flag{width:44px;height:34px;flex:none;border-radius:5px;background:#fff;overflow:hidden;box-shadow:0 1px 4px #10245222}
+.flag img{display:block;width:100%;height:100%;object-fit:cover}
+.country{min-height:58px}
+/* V17 : ne pas imposer la largeur intrinsèque d'un nom de pays. */
+.country-list{grid-template-columns:minmax(0,1fr)}
+.country{min-width:0;gap:clamp(4px,2vw,12px);padding-inline:clamp(6px,3vw,14px)}
+.country>span:not(.flag):not(.next-arrow){min-width:0;overflow-wrap:anywhere}

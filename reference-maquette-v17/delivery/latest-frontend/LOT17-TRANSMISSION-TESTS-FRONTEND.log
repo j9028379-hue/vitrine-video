@@ -1,0 +1,17 @@
+=== Verification syntaxique des scripts disponibles ===
+PASS 17 scripts V17
+=== Continuité des identifiants : jsdom ===
+PASS continuity simulation: 4 captures, review-before-accept, ordered render, document replacement, retake, review back, sparse/invalid restore, session isolation and verified completion cleanup.
+=== Formulaires et intégration : jsdom ===
+PASS 31 contrôles front-end (11 formulaires, Parle fort, 17 identifiants marchands, 2 aliases historiques sans deviner la spécialité). Pas de test Android.
+=== Résultat et erreurs : jsdom ===
+PASS résultat : erreur sans URI/chemin brut et réessai rendu corrélé (hôte simulé).
+=== Revue audio : simulation ===
+PASS prévisualisation : exclusivité vidéo/audio et retour visible (états média simulés).
+=== Pass : simulation ===
+PASS Pass : double activation, callbacks non corrélés, annulation, erreur, réessai (simulation JS, aucun paiement).
+=== Limites de cet environnement ===
+WebView et Android non testés ; compilation, Gradle, APK et modifications Kotlin non effectués.
+Dépôt Git absent de la copie courante et médias incomplets ; aucune reconstruction ou suppression.
+=== Correspondance du patch post-786b330 ===
+PASS patch post-786b330 en vérification inverse sur les fichiers disponibles (sans dépôt Git).

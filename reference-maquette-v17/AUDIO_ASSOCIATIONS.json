@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.0.0",
+  "source": "site/scenes/donnees-scenes.js",
+  "qualification": "static path association; no claim of native playback",
+  "scene_audio": {
+    "t1": {
+      "1": {
+        "fr": "assets/audio/scene1-guide.mp3",
+        "en": "assets/audio/en/scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/scene2-guide.mp3",
+        "en": "assets/audio/en/scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/scene3-guide.mp3",
+        "en": "assets/audio/en/scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/scene4-guide.mp3",
+        "en": "assets/audio/en/scene4-guide.mp3"
+      }
+    },
+    "t2": {
+      "1": {
+        "fr": "assets/audio/t2-scene1-guide.mp3",
+        "en": "assets/audio/en/t2-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/t2-scene2-guide.mp3",
+        "en": "assets/audio/en/t2-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/t2-scene3-guide.mp3",
+        "en": "assets/audio/en/t2-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/t2-scene4-guide.mp3",
+        "en": "assets/audio/en/t2-scene4-guide.mp3"
+      }
+    },
+    "t3": {
+      "1": {
+        "fr": "assets/audio/t3-scene1-guide.mp3",
+        "en": "assets/audio/en/t3-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/t3-scene2-guide.mp3",
+        "en": "assets/audio/en/t3-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/t3-scene3-guide.mp3",
+        "en": "assets/audio/en/t3-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/t3-scene4-guide.mp3",
+        "en": "assets/audio/en/t3-scene4-guide.mp3"
+      }
+    },
+    "t4": {
+      "1": {
+        "fr": "assets/audio/t4-scene1-guide.mp3",
+        "en": "assets/audio/en/t4-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/t4-scene2-guide.mp3",
+        "en": "assets/audio/en/t4-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/t4-scene3-guide.mp3",
+        "en": "assets/audio/en/t4-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/t4-scene4-guide.mp3",
+        "en": "assets/audio/en/t4-scene4-guide.mp3"
+      }
+    },
+    "r1": {
+      "1": {
+        "fr": "assets/audio/r1-scene1-guide.mp3",
+        "en": "assets/audio/en/r1-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/r1-scene2-guide.mp3",
+        "en": "assets/audio/en/r1-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/r1-scene3-guide.mp3",
+        "en": "assets/audio/en/r1-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/r1-scene4-guide.mp3",
+        "en": "assets/audio/en/r1-scene4-guide.mp3"
+      }
+    },
+    "r2": {
+      "1": {
+        "fr": "assets/audio/r2-scene1-guide.mp3",
+        "en": "assets/audio/en/r2-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/r2-scene2-guide.mp3",
+        "en": "assets/audio/en/r2-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/r2-scene3-guide.mp3",
+        "en": "assets/audio/en/r2-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/r2-scene4-guide.mp3",
+        "en": "assets/audio/en/r2-scene4-guide.mp3"
+      }
+    },
+    "r3": {
+      "1": {
+        "fr": "assets/audio/r3-scene1-guide.mp3",
+        "en": "assets/audio/en/r3-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/r3-scene2-guide.mp3",
+        "en": "assets/audio/en/r3-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/r3-scene3-guide.mp3",
+        "en": "assets/audio/en/r3-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/r3-scene4-guide.mp3",
+        "en": "assets/audio/en/r3-scene4-guide.mp3"
+      }
+    },
+    "r4": {
+      "1": {
+        "fr": "assets/audio/r4-scene1-guide.mp3",
+        "en": "assets/audio/en/r4-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/r4-scene2-guide.mp3",
+        "en": "assets/audio/en/r4-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/r4-scene3-guide.mp3",
+        "en": "assets/audio/en/r4-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/r4-scene4-guide.mp3",
+        "en": "assets/audio/en/r4-scene4-guide.mp3"
+      }
+    },
+    "b1|coiffeur": {
+      "1": {
+        "fr": "assets/audio/b1-coiffeur-scene1-guide.mp3",
+        "en": "assets/audio/en/b1-coiffeur-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/b1-coiffeur-scene2-guide.mp3",
+        "en": "assets/audio/en/b1-coiffeur-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/b1-coiffeur-scene3-guide.mp3",
+        "en": "assets/audio/en/b1-coiffeur-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/b1-coiffeur-scene4-guide.mp3",
+        "en": "assets/audio/en/b1-coiffeur-scene4-guide.mp3"
+      }
+    },
+    "b1|estheticienne": {
+      "1": {
+        "fr": "assets/audio/b1-estheticienne-scene1-guide.mp3",
+        "en": "assets/audio/en/b1-estheticienne-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/b1-estheticienne-scene2-guide.mp3",
+        "en": "assets/audio/en/b1-estheticienne-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/b1-estheticienne-scene3-guide.mp3",
+        "en": "assets/audio/en/b1-estheticienne-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/b1-estheticienne-scene4-guide.mp3",
+        "en": "assets/audio/en/b1-estheticienne-scene4-guide.mp3"
+      }
+    },
+    "b2|coiffeur": {
+      "1": {
+        "fr": "assets/audio/b2-coiffeur-scene1-guide.mp3",
+        "en": "assets/audio/en/b2-coiffeur-scene1-guide.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/b2-coiffeur-scene2-guide.mp3",
+        "en": "assets/audio/en/b2-coiffeur-scene2-guide.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/b2-coiffeur-scene3-guide.mp3",
+        "en": "assets/audio/en/b2-coiffeur-scene3-guide.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/b2-coiffeur-scene4-guide.mp3",
+        "en": "assets/audio/en/b2-coiffeur-scene4-guide.mp3"
+      }
+    },
+    "b4|commun": {
+      "1": {
+        "fr": "assets/audio/b4-commun-scene1-guide-v2.mp3",
+        "en": "assets/audio/en/b4-commun-scene1-guide-v2.mp3"
+      },
+      "2": {
+        "fr": "assets/audio/b4-commun-scene2-guide-v2.mp3",
+        "en": "assets/audio/en/b4-commun-scene2-guide-v2.mp3"
+      },
+      "3": {
+        "fr": "assets/audio/b4-commun-scene3-guide-v2.mp3",
+        "en": "assets/audio/en/b4-commun-scene3-guide-v2.mp3"
+      },
+      "4": {
+        "fr": "assets/audio/b4-commun-scene4-guide-v2.mp3",
+        "en": "assets/audio/en/b4-commun-scene4-guide-v2.mp3"
+      }
+    }
+  },
+  "scene_video": {
+    "t1": [
+      "assets/video/scenes/commerce_general/T1/S1.mp4",
+      "assets/video/scenes/commerce_general/T1/S2.mp4",
+      "assets/video/scenes/commerce_general/T1/S3.mp4",
+      "assets/video/scenes/commerce_general/T1/S1.mp4"
+    ],
+    "t2": [
+      "assets/video/scenes/commerce_general/T2/S1.mp4",
+      "assets/video/scenes/commerce_general/T2/S2.mp4",
+      "assets/video/scenes/commerce_general/T2/S3.mp4",
+      "assets/video/scenes/commerce_general/T2/S1.mp4"
+    ],
+    "t3": [
+      "assets/video/scenes/commerce_general/T3/S1.mp4",
+      "assets/video/scenes/commerce_general/T3/S2.mp4",
+      "assets/video/scenes/commerce_general/T3/S3.mp4",
+      "assets/video/scenes/commerce_general/T3/S1.mp4"
+    ],
+    "t4": [
+      "assets/video/scenes/commerce_general/T4/S1.mp4",
+      "assets/video/scenes/commerce_general/T4/S2.mp4",
+      "assets/video/scenes/commerce_general/T4/S3.mp4",
+      "assets/video/scenes/commerce_general/T4/S1.mp4"
+    ],
+    "b1|coiffeur": [
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S4.mp4"
+    ],
+    "b1|coiffeuse": [
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T1/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T1/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T1/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T1/S4.mp4"
+    ],
+    "b1|estheticienne": [
+      "assets/video/scenes/coiffure_beaute/estheticienne/T1/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T1/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T1/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T1/S4.mp4"
+    ],
+    "b2|coiffeur": [
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.mp4"
+    ],
+    "b2|coiffeuse": [
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.mp4"
+    ],
+    "b2|estheticienne": [
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.mp4"
+    ],
+    "b4|coiffeur": [
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.mp4"
+    ],
+    "b4|coiffeuse": [
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.mp4"
+    ],
+    "b4|estheticienne": [
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.mp4",
+      "assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.mp4"
+    ],
+    "r1": [
+      "assets/video/scenes/restauration/T1/S1.mp4",
+      "assets/video/scenes/restauration/T1/S1.mp4",
+      "assets/video/scenes/restauration/T1/S3.mp4",
+      "assets/video/scenes/restauration/T1/S4.mp4"
+    ],
+    "r2": [
+      "assets/video/scenes/restauration/T2/S1.mp4",
+      "assets/video/scenes/restauration/T2/S2.mp4",
+      "assets/video/scenes/restauration/T2/S3.mp4",
+      "assets/video/scenes/restauration/T2/S4.mp4"
+    ],
+    "r3": [
+      "assets/video/scenes/restauration/T3/S1.mp4",
+      "assets/video/scenes/restauration/T3/S2.mp4",
+      "assets/video/scenes/restauration/T3/S3.mp4",
+      "assets/video/scenes/restauration/T3/S4.mp4"
+    ],
+    "r4": [
+      "assets/video/scenes/restauration/T4/S1.mp4",
+      "assets/video/scenes/restauration/T4/S2.mp4",
+      "assets/video/scenes/restauration/T4/S1.mp4",
+      "assets/video/scenes/restauration/T4/S4.mp4"
+    ]
+  },
+  "official_ui_audio": [
+    {
+      "role": "accueil FR",
+      "path": "site/etapes/assets/vo-accueil-presentation.mp3",
+      "loader": "site/etapes/etapes.js"
+    },
+    {
+      "role": "accueil EN",
+      "path": "site/etapes/assets/vo-accueil-presentation-en.mp3",
+      "loader": "site/etapes/etapes.js"
+    },
+    {
+      "role": "récapitulatif S1 FR",
+      "path": "site/previsualisation/audio/vo-recap-scene1.mp3",
+      "loader": "site/previsualisation/vue.js"
+    },
+    {
+      "role": "récapitulatif S1 EN",
+      "path": "site/previsualisation/audio/en/vo-recap-scene1.mp3",
+      "loader": "site/previsualisation/vue.js"
+    }
+  ],
+  "other_ui_audio_families": [
+    {
+      "family": "presentations",
+      "loader": "site/presentations/presentation.js",
+      "directory": "site/presentations/assets/"
+    },
+    {
+      "family": "modèles Écoute bien",
+      "loader": "site/preview.js",
+      "directory": "site/assets/audio/{fr,en}/"
+    },
+    {
+      "family": "pass",
+      "loader": "site/pass/pass.js",
+      "directory": "site/pass/assets/{fr,en}/"
+    },
+    {
+      "family": "étapes / abonnement",
+      "loader": "site/etapes/etapes.js",
+      "directory": "site/etapes/assets/"
+    }
+  ],
+  "verification": {
+    "all_literal_scene_audio_video_paths_exist": true,
+    "all_official_ui_audio_paths_exist": true,
+    "all_declared_association_paths_exist": true,
+    "missing_paths": []
+  }
+}

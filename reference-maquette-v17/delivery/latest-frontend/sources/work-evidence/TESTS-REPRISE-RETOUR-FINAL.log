@@ -1,0 +1,18 @@
+=== Continuité des quatre identifiants ===
+PASS continuity simulation: 4 captures, review-before-accept, ordered render, document replacement, retake, review back, sparse/invalid restore, session isolation and verified completion cleanup.
+=== Retours et alignement des quatre scènes ===
+PASS 42 navigateur Chromium simulé : retours comparés, dialogue, 4 scènes et 4 tailles. Ni WebView ni Android.
+=== Écoute scène 1 ===
+PASS 4 lectures MP3 réelles en Chromium headless : lecture, pause, reprise, fin et nouvelle écoute. Pas de validation sonore humaine ni Android.
+=== Résultat, masquage erreurs et réessai ===
+PASS résultat : erreur sans URI/chemin brut et réessai rendu corrélé (hôte simulé).
+=== Contrat des fichiers et médias sources ===
+
+> vitrine-video-quality-tests@1.0.0 test:v17-phase1
+> node tools/test_v17_phase1.js
+
+PASS Lot 17 original source execution contract: 15 hashes, 16 dependencies, six official source documents plus the full Lot 17 runtime.
+=== Vérification des différences ===
+FENÊTRE REPRODUITE : etapes/index.html?ecran=accueil&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
+FENÊTRE REPRODUITE : scenes/guide.html?format=t1&scene=1&lang=fr — avant bridge EXIT_APP, après bridge HANDLED.
+NON CONFORME : le retour Android ne peut pas être garanti avant le premier JavaScript sans adaptation de la gestion native.

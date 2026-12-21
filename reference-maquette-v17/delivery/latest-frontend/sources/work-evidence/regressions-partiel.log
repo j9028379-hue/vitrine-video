@@ -1,0 +1,8 @@
+PASS Aucun écrasement des réponses au démarrage hors formulaire
+PASS Restauration COMMERCE-T3
+PASS Restauration RESTAURATION-T5
+PASS Restauration BEAUTE-COIFFEUR-T4
+FAIL: Expected values to be strictly equal:
+
+0 !== 1
+ Projection des prises entre documents

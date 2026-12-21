@@ -1,0 +1,22 @@
+:root{font-family:Arial,Helvetica,sans-serif;color:#081458;background:#f3f3f3}*{box-sizing:border-box}body{margin:0}.screen{width:100%;max-width:480px;min-height:100vh;min-height:100svh;margin:auto;background:white;display:flex;flex-direction:column;overflow:hidden}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.header{height:clamp(70px,20vw,96px);position:relative;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}.header__corner{position:absolute;top:0;height:100%;width:28%;z-index:0}.header__corner--left{left:0;background:linear-gradient(140deg,#001375 0 33%,#ffab00 34% 49%,transparent 50%);clip-path:polygon(0 0,100% 0,0 100%)}.header__corner--right{right:0;background:linear-gradient(145deg,#ffc100,#ff3c00);clip-path:polygon(30% 0,100% 0,100% 100%)}.brand{position:relative;width:43%;max-width:194px;max-height:90%;object-fit:contain;mix-blend-mode:multiply;clip-path:polygon(19% 0,81% 0,100% 32%,100% 100%,0 100%,0 32%)}.back{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:white;color:#00175e;box-shadow:0 3px 12px #0002;display:grid;place-items:center}.back svg{width:25px;fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.hero{width:100%;line-height:0;background:#e8e8e8}.hero img{width:100%;height:auto;display:block}.actions{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vw,13px);background:#f8f7f4;padding:0 18px 12px;margin-top:-1px}.arrows{height:clamp(23px,7vw,34px);margin-top:-1px;width:48%;display:flex;justify-content:center}.arrows svg{height:100%;width:100%;fill:#ed160d;stroke:#fff;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #0007)}.audio-slot{width:100%;max-width:410px;height:clamp(52px,14vw,67px)}.listen{width:100%;height:100%;border:4px solid white;box-shadow:0 0 0 2px #ff8100,0 3px 6px #0005;border-radius:999px;background:linear-gradient(#ffae00 0%,#ff7000 46%,#ef2200 100%);color:white;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-style:italic;font-size:clamp(25px,8vw,36px);cursor:pointer}.listen svg{width:clamp(28px,10vw,42px);height:clamp(28px,10vw,42px)}audio{width:100%;height:100%;border-radius:999px;background:#f1f3f4}audio[hidden]{display:none}.next{width:74%;max-width:285px;min-height:45px;border:3px solid #00219c;border-radius:999px;background:#fff;color:#071557;font-size:clamp(24px,7vw,32px);font-style:italic;font-weight:900;box-shadow:0 2px 4px #0004;cursor:pointer}.next span{font-style:normal;color:#0644df}.notice{font-size:13px;line-height:1.35;margin:0;text-align:center;color:#192550}.notice[hidden]{display:none}.bottom-wave{margin-top:auto;line-height:0;background:#f8f7f4;padding-bottom:env(safe-area-inset-bottom)}.bottom-wave svg{display:block;width:100%;height:clamp(25px,7vw,38px)}button:focus-visible,audio:focus-visible{outline:3px solid #005dff;outline-offset:3px}@media (min-width:481px){.screen{box-shadow:0 4px 25px #0002}}@media (max-height:650px){.actions{gap:6px}.bottom-wave svg{height:20px}.arrows{height:22px}}
+
+.listen[hidden]{display:none}
+.brand{mix-blend-mode:normal;clip-path:none;width:43%;max-height:94%}
+
+/* Spécialité non renseignée : ne pas sélectionner silencieusement une voix Beauté. */
+.listen:disabled{opacity:.6;cursor:not-allowed}
+/* Présentation de format en paysage : visuel proportionnel et commandes visibles. */
+@media (max-height:800px) and (min-aspect-ratio:4/3){
+ .screen{max-width:none;height:100dvh;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,1fr);grid-template-rows:64px minmax(0,1fr);overflow:auto}
+ .header{grid-column:1/-1;grid-row:1;height:64px}
+ .brand{width:auto;height:94%;max-width:43%}
+ .hero{grid-column:1;grid-row:2;min-height:0;height:100%;background:#f8f7f4}
+ .hero img{width:100%;height:100%;object-fit:contain}
+ .actions{grid-column:2;grid-row:2;min-height:0;justify-content:center;padding:8px 16px;gap:8px}
+ .audio-slot{height:55px}.next{min-height:48px}.bottom-wave{display:none}
+}
+
+/* Petit portrait : limiter seulement la hauteur du visuel, sans déformation. */
+@media (max-height:600px) and (orientation:portrait){
+ .hero img{max-height:calc(100svh - 235px);object-fit:contain}
+}
