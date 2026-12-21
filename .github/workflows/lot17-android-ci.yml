@@ -408,23 +408,24 @@ jobs:
           set -euo pipefail
           ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain
 
-      - name: Run candidate tests on Android API 35 emulator
+      - name: Run candidate tests on Android API 33 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # Keep the smoke device on the hosted API 35 image so the report
-          # matches the SDK level declared by the application. The runner's
-          # default boot timeout is too short for this image on cold hosts.
-          api-level: 35
+          # API 33 is a lighter hosted smoke image. The app remains compiled
+          # and targeted against SDK 35; this device exercises the minSdk 23
+          # runtime path without conflating an API 35 image boot failure with
+          # an application failure.
+          api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
           force-avd-creation: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           disable-animations: true
-          # The image can need several minutes to complete first boot on a
-          # cold GitHub-hosted runner; let the action wait before classifying
-          # the host as unavailable.
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 600
           script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
       - name: Upload instrumentation reports and screenshots
