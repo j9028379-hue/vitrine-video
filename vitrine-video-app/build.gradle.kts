@@ -48,6 +48,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            testProguardFiles("proguard-rules-androidTest.pro")
         }
         create("candidate") {
             initWith(getByName("release"))
