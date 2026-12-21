@@ -33,6 +33,13 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The founder QA Candidate and its x86_64 emulator smoke share the
+        // two 64-bit ABIs used by delivery and CI. Excluding obsolete 32-bit
+        // and x86 libraries leaves a material transfer margin without touching
+        // the approved media boundary.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     buildTypes {
