@@ -253,6 +253,10 @@ jobs:
             :vitrine-video-app:testDebugUnitTest \
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/jvm-tests.log
           status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail_text=$(tail -n 45 ci-artifacts/android/jvm-tests.log | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=Android JVM test failure::$tail_text"
+          fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "LOT17_JVM_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
