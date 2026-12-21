@@ -1,0 +1,28 @@
+:root{font-family:Arial,Helvetica,sans-serif;color:#061653;background:#f3f3f5}*{box-sizing:border-box}body{margin:0}main{max-width:480px;min-height:100svh;background:white;margin:auto;padding-bottom:env(safe-area-inset-bottom)}header{position:relative;padding-top:env(safe-area-inset-top)}header img{width:100%;display:block}.back{position:absolute;left:3%;top:max(14%,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#00165d;font-size:40px;line-height:1;box-shadow:0 2px 8px #0002;cursor:pointer}.content{padding:10px 13px 25px;text-align:center}h1{font-size:clamp(28px,8vw,38px);line-height:1.08;margin:5px 0 9px;font-weight:900}p{font-size:clamp(15px,4.3vw,19px);line-height:1.3;font-weight:bold;margin:0 0 16px}.card{position:relative;text-align:left;border:2px solid #f58220;border-radius:22px;padding:11px;margin:0 0 22px;box-shadow:0 4px 8px #b95e0033}.card h2{display:inline-block;margin:0;color:#fff;background:linear-gradient(#ffad00,#ed3900);border-radius:14px 14px 14px 3px;padding:5px 15px;font-weight:900;font-style:italic;font-size:clamp(20px,5.8vw,27px)}.card-body{display:flex;flex-direction:column;align-items:center;gap:9px;padding:9px 0 12px;text-align:center;font-size:clamp(17px,5vw,23px)}.clapper{font-size:40px}.card-body i{color:#f66400;font-style:normal;margin:0 3px}.listen,.choose,.restart{width:100%;min-height:47px;border-radius:999px;font-size:clamp(16px,4.6vw,22px);font-weight:900;cursor:pointer}.listen{border:2px solid #f26c22;background:#fff;color:#071653}.audio-slot{height:50px}.audio-slot audio{width:100%;height:48px}.choose{margin-top:8px;border:2px solid white;color:#fff;background:linear-gradient(#ffa600,#e62c00);box-shadow:0 2px 5px #0003}.pro{border-color:#f8cf17;color:#fff;background:linear-gradient(145deg,#0051cc,#061052);margin-top:31px}.pro h2{background:white;color:#071653}.pro .badge{position:absolute;left:50%;top:-17px;transform:translateX(-50%);white-space:nowrap;padding:5px 18px;border-radius:999px;background:#ffda29;color:#091559;font-size:15px;font-weight:900;box-shadow:0 2px 4px #0004}.pro .choose{background:white;color:#071653}.restart{color:#071653;background:#fff;border:2px solid #071653;padding:7px}button:focus-visible,audio:focus-visible{outline:3px solid #1871e9;outline-offset:3px}@media(min-width:481px){main{box-shadow:0 3px 20px #0002}}
+/* Zone cliquable sur la flèche déjà présente dans l’en-tête, sans second disque. */
+header .back{left:9.1%;top:39%;transform:translate(-50%,-50%);background:transparent;color:transparent;box-shadow:none}
+.listen{display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 12px;line-height:1.2}
+.listen svg{width:25px;height:25px;flex:none;fill:#f66a00}
+.listen span{min-width:0}
+/* Retour unique ; la flèche n’est plus incrustée dans l’image d’en-tête. */
+header .back{left:3%;top:50%;transform:translateY(-50%);display:grid;place-items:center;background:#fff;border:1px solid #e5e7ed;box-shadow:none}
+header .back svg{width:24px;height:24px;fill:none;stroke:#071653;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+/* Une commande d’écoute explicite, avec lecture et forme d’onde distinctes. */
+.audio-slot{height:56px}
+.audio-slot audio{height:56px}
+.listen{height:56px;padding:5px 11px 5px 7px;gap:9px;line-height:1.18}
+.listen .audio-play{width:38px;height:38px;flex:none;display:grid;place-items:center;background:linear-gradient(#ff9e00,#ec4900);border-radius:50%}
+.listen .audio-play svg{width:24px;height:24px;fill:#fff;stroke:none}
+.listen .audio-label{flex:1;text-align:center;font-size:clamp(15px,4.4vw,20px)}
+.listen .audio-wave{width:30px;height:24px;flex:none;fill:none;stroke:#ef6200;stroke-width:2.6;stroke-linecap:round}
+.listen[hidden],.audio-slot audio[hidden]{display:none!important}
+header .brand-vector{position:absolute;z-index:1;left:50%;top:3%;transform:translateX(-50%);width:43%;height:94%;object-fit:contain;pointer-events:none}
+header .back{z-index:2}
+
+.price{font-weight:900;font-size:22px;text-align:center;padding:5px 12px;color:#d75300}.pro .price{color:#ffe179}.price-country{font-size:13px;font-weight:700;color:#53628b;margin:5px}.price small{font-size:11px;font-weight:600;display:block}.price[hidden],.price-country[hidden]{display:none}
+/* Prix en évidence, lisible même sur écran étroit. */
+.price:not([hidden]){display:flex;align-items:baseline;justify-content:center;gap:.32em;flex-wrap:wrap;padding:4px 6px 12px;color:#bf4300;line-height:1.08}
+.price .price-amount{font-size:clamp(31px,9vw,43px);font-weight:900;letter-spacing:-.025em}
+.price .price-currency{font-size:clamp(18px,5vw,23px);font-weight:850}
+.pro .price:not([hidden]){color:#fff}
+.price-country:not([hidden]){display:inline-block;color:#1b3f83;background:#edf3ff;border-radius:999px;padding:5px 13px;font-size:14px;margin:4px 0 10px}

@@ -14,6 +14,10 @@ build/
 !vitrine-video-app/src/main/assets/mockup/assets/audio/en/vo-recap-scene1.mp3
 !vitrine-video-app/src/main/assets/mockup/v10/assets/audio/**/*.mp3
 !vitrine-video-app/src/main/assets/mockup/v10/assets/video/**/*.mp4
+# The official Lot 17 archive is the sole WebView runtime source for V17.
+!vitrine-video-app/src/main/assets/mockup/v17/**/*.mp3
+!vitrine-video-app/src/main/assets/mockup/v17/**/*.mp4
+!vitrine-video-app/src/main/assets/mockup/v17/**/*.webm
 *.db
 *.sqlite
 *.iml

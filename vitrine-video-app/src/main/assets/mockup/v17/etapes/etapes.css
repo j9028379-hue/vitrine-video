@@ -264,3 +264,59 @@ h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
 .pass-body{min-width:0;grid-template-columns:minmax(0,1fr)}
 .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .pass-line,.pass-note{overflow-wrap:anywhere}
+
+/* Mission 02 : accueil compact uniquement lorsque la hauteur disponible est courte.
+   Les photos restent cadrées avec object-fit:cover ; aucune réduction globale. */
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="accueil"] .intro-art{margin-bottom:20px;padding-top:8px;padding-bottom:8px}
+ .screen[data-view="accueil"] .intro-portrait,.screen[data-view="accueil"] .intro-examples{height:clamp(145px,23vh,165px)}
+ .screen[data-view="accueil"] .intro-examples{grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+ .screen[data-view="accueil"] .content{padding-bottom:16px}
+ .screen[data-view="accueil"] h1{margin-top:8px;margin-bottom:7px}
+ .screen[data-view="accueil"] p{margin-top:5px;margin-bottom:8px}
+ .screen[data-view="accueil"] .actions{margin-top:10px}
+}
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="actif-express"] .success,.screen[data-view="actif-pro"] .success{width:88px;height:88px;margin-top:12px}
+ .screen[data-view="actif-express"] .badge-check,.screen[data-view="actif-pro"] .badge-check{width:88px;height:88px}
+ .screen[data-view="actif-express"] h1,.screen[data-view="actif-pro"] h1{margin-top:10px;margin-bottom:8px}
+ .screen[data-view="actif-express"] .actions,.screen[data-view="actif-pro"] .actions{margin-top:10px}
+}
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="actif-express"],.screen[data-view="actif-pro"]{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .screen[data-view="actif-express"] .content,.screen[data-view="actif-pro"] .content{padding-bottom:4px}
+}
+/* Mission 03 : présentation d'abonnement courte, texte et commandes conservés. */
+@media(max-height:700px) and (orientation:portrait){
+ .screen[data-view="abonnement"]{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .screen[data-view="abonnement"] .header{height:62px}
+ .screen[data-view="abonnement"] .brand{height:56px}
+ .screen[data-view="abonnement"] .back{top:9px}
+ .screen[data-view="abonnement"] .content{padding-bottom:4px}
+ .screen[data-view="abonnement"] .abo-symbols{height:32px;margin-bottom:2px}
+ .screen[data-view="abonnement"] .abo-symbols svg{width:64px;height:32px}
+ .screen[data-view="abonnement"] h1{margin:3px 3px 6px}
+ .screen[data-view="abonnement"] .audio-card{margin:5px 0;padding:5px}
+ .screen[data-view="abonnement"] .listen{min-height:48px}
+ .screen[data-view="abonnement"] .abo-message{margin-top:7px;padding:9px}
+ .screen[data-view="abonnement"] .abo-portrait{width:56px;height:56px}
+ .screen[data-view="abonnement"] .abo-message-head{margin-bottom:4px}
+ .screen[data-view="abonnement"] .abo-benefits li{padding:4px 0}
+ .screen[data-view="abonnement"] .actions{margin-top:6px;gap:4px}
+}
+/* Écrans courts en paysage : contenus complémentaires côte à côte sans perte d'information. */
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+ .screen[data-view="langue"],.screen[data-view="accueil"],.screen[data-view="abonnement"],.screen[data-view="actif-express"],.screen[data-view="actif-pro"],.screen[data-view="hors-ligne"],.screen[data-view="expire"]{max-width:none;min-height:100svh;padding-bottom:4px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .header{height:60px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .brand{height:54px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .back{top:8px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-content:center;align-items:center;padding:4px 20px 8px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) h1{font-size:clamp(23px,3.4vw,30px);line-height:1.12;margin:4px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) p{font-size:15px;line-height:1.28;margin:4px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .actions{margin:4px 0;gap:5px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .btn{min-height:48px;font-size:16px;padding:8px 14px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .audio-card{padding:5px;margin:4px 0}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .listen{min-height:48px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .listen-label{font-size:16px}
+ .screen[data-view="langue"] .language-icon{grid-column:1;grid-row:1;width:70px;height:70px;margin:0 auto;font-size:34px;border-radius:22px}
+ .screen[data-view="langue"] h1{grid-column:1;grid-row:2}.screen[data-view="langue"] .content>p{grid-column:1;grid-row:3}.screen[data-view="langue"] .languages{grid-column:2;grid-row:1/3;gap:6px;margin:0}.screen[data-view="langue"] .language{min-height:58px}.screen[data-view="langue"] .actions{grid-column:2;grid-row:3}
+ .screen[data-view="accueil"] .intro-art{grid-column:1;grid-row:1/6;align-self:center;margin:0;padding:8px;background:linear-gradient(140deg,#dcecff,#f5f8ff 56%,#bfd6ff);border-radius:18px}.screen[data-view="accueil"] .intro-portrait,.screen[data-view="accueil"] .intro-examples{height:min(53svh,215px)}.screen[data-view="accueil"] .intro-headphones{bottom:-10px;width:54px;height:54px}.screen[data-view="accueil"] .intro-headphones svg{width:28px;height:28px}
+ .screen[data-view="accueil"] .intro-chip,.screen[data-view="accueil"] h1,.screen[data-view="accueil"] .content>p,.screen[data-view="accueil"] .audio-card,.screen[data-view="accueil"] .actions{grid-column:2}.screen[data-view="accueil"] .intro-chip{grid-row:1}.screen[data-view="accueil"] h1{grid-row:2}.screen[data-view="accueil"] .content>p{grid-row:3}.screen[data-view="accueil"] .audio-card{grid-row:4}.screen[data-view="accueil"] .actions{grid-row:5}
+ .screen[data-view="abonnement"] .abo-symbols{grid-column:1;grid-row:1;margin:0;height:32px}.screen[data-view="abonnement"] h1{grid-column:1;grid-row:2}.screen[data-view="abonnement"] .audio-card{grid-column:1;grid-row:3}.screen[data-view="abonnement"] .abo-message{grid-column:2;grid-row:1/4;margin:0;padding:7px}.screen[data-view="abonnement"] .abo-message-head{margin:0}.screen[data-view="abonnement"] .abo-portrait{width:46px;height:46px}.screen[data-view="abonnement"] .abo-benefits li{padding:3px 0}.screen[data-view="abonnement"] .abo-benefits p{font-size:13px;line-height:1.2}.screen[data-view="abonnement"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="actif-express"] .success,.screen[data-view="actif-pro"] .success{grid-column:1;grid-row:1;width:70px;height:70px;margin:0 auto}.screen[data-view="actif-express"] .badge-check,.screen[data-view="actif-pro"] .badge-check{width:70px;height:70px}.screen[data-view="actif-express"] h1,.screen[data-view="actif-pro"] h1{grid-column:1;grid-row:2}.screen[data-view="actif-express"] .state-copy,.screen[data-view="actif-pro"] .state-copy{grid-column:1;grid-row:3}.screen[data-view="actif-express"] .pass-card,.screen[data-view="actif-pro"] .pass-card{grid-column:2;grid-row:1/4;margin:0!important}.screen[data-view="actif-express"] .pass-body,.screen[data-view="actif-pro"] .pass-body{padding:8px;gap:5px}.screen[data-view="actif-express"] .pass-band,.screen[data-view="actif-pro"] .pass-band{padding:7px}.screen[data-view="actif-express"] .actions,.screen[data-view="actif-pro"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="hors-ligne"] .net-hero{grid-column:1;grid-row:1;width:110px;height:90px;margin:0 auto}.screen[data-view="hors-ligne"] .net-hero svg{width:80px;height:70px}.screen[data-view="hors-ligne"] h1{grid-column:1;grid-row:2/4}.screen[data-view="hors-ligne"] .content>p:not(.state-copy){grid-column:2;grid-row:1}.screen[data-view="hors-ligne"] .net-ways{grid-column:2;grid-row:2;margin:0}.screen[data-view="hors-ligne"] .state-copy{grid-column:2;grid-row:3}.screen[data-view="hors-ligne"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="expire"] .icon-plate{grid-column:1;grid-row:1;margin:0 auto}.screen[data-view="expire"] h1{grid-column:1;grid-row:2}.screen[data-view="expire"] .content>p{grid-column:1;grid-row:3}.screen[data-view="expire"] .info-card{grid-column:2;grid-row:1/3;margin:0}.screen[data-view="expire"] .actions{grid-column:2;grid-row:3/5}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/3){.screen[data-view="abonnement"] .abo-message{grid-column:2;grid-row:1/5}.screen[data-view="abonnement"] .actions{grid-column:1;grid-row:4}}

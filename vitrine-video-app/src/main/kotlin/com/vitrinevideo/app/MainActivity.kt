@@ -178,7 +178,7 @@ class MainActivity : AppCompatActivity() {
 
     private var loadedPackage: LoadedTemplatePackage? = null
     private var currentLang: String = "fr"
-    private var currentWebScreenId: String = "s-splash"
+    private var currentWebScreenId: String = "s-lang"
     // WebView notifications are ignored until Android has read and applied the prior UI checkpoint.
     private var webScreenPersistenceEnabled: Boolean = false
     private var webRestoreStarted: Boolean = false
@@ -344,12 +344,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun fr(): Boolean = currentLang != "en"
 
-    /** Map only unfinished-flow screens into SessionLifecycleManager's draft checkpoint contract. */
+    /** Map only unfinished Lot 17 screens into the durable draft checkpoint contract. */
     private fun sessionScreenCheckpointId(screenId: String): String? = when (screenId) {
-        "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture" -> screenId
-        "s-film-intro" -> "s-capture"
-        "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
-        "s-presentation-beaute", "s-formats-beaute", "s-montre" -> screenId
+        "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats-commerce", "s-formats-resto",
+        "s-presentation-commerce", "s-presentation-resto", "s-presentation-beaute", "s-formats-beaute",
+        "s-montre", "s-questions", "s-guide-intro", "s-film-intro", "s-capture" -> screenId
+        // Native camera/review is restored to the official scene guide, never into an
+        // active recording or a synthetic visual substitute.
+        "s-review" -> "s-capture"
         else -> null
     }
 
@@ -1273,6 +1275,9 @@ class MainActivity : AppCompatActivity() {
                 put("responses", JSONObject(sessionManager.responses as Map<*, *>))
                 put("uiStateJson", savedUiJson ?: "")
                 put("restoreLatestResult", !hasDraft && latestVideo != null)
+                if (!hasDraft && latestVideo != null) {
+                    put("videoUrl", FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", latestVideo).toString())
+                }
             }
             val quoted = JSONObject.quote(state.toString())
             evaluateUiCheckpoint(
@@ -1869,10 +1874,9 @@ class MainActivity : AppCompatActivity() {
                             // close the capture session but retain the final video for offline use.
                             sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
                             runOnUiThread {
-                                webView.evaluateJavascript(
-                                    "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-result');",
-                                    null
-                                )
+                                // The final visible screen is the official Lot 17 result
+                                // document. Native Media3 verifies the MP4; the WebView only
+                                // receives its private content URI after that verification.
                                 showFinalPlayer(result, mp4File)
                             }
                         }
@@ -1944,60 +1948,34 @@ class MainActivity : AppCompatActivity() {
         rndErrorBox.visibility = View.VISIBLE
     }
 
+    /**
+     * Opens the official Lot 17 result page after native Media3/PostRenderVerifier
+     * success. The page remains the only visible result UI; the private MP4 is
+     * exposed to that page through the app-owned FileProvider URI.
+     */
     private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File) {
-        showOverlay(OverlayState.FINAL_PLAYER)
-        finOutputStatusText.visibility = View.GONE
-        // Merchant-facing name, never the internal template id.
-        finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
-        finSubtitle.text = if (fr()) {
-            "Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement."
-        } else {
-            "Watch the result. If you don't like it, you can start over for free."
-        }
-        finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
-        finShareBtn.text = if (fr()) "Partager la vidéo" else "Share your video"
-        finSaveBtn.text = if (fr()) "Enregistrer dans mon téléphone" else "Save to my phone"
-        finNewVideoBtn.text = if (fr()) "Recommencer une nouvelle publicité · Gratuitement" else "Start a new ad · For free"
-        refreshFinalCreditLabel()
-
-        val credit = success.result.musicCredit ?: defaultMusicCredit()
-        // Merchant-facing summary only: no technical format/codec diagnostics.
-        // The verified-format proof stays in the engine report and the logs.
-        finStatsText.text = if (fr()) {
-            "Ta vidéo est prête. La copie privée dans l’application reste disponible hors connexion.\n" +
-                "Musique : $credit"
-        } else {
-            "Your video is ready. The private in-app copy remains available offline.\n" +
-                "Music: $credit"
-        }
-
-        mediaPlayer.playFile(
-            file = mp4File,
-            textureView = finTextureView,
-            loop = true,
-            autoPlay = true,
-            listener = object : VitrineMediaPlayer.Listener {
-                override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
-                    val p = (positionMs / 1000L).toInt()
-                    val d = (durationMs / 1000L).toInt().coerceAtLeast(30)
-                    finTimeText.text = "00:${p.toString().padStart(2, '0')} / 00:${d.toString().padStart(2, '0')}"
-                    if (durationMs > 0L) {
-                        finSeekBar.progress = ((positionMs * 1000L) / durationMs).toInt().coerceIn(0, 1000)
-                    }
-                    finPlayPauseBtn.text = if (isPlaying) "⏸" else "▶"
-                }
-
-                override fun onPlaybackError(message: String) {
-                    // Technical playback text stays in the logcat/diagnostics;
-                    // the merchant only gets an actionable, plain message.
-                    android.util.Log.w("VitrineFinalPlayer", "playback error: $message")
-                    finStatsText.append(
-                        if (fr()) "\nImpossible de relire la vidéo ici. Tu peux quand même la partager."
-                        else "\nPlayback isn't available here. You can still share the video."
-                    )
-                }
+        try {
+            val videoUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", mp4File)
+            val payload = JSONObject().apply {
+                put("videoUrl", videoUri.toString())
+                put("credits", localTestEntitlements.snapshot().creditsRemaining)
+                put("musicCredit", success.result.musicCredit ?: "")
             }
-        )
+            showOverlay(OverlayState.NONE)
+            val quoted = JSONObject.quote(payload.toString())
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult($quoted);",
+                null
+            )
+        } catch (failure: Throwable) {
+            android.util.Log.e("VitrineResult", "Could not expose verified MP4 to the official result page", failure)
+            showOverlay(OverlayState.RENDERING)
+            showRenderError(if (fr()) {
+                "La vidéo a été créée mais sa prévisualisation n'a pas pu être ouverte."
+            } else {
+                "The video was created but its preview could not be opened."
+            })
+        }
     }
 
     private fun recordLocalEvent(eventType: String, operationId: String? = null) {
@@ -2312,31 +2290,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun openFinalPreviewFromWeb() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
-        showOverlay(OverlayState.FINAL_PLAYER)
-        finOutputStatusText.visibility = View.GONE
-        finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
-        finSubtitle.text = if (fr()) {
-            "Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement."
-        } else {
-            "Watch the result. If you don't like it, you can start over for free."
+        runCatching {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val payload = JSONObject().put("videoUrl", uri.toString())
+            showOverlay(OverlayState.NONE)
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult(${JSONObject.quote(payload.toString())});",
+                null
+            )
+        }.onFailure {
+            android.util.Log.e("VitrineResult", "Could not reopen the official Lot 17 result page", it)
         }
-        finShareBtn.text = if (fr()) "Partager la vidéo" else "Share your video"
-        finSaveBtn.text = if (fr()) "Enregistrer dans mon téléphone" else "Save to my phone"
-        finNewVideoBtn.text = if (fr()) "Recommencer une nouvelle publicité · Gratuitement" else "Start a new ad · For free"
-        finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
-        refreshFinalCreditLabel()
-        finStatsText.text = if (fr()) "Copie privée de l’application · Aperçu hors connexion disponible" else "Private in-app copy · Offline preview available"
-        mediaPlayer.playFile(file, finTextureView, loop = true, autoPlay = true, listener = object : VitrineMediaPlayer.Listener {
-            override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
-                finTimeText.text = "${(positionMs / 1000L)} / ${(durationMs.coerceAtLeast(0L) / 1000L)} s"
-                if (durationMs > 0L) finSeekBar.progress = ((positionMs * 1000L) / durationMs).toInt().coerceIn(0, 1000)
-                finPlayPauseBtn.text = if (isPlaying) "⏸" else "▶"
-            }
-            override fun onPlaybackError(message: String) {
-                android.util.Log.w("VitrineFinalPlayer", "playback error: $message")
-                finStatsText.append(if (fr()) "\nAperçu indisponible sur cet appareil." else "\nPreview unavailable on this device.")
-            }
-        })
     }
 
     private fun startFreshSession() {
@@ -2347,6 +2311,10 @@ class MainActivity : AppCompatActivity() {
         if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
             sessionManager.startNewBlankSession()
         }
+        // An explicit Start over is a user decision to leave the previous result;
+        // keep its private bytes but do not restore that result on the next launch.
+        latestPrivateVideoStore.clearLatestPointer()
+        lastRenderedMp4 = null
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
@@ -2582,6 +2550,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun requestVideoShare() {
             mainHandler.post { this@MainActivity.requestVideoShare() }
+        }
+
+        @JavascriptInterface
+        fun navigationBack() {
+            mainHandler.post {
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.handleAndroidBack();",
+                    null
+                )
+            }
         }
 
         @JavascriptInterface

@@ -4,9 +4,9 @@
  * Lot 17 source contract test.
  *
  * The Android proof is the instrumented test; this host-side test is intentionally
- * narrower. It proves that the six active documents execute the supplied source
- * scripts, that their 15 source bytes are the founder hashes, and that every
- * relative image/audio dependency used by the Commerce path is packaged.
+ * narrower. It proves that the official Lot 17 source documents execute, that the
+ * selected source bytes match LOT17-CONSOLIDE-PASS-RESTAURE.zip, and that the
+ * complete Commerce path dependencies are packaged without an old v10 fallback.
  */
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -19,20 +19,20 @@ const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
   'etapes/index.html': '8be5a6cf6067ceed953f7e318bed0ffc0da1be85d99aac4d65eefbbbd393e286',
-  'etapes/etapes.css': 'f4816175dab6cfd63a7c9e58c7bcb9bf4a461cf03b6bb3cd3e0905d67959616a',
+  'etapes/etapes.css': 'b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a',
   'etapes/etapes.js': 'ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3',
-  'parcours/index.html': '94bf704424360a85a9dfc4dae70662dc58ea4c232affe9f11ad574a455df7943',
-  'parcours/parcours.css': '0027a8c7cd7de9f60bc141764adbbd6cca7fc5f8203b28933f27cc360032ea74',
-  'parcours/parcours.js': '6cff6b580071354fa3e42b676efeb65075e209109300d81e9201f196ec8181ca',
-  'presentations/index.html': '804cc539ad70857a459ad1351f76557b1809fe079846528256f4b3118d226cf6',
-  'presentations/presentation.css': '364c8a10136ae3c95af0eef549af8c99958de8db99960c210a9f3235aad5ce8a',
-  'presentations/presentation.js': 'fb9fa5c1c881ab2df5af31868b5aed76cd198f28edeb62c8d3a0a77ae61ffb9b',
-  'formats/index.html': '27809a8a8dba41b90163169f90db0c35653492f4ad63274a39167d7de36357f3',
-  'formats/formats.css': 'd471fbfb862f00ad47a2b5b0588ce77dda9dc8dc299d495ed6cb2a2abaebf00e',
-  'formats/formats.js': '291fa977121fd90e971191afc26ad64a557bee2c2b4504c3133f32a501c7e936',
-  'index.html': '7cfa82c52a42786c570f1323760c8c1f5c0943d8d94a77dcffa5e306e868c512',
-  'style.css': 'e909b47bcd5a1dfda444f823225d17782bb66bf04e7bf8b5bf446e502a804f0e',
-  'preview.js': 'cca64ff11d9069b4b7888ad4e7026fdb988d6f6d7c5717db0a149ad1e1de5e0d',
+  'parcours/index.html': '92739aeeeeaf39e5bb9eaa82c39b96afc143f0506240c599d8987964f5cc7747',
+  'parcours/parcours.css': 'a594b1475f4a846201ca314ce9cdc8da5bd4b613c00a8ae723af3f02791d36f6',
+  'parcours/parcours.js': '149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0',
+  'presentations/index.html': 'bbc94112c83df59d6bf3fff3d9c6249725fce622dba3078dba8d80bf5145a7cd',
+  'presentations/presentation.css': 'fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826',
+  'presentations/presentation.js': '492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2',
+  'formats/index.html': 'a49758e295d9114428f43fd11653aef05c3b317681396d3f4ef33511b5161374',
+  'formats/formats.css': 'd32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63',
+  'formats/formats.js': '5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a',
+  'index.html': 'c1d8388361ec8de504fb2328ba24c0baab5f60a5fefda2cf3adad3f7d532511b',
+  'style.css': 'aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a',
+  'preview.js': 'c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c',
 };
 
 const dependencies = [
@@ -112,11 +112,20 @@ async function main() {
   const bridge = fs.readFileSync(path.join(mockup, 'android-v17-bridge.js'), 'utf8');
   assert.match(assetClient, /mockup\/v17\/etapes\/index\.html\?ecran=langue&lang=fr/);
   assert.match(assetClient, /BRIDGE_URL/);
+  assert.match(assetClient, /isOfficialLot17Path/);
+  assert.doesNotMatch(bridge, /mockup\/v10/);
+  for (const required of [
+    'suite/index.html', 'suite/suite.js', 'avant-tournage/guide-intro.html',
+    'avant-tournage/parle-fort.html', 'scenes/guide.html', 'scenes/guide.js',
+    'previsualisation/vue.html', 'resultat/index.html', 'pays/index.html', 'pass/index.html'
+  ]) assert.ok(fs.statSync(path.join(mockup, required)).isFile(), `missing official Lot 17 runtime file ${required}`);
   assert.match(mainActivity, /VitrineJsBridge\(\)/);
   assert.doesNotMatch(mainActivity, /v17-phase1\.js/);
   for (const eventName of [
     'vitrine:etapes-action', 'vitrine:parcours-action', 'vitrine:presentation-action',
-    'vitrine:formats-action', 'vitrine:montre-action',
+    'vitrine:formats-action', 'vitrine:montre-action', 'vitrine:suite-action',
+    'vitrine:avant-tournage-action', 'vitrine:scene-action', 'vitrine:review-action',
+    'vitrine:pays-action', 'vitrine:pass-action', 'vitrine:result-action',
   ]) assert.match(bridge, new RegExp(eventName.replace(/[-:]/g, '\\$&')));
 
   {
@@ -188,7 +197,7 @@ async function main() {
     } finally { dom.window.close(); }
   }
 
-  console.log(`PASS Lot 17 original source execution contract: ${Object.keys(sources).length} hashes, ${dependencies.length} dependencies, six source documents.`);
+  console.log(`PASS Lot 17 original source execution contract: ${Object.keys(sources).length} hashes, ${dependencies.length} dependencies, six official source documents plus the full Lot 17 runtime.`);
 }
 
 main().catch(error => {

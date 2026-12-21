@@ -64,7 +64,8 @@ internal class AssetResponseBuilder(
         val encoding = textEncodingForMime(mime)
         val isHead = method.equals("HEAD", ignoreCase = true)
         val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
-        val isVideo = assetPath.endsWith(".mp4", ignoreCase = true)
+        val isVideo = assetPath.endsWith(".mp4", ignoreCase = true) ||
+            assetPath.endsWith(".webm", ignoreCase = true)
         val supportsByteRanges = isAudio || isVideo
 
         if (!rangeHeader.isNullOrBlank() && supportsByteRanges) {
@@ -245,6 +246,10 @@ internal class AssetResponseBuilder(
                 lower.endsWith(".svg") -> "image/svg+xml"
                 lower.endsWith(".mp3") -> "audio/mpeg"
                 lower.endsWith(".mp4") -> "video/mp4"
+                lower.endsWith(".webm") -> "video/webm"
+                lower.endsWith(".woff2") -> "font/woff2"
+                lower.endsWith(".woff") -> "font/woff"
+                lower.endsWith(".ttf") -> "font/ttf"
                 lower.endsWith(".json") -> "application/json"
                 else -> "application/octet-stream"
             }
@@ -338,6 +343,12 @@ class AssetWebViewClient(
         AssetResponseBuilder(AndroidAssetDataSource(context.assets))
     }
 
+    private fun isOfficialLot17Uri(uri: Uri): Boolean =
+        uri.scheme == "https" && uri.host == HOST && isOfficialLot17Path(uri.path.orEmpty())
+
+    private fun isOfficialLot17Path(path: String): Boolean =
+        path == "/mockup/v17" || path.startsWith("/mockup/v17/")
+
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
         const val ENTRY_URL = "https://$HOST/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
@@ -346,8 +357,10 @@ class AssetWebViewClient(
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         val uri = request?.url ?: return true
-        // Block external navigation inside the app WebView
-        return uri.host != HOST
+        // Only the official Lot 17 tree is a valid in-app document. In particular,
+        // mockup/v10 and any historical route must never become reachable through
+        // an old link, Back navigation, or a malformed restored checkpoint.
+        return !isOfficialLot17Uri(uri)
     }
 
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -355,8 +368,23 @@ class AssetWebViewClient(
         if (uri.scheme != "https" || uri.host != HOST) return null
 
         val rawPath = uri.path?.trimStart('/') ?: return null
-        if (rawPath.contains("..")) return null
-        val assetPath = rawPath.ifEmpty { "mockup/v10/index.html" }
+        if (!isOfficialLot17Path(uri.path.orEmpty()) || rawPath.contains("..")) {
+            return WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                404,
+                "Not Found",
+                emptyMap(),
+                ByteArrayInputStream("Lot 17 asset not found".toByteArray())
+            )
+        }
+        val assetPath = if (rawPath.isEmpty() || rawPath == "mockup/v17") {
+            "mockup/v17/index.html"
+        } else if (rawPath.endsWith('/')) {
+            "$rawPath/index.html"
+        } else {
+            rawPath
+        }
 
         val rangeHeader = request.requestHeaders?.entries
             ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }

@@ -4,3 +4,25 @@
 .info h2,.info p{overflow-wrap:anywhere}
 .choose{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-inline:clamp(4px,3vw,17px)}
 .banner,h1,h1 .highlight{overflow-wrap:anywhere;max-width:100%}
+/* Hauteur courte : réduire seulement les espaces, conserver textes et actions. */
+@media (max-height:700px) and (orientation:portrait){
+ .content h1{margin-top:8px;margin-bottom:6px}
+ .content .lead{margin-bottom:7px}
+ .cards{gap:6px}
+ .card{min-height:110px}
+ .info{padding:6px;gap:3px}
+}
+@media (max-height:700px) and (orientation:portrait){.page{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
+@media (max-height:700px) and (orientation:portrait){.page{padding-bottom:env(safe-area-inset-bottom,0px)}}
+/* En paysage court, les trois choix restent simultanément accessibles. */
+@media (max-height:800px) and (min-aspect-ratio:4/3){
+ .page{max-width:none;min-height:100svh;padding-bottom:6px}.header{height:60px}.brand{height:54px}.back{top:8px}
+ .content{padding:0 14px}.banner{font-size:17px;padding:5px 12px}h1{font-size:24px;line-height:1.1;margin:5px 2px 4px}h1 .highlight{display:inline-block;margin:0 0 0 .2em}.lead{font-size:13px;margin:0 2px 7px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:130px}.info{padding:6px;gap:4px}.info h2{font-size:16px}.info p{font-size:12px}.choose{font-size:15px;min-height:44px;padding:5px 10px}
+}
+
+/* Tablette paysage : utiliser l'espace disponible sans réduire les cibles. */
+@media (min-height:501px) and (max-height:800px) and (min-aspect-ratio:4/3){
+ .content{min-height:calc(100svh - 66px);display:flex;flex-direction:column;justify-content:center}
+ .card{min-height:170px}.info h2{font-size:18px}.info p{font-size:14px;line-height:1.25}
+}

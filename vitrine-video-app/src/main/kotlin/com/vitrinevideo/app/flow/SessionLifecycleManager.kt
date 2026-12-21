@@ -102,10 +102,10 @@ class SessionLifecycleManager(
     fun recordUiScreen(screenId: String) {
         if (uiRestorePending) return
         if (screenId !in setOf(
-                "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats",
+                "s-lang", "s-intro", "s-sector", "s-specialty",
                 "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
                 "s-presentation-beaute", "s-formats-beaute", "s-montre",
-                "s-questions", "s-guide-intro", "s-capture"
+                "s-questions", "s-guide-intro", "s-film-intro", "s-capture"
             )) return
         lastUiScreenId = screenId
         hasRestorableUiState = true
@@ -398,7 +398,12 @@ class SessionLifecycleManager(
                 return false
             }
 
-            val restorableScreens = setOf("s-splash", "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats", "s-questions", "s-guide-intro", "s-capture")
+            val restorableScreens = setOf(
+                "s-lang", "s-intro", "s-sector", "s-specialty",
+                "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
+                "s-presentation-beaute", "s-formats-beaute", "s-montre",
+                "s-questions", "s-guide-intro", "s-film-intro", "s-capture"
+            )
             val savedScreenId = obj.optString("screen_id", "")
             require(savedScreenId.isBlank() || savedScreenId in restorableScreens) { "Saved screen_id is invalid" }
 

@@ -35,20 +35,20 @@ class V5Lot17Phase1InstrumentedTest {
 
     private val sourceHashes = mapOf(
         "etapes/index.html" to "8be5a6cf6067ceed953f7e318bed0ffc0da1be85d99aac4d65eefbbbd393e286",
-        "etapes/etapes.css" to "f4816175dab6cfd63a7c9e58c7bcb9bf4a461cf03b6bb3cd3e0905d67959616a",
+        "etapes/etapes.css" to "b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a",
         "etapes/etapes.js" to "ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3",
-        "parcours/index.html" to "94bf704424360a85a9dfc4dae70662dc58ea4c232affe9f11ad574a455df7943",
-        "parcours/parcours.css" to "0027a8c7cd7de9f60bc141764adbbd6cca7fc5f8203b28933f27cc360032ea74",
-        "parcours/parcours.js" to "6cff6b580071354fa3e42b676efeb65075e209109300d81e9201f196ec8181ca",
-        "presentations/index.html" to "804cc539ad70857a459ad1351f76557b1809fe079846528256f4b3118d226cf6",
-        "presentations/presentation.css" to "364c8a10136ae3c95af0eef549af8c99958de8db99960c210a9f3235aad5ce8a",
-        "presentations/presentation.js" to "fb9fa5c1c881ab2df5af31868b5aed76cd198f28edeb62c8d3a0a77ae61ffb9b",
-        "formats/index.html" to "27809a8a8dba41b90163169f90db0c35653492f4ad63274a39167d7de36357f3",
-        "formats/formats.css" to "d471fbfb862f00ad47a2b5b0588ce77dda9dc8dc299d495ed6cb2a2abaebf00e",
-        "formats/formats.js" to "291fa977121fd90e971191afc26ad64a557bee2c2b4504c3133f32a501c7e936",
-        "index.html" to "7cfa82c52a42786c570f1323760c8c1f5c0943d8d94a77dcffa5e306e868c512",
-        "style.css" to "e909b47bcd5a1dfda444f823225d17782bb66bf04e7bf8b5bf446e502a804f0e",
-        "preview.js" to "cca64ff11d9069b4b7888ad4e7026fdb988d6f6d7c5717db0a149ad1e1de5e0d"
+        "parcours/index.html" to "92739aeeeeaf39e5bb9eaa82c39b96afc143f0506240c599d8987964f5cc7747",
+        "parcours/parcours.css" to "a594b1475f4a846201ca314ce9cdc8da5bd4b613c00a8ae723af3f02791d36f6",
+        "parcours/parcours.js" to "149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0",
+        "presentations/index.html" to "bbc94112c83df59d6bf3fff3d9c6249725fce622dba3078dba8d80bf5145a7cd",
+        "presentations/presentation.css" to "fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826",
+        "presentations/presentation.js" to "492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2",
+        "formats/index.html" to "a49758e295d9114428f43fd11653aef05c3b317681396d3f4ef33511b5161374",
+        "formats/formats.css" to "d32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63",
+        "formats/formats.js" to "5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a",
+        "index.html" to "c1d8388361ec8de504fb2328ba24c0baab5f60a5fefda2cf3adad3f7d532511b",
+        "style.css" to "aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a",
+        "preview.js" to "c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c"
     )
 
     private fun evaluateRaw(webView: WebView, javascript: String): String {
@@ -292,8 +292,8 @@ class V5Lot17Phase1InstrumentedTest {
                 put("density_dpi", context.resources.displayMetrics.densityDpi)
                 put("webview_package", WebView.getCurrentWebViewPackage()?.packageName ?: "unknown")
                 put("webview_version", WebView.getCurrentWebViewPackage()?.versionName ?: "unknown")
-                put("source_archive_sha256", "8b4477719c5c9b7d9a726735b9406fd6ff5ff30907b6c8fdd5368c1261f16848")
-                put("source_codes_archive_sha256", "92ab8440114298dd3c0344d602d51767")
+                put("source_archive_sha256", "d518d9775a4c76e8c7aeba270af9c7a930594e13038303cacf75d09758663eb8")
+                put("source_archive_bytes", 103490431)
                 put("source_hashes", JSONObject(sourceHashes))
                 put("screens", entries)
             }.toString(2))

@@ -2,3 +2,21 @@
 
 .listen[hidden]{display:none}
 .brand{mix-blend-mode:normal;clip-path:none;width:43%;max-height:94%}
+
+/* Spécialité non renseignée : ne pas sélectionner silencieusement une voix Beauté. */
+.listen:disabled{opacity:.6;cursor:not-allowed}
+/* Présentation de format en paysage : visuel proportionnel et commandes visibles. */
+@media (max-height:800px) and (min-aspect-ratio:4/3){
+ .screen{max-width:none;height:100dvh;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,1fr);grid-template-rows:64px minmax(0,1fr);overflow:auto}
+ .header{grid-column:1/-1;grid-row:1;height:64px}
+ .brand{width:auto;height:94%;max-width:43%}
+ .hero{grid-column:1;grid-row:2;min-height:0;height:100%;background:#f8f7f4}
+ .hero img{width:100%;height:100%;object-fit:contain}
+ .actions{grid-column:2;grid-row:2;min-height:0;justify-content:center;padding:8px 16px;gap:8px}
+ .audio-slot{height:55px}.next{min-height:48px}.bottom-wave{display:none}
+}
+
+/* Petit portrait : limiter seulement la hauteur du visuel, sans déformation. */
+@media (max-height:600px) and (orientation:portrait){
+ .hero img{max-height:calc(100svh - 235px);object-fit:contain}
+}

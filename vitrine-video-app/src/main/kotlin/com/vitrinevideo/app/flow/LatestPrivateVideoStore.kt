@@ -30,6 +30,12 @@ class LatestPrivateVideoStore(
         )
     }
 
+    /** Explicitly leaves the rendered file private but removes the UI pointer after Start over. */
+    @Synchronized
+    fun clearLatestPointer() {
+        index.delete()
+    }
+
     /**
      * Reads the latest internal result first. If this is an upgrade from the previous
      * getExternalFilesDir("vitrine_exports") layout and no new index exists, it surfaces
