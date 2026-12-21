@@ -83,7 +83,11 @@ def v17_delivery_files() -> list[Path]:
 
 def delivery_source_files() -> list[Path]:
     return sorted(
-        [*v17_delivery_files(), *((ASSETS / "packages").glob("*")), *((ASSETS / "music").rglob("*"))]
+        [
+            *v17_delivery_files(),
+            *(path for path in (ASSETS / "packages").glob("*") if path.is_file()),
+            *(path for path in (ASSETS / "music").rglob("*") if path.is_file()),
+        ]
     )
 
 

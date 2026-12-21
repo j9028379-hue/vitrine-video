@@ -281,6 +281,10 @@ jobs:
             :vitrine-video-app:assembleCandidateAndroidTest \
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/gradle-build.log
           status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            failure_text=$(tail -n 80 ci-artifacts/android/gradle-build.log | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=Android APK build failure::$failure_text"
+          fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "LOT17_BUILD_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
@@ -295,8 +299,10 @@ jobs:
           # but every status below is consumed by the final Android gate.
           set +e
           (
-            set -euo pipefail
+            set -Eeuo pipefail
             mkdir -p ci-artifacts/android/apk
+            : > ci-artifacts/android/apk/verification-error.txt
+            trap 'printf "failed_command=%s\\n" "$BASH_COMMAND" >> ci-artifacts/android/apk/verification-error.txt' ERR
             shopt -s nullglob
             app_apks=(vitrine-video-app/build/outputs/apk/debug/*.apk vitrine-video-app/build/outputs/apk/candidate/*.apk)
             candidate_apks=(vitrine-video-app/build/outputs/apk/candidate/*.apk)
@@ -360,6 +366,19 @@ jobs:
             test -s ci-artifacts/android/apk/VitrineVideo-Lot17-Candidate.apk
           )
           status=$?
+          if [ "$status" -ne 0 ]; then
+            {
+              echo "verification_status=$status"
+              echo "apk_outputs:"
+              find vitrine-video-app/build/outputs/apk -type f -name '*.apk' -printf '%s %p\\n' 2>/dev/null || true
+              echo "verification-error:"
+              cat ci-artifacts/android/apk/verification-error.txt 2>/dev/null || true
+              echo "report-tail:"
+              tail -n 40 ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt 2>/dev/null || true
+            } > ci-artifacts/android/apk/verification-diagnostic.txt
+            failure_text=$(cat ci-artifacts/android/apk/verification-diagnostic.txt | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=APK verification failure::$failure_text"
+          fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "LOT17_APK_VERIFY_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
@@ -400,6 +419,7 @@ jobs:
             ci-artifacts/android/apk/LOT17_ASSET_AUDIT_APK.txt
             ci-artifacts/android/apk/metadata.txt
             ci-artifacts/android/apk/verification-error.txt
+            ci-artifacts/android/apk/verification-diagnostic.txt
           if-no-files-found: warn
           retention-days: 30
 

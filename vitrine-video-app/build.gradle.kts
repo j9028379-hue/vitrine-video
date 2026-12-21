@@ -1,6 +1,22 @@
+import org.gradle.api.tasks.Sync
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+val lot17AssetsDir = layout.buildDirectory.dir("generated/lot17-assets").get().asFile
+val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
+    from(layout.projectDirectory.dir("src/main/assets")) {
+        exclude("mockup/v10/**")
+        exclude("mockup/assets/**")
+        exclude("mockup/vitrine-video-maquette.html")
+        exclude("mockup/android-bridge.js")
+        exclude("mockup/android-host.css")
+        exclude("mockup/v17/**/*.webm")
+        exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
+    }
+    into(lot17AssetsDir)
 }
 
 android {
@@ -46,17 +62,13 @@ android {
         }
     }
 
-    // Only Lot 17 is an Android delivery surface. The v10 WebView tree, the
-    // superseded shared mockup library, and WebM compatibility copies remain in
-    // the checkout for provenance/tests but are deliberately not packaged. The
-    // active Lot 17 runtime uses its bundled H.264 MP4 files on Android WebView.
-    sourceSets["main"].assets.exclude("mockup/v10/**")
-    sourceSets["main"].assets.exclude("mockup/assets/**")
-    sourceSets["main"].assets.exclude("mockup/vitrine-video-maquette.html")
-    sourceSets["main"].assets.exclude("mockup/android-bridge.js")
-    sourceSets["main"].assets.exclude("mockup/android-host.css")
-    sourceSets["main"].assets.exclude("mockup/v17/**/*.webm")
-    sourceSets["main"].assets.exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
+    // Only Lot 17 is an Android delivery surface. The source checkout keeps
+    // historical material for provenance and host contracts, but the Android
+    // asset source is a generated Sync tree containing only the approved Lot 17
+    // runtime, packages and music vaults. This makes the boundary deterministic
+    // instead of relying on aapt/source-set excludes that do not match nested
+    // asset paths consistently across AGP versions.
+    sourceSets["main"].assets.setSrcDirs(listOf(lot17AssetsDir))
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -73,6 +85,12 @@ android {
 
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
+    }
+}
+
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("Assets")) {
+        dependsOn(prepareLot17Assets)
     }
 }
 
