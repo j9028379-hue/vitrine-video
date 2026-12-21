@@ -2266,7 +2266,7 @@ class MainActivity : AppCompatActivity() {
                     put("duration", take.durationUs / 1_000_000.0)
                     if (take.width > 0 && take.height > 0) put("aspectRatio", "${take.width}:${take.height}")
                 } else {
-                    payload.put("status", "error")
+                    put("status", "error")
                 }
             }
             if (!message.isNullOrBlank()) put("errorMessage", message.take(300))
