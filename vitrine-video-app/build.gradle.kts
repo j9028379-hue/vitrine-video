@@ -50,15 +50,13 @@ android {
     // superseded shared mockup library, and WebM compatibility copies remain in
     // the checkout for provenance/tests but are deliberately not packaged. The
     // active Lot 17 runtime uses its bundled H.264 MP4 files on Android WebView.
-    sourceSets["main"].assets {
-        exclude("mockup/v10/**")
-        exclude("mockup/assets/**")
-        exclude("mockup/vitrine-video-maquette.html")
-        exclude("mockup/android-bridge.js")
-        exclude("mockup/android-host.css")
-        exclude("mockup/v17/**/*.webm")
-        exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
-    }
+    sourceSets["main"].assets.exclude("mockup/v10/**")
+    sourceSets["main"].assets.exclude("mockup/assets/**")
+    sourceSets["main"].assets.exclude("mockup/vitrine-video-maquette.html")
+    sourceSets["main"].assets.exclude("mockup/android-bridge.js")
+    sourceSets["main"].assets.exclude("mockup/android-host.css")
+    sourceSets["main"].assets.exclude("mockup/v17/**/*.webm")
+    sourceSets["main"].assets.exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
