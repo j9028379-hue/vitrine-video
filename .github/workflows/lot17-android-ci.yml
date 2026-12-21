@@ -436,14 +436,6 @@ jobs:
         run: |
           set -euo pipefail
           report=ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
-          if [ -s "$report" ]; then
-            grep -E 'candidate_(apk|bytes|sha256|size_gate)=|^bytes=|^sha256=|^package:|^sdkVersion:|^targetSdkVersion:|Verification successful|Verified using|PASS|FAIL|Taille exacte|SHA-256|Seuil|APK (mockup|packages|music)|Doublons' "$report" \
-              | head -n 40 \
-              | while IFS= read -r line; do
-                  safe_line=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
-                  echo "::notice title=Lot 17 Candidate::$safe_line"
-                done || true
-          fi
           candidate_apk=$(find vitrine-video-app/build/outputs/apk/candidate -maxdepth 1 -type f -name '*.apk' -print -quit 2>/dev/null || true)
           if [ -n "$candidate_apk" ] && [ -s "$candidate_apk" ]; then
             python3 - "$candidate_apk" <<'PY'
@@ -456,8 +448,29 @@ jobs:
           print(f"::notice title=Lot 17 Candidate::candidate_exact_bytes={size}")
           print(f"::notice title=Lot 17 Candidate::candidate_decimal_mb={size / 1_000_000:.3f}")
           print(f"::notice title=Lot 17 Candidate::candidate_headroom_bytes={100_000_000 - size}")
+          print(f"::notice title=Lot 17 Candidate::candidate_under_95mb={'yes' if size < 95_000_000 else 'no'}")
           print(f"::notice title=Lot 17 Candidate::candidate_sha256={sha}")
           PY
+            aapt_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+            apksigner_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
+            zipalign_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/zipalign"
+            badging=$("$aapt_bin" dump badging "$candidate_apk")
+            printf '%s\n' "$badging" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | head -n 3 \
+              | while IFS= read -r line; do echo "::notice title=Lot 17 Candidate::$line"; done || true
+            if "$zipalign_bin" -c -v 4 "$candidate_apk" >/dev/null 2>&1; then echo "::notice title=Lot 17 Candidate::candidate_zipalign=PASS"; fi
+            if "$apksigner_bin" verify "$candidate_apk" >/dev/null 2>&1; then echo "::notice title=Lot 17 Candidate::candidate_signature=PASS"; fi
+            if unzip -tq "$candidate_apk" >/dev/null 2>&1; then echo "::notice title=Lot 17 Candidate::candidate_zip_integrity=PASS"; fi
+            if ! unzip -Z1 "$candidate_apk" | grep -Eq '^assets/mockup/(v10/|assets/|vitrine-video-maquette\\.html$|android-bridge\\.js$|android-host.css$)|\\.webm$'; then
+              echo "::notice title=Lot 17 Candidate::candidate_legacy_boundary=PASS"
+            fi
+          fi
+          if [ -s "$report" ]; then
+            grep -E 'candidate_size_gate=|Verification successful|Verified using|PASS|FAIL|Taille exacte|SHA-256|Seuil|Doublons' "$report" \
+              | head -n 12 \
+              | while IFS= read -r line; do
+                  safe_line=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+                  echo "::notice title=Lot 17 Candidate::$safe_line"
+                done || true
           fi
 
       - name: Fail build job if tests, APK build or APK verification failed
