@@ -282,12 +282,15 @@ jobs:
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/gradle-build.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            failure_text=$(grep -E 'FAILURE:|What went wrong:|Execution failed for task|Could not determine|Could not resolve|Compilation error|e: |error:|Caused by:' ci-artifacts/android/gradle-build.log | tail -n 24 || true)
-            if [ -z "$failure_text" ]; then
-              failure_text=$(tail -n 35 ci-artifacts/android/gradle-build.log)
+            diagnostics=$(grep -E 'FAILURE:|BUILD FAILED|What went wrong:|Execution failed for task|Could not determine|Could not resolve|Compilation error|e: |error:|Caused by:|Unable to strip' ci-artifacts/android/gradle-build.log | tail -n 32 || true)
+            if [ -z "$diagnostics" ]; then
+              diagnostics=$(tail -n 35 ci-artifacts/android/gradle-build.log)
             fi
-            encoded=$(printf '%s' "$failure_text" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
-            echo "::error title=Android APK build failure::$encoded"
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              safe_line=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+              echo "::error title=Android APK build failure::$safe_line"
+            done <<< "$diagnostics"
           fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "LOT17_BUILD_STATUS=$status" >> "$GITHUB_ENV"
