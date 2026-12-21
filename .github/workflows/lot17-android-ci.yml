@@ -1,0 +1,341 @@
+name: Lot 17 Android CI and APK delivery
+
+run-name: Lot 17 Android CI — ${{ github.ref_name }} @ ${{ github.sha }}
+
+on:
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      run_instrumented:
+        description: Run the full candidate instrumentation suite on an Android emulator
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_API_LEVEL: "35"
+  ANDROID_BUILD_TOOLS: "35.0.0"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
+
+jobs:
+  host-contract:
+    name: Host contract, archive and source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Report source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "branch=${GITHUB_REF_NAME}"
+            echo "commit=${GITHUB_SHA}"
+            echo "event=${GITHUB_EVENT_NAME}"
+            echo "repository=${GITHUB_REPOSITORY}"
+          } | tee source-identity.txt
+          git status --short
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Run Lot 17 host contracts
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/host
+          npm ci --ignore-scripts --no-audit --no-fund 2>&1 | tee ci-artifacts/host/npm-install.log
+          npm run test:v17-phase1 2>&1 | tee ci-artifacts/host/test-v17-phase1.log
+          npm run test:v10-native-flow 2>&1 | tee ci-artifacts/host/test-v10-native-flow.log
+          node --check vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
+          find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run renderer and worker tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s vitrine-server/renderer/tests -v 2>&1 | tee ci-artifacts/host/renderer-tests.log
+          (cd vitrine-server/cloudflare-worker && npm ci --ignore-scripts --no-audit --no-fund && npm test) 2>&1 | tee ci-artifacts/host/worker-tests.log
+
+      - name: Verify official Lot 17 archive and embedded runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=google_drive/LOT17-CONSOLIDE-PASS-RESTAURE.zip
+          expected_sha=d518d9775a4c76e8c7aeba270af9c7a930594e13038303cacf75d09758663eb8
+          expected_bytes=103490431
+          test -s "$archive"
+          actual_bytes=$(stat -c '%s' "$archive")
+          actual_sha=$(sha256sum "$archive" | awk '{print $1}')
+          test "$actual_bytes" = "$expected_bytes"
+          test "$actual_sha" = "$expected_sha"
+          unzip -tq "$archive"
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('vitrine-video-app/src/main/assets/mockup/v17')
+          assert sum(1 for p in root.rglob('*') if p.is_file()) == 429
+          assert sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) == 80938188
+          assert sum(1 for p in root.rglob('*.mp3')) == 134
+          assert sum(1 for p in root.rglob('*.mp4')) == 49
+          assert sum(1 for p in root.rglob('*.webm')) == 49
+          print('runtime_files=429 runtime_bytes=80938188 mp3=134 mp4=49 webm=49')
+          PY
+          {
+            echo "official_archive=$archive"
+            echo "official_archive_bytes=$actual_bytes"
+            echo "official_archive_sha256=$actual_sha"
+            echo "zip_integrity=PASS"
+            find vitrine-video-app/src/main/assets/mockup/v17 -type f | wc -l | awk '{print "runtime_files=" $1}'
+            du -sb vitrine-video-app/src/main/assets/mockup/v17 | awk '{print "runtime_bytes=" $1}'
+          } | tee ci-artifacts/host/LOT17_ARCHIVE_REPORT.txt
+
+      - name: Upload host reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-host-reports-${{ github.sha }}
+          path: |
+            source-identity.txt
+            ci-artifacts/host/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  android-build:
+    name: Android build, JVM tests and APK verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: host-contract
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Android SDK Platform 35 and Build Tools
+        uses: ./.github/actions/setup-android
+
+      - name: Configure local Android SDK path
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          test -s local.properties
+
+      - name: Gradle Wrapper and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Report toolchain and discover Gradle tasks
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/android
+          java -version 2>&1 | tee ci-artifacts/android/java-version.txt
+          ./gradlew --version 2>&1 | tee ci-artifacts/android/gradle-version.txt
+          ./gradlew tasks --all --no-daemon --console=plain 2>&1 | tee ci-artifacts/android/gradle-tasks.txt
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "branch=${GITHUB_REF_NAME}"
+            echo "java_major=17"
+            echo "gradle_wrapper=8.10.2"
+            echo "android_gradle_plugin=8.7.3"
+            echo "kotlin_plugin=2.0.21"
+            echo "compile_sdk=35"
+            echo "target_sdk=35"
+            echo "min_sdk=23"
+            echo "media3=1.5.1"
+            echo "camerax=1.4.0"
+            echo "variant=debug (exact applicationId) and candidate (instrumentation)"
+          } | tee ci-artifacts/android/TOOLCHAIN_REPORT.txt
+
+      - name: Run all JVM unit tests
+        id: jvm-tests
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/android
+          set +e
+          ./gradlew \
+            :vitrine-render-engine:testDebugUnitTest \
+            :vitrine-video-app:testDebugUnitTest \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/jvm-tests.log
+          status=${PIPESTATUS[0]}
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Build installable APKs and instrumentation APK
+        id: build-apks
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/android
+          set +e
+          ./gradlew \
+            :vitrine-video-app:assembleDebug \
+            :vitrine-video-app:assembleCandidate \
+            :vitrine-video-app:assembleCandidateAndroidTest \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/gradle-build.log
+          status=${PIPESTATUS[0]}
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Verify APK identity, alignment, signature and SHA-256
+        id: verify-apks
+        if: always()
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts/android/apk
+          shopt -s nullglob
+          app_apks=(vitrine-video-app/build/outputs/apk/debug/*.apk vitrine-video-app/build/outputs/apk/candidate/*.apk)
+          test_apks=(vitrine-video-app/build/outputs/apk/androidTest/candidate/*.apk)
+          if [ "${#app_apks[@]}" -eq 0 ]; then
+            echo "No app APK was produced" | tee ci-artifacts/android/apk/verification-error.txt
+            exit 1
+          fi
+          aapt_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+          apksigner_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
+          zipalign_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/zipalign"
+          for tool in "$aapt_bin" "$apksigner_bin" "$zipalign_bin"; do test -x "$tool"; done
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "branch=${GITHUB_REF_NAME}"
+            echo "variant=debug and candidate"
+            for apk in "${app_apks[@]}"; do
+              base=$(basename "$apk")
+              cp "$apk" "ci-artifacts/android/apk/$base"
+              bytes=$(stat -c '%s' "$apk")
+              sha=$(sha256sum "$apk" | awk '{print $1}')
+              echo "--- $base ---"
+              echo "bytes=$bytes"
+              echo "sha256=$sha"
+              "$aapt_bin" dump badging "$apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a ci-artifacts/android/apk/metadata.txt
+              "$zipalign_bin" -c -v 4 "$apk" | tail -n 2
+              "$apksigner_bin" verify --verbose --print-certs "$apk" | tee "ci-artifacts/android/apk/$base.signature.txt"
+            done
+            for apk in "${test_apks[@]}"; do
+              [ -s "$apk" ] || continue
+              cp "$apk" ci-artifacts/android/apk/$(basename "$apk")
+              echo "test_apk=$(basename "$apk") bytes=$(stat -c '%s' "$apk") sha256=$(sha256sum "$apk" | awk '{print $1}')"
+            done
+          } | tee ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
+          unzip -tq ci-artifacts/android/apk/vitrine-video-app-debug.apk
+          test -s ci-artifacts/android/apk/vitrine-video-app-debug.apk
+
+      - name: Upload APKs, hashes, reports and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-android-apk-${{ github.sha }}
+          path: |
+            ci-artifacts/android/**
+            vitrine-video-app/build/reports/**
+            vitrine-video-app/build/test-results/**
+            vitrine-render-engine/build/reports/**
+            vitrine-render-engine/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail build job if tests, APK build or APK verification failed
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          jvm_status='${{ steps.jvm-tests.outputs.status }}'
+          build_status='${{ steps.build-apks.outputs.status }}'
+          if [ -z "$jvm_status" ]; then jvm_status=1; fi
+          if [ -z "$build_status" ]; then build_status=1; fi
+          echo "jvm_tests_status=$jvm_status"
+          echo "apk_build_status=$build_status"
+          if [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
+            echo "Android build gate failed; see uploaded logs and reports." >&2
+            exit 1
+          fi
+
+  android-instrumented:
+    name: Android emulator WebView, CameraX and session smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    needs: android-build
+    if: github.event_name != 'workflow_dispatch' || inputs.run_instrumented
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Android SDK Platform 35 and Build Tools
+        uses: ./.github/actions/setup-android
+
+      - name: Configure local Android SDK path
+        shell: bash
+        run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+
+      - name: Gradle Wrapper and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Build candidate APKs for instrumentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain
+
+      - name: Run candidate tests on Android API 35 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          force-avd-creation: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
+          script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest --no-daemon --stacktrace --console=plain
+
+      - name: Upload instrumentation reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-android-instrumented-${{ github.sha }}
+          path: |
+            vitrine-video-app/build/reports/androidTests/**
+            vitrine-video-app/build/outputs/androidTest-results/**
+            vitrine-video-app/build/outputs/connected_android_test_additional_output/**
+            vitrine-video-app/build/outputs/connected_android_test_additional_output/**
+          if-no-files-found: warn
+          retention-days: 30
