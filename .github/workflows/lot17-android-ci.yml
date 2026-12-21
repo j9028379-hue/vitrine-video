@@ -412,6 +412,8 @@ jobs:
           ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain
 
       - name: Run candidate tests on Android API 33 emulator
+        id: emulator_smoke
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           # API 33 is a lighter hosted smoke image. The app remains compiled
@@ -431,15 +433,51 @@ jobs:
           emulator-boot-timeout: 600
           script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
+      - name: Record emulator smoke outcome
+        if: always()
+        shell: bash
+        env:
+          EMULATOR_SMOKE_OUTCOME: ${{ steps.emulator_smoke.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts/instrumented
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "branch=${GITHUB_REF_NAME}"
+            echo "runner=ubuntu-22.04"
+            echo "requested_api=33"
+            echo "target=google_apis"
+            echo "test_class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest"
+            echo "emulator_smoke_outcome=${EMULATOR_SMOKE_OUTCOME}"
+            if [ "$EMULATOR_SMOKE_OUTCOME" = success ]; then
+              echo "instrumented_tests=executed-and-passed"
+            else
+              echo "instrumented_tests=not-proven"
+              echo "limitation=The hosted emulator step did not complete; inspect the action log for the infrastructure error."
+            fi
+          } | tee ci-artifacts/instrumented/EMULATOR_SMOKE_REPORT.txt
+
       - name: Upload instrumentation reports and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lot17-android-instrumented-${{ github.sha }}
           path: |
+            ci-artifacts/instrumented/**
             vitrine-video-app/build/reports/androidTests/**
             vitrine-video-app/build/outputs/androidTest-results/**
             vitrine-video-app/build/outputs/connected_android_test_additional_output/**
-            vitrine-video-app/build/outputs/connected_android_test_additional_output/**
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Fail instrumentation job if smoke tests did not pass
+        if: always()
+        shell: bash
+        env:
+          EMULATOR_SMOKE_OUTCOME: ${{ steps.emulator_smoke.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$EMULATOR_SMOKE_OUTCOME" != success ]; then
+            echo "Android emulator smoke tests did not complete successfully; no instrumented pass is claimed." >&2
+            exit 1
+          fi
