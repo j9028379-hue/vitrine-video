@@ -240,7 +240,7 @@ jobs:
           exit "$tasks_status"
 
       - name: Run all JVM unit tests
-        id: jvm-tests
+        id: jvm_tests
         shell: bash
         continue-on-error: true
         run: |
@@ -256,7 +256,7 @@ jobs:
           exit "$status"
 
       - name: Build installable APKs and instrumentation APK
-        id: build-apks
+        id: build_apks
         shell: bash
         continue-on-error: true
         run: |
@@ -335,13 +335,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jvm_status='${{ steps.jvm-tests.outputs.status }}'
-          build_status='${{ steps.build-apks.outputs.status }}'
+          toolchain_status='${{ steps.toolchain.outputs.status }}'
+          jvm_status='${{ steps.jvm_tests.outputs.status }}'
+          build_status='${{ steps.build_apks.outputs.status }}'
+          if [ -z "$toolchain_status" ]; then toolchain_status=1; fi
           if [ -z "$jvm_status" ]; then jvm_status=1; fi
           if [ -z "$build_status" ]; then build_status=1; fi
+          echo "gradle_task_discovery_status=$toolchain_status"
           echo "jvm_tests_status=$jvm_status"
           echo "apk_build_status=$build_status"
-          if [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
+          echo "debug_apk_present=$([ -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ] && echo yes || echo no)"
+          if [ "$toolchain_status" != 0 ] || [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
             echo "Android build gate failed; see uploaded logs and reports." >&2
             exit 1
           fi
