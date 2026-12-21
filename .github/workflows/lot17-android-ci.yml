@@ -378,6 +378,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Upload Candidate APK delivery separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-candidate-delivery-${{ github.sha }}
+          path: |
+            vitrine-video-app/build/outputs/apk/candidate/*.apk
+            ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
+            ci-artifacts/android/apk/LOT17_ASSET_AUDIT_APK.txt
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Fail build job if tests, APK build or APK verification failed
         if: always()
         shell: bash
