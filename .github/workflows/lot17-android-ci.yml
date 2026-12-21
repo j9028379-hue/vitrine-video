@@ -285,43 +285,52 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          set -euo pipefail
-          mkdir -p ci-artifacts/android/apk
-          shopt -s nullglob
-          app_apks=(vitrine-video-app/build/outputs/apk/debug/*.apk vitrine-video-app/build/outputs/apk/candidate/*.apk)
-          test_apks=(vitrine-video-app/build/outputs/apk/androidTest/candidate/*.apk)
-          if [ "${#app_apks[@]}" -eq 0 ]; then
-            echo "No app APK was produced" | tee ci-artifacts/android/apk/verification-error.txt
-            exit 1
-          fi
-          aapt_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
-          apksigner_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
-          zipalign_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/zipalign"
-          for tool in "$aapt_bin" "$apksigner_bin" "$zipalign_bin"; do test -x "$tool"; done
-          {
-            echo "commit=${GITHUB_SHA}"
-            echo "branch=${GITHUB_REF_NAME}"
-            echo "variant=debug and candidate"
-            for apk in "${app_apks[@]}"; do
-              base=$(basename "$apk")
-              cp "$apk" "ci-artifacts/android/apk/$base"
-              bytes=$(stat -c '%s' "$apk")
-              sha=$(sha256sum "$apk" | awk '{print $1}')
-              echo "--- $base ---"
-              echo "bytes=$bytes"
-              echo "sha256=$sha"
-              "$aapt_bin" dump badging "$apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a ci-artifacts/android/apk/metadata.txt
-              "$zipalign_bin" -c -v 4 "$apk" | tail -n 2
-              "$apksigner_bin" verify --verbose --print-certs "$apk" | tee "ci-artifacts/android/apk/$base.signature.txt"
-            done
-            for apk in "${test_apks[@]}"; do
-              [ -s "$apk" ] || continue
-              cp "$apk" ci-artifacts/android/apk/$(basename "$apk")
-              echo "test_apk=$(basename "$apk") bytes=$(stat -c '%s' "$apk") sha256=$(sha256sum "$apk" | awk '{print $1}')"
-            done
-          } | tee ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
-          unzip -tq ci-artifacts/android/apk/vitrine-video-app-debug.apk
-          test -s ci-artifacts/android/apk/vitrine-video-app-debug.apk
+          # The verification step is allowed to finish the report/upload path,
+          # but its status must still be consumed by the final Android gate.
+          set +e
+          (
+            set -euo pipefail
+            mkdir -p ci-artifacts/android/apk
+            shopt -s nullglob
+            app_apks=(vitrine-video-app/build/outputs/apk/debug/*.apk vitrine-video-app/build/outputs/apk/candidate/*.apk)
+            test_apks=(vitrine-video-app/build/outputs/apk/androidTest/candidate/*.apk)
+            if [ "${#app_apks[@]}" -eq 0 ]; then
+              echo "No app APK was produced" | tee ci-artifacts/android/apk/verification-error.txt
+              exit 1
+            fi
+            aapt_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+            apksigner_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
+            zipalign_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/zipalign"
+            for tool in "$aapt_bin" "$apksigner_bin" "$zipalign_bin"; do test -x "$tool"; done
+            {
+              echo "commit=${GITHUB_SHA}"
+              echo "branch=${GITHUB_REF_NAME}"
+              echo "variant=debug and candidate"
+              for apk in "${app_apks[@]}"; do
+                base=$(basename "$apk")
+                cp "$apk" "ci-artifacts/android/apk/$base"
+                bytes=$(stat -c '%s' "$apk")
+                sha=$(sha256sum "$apk" | awk '{print $1}')
+                echo "--- $base ---"
+                echo "bytes=$bytes"
+                echo "sha256=$sha"
+                "$aapt_bin" dump badging "$apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a ci-artifacts/android/apk/metadata.txt
+                "$zipalign_bin" -c -v 4 "$apk" | tail -n 2
+                "$apksigner_bin" verify --verbose --print-certs "$apk" | tee "ci-artifacts/android/apk/$base.signature.txt"
+              done
+              for apk in "${test_apks[@]}"; do
+                [ -s "$apk" ] || continue
+                cp "$apk" ci-artifacts/android/apk/$(basename "$apk")
+                echo "test_apk=$(basename "$apk") bytes=$(stat -c '%s' "$apk") sha256=$(sha256sum "$apk" | awk '{print $1}')"
+              done
+            } | tee ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
+            unzip -tq ci-artifacts/android/apk/vitrine-video-app-debug.apk
+            test -s ci-artifacts/android/apk/vitrine-video-app-debug.apk
+          )
+          status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "LOT17_APK_VERIFY_STATUS=$status" >> "$GITHUB_ENV"
+          exit "$status"
 
       - name: Upload APKs, hashes, reports and test results
         if: always()
@@ -345,16 +354,19 @@ jobs:
           toolchain_status="${LOT17_TOOLCHAIN_STATUS:-1}"
           jvm_status="${LOT17_JVM_STATUS:-1}"
           build_status="${LOT17_BUILD_STATUS:-1}"
+          apk_verify_status="${LOT17_APK_VERIFY_STATUS:-1}"
           if [ -z "$toolchain_status" ]; then toolchain_status=1; fi
           if [ -z "$jvm_status" ]; then jvm_status=1; fi
           if [ -z "$build_status" ]; then build_status=1; fi
+          if [ -z "$apk_verify_status" ]; then apk_verify_status=1; fi
           debug_apk_present="$([ -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ] && echo yes || echo no)"
           echo "gradle_task_discovery_status=$toolchain_status"
           echo "jvm_tests_status=$jvm_status"
           echo "apk_build_status=$build_status"
+          echo "apk_verification_status=$apk_verify_status"
           echo "debug_apk_present=$debug_apk_present"
-          echo "::notice title=Lot 17 Android gate::toolchain=$toolchain_status; jvm=$jvm_status; build=$build_status; debug_apk=$debug_apk_present"
-          if [ "$toolchain_status" != 0 ] || [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
+          echo "::notice title=Lot 17 Android gate::toolchain=$toolchain_status; jvm=$jvm_status; build=$build_status; apk_verify=$apk_verify_status; debug_apk=$debug_apk_present"
+          if [ "$toolchain_status" != 0 ] || [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ "$apk_verify_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
             echo "Android build gate failed; see uploaded logs and reports." >&2
             exit 1
           fi
@@ -412,7 +424,7 @@ jobs:
           # The image can need several minutes to complete first boot on a
           # cold GitHub-hosted runner; let the action wait before classifying
           # the host as unavailable.
-          boot-timeout: 900
+          emulator-boot-timeout: 900
           script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
       - name: Upload instrumentation reports and screenshots
