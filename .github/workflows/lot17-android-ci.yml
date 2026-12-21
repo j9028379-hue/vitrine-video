@@ -390,6 +390,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Upload Candidate verification report separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-candidate-report-${{ github.sha }}
+          path: |
+            ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
+            ci-artifacts/android/apk/LOT17_ASSET_AUDIT_APK.txt
+            ci-artifacts/android/apk/metadata.txt
+            ci-artifacts/android/apk/verification-error.txt
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Fail build job if tests, APK build or APK verification failed
         if: always()
         shell: bash
