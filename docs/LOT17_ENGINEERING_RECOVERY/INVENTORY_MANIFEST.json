@@ -1,17 +1,23 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "manifest_type": "LOT17_ENGINEERING_RECOVERY_DOSSIER",
   "audit_date": "2026-11-25",
   "branch": "arena/dd66abee-vitrine-video",
-  "checkout": "6da325f5d49266e44273851ac4e605f7f96f1f2d2d",
+  "checkout": "7f8710aaacc785c276b3d6709f16c94b1acdb647",
   "base_commit": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
   "evidence_level": "SOURCE_INSPECTION_AND_HASH_RECOMPUTATION_ONLY",
-  "file_count": 13,
+  "evidence_levels": [
+    "CURRENT_SOURCE_PROOF",
+    "CONTRACT_ONLY",
+    "ANDROID_DEVICE_UNPROVEN",
+    "PRODUCTION_UNPROVEN"
+  ],
+  "file_count": 19,
   "files": [
     {
       "path": "README.md",
-      "bytes": 4010,
-      "sha256": "97225872460724c588562a0c7320e5ab65604024ed1d762acf306ff11669eaf0"
+      "bytes": 5611,
+      "sha256": "9e9d494fbee1ac11c7c7f4f883199fbed0505214dd70e8732bf842c2aef4c1f8"
     },
     {
       "path": "00_AUDIT_SCOPE.md",
@@ -72,10 +78,41 @@
       "path": "11_RISKS_AND_RECOVERY_PLAN.md",
       "bytes": 8938,
       "sha256": "03aa3ebe63a790237c537dfa2e8486275a68b2189170c37e4195bc9b3302c07b"
+    },
+    {
+      "path": "22_LINE_BY_LINE_CONNECTION_MATRIX.md",
+      "bytes": 32788,
+      "sha256": "e1f6b975c076187bd1399fbcae51a239888491bd599b257c537097a881e7d31c"
+    },
+    {
+      "path": "23_V10_V17_ROUTE_MATRIX.md",
+      "bytes": 11594,
+      "sha256": "e2bc124ab07e74dd1d7a3360ca45d9fe289826e25e2fbaa1b56475b37fa7adf4"
+    },
+    {
+      "path": "24_ID_ZIP_PACKAGE_MATRIX.md",
+      "bytes": 15388,
+      "sha256": "79501e0cb6920ae0c67a3c226dc8ca33fe0a3c1496f922a61c9508c07e726adb"
+    },
+    {
+      "path": "25_COMMERCIAL_ENTITLEMENT_MATRIX.md",
+      "bytes": 8960,
+      "sha256": "e7db552172490291c1f1200fd959282b67147009080d42203cb023f82a280885"
+    },
+    {
+      "path": "26_ACCEPTANCE_CATEGORIES_PLAN.md",
+      "bytes": 6851,
+      "sha256": "183b6aa487786c6634e9a46212b66fb2c163818cbd8e16123583e789e7a2e8d8"
+    },
+    {
+      "path": "27_CURRENT_HEAD_RECONCILIATION_REPORT.md",
+      "bytes": 7222,
+      "sha256": "a54a551776190fd40ab38252abbe229e75614ca4da7450ae55e7ab030bec417a"
     }
   ],
   "notes": [
-    "Manifest covers the 13 requested dossier files and intentionally excludes itself to avoid a self-referential hash.",
+    "Manifest covers the 13-file core dossier and the six current-head reconciliation deliverables (22–27), and intentionally excludes itself to avoid a self-referential hash.",
+    "The six files 22–27 are current-head deliverables; older core documents retain their historical provenance and are not silently rewritten.",
     "02_PACKAGE_INVENTORY.json contains the independently recomputed inventory of 11 shipped ZIP archives.",
     "No implementation code or product asset is covered by this dossier manifest."
   ]

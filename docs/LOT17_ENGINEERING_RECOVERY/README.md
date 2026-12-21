@@ -4,7 +4,7 @@
 
 **Branch:** `arena/dd66abee-vitrine-video`
 
-**Audited checkout:** `6da325f5d49266e44273851ac4e605f7f96f1f2d2d`
+**Audited checkout:** `7f8710aaacc785c276b3d6709f16c94b1acdb647`
 
 **Branch base:** `145e85f1bc25e52d2601c4f0f5bd23f12618ca8f`
 
@@ -25,6 +25,17 @@ The current checkout is authoritative for current behavior. Documents under `doc
 - **Runtime/device evidence:** an Android/WebView/CameraX/Media3 execution produced the stated artifact.
 - **Production evidence:** deployment, credentials, real payment, service operation, or end-user delivery. No such evidence is inferred from local code.
 
+### Explicit levels used by the current-head reconciliation
+
+The six current-head deliverables (`22`–`27`) tag their claims with these exact levels:
+
+- `CURRENT_SOURCE_PROOF` — the named code, asset, registry, or recomputed current file is present in this checkout.
+- `CONTRACT_ONLY` — a manifest, package contract, bridge, validator, or test declares the behavior; execution is not implied.
+- `ANDROID_DEVICE_UNPROVEN` — WebView, CameraX, rendering, storage, chooser, or native callback execution was not performed on an Android device/emulator in this pass.
+- `PRODUCTION_UNPROVEN` — no real payment, server entitlement, deployment, or end-user delivery is proved.
+
+A claim may carry more than one level. In particular, `CURRENT_SOURCE_PROOF` or `CONTRACT_ONLY` never upgrades an Android or production claim.
+
 ## Deliverables
 
 The 13 audit files requested for the dossier are:
@@ -43,7 +54,20 @@ The 13 audit files requested for the dossier are:
 12. `10_HISTORICAL_RECONCILIATION.md` — current-source reconciliation against historical reports and commits.
 13. `11_RISKS_AND_RECOVERY_PLAN.md` — qualified gaps, recovery order, and acceptance gates.
 
-`INVENTORY_MANIFEST.json` is generated after these 13 files and records their hashes. It is a manifest of the dossier, not an additional requested audit report.
+`INVENTORY_MANIFEST.json` records hashes for the 13-file core dossier and the six current-head reconciliation deliverables; it excludes itself to avoid a self-referential hash.
+
+## Current-head reconciliation addendum
+
+The current-checkout deliverables are:
+
+- `22_LINE_BY_LINE_CONNECTION_MATRIX.md` — every V10 registry line and its Android/V17 connection;
+- `23_V10_V17_ROUTE_MATRIX.md` — route equivalences and non-bijective V17 aliases;
+- `24_ID_ZIP_PACKAGE_MATRIX.md` — 19 application IDs resolved to 11 physical ZIPs;
+- `25_COMMERCIAL_ENTITLEMENT_MATRIX.md` — local credits/Pass/payment simulation boundary;
+- `26_ACCEPTANCE_CATEGORIES_PLAN.md` — A/B/C/D acceptance gates;
+- `27_CURRENT_HEAD_RECONCILIATION_REPORT.md` — current HEAD verdict and remaining non-claims.
+
+These six files are deliberately dated to the current checkout and do not retroactively rewrite historical reports or the older machine inventory metadata.
 
 ## Read order
 
