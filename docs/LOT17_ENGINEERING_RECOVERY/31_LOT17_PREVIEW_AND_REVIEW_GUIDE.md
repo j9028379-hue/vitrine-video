@@ -73,23 +73,25 @@ Le contrôleur ne copie pas les ressources. Il ajoute seulement les paramètres 
 
 ## Lancement local reproductible
 
-Le serveur utilisé pendant cet audit sert le répertoire parent de `v17`, afin que les chemins relatifs de la maquette restent ceux du checkout :
+Le serveur dédié sert directement le répertoire V17 réel et redirige sa racine vers le poste d’inspection :
 
 ```bash
 cd /home/user/vitrine-video
-python3 -m http.server 4186 --bind 0.0.0.0 \
-  --directory vitrine-video-app/src/main/assets/mockup
+python3 tools/serve_lot17_preview.py --port 4186 --bind 0.0.0.0 \
+  --directory vitrine-video-app/src/main/assets/mockup/v17
 ```
 
 URL locale exacte de la revue :
 
 ```text
-http://127.0.0.1:4186/v17/inspection/index.html
+http://127.0.0.1:4186/
 ```
 
-Dans l’environnement Arena, le port `4186` peut être présenté dans le volet **LIVE PREVIEW** sous une URL proxy fournie par l’interface. Aucune URL publique n’a été inventée ni publiée. Si le port est déjà pris, choisir un port libre et remplacer `4186` dans la commande et l’URL ; le chemin `/v17/inspection/index.html` ne change pas.
+La racine ouvre automatiquement `inspection/index.html`; il ne faut pas ouvrir le `v17/index.html` de la maquette, qui est l’écran audio direct montré par le serveur générique.
 
-Le serveur de revue lancé pour cet audit est actuellement bindé sur `0.0.0.0:4186`. Il ne constitue pas un déploiement public et ne modifie aucun service Cloudflare.
+Dans l’environnement Arena, le port `4186` peut être présenté dans le volet **LIVE PREVIEW** sous une URL proxy fournie par l’interface. Aucune URL publique n’a été inventée ni publiée. Si le port est déjà pris, choisir un port libre et remplacer `4186` dans la commande et l’URL ; la racine reste l’entrée de la revue.
+
+Le serveur de revue dédié lancé pour cet audit est actuellement bindé sur `0.0.0.0:4186` ; sa racine redirige directement vers `inspection/index.html`. Il ne constitue pas un déploiement public et ne modifie aucun service Cloudflare.
 
 ## Utilisation du poste
 

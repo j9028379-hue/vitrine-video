@@ -9,15 +9,15 @@ Cette checklist est la frontière de validation. Tant que le fondateur n’a pas
 
 ## 1. Ouvrir la revue sans remplacer la maquette
 
-- [ ] Le serveur est lancé sur le répertoire parent de `v17`, pas sur une copie des écrans :
+- [ ] Le serveur dédié sert le répertoire V17 réel et redirige sa racine vers le poste d’inspection :
 
   ```bash
   cd /home/user/vitrine-video
-  python3 -m http.server 4186 --bind 0.0.0.0 \
-    --directory vitrine-video-app/src/main/assets/mockup
+  python3 tools/serve_lot17_preview.py --port 4186 --bind 0.0.0.0 \
+    --directory vitrine-video-app/src/main/assets/mockup/v17
   ```
 
-- [ ] L’URL ouverte est exactement `http://127.0.0.1:4186/v17/inspection/index.html` ou son URL proxy Arena fournie par l’interface.
+- [ ] L’URL ouverte est exactement `http://127.0.0.1:4186/` ou son URL proxy Arena fournie par l’interface.
 - [ ] Le smoke test préparatoire confirme `Lot 17 DOM route smoke: PASS 29/29` :
 
   ```bash

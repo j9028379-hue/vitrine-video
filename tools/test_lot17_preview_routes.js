@@ -17,7 +17,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const catalogPath = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json');
 const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
-const base = (process.env.LOT17_PREVIEW_BASE || 'http://127.0.0.1:4186/v17/').replace(/\/$/, '') + '/';
+const base = (process.env.LOT17_PREVIEW_BASE || 'http://127.0.0.1:4186/').replace(/\/$/, '') + '/';
 
 function wait(milliseconds) {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
