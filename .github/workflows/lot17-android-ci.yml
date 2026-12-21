@@ -202,13 +202,19 @@ jobs:
           gradle-version: wrapper
 
       - name: Report toolchain and discover Gradle tasks
+        id: toolchain
         shell: bash
+        continue-on-error: true
         run: |
           set -o pipefail
           mkdir -p ci-artifacts/android
+          set +e
           java -version 2>&1 | tee ci-artifacts/android/java-version.txt
+          java_status=${PIPESTATUS[0]}
           ./gradlew --version 2>&1 | tee ci-artifacts/android/gradle-version.txt
+          version_status=${PIPESTATUS[0]}
           ./gradlew tasks --all --no-daemon --console=plain 2>&1 | tee ci-artifacts/android/gradle-tasks.txt
+          tasks_status=${PIPESTATUS[0]}
           {
             echo "commit=${GITHUB_SHA}"
             echo "branch=${GITHUB_REF_NAME}"
@@ -222,7 +228,16 @@ jobs:
             echo "media3=1.5.1"
             echo "camerax=1.4.0"
             echo "variant=debug (exact applicationId) and candidate (instrumentation)"
+            echo "java_status=$java_status"
+            echo "gradle_version_status=$version_status"
+            echo "gradle_tasks_status=$tasks_status"
           } | tee ci-artifacts/android/TOOLCHAIN_REPORT.txt
+          if [ "$tasks_status" -ne 0 ]; then
+            tail_text=$(tail -n 35 ci-artifacts/android/gradle-tasks.txt | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=Gradle task discovery failure::$tail_text"
+          fi
+          echo "status=$tasks_status" >> "$GITHUB_OUTPUT"
+          exit "$tasks_status"
 
       - name: Run all JVM unit tests
         id: jvm-tests
