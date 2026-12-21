@@ -96,44 +96,63 @@ jobs:
           archive=google_drive/LOT17-CONSOLIDE-PASS-RESTAURE.zip
           expected_sha=d518d9775a4c76e8c7aeba270af9c7a930594e13038303cacf75d09758663eb8
           expected_bytes=103490431
+          status=0
+          check_eq() {
+            local label="$1" actual="$2" expected="$3"
+            echo "$label=$actual (expected $expected)"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error title=Lot 17 provenance check::$label actual=$actual expected=$expected"
+              status=1
+            fi
+          }
           if [ -f "$archive" ]; then
             actual_bytes=$(stat -c '%s' "$archive")
             actual_sha=$(sha256sum "$archive" | awk '{print $1}')
-            test "$actual_bytes" = "$expected_bytes"
-            test "$actual_sha" = "$expected_sha"
-            unzip -tq "$archive"
+            check_eq official_archive_bytes "$actual_bytes" "$expected_bytes"
+            check_eq official_archive_sha256 "$actual_sha" "$expected_sha"
+            unzip -tq "$archive" || status=1
             archive_status=verified-in-checkout
           else
             # The 103 MB Drive source archive is intentionally not committed;
             # the checked-in runtime is the reviewed byte-for-byte extraction.
             # Keep its immutable provenance in the report and verify the runtime
             # tree below on every runner.
-            grep -F "SHA-256 : \`$expected_sha\`" docs/engineering/LOT17_ANDROID_INTEGRATION.md
-            grep -F "Taille : \`$expected_bytes\` octets" docs/engineering/LOT17_ANDROID_INTEGRATION.md
+            if ! grep -F "SHA-256 : \`$expected_sha\`" docs/engineering/LOT17_ANDROID_INTEGRATION.md; then
+              echo "::error title=Lot 17 provenance check::archive SHA-256 is missing from the integration report"
+              status=1
+            fi
+            if ! grep -F "Taille : \`$expected_bytes\` octets" docs/engineering/LOT17_ANDROID_INTEGRATION.md; then
+              echo "::error title=Lot 17 provenance check::archive size is missing from the integration report"
+              status=1
+            fi
             actual_bytes=$expected_bytes
             actual_sha=$expected_sha
             archive_status=provenance-recorded-archive-not-committed
           fi
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path('vitrine-video-app/src/main/assets/mockup/v17')
-          assert sum(1 for p in root.rglob('*') if p.is_file()) == 429
-          assert sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) == 80809084
-          assert sum(1 for p in root.rglob('*.mp3')) == 134
-          assert sum(1 for p in root.rglob('*.mp4')) == 49
-          assert sum(1 for p in root.rglob('*.webm')) == 49
-          print('runtime_files=429 runtime_file_bytes=80809084 mp3=134 mp4=49 webm=49')
-          PY
+          runtime_files=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f | wc -l | tr -d ' ')
+          runtime_file_bytes=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -printf '%s\\n' | awk '{sum += $1} END {print sum + 0}')
           runtime_apparent_bytes=$(du -sb vitrine-video-app/src/main/assets/mockup/v17 | awk '{print $1}')
-          test "$runtime_apparent_bytes" = 80938188
+          mp3_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp3' | wc -l | tr -d ' ')
+          mp4_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp4' | wc -l | tr -d ' ')
+          webm_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.webm' | wc -l | tr -d ' ')
+          check_eq runtime_files "$runtime_files" 429
+          check_eq runtime_file_bytes "$runtime_file_bytes" 80809084
+          check_eq runtime_apparent_bytes "$runtime_apparent_bytes" 80938188
+          check_eq mp3_count "$mp3_count" 134
+          check_eq mp4_count "$mp4_count" 49
+          check_eq webm_count "$webm_count" 49
           {
             echo "official_archive=$archive"
             echo "official_archive_bytes=$actual_bytes"
             echo "official_archive_sha256=$actual_sha"
-            echo "zip_integrity=PASS"
-            find vitrine-video-app/src/main/assets/mockup/v17 -type f | wc -l | awk '{print "runtime_files=" $1}'
-            du -sb vitrine-video-app/src/main/assets/mockup/v17 | awk '{print "runtime_bytes=" $1}'
+            echo "archive_status=$archive_status"
+            echo "zip_integrity=$([ "$archive_status" = verified-in-checkout ] && echo PASS || echo provenance-only)"
+            echo "runtime_files=$runtime_files"
+            echo "runtime_file_bytes=$runtime_file_bytes"
+            echo "runtime_apparent_bytes=$runtime_apparent_bytes"
+            echo "mp3=$mp3_count mp4=$mp4_count webm=$webm_count"
           } | tee ci-artifacts/host/LOT17_ARCHIVE_REPORT.txt
+          exit "$status"
 
       - name: Upload host reports
         if: always()
