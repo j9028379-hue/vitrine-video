@@ -70,7 +70,9 @@ jobs:
         run: |
           set -o pipefail
           python3 -m unittest discover -s vitrine-server/renderer/tests -v 2>&1 | tee ci-artifacts/host/renderer-tests.log
-          (cd vitrine-server/cloudflare-worker && npm ci --ignore-scripts --no-audit --no-fund && npm test) 2>&1 | tee ci-artifacts/host/worker-tests.log
+          # This worker intentionally has no dependency manifest: its test uses
+          # only Node's built-in test runner and Web Crypto APIs.
+          (cd vitrine-server/cloudflare-worker && npm test) 2>&1 | tee ci-artifacts/host/worker-tests.log
 
       - name: Verify official Lot 17 archive and embedded runtime
         shell: bash
