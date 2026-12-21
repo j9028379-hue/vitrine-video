@@ -118,4 +118,8 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    // The minified Candidate test APK reaches androidx.test's compile-time
+    // Error Prone annotation reference; keep the annotation class available to
+    // R8 instead of relying on the runner's compileOnly dependency.
+    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.36.0")
 }
