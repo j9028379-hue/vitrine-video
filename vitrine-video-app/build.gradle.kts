@@ -44,7 +44,10 @@ android {
             // Keep all approved XML drawables/resources; the size guard is met by
             // code shrinking, while asset/package audits remain byte-for-byte exact.
             isShrinkResources = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         create("candidate") {
             initWith(getByName("release"))
@@ -118,8 +121,4 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
-    // The minified Candidate test APK reaches androidx.test's compile-time
-    // Error Prone annotation reference; keep the annotation class available to
-    // R8 instead of relying on the runner's compileOnly dependency.
-    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.36.0")
 }
