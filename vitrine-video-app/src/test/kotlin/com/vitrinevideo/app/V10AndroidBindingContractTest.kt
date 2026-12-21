@@ -54,10 +54,10 @@ class V10AndroidBindingContractTest {
     fun sceneOneRecapVoiceIsAvailableInBothLanguagesOnNativeReview() {
         val activity = repositoryFile("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
         val assets = repositoryFile("src/main/assets").absoluteFile
-        val french = File(assets, "mockup/v10/assets/audio/vo-recap-scene1.mp3")
-        val english = File(assets, "mockup/v10/assets/audio/en/vo-recap-scene1.mp3")
-        val nativeFrench = File(assets, "mockup/assets/audio/vo-recap-scene1.mp3")
-        val nativeEnglish = File(assets, "mockup/assets/audio/en/vo-recap-scene1.mp3")
+        val french = File(assets, "mockup/v17/previsualisation/audio/vo-recap-scene1.mp3")
+        val english = File(assets, "mockup/v17/previsualisation/audio/en/vo-recap-scene1.mp3")
+        val nativeFrench = File(assets, "mockup/v17/previsualisation/audio/vo-recap-scene1.mp3")
+        val nativeEnglish = File(assets, "mockup/v17/previsualisation/audio/en/vo-recap-scene1.mp3")
 
         assertTrue(french.isFile && french.length() > 0L)
         assertTrue(english.isFile && english.length() > 0L)
@@ -81,8 +81,8 @@ class V10AndroidBindingContractTest {
         assertTrue(activity.contains("PLAY INSTRUCTION"))
         assertTrue(activity.contains("previsualisation/audio/vo-recap-scene1.mp3"))
         assertTrue(activity.contains("previsualisation/audio/en/vo-recap-scene1.mp3"))
-        assertTrue(activity.contains("\"assets/audio/vo-recap-scene1.mp3\""))
-        assertTrue(activity.contains("\"assets/audio/en/vo-recap-scene1.mp3\""))
+        assertTrue(activity.contains("\"previsualisation/audio/vo-recap-scene1.mp3\""))
+        assertTrue(activity.contains("\"previsualisation/audio/en/vo-recap-scene1.mp3\""))
         assertTrue(activity.contains("file = File(take.filePath)"))
         assertTrue(activity.contains("guideAudioPlayer.pause()"))
         assertTrue(recapBeforePlayer >= 0 && recapBeforePlayer < playerAfterRecap)

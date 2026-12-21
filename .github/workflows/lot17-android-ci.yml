@@ -157,6 +157,12 @@ jobs:
           } | tee ci-artifacts/host/LOT17_ARCHIVE_REPORT.txt
           exit "$status"
 
+      - name: Audit Lot 17 delivery boundary and active references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/lot17_android_asset_audit.py --output ci-artifacts/host/LOT17_ASSET_AUDIT_SOURCE.txt
+
       - name: Upload host reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -279,25 +285,27 @@ jobs:
           echo "LOT17_BUILD_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
 
-      - name: Verify APK identity, alignment, signature and SHA-256
+      - name: Verify APK identity, alignment, size, signature and SHA-256
         id: verify-apks
         if: always()
         shell: bash
         continue-on-error: true
         run: |
           # The verification step is allowed to finish the report/upload path,
-          # but its status must still be consumed by the final Android gate.
+          # but every status below is consumed by the final Android gate.
           set +e
           (
             set -euo pipefail
             mkdir -p ci-artifacts/android/apk
             shopt -s nullglob
             app_apks=(vitrine-video-app/build/outputs/apk/debug/*.apk vitrine-video-app/build/outputs/apk/candidate/*.apk)
+            candidate_apks=(vitrine-video-app/build/outputs/apk/candidate/*.apk)
             test_apks=(vitrine-video-app/build/outputs/apk/androidTest/candidate/*.apk)
-            if [ "${#app_apks[@]}" -eq 0 ]; then
-              echo "No app APK was produced" | tee ci-artifacts/android/apk/verification-error.txt
+            if [ "${#app_apks[@]}" -eq 0 ] || [ "${#candidate_apks[@]}" -ne 1 ]; then
+              echo "Expected debug and exactly one Candidate APK" | tee ci-artifacts/android/apk/verification-error.txt
               exit 1
             fi
+            candidate_apk="${candidate_apks[0]}"
             aapt_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
             apksigner_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
             zipalign_bin="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/zipalign"
@@ -314,18 +322,42 @@ jobs:
                 echo "--- $base ---"
                 echo "bytes=$bytes"
                 echo "sha256=$sha"
-                "$aapt_bin" dump badging "$apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a ci-artifacts/android/apk/metadata.txt
+                badging=$("$aapt_bin" dump badging "$apk")
+                printf '%s\n' "$badging" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a ci-artifacts/android/apk/metadata.txt
                 "$zipalign_bin" -c -v 4 "$apk" | tail -n 2
                 "$apksigner_bin" verify --verbose --print-certs "$apk" | tee "ci-artifacts/android/apk/$base.signature.txt"
+                unzip -tq "$apk"
               done
+              candidate_bytes=$(stat -c '%s' "$candidate_apk")
+              if [ "$candidate_bytes" -ge 100000000 ]; then
+                echo "Candidate APK is ${candidate_bytes} bytes; required strictly below 100000000" >&2
+                exit 1
+              fi
+              candidate_badging=$("$aapt_bin" dump badging "$candidate_apk")
+              printf '%s\n' "$candidate_badging" | grep -q "package: name='com.vitrinevideo.app.founderqa' versionCode='1' versionName='1.0.0-candidate'"
+              printf '%s\n' "$candidate_badging" | grep -q "sdkVersion:'23'"
+              printf '%s\n' "$candidate_badging" | grep -q "targetSdkVersion:'35'"
+              echo "candidate_apk=$(basename "$candidate_apk")"
+              echo "candidate_bytes=$candidate_bytes"
+              echo "candidate_sha256=$(sha256sum "$candidate_apk" | awk '{print $1}')"
+              echo "candidate_size_gate=PASS (<100000000)"
+              if unzip -Z1 "$candidate_apk" | grep -Eq '^assets/mockup/(v10/|assets/|vitrine-video-maquette\\.html$|android-bridge\\.js$|android-host\\.css$)|\\.webm$'; then
+                echo "Suppressed legacy/WebM asset found in Candidate APK" >&2
+                exit 1
+              fi
+              cp "$candidate_apk" ci-artifacts/android/apk/VitrineVideo-Lot17-Candidate.apk
               for apk in "${test_apks[@]}"; do
                 [ -s "$apk" ] || continue
                 cp "$apk" ci-artifacts/android/apk/$(basename "$apk")
                 echo "test_apk=$(basename "$apk") bytes=$(stat -c '%s' "$apk") sha256=$(sha256sum "$apk" | awk '{print $1}')"
               done
             } | tee ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
-            unzip -tq ci-artifacts/android/apk/vitrine-video-app-debug.apk
+            python3 tools/lot17_android_asset_audit.py \
+              --apk "$candidate_apk" \
+              --output ci-artifacts/android/apk/LOT17_ASSET_AUDIT_APK.txt \
+              | tee -a ci-artifacts/android/apk/APK_VERIFICATION_REPORT.txt
             test -s ci-artifacts/android/apk/vitrine-video-app-debug.apk
+            test -s ci-artifacts/android/apk/VitrineVideo-Lot17-Candidate.apk
           )
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"

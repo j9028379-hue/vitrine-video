@@ -72,8 +72,8 @@ class GuideAudioController(
 
     companion object {
         private const val TICK_INTERVAL_MS = 150L
-        private const val PREFIX_MOCKUP = "mockup/assets/audio/"
-        private const val PREFIX_RELATIVE = "assets/audio/"
+        private const val PREFIX_MOCKUP = "mockup/v17/previsualisation/audio/"
+        private const val PREFIX_RELATIVE = "previsualisation/audio/"
 
         fun normalizeAssetPath(rawPath: String?): String? {
             if (rawPath.isNullOrBlank()) return null
@@ -90,7 +90,7 @@ class GuideAudioController(
             }
             candidate = candidate.trimStart('/')
             if (candidate.startsWith(PREFIX_RELATIVE)) {
-                candidate = "mockup/$candidate"
+                candidate = "mockup/v17/$candidate"
             }
             if (candidate.contains("..")) return null
             if (!candidate.startsWith(PREFIX_MOCKUP) || !candidate.endsWith(".mp3", ignoreCase = true)) {

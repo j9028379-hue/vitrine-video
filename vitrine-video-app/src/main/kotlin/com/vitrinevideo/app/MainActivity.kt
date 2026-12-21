@@ -1694,14 +1694,14 @@ class MainActivity : AppCompatActivity() {
     /**
      * Lot 16 source mapping, kept as two explicit language variants:
      * previsualisation/audio/vo-recap-scene1.mp3 (FR) and
-     * previsualisation/audio/en/vo-recap-scene1.mp3 (EN). The packaged native
-     * copies live under mockup/assets/audio and are byte-checked against the
-     * corresponding V10 files; no preview/example recording is used here.
+     * previsualisation/audio/en/vo-recap-scene1.mp3 (EN). These are the
+     * single physical Lot 17 copies also used by the official preview page;
+     * no legacy mockup or example recording is used here.
      */
     private fun sceneOneRecapAssetPath(): String = if (fr()) {
-        "assets/audio/vo-recap-scene1.mp3"
+        "previsualisation/audio/vo-recap-scene1.mp3"
     } else {
-        "assets/audio/en/vo-recap-scene1.mp3"
+        "previsualisation/audio/en/vo-recap-scene1.mp3"
     }
 
     private fun playSceneOneRecap() {

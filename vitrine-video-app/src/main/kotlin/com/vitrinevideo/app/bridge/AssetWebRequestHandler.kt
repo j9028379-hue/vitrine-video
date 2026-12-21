@@ -358,8 +358,8 @@ class AssetWebViewClient(
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         val uri = request?.url ?: return true
         // Only the official Lot 17 tree is a valid in-app document. In particular,
-        // mockup/v10 and any historical route must never become reachable through
-        // an old link, Back navigation, or a malformed restored checkpoint.
+        // Historical mockup routes must never become reachable through an old
+        // link, Back navigation, or a malformed restored checkpoint.
         return !isOfficialLot17Uri(uri)
     }
 

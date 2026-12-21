@@ -35,13 +35,29 @@ android {
             applicationIdSuffix = ".founderqa"
             versionNameSuffix = "-candidate"
             isDebuggable = true
-            // R8 is intentionally disabled for the installable instrumentation
-            // candidate; the protected Release build keeps its own shrinking.
-            isMinifyEnabled = false
+            // Keep the installable QA candidate shrinkable as well. R8 does not
+            // touch the WebView/media payload; it removes only unreachable JVM
+            // bytecode and keeps the Candidate below the hard byte ceiling.
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
         }
+    }
+
+    // Only Lot 17 is an Android delivery surface. The v10 WebView tree, the
+    // superseded shared mockup library, and WebM compatibility copies remain in
+    // the checkout for provenance/tests but are deliberately not packaged. The
+    // active Lot 17 runtime uses its bundled H.264 MP4 files on Android WebView.
+    sourceSets["main"].assets {
+        exclude("mockup/v10/**")
+        exclude("mockup/assets/**")
+        exclude("mockup/vitrine-video-maquette.html")
+        exclude("mockup/android-bridge.js")
+        exclude("mockup/android-host.css")
+        exclude("mockup/v17/**/*.webm")
+        exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
     }
 
     compileOptions {
