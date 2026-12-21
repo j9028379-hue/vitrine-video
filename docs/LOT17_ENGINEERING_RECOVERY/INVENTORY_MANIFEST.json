@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "LOT17_ENGINEERING_RECOVERY_DOSSIER",
+  "audit_date": "2026-11-25",
+  "branch": "arena/dd66abee-vitrine-video",
+  "checkout": "6da325f5d49266e44273851ac4e605f7f96f1f2d2d",
+  "base_commit": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+  "evidence_level": "SOURCE_INSPECTION_AND_HASH_RECOMPUTATION_ONLY",
+  "file_count": 13,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4010,
+      "sha256": "97225872460724c588562a0c7320e5ab65604024ed1d762acf306ff11669eaf0"
+    },
+    {
+      "path": "00_AUDIT_SCOPE.md",
+      "bytes": 4709,
+      "sha256": "5219f8941c86038f48330b00ede3b495828431b4863c48d0b2f03974940c7079"
+    },
+    {
+      "path": "01_CURRENT_STATE.md",
+      "bytes": 7361,
+      "sha256": "03c741fad47fc8a483c88e6b590c500380a15c07c5824dd7e5ec87b58433bbaf"
+    },
+    {
+      "path": "02_PACKAGE_INVENTORY.json",
+      "bytes": 473702,
+      "sha256": "0fed307da1b46b1fa5f323f1d59a14295886a3d63b10ddba28acc9f1294549c9"
+    },
+    {
+      "path": "03_PACKAGE_CONTRACT_MATRIX.md",
+      "bytes": 6975,
+      "sha256": "f6904df0ca52ad4b84276c12781fd175ffb746d65d5bcca78a212cbb8be4bb4c"
+    },
+    {
+      "path": "04_FORMS_AND_CAPTURE_GUIDES.md",
+      "bytes": 6260,
+      "sha256": "70a7109c84ca0d68403ef130eca3c35ad691b70ade673326a8ff880d3b43c476"
+    },
+    {
+      "path": "05_AUDIO_AND_ASSET_PROVENANCE.md",
+      "bytes": 5088,
+      "sha256": "79b095e22c973f4e549a8b08beb848bb88cc3ce3c0d70bda4eb29deee5ab16b3"
+    },
+    {
+      "path": "06_RENDER_ENGINE_TRACE.md",
+      "bytes": 8952,
+      "sha256": "55492b49a216bf0c8508bab82b323b488f400a240755e67d61440b533d5c315f"
+    },
+    {
+      "path": "07_ANDROID_RUNTIME_AND_SESSION_TRACE.md",
+      "bytes": 7488,
+      "sha256": "b1c27873f5a3d37dce1d717e72e28cd60a1a7844bfe16188d8af005a2363c924"
+    },
+    {
+      "path": "08_V17_HOST_PROTOCOL.md",
+      "bytes": 7345,
+      "sha256": "ffbee4a13caec3f8010ccccf12242fedd9d411b626422e15aa0eb4d6584836fa"
+    },
+    {
+      "path": "09_TEST_EVIDENCE_MATRIX.md",
+      "bytes": 6535,
+      "sha256": "ade2928c107dbba40a2ef3e0ca386950309e2de2d52b40441b4a5d4556a3220d"
+    },
+    {
+      "path": "10_HISTORICAL_RECONCILIATION.md",
+      "bytes": 8601,
+      "sha256": "06af91b4228b099c0bb50a064b65b7544ecc593437893aecae262c6a4534d563"
+    },
+    {
+      "path": "11_RISKS_AND_RECOVERY_PLAN.md",
+      "bytes": 8938,
+      "sha256": "03aa3ebe63a790237c537dfa2e8486275a68b2189170c37e4195bc9b3302c07b"
+    }
+  ],
+  "notes": [
+    "Manifest covers the 13 requested dossier files and intentionally excludes itself to avoid a self-referential hash.",
+    "02_PACKAGE_INVENTORY.json contains the independently recomputed inventory of 11 shipped ZIP archives.",
+    "No implementation code or product asset is covered by this dossier manifest."
+  ]
+}
