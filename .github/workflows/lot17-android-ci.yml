@@ -237,6 +237,7 @@ jobs:
             echo "::error title=Gradle task discovery failure::$tail_text"
           fi
           echo "status=$tasks_status" >> "$GITHUB_OUTPUT"
+          echo "LOT17_TOOLCHAIN_STATUS=$tasks_status" >> "$GITHUB_ENV"
           exit "$tasks_status"
 
       - name: Run all JVM unit tests
@@ -253,6 +254,7 @@ jobs:
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/jvm-tests.log
           status=${PIPESTATUS[0]}
           echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "LOT17_JVM_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
 
       - name: Build installable APKs and instrumentation APK
@@ -270,6 +272,7 @@ jobs:
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/gradle-build.log
           status=${PIPESTATUS[0]}
           echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "LOT17_BUILD_STATUS=$status" >> "$GITHUB_ENV"
           exit "$status"
 
       - name: Verify APK identity, alignment, signature and SHA-256
@@ -335,9 +338,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          toolchain_status='${{ steps.toolchain.outputs.status }}'
-          jvm_status='${{ steps.jvm_tests.outputs.status }}'
-          build_status='${{ steps.build_apks.outputs.status }}'
+          toolchain_status="${LOT17_TOOLCHAIN_STATUS:-1}"
+          jvm_status="${LOT17_JVM_STATUS:-1}"
+          build_status="${LOT17_BUILD_STATUS:-1}"
           if [ -z "$toolchain_status" ]; then toolchain_status=1; fi
           if [ -z "$jvm_status" ]; then jvm_status=1; fi
           if [ -z "$build_status" ]; then build_status=1; fi
