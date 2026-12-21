@@ -118,12 +118,14 @@ jobs:
           from pathlib import Path
           root = Path('vitrine-video-app/src/main/assets/mockup/v17')
           assert sum(1 for p in root.rglob('*') if p.is_file()) == 429
-          assert sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) == 80938188
+          assert sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) == 80809084
           assert sum(1 for p in root.rglob('*.mp3')) == 134
           assert sum(1 for p in root.rglob('*.mp4')) == 49
           assert sum(1 for p in root.rglob('*.webm')) == 49
-          print('runtime_files=429 runtime_bytes=80938188 mp3=134 mp4=49 webm=49')
+          print('runtime_files=429 runtime_file_bytes=80809084 mp3=134 mp4=49 webm=49')
           PY
+          runtime_apparent_bytes=$(du -sb vitrine-video-app/src/main/assets/mockup/v17 | awk '{print $1}')
+          test "$runtime_apparent_bytes" = 80938188
           {
             echo "official_archive=$archive"
             echo "official_archive_bytes=$actual_bytes"
