@@ -373,7 +373,10 @@ jobs:
 
   android-instrumented:
     name: Android emulator WebView, CameraX and session smoke tests
-    runs-on: ubuntu-24.04
+    # Keep the emulator on the Ubuntu 22.04 hosted image: the 24.04 image
+    # repeatedly failed before booting even with API 33/34/35 and extended
+    # waits, while the build and verification jobs remain on 24.04.
+    runs-on: ubuntu-22.04
     timeout-minutes: 70
     needs: android-build
     if: github.event_name != 'workflow_dispatch' || inputs.run_instrumented
