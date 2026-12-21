@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Inspection interactive — Lot 17</title>
+  <link rel="stylesheet" href="inspection.css?v=1">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="eyebrow">VITRINE VIDÉO · LOT 17</span>
+        <h1>Prévisualisation interactive</h1>
+        <p>Les écrans ci-dessous sont chargés depuis les fichiers V17 réels. Ce poste de revue n’exécute pas CameraX, Media3, le paiement ni l’export Android.</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="proof-chip"><span class="dot dot-source"></span> Source checkout</span>
+        <span class="proof-chip"><span class="dot dot-web"></span> Test Web</span>
+        <button class="secondary-button" id="reset-preview" type="button">Réinitialiser la revue</button>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="Résumé de l’inspection">
+      <article class="summary-card"><span class="summary-label">Routes V10</span><strong id="summary-screens">—</strong><small>ordre applicatif conservé</small></article>
+      <article class="summary-card"><span class="summary-label">MP3 Lot 17</span><strong id="summary-audio">—</strong><small>lecteur de revue disponible</small></article>
+      <article class="summary-card"><span class="summary-label">Fichiers V17</span><strong id="summary-resources">—</strong><small>références statiques auditées</small></article>
+      <article class="summary-card summary-card-warning"><span class="summary-label">Références manquantes</span><strong id="summary-missing">—</strong><small>écarts conservés, non masqués</small></article>
+    </section>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Contrôleur d’inspection">
+        <div class="panel-tabs" role="tablist" aria-label="Panneaux de contrôle">
+          <button class="panel-tab is-active" id="tab-screens" type="button" role="tab" aria-selected="true">Écrans</button>
+          <button class="panel-tab" id="tab-audio" type="button" role="tab" aria-selected="false">Audios</button>
+          <button class="panel-tab" id="tab-resources" type="button" role="tab" aria-selected="false">Ressources</button>
+        </div>
+
+        <section class="sidebar-panel" id="screens-panel" role="tabpanel" aria-labelledby="tab-screens">
+          <div class="panel-heading">
+            <div><span class="eyebrow">Parcours</span><h2>29 écrans V10</h2></div>
+            <span class="counter" id="screen-counter">—</span>
+          </div>
+          <label class="search-field"><span class="sr-only">Filtrer les écrans</span><input id="screen-search" type="search" placeholder="Filtrer par ID, nom ou secteur…"></label>
+          <div class="filter-row" id="screen-filters">
+            <button class="filter-button is-active" type="button" data-filter="all">Tous</button>
+            <button class="filter-button" type="button" data-filter="commerce">Commerce</button>
+            <button class="filter-button" type="button" data-filter="restauration">Restauration</button>
+            <button class="filter-button" type="button" data-filter="beaute">Beauté</button>
+            <button class="filter-button" type="button" data-filter="commercial">Sortie</button>
+          </div>
+          <ol class="screen-list" id="screen-list" aria-label="Index des écrans"></ol>
+          <div class="legend-box">
+            <span><i class="status-dot status-available"></i>Page Web disponible</span>
+            <span><i class="status-dot status-boundary"></i>Frontière Android</span>
+            <span><i class="status-dot status-alias"></i>Alias / divergence</span>
+          </div>
+        </section>
+
+        <section class="sidebar-panel is-hidden" id="audio-panel" role="tabpanel" aria-labelledby="tab-audio">
+          <div class="panel-heading"><div><span class="eyebrow">Écoute</span><h2>Bibliothèque audio</h2></div><span class="counter" id="audio-counter">—</span></div>
+          <p class="panel-note">Les 134 MP3 V17 sont listés. La structure MP3 est contrôlée statiquement ; utilise le lecteur pour écouter chaque fichier dans ton navigateur.</p>
+          <label class="search-field"><span class="sr-only">Filtrer les audios</span><input id="audio-search" type="search" placeholder="Filtrer par nom, scène ou écran…"></label>
+          <div class="filter-row" id="audio-filters">
+            <button class="filter-button is-active" type="button" data-audio-filter="all">Tous</button>
+            <button class="filter-button" type="button" data-audio-filter="associated">Associés</button>
+            <button class="filter-button" type="button" data-audio-filter="unassociated">Non associés</button>
+          </div>
+          <div class="audio-player-card">
+            <div class="audio-now"><span class="eyebrow">Fichier sélectionné</span><strong id="audio-now-name">Aucun fichier</strong><small id="audio-now-meta">Choisis un bouton Écouter.</small></div>
+            <audio id="library-player" controls preload="metadata"></audio>
+            <p id="audio-runtime-status" class="inline-status" role="status"></p>
+          </div>
+          <div class="audio-list" id="audio-list"></div>
+        </section>
+
+        <section class="sidebar-panel is-hidden" id="resources-panel" role="tabpanel" aria-labelledby="tab-resources">
+          <div class="panel-heading"><div><span class="eyebrow">Contrôle statique</span><h2>Ressources</h2></div><span class="counter" id="resource-counter">—</span></div>
+          <div id="resource-summary" class="resource-summary"></div>
+          <div class="resource-section"><h3>Références manquantes</h3><div id="missing-resources"></div></div>
+          <div class="resource-section"><h3>11 ZIP physiques</h3><div id="package-list" class="package-list"></div></div>
+          <div class="resource-section"><h3>Références déclarées</h3><p class="panel-note">La matrice complète et les chemins résolus sont disponibles dans <code>resource-inventory.json</code>. Les références dynamiques sont conservées séparément.</p><details><summary>Voir les motifs dynamiques</summary><div id="dynamic-resources" class="dynamic-list"></div></details></div>
+        </section>
+      </aside>
+
+      <section class="stage-panel" aria-label="Écran actif">
+        <div class="stage-toolbar">
+          <div class="stage-title"><span class="eyebrow">Écran actif</span><h2 id="active-title">Chargement…</h2><p id="active-route">—</p></div>
+          <div class="stage-actions"><span class="route-badge" id="active-id">—</span><a class="secondary-button link-button" id="open-standalone" href="#" target="_blank" rel="noopener">Ouvrir seul ↗</a></div>
+        </div>
+        <div class="active-facts" id="active-facts"></div>
+        <div class="frame-wrap">
+          <div class="frame-loading" id="frame-loading"><span class="spinner"></span><span>Chargement du fichier V17…</span></div>
+          <iframe id="screen-frame" title="Maquette Lot 17 active" src="about:blank"></iframe>
+        </div>
+        <div class="boundary-callout" id="boundary-callout" hidden></div>
+        <section class="event-section">
+          <div class="event-heading"><div><span class="eyebrow">Journal de revue</span><h3>Interactions observées</h3></div><button class="text-button" id="clear-log" type="button">Effacer</button></div>
+          <ol class="event-log" id="event-log" aria-live="polite"></ol>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span><strong>Règle de preuve :</strong> un bouton Web qui répond ne prouve pas CameraX, le rendu natif, un paiement ou une livraison.</span>
+      <span>HEAD <code id="head-short">…</code> · tag de restauration <code>lot17-preview-baseline-de07663</code></span>
+    </footer>
+  </div>
+  <script src="inspection.js?v=1" defer></script>
+</body>
+</html>
