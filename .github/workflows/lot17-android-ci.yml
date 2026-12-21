@@ -65,6 +65,16 @@ jobs:
           node --check vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
           find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 
+      - name: Install renderer test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet -r vitrine-server/renderer/requirements.txt
+          python3 - <<'PY'
+          import cv2, numpy, PIL
+          print(f"opencv={cv2.__version__} numpy={numpy.__version__} pillow={PIL.__version__}")
+          PY
+
       - name: Run renderer tests
         shell: bash
         run: |
