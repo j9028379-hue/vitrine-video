@@ -137,7 +137,10 @@ jobs:
           webm_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.webm' | wc -l | tr -d ' ')
           check_eq runtime_files "$runtime_files" 429
           check_eq runtime_file_bytes "$runtime_file_bytes" 80809084
-          check_eq runtime_apparent_bytes "$runtime_apparent_bytes" 80938188
+          # Directory-entry overhead differs between ext4 checkout volumes. The
+          # source report retains the local `du -sb` figure 80938188; the stable
+          # content invariant is the summed file-byte count above.
+          echo "runtime_apparent_bytes=$runtime_apparent_bytes (informational; source-report figure 80938188)"
           check_eq mp3_count "$mp3_count" 134
           check_eq mp4_count "$mp4_count" 49
           check_eq webm_count "$webm_count" 49
