@@ -254,8 +254,8 @@ jobs:
             --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/jvm-tests.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            tail_text=$(tail -n 45 ci-artifacts/android/jvm-tests.log | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
-            echo "::error title=Android JVM test failure::$tail_text"
+            failure_text=$(grep -E 'FAILED|failure|What went wrong|Execution failed|AssertionError|expected|actual|Caused by|There were failing tests|tests? failed' ci-artifacts/android/jvm-tests.log | tail -n 24 | tr '\\n' ' ' | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            echo "::error title=Android JVM test failure::$failure_text"
           fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "LOT17_JVM_STATUS=$status" >> "$GITHUB_ENV"
