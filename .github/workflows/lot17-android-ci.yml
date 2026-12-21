@@ -409,6 +409,10 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           disable-animations: true
+          # The image can need several minutes to complete first boot on a
+          # cold GitHub-hosted runner; let the action wait before classifying
+          # the host as unavailable.
+          boot-timeout: 900
           script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
       - name: Upload instrumentation reports and screenshots
