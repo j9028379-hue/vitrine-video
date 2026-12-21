@@ -65,11 +65,16 @@ jobs:
           node --check vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js
           find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 
-      - name: Run renderer and worker tests
+      - name: Run renderer tests
         shell: bash
         run: |
           set -o pipefail
           python3 -m unittest discover -s vitrine-server/renderer/tests -v 2>&1 | tee ci-artifacts/host/renderer-tests.log
+
+      - name: Run dependency-free Cloudflare worker tests
+        shell: bash
+        run: |
+          set -o pipefail
           # This worker intentionally has no dependency manifest: its test uses
           # only Node's built-in test runner and Web Crypto APIs.
           (cd vitrine-server/cloudflare-worker && npm test) 2>&1 | tee ci-artifacts/host/worker-tests.log
