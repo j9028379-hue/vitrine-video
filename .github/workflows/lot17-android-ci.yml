@@ -344,10 +344,12 @@ jobs:
           if [ -z "$toolchain_status" ]; then toolchain_status=1; fi
           if [ -z "$jvm_status" ]; then jvm_status=1; fi
           if [ -z "$build_status" ]; then build_status=1; fi
+          debug_apk_present="$([ -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ] && echo yes || echo no)"
           echo "gradle_task_discovery_status=$toolchain_status"
           echo "jvm_tests_status=$jvm_status"
           echo "apk_build_status=$build_status"
-          echo "debug_apk_present=$([ -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ] && echo yes || echo no)"
+          echo "debug_apk_present=$debug_apk_present"
+          echo "::notice title=Lot 17 Android gate::toolchain=$toolchain_status; jvm=$jvm_status; build=$build_status; debug_apk=$debug_apk_present"
           if [ "$toolchain_status" != 0 ] || [ "$jvm_status" != 0 ] || [ "$build_status" != 0 ] || [ ! -s ci-artifacts/android/apk/vitrine-video-app-debug.apk ]; then
             echo "Android build gate failed; see uploaded logs and reports." >&2
             exit 1
