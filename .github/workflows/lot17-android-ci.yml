@@ -130,7 +130,7 @@ jobs:
             archive_status=provenance-recorded-archive-not-committed
           fi
           runtime_files=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f | wc -l | tr -d ' ')
-          runtime_file_bytes=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -printf '%s\\n' | awk '{sum += $1} END {print sum + 0}')
+          runtime_file_bytes=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -printf '%s\n' | awk '{sum += $1} END {print sum + 0}')
           runtime_apparent_bytes=$(du -sb vitrine-video-app/src/main/assets/mockup/v17 | awk '{print $1}')
           mp3_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp3' | wc -l | tr -d ' ')
           mp4_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp4' | wc -l | tr -d ' ')
