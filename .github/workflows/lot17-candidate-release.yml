@@ -1,0 +1,134 @@
+name: Publish Lot 17 Candidate APK release asset
+
+on:
+  # This one-shot delivery workflow is scoped to the current working branch so
+  # the already-built Candidate from run 50852425811 can be transferred from
+  # the GitHub artifact service to a direct GitHub Release asset. It never
+  # rebuilds or rewrites the APK.
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
+    paths:
+      - .github/workflows/lot17-candidate-release.yml
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: GitHub Actions run containing the exact Lot 17 Candidate delivery artifact
+        required: true
+        type: string
+        default: "50852425811"
+
+permissions:
+  actions: read
+  contents: write
+
+env:
+  SOURCE_SHA: a07277fd192fd41c0d8bc3c1eff858ec4652aced
+  SOURCE_RUN_ID: "50852425811"
+  DELIVERY_ARTIFACT: lot17-candidate-delivery-a07277fd192fd41c0d8bc3c1eff858ec4652aced
+  EXPECTED_APK_BYTES: "98947005"
+  EXPECTED_APK_SHA256: 6b9e0b05c3dd8c3b34f6ab8d7c839ff35f2236dc58a3162c35e839ce98d77f11
+  RELEASE_TAG: lot17-candidate-a07277f
+  RELEASE_ASSET: VitrineVideo-Lot17-Candidate-a07277f.apk
+
+jobs:
+  publish:
+    name: Verify and publish exact Candidate APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact source commit for verification tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 1
+
+      - name: Download the exact Candidate delivery artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DELIVERY_ARTIFACT }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id || env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: candidate-delivery
+
+      - name: Verify the downloaded file is the Candidate APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find candidate-delivery -type f -name '*.apk' -print)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          test -s "$apk"
+          bytes=$(stat -c '%s' "$apk")
+          sha=$(sha256sum "$apk" | awk '{print $1}')
+          test "$bytes" = "$EXPECTED_APK_BYTES"
+          test "$sha" = "$EXPECTED_APK_SHA256"
+          unzip -tq "$apk"
+          mkdir -p published
+          cp "$apk" "published/$RELEASE_ASSET"
+          {
+            echo "source_commit=$SOURCE_SHA"
+            echo "source_run_id=$SOURCE_RUN_ID"
+            echo "source_artifact=$DELIVERY_ARTIFACT"
+            echo "downloaded_path=$apk"
+            echo "apk_file=$RELEASE_ASSET"
+            echo "apk_bytes=$bytes"
+            echo "apk_sha256=$sha"
+            echo "apk_zip_integrity=PASS"
+          } | tee published/LOT17_CANDIDATE_PROVENANCE.txt
+
+      - name: Android SDK Platform 35 and Build Tools
+        uses: ./.github/actions/setup-android
+
+      - name: Verify package, signature and zipalign on downloaded APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="published/$RELEASE_ASSET"
+          aapt_bin="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          apksigner_bin="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          zipalign_bin="$ANDROID_HOME/build-tools/35.0.0/zipalign"
+          test -x "$aapt_bin"
+          test -x "$apksigner_bin"
+          test -x "$zipalign_bin"
+          badging=$("$aapt_bin" dump badging "$apk")
+          printf '%s\n' "$badging" | grep -q "package: name='com.vitrinevideo.app.founderqa' versionCode='1' versionName='1.0.0-candidate'"
+          printf '%s\n' "$badging" | grep -q "sdkVersion:'23'"
+          printf '%s\n' "$badging" | grep -q "targetSdkVersion:'35'"
+          "$zipalign_bin" -c -v 4 "$apk" >/dev/null
+          "$apksigner_bin" verify --verbose --print-certs "$apk" | tee published/CANDIDATE_SIGNATURE.txt
+          unzip -tq "$apk"
+          echo "downloaded_candidate_verification=PASS" | tee -a published/LOT17_CANDIDATE_PROVENANCE.txt
+
+      - name: Create or update direct GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$SOURCE_SHA" \
+              --title "Lot 17 Candidate APK — $SOURCE_SHA" \
+              --notes "Exact Candidate APK from commit $SOURCE_SHA and GitHub Actions run $SOURCE_RUN_ID. SHA-256: $EXPECTED_APK_SHA256" \
+              --verify-tag=false
+          fi
+          gh release upload "$RELEASE_TAG" \
+            "published/$RELEASE_ASSET" \
+            "published/LOT17_CANDIDATE_PROVENANCE.txt" \
+            "published/CANDIDATE_SIGNATURE.txt" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+          echo "direct_apk_url=https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$RELEASE_ASSET" | tee -a published/LOT17_CANDIDATE_PROVENANCE.txt
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
+
+      - name: Upload publication provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot17-candidate-release-provenance-${{ env.SOURCE_SHA }}
+          path: published/**
+          if-no-files-found: warn
+          retention-days: 30
