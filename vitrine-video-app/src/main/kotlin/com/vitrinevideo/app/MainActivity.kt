@@ -184,7 +184,12 @@ class MainActivity : AppCompatActivity() {
     private var insetKbCss: Float = 0f
 
     private data class HostCaptureRequest(val requestId: String, val scene: Int)
-    private data class HostActionRequest(val requestId: String, val action: String, val videoId: String)
+    private data class HostActionRequest(
+        val requestId: String,
+        val action: String,
+        val creationId: String,
+        val videoId: String
+    )
     private data class HostTerminalResponse(val callback: String, val payload: String)
 
     // All host-protocol state is owned by the main thread. A duplicate request is
@@ -195,6 +200,7 @@ class MainActivity : AppCompatActivity() {
     private var hostRenderProgress: Int = -1
     private var hostPaymentRequestId: String? = null
     private var hostPaymentCreationId: String? = null
+    private var hostPaymentOperationId: String? = null
     private var hostPaymentPass: String? = null
     private var hostShareRequest: HostActionRequest? = null
     private var hostSaveRequest: HostActionRequest? = null
@@ -266,6 +272,7 @@ class MainActivity : AppCompatActivity() {
         latestPrivateVideoStore.latest()?.let { result ->
             lastRenderedMp4 = result.file
             lastRenderedCreationId = result.sessionId.takeIf { CREATION_ID_PATTERN.matches(it) }
+                ?: result.file.parentFile?.name?.takeIf { CREATION_ID_PATTERN.matches(it) }
         }
         if (sessionInitializationFailure == null && !restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
             v10UiCheckpointStore.clear()
@@ -1081,7 +1088,7 @@ class MainActivity : AppCompatActivity() {
                 evaluateUiCheckpoint("window.VitrineNativeCallback && window.VitrineNativeCallback.getUiCheckpointJson()")
                 return
             }
-            val resultCreationId = latestVideo?.let { outputVideoId(it) }
+            val resultCreationId = latestVideo?.let { outputCreationId(it) }
             val state = JSONObject().apply {
                 put("screenId", savedScreen)
                 put("creationId", if (!hasDraft && resultCreationId != null) resultCreationId else sessionManager.creationId)
@@ -1748,7 +1755,8 @@ class MainActivity : AppCompatActivity() {
                             // Confirmed Media3 success + verified MP4 + durable app-private file:
                             // close the capture session but retain the final video for offline use.
                             val completedCreationId = sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
-                            val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File) }
+                            lastRenderedCreationId = completedCreationId
+                            val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File, completedCreationId) }
                             runOnUiThread {
                                 if (hostRequestId != null && completedVideoId != null) {
                                     showFinalResult(result, mp4File, hostRequestId, completedVideoId, completedCreationId)
@@ -1854,8 +1862,8 @@ class MainActivity : AppCompatActivity() {
     ) {
         try {
             val videoUri = privateContentUri(mp4File) ?: error("Could not create a private preview URI")
+            val resultCreationId = creationId ?: outputCreationId(mp4File)
             val videoId = hostVideoId ?: outputVideoId(mp4File)
-            val resultCreationId = creationId ?: outputVideoId(mp4File)
             val payload = JSONObject().apply {
                 put("requestId", hostRequestId ?: JSONObject.NULL)
                 put("creationId", resultCreationId)
@@ -1896,24 +1904,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Stable private identity for the rendered result; output destination is not part of identity. */
-    private fun outputVideoId(source: File): String {
+    private fun outputCreationId(source: File): String {
         val sameLastRender = lastRenderedMp4 != null &&
             runCatching { lastRenderedMp4!!.canonicalFile == source.canonicalFile }.getOrDefault(false)
-        if (sameLastRender && lastRenderedCreationId?.let(CREATION_ID_PATTERN::matches) == true) {
-            return lastRenderedCreationId!!
-        }
         val indexed = runCatching { latestPrivateVideoStore.latest() }.getOrNull()
-        if (indexed != null && runCatching { indexed.file.canonicalFile == source.canonicalFile }.getOrDefault(false) &&
-            indexed.sessionId != "legacy-session" && indexed.sessionId.matches(CREATION_ID_PATTERN)) {
-            return indexed.sessionId
-        }
-        // A valid app-private export path still carries the completed creation UUID even if
-        // an older pointer file is unavailable. Legacy external results fall back to a stable
-        // local key without exposing their canonical path to the UI.
-        val parentName = source.parentFile?.name.orEmpty()
-        if (CREATION_ID_PATTERN.matches(parentName)) return parentName
-        return UUID.nameUUIDFromBytes(source.canonicalPath.toByteArray(Charsets.UTF_8)).toString()
+        val known = if (sameLastRender) lastRenderedCreationId else null
+        return known?.takeIf { CREATION_ID_PATTERN.matches(it) }
+            ?: indexed?.takeIf { runCatching { it.file.canonicalFile == source.canonicalFile }.getOrDefault(false) }
+                ?.sessionId?.takeIf { CREATION_ID_PATTERN.matches(it) }
+            ?: source.parentFile?.name?.takeIf { CREATION_ID_PATTERN.matches(it) }
+            ?: UUID.nameUUIDFromBytes("creation:${source.canonicalPath}".toByteArray(Charsets.UTF_8)).toString()
     }
+
+    private fun outputVideoId(source: File): String =
+        UUID.nameUUIDFromBytes("${outputCreationId(source)}:final".toByteArray(Charsets.UTF_8)).toString()
 
     private fun countStreamBytes(input: java.io.InputStream): Long {
         val buffer = ByteArray(32 * 1024)
@@ -1954,9 +1958,9 @@ class MainActivity : AppCompatActivity() {
         val result = JSONObject(extra.toString()).apply {
             put("status", status)
             val output = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-            val identity = output?.let { outputVideoId(it) }
-            put("creationId", identity ?: JSONObject.NULL)
-            put("videoId", identity ?: JSONObject.NULL)
+            val creationId = output?.let { outputCreationId(it) }
+            put("creationId", creationId ?: JSONObject.NULL)
+            put("videoId", output?.let { outputVideoId(it) } ?: JSONObject.NULL)
             put("operationId", lastOutputOperationId ?: JSONObject.NULL)
             put("entitlement", entitlementJson())
             put("returnScreen", currentWebScreenId)
@@ -2185,7 +2189,12 @@ class MainActivity : AppCompatActivity() {
         if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
     }
 
-    private fun sendHostRenderReady(requestId: String, success: RenderOutcome.Success, file: File): String? {
+    private fun sendHostRenderReady(
+        requestId: String,
+        success: RenderOutcome.Success,
+        file: File,
+        creationId: String
+    ): String? {
         val uri = privateContentUri(file) ?: run {
             sendHostRenderError(requestId, if (fr()) "La vidéo rendue n’est pas lisible." else "The rendered video is not readable.")
             return null
@@ -2197,7 +2206,7 @@ class MainActivity : AppCompatActivity() {
         }
         val payload = JSONObject().apply {
             put("requestId", requestId)
-            put("creationId", videoId)
+            put("creationId", creationId)
             put("renderStatus", "ready")
             put("videoId", videoId)
             put("videoUri", uri.toString())
@@ -2221,7 +2230,7 @@ class MainActivity : AppCompatActivity() {
         val operationId = hostOperationIds[request.requestId]
         val payload = JSONObject().apply {
             put("requestId", request.requestId)
-            put("creationId", request.videoId)
+            put("creationId", request.creationId)
             put("action", if (request.action == "share.whatsapp") "share" else "save")
             put("videoId", request.videoId)
             put("operationId", operationId ?: JSONObject.NULL)
@@ -2237,7 +2246,7 @@ class MainActivity : AppCompatActivity() {
     private fun sendHostActionPending(request: HostActionRequest) {
         sendHostCallback("receiveAction", JSONObject().apply {
             put("requestId", request.requestId)
-            put("creationId", request.videoId)
+            put("creationId", request.creationId)
             put("action", if (request.action == "share.whatsapp") "share" else "save")
             put("videoId", request.videoId)
             put("operationId", hostOperationIds[request.requestId] ?: JSONObject.NULL)
@@ -2250,10 +2259,17 @@ class MainActivity : AppCompatActivity() {
         val videoId = payload.optString("videoId", "")
         val requestedCreationId = payload.optString("creationId", "")
         if (!validHostRequestId(requestId) || !validHostVideoId(videoId) ||
-            (requestedCreationId.isNotBlank() && requestedCreationId != videoId)) return
+            (requestedCreationId.isNotBlank() && !CREATION_ID_PATTERN.matches(requestedCreationId))) return
         val callbackAction = if (action == "share.whatsapp") "share" else "save"
         if (replayHostTerminal(requestId, "receiveAction", callbackAction, videoId = videoId)) return
-        val request = HostActionRequest(requestId, action, videoId)
+        val creationId = requestedCreationId.takeIf { it.isNotBlank() }
+            ?: lastRenderedMp4?.let { outputCreationId(it) }
+            ?: return
+        if (!CREATION_ID_PATTERN.matches(creationId)) {
+            sendHostActionResponse(HostActionRequest(requestId, action, creationId, videoId), "error")
+            return
+        }
+        val request = HostActionRequest(requestId, action, creationId, videoId)
         val current = if (action == "share.whatsapp") hostShareRequest else hostSaveRequest
         if (current != null) {
             if (current == request) return
@@ -2261,7 +2277,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        if (source == null || outputVideoId(source) != videoId) {
+        if (source == null || outputVideoId(source) != videoId ||
+            (lastRenderedCreationId != null && creationId != lastRenderedCreationId)) {
             sendHostActionResponse(request, "error")
             return
         }
@@ -2279,6 +2296,7 @@ class MainActivity : AppCompatActivity() {
         val payload = JSONObject().apply {
             put("requestId", requestId)
             put("creationId", hostPaymentCreationId ?: sessionManager.creationId)
+            put("operationId", hostPaymentOperationId ?: JSONObject.NULL)
             put("testOnly", true)
             put("status", status)
         }
@@ -2287,6 +2305,7 @@ class MainActivity : AppCompatActivity() {
         if (hostPaymentRequestId == requestId) {
             hostPaymentRequestId = null
             hostPaymentCreationId = null
+            hostPaymentOperationId = null
             hostPaymentPass = null
         }
     }
@@ -2295,10 +2314,17 @@ class MainActivity : AppCompatActivity() {
         val requestId = payload.optString("requestId", "")
         val requestedCreationId = payload.optString("creationId", "")
         val pass = payload.optString("pass", "")
+        val acceptedCreationId = requestedCreationId.takeIf { it.isNotBlank() }
+            ?: lastRenderedCreationId
+            ?: sessionManager.creationId
+        val creationMatchesKnownState = acceptedCreationId == sessionManager.creationId ||
+            acceptedCreationId == lastRenderedCreationId
         if (!validHostRequestId(requestId) || pass !in setOf("express", "pro") ||
-            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
+            !CREATION_ID_PATTERN.matches(acceptedCreationId) || !creationMatchesKnownState) return
         if (!isCandidateTestBuild()) {
+            hostPaymentCreationId = acceptedCreationId
             sendHostPaymentResponse(requestId, "error")
+            hostPaymentCreationId = null
             return
         }
         if (replayHostTerminal(requestId, "receivePayment")) return
@@ -2308,11 +2334,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
         hostPaymentRequestId = requestId
-        hostPaymentCreationId = requestedCreationId.takeIf { it.isNotBlank() } ?: sessionManager.creationId
+        hostPaymentCreationId = acceptedCreationId
+        hostPaymentOperationId = UUID.randomUUID().toString()
         hostPaymentPass = pass
         runCatching {
             localTestEntitlements.activatePass(pass)
-            recordLocalEvent("test.pass_activated")
+            recordLocalEvent("test.pass_activated", hostPaymentOperationId)
             notifyWebEntitlements()
             sendHostPaymentResponse(requestId, "success")
         }.onFailure {
@@ -2598,10 +2625,11 @@ class MainActivity : AppCompatActivity() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         runCatching {
             val uri = privateContentUri(file) ?: error("Could not create a private preview URI")
-            val identity = outputVideoId(file)
+            val videoId = outputVideoId(file)
+            val creationId = outputCreationId(file)
             val payload = JSONObject().apply {
-                put("creationId", identity)
-                put("videoId", identity)
+                put("creationId", creationId)
+                put("videoId", videoId)
                 put("videoUri", uri.toString())
                 put("videoUrl", uri.toString())
             }

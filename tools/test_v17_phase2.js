@@ -44,10 +44,16 @@ assert.doesNotMatch(main, /finTextureView|private lateinit var finalOverlay/,
   'the final overlay has no native TextureView');
 assert.match(main, /private fun showFinalResult[\s\S]{0,1500}privateContentUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
   'verified render hands its private URI to the WebView result callback');
+assert.match(main, /UUID\.nameUUIDFromBytes\("\$\{outputCreationId\(source\)\}:final/,
+  'the final video identity is stable but distinct from the creation identity');
 assert.match(main, /creationId[\s\S]{0,300}videoId[\s\S]{0,300}operationId/,
   'native output callbacks carry creation, video, and operation identity');
 assert.match(main, /sendHostActionPending[\s\S]{0,500}operationId/,
   'save/share pending callbacks retain operation identity');
+assert.match(main, /hostPaymentOperationId/,
+  'test payment flow keeps a separate operation identity');
+assert.match(main, /put\("operationId", hostPaymentOperationId/,
+  'test payment callbacks expose the operation identity');
 assert.match(player, /official WebView result page/,
   'native Media3 player is documented as review-only');
 
@@ -88,6 +94,42 @@ try {
     requestId: 'wrong-creation', creationId: '22222222-2222-4222-8222-222222222222', scene: 1,
     status: 'success', videoId: 'capture-x', videoUri: 'content://x/capture-x.mp4',
   }), false, 'a response from another creation is rejected');
+
+  dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:result-action', {
+    detail: { action: 'save', videoId: 'final-video-1' },
+  }));
+  const actionRequest = requests.at(-1);
+  assert.equal(actionRequest.action, 'export.save');
+  assert.equal(actionRequest.payload.creationId, creationId);
+  assert.equal(dom.window.vitrineParcours.receiveAction({
+    requestId: actionRequest.payload.requestId,
+    creationId,
+    action: 'save',
+    videoId: 'final-video-1',
+    operationId: 'operation-save-1',
+    status: 'pending',
+  }), true, 'save pending callback accepts a separate operation identity');
+  assert.equal(dom.window.vitrineParcours.receiveAction({
+    requestId: actionRequest.payload.requestId,
+    creationId,
+    action: 'save',
+    videoId: 'final-video-1',
+    operationId: 'operation-save-1',
+    status: 'success',
+  }), true, 'save terminal callback preserves creation and video identities');
+
+  dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:pass-action', {
+    detail: { action: 'choose', pass: 'express' },
+  }));
+  const paymentRequest = requests.at(-1);
+  assert.equal(paymentRequest.action, 'payment.request');
+  assert.equal(paymentRequest.payload.creationId, creationId);
+  assert.equal(dom.window.vitrineParcours.receivePayment({
+    requestId: paymentRequest.payload.requestId,
+    creationId,
+    operationId: 'operation-payment-1',
+    status: 'error',
+  }), true, 'test payment error retains the creation and operation identities');
   assert.deepEqual(errors, []);
 } finally {
   dom.window.close();

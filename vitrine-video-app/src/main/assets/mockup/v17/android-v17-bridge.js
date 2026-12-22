@@ -57,7 +57,8 @@
 
   const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
   const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
-  const safeCreationId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(value);
+  const safeId = value => typeof value === 'string' && /^[A-Za-z0-9._:-]{1,256}$/.test(value);
+  const safeCreationId = value => typeof value === 'string' && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value);
   const absoluteMediaUri = value => {
     try {
       return typeof value === 'string' && ['http:', 'https:', 'blob:', 'content:'].includes(new URL(value).protocol);
@@ -315,9 +316,11 @@
   function receiveAction(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
+        (input.operationId != null && !safeId(input.operationId)) ||
         !['pending', 'success', 'error'].includes(input.status) || !creationMatches(input.creationId)) return false;
     const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
     if (!actionName) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.actions[actionName];
     if (!pending || pending.requestId !== input.requestId || pending.videoId !== input.videoId) {
       return completedResponse(input.requestId, 'action', input);
@@ -338,12 +341,14 @@
 
   function receivePayment(raw) {
     const input = protocolObject(raw);
-    if (!input || !safeRequestId(input.requestId) || !['success', 'error', 'cancelled'].includes(input.status) ||
+    if (!input || !safeRequestId(input.requestId) ||
+        (input.operationId != null && !safeId(input.operationId)) ||
+        !['success', 'error', 'cancelled'].includes(input.status) ||
         !creationMatches(input.creationId)) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.payment;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
     if (input.status === 'success') {
-      if (!adoptCreationId(input.creationId)) return false;
       hostPending.payment = null;
       rememberTerminal(input.requestId, 'payment', input);
       return navigate('etapes/index.html', { ecran: pending.pass === 'pro' ? 'actif-pro' : 'actif-express' });
@@ -389,10 +394,27 @@
     format: params.get('format') || stored.format || 't1',
     country: params.get('country') || stored.country || null,
     scene: Math.max(0, (Number(params.get('scene')) || Number(stored.scene) || 1) - 1),
-    creationId: stored.creationId || null,
+    creationId: safeCreationId(stored.creationId) ? stored.creationId : null,
     answers: stored.answers && typeof stored.answers === 'object' ? stored.answers : {},
     screenId: ''
   };
+  const storedResult = readJson(RESULT_KEY, {});
+  if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
+      (storedResult.creationId == null ||
+        (safeCreationId(storedResult.creationId) && (!state.creationId || state.creationId === storedResult.creationId)))) {
+    renderState = {
+      requestId: safeRequestId(storedResult.requestId) ? storedResult.requestId : null,
+      creationId: storedResult.creationId || state.creationId,
+      renderStatus: 'ready',
+      progress: 100,
+      videoId: storedResult.videoId,
+      videoUri: storedResult.videoUrl,
+      posterUri: storedResult.posterUri || null,
+      duration: Number.isFinite(Number(storedResult.duration)) ? Number(storedResult.duration) : null,
+      aspectRatio: storedResult.aspectRatio || null,
+      errorMessage: null
+    };
+  }
   let restoredCanonicalResponses = {};
   let restoredUi = {};
   let nativeRestoreComplete = sessionStorage.getItem(NATIVE_RESTORE_MARKER) === '1';
@@ -931,7 +953,10 @@
     let expectedCaptureScene = 1;
     for (const item of nativeCaptures) {
       const scene = Number(item && item.scene);
+      const captureCreationId = item.creationId || saved.creationId || state.creationId || null;
       if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+          (captureCreationId != null && !safeCreationId(captureCreationId)) ||
+          (saved.creationId && captureCreationId !== saved.creationId) ||
           !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
         throw Error('État natif de prise invalide ou hors ordre');
       }
@@ -940,6 +965,7 @@
       if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
       candidateCaptures[String(scene)] = {
         requestId: safeRequestId(item.requestId) ? item.requestId : `restored-capture-${scene}`,
+        creationId: captureCreationId,
         scene,
         videoId: item.videoId,
         videoUri: item.videoUri,
@@ -1092,6 +1118,11 @@
 
   function onOutputResult(raw) {
     const result = parseJson(raw, {});
+    if ((result.creationId != null && (!safeCreationId(result.creationId) ||
+        (state.creationId && state.creationId !== result.creationId))) ||
+        (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId) ||
+        (result.operationId != null && !safeId(result.operationId))) return false;
+    if (!adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
     if (result.status === 'no_credit') return navigate('pays/index.html');

@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id), share=root.querySelector('[data-action=
 let lang='fr',credits=null,mode='credits',revision=0,current={requestId:null,creationId:null,renderStatus:'pending',videoId:null,videoUri:null,posterUri:null,duration:null,aspectRatio:null,progress:null,errorMessage:null},usable=false,actionStates={share:'available',save:'available'};
 function allowed(uri){try{return typeof uri==='string'&&['https:','http:','blob:','content:'].includes(new URL(uri,location.href).protocol)}catch{return false}}
 function safeId(x){return typeof x==='string'&&x.trim().length>0&&x.length<=256}
-function safeCreationId(x){return typeof x==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(x)}
+function safeCreationId(x){return typeof x==='string'&&/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(x)}
 function renderUI(){
  const en=lang==='en',state=current.renderStatus;document.documentElement.lang=lang;
  $('title').textContent=usable?(en?'Your ad is ready!':'Ta publicité est prête !'):(state==='error'?(en?'Video unavailable':'Vidéo indisponible'):(en?'Preparing your video':'Préparation de ta vidéo'));
