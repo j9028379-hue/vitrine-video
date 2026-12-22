@@ -107,6 +107,12 @@ tasks.configureEach {
     if (name.startsWith("merge") && name.endsWith("Assets")) {
         dependsOn(prepareLot17Assets)
     }
+    // Keep the instrumentation harness unminified. The Candidate application
+    // remains R8-shrunk for delivery, but AGP's test R8 pass can discard the
+    // Kotlin runtime used by AndroidX Test before the runner starts.
+    if (name == "minifyCandidateAndroidTestWithR8") {
+        enabled = false
+    }
 }
 
 dependencies {
