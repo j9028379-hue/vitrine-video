@@ -67,10 +67,6 @@ android {
             // bytecode and keeps the Candidate below the hard byte ceiling.
             isMinifyEnabled = true
             isShrinkResources = true
-            // Explicitly apply the instrumentation keep rules to the minified
-            // candidate test variant; initWith does not reliably copy test
-            // proguard files across AGP versions.
-            testProguardFiles("proguard-rules-androidTest.pro")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
@@ -106,12 +102,6 @@ android {
 tasks.configureEach {
     if (name.startsWith("merge") && name.endsWith("Assets")) {
         dependsOn(prepareLot17Assets)
-    }
-    // Keep the instrumentation harness unminified. The Candidate application
-    // remains R8-shrunk for delivery, but AGP's test R8 pass can discard the
-    // Kotlin runtime used by AndroidX Test before the runner starts.
-    if (name == "minifyCandidateAndroidTestWithR8") {
-        enabled = false
     }
 }
 
