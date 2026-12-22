@@ -616,6 +616,8 @@ jobs:
           diagnostic_file=ci-artifacts/instrumented/TEST_DIAGNOSTICS.txt
           {
             echo "emulator_smoke_outcome=${EMULATOR_SMOKE_OUTCOME}"
+            echo "--- build result file inventory ---"
+            find vitrine-video-app/build -type f \( -path '*/androidTest-results/*' -o -path '*/reports/androidTests/*' -o -path '*/connected_android_test_additional_output/*' \) -printf '%p %s bytes\n' 2>/dev/null | sort
             echo "--- connected test result files ---"
             found_xml=0
             while IFS= read -r xml; do
@@ -661,6 +663,12 @@ jobs:
             safe_failure=${safe_failure//$'\r'/'%0D'}
             safe_failure=${safe_failure//$'\n'/'%0A'}
             echo "::error title=Instrumented test failure::$safe_failure"
+          else
+            compact_diagnostic=$(tr '\n' ' ' < "$diagnostic_file" | cut -c1-4000)
+            safe_diagnostic=${compact_diagnostic//'%'/'%25'}
+            safe_diagnostic=${safe_diagnostic//$'\r'/'%0D'}
+            safe_diagnostic=${safe_diagnostic//$'\n'/'%0A'}
+            echo "::notice title=Instrumented diagnostic snapshot::$safe_diagnostic"
           fi
 
       - name: Record emulator smoke outcome
