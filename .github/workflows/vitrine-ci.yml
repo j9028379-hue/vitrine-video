@@ -43,5 +43,8 @@ jobs:
     with:
       run_render: true
       allow_apk_delivery: true
-      inspect_android_run_id: ${{ inputs.inspect_android_run_id }}
-      android_voice_only: ${{ inputs.android_voice_only }}
+      # The push event has no workflow_dispatch inputs. Explicit defaults keep
+      # the reusable-workflow type checker from receiving an empty string for
+      # the boolean input.
+      inspect_android_run_id: ${{ github.event_name == 'workflow_dispatch' && inputs.inspect_android_run_id || '' }}
+      android_voice_only: ${{ github.event_name == 'workflow_dispatch' && inputs.android_voice_only || false }}
