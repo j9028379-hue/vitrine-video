@@ -100,7 +100,12 @@ android {
 }
 
 tasks.configureEach {
-    if (name.startsWith("merge") && name.endsWith("Assets")) {
+    // The generated asset directory is consumed by the normal merge tasks and
+    // by the release lint-vital model/analyzer. Declare both edges explicitly
+    // so Gradle 8.10 validation cannot observe an implicit output dependency.
+    if ((name.startsWith("merge") && name.endsWith("Assets")) ||
+        name.contains("lintVital", ignoreCase = true)
+    ) {
         dependsOn(prepareLot17Assets)
     }
 }
