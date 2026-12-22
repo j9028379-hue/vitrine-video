@@ -1,0 +1,393 @@
+{
+  "document_id": "MISSION_B_V17_SYSTEM_INTERNAL_ARCHITECTURE_MAP",
+  "version": "1.0.0",
+  "generated_date": "2026-12-22",
+  "generated_from": "checked-out source files and committed package inventories",
+  "repository": {
+    "name": "j9028379-hue/vitrine-video",
+    "branch": "arena/dd66abee-vitrine-video",
+    "source_commit": "3065845ed1fb6d3c20f55b254861987ee7819418",
+    "working_tree": "DIRTY"
+  },
+  "founder_boundaries": {
+    "physical_package_count": 11,
+    "visible_target_count": 20,
+    "camera_contract": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "native_montage_slot": 1,
+    "internal_montage_slots": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "global_music_stable_song_count": 30,
+    "global_music_version_count": 31,
+    "no_backend_or_real_payment": true,
+    "no_donor_answers_or_captures": true
+  },
+  "physical_packages": [
+    {
+      "template_id": "BEAUTE-T1-ADAPTE",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "zip_sha256": "ff2c5474ae7a3d22ffce96ddf98ff622c06d89bf74ddfaad3040731b79c20f81",
+      "questions": null
+    },
+    {
+      "template_id": "BEAUTE-T2",
+      "version": "3.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip",
+      "zip_sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+      "questions": null
+    },
+    {
+      "template_id": "BEAUTE-T4-ADAPTE",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "zip_sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+      "questions": null
+    },
+    {
+      "template_id": "COMMERCE-T1",
+      "version": "2.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+      "zip_sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "questions": null
+    },
+    {
+      "template_id": "COMMERCE-T2",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+      "zip_sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+      "questions": null
+    },
+    {
+      "template_id": "COMMERCE-T3",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+      "zip_sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "questions": null
+    },
+    {
+      "template_id": "COMMERCE-T4",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+      "zip_sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+      "questions": null
+    },
+    {
+      "template_id": "RESTAURATION-T1",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+      "zip_sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "questions": null
+    },
+    {
+      "template_id": "RESTAURATION-T2",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+      "zip_sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "questions": null
+    },
+    {
+      "template_id": "RESTAURATION-T3",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+      "zip_sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "questions": null
+    },
+    {
+      "template_id": "RESTAURATION-T5",
+      "version": "1.0.0",
+      "zip": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+      "zip_sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "questions": null
+    }
+  ],
+  "visible_target_to_physical_package": {
+    "COMMERCE-T1": "COMMERCE-T1",
+    "COMMERCE-T2": "COMMERCE-T2",
+    "COMMERCE-T3": "COMMERCE-T3",
+    "COMMERCE-T4": "COMMERCE-T4",
+    "RESTAURATION-T1": "RESTAURATION-T1",
+    "RESTAURATION-T2": "RESTAURATION-T2",
+    "RESTAURATION-T3": "RESTAURATION-T3",
+    "RESTAURATION-T5": "RESTAURATION-T5",
+    "BEAUTE-T1-ADAPTE": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-T2": "BEAUTE-T2",
+    "BEAUTE-T4-ADAPTE": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+    "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+  },
+  "layers": [
+    {
+      "id": "v17_webview_shell",
+      "sources": [
+        "web_shell"
+      ],
+      "receives_from": [
+        "activity"
+      ],
+      "sends_to": [
+        "activity"
+      ],
+      "contract": "Existing V1.7 routes/IDs/controls retained; native bridge is the only runtime boundary."
+    },
+    {
+      "id": "native_capture_and_session",
+      "sources": [
+        "activity",
+        "camera",
+        "camera_test",
+        "package_loader",
+        "form_contract",
+        "job_assembler"
+      ],
+      "receives_from": [
+        "v17_webview_shell"
+      ],
+      "sends_to": [
+        "render_orchestrator",
+        "v17_webview_shell"
+      ],
+      "contract": "Target-owned answers plus four completed CameraX takes; guide Parle fort precedes each camera opening."
+    },
+    {
+      "id": "render_orchestrator",
+      "sources": [
+        "render_engine",
+        "interpreter",
+        "montage_profiles",
+        "rotation_coordinator",
+        "rotation_store"
+      ],
+      "receives_from": [
+        "native_capture_and_session"
+      ],
+      "sends_to": [
+        "audio_and_media3",
+        "post_render_and_delivery"
+      ],
+      "contract": "Reserve, preflight, render, verify, then commit; failed/retried attempts release without advancing cursors."
+    },
+    {
+      "id": "audio_and_media3",
+      "sources": [
+        "catalog",
+        "music_selector",
+        "pcm_decoder",
+        "ducking",
+        "audio_processor",
+        "media3_pipeline"
+      ],
+      "receives_from": [
+        "render_orchestrator"
+      ],
+      "sends_to": [
+        "post_render_and_delivery"
+      ],
+      "contract": "Same stableTrackId alternatives cover source/SHA/PCM failure; selected PCM is the only Media3 music input."
+    },
+    {
+      "id": "post_render_and_delivery",
+      "sources": [
+        "post_verify",
+        "private_video",
+        "entitlements",
+        "activity"
+      ],
+      "receives_from": [
+        "render_orchestrator",
+        "audio_and_media3"
+      ],
+      "sends_to": [
+        "v17_webview_shell",
+        "rotation_store"
+      ],
+      "contract": "Verified private MP4 and local TEST_ONLY output ledger; idempotent by videoId and no real PSP/backend."
+    }
+  ],
+  "runtime_paths": {
+    "form_and_visibility": [
+      "web_shell",
+      "form_contract",
+      "job_assembler"
+    ],
+    "camera_s1_to_s4": [
+      "web_shell",
+      "activity",
+      "camera",
+      "camera_test"
+    ],
+    "render_and_retry": [
+      "web_shell",
+      "activity",
+      "render_engine",
+      "rotation_coordinator",
+      "post_verify"
+    ],
+    "music_rotation_and_pcm_fallback": [
+      "rotation_coordinator",
+      "catalog",
+      "music_selector",
+      "pcm_decoder",
+      "audio_processor"
+    ],
+    "voice_music_ducking": [
+      "audio_processor",
+      "ducking",
+      "media3_pipeline"
+    ],
+    "private_result_and_credits": [
+      "activity",
+      "private_video",
+      "entitlements",
+      "web_shell"
+    ]
+  },
+  "source_hashes": {
+    "web_shell": {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "bytes": 74850,
+      "sha256": "462e0975641937dc10b352e811378c1e700c559665a9056e19aa6f0567fc03a0"
+    },
+    "activity": {
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "bytes": 140375,
+      "sha256": "0a39d598642cfb317fd994ae525895a1f2771fba99a3da323f73d766bc2f4a73"
+    },
+    "camera": {
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "bytes": 11274,
+      "sha256": "59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27"
+    },
+    "package_loader": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+      "bytes": 31700,
+      "sha256": "734b5b7255ff809aca33dc5c15e71b6ffc9ee3e5391d6e74f72a64125e3b0c3c"
+    },
+    "form_contract": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "bytes": 26315,
+      "sha256": "c7c70e68aa1e8ad7715bdee23562df012e8ef8cb30f495aff1245240cac56f61"
+    },
+    "job_assembler": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+      "bytes": 15442,
+      "sha256": "414ce29e92c547068d158d3ef7fdfa176172d191aa3ab7eb3ca43dea03d728b8"
+    },
+    "interpreter": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt",
+      "bytes": 8379,
+      "sha256": "a3d46b7df9345a681d887baabcb7cc00685a26bfc936d914392e264dee08758d"
+    },
+    "render_engine": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "bytes": 36548,
+      "sha256": "3292a36d7f9ce8f0081404e18d3a7d6bbbc11e0fcf219e4a1129e345a8fd7fa8"
+    },
+    "media3_pipeline": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "bytes": 24021,
+      "sha256": "85d6bea8ff5d46c0aa66b5be71b7f4f56cf3efaea7e605ae6c5b06d796841a42"
+    },
+    "post_verify": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "bytes": 5434,
+      "sha256": "ad2da42ec70b53836336fd6a17242552c180b568e8378c5b292ecc0cdd5ab33f"
+    },
+    "catalog": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalog.kt",
+      "bytes": 17308,
+      "sha256": "dfdaa9e12ceca519f5559cf7509be6fdb41995e6c7c2490d1910e1558d25a98e"
+    },
+    "music_selector": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/MusicAlternativeSelector.kt",
+      "bytes": 3961,
+      "sha256": "b95531d32367d3198597ba8eca5b796fd0a4957d478e6bd027580fc3ecb94535"
+    },
+    "pcm_decoder": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "bytes": 7558,
+      "sha256": "10ede934330d1d2bd4c3e4d1afc97054b87b5a9921f57e402667e70131f3c4fd"
+    },
+    "ducking": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "bytes": 9511,
+      "sha256": "de9489ac542b344ecee8aa09c0ee6336a9674182ff199ba5fd3118acb84aac77"
+    },
+    "audio_processor": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/VitrineAudioProcessor.kt",
+      "bytes": 11137,
+      "sha256": "b4f6c5c0a918a19b0b6e9a3582bc198108ef1f1f0ef1c0b620b6e0397201dc40"
+    },
+    "montage_profiles": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MontageProfiles.kt",
+      "bytes": 58257,
+      "sha256": "fd20857227ca6dba38bdec908e51ee57f631b7cb40722236f6cfe0f6f549e012"
+    },
+    "rotation_coordinator": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+      "bytes": 9835,
+      "sha256": "5c939b550b27d205f39c9dd319bd0551c2ed67b59238d1f50ba3b01754de7324"
+    },
+    "rotation_store": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RotationStateStore.kt",
+      "bytes": 27732,
+      "sha256": "39e2f77abd1cb32ccbc4d56397c1ff34121897430b27b506d1a3c05949d109a5"
+    },
+    "entitlements": {
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "bytes": 11796,
+      "sha256": "2e61f9dfb366b45047651b27ec204734c3db240e714c3601fa9fc7ec625c3fa9"
+    },
+    "private_video": {
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LatestPrivateVideoStore.kt",
+      "bytes": 5588,
+      "sha256": "1552ec49b04c98e19b05df5aee004b970e8c60b605e2daadbf8e6e9103285597"
+    },
+    "camera_test": {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt",
+      "bytes": 5751,
+      "sha256": "1523e372690ad596c79cbaa9139acd7d4a79dbe1bfd9978b66199eb260853932"
+    }
+  },
+  "proof_sources": {
+    "host_contracts": [
+      "tools/test_v10_native_flow.js",
+      "tools/test_v17_phase1.js",
+      "tools/test_v17_remediation_contract.js",
+      "tools/test_v17_visibility_contract.js"
+    ],
+    "jvm_contracts": [
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+    ],
+    "static_inventories": [
+      "docs/checkpoints/MISSION_B_V17/package_inventory.json",
+      "docs/checkpoints/MISSION_B_V17/questionnaire_inventory.json",
+      "docs/checkpoints/MISSION_B_V17/music_inventory.json"
+    ]
+  }
+}

@@ -45,6 +45,10 @@ class T4AudioMixFidelityTest {
             smooth.maxAppliedMusicGain >= quietGain * 0.95f)
         assertTrue("Under-speech gain ${smooth.minAppliedMusicGain} must fall to ${duckedGain * 1.2}",
             smooth.minAppliedMusicGain <= duckedGain * 1.2f)
+        val measuredDuckDepthDb = AudioDuckingEngine.linearToDb(smooth.maxAppliedMusicGain.toDouble()) -
+            AudioDuckingEngine.linearToDb(smooth.minAppliedMusicGain.toDouble())
+        assertTrue("The documented voice/music ducking margin must be at least 6 dB: $measuredDuckDepthDb",
+            measuredDuckDepthDb >= 6.0)
         assertTrue("Ducking must not collapse music to zero", smooth.minAppliedMusicGain > 0.2f)
         assertTrue(smooth.activeDuckingHops > 100)
     }

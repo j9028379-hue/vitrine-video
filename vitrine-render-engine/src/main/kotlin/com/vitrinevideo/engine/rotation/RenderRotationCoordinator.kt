@@ -70,7 +70,7 @@ class RenderRotationCoordinator(
         // donor profiles in registry order. Do not sort by package name here; changing names
         // must not change rotation slots, and no synthetic recipe may fill the rotation.
         val profiles = coverage.validProfiles
-            .distinctBy { it.effectivePlanFingerprint }
+            .distinctBy { it.creativeFingerprint }
             .let { ordered ->
                 val native = ordered.filter { it.sourceStyleTemplateId == targetPackage.templateId }
                 native + ordered.filterNot { it.sourceStyleTemplateId == targetPackage.templateId }

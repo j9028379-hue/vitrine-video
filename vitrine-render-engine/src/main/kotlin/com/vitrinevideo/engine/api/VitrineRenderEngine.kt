@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.ExportException
 import com.vitrinevideo.engine.audio.GlobalMusicCatalog
+import com.vitrinevideo.engine.audio.MusicAlternativeAttempt
+import com.vitrinevideo.engine.audio.MusicAlternativeExhaustedException
 import com.vitrinevideo.engine.audio.PcmTrackDecoder
 import com.vitrinevideo.engine.audio.SharedMusicRotationStore
 import com.vitrinevideo.engine.capabilities.EngineCapabilities
@@ -37,6 +39,8 @@ import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
 import java.io.File
 import java.util.UUID
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Standalone, UI-free, template-agnostic Android video rendering engine for VITRINE VIDÉO.
@@ -243,6 +247,8 @@ class VitrineRenderEngine(
             var selectedTrackNumber: Int? = null
             var selectedTrackCredit: String? = null
             var selectedMusicTrackFile: File? = null
+            var musicPcmFile: File? = null
+            var musicAlternativeAttempts: List<MusicAlternativeAttempt> = emptyList()
             var mixConfig = audioProfile?.mix ?: AudioMixConfig(
                 profileId = "default_silent_music",
                 includeCaptureVoice = true
@@ -291,14 +297,25 @@ class VitrineRenderEngine(
                 selectedTrackCredit = assignment.music.credit
                 selectedMusicTrackFile = File(workDir, "global_music")
                 val fallbackRoot = GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
-                val (usedVersion, _, materialized) = globalCatalog.materializeWithAlternatives(
+                val decodedMusic = globalCatalog.materializeAndDecodeWithAlternatives(
                     context = context,
                     track = assignment.music.track,
                     versions = assignment.music.eligibleVersions,
                     workDir = selectedMusicTrackFile,
+                    pcmWorkDir = File(workDir, "global_music_pcm"),
                     requiredDurationSec = nativePlan.durationSec,
                     fallbackAssetRoot = fallbackRoot
-                )
+                ) { sourceFile, destPcmFile, version ->
+                    PcmTrackDecoder.decodeTo48kStereoPcm(
+                        sourceFile = sourceFile,
+                        destPcmFile = destPcmFile,
+                        sourceStartSec = version.startSec,
+                        targetSampleRate = config.audioSampleRateHz,
+                        targetChannels = config.audioChannels,
+                        maxDurationSec = plan.durationSec + 2.0
+                    )
+                }
+                val usedVersion = decodedMusic.version
                 if (!usedVersion.sha256.equals(assignment.music.version.sha256, ignoreCase = true)) {
                     // The stable song reservation remains unchanged; only the verified audio
                     // version metadata is replaced by the successful alternative of that song.
@@ -310,7 +327,19 @@ class VitrineRenderEngine(
                         )
                     )
                 }
+                selectedMusicTrackFile = decodedMusic.sourceFile
+                musicPcmFile = decodedMusic.pcmFile
+                musicAlternativeAttempts = decodedMusic.attempts
                 rotationAssignment = assignment
+                mixConfig = mixConfig.copy(
+                    sourceMusicLufs = usedVersion.lufs ?: mixConfig.sourceMusicLufs,
+                    sourceMusicTruePeakDbtp = usedVersion.truePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
+                    targetLufs = usedVersion.targetLufs ?: mixConfig.targetLufs,
+                    truePeakMaxDbtp = usedVersion.trackPeakLimitDbtp ?: mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
+                    peakLimitDb = usedVersion.trackPeakLimitDbtp ?: mixConfig.peakLimitDb,
+                    musicFadeInMs = usedVersion.fadeInMs,
+                    musicFadeOutMs = usedVersion.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
+                )
                 val metadata = assignment.toMetadata(takeIds, audioProfile?.id)
                 plan = assignment.effectivePlan.copy(rotationMetadata = metadata)
                 effectiveRequest = request.copy(
@@ -372,8 +401,8 @@ class VitrineRenderEngine(
                     sourceMusicLufs = track.preMeasuredLufs ?: mixConfig.sourceMusicLufs,
                     sourceMusicTruePeakDbtp = track.preMeasuredTruePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
                     targetLufs = track.targetLufs ?: mixConfig.targetLufs,
-                    truePeakMaxDbtp = mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
-                    peakLimitDb = mixConfig.peakLimitDb,
+                    truePeakMaxDbtp = track.truePeakLimitDbtp ?: mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
+                    peakLimitDb = track.truePeakLimitDbtp ?: mixConfig.peakLimitDb,
                     musicFadeInMs = track.fadeInMs,
                     musicFadeOutMs = track.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
                 )
@@ -383,24 +412,28 @@ class VitrineRenderEngine(
                     sourceMusicLufs = selected.version.lufs ?: mixConfig.sourceMusicLufs,
                     sourceMusicTruePeakDbtp = selected.version.truePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
                     targetLufs = selected.version.targetLufs ?: mixConfig.targetLufs,
-                    truePeakMaxDbtp = mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
-                    peakLimitDb = mixConfig.peakLimitDb,
+                    truePeakMaxDbtp = selected.version.trackPeakLimitDbtp ?: mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
+                    peakLimitDb = selected.version.trackPeakLimitDbtp ?: mixConfig.peakLimitDb,
                     musicFadeInMs = selected.version.fadeInMs,
                     musicFadeOutMs = selected.version.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
                 )
             }
 
-            var musicPcmFile: File? = null
-            selectedMusicTrackFile?.let { source ->
-                musicPcmFile = File(workDir, "music_48k_stereo.pcm")
-                PcmTrackDecoder.decodeTo48kStereoPcm(
-                    sourceFile = source,
-                    destPcmFile = musicPcmFile!!,
-                    sourceStartSec = if (rotationAssignment != null) rotationAssignment!!.music.version.startSec else 0.0,
-                    targetSampleRate = config.audioSampleRateHz,
-                    targetChannels = config.audioChannels,
-                    maxDurationSec = plan.durationSec + 2.0
-                )
+            // Package rotation already decoded PCM inside the same-version alternative loop.
+            // The legacy path keeps its existing single-source decode because it has no
+            // GlobalMusicCatalog stableTrackId alternative set.
+            if (musicPcmFile == null) {
+                selectedMusicTrackFile?.let { source ->
+                    musicPcmFile = File(workDir, "music_48k_stereo.pcm")
+                    PcmTrackDecoder.decodeTo48kStereoPcm(
+                        sourceFile = source,
+                        destPcmFile = musicPcmFile!!,
+                        sourceStartSec = 0.0,
+                        targetSampleRate = config.audioSampleRateHz,
+                        targetChannels = config.audioChannels,
+                        maxDurationSec = plan.durationSec + 2.0
+                    )
+                }
             }
 
             val tempMp4 = File(workDir, "export_tmp.mp4")
@@ -467,6 +500,24 @@ class VitrineRenderEngine(
             effectiveRequest.rotationMetadata?.let {
                 File(effectiveRequest.outputDir, "rotation.json").writeText(it.toJson().toString(2))
             }
+            if (musicAlternativeAttempts.isNotEmpty()) {
+                val attemptJson = JSONObject().apply {
+                    put("stableTrackId", rotationAssignment?.music?.stableTrackId ?: "")
+                    put("selectedVersionSha256", rotationAssignment?.music?.version?.sha256 ?: "")
+                    put("attempts", JSONArray().apply {
+                        musicAlternativeAttempts.forEach { attempt ->
+                            put(JSONObject().apply {
+                                put("versionSha256", attempt.versionSha256)
+                                put("materializedAndShaVerified", attempt.materializedAndShaVerified)
+                                put("pcmDecoded", attempt.pcmDecoded)
+                                attempt.failure?.let { put("failure", it) }
+                            })
+                        }
+                    })
+                }
+                File(effectiveRequest.outputDir, "music-alternative-attempts.json")
+                    .writeText(attemptJson.toString(2))
+            }
             selectedTrackCredit?.let { File(effectiveRequest.outputDir, "CREDITS.txt").writeText(it) }
 
             // The durable SQLite transaction is the last step: verified MP4, verifier report,
@@ -503,6 +554,19 @@ class VitrineRenderEngine(
                     .writeText(e.coverage.toJson().toString(2))
             }
             return fail(request.outputDir, "MONTAGE_ROTATION", e.code, e.message ?: e.code, listener)
+        } catch (e: MusicAlternativeExhaustedException) {
+            writeMusicAlternativeFailure(request.outputDir, e)
+            return fail(
+                request.outputDir,
+                "AUDIO_DECODE",
+                "MUSIC_PCM_ALTERNATIVES_EXHAUSTED",
+                e.message ?: "MUSIC_PCM_ALTERNATIVES_EXHAUSTED",
+                listener,
+                causeClass = e.cause?.javaClass?.name,
+                causeChain = e.attempts.joinToString(" | ") { attempt ->
+                    "${attempt.versionSha256}:materialized=${attempt.materializedAndShaVerified},pcm=${attempt.pcmDecoded},failure=${attempt.failure ?: "PASS"}"
+                }
+            )
         } catch (e: MusicPoolBlockedException) {
             return fail(request.outputDir, "MUSIC_ROTATION", e.code, e.message ?: e.code, listener)
         } catch (e: UnsupportedCapabilityException) {
@@ -526,6 +590,30 @@ class VitrineRenderEngine(
             rotationCoordinator?.close()
             activePipeline = null
             workDir.deleteRecursively()
+        }
+    }
+
+    private fun writeMusicAlternativeFailure(
+        outputDir: File,
+        failure: MusicAlternativeExhaustedException
+    ) {
+        runCatching {
+            outputDir.mkdirs()
+            val json = JSONObject().apply {
+                put("stableTrackId", failure.stableTrackId)
+                put("status", "MUSIC_PCM_ALTERNATIVES_EXHAUSTED")
+                put("attempts", JSONArray().apply {
+                    failure.attempts.forEach { attempt ->
+                        put(JSONObject().apply {
+                            put("versionSha256", attempt.versionSha256)
+                            put("materializedAndShaVerified", attempt.materializedAndShaVerified)
+                            put("pcmDecoded", attempt.pcmDecoded)
+                            attempt.failure?.let { put("failure", it) }
+                        })
+                    }
+                })
+            }
+            File(outputDir, "music-alternative-attempts.json").writeText(json.toString(2))
         }
     }
 

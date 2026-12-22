@@ -344,6 +344,23 @@ async function verifyAllDisplayedQuestionFieldsRequired() {
       expectedPackage: `BEAUTE-${specialty.toUpperCase()}-${({ b1: "T1", b2: "T2", b4: "T4" })[format]}`,
     })));
   const cases = [...commerceCases, ...restoCases, ...beautyCases];
+  const questionnaireInventory = JSON.parse(fs.readFileSync(
+    path.join(root, "docs/checkpoints/MISSION_B_V17/questionnaire_inventory.json"),
+    "utf8"
+  ));
+  const questionnaireByPackage = new Map(questionnaireInventory.packages.map(pkg => [pkg.template_id, pkg]));
+  const packageIdForQuestionnaire = (item) => {
+    if (item.sector === "beaute") return ({ b1: "BEAUTE-T1-ADAPTE", b2: "BEAUTE-T2", b4: "BEAUTE-T4-ADAPTE" })[item.format];
+    return item.expectedPackage;
+  };
+  const uiKeyForQuestion = (item, inputId) => {
+    const common = { "q-nom": "nom", "q-produit": "produit", "q-prix": "prix", "q-quartier": "quartier", "q-whatsapp": "whatsapp", "q-accroche": "accroche" };
+    if (item.sector === "beaute") return ({ "q-nom": "salon", "q-quartier": "ville", "q-whatsapp": "contact", "q-prix": "prix" })[inputId];
+    if (item.sector === "commerce" && item.format === "t3" && inputId === "q-accroche") return "demonstration";
+    if (item.sector === "commerce" && item.format === "t4") return ({ "q-nom": "commerce", "q-produit": "produit", "q-prix": "habituel", "q-promo": "promo", "q-fin": "fin", "q-quartier": "localisation", "q-whatsapp": "whatsapp" })[inputId];
+    if (item.sector === "resto" && item.format === "r4") return ({ "q-nom": "nom", "q-produit": "offre", "q-accroche": "contenu", "q-prix": "prix", "q-whatsapp": "whatsapp", "q-quartier": "quartier" })[inputId];
+    return common[inputId];
+  };
   for (const item of cases) {
     const savedResponses = [];
     const selected = [];
@@ -386,27 +403,43 @@ async function verifyAllDisplayedQuestionFieldsRequired() {
       const hidden = allQuestions.filter(input => input.closest(".field").hidden);
       hidden.forEach(input => { input.value = `IGNORED ${input.id}`; });
       assert.ok(visible.length >= 3, `${item.sector}/${item.format}: visible question fields exist`);
-      assert.ok(visible.every(input => input.required), `${item.sector}/${item.format}: every visible field is required`);
-      assert.ok(visible.every(input => !/facultatif|optional/i.test(input.closest(".field").textContent)), "no optional wording remains on required fields");
+      const packageId = packageIdForQuestionnaire(item);
+      const packageContract = questionnaireByPackage.get(packageId);
+      assert.ok(packageContract, `${item.sector}/${item.format}: questionnaire inventory covers ${packageId}`);
+      const sourceQuestions = new Map((packageContract.form_source?.questions || []).map(question => [question.key, question]));
+      visible.forEach(input => {
+        const sourceKey = uiKeyForQuestion(item, input.id);
+        const sourceQuestion = sourceQuestions.get(sourceKey);
+        assert.ok(sourceQuestion, `${item.sector}/${item.format}: source questionnaire covers ${input.id} -> ${sourceKey}`);
+        const expectedRequired = sourceQuestion.required !== false;
+        assert.equal(input.required, expectedRequired, `${item.sector}/${item.format}/${input.id}: UI required flag follows package contract`);
+        if (input.required) assert.ok(!/facultatif|optional/i.test(input.closest(".field").textContent), `${input.id}: required field must not be labelled optional`);
+      });
 
-      visible[0].value = "   ";
+      const requiredVisible = visible.filter(input => input.required);
+      requiredVisible[0].value = "   ";
       document.querySelector("#questions-next").click();
       assert.equal(document.querySelector(".screen.is-active")?.id, "s-questions", "spaces-only answers must not advance");
-      assert.equal(document.activeElement, visible[0], "the first missing field is focused");
+      assert.equal(document.activeElement, requiredVisible[0], "the first missing field is focused");
       assert.equal(document.querySelector("#questions-required-note").hidden, false, "a simple missing-fields message is visible");
 
-      visible.forEach(input => {
+      const entered = item.sector === "commerce" && item.format === "t3" ? requiredVisible : visible;
+      entered.forEach(input => {
         input.value = `Réponse ${input.id}`;
         input.dispatchEvent(new testDom.window.Event("input", { bubbles: true }));
       });
       document.querySelector("#questions-next").click();
-      assert.equal(document.querySelector(".screen.is-active")?.id, "s-guide-intro", `${item.sector}/${item.format}: all displayed answers allow continuation`);
+      assert.equal(document.querySelector(".screen.is-active")?.id, "s-guide-intro", `${item.sector}/${item.format}: package-required answers allow continuation`);
       assert.deepEqual(Object.keys(testDom.window.__vitrineOfficial.state.answers).sort(), visible.map(input => input.id).sort(), "only currently displayed fields are included in the answer payload");
       assert.ok(Object.values(testDom.window.__vitrineOfficial.state.answers).every(value => !String(value).startsWith("IGNORED ")), "hidden field values are not included in saved answers");
       assert.deepEqual(selected, [item.expectedPackage], "the selected model/package contract is preserved");
       assert.ok(savedResponses.length > 0, "answers are sent to the native response mapper while typing");
       const last = savedResponses.at(-1);
       assert.ok(Object.values(last).some(value => String(value).startsWith("Réponse ")), "entered values reach the response payload");
+      if (item.sector === "commerce" && item.format === "t3") {
+        assert.equal(last.prix, "", "commerce/t3 optional price remains blank and no value is invented");
+        assert.equal(testDom.window.__vitrineOfficial.state.answers["q-prix"], "", "commerce/t3 optional price is visible but non-blocking");
+      }
       assert.deepEqual(errors, []);
     } finally {
       testDom.window.close();

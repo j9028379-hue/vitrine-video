@@ -45,6 +45,8 @@ data class CompatibilityReport(
     val targetContract: Map<String, Any> = emptyMap(),
     /** Fingerprint of the effective IR consumed by Media3, when adaptation completed. */
     val effectivePlanFingerprint: String? = null,
+    /** Creative-only fingerprint; excludes shot/scene technical IDs and metadata names. */
+    val creativeFingerprint: String? = null,
     /** Engine-only authored position; null for package-native and donor rows. */
     val recipePosition: Int? = null
 ) {
@@ -189,6 +191,8 @@ data class AdaptedMontageProfile(
     val compatibilityReport: CompatibilityReport,
     /** Hash of the effective target plan, not merely the donor package identity. */
     val effectivePlanFingerprint: String = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId),
+    /** Semantic creative hash independent of technical shot/scene IDs. */
+    val creativeFingerprint: String = CreativePlanFingerprint.sha256(adaptedPlan),
     /** Non-null only for an engine-only authored recipe position. */
     val recipePosition: Int? = null
 )
@@ -235,6 +239,61 @@ internal object EffectivePlanFingerprint {
     }
 }
 
+/**
+ * Semantic creative fingerprint used for rotation distinctness. It deliberately excludes
+ * targetTemplateId, template version, scene IDs, shot IDs, motif IDs and source metadata names;
+ * it only hashes effective creative controls such as framing, motion, keyframes and transition
+ * geometry. Renaming or reordering technical objects therefore cannot manufacture a new style.
+ */
+object CreativePlanFingerprint {
+    fun sha256(plan: RenderPlan): String {
+        val canonical = buildString {
+            plan.scenes.forEachIndexed { sceneIndex, scene ->
+                append("scene#").append(sceneIndex).append('|')
+                scene.shots.forEachIndexed { shotIndex, shot ->
+                    append("shot#").append(shotIndex).append('|')
+                    append("viewport:").append(shot.viewport.cx).append(':').append(shot.viewport.cy).append(':').append(shot.viewport.zoom)
+                    append("|motion:").append(shot.motion.type).append(':').append(shot.motion.startScale).append(':').append(shot.motion.endScale)
+                        .append(':').append(shot.motion.startPanX).append(':').append(shot.motion.endPanX)
+                        .append(':').append(shot.motion.startPanY).append(':').append(shot.motion.endPanY)
+                        .append(':').append(shot.motion.startAngleDeg).append(':').append(shot.motion.endAngleDeg)
+                        .append(':').append(shot.motion.easing)
+                    append("|keyframes:")
+                    shot.viewportKeyframes.forEach { keyframe ->
+                        append(keyframe.progress).append(':').append(keyframe.cx).append(':').append(keyframe.cy).append(';')
+                    }
+                    append("|maxZoom:").append(shot.maxZoom)
+                    shot.gridLayout?.let { grid ->
+                        append("|grid:").append(grid.dividerPx).append(':').append(grid.backgroundColorHex)
+                        grid.viewports.forEach { viewport -> append(':').append(viewport.cx).append(':').append(viewport.cy).append(':').append(viewport.zoom) }
+                        grid.cellCuts.forEach { cut -> append("|cellCut:").append(cut.atFrame).append(':').append(cut.order) }
+                    }
+                }
+            }
+            plan.frameStyleCuts.forEach { cut ->
+                append("|frameStyle:").append(cut.atFrame).append(':').append(cut.style).append(':').append(cut.zoom)
+                cut.viewports.forEach { viewport -> append(':').append(viewport.cx).append(':').append(viewport.cy).append(':').append(viewport.zoom) }
+            }
+            plan.transitions.forEach { transition ->
+                append("|transition:").append(transition.type.wireName).append(':').append(transition.direction)
+                    .append(':').append(transition.slideWhip).append(':').append(transition.whipBlurPx)
+                    .append(':').append(transition.geometryParameters).append(':').append(transition.primaryColorHex)
+                    .append(':').append(transition.secondaryColorHex).append(':').append(transition.accentColorHex)
+            }
+            plan.visualEffects.forEach { effect ->
+                append("|effect:").append(effect.operation).append(':').append(effect.kind.wireName)
+                    .append(':').append(effect.startFrame).append(':').append(effect.endFrameExcluded)
+                    .append(':').append(effect.zoom).append(':').append(effect.colorHex).append(':').append(effect.opacityKeyframes)
+                    .append(':').append(effect.alphaKeyframes).append(':').append(effect.centerStart).append(':').append(effect.centerEnd)
+                    .append(':').append(effect.radiusXY).append(':').append(effect.zoomCopy).append(':').append(effect.sigmaMaxPx)
+                    .append(':').append(effect.centerY).append(':').append(effect.spreadY).append(':').append(effect.strength)
+                    .append(':').append(effect.visibilityRampFrames).append(':').append(effect.stage.wireName)
+            }
+        }
+        return MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+}
+
 data class MontageCoverageReport(
     val targetTemplateId: String,
     val requiredDistinctProfiles: Int,
@@ -261,6 +320,7 @@ data class MontageCoverageReport(
                         put("recipePosition", it)
                     }
                     put("effectivePlanFingerprint", profile.effectivePlanFingerprint)
+                    put("creativeFingerprint", profile.creativeFingerprint)
                 })
             }
         })
@@ -283,6 +343,7 @@ data class MontageCoverageReport(
                         put("recipePosition", it)
                     }
                     row.effectivePlanFingerprint?.let { put("effectivePlanFingerprint", it) }
+                    row.creativeFingerprint?.let { put("creativeFingerprint", it) }
                 })
             }
         })
@@ -342,6 +403,7 @@ class MontageProfileRegistry private constructor(
                             pkg.renderPlan.requiredCapabilities.map { it.wireName }.sorted().joinToString(","),
                             fieldKeys.sorted().joinToString(",")
                         ).joinToString("\u001f").toByteArray()
+                    )
                     MontageProfile(
                         montageProfileId = "montage_${pkg.templateId}_${planHash.take(20)}",
                         sourceStyleTemplateId = pkg.templateId,
@@ -572,6 +634,7 @@ object UniversalMontageAdapter {
                 "sceneCount" to targetSceneIds.size
             ),
             effectivePlanFingerprint = effectiveFingerprint,
+            creativeFingerprint = CreativePlanFingerprint.sha256(adaptedPlan),
             recipePosition = source.recipePosition
         )
         return AdaptedMontageProfile(
@@ -582,6 +645,7 @@ object UniversalMontageAdapter {
             adaptedPlan = adaptedPlan,
             compatibilityReport = report,
             effectivePlanFingerprint = effectiveFingerprint,
+            creativeFingerprint = CreativePlanFingerprint.sha256(adaptedPlan),
             recipePosition = source.recipePosition
         )
     }
@@ -752,6 +816,8 @@ object UniversalMontageAdapter {
                 overrideStyle = window.overrideStyle?.let(::style),
                 beforePriceFontPx = window.beforePriceFontPx?.times(sy),
                 afterPriceFontPx = window.afterPriceFontPx?.times(sy),
+                variantStartFrames = window.variantStartFrames.mapValues { (_, value) -> frame(value) },
+                variantEndFrames = window.variantEndFrames.mapValues { (_, value) -> frame(value) },
                 conditionFontPx = window.conditionFontPx?.times(sy),
                 priceCurrencySizePx = window.priceCurrencySizePx?.times(sy),
                 priceCurrencyGapPx = window.priceCurrencyGapPx * sx
@@ -806,9 +872,7 @@ object UniversalMontageAdapter {
             wave = wave,
             windows = overlay.windows.map(::window),
             motionGroups = groups,
-            decorations = decorations,
-            variantStartFrames = overlay.variantStartFrames.mapValues { (_, value) -> frame(value) },
-            variantEndFrames = overlay.variantEndFrames.mapValues { (_, value) -> frame(value) }
+            decorations = decorations
         )
     }
 
@@ -929,7 +993,8 @@ class TemplateMontageCompatibilityRegistry(
                     "sceneIds" to targetSceneIds,
                     "sceneCount" to targetSceneIds.size
                 ),
-                effectivePlanFingerprint = EffectivePlanFingerprint.sha256(targetPackage.renderPlan, targetTemplateId)
+                effectivePlanFingerprint = EffectivePlanFingerprint.sha256(targetPackage.renderPlan, targetTemplateId),
+                creativeFingerprint = CreativePlanFingerprint.sha256(targetPackage.renderPlan)
             )
         )
         valid += native
@@ -950,7 +1015,7 @@ class TemplateMontageCompatibilityRegistry(
                 valid += adapted
             }
         }
-        val distinctValid = valid.distinctBy { it.effectivePlanFingerprint }
+        val distinctValid = valid.distinctBy { it.creativeFingerprint }
         // The durable rotation has exactly the founder-required number of positions. Extra
         // compatible donor proofs remain in the matrix for inspection but never create slots.
         val selected = distinctValid.take(requiredDistinctProfiles)

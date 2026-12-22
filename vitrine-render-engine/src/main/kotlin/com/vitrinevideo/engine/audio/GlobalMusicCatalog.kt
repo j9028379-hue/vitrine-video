@@ -167,9 +167,9 @@ class GlobalMusicCatalog private constructor(
 
     /**
      * Tries the deterministic primary version and then the catalog-ordered alternatives of the
-     * same stableTrackId. Alternatives never allocate another rotation slot; the caller records
-     * the exact SHA that passed byte integrity. The selected file still goes through the shared
-     * PcmTrackDecoder gate before Media3 export.
+     * same stableTrackId. This method verifies source materialization and SHA only. Render paths
+     * that need Media3 audio must call [materializeAndDecodeWithAlternatives] so PCM failure also
+     * advances to the next version of this same song.
      */
     fun materializeWithAlternatives(
         context: Context,
@@ -197,9 +197,65 @@ class GlobalMusicCatalog private constructor(
             }
         }
         throw IllegalStateException(
-            "Aucune version intégrée de ${track.stableId} n'a passé intégrité/décodage",
+            "Aucune version intégrée de ${track.stableId} n'a passé l'intégrité SHA",
             lastFailure
         )
+    }
+
+    /**
+     * Materializes, verifies, decodes and validates PCM in one alternative loop. Every candidate
+     * gets an isolated source directory and PCM filename derived from its version SHA. A failed
+     * source, SHA or decoder attempt is deleted before the next version is tried; no partial PCM
+     * can reach Media3. The returned stable song identity remains [track.stableId].
+     */
+    fun materializeAndDecodeWithAlternatives(
+        context: Context,
+        track: Track,
+        versions: List<Version>,
+        workDir: File,
+        pcmWorkDir: File,
+        requiredDurationSec: Double,
+        fallbackAssetRoot: File? = null,
+        decode: (sourceFile: File, destPcmFile: File, version: Version) -> Unit
+    ): MaterializedDecodedMusic {
+        val sourceRoot = File(workDir, "versions")
+        val pcmRoot = File(pcmWorkDir, "versions")
+        sourceRoot.mkdirs()
+        pcmRoot.mkdirs()
+        val selection = MusicAlternativeSelector.select(track.stableId, versions) { version ->
+            val attemptRoot = File(sourceRoot, version.sha256)
+            val pcmFile = File(pcmRoot, "${version.sha256}.pcm")
+            attemptRoot.deleteRecursively()
+            pcmFile.delete()
+            var sourceVerified = false
+            var pcmDecoded = false
+            try {
+                val (approved, sourceFile) = materialize(
+                    context = context,
+                    track = track,
+                    version = version,
+                    workDir = attemptRoot,
+                    requiredDurationSec = requiredDurationSec,
+                    fallbackAssetRoot = fallbackAssetRoot
+                )
+                sourceVerified = true
+                decode(sourceFile, pcmFile, version)
+                require(pcmFile.isFile && pcmFile.length() > 0L) {
+                    "Décodage PCM musical vide pour ${version.sha256}"
+                }
+                require(pcmFile.length() % (2L * 2L) == 0L) {
+                    "Flux PCM stéréo 16 bits tronqué pour ${version.sha256}"
+                }
+                pcmDecoded = true
+                MaterializedDecodedMusic(version, approved, sourceFile, pcmFile)
+            } catch (failure: Throwable) {
+                // A failed source or PCM is never retained as a future Media3 input.
+                attemptRoot.deleteRecursively()
+                pcmFile.delete()
+                throw MusicAlternativeAttemptFailure(sourceVerified, pcmDecoded, failure)
+            }
+        }
+        return selection.value.copy(attempts = selection.attempts)
     }
 
     /** Materializes the exact catalog version selected by MusicCatalogueRegistry. */

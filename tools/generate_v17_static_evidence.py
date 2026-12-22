@@ -20,6 +20,7 @@ PACKAGE_ROOT = ASSET_ROOT / "packages"
 GLOBAL_CATALOG = ASSET_ROOT / "music/global-catalog.json"
 RECIPE_MANIFEST = ROOT / "vitrine-render-engine/src/main/assets/rotation/internal-v17-creative-1.0.0.json"
 MONTAGE_KT = ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MontageProfiles.kt"
+ROTATION_KT = ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt"
 ENGINE_KT = ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt"
 FORM_KT = ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt"
 ASSEMBLER_KT = ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt"
@@ -139,8 +140,9 @@ def main() -> None:
     recipe_hash = sha256(RECIPE_MANIFEST.read_bytes())
     montage_source = MONTAGE_KT.read_text(encoding="utf-8")
     assert f'MANIFEST_SHA256 = "{recipe_hash}"' in montage_source
-    assert "fromTargetVariants(targetPackage)" in ENGINE_KT.read_text(encoding="utf-8")
-    assert "internalRecipes =" in ENGINE_KT.read_text(encoding="utf-8")
+    engine_source = ENGINE_KT.read_text(encoding="utf-8")
+    assert "fromTargetVariants(targetPackage)" in engine_source
+    assert "internalRecipes =" in engine_source
     assert "const val INTERNAL_FIRST_POSITION = 2" in montage_source
     assert "const val INTERNAL_LAST_POSITION = TOTAL_POSITION_COUNT" in montage_source
     assert "return (INTERNAL_FIRST_POSITION..INTERNAL_LAST_POSITION).map" in montage_source
@@ -148,6 +150,10 @@ def main() -> None:
     assert "shotId = \"${shot.shotId}__${ID.lowercase()}_v${position}" in montage_source
     assert "viewportKeyframes = listOf" in montage_source
     assert "transitions = native.transitions" in montage_source
+    assert "object CreativePlanFingerprint" in montage_source
+    assert "CreativePlanFingerprint.sha256(adaptedPlan)" in montage_source
+    assert "distinctBy { it.creativeFingerprint }" in montage_source
+    assert "distinctBy { it.creativeFingerprint }" in ROTATION_KT.read_text(encoding="utf-8")
 
     catalog = read_json(GLOBAL_CATALOG)
     tracks = catalog["tracks"]
@@ -199,7 +205,8 @@ def main() -> None:
                 "source_plan_sha256": native_plan_hash,
                 "adapter_id": f"adapter_internal-v17-creative-v{position}",
                 "static_effective_ir_signature": signature,
-                "distinctness_basis": ["shotId position marker", "viewport", "motion", "viewportKeyframes", "maxZoom"],
+                "distinctness_basis": ["semantic CreativePlanFingerprint", "viewport", "motion", "viewportKeyframes", "maxZoom", "target-owned transition/effect geometry"],
+                "technical_ids_excluded_from_fingerprint": ["shotId", "sceneId", "templateId", "source metadata names"],
                 "merchant_answers_source": "target form only",
                 "captures_source": "target session only",
                 "contract_preservation": ["fps", "canvas", "duration", "scene bounds", "shot source ranges and timing", "transitions", "effects", "overlays"],
@@ -225,8 +232,9 @@ def main() -> None:
         "proof_level": "STATIC_SOURCE_CONTRACT",
         "runtime_build_executed": False,
         "android_device_executed": False,
-        "required_distinct_profiles_per_target": 12,
-        "target_count": len(targets),
+            "required_distinct_profiles_per_target": 12,
+            "distinctness_basis": "runtime CreativePlanFingerprint.sha256(RenderPlan), excluding shotId/sceneId/templateId/source metadata names",
+            "target_count": len(targets),
         "recipe": {
             "recipe_id": recipe["recipe_id"],
             "version": recipe["version"],
