@@ -17,7 +17,7 @@ class BeautyT1CommerceT2AdaptationTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @Test
-    fun beautyAdaptationLoadsT2VisualContractAndBeautyFiveFieldGuide() {
+    fun beautyAdaptationLoadsT2VisualContractAndBeautyFourFieldGuide() {
         val zip = TestAssetLocator.packageZip("BEAUTE-T1-ADAPTE-1.0.0.zip")
         val sharedMusicRoot = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
         val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-t1-adapted"), sharedMusicRoot)
@@ -31,8 +31,8 @@ class BeautyT1CommerceT2AdaptationTest {
         assertTrue(pkg.acceptsSessionTemplateId("BEAUTE-ESTHETICIENNE-T1"))
         assertFalse(pkg.acceptsSessionTemplateId("BEAUTE-T1"))
 
-        assertEquals(listOf("salon", "service", "ville", "contact", "prix"), pkg.formSpec.questions.map { it.key })
-        assertEquals(setOf("salon", "service"), pkg.formSpec.requiredKeys())
+        assertEquals(listOf("salon", "ville", "contact", "prix"), pkg.formSpec.questions.map { it.key })
+        assertEquals(setOf("salon", "ville", "contact"), pkg.formSpec.requiredKeys())
         assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.renderPlan.scenes.map { it.id })
         assertEquals(listOf(6_000_000L, 7_000_000L, 7_000_000L, 7_000_000L),
             pkg.renderPlan.scenes.map { it.minCaptureDurationUs })
@@ -50,7 +50,7 @@ class BeautyT1CommerceT2AdaptationTest {
 
         val overlay = pkg.renderPlan.textOverlay
         assertNotNull(overlay)
-        assertTrue(overlay!!.windows.map { it.fieldKey }.containsAll(listOf("salon", "service", "ville", "contact", "prix")))
+        assertTrue(overlay!!.windows.map { it.fieldKey }.containsAll(listOf("salon", "ville", "contact", "prix")))
         assertTrue(overlay.windows.none { it.fieldKey.contains("produit") || it.fieldKey.contains("whatsapp") })
 
         val audio = pkg.audioProfile
