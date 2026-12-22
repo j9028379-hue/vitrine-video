@@ -202,7 +202,10 @@ object TemplateJobAssembler {
             }
             // Responses are merchant-authored text. Schema patterns/lengths are legacy
             // annotations and must never rewrite or reject content; schema still controls
-            // payload shape, allowed keys, and which answers are required.
+            // payload shape, allowed keys, and which answers are required. T4's optional
+            // `fin` is omitted when absent so the assembler never invents even an empty
+            // completion value for the promotion end condition.
+            if (key == "fin" && rawVal.isNullOrBlank() && key !in requiredKeys) continue
             normalized[key] = rawVal.orEmpty()
         }
         schema?.conditionalResponseRules?.forEach { rule ->

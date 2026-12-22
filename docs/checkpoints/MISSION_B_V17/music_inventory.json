@@ -1,7 +1,7 @@
 {
   "calibration_date": "2026-11-25",
   "source_file": "vitrine-video-app/src/main/assets/music/global-catalog.json",
-  "source_sha256": "def2158270823ac7d26891a2818c9c90e58c09c674e6b538df80c027a6f9e7fe",
+  "source_sha256": "68e059fae3512a9e68ab20e74b45a076c0642551bae0e6dba97669981c086953",
   "schema_version": "1.1.0",
   "song_count_declared": 30,
   "audio_version_count_declared": 31,

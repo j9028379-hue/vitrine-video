@@ -20,13 +20,13 @@
   },
   "profile_inventory": [
     {
-      "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "montage_profile_id": "montage:967324c749d8f448f098",
       "source_style_template_id": "BEAUTE-T1-ADAPTE",
       "source_package_id": "BEAUTE-T1-ADAPTE-1.0.0",
       "source_package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
-      "source_package_sha256": "79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427",
+      "source_package_sha256": "ff2c5474ae7a3d22ffce96ddf98ff622c06d89bf74ddfaad3040731b79c20f81",
       "source_plan_path": "montage/partition.json",
-      "source_plan_sha256": "1ce4c5c3de6f9e2adc3d0b05db269e76528ccc1c534682bd48bbb9b2994a652b",
+      "source_plan_sha256": "967324c749d8f448f09856554cce3f6b6a0eafc8c3c25e9a6aa131f76dd36860",
       "effective_plan_fingerprint": null,
       "fingerprint_status": "NOT_SEPARATELY_MATERIALIZED_IN_STATIC_INVENTORY",
       "native_only": true,
@@ -108,7 +108,7 @@
       "source_style_template_id": "COMMERCE-T4",
       "source_package_id": "COMMERCE-T4-1.0.0",
       "source_package_file": "COMMERCE-T4-1.0.0.zip",
-      "source_package_sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+      "source_package_sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
       "source_plan_path": "montage/partition.json",
       "source_plan_sha256": "70dde8a1e0bd73d935070bd665fac0d75b549fb537ea2eedeaa741b0be5ee1ea",
       "effective_plan_fingerprint": null,
@@ -272,7 +272,7 @@
         {
           "target_template_id": "COMMERCE-T1",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -521,7 +521,7 @@
         {
           "target_template_id": "COMMERCE-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -770,7 +770,7 @@
         {
           "target_template_id": "COMMERCE-T3",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -1019,7 +1019,7 @@
         {
           "target_template_id": "COMMERCE-T4",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -1268,7 +1268,7 @@
         {
           "target_template_id": "RESTAURATION-T1",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -1517,7 +1517,7 @@
         {
           "target_template_id": "RESTAURATION-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -1766,7 +1766,7 @@
         {
           "target_template_id": "RESTAURATION-T3",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -2015,7 +2015,7 @@
         {
           "target_template_id": "RESTAURATION-T5",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -2243,11 +2243,11 @@
       "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
       "native_slot_1": {
         "source_style_template_id": "BEAUTE-T1-ADAPTE",
-        "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage_profile_id": "montage:967324c749d8f448f098",
         "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
       },
       "slot_sequence_current": [
-        "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage:967324c749d8f448f098",
         null,
         null,
         null,
@@ -2264,7 +2264,7 @@
         {
           "target_template_id": "BEAUTE-T1-ADAPTE",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
           "status": "COMPATIBLE",
           "compatible": true,
@@ -2513,7 +2513,7 @@
         {
           "target_template_id": "BEAUTE-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -2762,7 +2762,7 @@
         {
           "target_template_id": "BEAUTE-T4-ADAPTE",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -2990,11 +2990,11 @@
       "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
       "native_slot_1": {
         "source_style_template_id": "BEAUTE-T1-ADAPTE",
-        "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage_profile_id": "montage:967324c749d8f448f098",
         "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
       },
       "slot_sequence_current": [
-        "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage:967324c749d8f448f098",
         null,
         null,
         null,
@@ -3011,7 +3011,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUR-T1",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
           "status": "COMPATIBLE",
           "compatible": true,
@@ -3239,11 +3239,11 @@
       "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
       "native_slot_1": {
         "source_style_template_id": "BEAUTE-T1-ADAPTE",
-        "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage_profile_id": "montage:967324c749d8f448f098",
         "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
       },
       "slot_sequence_current": [
-        "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage:967324c749d8f448f098",
         null,
         null,
         null,
@@ -3260,7 +3260,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUSE-T1",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
           "status": "COMPATIBLE",
           "compatible": true,
@@ -3488,11 +3488,11 @@
       "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
       "native_slot_1": {
         "source_style_template_id": "BEAUTE-T1-ADAPTE",
-        "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage_profile_id": "montage:967324c749d8f448f098",
         "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
       },
       "slot_sequence_current": [
-        "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "montage:967324c749d8f448f098",
         null,
         null,
         null,
@@ -3509,7 +3509,7 @@
         {
           "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
           "status": "COMPATIBLE",
           "compatible": true,
@@ -3758,7 +3758,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUR-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -4007,7 +4007,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUSE-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -4256,7 +4256,7 @@
         {
           "target_template_id": "BEAUTE-ESTHETICIENNE-T2",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -4505,7 +4505,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUR-T4",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -4754,7 +4754,7 @@
         {
           "target_template_id": "BEAUTE-COIFFEUSE-T4",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,
@@ -5003,7 +5003,7 @@
         {
           "target_template_id": "BEAUTE-ESTHETICIENNE-T4",
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "adapter_semantic-answer-v1",
           "status": "NOT_INSPECTED",
           "compatible": null,

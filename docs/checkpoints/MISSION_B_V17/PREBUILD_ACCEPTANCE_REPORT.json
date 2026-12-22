@@ -17,7 +17,7 @@
     "prebuild_gate": "INCOMPLETE",
     "build_authorized": false,
     "required_ui_choice": "PAS_ENCORE",
-    "reason": "D-01 à D-39 non clos; couverture montage 12 et runtime/device non prouvés"
+    "reason": "Le gate reste incomplet: couverture montage 12, runtime/device et build non prouvés; les divergences de contrat Beauty/T4 sont statiquement remédiées."
   },
   "source_audit": {
     "sources": [
@@ -158,7 +158,7 @@
       {
         "target_template_id": "BEAUTE-T1-ADAPTE",
         "native_package_id": "BEAUTE-T1-ADAPTE",
-        "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "native_profile_id": "montage:967324c749d8f448f098",
         "music_pool_candidate_count": 11,
         "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
         "montage_valid_profile_count_current": 1,
@@ -188,7 +188,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUR-T1",
         "native_package_id": "BEAUTE-T1-ADAPTE",
-        "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "native_profile_id": "montage:967324c749d8f448f098",
         "music_pool_candidate_count": 11,
         "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
         "montage_valid_profile_count_current": 1,
@@ -198,7 +198,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUSE-T1",
         "native_package_id": "BEAUTE-T1-ADAPTE",
-        "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "native_profile_id": "montage:967324c749d8f448f098",
         "music_pool_candidate_count": 11,
         "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
         "montage_valid_profile_count_current": 1,
@@ -208,7 +208,7 @@
       {
         "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
         "native_package_id": "BEAUTE-T1-ADAPTE",
-        "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+        "native_profile_id": "montage:967324c749d8f448f098",
         "music_pool_candidate_count": 11,
         "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
         "montage_valid_profile_count_current": 1,
@@ -308,7 +308,7 @@
           {
             "target_template_id": "COMMERCE-T1",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -557,7 +557,7 @@
           {
             "target_template_id": "COMMERCE-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -806,7 +806,7 @@
           {
             "target_template_id": "COMMERCE-T3",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -1055,7 +1055,7 @@
           {
             "target_template_id": "COMMERCE-T4",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -1304,7 +1304,7 @@
           {
             "target_template_id": "RESTAURATION-T1",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -1553,7 +1553,7 @@
           {
             "target_template_id": "RESTAURATION-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -1802,7 +1802,7 @@
           {
             "target_template_id": "RESTAURATION-T3",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -2051,7 +2051,7 @@
           {
             "target_template_id": "RESTAURATION-T5",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -2279,11 +2279,11 @@
         "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
         "native_slot_1": {
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
         },
         "slot_sequence_current": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -2300,7 +2300,7 @@
           {
             "target_template_id": "BEAUTE-T1-ADAPTE",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
             "status": "COMPATIBLE",
             "compatible": true,
@@ -2549,7 +2549,7 @@
           {
             "target_template_id": "BEAUTE-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -2798,7 +2798,7 @@
           {
             "target_template_id": "BEAUTE-T4-ADAPTE",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -3026,11 +3026,11 @@
         "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
         "native_slot_1": {
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
         },
         "slot_sequence_current": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -3047,7 +3047,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUR-T1",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
             "status": "COMPATIBLE",
             "compatible": true,
@@ -3275,11 +3275,11 @@
         "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
         "native_slot_1": {
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
         },
         "slot_sequence_current": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -3296,7 +3296,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUSE-T1",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
             "status": "COMPATIBLE",
             "compatible": true,
@@ -3524,11 +3524,11 @@
         "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
         "native_slot_1": {
           "source_style_template_id": "BEAUTE-T1-ADAPTE",
-          "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage_profile_id": "montage:967324c749d8f448f098",
           "adapter_id": "native_BEAUTE-T1-ADAPTE_1"
         },
         "slot_sequence_current": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -3545,7 +3545,7 @@
           {
             "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "native_BEAUTE-T1-ADAPTE_1",
             "status": "COMPATIBLE",
             "compatible": true,
@@ -3794,7 +3794,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUR-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -4043,7 +4043,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUSE-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -4292,7 +4292,7 @@
           {
             "target_template_id": "BEAUTE-ESTHETICIENNE-T2",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -4541,7 +4541,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUR-T4",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -4790,7 +4790,7 @@
           {
             "target_template_id": "BEAUTE-COIFFEUSE-T4",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -5039,7 +5039,7 @@
           {
             "target_template_id": "BEAUTE-ESTHETICIENNE-T4",
             "source_style_template_id": "BEAUTE-T1-ADAPTE",
-            "montage_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+            "montage_profile_id": "montage:967324c749d8f448f098",
             "adapter_id": "adapter_semantic-answer-v1",
             "status": "NOT_INSPECTED",
             "compatible": null,
@@ -5406,7 +5406,7 @@
       {
         "target_template_id": "BEAUTE-T1-ADAPTE",
         "slots": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -5460,7 +5460,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUR-T1",
         "slots": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -5478,7 +5478,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUSE-T1",
         "slots": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -5496,7 +5496,7 @@
       {
         "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
         "slots": [
-          "montage:1ce4c5c3de6f9e2adc3d0b05",
+          "montage:967324c749d8f448f098",
           null,
           null,
           null,
@@ -6517,7 +6517,7 @@
       {
         "target_template_id": "COMMERCE-T1",
         "target_package_id": "COMMERCE-T1",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6528,7 +6528,7 @@
       {
         "target_template_id": "COMMERCE-T2",
         "target_package_id": "COMMERCE-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6539,7 +6539,7 @@
       {
         "target_template_id": "COMMERCE-T3",
         "target_package_id": "COMMERCE-T3",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6550,7 +6550,7 @@
       {
         "target_template_id": "COMMERCE-T4",
         "target_package_id": "COMMERCE-T4",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6561,7 +6561,7 @@
       {
         "target_template_id": "RESTAURATION-T1",
         "target_package_id": "RESTAURATION-T1",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6572,7 +6572,7 @@
       {
         "target_template_id": "RESTAURATION-T2",
         "target_package_id": "RESTAURATION-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6583,7 +6583,7 @@
       {
         "target_template_id": "RESTAURATION-T3",
         "target_package_id": "RESTAURATION-T3",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6594,7 +6594,7 @@
       {
         "target_template_id": "RESTAURATION-T5",
         "target_package_id": "RESTAURATION-T5",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6605,7 +6605,7 @@
       {
         "target_template_id": "BEAUTE-T1-ADAPTE",
         "target_package_id": "BEAUTE-T1-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6616,7 +6616,7 @@
       {
         "target_template_id": "BEAUTE-T2",
         "target_package_id": "BEAUTE-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6627,7 +6627,7 @@
       {
         "target_template_id": "BEAUTE-T4-ADAPTE",
         "target_package_id": "BEAUTE-T4-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6638,7 +6638,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUR-T1",
         "target_package_id": "BEAUTE-T1-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6649,7 +6649,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUSE-T1",
         "target_package_id": "BEAUTE-T1-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6660,7 +6660,7 @@
       {
         "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
         "target_package_id": "BEAUTE-T1-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6671,7 +6671,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUR-T2",
         "target_package_id": "BEAUTE-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6682,7 +6682,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUSE-T2",
         "target_package_id": "BEAUTE-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6693,7 +6693,7 @@
       {
         "target_template_id": "BEAUTE-ESTHETICIENNE-T2",
         "target_package_id": "BEAUTE-T2",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6704,7 +6704,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUR-T4",
         "target_package_id": "BEAUTE-T4-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6715,7 +6715,7 @@
       {
         "target_template_id": "BEAUTE-COIFFEUSE-T4",
         "target_package_id": "BEAUTE-T4-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6726,7 +6726,7 @@
       {
         "target_template_id": "BEAUTE-ESTHETICIENNE-T4",
         "target_package_id": "BEAUTE-T4-ADAPTE",
-        "catalogue_version": "global-def2158270823ac7d268",
+        "catalogue_version": "global-68e059fae3512a9e68ab",
         "candidate_count_reported_by_static_matrix": 11,
         "eligible_count_proven": null,
         "ordered_music_track_ids": null,
@@ -6773,7 +6773,7 @@
         "target_package_id": "BEAUTE-T1-ADAPTE",
         "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
         "form_spec_path": "form/questions.json",
-        "form_spec_sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+        "form_spec_sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
         "questions": [
           {
             "order": 1,
@@ -6784,59 +6784,44 @@
             "group": null,
             "raw": {
               "cle": "salon",
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "exemple": "Studio Vitrine",
               "obligatoire": true,
-              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "type": "texte"
             }
           },
           {
             "order": 2,
-            "key": "service",
-            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
             "type": "texte",
             "required": true,
             "group": null,
             "raw": {
-              "cle": "service",
-              "exemple": "Ex. Coupe homme",
+              "cle": "ville",
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "exemple": "Cotonou",
               "obligatoire": true,
-              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
               "type": "texte"
             }
           },
           {
             "order": 3,
-            "key": "ville",
-            "label": "Dans quelle ville se trouve ton salon ?",
-            "type": "texte",
-            "required": false,
-            "group": null,
-            "raw": {
-              "cle": "ville",
-              "exemple": "Cotonou",
-              "obligatoire": false,
-              "question": "Dans quelle ville se trouve ton salon ?",
-              "type": "texte"
-            }
-          },
-          {
-            "order": 4,
             "key": "contact",
             "label": "Quel est ton numéro WhatsApp ou téléphone ?",
             "type": "telephone",
-            "required": false,
+            "required": true,
             "group": null,
             "raw": {
               "cle": "contact",
-              "exemple": "+229 XX XX XX XX",
-              "obligatoire": false,
               "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true,
               "type": "telephone"
             }
           },
           {
-            "order": 5,
+            "order": 4,
             "key": "prix",
             "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
             "type": "texte",
@@ -6844,21 +6829,20 @@
             "group": null,
             "raw": {
               "cle": "prix",
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "exemple": "À partir de 2 500 FCFA",
               "obligatoire": false,
-              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "type": "texte"
             }
           }
         ],
-        "question_count": 5,
+        "question_count": 4,
         "required_keys": [
           "salon",
-          "service"
+          "ville",
+          "contact"
         ],
         "optional_keys": [
-          "ville",
-          "contact",
           "prix"
         ],
         "group_metadata_present": false,
@@ -7474,13 +7458,12 @@
         "group_metadata_present": true,
         "render_job_schema": {
           "path": "schemas/render-job.json",
-          "sha256": "8c8c286b45c16b9e08a1b4c871ded832fa102cef4fd6d25e03ec05cf59bdf92c",
+          "sha256": "57a070ba708e1e49a127fb554c0a34df8a95314449e9b7dbf3a5d52ba034a104",
           "required_response_keys": [
             "commerce",
             "produit",
             "habituel",
             "promo",
-            "fin",
             "localisation",
             "whatsapp"
           ],
@@ -8049,9 +8032,9 @@
       {
         "source": "suite/questions-v10.js",
         "format": "b1",
-        "question_count": 5,
-        "requiredness": "2 required + 3 optional",
-        "status": "NOT_FOUR"
+        "question_count": 4,
+        "requiredness": "3 required + 1 optional",
+        "status": "FOUR_STATIC_REMEDIATED"
       },
       {
         "source": "suite/questions-v10.js",
@@ -8070,8 +8053,8 @@
       {
         "source": "questionnaire_inventory.json",
         "package": "BEAUTE-T1-ADAPTE",
-        "question_count": 5,
-        "status": "NOT_FOUR"
+        "question_count": 4,
+        "status": "FOUR_STATIC_REMEDIATED"
       },
       {
         "source": "questionnaire_inventory.json",
@@ -8108,8 +8091,8 @@
           "q-whatsapp"
         ],
         "form_fin_required": false,
-        "schema_fin_required": true,
-        "status": "D-06_CONTRACT_DIVERGENCE"
+        "schema_fin_required": false,
+        "status": "STATIC_REMEDIATED_OPTIONAL_FIN"
       },
       {
         "target": "other",
@@ -14347,16 +14330,16 @@
       },
       {
         "gap_id": "D-38",
-        "current_behavior": "Mapper conservateur; Beauty Web/package n’est pas partout à quatre questions; T4 fin diverge.",
+        "current_behavior": "Mapper conservateur; Beauty T1 package/UI/bridges exposent quatre clés; Commerce T4 fin reste optionnel et est omis lorsqu absent.",
         "required_behavior": "Questions cibles inchangées, quatre Beauty selon contrat approuvé, groupes/conditions exacts, aucun faux champ.",
-        "root_cause": "Form parser perd groupes/conditions; b1/T1=5, b2/b4/T2/T4=4; T4 schema exige fin.",
+        "root_cause": "Les sources avaient divergé; b1/T1 est maintenant quatre clés et T4 fin est optionnel dans le schéma et l assembleur.",
         "source_files": "questionnaire_inventory.json; questions-v10.js; TemplateFormContract.kt; SemanticAnswerMapper.kt; COMMERCE-T4 ZIP",
         "source_symbols": "TemplateFormQuestion; SemanticAnswerMapper",
         "implementation_commit": "be2cd07b2dbff81405f3bfe2c75e8496bedf083c",
         "verification_evidence": "Static form/schema parse; no runtime proof",
         "status": "BLOCKED_WITH_EVIDENCE",
         "remaining_blocker": "Décision/alignement package/fondateur",
-        "description": "Mapper conservateur; Beauty Web/package n’est pas partout à quatre questions; T4 fin diverge.",
+        "description": "Mapper conservateur; Beauty T1 package/UI/bridges exposent quatre clés; Commerce T4 fin reste optionnel et est omis lorsqu absent.",
         "owner_or_next_action": "Décision/alignement package/fondateur"
       },
       {
@@ -14467,8 +14450,8 @@
         "D-06",
         "D-38"
       ],
-      "status": "BLOCKED_WITH_EVIDENCE",
-      "evidence": "T4 fin and Beauty count divergences"
+      "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
+      "evidence": "Beauty T1 package/UI/bridges expose salon, ville, contact, prix; Commerce T4 fin remains optional and is omitted when absent. Android/runtime validation is not executed."
     },
     {
       "id": "B-MOCKUP-COMMERCIAL",
@@ -14523,9 +14506,9 @@
       "required_action": "ne pas compiler"
     },
     {
-      "question": "Résoudre Beauty b1/T1 à cinq questions et T4 fin ?",
-      "current_answer": "UNRESOLVED",
-      "required_action": "confirmer contrat sans inventer"
+      "question": "Confirmer la preuve runtime du contrat Beauty b1/T1 à quatre questions et de T4 fin optionnel ?",
+      "current_answer": "STATIC_REMEDIATED_RUNTIME_NOT_PROVEN",
+      "required_action": "ne pas déclarer PASS avant exécution autorisée"
     },
     {
       "question": "Accepter blocage 12 avec 11 profils ?",

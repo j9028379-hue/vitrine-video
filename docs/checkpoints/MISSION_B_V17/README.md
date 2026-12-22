@@ -13,13 +13,13 @@
 
 | package | templateId | version | zip SHA-256 | plan montage | questions | guide |
 |---|---|---:|---|---|---:|---:|
-| `BEAUTE-T1-ADAPTE-1.0.0.zip` | `BEAUTE-T1-ADAPTE` | 1.0.0 | `79bdaed0b2e39629…` | `montage/partition.json` / `1ce4c5c3de6f9e2a…` | 5 | 12 |
+| `BEAUTE-T1-ADAPTE-1.0.0.zip` | `BEAUTE-T1-ADAPTE` | 1.0.0 | `ff2c5474ae7a3d22…` | `montage/partition.json` / `967324c749d8f448…` | 4 | 12 |
 | `BEAUTE-T2-3.0.0.zip` | `BEAUTE-T2` | 3.0.0 | `05f38258ea5c483c…` | `templates/beauty/beaute-t2/montage/contrat-candidat.json` / `6fddbf696f054ea4…` | 4 | 12 |
 | `BEAUTE-T4-ADAPTE-1.0.0.zip` | `BEAUTE-T4-ADAPTE` | 1.0.0 | `620c0cd0b8890733…` | `templates/beauty/beaute-t4/montage/contrat-candidat.json` / `d44c1b9bf207a56b…` | 4 | 12 |
 | `COMMERCE-T1-2.0.0.zip` | `COMMERCE-T1` | 2.0.0 | `e916aabedc76d078…` | `templates/commerce/commerce-t1/montage/contrat-candidat.json` / `57b1a85a11a45415…` | 6 | 4 |
 | `COMMERCE-T2-1.0.0.zip` | `COMMERCE-T2` | 1.0.0 | `2701b6de07e9446a…` | `reverse-engineering/effets.json` / `676a237374e425e8…` | 6 | 12 |
 | `COMMERCE-T3-1.0.0.zip` | `COMMERCE-T3` | 1.0.0 | `8c60f4a4dc3dea35…` | `montage/partition.json` / `7bb5cf1d82d513eb…` | 6 | 12 |
-| `COMMERCE-T4-1.0.0.zip` | `COMMERCE-T4` | 1.0.0 | `7cb0971386d9797e…` | `montage/partition.json` / `70dde8a1e0bd73d9…` | 7 | 12 |
+| `COMMERCE-T4-1.0.0.zip` | `COMMERCE-T4` | 1.0.0 | `1ed1f049a6f3a3f2…` | `montage/partition.json` / `70dde8a1e0bd73d9…` | 7 | 12 |
 | `RESTAURATION-T1-1.0.0.zip` | `RESTAURATION-T1` | 1.0.0 | `ce24c214d3a2e3f9…` | `templates/restauration/restauration-t1/montage/contrat-candidat.json` / `3dc206d8ece17962…` | 6 | 12 |
 | `RESTAURATION-T2-1.0.0.zip` | `RESTAURATION-T2` | 1.0.0 | `15d1fbaaf8932310…` | `templates/restauration/restauration-t2/montage/contrat-candidat.json` / `3941a03e4b037f92…` | 6 | 12 |
 | `RESTAURATION-T3-1.0.0.zip` | `RESTAURATION-T3` | 1.0.0 | `b4a257a8888324fa…` | `templates/restauration/restauration-t3/montage/contrat-candidat.json` / `f59dd7a537e05cb3…` | 6 | 12 |

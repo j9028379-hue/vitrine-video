@@ -66,9 +66,16 @@ class RenderRotationCoordinator(
     ): RotationAssignment {
         require(targetTemplateId.isNotBlank() && creationId.isNotBlank() && requestId.isNotBlank())
         val coverage = compatibilityRegistry.requireCoverage(targetTemplateId, targetPackage, responses)
+        // Coverage order is the durable recipe order: native slot 1 followed by the real
+        // donor profiles in registry order. Do not sort by package name here; changing names
+        // must not change rotation slots, and no synthetic recipe may fill the rotation.
         val profiles = coverage.validProfiles
-            .distinctBy { it.montageProfileId }
-            .sortedWith(compareBy<AdaptedMontageProfile> { if (it.sourceStyleTemplateId == targetPackage.templateId) 0 else 1 }.thenBy { it.montageProfileId })
+            .distinctBy { it.effectivePlanFingerprint }
+            .let { ordered ->
+                val native = ordered.filter { it.sourceStyleTemplateId == targetPackage.templateId }
+                native + ordered.filterNot { it.sourceStyleTemplateId == targetPackage.templateId }
+            }
+        require(profiles.size >= 12) { "La rotation exige douze empreintes de plan effectif distinctes" }
         require(profiles.firstOrNull()?.sourceStyleTemplateId == targetPackage.templateId) {
             "Le slot 1 de montage doit être le RenderPlan natif de ${targetPackage.templateId}"
         }
@@ -152,6 +159,27 @@ class RenderRotationCoordinator(
     ) {
         require(resultSha256.matches(Regex("[0-9a-fA-F]{64}"))) { "SHA-256 final absent avant commit de rotation" }
         require(fourValidatedTakeIds.size == 4 && fourValidatedTakeIds.distinct().size == 4)
+        // A retry after a committed delivery receives the durable selection back from
+        // reserve(). Its reservation rows were deleted by the original atomic commit, so
+        // recording a second verifier proof would incorrectly fail with "reservation absent".
+        // The stored delivery hash is the idempotency proof for this path.
+        if (assignment.montageReservation.alreadyCommitted || assignment.musicReservation.alreadyCommitted) {
+            require(assignment.montageReservation.alreadyCommitted && assignment.musicReservation.alreadyCommitted) {
+                "Les réservations montage et musique doivent être committées ensemble"
+            }
+            require(assignment.montageReservation.verifiedResultSha256.equals(resultSha256, ignoreCase = true) &&
+                assignment.musicReservation.verifiedResultSha256.equals(resultSha256, ignoreCase = true)) {
+                "Le retry fournit un résultat différent de la livraison déjà committée"
+            }
+            return
+        }
+        stateStore.recordVerifiedResult(
+            targetTemplateId = assignment.targetTemplateId,
+            creationId = assignment.creationId,
+            montageReservationId = assignment.montageReservation.reservationId,
+            musicReservationId = assignment.musicReservation.reservationId,
+            resultSha256 = resultSha256
+        )
         stateStore.commit(
             targetTemplateId = assignment.targetTemplateId,
             creationId = assignment.creationId,

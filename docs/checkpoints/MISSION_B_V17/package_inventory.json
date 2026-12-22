@@ -4,8 +4,8 @@
   "packages": [
     {
       "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
-      "package_sha256": "79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427",
-      "package_bytes": 210629,
+      "package_sha256": "ff2c5474ae7a3d22ffce96ddf98ff622c06d89bf74ddfaad3040731b79c20f81",
+      "package_bytes": 210645,
       "template_id": "BEAUTE-T1-ADAPTE",
       "version": "1.0.0",
       "manifest": {
@@ -21,23 +21,23 @@
         "independent_adaptation": true
       },
       "catalogue_entry": {
-        "audio_profile": "beauty_t1_commerce_t2_cycle_v1",
-        "cartes": "capture-guide/ecrans.json",
-        "contrat": "montage/partition.json",
+        "template_id": "BEAUTE-T1-ADAPTE",
+        "version": "1.0.0",
+        "secteur": "Beauté",
+        "titre": "Ma vidéo beauté — adaptation T2",
+        "statut": "adaptation indépendante",
         "duree_s": 30.0,
         "format": "9:16",
+        "contrat": "montage/partition.json",
+        "audio_profile": "beauty_t1_commerce_t2_cycle_v1",
         "formulaire": "form/questions.json",
+        "cartes": "capture-guide/ecrans.json",
         "schema_job": "schemas/render-job.json",
-        "secteur": "Beauté",
-        "statut": "adaptation indépendante",
-        "template_id": "BEAUTE-T1-ADAPTE",
-        "titre": "Ma vidéo beauté — adaptation T2",
-        "validation": "approvals/validation.json",
-        "version": "1.0.0"
+        "validation": "approvals/validation.json"
       },
       "montage_source": {
         "path": "montage/partition.json",
-        "sha256": "1ce4c5c3de6f9e2adc3d0b05db269e76528ccc1c534682bd48bbb9b2994a652b",
+        "sha256": "967324c749d8f448f09856554cce3f6b6a0eafc8c3c25e9a6aa131f76dd36860",
         "json_schema": null,
         "declared_template": "BEAUTE-T1-ADAPTE",
         "scene_ids": [
@@ -72,7 +72,7 @@
       },
       "form_source": {
         "path": "form/questions.json",
-        "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+        "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
         "questions": [
           {
             "order": 1,
@@ -83,59 +83,44 @@
             "group": null,
             "raw": {
               "cle": "salon",
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "exemple": "Studio Vitrine",
               "obligatoire": true,
-              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "type": "texte"
             }
           },
           {
             "order": 2,
-            "key": "service",
-            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
             "type": "texte",
             "required": true,
             "group": null,
             "raw": {
-              "cle": "service",
-              "exemple": "Ex. Coupe homme",
+              "cle": "ville",
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "exemple": "Cotonou",
               "obligatoire": true,
-              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
               "type": "texte"
             }
           },
           {
             "order": 3,
-            "key": "ville",
-            "label": "Dans quelle ville se trouve ton salon ?",
-            "type": "texte",
-            "required": false,
-            "group": null,
-            "raw": {
-              "cle": "ville",
-              "exemple": "Cotonou",
-              "obligatoire": false,
-              "question": "Dans quelle ville se trouve ton salon ?",
-              "type": "texte"
-            }
-          },
-          {
-            "order": 4,
             "key": "contact",
             "label": "Quel est ton numéro WhatsApp ou téléphone ?",
             "type": "telephone",
-            "required": false,
+            "required": true,
             "group": null,
             "raw": {
               "cle": "contact",
-              "exemple": "+229 XX XX XX XX",
-              "obligatoire": false,
               "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true,
               "type": "telephone"
             }
           },
           {
-            "order": 5,
+            "order": 4,
             "key": "prix",
             "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
             "type": "texte",
@@ -143,9 +128,9 @@
             "group": null,
             "raw": {
               "cle": "prix",
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "exemple": "À partir de 2 500 FCFA",
               "obligatoire": false,
-              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "type": "texte"
             }
           }
@@ -153,7 +138,7 @@
       },
       "guide_source": {
         "path": "capture-guide/ecrans.json",
-        "sha256": "68bdfacab748377a8dd390b63f3e6e044184d687e207223d1f73fd0a331de9d1",
+        "sha256": "c6b35c6a01a88ac39002cc256c6cb6136f4bbdff3c60049160fd6bd7bf9924ef",
         "scene_ids": [
           "S1",
           "S1",
@@ -214,53 +199,13 @@
           "license": "Pixabay Content License",
           "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
           "relativePath": null
-        },
-        {
-          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
-          "index": 0,
-          "id": 1,
-          "number": 1,
-          "title": null,
-          "license": null,
-          "sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
-          "relativePath": "01.mp3.vault"
-        },
-        {
-          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
-          "index": 1,
-          "id": 2,
-          "number": 2,
-          "title": null,
-          "license": null,
-          "sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
-          "relativePath": "02.mp3.vault"
-        },
-        {
-          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
-          "index": 2,
-          "id": 3,
-          "number": 3,
-          "title": null,
-          "license": null,
-          "sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
-          "relativePath": "03.mp3.vault"
-        },
-        {
-          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
-          "index": 3,
-          "id": 4,
-          "number": 4,
-          "title": null,
-          "license": null,
-          "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
-          "relativePath": "04.mp3.vault"
         }
       ],
       "manifest_files": [
         {
           "path": "README-INTEGRATION.txt",
-          "sha256": "ced9bcb1ece957429de504f572db84e6d5331d28739cef2d30ede09a4840a97f",
-          "bytes": 385
+          "sha256": "ff2696fe88db7289fb35c48870d6e47df12e505053108ae820938e9a652052b5",
+          "bytes": 507
         },
         {
           "path": "approvals/validation.json",
@@ -309,8 +254,8 @@
         },
         {
           "path": "capture-guide/ecrans.json",
-          "sha256": "68bdfacab748377a8dd390b63f3e6e044184d687e207223d1f73fd0a331de9d1",
-          "bytes": 8734
+          "sha256": "c6b35c6a01a88ac39002cc256c6cb6136f4bbdff3c60049160fd6bd7bf9924ef",
+          "bytes": 8926
         },
         {
           "path": "catalogue/catalogue.json",
@@ -319,18 +264,18 @@
         },
         {
           "path": "form/questions.json",
-          "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
-          "bytes": 1044
+          "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
+          "bytes": 845
         },
         {
           "path": "form/schema.json",
-          "sha256": "adad6e932384f7c870b40d85ecd19d866b0872338636c868e9d3341684bb9b85",
-          "bytes": 354
+          "sha256": "e8625bb3da118c1cc935e997bf369268f395f16d24173b049cc778c477968950",
+          "bytes": 320
         },
         {
           "path": "montage/partition.json",
-          "sha256": "1ce4c5c3de6f9e2adc3d0b05db269e76528ccc1c534682bd48bbb9b2994a652b",
-          "bytes": 8492
+          "sha256": "967324c749d8f448f09856554cce3f6b6a0eafc8c3c25e9a6aa131f76dd36860",
+          "bytes": 8467
         },
         {
           "path": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
@@ -339,13 +284,13 @@
         },
         {
           "path": "render/film.py",
-          "sha256": "f546da2a9cdffdcce12c6ae0512324714b26cbb16fe2ed82350a10599825479f",
-          "bytes": 896
+          "sha256": "7885c00ad22a4e0ed0dfdf7e96e851c6dac83f8e05dccd6a4ffb006be0bf56a9",
+          "bytes": 805
         },
         {
           "path": "schemas/render-job.json",
-          "sha256": "c2dea755abf99f836430b8ecec50b39b7c1f4b6aae44909e9fc493b5c8bd26cc",
-          "bytes": 3177
+          "sha256": "25ac78f7b629eba45c6b614436211e8a53dc3e248e054179d8e99ebfd18914ad",
+          "bytes": 3135
         },
         {
           "path": "schemas/render-result.json",
@@ -2547,8 +2492,8 @@
     },
     {
       "package_file": "COMMERCE-T4-1.0.0.zip",
-      "package_sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
-      "package_bytes": 2468176,
+      "package_sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+      "package_bytes": 2471016,
       "template_id": "COMMERCE-T4",
       "version": "1.0.0",
       "manifest": {
@@ -2969,8 +2914,8 @@
         },
         {
           "path": "schemas/render-job.json",
-          "sha256": "8c8c286b45c16b9e08a1b4c871ded832fa102cef4fd6d25e03ec05cf59bdf92c",
-          "bytes": 3409
+          "sha256": "57a070ba708e1e49a127fb554c0a34df8a95314449e9b7dbf3a5d52ba034a104",
+          "bytes": 3394
         },
         {
           "path": "schemas/render-result.json",

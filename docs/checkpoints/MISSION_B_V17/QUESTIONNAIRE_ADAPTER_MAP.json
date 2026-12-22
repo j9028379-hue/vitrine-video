@@ -5,16 +5,16 @@
   "language": "fr",
   "authority": "FOUNDER_LOCKED",
   "decision": {
-    "status": "BLOCKED_WITH_EVIDENCE",
+    "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
     "build_authorized": false,
-    "reason": "Mapper conservateur; divergence Web/package et preuve Beauty non uniforme."
+    "reason": "Mapper conservateur; Beauty T1 est aligné sur les quatre clés du package et Commerce T4 conserve fin optionnel. La preuve Android/runtime reste absente."
   },
   "forms_by_package": [
     {
       "target_package_id": "BEAUTE-T1-ADAPTE",
       "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
       "form_spec_path": "form/questions.json",
-      "form_spec_sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+      "form_spec_sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
       "questions": [
         {
           "order": 1,
@@ -25,59 +25,44 @@
           "group": null,
           "raw": {
             "cle": "salon",
+            "question": "Quel est le nom de ton salon ou de ton activité ?",
             "exemple": "Studio Vitrine",
             "obligatoire": true,
-            "question": "Quel est le nom de ton salon ou de ton activité ?",
             "type": "texte"
           }
         },
         {
           "order": 2,
-          "key": "service",
-          "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+          "key": "ville",
+          "label": "Dans quelle ville se trouve ton salon ?",
           "type": "texte",
           "required": true,
           "group": null,
           "raw": {
-            "cle": "service",
-            "exemple": "Ex. Coupe homme",
+            "cle": "ville",
+            "question": "Dans quelle ville se trouve ton salon ?",
+            "exemple": "Cotonou",
             "obligatoire": true,
-            "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
             "type": "texte"
           }
         },
         {
           "order": 3,
-          "key": "ville",
-          "label": "Dans quelle ville se trouve ton salon ?",
-          "type": "texte",
-          "required": false,
-          "group": null,
-          "raw": {
-            "cle": "ville",
-            "exemple": "Cotonou",
-            "obligatoire": false,
-            "question": "Dans quelle ville se trouve ton salon ?",
-            "type": "texte"
-          }
-        },
-        {
-          "order": 4,
           "key": "contact",
           "label": "Quel est ton numéro WhatsApp ou téléphone ?",
           "type": "telephone",
-          "required": false,
+          "required": true,
           "group": null,
           "raw": {
             "cle": "contact",
-            "exemple": "+229 XX XX XX XX",
-            "obligatoire": false,
             "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+            "exemple": "+229 XX XX XX XX",
+            "obligatoire": true,
             "type": "telephone"
           }
         },
         {
-          "order": 5,
+          "order": 4,
           "key": "prix",
           "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
           "type": "texte",
@@ -85,21 +70,20 @@
           "group": null,
           "raw": {
             "cle": "prix",
+            "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
             "exemple": "À partir de 2 500 FCFA",
             "obligatoire": false,
-            "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
             "type": "texte"
           }
         }
       ],
-      "question_count": 5,
+      "question_count": 4,
       "required_keys": [
         "salon",
-        "service"
+        "ville",
+        "contact"
       ],
       "optional_keys": [
-        "ville",
-        "contact",
         "prix"
       ],
       "group_metadata_present": false,
@@ -715,13 +699,12 @@
       "group_metadata_present": true,
       "render_job_schema": {
         "path": "schemas/render-job.json",
-        "sha256": "8c8c286b45c16b9e08a1b4c871ded832fa102cef4fd6d25e03ec05cf59bdf92c",
+        "sha256": "57a070ba708e1e49a127fb554c0a34df8a95314449e9b7dbf3a5d52ba034a104",
         "required_response_keys": [
           "commerce",
           "produit",
           "habituel",
           "promo",
-          "fin",
           "localisation",
           "whatsapp"
         ],
@@ -1628,27 +1611,25 @@
       "visible_format_id": null,
       "specialty": null,
       "package_id": "BEAUTE-T1-ADAPTE",
-      "question_count": 5,
+      "question_count": 4,
       "keys": [
         "salon",
-        "service",
         "ville",
         "contact",
         "prix"
       ],
       "required_keys": [
         "salon",
-        "service"
+        "ville",
+        "contact"
       ],
       "optional_keys": [
-        "ville",
-        "contact",
         "prix"
       ],
       "semantic_role_sources": {
         "merchant_name": "salon",
         "business_name": "salon",
-        "product_or_service": "service",
+        "product_or_service": null,
         "offer": null,
         "price": "prix",
         "promotion": null,
@@ -1747,27 +1728,25 @@
       "visible_format_id": "b1",
       "specialty": "coiffeur",
       "package_id": "BEAUTE-T1-ADAPTE",
-      "question_count": 5,
+      "question_count": 4,
       "keys": [
         "salon",
-        "service",
         "ville",
         "contact",
         "prix"
       ],
       "required_keys": [
         "salon",
-        "service"
+        "ville",
+        "contact"
       ],
       "optional_keys": [
-        "ville",
-        "contact",
         "prix"
       ],
       "semantic_role_sources": {
         "merchant_name": "salon",
         "business_name": "salon",
-        "product_or_service": "service",
+        "product_or_service": null,
         "offer": null,
         "price": "prix",
         "promotion": null,
@@ -1788,27 +1767,25 @@
       "visible_format_id": "b1",
       "specialty": "coiffeuse",
       "package_id": "BEAUTE-T1-ADAPTE",
-      "question_count": 5,
+      "question_count": 4,
       "keys": [
         "salon",
-        "service",
         "ville",
         "contact",
         "prix"
       ],
       "required_keys": [
         "salon",
-        "service"
+        "ville",
+        "contact"
       ],
       "optional_keys": [
-        "ville",
-        "contact",
         "prix"
       ],
       "semantic_role_sources": {
         "merchant_name": "salon",
         "business_name": "salon",
-        "product_or_service": "service",
+        "product_or_service": null,
         "offer": null,
         "price": "prix",
         "promotion": null,
@@ -1829,27 +1806,25 @@
       "visible_format_id": "b1",
       "specialty": "estheticienne",
       "package_id": "BEAUTE-T1-ADAPTE",
-      "question_count": 5,
+      "question_count": 4,
       "keys": [
         "salon",
-        "service",
         "ville",
         "contact",
         "prix"
       ],
       "required_keys": [
         "salon",
-        "service"
+        "ville",
+        "contact"
       ],
       "optional_keys": [
-        "ville",
-        "contact",
         "prix"
       ],
       "semantic_role_sources": {
         "merchant_name": "salon",
         "business_name": "salon",
-        "product_or_service": "service",
+        "product_or_service": null,
         "offer": null,
         "price": "prix",
         "promotion": null,
@@ -2104,9 +2079,9 @@
     {
       "source": "suite/questions-v10.js",
       "format": "b1",
-      "question_count": 5,
-      "requiredness": "2 required + 3 optional",
-      "status": "NOT_FOUR"
+      "question_count": 4,
+      "requiredness": "3 required + 1 optional",
+      "status": "FOUR_STATIC_REMEDIATED"
     },
     {
       "source": "suite/questions-v10.js",
@@ -2125,8 +2100,8 @@
     {
       "source": "questionnaire_inventory.json",
       "package": "BEAUTE-T1-ADAPTE",
-      "question_count": 5,
-      "status": "NOT_FOUR"
+      "question_count": 4,
+      "status": "FOUR_STATIC_REMEDIATED"
     },
     {
       "source": "questionnaire_inventory.json",
@@ -2242,8 +2217,8 @@
         "q-whatsapp"
       ],
       "form_fin_required": false,
-      "schema_fin_required": true,
-      "status": "D-06_CONTRACT_DIVERGENCE"
+      "schema_fin_required": false,
+      "status": "STATIC_REMEDIATED_OPTIONAL_FIN"
     },
     {
       "target": "other",
@@ -2379,8 +2354,17 @@
     "target_output": "preserved",
     "groups_conditions": "parser retains key/prompt/example/required/type only"
   },
-  "known_divergences": [
-    "D-06 T4 fin",
-    "D-38 Beauty counts"
+  "known_divergences": [],
+  "resolved_contract_decisions": [
+    {
+      "id": "D-06",
+      "status": "STATIC_REMEDIATED",
+      "detail": "Commerce T4 fin reste optionnel et est omis lorsqu absent; aucune valeur de remplacement."
+    },
+    {
+      "id": "D-38",
+      "status": "STATIC_REMEDIATED",
+      "detail": "Beauty T1 expose exactement salon, ville, contact, prix; service/produit/demonstration ne sont pas générés."
+    }
   ]
 }

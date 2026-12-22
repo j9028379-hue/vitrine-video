@@ -1005,8 +1005,8 @@ html.is-native-app .caption{display:none;}
  .guide-check-panel li{font-size:12.5px;}
  .guide-phrase{font-size:12.5px;}
 }
-/* L'écran questions doit défiler : avec les 5 champs du gabarit beauté (hints compris),
-   le contenu dépasse la hauteur du cadre — le pied de page reste épinglé en bas. */
+/* L'écran de questions doit défiler : le gabarit actif peut afficher plusieurs
+   champs (avec leurs indications) — le pied de page reste épinglé en bas. */
 #s-questions .scroll{overflow-y:auto; overflow-x:hidden; padding-bottom:16px;}
 
 /* Le média de capture et de relecture est toujours en portrait 9:16. */
@@ -3212,7 +3212,7 @@ html.is-native-app .caption{display:none;}
     const title=$("#questions-title");
     if(isBeaute1){
       title.textContent=fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE";
-      showOnly(["q-nom","q-produit","q-quartier","q-whatsapp","q-prix"]);
+      showOnly(["q-nom","q-quartier","q-whatsapp","q-prix"]);
     } else if(isBeaute2){
       title.textContent=fr?"PRÉPARE TON SERVICE":"PREPARE YOUR SERVICE";
       showOnly(["q-nom","q-quartier","q-whatsapp","q-prix"]);
@@ -3229,7 +3229,7 @@ html.is-native-app .caption{display:none;}
     /* Réordonne les champs dans l'ordre d'affichage selon le gabarit. */
     function reorderFields(){
       const wrap=$(".fields");
-      const order=isBeaute1?["q-nom","q-produit","q-quartier","q-whatsapp","q-prix"]
+      const order=isBeaute1?["q-nom","q-quartier","q-whatsapp","q-prix"]
         :isBeaute2?["q-nom","q-quartier","q-whatsapp","q-prix"]
         :isBeaute4?["q-nom","q-quartier","q-whatsapp","q-prix"]
         :isResto?(state.format==="r4"?["q-nom","q-produit","q-accroche","q-prix","q-whatsapp","q-quartier","q-promo","q-fin"]:["q-nom","q-produit","q-prix","q-whatsapp","q-quartier","q-accroche","q-promo","q-fin"])
@@ -3237,14 +3237,13 @@ html.is-native-app .caption{display:none;}
       order.forEach(id=>{const f=$("#"+id+"").closest(".field");if(f&&f.parentNode===wrap)wrap.appendChild(f);});
     }
     reorderFields();
-    /* Ordre et textes exacts du contrat T1 beauté : 5 questions,
-       obligatoires : salon, service ; facultatives : ville, contact, prix.
-       Le contrat existe en français uniquement : les textes FR sont conservés en mode EN. */
+    /* Ordre et textes exacts du contrat Beauté : quatre questions,
+       obligatoires : salon, ville, contact ; facultatif : prix.
+       La spécialité reste un contexte de parcours, jamais une réponse marchand. */
     const fields=isBeaute1?[
       {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"What is your salon or activity called?",pfr:"Studio Vitrine",pen:"Studio Vitrine",required:true},
-      {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Which service do you want to feature in your video?",pfr:"Ex. Coupe homme",pen:"Ex. Men's cut",required:true,hint:"Par exemple : tresses africaines, maquillage ou coupe homme.",hen:"For example: African braids, makeup or men's cut."},
-      {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",pfr:"Cotonou",pen:"Cotonou",required:false,hint:"Facultatif.",hen:"Optional."},
-      {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",pfr:"+229 XX XX XX XX",pen:"+229 XX XX XX XX",required:false,hint:"Facultatif. Indique seulement un numéro que les clients peuvent voir.",hen:"Optional. Only add a number customers can see."},
+      {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",pfr:"Cotonou",pen:"Cotonou",required:true},
+      {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",pfr:"+229 XX XX XX XX",pen:"+229 XX XX XX XX",required:true},
       {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"What price do you want to display for this service?",pfr:"À partir de 2 500 FCFA",pen:"From 2,500 FCFA",required:false,hint:"Facultatif. Le prix est affiché tel que saisi ; précise « À partir de » uniquement si nécessaire.",hen:"Optional. The price is shown as entered; only say “From” if needed."}
     ]:isBeaute2?[
       /* Salon presentation uses the four shared business-identification fields. */
@@ -3308,12 +3307,14 @@ html.is-native-app .caption{display:none;}
       const input=$("#"+f.id),field=input.closest(".field"),label=field.querySelector("label");
       label.textContent=fr?f.fr:f.en;
       input.placeholder=fr?f.pfr:f.pen;
-      input.required=true;
+      input.required=f.required!==false;
       label.textContent=label.textContent.replace(/\s*\((?:facultatif|optional)\)/ig, "");
       const hintText=((!fr&&f.hen)?f.hen:f.hint||"").replace(/^(?:Facultatif|Optional)\.\s*/i, "").trim();
       if(hintText){const hint=document.createElement("span");hint.className="field-hint";hint.textContent=hintText;field.appendChild(hint);}
     });
-    $("#s-questions .h-sub").textContent=fr?"Tous les champs affichés sont à remplir pour personnaliser ta publicité.":"Fill in every displayed field to personalize your ad.";
+    $("#s-questions .h-sub").textContent=isBeaute1||isBeaute2||isBeaute4
+      ?(fr?"Réponds aux champs obligatoires pour personnaliser ta publicité. Le prix est facultatif.":"Answer the required fields to personalize your ad. Price is optional.")
+      :(fr?"Réponds à ces questions pour personnaliser ta publicité.":"Answer these questions to personalize your ad.");
     let validationNote=$("#questions-required-note");
     if(!validationNote){validationNote=document.createElement("p");validationNote.id="questions-required-note";validationNote.setAttribute("role","status");validationNote.style.cssText="margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff0e8;color:#9b3100;font:700 12px/1.35 Arial,sans-serif";$("#s-questions .fields").prepend(validationNote);}
     validationNote.hidden=true;
@@ -3336,7 +3337,7 @@ html.is-native-app .caption{display:none;}
     $("#questions-back").addEventListener("click",()=>goTo(state.sector==="commerce"||state.sector==="resto"||state.sector==="beaute"?"s-montre":"s-sector",true));
   $("#questions-next").addEventListener("click",()=>{
     let ok=true;const missing=[];
-    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=!i.value.trim();field.classList.toggle("is-error",bad);if(bad){ok=false;missing.push(i);}i.addEventListener("input",()=>{if(i.value.trim())field.classList.remove("is-error");},{once:true});});
+    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=i.required&&!i.value.trim();field.classList.toggle("is-error",bad);if(bad){ok=false;missing.push(i);}i.addEventListener("input",()=>{if(!i.required||i.value.trim())field.classList.remove("is-error");},{once:true});});
     const note=$("#questions-required-note");
     if(!ok){if(note){note.textContent=state.lang==="fr"?`${missing.length} champ${missing.length>1?"s":""} à remplir. Le premier champ manquant est sélectionné.`:`${missing.length} field${missing.length>1?"s":""} still need an answer. The first missing field is selected.`;note.hidden=false;}const first=missing[0];if(first){first.focus();first.scrollIntoView({block:"center",behavior:"smooth"});}return;}
     if(note)note.hidden=true;
@@ -3834,17 +3835,16 @@ html.is-native-app .caption{display:none;}
     }
     return true;
   }
-  /* Gabarits beauté b1-b4 : les réponses de la fiche sont injectées dans les
-     consignes ({service} ← q-produit, {outil} ← q-accroche, {salon}/{nom} ← q-nom,
-     {ville}/{lieu} ← q-quartier, {prix} ← q-prix), comme fiche-t2.js du partenaire. */
+  /* Gabarits beauté b1-b4 : les quatre réponses de la fiche restent séparées
+     du contexte de parcours; les consignes n'importent aucune réponse cachée. */
   const BEAUTE_SCENES={b1:B1_SCENES,b2:B2_SCENES,b4:B4_SCENES};
   const scene=()=>{
     if(BEAUTE_SCENES[flow.template]){
       const base=BEAUTE_SCENES[flow.template][state.lang][flow.scene];
       const a=state.answers||{};
       const ix=v=>String(v)
-        .replace(/\{service\}/g,a["q-produit"]||"ton travail")
-        .replace(/\{outil\}/g,a["q-accroche"]||"tes outils")
+        .replace(/\{service\}/g,state.lang==="fr"?"ce que tu montres":"what you are showing")
+        .replace(/\{outil\}/g,state.lang==="fr"?"tes outils":"your tools")
         .replace(/\{salon\}|\{nom\}/g,a["q-nom"]||"{salon}")
         .replace(/\{ville\}|\{lieu\}/g,a["q-quartier"]||"{ville}")
         .replace(/\{prix\}/g,a["q-prix"]||"{prix}");

@@ -7,6 +7,7 @@ import java.security.MessageDigest
 
 /** One exact global-catalog version selected by a target package's approved audio profile. */
 data class MusicTrackSelection(
+    /** One stable song identity; audio versions are alternatives below, never extra slots. */
     val musicTrackId: String,
     val catalogueNumber: Int,
     val title: String,
@@ -15,16 +16,24 @@ data class MusicTrackSelection(
     val assetSha256: String,
     val sourceTemplateId: String,
     val track: GlobalMusicCatalog.Track,
+    /** Deterministically selected approved version for this stable song identity. */
     val version: GlobalMusicCatalog.Version,
     val approvedTrackNumber: Int,
+    /** Every approved, playable version retained as an alternative of the same song. */
+    val eligibleVersions: List<GlobalMusicCatalog.Version>,
+    /** State-store key is stableTrackId, not stableTrackId:versionSha256. */
     val key: String
-)
+) {
+    val stableTrackId: String get() = musicTrackId
+}
 
 data class MusicEligibilityReport(
     val targetTemplateId: String,
     val catalogueVersion: String,
     val eligible: List<MusicTrackSelection>,
-    val excludedReasons: Map<String, String>
+    val excludedReasons: Map<String, String>,
+    val eligibleStableTrackIds: Set<String> = eligible.map { it.stableTrackId }.toSet(),
+    val eligibleVersionCount: Int = eligible.sumOf { it.eligibleVersions.size }
 )
 
 class MusicPoolBlockedException(val report: MusicEligibilityReport) : IllegalStateException(
@@ -69,41 +78,58 @@ class MusicCatalogueRegistry(
         val excluded = linkedMapOf<String, String>()
         val candidates = mutableListOf<MusicTrackSelection>()
         for (track in globalCatalog.tracks.sortedBy { it.number }) {
-            for (version in track.versions) {
-                val approved = approvedByHash[version.sha256.lowercase()]
-                if (approved == null) continue
-                val key = "${track.stableId}:${version.sha256.lowercase()}"
-                when {
-                    track.license.isBlank() -> excluded[key] = "licence absente"
-                    version.playableDurationSec + 0.001 < requiredDurationSec -> excluded[key] = "durée jouable insuffisante"
-                    approved.number !in profile.approvedNumbers -> excluded[key] = "piste absente de la sélection approuvée"
-                    else -> candidates += MusicTrackSelection(
-                        musicTrackId = track.stableId,
-                        catalogueNumber = track.number,
-                        title = track.title,
-                        credit = track.credit,
-                        licenceId = track.license,
-                        assetSha256 = version.sha256,
-                        sourceTemplateId = version.sourceTemplate,
-                        track = track,
-                        version = version,
-                        approvedTrackNumber = approved.number,
-                        key = key
-                    )
-                }
+            val approvedVersions = track.versions.mapNotNull { version ->
+                approvedByHash[version.sha256.lowercase()]?.let { approved -> version to approved }
             }
+            if (approvedVersions.isEmpty()) continue
+            if (track.license.isBlank()) {
+                excluded[track.stableId] = "licence absente pour toutes les versions approuvées"
+                continue
+            }
+            val playable = approvedVersions
+                .filter { (version, _) -> version.playableDurationSec + 0.001 >= requiredDurationSec }
+                .sortedBy { it.first.sha256 }
+            if (playable.isEmpty()) {
+                excluded[track.stableId] = "aucune version approuvée n'a la durée jouable requise"
+                continue
+            }
+            // One rotation row per stableTrackId. The first hash is the deterministic
+            // materialization choice; all other hashes remain explicit alternatives and are
+            // included in the pool fingerprint without becoming extra song slots.
+            val selected = playable.first()
+            candidates += MusicTrackSelection(
+                musicTrackId = track.stableId,
+                catalogueNumber = track.number,
+                title = track.title,
+                credit = track.credit,
+                licenceId = track.license,
+                assetSha256 = selected.first.sha256,
+                sourceTemplateId = selected.first.sourceTemplate,
+                track = track,
+                version = selected.first,
+                approvedTrackNumber = selected.second.number,
+                eligibleVersions = playable.map { it.first },
+                key = track.stableId
+            )
         }
-        val deduplicated = candidates
-            .distinctBy { it.key }
-            .sortedWith(compareBy<MusicTrackSelection> { it.catalogueNumber }.thenBy { it.assetSha256 })
-        if (deduplicated.isEmpty() && excluded.isEmpty()) {
+        val stableIds = candidates.map { it.stableTrackId }
+        require(stableIds.size == stableIds.distinct().size) {
+            "Le pool musical contient plusieurs slots pour le même stableTrackId"
+        }
+        val ordered = candidates.sortedBy { it.catalogueNumber }
+        if (ordered.isEmpty() && excluded.isEmpty()) {
             excluded["intersection"] = "aucune piste approuvée ne possède une version du catalogue global"
         }
-        return MusicEligibilityReport(targetTemplateId, catalogueVersion, deduplicated, excluded)
+        return MusicEligibilityReport(targetTemplateId, catalogueVersion, ordered, excluded)
     }
 
     fun fingerprint(pool: List<MusicTrackSelection>): String = sha256(
-        pool.joinToString("\u001f") { "${it.key}|${it.musicTrackId}|${it.assetSha256}|${it.licenceId}" }.toByteArray()
+        pool.sortedBy { it.catalogueNumber }.joinToString("\u001f") {
+            "${it.stableTrackId}|${it.licenceId}|" +
+                it.eligibleVersions.map { version ->
+                    "${version.sha256}:${version.sourceTemplate}:${version.playableDurationSec}"
+                }.sorted().joinToString(",")
+        }.toByteArray()
     )
 
     private fun sha256(bytes: ByteArray): String =

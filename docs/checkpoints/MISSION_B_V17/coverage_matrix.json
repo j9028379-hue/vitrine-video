@@ -85,7 +85,7 @@
     {
       "target_template_id": "BEAUTE-T1-ADAPTE",
       "native_package_id": "BEAUTE-T1-ADAPTE",
-      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "native_profile_id": "montage:967324c749d8f448f098",
       "music_pool_candidate_count": 11,
       "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
       "montage_valid_profile_count_current": 1,
@@ -115,7 +115,7 @@
     {
       "target_template_id": "BEAUTE-COIFFEUR-T1",
       "native_package_id": "BEAUTE-T1-ADAPTE",
-      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "native_profile_id": "montage:967324c749d8f448f098",
       "music_pool_candidate_count": 11,
       "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
       "montage_valid_profile_count_current": 1,
@@ -125,7 +125,7 @@
     {
       "target_template_id": "BEAUTE-COIFFEUSE-T1",
       "native_package_id": "BEAUTE-T1-ADAPTE",
-      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "native_profile_id": "montage:967324c749d8f448f098",
       "music_pool_candidate_count": 11,
       "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
       "montage_valid_profile_count_current": 1,
@@ -135,7 +135,7 @@
     {
       "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
       "native_package_id": "BEAUTE-T1-ADAPTE",
-      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "native_profile_id": "montage:967324c749d8f448f098",
       "music_pool_candidate_count": 11,
       "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
       "montage_valid_profile_count_current": 1,

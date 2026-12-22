@@ -66,26 +66,27 @@ def main() -> None:
                          "version": OUT_VERSION, "etat": "Adaptation indépendante de Commerce T2; guide Beauté fondateur conservé",
                          "audio_profile": PROFILE, "format_propose": effect_data["format_propose"],
                          "scenes": scenes, "effets": effect_data["effets"], "cadrage": effect_data["cadrage"]})
-        contract["formulaire"]["champs_requis"] = ["salon", "service"]
+        # Beauty T1 is the four-question V1.7 contract. The selected specialty is
+        # parcours context, never a fifth merchant answer.
+        contract["formulaire"]["champs_requis"] = ["salon", "ville", "contact"]
         contract["audio"] = {"include_capture_audio": True,
                               "note": "Voix réellement enregistrée pendant les scènes Beauté, alignée au montage et mixée avec la musique; aucune narration de démonstration Commerce T2."}
         for legacy_key in ("plans", "raccords", "calques", "typographie", "polices", "font_hashes",
                            "text_motion_source", "decorations", "metadata_source_plan", "source_sha256"):
             contract.pop(legacy_key, None)
-        contract["field_bindings"] = {key: [key] for key in ("salon", "service", "ville", "contact", "prix")}
+        contract["field_bindings"] = {key: [key] for key in ("salon", "ville", "contact", "prix")}
 
         # Reference script is consumed as declarative text, not executed by Android.
-        # Its source labels/bindings use only the five existing Beauty form keys.
-        script = '''"""Déclaration texte Beauté, parser Android; aucune voix de démonstration réutilisée."""
+        # It only binds the four target answers; absent optional values remove their block.
+        script = '''"""Déclaration texte Beauté, parser Android; voix issue des prises CameraX."""
 from pathlib import Path
 import numpy as np
 warm=(240,222,186);cream=(251,245,230);sage=(209,192,157)
 def text(x,y,txt,size=35,face='Sans',color=cream,maxw=624): pass
-# Les cinq réponses restent facultatives sauf salon/service; les champs vides sont omis.
+# Only the four target answers are available. Empty optional values produce no text block.
 if j==0:
- text(46,858,ans['salon'],35,'Sans',warm);text(43,922,ans['service'],61,'Serif')
+ text(46,858,ans['salon'],35,'Sans',warm)
 elif j==1:
- text(46,940,ans['service'],50,'Serif')
  text(42,1010,ans['prix'],42,'Sans',warm)
 elif j==3:
  if phase==0:text(46,884,ans['salon'],49,'Serif');text(47,959,ans['ville'],31,'Sans',warm)
@@ -96,8 +97,21 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
 '''
 
         form = jread(beauty, "form/questions.json")
-        form["titre"] = "Informations de ton salon et de ta prestation"
-        # Existing schema/job schema already embody exactly these fields and 12 founded screens.
+        form["titre"] = "Informations de ton salon et de ton activité"
+        form["champs"] = [field for field in form["champs"] if field.get("cle") != "service"]
+        for field in form["champs"]:
+            if field.get("cle") in {"ville", "contact"}:
+                field["obligatoire"] = True
+        # The effective schema/job schema below are rewritten from this exact four-field contract.
+        def scrub_legacy_placeholders(value):
+            if isinstance(value, str):
+                return value.replace("{service}", "ce que tu montres")
+            if isinstance(value, list):
+                return [scrub_legacy_placeholders(item) for item in value]
+            if isinstance(value, dict):
+                return {key: scrub_legacy_placeholders(item) for key, item in value.items()}
+            return value
+        screens = scrub_legacy_placeholders(screens)
         catalogue_root = {"schema_version": "1.0.0", "entries": [{
             "template_id": OUT_ID, "version": OUT_VERSION, "secteur": "Beauté",
             "titre": "Ma vidéo beauté — adaptation T2", "statut": "adaptation indépendante",
@@ -167,12 +181,24 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
         template_schema = {"type": "object", "required": ["id", "template_id", "version", "schema_version",
             "format_propose", "scenes", "effets", "cadrage", "audio_profile"],
             "properties": {"template_id": {"const": OUT_ID}, "version": {"const": OUT_VERSION}}}
+        form_schema = {
+            "type": "object", "additionalProperties": False,
+            "required": ["salon", "ville", "contact"],
+            "properties": {key: {"type": "string"} for key in ("salon", "ville", "contact", "prix")}
+        }
         job_schema = json.loads(files["schemas/render-job.json"])
         job_schema["properties"]["template_id"]["const"] = OUT_ID
         job_schema["properties"]["template_version"]["const"] = OUT_VERSION
-        files.update({"montage/partition.json": json.dumps(contract, ensure_ascii=False, indent=2).encode()+b"\n",
+        payload = job_schema["properties"].get("merchant_payload", {})
+        payload["required"] = ["salon", "ville", "contact"]
+        payload["properties"] = {key: {"type": "string"} for key in ("salon", "ville", "contact", "prix")}
+        payload["additionalProperties"] = False
+        job_schema["properties"]["merchant_payload"] = payload
+        files.update({"capture-guide/ecrans.json": json.dumps(screens, ensure_ascii=False, indent=2).encode()+b"\n",
+                      "montage/partition.json": json.dumps(contract, ensure_ascii=False, indent=2).encode()+b"\n",
                       "catalogue/catalogue.json": json.dumps(catalogue_root, ensure_ascii=False, indent=2).encode()+b"\n",
                       "form/questions.json": json.dumps(form, ensure_ascii=False, indent=2).encode()+b"\n",
+                      "form/schema.json": json.dumps(form_schema, ensure_ascii=False, indent=2).encode()+b"\n",
                       "audio/catalogue.json": json.dumps(audio_catalogue, ensure_ascii=False, indent=2).encode()+b"\n",
                       "audio/voix.json": json.dumps(voices, ensure_ascii=False, indent=2).encode()+b"\n",
                       "approvals/validation.json": json.dumps(validation, ensure_ascii=False, indent=2).encode()+b"\n",
@@ -180,8 +206,9 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
                       "schemas/template.json": json.dumps(template_schema, ensure_ascii=False, indent=2).encode()+b"\n",
                       "render/film.py": script.encode(),
                       "README-INTEGRATION.txt": ("Beauty T1 is a versioned independent adaptation of the Commerce T2 visual contract. "
-                          "It keeps the founder's five-field Beauty form and capture guide, does not carry the Commerce demo narration, "
+                          "It keeps the founder's four-question Beauty form and four-scene capture guide, does not carry the Commerce demo narration, "
                           "and uses an independent four-track rotation profile referencing the already-bundled Commerce T2 vaults. "
+                          "The selected specialty remains parcours context; no additional merchant answer is requested or synthesized. "
                           "The creative audio mix still requires founder listening and physical-device validation.\n").encode(),
                       f"music/{OUT_ID}/{OUT_VERSION}/library.json": json.dumps(library, ensure_ascii=False, indent=2).encode()+b"\n"})
         manifest_files = [{"path": n, "bytes": len(data), "sha256": sha(data), "role": n.split("/", 1)[0]}
@@ -192,6 +219,7 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
                     "source_packages": {"beauty_t1": "BEAUTE-T1-1.0.1-INTEGRATEUR-AVEC-MUSIQUES.zip", "commerce_t2": "COMMERCE-T2-1.0.0.zip"},
                     "creative_contract": {"width": 720, "height": 1280, "fps": 30, "frames": 900,
                         "duration_sec": 30, "scene_count": 4, "capture_state_count": 12,
+                        "question_count": 4, "question_keys": ["salon", "ville", "contact", "prix"],
                         "music_profile": PROFILE, "music_ids": [t["id"] for t in tracks]},
                     "compatible_template_ids": ["BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUSE-T1", "BEAUTE-ESTHETICIENNE-T1"],
                     "files": manifest_files}

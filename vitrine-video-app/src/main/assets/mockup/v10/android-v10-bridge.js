@@ -38,7 +38,7 @@
   function collectResponses() {
     const val = (id) => bridgeQuery("#" + id)?.value?.trim?.() || "";
     switch (state.format) {
-      case "b1": return { salon: val("q-nom"), service: val("q-produit"), ville: val("q-quartier"), contact: val("q-whatsapp"), prix: val("q-prix") };
+      case "b1": return { salon: val("q-nom"), ville: val("q-quartier"), contact: val("q-whatsapp"), prix: val("q-prix") };
       case "b2":
       case "b4": return { salon: val("q-nom"), ville: val("q-quartier"), contact: val("q-whatsapp"), prix: val("q-prix") };
       case "t4": return { commerce: val("q-nom"), produit: val("q-produit"), habituel: val("q-prix"), promo: val("q-promo"), fin: val("q-fin"), localisation: val("q-quartier"), whatsapp: val("q-whatsapp") };
@@ -265,7 +265,7 @@
     if (!resp || typeof resp !== "object") return;
     const mapping = {
       "q-nom": resp.salon || resp.nom || resp.commerce || "",
-      "q-produit": resp.service || resp.produit || resp.offre || resp.demonstration || "",
+      "q-produit": resp.produit || resp.offre || resp.demonstration || "",
       "q-prix": resp.prix || resp.habituel || "",
       "q-accroche": resp.accroche || resp.contenu || resp.demonstration || "",
       "q-promo": resp.promo || "",

@@ -39,11 +39,12 @@ class BeautyCaptureFlowTest {
 
     private fun beautyT1SourcePackage(): File {
         val candidates = listOf(
-            File("test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip"),
-            File("../test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip")
+            File(assetsRoot(), "packages/BEAUTE-T1-ADAPTE-1.0.0.zip"),
+            File("src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip"),
+            File("vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip")
         )
         return candidates.firstOrNull { it.isFile }
-            ?: error("Protected Beauty T1 source package fixture not found")
+            ?: error("Adapted Beauty T1 package not found")
     }
 
     private fun beautySourceRoot(): File {
@@ -186,7 +187,7 @@ class BeautyCaptureFlowTest {
         manager.initialize()
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
         val previousCreationId = manager.creationId
-        manager.updateResponses(mapOf("salon" to "Ancien salon", "service" to "Ancienne prestation"))
+        manager.updateResponses(mapOf("salon" to "Ancien salon", "ville" to "Kandi", "contact" to "+229 01 00 00 00"))
 
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
 
@@ -196,24 +197,23 @@ class BeautyCaptureFlowTest {
 
         manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
         val adaptedCreationId = manager.creationId
-        manager.updateResponses(mapOf("salon" to "Nouveau salon", "service" to "Soin"))
+        manager.updateResponses(mapOf("salon" to "Nouveau salon", "ville" to "Kandi", "contact" to "+229 01 00 00 00"))
         manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
         assertTrue(adaptedCreationId != manager.creationId)
         assertTrue(manager.responses.isEmpty())
     }
 
     @Test
-    fun beautyT1MapsSharedFormAliasesToTheFiveOfficialContractKeysWithoutInventingValues() {
+    fun beautyT1MapsOnlyTheFourOfficialContractKeysWithoutInventingValues() {
         val sharedForm = linkedMapOf(
             "nom" to "Studio",
-            "produit" to "Tresses",
             "prix" to "",
             "quartier" to "Kandi",
-            "whatsapp" to "+229 01 00 00 00"
+            "whatsapp" to "+229 01 00 00 00",
+            "produit" to "legacy value"
         )
         val expected = linkedMapOf(
             "salon" to "Studio",
-            "service" to "Tresses",
             "prix" to "",
             "ville" to "Kandi",
             "contact" to "+229 01 00 00 00"
@@ -227,50 +227,40 @@ class BeautyCaptureFlowTest {
             assertEquals(expected, MockupResponseMapper.parseFromWebJson(JSONObject(sharedForm).toString(), id))
         }
 
-        val alreadyCanonical = linkedMapOf("salon" to "Atelier", "service" to "Soin", "prix" to "")
+        val alreadyCanonical = linkedMapOf(
+            "salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to ""
+        )
         assertEquals(alreadyCanonical, MockupResponseMapper.normalizeRawResponses(alreadyCanonical, TemplateCatalogue.BEAUTY_COIFFEUR_T1))
         assertEquals(
-            mapOf("salon" to "Atelier", "service" to "Soin"),
+            alreadyCanonical,
             MockupResponseMapper.normalizeRawResponses(
-                mapOf("salon" to "Atelier", "demonstration" to "Soin"),
-                TemplateCatalogue.BEAUTY_COIFFEUR_T1
-            )
-        )
-        val explicitService = MockupResponseMapper.normalizeRawResponses(
-            mapOf("service" to "Prestation explicite", "demonstration" to "alias obsolète", "junk" to "ignore"),
-            TemplateCatalogue.BEAUTY_COIFFEUR_T1
-        )
-        assertEquals("Prestation explicite", explicitService["service"])
-        assertEquals(setOf("service"), explicitService.keys)
-        assertEquals(
-            mapOf("salon" to "Studio", "service" to ""),
-            MockupResponseMapper.normalizeRawResponses(
-                mapOf("salon" to "Studio", "service" to "", "demonstration" to "must not replace explicit blank"),
+                alreadyCanonical + ("service" to "must be ignored") + ("demonstration" to "must be ignored"),
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
             )
         )
     }
 
     @Test
-    fun demonstrationCompatibilityAliasReachesServiceThroughPackageValidationWithoutAnExtraField() {
+    fun legacyBeautyAliasesAreDroppedWithoutCreatingAHiddenMerchantAnswer() {
         val pkgFile = beautyT1SourcePackage()
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"), musicLibraryRoot())
         }
-        val aliasOnly = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "demonstration" to "Tresses"),
+        val normalized = MockupResponseMapper.normalizeRawResponses(
+            mapOf(
+                "nom" to "Studio",
+                "quartier" to "Kandi",
+                "whatsapp" to "+229 01 00 00 00",
+                "prix" to "",
+                "service" to "legacy value",
+                "demonstration" to "legacy value"
+            ),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
-        val validatedAlias = TemplateJobAssembler.validateResponses(pkg, aliasOnly)
-        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), validatedAlias.keys)
-        assertEquals("Tresses", validatedAlias["service"])
-        assertFalse("demonstration" in validatedAlias)
-
-        val explicitService = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "service" to "Coupe explicite", "demonstration" to "Ancienne valeur"),
-            TemplateCatalogue.BEAUTY_COIFFEUR_T1
-        )
-        assertEquals("Coupe explicite", TemplateJobAssembler.validateResponses(pkg, explicitService)["service"])
+        val validated = TemplateJobAssembler.validateResponses(pkg, normalized)
+        assertEquals(setOf("salon", "ville", "contact", "prix"), validated.keys)
+        assertFalse("service" in validated)
+        assertFalse("demonstration" in validated)
     }
 
     @Test
@@ -281,16 +271,15 @@ class BeautyCaptureFlowTest {
         }
         val formAnswers = """{
             "nom":"Studio Kandi",
-            "produit":"Nattes collées",
             "quartier":"Kandi",
-            "whatsapp":"",
+            "whatsapp":"+229 01 00 00 00",
             "prix":""
         }""".trimIndent()
         val responses = MockupResponseMapper.parseFromWebJson(formAnswers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), responses.keys)
+        assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys)
         assertEquals("Studio Kandi", responses["salon"])
-        assertEquals("Nattes collées", responses["service"])
-        assertEquals("", responses["contact"])
+        assertEquals("Kandi", responses["ville"])
+        assertEquals("+229 01 00 00 00", responses["contact"])
         assertEquals("", responses["prix"])
 
         val sessionId = "beauty-t1-session"
@@ -328,9 +317,10 @@ class BeautyCaptureFlowTest {
         assertEquals(captures.map { it.sha256 }, assembled.renderRequest.captures.map { it.expectedSha256 })
         val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
         assertEquals("Studio Kandi", merchantPayload.getString("salon"))
-        assertEquals("Nattes collées", merchantPayload.getString("service"))
-        assertEquals("", merchantPayload.getString("contact"))
+        assertEquals("Kandi", merchantPayload.getString("ville"))
+        assertEquals("+229 01 00 00 00", merchantPayload.getString("contact"))
         assertEquals("", merchantPayload.getString("prix"))
+        assertFalse(merchantPayload.has("service"))
         assertFalse(merchantPayload.has("demonstration"))
         assertEquals(12, pkg.renderPlan.scenes.sumOf { it.shots.size })
         assertEquals(responses, assembled.renderRequest.responses)
@@ -346,7 +336,10 @@ class BeautyCaptureFlowTest {
         assertTrue(html.contains("const state = { lang: (() =>"))
         assertFalse(html.contains("state.format = \"b1\";state.selectedFormat=\"b1\""))
         assertTrue(html.contains("{id:\"q-nom\",fr:\"Quel est le nom de ton salon ou de ton activité ?\""))
-        assertTrue(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
+        assertFalse(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
+        assertTrue(html.contains("{id:\"q-quartier\",fr:\"Dans quelle ville se trouve ton salon ?\""))
+        assertTrue(html.contains("{id:\"q-whatsapp\",fr:\"Quel est ton numéro WhatsApp ou téléphone ?\""))
+        assertTrue(html.contains("{id:\"q-prix\",fr:\"Quel prix souhaites-tu afficher pour cette prestation ?\""))
         assertTrue(html.contains("state.format===\"b2\"?(fr?\"PRÉPARE TON SERVICE\""))
         assertTrue(html.contains("Comment s'appelle ton activité ?"))
         assertTrue(html.contains("Quel est ton numéro WhatsApp ou téléphone ?"))
@@ -367,7 +360,8 @@ class BeautyCaptureFlowTest {
         assertTrue(bridge.contains("window.__vitrineFlow.goTo(\"s-sector\", false)"))
         assertTrue(bridge.contains("notifyActiveScreen();"))
         assertTrue(bridge.contains("salon: val(\"q-nom\")"))
-        assertTrue(bridge.contains("service: val(\"q-produit\")"))
+        assertTrue(bridge.contains("ville: val(\"q-quartier\")"))
+        assertTrue(bridge.contains("contact: val(\"q-whatsapp\")"))
         assertTrue(bridge.contains("const formatsScreen = document.getElementById(\"s-formats\")"))
         assertTrue(bridge.contains(".beauty-hotspot[data-format]"))
         assertTrue(bridge.contains("BEAUTE-T1"))
@@ -375,6 +369,8 @@ class BeautyCaptureFlowTest {
         val beautyCollectorStart = bridge.indexOf("salon: val")
         val beautyCollectorEnd = bridge.indexOf("if (activeTemplateFormat ===", beautyCollectorStart)
         assertTrue(beautyCollectorStart >= 0 && beautyCollectorEnd > beautyCollectorStart)
+        assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("service:"))
+        assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("produit:"))
         assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("demonstration:"))
         val beautySelectionStart = bridge.indexOf("if (fmt.startsWith(\"b\"))")
         val beautySelectionEnd = bridge.indexOf("} else {", beautySelectionStart)

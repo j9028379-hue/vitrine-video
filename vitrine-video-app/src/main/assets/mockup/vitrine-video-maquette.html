@@ -2073,7 +2073,8 @@ body{
     const title=$("#questions-title");
     if(isBeauty){
       title.textContent=state.format==="b2"?(fr?"PRÉPARE TON SERVICE":"PREPARE YOUR SERVICE"):(fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE");
-      $("#q-produit").closest(".field").hidden=state.format!=="b1";
+      // Beauty uses exactly four merchant answers on every format; specialty is parcours context.
+      $("#q-produit").closest(".field").hidden=true;
       $("#field-q-accroche").hidden=true; $("#field-q-promo").hidden=true; $("#field-q-fin").hidden=true;
       ["q-nom","q-quartier","q-whatsapp","q-prix"].forEach(id=>$("#"+id).closest(".field").hidden=false);
     } else if(isResto){
@@ -2142,9 +2143,8 @@ body{
     if(isBeauty){
       const beautyFields=state.format==="b1"?[
         {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"What is the name of your salon or business?",placeholder:"Studio Vitrine",placeholderEn:"Your salon name",required:true},
-        {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Which service would you like to feature in your video?",placeholder:"Ex. Coupe homme",placeholderEn:"e.g. Haircut",required:true},
-        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",placeholder:"Cotonou",placeholderEn:"Cotonou",required:false},
-        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",placeholder:"+229 XX XX XX XX",placeholderEn:"+229 XX XX XX XX",required:false},
+        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",placeholder:"Cotonou",placeholderEn:"Cotonou",required:true},
+        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",placeholder:"+229 XX XX XX XX",placeholderEn:"+229 XX XX XX XX",required:true},
         {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"What price would you like to display for this service?",placeholder:"À partir de 2 500 FCFA",placeholderEn:"From 2,500 FCFA",required:false}
       ]:state.format==="b2"?[
         {id:"q-nom",fr:"Comment s'appelle ton activité ?",en:"What is your business called?",placeholder:"",required:true},
@@ -2196,7 +2196,8 @@ body{
     let ok=true;
     $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden||i.type==="checkbox")return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
     if(!ok){const field=$("#s-questions .field.is-error");const i=field&&field.querySelector("input,select");if(i)i.focus();return;}
-    state.answers=(state.format==="b2"||state.format==="b4")
+    const isBeautyFormat=["b1","b2","b4"].includes(state.format);
+    state.answers=isBeautyFormat
       ? {salon:$("#q-nom").value,ville:$("#q-quartier").value,contact:$("#q-whatsapp").value,prix:$("#q-prix").value}
       : Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
     flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);
@@ -2329,17 +2330,16 @@ body{
     ]
   };
   const flow={template:"t1",specialty:null,scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
-  /* Beauty T1/T2/T4: professional form values are injected into the guide
-     prompts ({service} ← q-produit, {outil} ← q-accroche, {salon}/{nom} ← q-nom,
-     {ville}/{lieu} ← q-quartier, {prix} ← q-prix), comme fiche-t2.js du partenaire. */
+  /* Beauty T1/T2/T4: only the four declared answers are persisted in the
+     guide context; specialty is parcours context, never a hidden merchant field. */
   const BEAUTE_SCENES={b1:B1_SCENES,b2:B2_SCENES,b4:B4_SCENES};
   const beautyScene=()=>{
     if(BEAUTE_SCENES[flow.template]){
       const base=BEAUTE_SCENES[flow.template][state.lang][flow.scene];
       const a=state.answers||{};
       const ix=v=>String(v)
-        .replace(/\{service\}/g,a["q-produit"]||"ton travail")
-        .replace(/\{outil\}/g,a["q-accroche"]||"tes outils")
+        .replace(/\{service\}/g,state.lang==="fr"?"ce que tu montres":"what you are showing")
+        .replace(/\{outil\}/g,state.lang==="fr"?"tes outils":"your tools")
         .replace(/\{salon\}|\{nom\}/g,a["q-nom"]||"{salon}")
         .replace(/\{ville\}|\{lieu\}/g,a["q-quartier"]||"{ville}")
         .replace(/\{prix\}/g,a["q-prix"]||"{prix}");

@@ -38,6 +38,7 @@ class GlobalMusicCatalog private constructor(
         val license: String,
         val versions: List<Version>
     ) {
+        val stableTrackId: String get() = stableId
         fun approvedTrack(relativePath: String, version: Version) = ApprovedTrack(
             number = number,
             title = title,
@@ -109,6 +110,10 @@ class GlobalMusicCatalog private constructor(
                     )
                 }
                 require(versions.isNotEmpty()) { "Morceau sans version audio exploitable: ${row.optString("track_id")}" }
+                require(row.optString("track_id").isNotBlank()) { "stableTrackId musical absent" }
+                require(versions.map { it.sha256 }.distinct().size == versions.size) {
+                    "Versions audio dupliquées pour le stableTrackId ${row.optString("track_id")}"
+                }
                 Track(row.getInt("rotation_number"), row.getString("track_id"), row.optString("title"),
                     row.optString("artist"), row.optString("credit"), row.optString("license"), versions)
             }

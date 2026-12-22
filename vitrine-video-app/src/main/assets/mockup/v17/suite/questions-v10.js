@@ -406,24 +406,12 @@ window.vitrineQuestionsV10 = {
       "required": true
     },
     {
-      "id": "q-produit",
-      "fr": "Quelle prestation veux-tu présenter dans ta vidéo ?",
-      "en": "Which service do you want to feature in your video?",
-      "pfr": "Ex. Coupe homme",
-      "pen": "Ex. Men's cut",
-      "required": true,
-      "hint": "Par exemple : tresses africaines, maquillage ou coupe homme.",
-      "hen": "For example: African braids, makeup or men's cut."
-    },
-    {
       "id": "q-quartier",
       "fr": "Dans quelle ville se trouve ton salon ?",
       "en": "Which city is your salon in?",
       "pfr": "Cotonou",
       "pen": "Cotonou",
-      "required": false,
-      "hint": "Facultatif.",
-      "hen": "Optional."
+      "required": true
     },
     {
       "id": "q-whatsapp",
@@ -431,9 +419,7 @@ window.vitrineQuestionsV10 = {
       "en": "What is your WhatsApp or phone number?",
       "pfr": "+229 XX XX XX XX",
       "pen": "+229 XX XX XX XX",
-      "required": false,
-      "hint": "Facultatif. Indique seulement un numéro que les clients peuvent voir.",
-      "hen": "Optional. Only add a number customers can see."
+      "required": true
     },
     {
       "id": "q-prix",

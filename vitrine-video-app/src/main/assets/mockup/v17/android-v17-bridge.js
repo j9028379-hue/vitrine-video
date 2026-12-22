@@ -648,7 +648,10 @@
   function collectRawAnswers() {
     const value = id => document.getElementById(id)?.value?.trim?.() || '';
     switch (state.format) {
-      case 'b1': return { salon: value('q-nom'), service: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+      case 'b1':
+        // Beauty T1 has exactly four merchant answers. The selected specialty is
+        // already persisted as parcours context and is never copied into answers.
+        return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 'b2':
       case 'b4': return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 't4': return { commerce: value('q-nom'), produit: value('q-produit'), habituel: value('q-prix'), promo: value('q-promo'), fin: value('q-fin'), localisation: value('q-quartier'), whatsapp: value('q-whatsapp') };
@@ -955,7 +958,7 @@
       }
     };
     put('q-nom', 'nom', 'commerce', 'salon');
-    put('q-produit', 'produit', 'service', 'offre');
+    put('q-produit', 'produit', 'offre');
     put('q-prix', 'prix', 'habituel');
     put('q-accroche', 'accroche', 'demonstration', 'contenu', 'promo');
     put('q-quartier', 'quartier', 'localisation', 'ville');

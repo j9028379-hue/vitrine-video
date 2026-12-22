@@ -9,6 +9,8 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
+import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /** A normalized, hashed montage recipe extracted from one real package. */
 data class MontageProfile(
@@ -43,8 +45,52 @@ data class AdaptedMontageProfile(
     val montageProfileId: String,
     val adapterId: String,
     val adaptedPlan: RenderPlan,
-    val compatibilityReport: CompatibilityReport
+    val compatibilityReport: CompatibilityReport,
+    /** Hash of the effective target plan, not merely the donor package identity. */
+    val effectivePlanFingerprint: String = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId)
 )
+
+/** Deterministic fingerprint of the effective IR consumed by Media3. */
+internal object EffectivePlanFingerprint {
+    fun sha256(plan: RenderPlan, targetTemplateId: String): String {
+        val canonical = buildString {
+            append(targetTemplateId).append('|').append(plan.version).append('|')
+            append(plan.fps).append('|').append(plan.width).append('|').append(plan.height).append('|').append(plan.totalFrames)
+            append("|color:").append(plan.colorMode).append(':').append(plan.colorGrading)
+            append("|cut:").append(plan.cutMode)
+            plan.frameStyleCuts.forEach { cut -> append("|frameStyle:").append(cut) }
+            plan.scenes.forEach { scene ->
+                append("|scene:").append(scene.id).append(':').append(scene.startFrame).append(':').append(scene.endFrameExcluded)
+                    .append(':').append(scene.role).append(':').append(scene.raccordMode).append(':').append(scene.minCaptureDurationUs)
+                scene.shots.forEach { shot -> append("|shot:").append(shot) }
+            }
+            plan.transitions.forEach { transition -> append("|transition:").append(transition) }
+            plan.visualEffects.forEach { effect -> append("|effect:").append(effect) }
+            plan.textOverlay?.let { overlay ->
+                append("|overlay:").append(overlay.fontFamily).append(':').append(overlay.fontWeight)
+                    .append(':').append(overlay.fontRelativePath).append(':').append(overlay.fontSha256)
+                    .append(':').append(overlay.colorHex).append(':').append(overlay.alignment)
+                    .append(':').append(overlay.absentPriceRule).append(':').append(overlay.defaultStyle)
+                    .append(':').append(overlay.endSectionStyle).append(':').append(overlay.endSectionStartFrame)
+                    .append(':').append(overlay.exportBand).append(':').append(overlay.relief).append(':').append(overlay.wave)
+                overlay.extraFontPaths.toSortedMap().forEach { (key, value) -> append("|font:").append(key).append('=').append(value) }
+                overlay.extraFontSha256s.toSortedMap().forEach { (key, value) -> append("|fontSha:").append(key).append('=').append(value) }
+                overlay.fieldBindings.toSortedMap().forEach { (key, values) -> append('|').append(key).append('=').append(values) }
+                overlay.maxLinesByField.toSortedMap().forEach { (key, value) -> append("|maxLines:").append(key).append('=').append(value) }
+                overlay.windows.forEach { window -> append("|window:").append(window) }
+                append("|fade:").append(overlay.fadeFrames).append(':').append(overlay.outlineColorHex).append(':').append(overlay.outlineWidthPx)
+                    .append(':').append(overlay.shadowOffsetYPx).append(':').append(overlay.defaultTextY).append(':').append(overlay.accentColorHex)
+                    .append(':').append(overlay.caseMode).append(':').append(overlay.strikethroughWidthPx).append(':').append(overlay.conditionOnlyIfNonEmpty)
+                overlay.motionGroups.forEach { group -> append("|motion:").append(group) }
+                overlay.decorations.forEach { decoration -> append("|decoration:").append(decoration) }
+            }
+            append("|audio:").append(plan.audioProfileId).append('|').append(plan.includeCaptureAudio)
+            append("|capabilities:").append(plan.requiredCapabilities.map { it.wireName }.sorted())
+            append("|unknownCapabilities:").append(plan.unknownCapabilities.sorted())
+        }
+        return MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+}
 
 data class MontageCoverageReport(
     val targetTemplateId: String,
@@ -67,6 +113,7 @@ data class MontageCoverageReport(
                     put("montageProfileId", profile.montageProfileId)
                     put("sourceStyleTemplateId", profile.sourceStyleTemplateId)
                     put("adapterId", profile.adapterId)
+                    put("effectivePlanFingerprint", profile.effectivePlanFingerprint)
                 })
             }
         })
@@ -164,6 +211,9 @@ class MontageProfileRegistry private constructor(
             require(result.map { it.montageProfileId }.distinct().size == result.size) {
                 "MontageProfileRegistry contient des IDs dupliqués"
             }
+            require(result.map { it.fingerprint }.distinct().size == result.size) {
+                "MontageProfileRegistry contient des empreintes de recettes dupliquées"
+            }
             return MontageProfileRegistry(catalogueVersion, result)
         }
 
@@ -194,8 +244,6 @@ object UniversalMontageAdapter {
         val omitted = mutableListOf<String>()
         val targetForm = targetPackage.formSpec
         val targetSemantic = SemanticAnswerMapper.map(targetTemplateId, targetForm, targetResponses)
-        val sourceRequired = source.sourceForm.requiredKeys()
-
         if (source.sourceStyleTemplateId == targetPackage.templateId) {
             reasons += "source package is the target package; native plan is reserved for slot 1"
         }
@@ -213,18 +261,19 @@ object UniversalMontageAdapter {
         }
         val sourceSceneIds = source.sourcePlan.scenes.map { it.id }
         val targetSceneIds = targetPackage.renderPlan.scenes.map { it.id }
-        if (sourceSceneIds != targetSceneIds) {
-            reasons += "source scene roles $sourceSceneIds cannot be mapped exactly to target scenes $targetSceneIds"
-        }
-        val sourceSceneRoles = source.sourcePlan.scenes.map { it.id to it.role }
-        val targetSceneRoles = targetPackage.renderPlan.scenes.map { it.id to it.role }
-        if (sourceSceneRoles != targetSceneRoles) {
-            reasons += "source scene role contract $sourceSceneRoles differs from target $targetSceneRoles"
-        }
         if (source.sourcePlan.scenes.size != 4 || targetSceneIds.size != 4) {
             reasons += "the current CameraX contract requires exactly four scenes"
         }
-        reasons += declaredAssetCompatibilityReasons(source, targetPackage)
+        // Scene identity belongs to the target capture session. A donor contributes its
+        // timing/cut structure by ordinal, never its rushes or scene answers.
+        if (sourceSceneIds.size == targetSceneIds.size) {
+            val sourceRoles = source.sourcePlan.scenes.map { it.role }
+            val targetRoles = targetPackage.renderPlan.scenes.map { it.role }
+            if (sourceRoles != targetRoles) omitted += "donor_scene_labels"
+        } else {
+            reasons += "source scene count $sourceSceneIds cannot map to target scenes $targetSceneIds"
+        }
+        reasons += declaredAssetCompatibilityReasons(source)
 
         val mappedFieldKeys = mutableMapOf<String, String>()
         for (question in source.sourceForm.questions) {
@@ -234,9 +283,10 @@ object UniversalMontageAdapter {
             }
             if (targetKey != null) {
                 mappedFieldKeys[question.key] = targetKey
-            } else if (question.key in sourceRequired) {
-                reasons += "required donor answer '${question.key}' is absent from target form"
             }
+            // A donor-only field is deliberately left unmapped. Its dependent optional
+            // overlay is removed below; the adapter never imports a donor answer or invents a
+            // target value, even when that field was required by the donor form.
         }
 
         val adaptedOverlay = source.sourcePlan.textOverlay?.let { overlay ->
@@ -253,13 +303,12 @@ object UniversalMontageAdapter {
                         Regex("\\{([a-zA-Z0-9_]+)\\}").findAll(text).map { it.groupValues[1] }.forEach(::add)
                     }
                 }
-                val mapped = referenced.mapNotNull { key -> mappedFieldKeys[key] ?: key.takeIf { it !in source.sourceForm.keys() } }
                 val missing = referenced.filter { key ->
-                    key in source.sourceForm.keys() && key !in mappedFieldKeys
+                    (key in source.sourceForm.keys() && key !in mappedFieldKeys) ||
+                        (key !in source.sourceForm.keys() && key !in targetForm.keys())
                 }
                 if (missing.isNotEmpty()) {
-                    val required = missing.any { it in sourceRequired }
-                    if (required) reasons += "required overlay fields missing: ${missing.joinToString(",")}" else omitted += window.fieldKey
+                    omitted += "${window.fieldKey}:${missing.joinToString(",")}"
                     return@mapNotNull null
                 }
                 val newField = mappedFieldKeys[window.fieldKey] ?: window.fieldKey
@@ -270,18 +319,31 @@ object UniversalMontageAdapter {
                     accentTextTemplate = window.accentTextTemplate?.let { replacePlaceholders(it, mappedFieldKeys) }
                 )
             }
+            val fieldBindings = overlay.fieldBindings.mapNotNull { (key, values) ->
+                val mappedKey = mappedFieldKeys[key] ?: key.takeIf { it in targetForm.keys() } ?: return@mapNotNull null
+                val mappedValues = values.mapNotNull { value ->
+                    mappedFieldKeys[value] ?: value.takeIf { it in targetForm.keys() }
+                }.distinct()
+                if (mappedValues.isEmpty()) null else mappedKey to mappedValues
+            }.toMap()
             overlay.copy(
                 windows = windows,
-                fieldBindings = overlay.fieldBindings.mapKeys { (key, _) -> mappedFieldKeys[key] ?: key }
-                    .mapValues { (_, values) -> values.map { mappedFieldKeys[it] ?: it } }
+                fieldBindings = fieldBindings
             )
         }
 
-        val adaptedPlan = source.sourcePlan.copy(
-            templateId = targetPackage.templateId,
-            version = targetPackage.version,
-            textOverlay = adaptedOverlay,
-            sourcePlanJson = source.sourcePlan.sourcePlanJson
+        val targetOverlay = adaptedOverlay?.let { overlay ->
+            remapOverlayFonts(overlay, targetPackage)
+                ?: run {
+                    omitted += "text_overlay_no_target_font"
+                    null
+                }
+        }
+        val adaptedPlan = rebindPlanToTarget(
+            sourcePlan = source.sourcePlan,
+            targetPlan = targetPackage.renderPlan,
+            targetTemplateId = targetTemplateId,
+            overlay = targetOverlay
         )
         val compatible = reasons.isEmpty()
         val report = CompatibilityReport(
@@ -303,45 +365,144 @@ object UniversalMontageAdapter {
         )
     }
 
-    private fun declaredAssetCompatibilityReasons(
-        source: MontageProfile,
+    private fun rebindPlanToTarget(
+        sourcePlan: RenderPlan,
+        targetPlan: RenderPlan,
+        targetTemplateId: String,
+        overlay: com.vitrinevideo.engine.interpreter.TextOverlaySpec?
+    ): RenderPlan {
+        // Keep an incompatible candidate inspectable without throwing while constructing the
+        // matrix. A donor with a different scene cardinality can never be scheduled, so its
+        // fallback plan is deliberately the target-native IR and is never added to validProfiles.
+        if (sourcePlan.scenes.size != targetPlan.scenes.size) {
+            return targetPlan.copy(
+                templateId = targetTemplateId,
+                textOverlay = overlay,
+                sourcePlanJson = sourcePlan.sourcePlanJson,
+                audioProfileId = targetPlan.audioProfileId,
+                includeCaptureAudio = targetPlan.includeCaptureAudio
+            )
+        }
+        val targetScenes = targetPlan.scenes
+        val scenes = sourcePlan.scenes.mapIndexed { index, sourceScene ->
+            val targetScene = targetScenes[index]
+            val sourceShots = sourceScene.shots.sortedBy { it.outStartFrame }
+            val maxSource = sourceShots.maxOfOrNull { it.requiredSourceOutFrameExclusive() } ?: 1
+            val targetCaptureFrames = targetScene.minCaptureDurationUs?.let {
+                (it.toDouble() / 1_000_000.0 * targetPlan.fps).roundToInt()
+            }?.takeIf { it > 0 } ?: maxSource
+            val sourceScale = minOf(1.0, targetCaptureFrames.toDouble() / maxSource.toDouble())
+            val sourceDuration = (sourceScene.endFrameExcluded - sourceScene.startFrame).coerceAtLeast(1)
+            val targetDuration = (targetScene.endFrameExcluded - targetScene.startFrame).coerceAtLeast(1)
+            val outputScale = targetDuration.toDouble() / sourceDuration.toDouble()
+            val shots = sourceShots.map { shot ->
+                val relativeStart = shot.outStartFrame - sourceScene.startFrame
+                val relativeEnd = shot.outEndFrameExcluded - sourceScene.startFrame
+                val outStart = targetScene.startFrame + (relativeStart * outputScale).roundToInt().coerceIn(0, targetDuration - 1)
+                val outEnd = targetScene.startFrame + (relativeEnd * outputScale).roundToInt().coerceIn(outStart + 1, targetScene.endFrameExcluded)
+                val sourceIn = floor(shot.sourceInFrame * sourceScale).toInt().coerceAtLeast(0)
+                val sourceAvailableOut = maxOf(
+                    floor(shot.sourceOutFrame * sourceScale).toInt(),
+                    sourceIn + 1
+                )
+                val outputFrames = (outEnd - outStart).coerceAtLeast(1)
+                val maxPlaybackSpeed = if (outputFrames <= 1) shot.playbackSpeed else {
+                    (sourceAvailableOut - sourceIn - 1).toDouble() / (outputFrames - 1).toDouble()
+                }.coerceAtLeast(0.000001)
+                val playbackSpeed = minOf(shot.playbackSpeed, maxPlaybackSpeed)
+                val sourceOut = (sourceIn + floor((outputFrames - 1) * playbackSpeed).toInt() + 1)
+                    .coerceAtMost(sourceAvailableOut)
+                    .coerceAtLeast(sourceIn + 1)
+                shot.copy(
+                    sceneId = targetScene.id,
+                    sourceInFrame = sourceIn,
+                    sourceOutFrame = sourceOut,
+                    outStartFrame = outStart,
+                    outEndFrameExcluded = outEnd,
+                    playbackSpeed = playbackSpeed
+                )
+            }
+            targetScene.copy(shots = shots)
+        }
+        return sourcePlan.copy(
+            templateId = targetTemplateId,
+            version = targetPlan.version,
+            scenes = scenes,
+            transitions = sourcePlan.transitions,
+            textOverlay = overlay,
+            sourcePlanJson = sourcePlan.sourcePlanJson,
+            colorMode = targetPlan.colorMode,
+            colorGrading = targetPlan.colorGrading,
+            audioProfileId = targetPlan.audioProfileId,
+            includeCaptureAudio = targetPlan.includeCaptureAudio
+        )
+    }
+
+    private fun remapOverlayFonts(
+        overlay: com.vitrinevideo.engine.interpreter.TextOverlaySpec,
         targetPackage: LoadedTemplatePackage
+    ): com.vitrinevideo.engine.interpreter.TextOverlaySpec? {
+        val targetFontFiles = targetPackage.packageDir.walkTopDown()
+            .filter { it.isFile && it.extension.lowercase() in setOf("ttf", "otf", "woff", "woff2") }
+            .sortedBy { it.relativeTo(targetPackage.packageDir).invariantSeparatorsPath }
+            .toList()
+        if (targetFontFiles.isEmpty()) return null
+        val preferredPaths = buildList {
+            targetPackage.renderPlan.textOverlay?.fontRelativePath?.let(::add)
+            targetPackage.renderPlan.textOverlay?.extraFontPaths?.values?.forEach(::add)
+        }
+        fun resolved(path: String): File? = runCatching {
+            targetPackage.resolvePackageRelative(path).takeIf { it.isFile }
+        }.getOrNull()
+        val preferred = preferredPaths.asSequence().mapNotNull { resolved(it) }.firstOrNull()
+            ?: targetFontFiles.first()
+        fun findTarget(path: String): Pair<String, String>? {
+            if (path.isBlank() || File(path).isAbsolute || path.split('/').any { it == ".." }) return null
+            val exact = resolved(path)
+            val sameName = targetFontFiles.firstOrNull { it.name == File(path).name }
+            val file = exact ?: sameName ?: preferred
+            val relative = file.relativeTo(targetPackage.packageDir).invariantSeparatorsPath
+            return relative to PreFlightValidator.sha256File(file)
+        }
+        fun path(path: String?): Pair<String, String>? = path?.let(::findTarget)
+        val main = findTarget(overlay.fontRelativePath) ?: return null
+        val extra = overlay.extraFontPaths.mapNotNull { (role, value) ->
+            findTarget(value)?.let { role to it }
+        }.toMap()
+        return overlay.copy(
+            fontRelativePath = main.first,
+            fontSha256 = main.second,
+            extraFontPaths = extra.mapValues { it.value.first },
+            extraFontSha256s = extra.mapValues { it.value.second },
+            windows = overlay.windows.map { window ->
+                val windowFont = path(window.fontRelativePath)
+                val fallbackFont = path(window.fallbackFontRelativePath)
+                val currencyFont = path(window.priceCurrencyFontRelativePath)
+                window.copy(
+                    fontRelativePath = windowFont?.first,
+                    fontSha256 = windowFont?.second,
+                    fallbackFontRelativePath = fallbackFont?.first,
+                    priceCurrencyFontRelativePath = currencyFont?.first
+                )
+            }
+        )
+    }
+
+    private fun declaredAssetCompatibilityReasons(
+        source: MontageProfile
     ): List<String> {
         val overlay = source.sourcePlan.textOverlay ?: return emptyList()
         val paths = linkedSetOf<String>()
         overlay.fontRelativePath.takeIf { it.isNotBlank() }?.let(paths::add)
         overlay.extraFontPaths.values.filter { it.isNotBlank() }.forEach(paths::add)
         overlay.windows.forEach { window ->
-            listOf(
-                window.fontRelativePath,
-                window.fallbackFontRelativePath,
-                window.priceCurrencyFontRelativePath
-            ).filterNotNull().filter { it.isNotBlank() }.forEach(paths::add)
+            listOf(window.fontRelativePath, window.fallbackFontRelativePath, window.priceCurrencyFontRelativePath)
+                .filterNotNull().filter { it.isNotBlank() }.forEach(paths::add)
         }
-        return paths.flatMap { path ->
-            if (File(path).isAbsolute || path.split('/').any { it == ".." }) {
-                listOf("declared font asset path is unsafe: $path")
-            } else {
-                val sourceFile = safeResolve(source.sourcePackageDir, path)
-                val targetFile = runCatching { targetPackage.resolvePackageRelative(path) }.getOrNull()
-                when {
-                    sourceFile == null || !sourceFile.isFile -> listOf("donor font asset is missing: $path")
-                    targetFile == null || !targetFile.isFile -> listOf("target package lacks donor font asset: $path")
-                    PreFlightValidator.sha256File(sourceFile) != PreFlightValidator.sha256File(targetFile) ->
-                        listOf("donor and target font assets differ: $path")
-                    else -> emptyList()
-                }
-            }
-        }
+        return paths.filter { path ->
+            File(path).isAbsolute || path.split('/').any { it == ".." }
+        }.map { path -> "declared font asset path is unsafe: $path" }
     }
-
-    private fun safeResolve(root: File, relative: String): File? = runCatching {
-        val rootCanonical = root.canonicalFile
-        val resolved = File(rootCanonical, relative).canonicalFile
-        val prefix = rootCanonical.path.trimEnd(File.separatorChar) + File.separatorChar
-        require(resolved.path == rootCanonical.path || resolved.path.startsWith(prefix))
-        resolved
-    }.getOrNull()
 
     private fun replacePlaceholders(text: String, mapped: Map<String, String>): String =
         Regex("\\{([a-zA-Z0-9_]+)\\}").replace(text) { match ->
@@ -389,7 +550,7 @@ class TemplateMontageCompatibilityRegistry(
                 valid += adapted
             }
         }
-        val distinctValid = valid.distinctBy { it.montageProfileId }
+        val distinctValid = valid.distinctBy { it.effectivePlanFingerprint }
         return MontageCoverageReport(
             targetTemplateId = targetTemplateId,
             requiredDistinctProfiles = requiredDistinctProfiles,

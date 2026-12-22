@@ -25,7 +25,7 @@
     "static_source_inspection_allowed": true,
     "non_build_static_checks_allowed": true,
     "status": "SOURCE_REMEDIATION_APPLIED_WITHOUT_RUNTIME_OR_BUILD_PROOF",
-    "reason": "Les transitions et la surface de chargement ont été raccordées statiquement, mais les blocages de couverture montage, de validation runtime et de build restent ouverts."
+    "reason": "Les transitions, contrats de formulaire et surfaces de chargement sont raccordés statiquement; couverture montage, validation runtime/device et build restent ouverts."
   },
   "completed_work": [
     {
@@ -221,9 +221,9 @@
     },
     {
       "id": "B-QUESTION-CONTRACT",
-      "status": "OPEN",
-      "description": "Les divergences D-06 et D-38 concernant Commerce T4 fin et les contrats Beauty restent non arbitrées.",
-      "evidence": "QUESTIONNAIRE_ADAPTER_MAP.json."
+      "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
+      "description": "Commerce T4 fin est optionnel et Beauty T1 porte exactement quatre clés; les changements source/package sont appliqués, sans preuve Android/runtime.",
+      "evidence": "package_inventory.json, questionnaire_inventory.json, QUESTIONNAIRE_ADAPTER_MAP.json et vérifications statiques; aucun build/test Android."
     },
     {
       "id": "B-ANDROID-PROOF",
@@ -246,7 +246,7 @@
     },
     {
       "id": "F-02",
-      "question": "Arbitrer Beauty b1/T1 et Commerce T4 fin sans modifier silencieusement les questionnaires.",
+      "question": "Confirmer la preuve runtime du contrat Beauty b1/T1 à quatre questions et Commerce T4 fin optionnel.",
       "required_before_build": true
     },
     {

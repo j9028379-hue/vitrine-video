@@ -183,7 +183,6 @@
     };
     if (activeTemplateFormat === "b1") return {
       salon: val("q-nom"),
-      service: val("q-produit"),
       ville: val("q-quartier"),
       contact: val("q-whatsapp"),
       prix: val("q-prix")
@@ -260,7 +259,7 @@
       }
     };
     setVal("q-nom", resp.salon || resp.nom || resp.commerce || "");
-    setVal("q-produit", resp.service || resp.produit || resp.offre || resp.demonstration || "");
+    setVal("q-produit", resp.produit || resp.offre || resp.demonstration || "");
     setVal("q-prix", resp.prix || resp.habituel || "");
     setVal("q-promo", resp.promo || "");
     setVal("q-fin", resp.fin || "");

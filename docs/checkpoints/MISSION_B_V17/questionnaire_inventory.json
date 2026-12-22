@@ -6,7 +6,7 @@
       "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
       "form_source": {
         "path": "form/questions.json",
-        "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+        "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
         "questions": [
           {
             "order": 1,
@@ -17,59 +17,44 @@
             "group": null,
             "raw": {
               "cle": "salon",
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "exemple": "Studio Vitrine",
               "obligatoire": true,
-              "question": "Quel est le nom de ton salon ou de ton activité ?",
               "type": "texte"
             }
           },
           {
             "order": 2,
-            "key": "service",
-            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
             "type": "texte",
             "required": true,
             "group": null,
             "raw": {
-              "cle": "service",
-              "exemple": "Ex. Coupe homme",
+              "cle": "ville",
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "exemple": "Cotonou",
               "obligatoire": true,
-              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
               "type": "texte"
             }
           },
           {
             "order": 3,
-            "key": "ville",
-            "label": "Dans quelle ville se trouve ton salon ?",
-            "type": "texte",
-            "required": false,
-            "group": null,
-            "raw": {
-              "cle": "ville",
-              "exemple": "Cotonou",
-              "obligatoire": false,
-              "question": "Dans quelle ville se trouve ton salon ?",
-              "type": "texte"
-            }
-          },
-          {
-            "order": 4,
             "key": "contact",
             "label": "Quel est ton numéro WhatsApp ou téléphone ?",
             "type": "telephone",
-            "required": false,
+            "required": true,
             "group": null,
             "raw": {
               "cle": "contact",
-              "exemple": "+229 XX XX XX XX",
-              "obligatoire": false,
               "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true,
               "type": "telephone"
             }
           },
           {
-            "order": 5,
+            "order": 4,
             "key": "prix",
             "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
             "type": "texte",
@@ -77,13 +62,34 @@
             "group": null,
             "raw": {
               "cle": "prix",
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "exemple": "À partir de 2 500 FCFA",
               "obligatoire": false,
-              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
               "type": "texte"
             }
           }
         ]
+      },
+      "contract": {
+        "schema_path": "form/schema.json",
+        "required": [
+          "salon",
+          "ville",
+          "contact"
+        ],
+        "properties": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "additionalProperties": false,
+        "render_job_required": [
+          "salon",
+          "ville",
+          "contact"
+        ],
+        "service_key_present": false
       }
     },
     {

@@ -1,7 +1,8 @@
 {
   "schema_version": "1.1.0",
   "catalog_id": "vitrine_global_music_v1",
-  "rotation_policy": "stable sequential order 1..N; one successful render consumes one song; no repeats within a cycle or at cycle boundaries",
+  "rotation_unit": "stableTrackId",
+  "rotation_policy": "stable sequential order 1..N; one successful render consumes one song; audio versions are alternatives of the song and never extra slots; no repeats within a cycle or at cycle boundaries",
   "song_count": 30,
   "audio_version_count": 31,
   "required_montage_duration_sec": 30.0,
@@ -76,7 +77,8 @@
       "source_references": [
         "COMMERCE-T3"
       ],
-      "rotation_number": 1
+      "rotation_number": 1,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-emotional-piano-vol-1-amapiano-beats-with-log-drum-groove"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-alex-morgan-moods-atmospheres-vol-5-jungle-frequency-with-heavy-tribal-percussion",
@@ -141,7 +143,8 @@
       "source_references": [
         "COMMERCE-T3"
       ],
-      "rotation_number": 2
+      "rotation_number": 2,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-moods-atmospheres-vol-5-jungle-frequency-with-heavy-tribal-percussion"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-alex-morgan-pop-afro-party-instrumentals-afrobeat-1",
@@ -206,7 +209,8 @@
       "source_references": [
         "COMMERCE-T3"
       ],
-      "rotation_number": 3
+      "rotation_number": 3,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-pop-afro-party-instrumentals-afrobeat-1"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-afrobeast",
@@ -271,7 +275,8 @@
       "source_references": [
         "COMMERCE-T4"
       ],
-      "rotation_number": 4
+      "rotation_number": 4,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-afrobeast"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-collective-spirit",
@@ -336,7 +341,8 @@
       "source_references": [
         "COMMERCE-T4"
       ],
-      "rotation_number": 5
+      "rotation_number": 5,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-collective-spirit"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-project-runaway",
@@ -401,7 +407,8 @@
       "source_references": [
         "COMMERCE-T4"
       ],
-      "rotation_number": 6
+      "rotation_number": 6,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-project-runaway"
     },
     {
       "track_id": "fma:https-freemusicarchive-org-music-ketsa-upbeat-street-sun-still-sky",
@@ -466,7 +473,8 @@
       "source_references": [
         "COMMERCE-T3"
       ],
-      "rotation_number": 7
+      "rotation_number": 7,
+      "stable_track_id": "fma:https-freemusicarchive-org-music-ketsa-upbeat-street-sun-still-sky"
     },
     {
       "track_id": "pixabay:162190",
@@ -536,7 +544,8 @@
         "BEAUTE-T1",
         "COMMERCE-T2"
       ],
-      "rotation_number": 8
+      "rotation_number": 8,
+      "stable_track_id": "pixabay:162190"
     },
     {
       "track_id": "pixabay:178406",
@@ -606,7 +615,8 @@
         "BEAUTE-T4",
         "RESTAURATION-T1"
       ],
-      "rotation_number": 9
+      "rotation_number": 9,
+      "stable_track_id": "pixabay:178406"
     },
     {
       "track_id": "pixabay:239426",
@@ -676,7 +686,8 @@
         "BEAUTE-T4",
         "RESTAURATION-T1"
       ],
-      "rotation_number": 10
+      "rotation_number": 10,
+      "stable_track_id": "pixabay:239426"
     },
     {
       "track_id": "pixabay:245452",
@@ -746,7 +757,8 @@
         "BEAUTE-T2",
         "RESTAURATION-T3"
       ],
-      "rotation_number": 11
+      "rotation_number": 11,
+      "stable_track_id": "pixabay:245452"
     },
     {
       "track_id": "pixabay:260353",
@@ -816,7 +828,8 @@
         "BEAUTE-T1",
         "COMMERCE-T2"
       ],
-      "rotation_number": 12
+      "rotation_number": 12,
+      "stable_track_id": "pixabay:260353"
     },
     {
       "track_id": "pixabay:277584",
@@ -881,7 +894,8 @@
       "source_references": [
         "COMMERCE-T1"
       ],
-      "rotation_number": 13
+      "rotation_number": 13,
+      "stable_track_id": "pixabay:277584"
     },
     {
       "track_id": "pixabay:292156",
@@ -950,7 +964,8 @@
       "source_references": [
         "RESTAURATION-T5"
       ],
-      "rotation_number": 14
+      "rotation_number": 14,
+      "stable_track_id": "pixabay:292156"
     },
     {
       "track_id": "pixabay:293956",
@@ -1019,7 +1034,8 @@
       "source_references": [
         "RESTAURATION-T2"
       ],
-      "rotation_number": 15
+      "rotation_number": 15,
+      "stable_track_id": "pixabay:293956"
     },
     {
       "track_id": "pixabay:300333",
@@ -1088,7 +1104,8 @@
       "source_references": [
         "RESTAURATION-T2"
       ],
-      "rotation_number": 16
+      "rotation_number": 16,
+      "stable_track_id": "pixabay:300333"
     },
     {
       "track_id": "pixabay:300338",
@@ -1213,7 +1230,8 @@
         "COMMERCE-T2",
         "RESTAURATION-T5"
       ],
-      "rotation_number": 17
+      "rotation_number": 17,
+      "stable_track_id": "pixabay:300338"
     },
     {
       "track_id": "pixabay:300340",
@@ -1282,7 +1300,8 @@
       "source_references": [
         "RESTAURATION-T2"
       ],
-      "rotation_number": 18
+      "rotation_number": 18,
+      "stable_track_id": "pixabay:300340"
     },
     {
       "track_id": "pixabay:303023",
@@ -1352,7 +1371,8 @@
         "BEAUTE-T1",
         "COMMERCE-T2"
       ],
-      "rotation_number": 19
+      "rotation_number": 19,
+      "stable_track_id": "pixabay:303023"
     },
     {
       "track_id": "pixabay:324016",
@@ -1421,7 +1441,8 @@
       "source_references": [
         "RESTAURATION-T5"
       ],
-      "rotation_number": 20
+      "rotation_number": 20,
+      "stable_track_id": "pixabay:324016"
     },
     {
       "track_id": "pixabay:328624",
@@ -1490,7 +1511,8 @@
       "source_references": [
         "RESTAURATION-T2"
       ],
-      "rotation_number": 21
+      "rotation_number": 21,
+      "stable_track_id": "pixabay:328624"
     },
     {
       "track_id": "pixabay:345669",
@@ -1559,7 +1581,8 @@
       "source_references": [
         "RESTAURATION-T5"
       ],
-      "rotation_number": 22
+      "rotation_number": 22,
+      "stable_track_id": "pixabay:345669"
     },
     {
       "track_id": "pixabay:360659",
@@ -1629,7 +1652,8 @@
         "BEAUTE-T2",
         "RESTAURATION-T3"
       ],
-      "rotation_number": 23
+      "rotation_number": 23,
+      "stable_track_id": "pixabay:360659"
     },
     {
       "track_id": "pixabay:406552",
@@ -1699,7 +1723,8 @@
         "BEAUTE-T4",
         "RESTAURATION-T1"
       ],
-      "rotation_number": 24
+      "rotation_number": 24,
+      "stable_track_id": "pixabay:406552"
     },
     {
       "track_id": "pixabay:464383",
@@ -1769,7 +1794,8 @@
         "BEAUTE-T4",
         "RESTAURATION-T1"
       ],
-      "rotation_number": 25
+      "rotation_number": 25,
+      "stable_track_id": "pixabay:464383"
     },
     {
       "track_id": "pixabay:481806",
@@ -1839,7 +1865,8 @@
         "BEAUTE-T2",
         "RESTAURATION-T3"
       ],
-      "rotation_number": 26
+      "rotation_number": 26,
+      "stable_track_id": "pixabay:481806"
     },
     {
       "track_id": "pixabay:485507",
@@ -1909,7 +1936,8 @@
         "BEAUTE-T2",
         "RESTAURATION-T3"
       ],
-      "rotation_number": 27
+      "rotation_number": 27,
+      "stable_track_id": "pixabay:485507"
     },
     {
       "track_id": "pixabay:523977",
@@ -1974,7 +2002,8 @@
       "source_references": [
         "COMMERCE-T1"
       ],
-      "rotation_number": 28
+      "rotation_number": 28,
+      "stable_track_id": "pixabay:523977"
     },
     {
       "track_id": "pixabay:597968",
@@ -2039,7 +2068,8 @@
       "source_references": [
         "COMMERCE-T1"
       ],
-      "rotation_number": 29
+      "rotation_number": 29,
+      "stable_track_id": "pixabay:597968"
     },
     {
       "track_id": "pixabay:623364",
@@ -2104,7 +2134,8 @@
       "source_references": [
         "COMMERCE-T1"
       ],
-      "rotation_number": 30
+      "rotation_number": 30,
+      "stable_track_id": "pixabay:623364"
     }
   ]
 }

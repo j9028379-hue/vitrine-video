@@ -15,7 +15,7 @@ class T4ResponseContractTest {
             "localisation" to "Kandi, près du marché",
             "whatsapp" to "01 XX XX XX XX"
         )
-        assertEquals(answers + ("fin" to ""), MockupResponseMapper.normalizeRawResponses(answers, "COMMERCE-T4"))
+        assertEquals(answers, MockupResponseMapper.normalizeRawResponses(answers, "COMMERCE-T4"))
     }
 
     @Test

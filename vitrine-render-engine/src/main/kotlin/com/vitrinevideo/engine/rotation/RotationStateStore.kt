@@ -17,7 +17,8 @@ data class StoredRotationReservation(
     val selectedId: String,
     val rotationSlot: Int,
     val catalogueVersion: String,
-    val alreadyCommitted: Boolean
+    val alreadyCommitted: Boolean,
+    val verifiedResultSha256: String? = null
 )
 
 interface RotationStateStore : AutoCloseable {
@@ -38,6 +39,15 @@ interface RotationStateStore : AutoCloseable {
         eligibleFingerprint: String,
         trackKeys: List<String>
     ): StoredRotationReservation
+
+    /** Durable result record written after PostRenderVerifier PASS and before cursor commit. */
+    fun recordVerifiedResult(
+        targetTemplateId: String,
+        creationId: String,
+        montageReservationId: String,
+        musicReservationId: String,
+        resultSha256: String
+    )
 
     fun commit(
         targetTemplateId: String,
@@ -122,6 +132,8 @@ class AndroidRotationStateStore(
                 compatibility_fingerprint TEXT NOT NULL,
                 owner TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
+                verified_result_sha256 TEXT,
+                verified_at INTEGER,
                 UNIQUE(target_template_id, creation_id)
             )
             """.trimIndent()
@@ -139,6 +151,8 @@ class AndroidRotationStateStore(
                 eligible_fingerprint TEXT NOT NULL,
                 owner TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
+                verified_result_sha256 TEXT,
+                verified_at INTEGER,
                 UNIQUE(target_template_id, creation_id)
             )
             """.trimIndent()
@@ -161,6 +175,22 @@ class AndroidRotationStateStore(
             """.trimIndent()
         )
         ensureDeliveryColumn(db)
+        ensureReservationColumns(db, "vv_montage_rotation_reservation")
+        ensureReservationColumns(db, "vv_music_rotation_reservation")
+    }
+
+    private fun ensureReservationColumns(db: SQLiteDatabase, table: String) {
+        val columns = db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            buildSet {
+                while (cursor.moveToNext()) add(cursor.getString(1))
+            }
+        }
+        if ("verified_result_sha256" !in columns) {
+            db.execSQL("ALTER TABLE $table ADD COLUMN verified_result_sha256 TEXT")
+        }
+        if ("verified_at" !in columns) {
+            db.execSQL("ALTER TABLE $table ADD COLUMN verified_at INTEGER")
+        }
     }
 
     private fun ensureDeliveryColumn(db: SQLiteDatabase) {
@@ -218,6 +248,49 @@ class AndroidRotationStateStore(
         reservationKind = "music"
     )
 
+    @Synchronized
+    override fun recordVerifiedResult(
+        targetTemplateId: String,
+        creationId: String,
+        montageReservationId: String,
+        musicReservationId: String,
+        resultSha256: String
+    ) {
+        require(resultSha256.matches(Regex("[0-9a-fA-F]{64}"))) {
+            "SHA-256 final invalide pour la preuve PostRenderVerifier"
+        }
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            val now = System.currentTimeMillis()
+            listOf(
+                "vv_montage_rotation_reservation" to montageReservationId,
+                "vv_music_rotation_reservation" to musicReservationId
+            ).forEach { (table, reservationId) ->
+                val existingVerifiedSha = db.rawQuery(
+                    "SELECT owner,verified_result_sha256 FROM $table WHERE reservation_id=? AND target_template_id=? AND creation_id=? LIMIT 1",
+                    arrayOf(reservationId, targetTemplateId, creationId)
+                ).use { cursor ->
+                    require(cursor.moveToFirst()) { "Réservation de rotation absente: $reservationId" }
+                    require(cursor.getString(0) == ownerToken) {
+                        "La réservation $reservationId n'appartient pas au processus courant"
+                    }
+                    cursor.getString(1)
+                }
+                require(existingVerifiedSha == null || existingVerifiedSha.equals(resultSha256, ignoreCase = true)) {
+                    "Le résultat vérifié ne correspond pas à la preuve déjà enregistrée pour $reservationId"
+                }
+                db.execSQL(
+                    "UPDATE $table SET verified_result_sha256=?,verified_at=? WHERE reservation_id=? AND target_template_id=? AND creation_id=?",
+                    arrayOf(resultSha256.lowercase(), now, reservationId, targetTemplateId, creationId)
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     private fun reserve(
         table: String,
         stateTable: String,
@@ -246,17 +319,21 @@ class AndroidRotationStateStore(
                     selectedId = selected,
                     rotationSlot = slot,
                     catalogueVersion = catalogueVersion,
-                    alreadyCommitted = true
+                    alreadyCommitted = true,
+                    verifiedResultSha256 = delivery.resultSha256
                 )
                 db.setTransactionSuccessful()
                 return result
             }
 
-            clearDeadPending(db, table, targetTemplateId, reservationKind)
-            findPending(db, table, targetTemplateId, creationId, reservationKind)?.let { pending ->
+            // A retry for the same creation reclaims the durable row (if its previous owner
+            // died) and keeps the selected slot/reservationId. Only an unrelated stale creation
+            // may be garbage-collected to unblock the target cursor.
+            findPending(db, table, targetTemplateId, creationId, requestId, reservationKind)?.let { pending ->
                 db.setTransactionSuccessful()
-                return pending.copy(requestId = requestId)
+                return pending
             }
+            clearDeadPending(db, table, targetTemplateId, reservationKind)
             // A live pending reservation for another creation owns this target cursor. Waiting
             // is safer than assigning two creations the same target-scoped slot.
             val busy = db.rawQuery(
@@ -321,6 +398,9 @@ class AndroidRotationStateStore(
                 require(existing.rotationReservationId == rotationReservationId) {
                     "Une autre réservation a déjà committé cette création"
                 }
+                require(existing.resultSha256.equals(resultSha256, ignoreCase = true)) {
+                    "Le retry fournit un résultat différent de la livraison déjà committée"
+                }
                 db.setTransactionSuccessful()
                 return
             }
@@ -331,6 +411,10 @@ class AndroidRotationStateStore(
             require(rotationReservationId.isNotBlank())
             val montageRow = loadPendingForCommit(db, "vv_montage_rotation_reservation", montage.reservationId, targetTemplateId, creationId)
             val musicRow = loadPendingForCommit(db, "vv_music_rotation_reservation", music.reservationId, targetTemplateId, creationId)
+            require(montageRow.verifiedResultSha256.equals(resultSha256, ignoreCase = true) &&
+                musicRow.verifiedResultSha256.equals(resultSha256, ignoreCase = true)) {
+                "PostRenderVerifier PASS non enregistré durablement avant le commit de rotation"
+            }
             val montageNext = (profileIds.indexOf(montageRow.selectedId) + 1).mod(profileIds.size)
             val musicNext = (trackKeys.indexOf(musicRow.selectedId) + 1).mod(trackKeys.size)
             db.execSQL(
@@ -434,21 +518,40 @@ class AndroidRotationStateStore(
         return migratedIndex
     }
 
-    private fun findPending(db: SQLiteDatabase, table: String, target: String, creation: String, kind: String): StoredRotationReservation? {
+    private fun findPending(
+        db: SQLiteDatabase,
+        table: String,
+        target: String,
+        creation: String,
+        requestId: String,
+        kind: String
+    ): StoredRotationReservation? {
         val selectedColumn = if (kind == "montage") "profile_id" else "track_key"
-        val query = "SELECT reservation_id,request_id,$selectedColumn,rotation_slot,catalogue_version,owner FROM $table WHERE target_template_id=? AND creation_id=? LIMIT 1"
-        return db.rawQuery(query, arrayOf(target, creation)).use { c ->
+        val query = "SELECT reservation_id,$selectedColumn,rotation_slot,catalogue_version,owner,verified_result_sha256 FROM $table WHERE target_template_id=? AND creation_id=? LIMIT 1"
+        var owner: String? = null
+        val pending = db.rawQuery(query, arrayOf(target, creation)).use { c ->
             if (!c.moveToFirst()) null else {
-                require(c.getString(5) == ownerToken) {
-                    "La création $creation est déjà réservée par un autre processus"
-                }
+                owner = c.getString(4)
                 StoredRotationReservation(
                     reservationId = c.getString(0), targetTemplateId = target, creationId = creation,
-                    requestId = c.getString(1), selectedId = c.getString(2), rotationSlot = c.getInt(3),
-                    catalogueVersion = c.getString(4), alreadyCommitted = false
+                    requestId = requestId, selectedId = c.getString(1), rotationSlot = c.getInt(2),
+                    catalogueVersion = c.getString(3), alreadyCommitted = false,
+                    verifiedResultSha256 = c.getString(5)
                 )
             }
+        } ?: return null
+        if (owner != ownerToken) {
+            val pid = owner?.substringBefore(':')?.toIntOrNull()
+            require(pid == null || !File("/proc/$pid").exists()) {
+                "La création $creation est déjà réservée par un autre processus"
+            }
         }
+        // A retry gets a fresh request id without changing its durable assignment.
+        db.execSQL(
+            "UPDATE $table SET request_id=?,owner=? WHERE reservation_id=? AND target_template_id=? AND creation_id=?",
+            arrayOf(requestId, ownerToken, pending.reservationId, target, creation)
+        )
+        return pending
     }
 
     private fun clearDeadPending(db: SQLiteDatabase, table: String, target: String, kind: String) {
@@ -467,14 +570,15 @@ class AndroidRotationStateStore(
     private data class Delivery(
         val rotationReservationId: String,
         val montageProfileId: String,
-        val musicTrackKey: String
+        val musicTrackKey: String,
+        val resultSha256: String
     )
 
     private fun findDelivery(db: SQLiteDatabase, target: String, creation: String): Delivery? =
         db.rawQuery(
-            "SELECT rotation_reservation_id,montage_profile_id,music_track_key FROM vv_rotation_delivery WHERE target_template_id=? AND creation_id=? LIMIT 1",
+            "SELECT rotation_reservation_id,montage_profile_id,music_track_key,result_sha256 FROM vv_rotation_delivery WHERE target_template_id=? AND creation_id=? LIMIT 1",
             arrayOf(target, creation)
-        ).use { c -> if (c.moveToFirst()) Delivery(c.getString(0), c.getString(1), c.getString(2)) else null }
+        ).use { c -> if (c.moveToFirst()) Delivery(c.getString(0), c.getString(1), c.getString(2), c.getString(3)) else null }
 
     private fun loadPendingForCommit(
         db: SQLiteDatabase,
@@ -485,16 +589,20 @@ class AndroidRotationStateStore(
     ): StoredRotationReservation {
         val col = if (table.contains("montage")) "profile_id" else "track_key"
         return db.rawQuery(
-            "SELECT reservation_id,request_id,$col,rotation_slot,catalogue_version FROM $table WHERE reservation_id=? AND target_template_id=? AND creation_id=? LIMIT 1",
+            "SELECT reservation_id,request_id,$col,rotation_slot,catalogue_version,owner,verified_result_sha256 FROM $table WHERE reservation_id=? AND target_template_id=? AND creation_id=? LIMIT 1",
             arrayOf(reservationId, target, creation)
         ).use { c ->
             require(c.moveToFirst()) { "Réservation de rotation absente: $reservationId" }
-            StoredRotationReservation(c.getString(0), target, creation, c.getString(1), c.getString(2), c.getInt(3), c.getString(4), false)
+            require(c.getString(5) == ownerToken) { "La réservation $reservationId appartient à un autre processus" }
+            StoredRotationReservation(
+                c.getString(0), target, creation, c.getString(1), c.getString(2), c.getInt(3), c.getString(4), false,
+                c.getString(6)
+            )
         }
     }
 
     companion object {
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 4
         private val PROCESS_OWNER_TOKEN = "${android.os.Process.myPid()}:${UUID.randomUUID()}"
     }
 }

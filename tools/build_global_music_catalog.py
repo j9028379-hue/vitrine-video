@@ -197,7 +197,9 @@ def main():
     # Rotation numbers are stable identities; runtime order is exactly this ascending sequence.
     ordered=sorted(tracks.values(),key=lambda x:x["track_id"])
     for i,t in enumerate(ordered,1): t["rotation_number"]=i
-    out={"schema_version":"1.1.0","catalog_id":"vitrine_global_music_v1","rotation_policy":"stable sequential order 1..N; one successful render consumes one song; no repeats within a cycle or at cycle boundaries","song_count":len(ordered),"audio_version_count":sum(len(t["versions"]) for t in ordered),"required_montage_duration_sec":REQUIRED_MONTAGE_SEC,"unconnected_existing": [{"track_id":"pixabay:328624","declared_by":"COMMERCE-T4","reason":"Commerce T4 package declares no audio member; uses the already-shipped Restauration T2 version of the same Pixabay ID."}],"tracks":ordered}
+    for track in ordered:
+        track["stable_track_id"] = track["track_id"]
+    out={"schema_version":"1.1.0","catalog_id":"vitrine_global_music_v1","rotation_unit":"stableTrackId","rotation_policy":"stable sequential order 1..N; one successful render consumes one song; audio versions are alternatives of the song and never extra slots; no repeats within a cycle or at cycle boundaries","song_count":len(ordered),"audio_version_count":sum(len(t["versions"]) for t in ordered),"required_montage_duration_sec":REQUIRED_MONTAGE_SEC,"unconnected_existing": [{"track_id":"pixabay:328624","declared_by":"COMMERCE-T4","reason":"Commerce T4 package declares no audio member; uses the already-shipped Restauration T2 version of the same Pixabay ID."}],"tracks":ordered}
     if out["song_count"]!=30 or out["audio_version_count"]!=31:
         raise SystemExit(f"Inventory mismatch: {out['song_count']} songs / {out['audio_version_count']} audio versions")
     OUT.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n")

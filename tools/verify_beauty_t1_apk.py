@@ -17,7 +17,7 @@ def main() -> None:
     print(f"apk={apk.name}")
     print(f"embedded_package=BEAUTE-T1-ADAPTE-1.0.0.zip sha256={digest}")
     print(f"manifest_files={len(manifest['files'])}; independent template/music identity; four authenticated T2 tracks")
-    print("form=salon/service required; ville/contact/prix optional; Beauty capture guide preserved")
+    print("form=salon/ville/contact required; prix optional; no fifth Beauty question; capture guide preserved")
     print("rotation=cycle_4_apres_succes; Commerce T2 demo voice is not included")
 
 

@@ -97,9 +97,8 @@ object MockupResponseMapper {
         val out = LinkedHashMap(raw)
         when (templateId) {
             "COMMERCE-T4" -> {
-                // Do not synthesize `fin`. The package schema is the authority: if it
-                // requires the answer, validation blocks T4 explicitly rather than
-                // manufacturing a merchant value. Other packages remain independent.
+                // `fin` remains a merchant-authored optional key. The package assembler
+                // omits it when blank and never manufactures a promotion end condition.
             }
             "COMMERCE-T1", "COMMERCE-T2" -> {
                 // T1/T2 render-job contracts both require `accroche`. The shared mockup
@@ -139,12 +138,10 @@ object MockupResponseMapper {
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
             TemplateCatalogue.BEAUTY_T1_PACKAGE_ID -> {
-                // The shared merchant form still emits its established UI keys. Convert only
-                // those aliases to the official T1 contract names; values (including blank
-                // optional answers) remain byte-for-byte merchant text and no channel is inferred.
+                // Beauty T1 has exactly four merchant answers. The selected specialty is
+                // parcours context, not a fifth answer and never a synthesized prestation.
                 val aliases = listOf(
                     "nom" to "salon",
-                    "produit" to "service",
                     "quartier" to "ville",
                     "whatsapp" to "contact"
                 )
@@ -152,17 +149,10 @@ object MockupResponseMapper {
                     val value = out.remove(legacy)
                     if (!out.containsKey(contract) && value != null) out[contract] = value
                 }
-                // `demonstration` is not a Beauty T1 merchant question. Accept it only
-                // as a legacy/internal alias for service, and never let it override the
-                // actual service answer supplied by the five-field form.
-                val legacyDemonstration = out.remove("demonstration")
-                if (!out.containsKey("service") && legacyDemonstration != null) {
-                    out["service"] = legacyDemonstration
-                }
-                // Beauty T1's public contract has exactly five business fields. Silently
-                // discard unrelated shared-form residue rather than weakening package validation.
-                val businessKeys = setOf("salon", "service", "ville", "contact", "prix")
-                out.keys.retainAll(businessKeys)
+                // Drop legacy shared-form residue. No value is moved into a missing target field.
+                out.remove("produit")
+                out.remove("demonstration")
+                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
             }
         }
         return out

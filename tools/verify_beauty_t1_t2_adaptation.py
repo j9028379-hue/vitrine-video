@@ -49,8 +49,15 @@ def verify_package() -> tuple[str, dict]:
         guide = json.loads(z.read("capture-guide/ecrans.json"))
         assert [s["scene_id"] for s in guide if s["etat"] == "guide"] == ["S1", "S2", "S3", "S4"]
         form = json.loads(z.read("form/questions.json"))
-        assert [f["cle"] for f in form["champs"]] == ["salon", "service", "ville", "contact", "prix"]
-        assert [f["obligatoire"] for f in form["champs"]] == [True, True, False, False, False]
+        assert [f["cle"] for f in form["champs"]] == ["salon", "ville", "contact", "prix"]
+        assert [f["obligatoire"] for f in form["champs"]] == [True, True, True, False]
+        schema = json.loads(z.read("form/schema.json"))
+        assert schema["required"] == ["salon", "ville", "contact"]
+        job_schema = json.loads(z.read("schemas/render-job.json"))
+        assert job_schema["properties"]["merchant_payload"]["required"] == ["salon", "ville", "contact"]
+        assert "service" not in job_schema["properties"]["merchant_payload"]["properties"]
+        assert "service" not in contract.get("field_bindings", {})
+        assert all("{service}" not in json.dumps(row, ensure_ascii=False) for row in guide)
         catalogue = json.loads(z.read("audio/catalogue.json"))
         voices = json.loads(z.read("audio/voix.json"))
         library = json.loads(z.read(f"music/{ID}/{VERSION}/library.json"))
