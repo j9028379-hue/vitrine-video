@@ -87,7 +87,9 @@ def text(x,y,txt,size=35,face='Sans',color=cream,maxw=624): pass
 if j==0:
  text(46,858,ans['salon'],35,'Sans',warm)
 elif j==1:
- text(42,1010,ans['prix'],42,'Sans',warm)
+ if phase==0:
+  text(42,1010,ans['prix'],42,'Sans',warm)
+ else:text(42,1010,ans['prix'],42,'Sans',warm)
 elif j==3:
  if phase==0:text(46,884,ans['salon'],49,'Serif');text(47,959,ans['ville'],31,'Sans',warm)
  else:text(46,881,ans['contact'],48,'Serif')
