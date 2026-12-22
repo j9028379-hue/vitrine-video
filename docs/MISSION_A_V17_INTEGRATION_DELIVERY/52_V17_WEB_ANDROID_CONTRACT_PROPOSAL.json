@@ -1,0 +1,319 @@
+{
+  "artifact": "52_V17_WEB_ANDROID_CONTRACT_PROPOSAL.json",
+  "title": "V17 Web ↔ Android contract proposal — design only",
+  "schema_version": "1.0.0",
+  "proposal_status": "REQUIRES_FOUNDER_APPROVAL",
+  "implementation_status": "NOT_CONNECTED",
+  "scope": [
+    "Preserve current action and callback names where possible; this file proposes a contract and does not authorize code changes.",
+    "No Android/device/provider/payment execution was performed.",
+    "Current source presence is labelled CURRENT_SOURCE_PROOF; runtime and production claims remain unproven."
+  ],
+  "current_boundary": {
+    "entry": "AssetWebViewClient.ENTRY_URL -> injected android-v17-bridge.js",
+    "request_sink": "VitrineAndroid.handleHostRequest(JSON) -> MainActivity.processHostRequest",
+    "page_callbacks": [
+      "window.vitrineParcours.receiveCapture",
+      "receiveRender",
+      "receiveAction",
+      "receivePayment"
+    ],
+    "version": 1,
+    "current_actions": [
+      "camera.open",
+      "render.prepare",
+      "share.whatsapp",
+      "export.save",
+      "payment.request"
+    ],
+    "source_refs": [
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+    ]
+  },
+  "envelope": {
+    "request": {
+      "version": "integer 1",
+      "action": "enum",
+      "payload": "object",
+      "unknown_fields": "ignore only when forward compatible; reject malformed required fields"
+    },
+    "callback": {
+      "version": "integer 1",
+      "callback": "receiveCapture|receiveRender|receiveAction|receivePayment",
+      "payload": "object"
+    },
+    "common_correlation": {
+      "requestId": "safe string <=256; unique per attempted operation",
+      "creationId": "UUID; native session owner; proposed explicit field",
+      "videoId": "safe string; current capture/final identity where applicable",
+      "language": "fr|en"
+    },
+    "rule": "Duplicate same requestId is replayable; a different payload under an active requestId is an error; a retry receives a new requestId."
+  },
+  "identity_and_lifecycle": {
+    "creationId": {
+      "owner": "SessionLifecycleManager",
+      "current": "Present in native session/checkpoint but not carried explicitly in every page request.",
+      "proposal": "Echo in restore, render terminal, result, output and commercial callbacks.",
+      "status": "REQUIRES_DESIGN_DECISION"
+    },
+    "videoId": {
+      "owner": "native validated capture/final output",
+      "current": "Checked for render and output action correlation.",
+      "proposal": "Never change during result/commercial/recovery loop; persist with result.",
+      "status": "CURRENT_SOURCE_PROOF_WITH_PROPOSAL"
+    },
+    "requestId": {
+      "owner": "page for host operations; native echoes",
+      "current": "Capture/render/action/payment correlation and bounded terminal replay.",
+      "proposal": "Keep stable only within one operation.",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    "operationId": {
+      "owner": "native save/share/payment ledger",
+      "current": "Local output reservation has operation identity in the candidate path.",
+      "proposal": "Persist in a durable journal if process-death recovery is required.",
+      "status": "REQUIRES_DESIGN_DECISION"
+    }
+  },
+  "messages": {
+    "camera.open": {
+      "status": "CURRENT_SOURCE_PROOF",
+      "request": {
+        "requestId": "string",
+        "scene": "integer 1..4",
+        "format": "string",
+        "sector": "string|null",
+        "specialty": "string|null",
+        "language": "fr|en",
+        "answers": "object<string,string>"
+      },
+      "caller": "bridge requestCapture -> emitHostRequest",
+      "native": "processHostCameraRequest -> progression check -> openSceneCamera",
+      "success": {
+        "requestId": "string",
+        "scene": "1..4",
+        "status": "success",
+        "videoId": "string",
+        "videoUri": "absolute private content URI",
+        "posterUri": "absolute URI|null",
+        "duration": "number|null",
+        "aspectRatio": "string|null"
+      },
+      "failure": {
+        "requestId": "string",
+        "scene": "1..4",
+        "status": "error|cancelled",
+        "errorCode": "string|null",
+        "errorMessage": "<=300 chars"
+      },
+      "invariants": [
+        "One active request per native camera session.",
+        "No synthetic/example file may be returned as a merchant capture.",
+        "A take is not renderable until merchant acceptance validates it."
+      ]
+    },
+    "render.prepare": {
+      "status": "CURRENT_SOURCE_PROOF",
+      "request": {
+        "requestId": "string",
+        "format": "string",
+        "sector": "string|null",
+        "specialty": "string|null",
+        "language": "fr|en",
+        "scenes": "exactly four ordered objects {scene:1..4,videoId:string}"
+      },
+      "caller": "bridge requestRender -> emitHostRequest",
+      "native": "processHostRenderRequest verifies all four IDs equal actualCaptureVideoIds and progression is complete",
+      "progress": {
+        "requestId": "string",
+        "renderStatus": "rendering",
+        "progress": "integer 0..99; monotonic",
+        "message": "string"
+      },
+      "ready": {
+        "requestId": "string",
+        "renderStatus": "ready",
+        "videoId": "string",
+        "videoUri": "absolute private content URI",
+        "posterUri": "absolute URI|null",
+        "duration": "number|null",
+        "aspectRatio": "string|null",
+        "progress": 100
+      },
+      "error": {
+        "requestId": "string",
+        "renderStatus": "error",
+        "errorCode": "string|null",
+        "errorMessage": "<=300 chars"
+      },
+      "invariants": [
+        "ready is terminal for requestId.",
+        "Success requires verified Film.mp4 and private storage.",
+        "Failure preserves captures, answers and creationId for retry."
+      ]
+    },
+    "share.whatsapp|export.save": {
+      "status": "CURRENT_SOURCE_PROOF_WITH_RUNTIME_GAP",
+      "request": {
+        "requestId": "string",
+        "videoId": "string",
+        "language": "fr|en"
+      },
+      "callback": {
+        "requestId": "string",
+        "action": "share|save",
+        "videoId": "string",
+        "status": "pending|success|error",
+        "operationId": "string|null"
+      },
+      "native_rule": "Validate current private video ID, test entitlement/output reservation and validated network before starting explicit action.",
+      "qualification": "success means local hand-off/save callback only; it does not prove WhatsApp delivery or durable external receipt.",
+      "unknown_policy": "If chooser/process state is unknown, do not claim success or debit twice; requires operation journal decision."
+    },
+    "payment.request": {
+      "status": "TEST_ONLY_CONTRACT",
+      "request": {
+        "requestId": "string",
+        "pass": "express|pro",
+        "country": "string|null",
+        "language": "fr|en"
+      },
+      "callback": {
+        "requestId": "string",
+        "status": "success|error|cancelled",
+        "pass": "express|pro",
+        "testOnly": true
+      },
+      "native_rule": "Current path uses LocalTestEntitlementStore only.",
+      "production_rule": "Must be replaced by an approved provider/server contract or disabled; local success must never be labelled real payment."
+    },
+    "restore.session": {
+      "status": "CURRENT_SOURCE_PROOF_WITH_PROPOSED_FIELDS",
+      "current_fields": [
+        "protocolVersion",
+        "screenId",
+        "sceneIndex",
+        "templateId",
+        "uiStateJson",
+        "validatedCaptures",
+        "restoreLatestResult",
+        "videoUrl",
+        "videoId",
+        "renderStatus",
+        "responses"
+      ],
+      "proposed_fields": [
+        "creationId",
+        "operationId",
+        "lastKnownNetworkState"
+      ],
+      "validation": "Validate the whole snapshot before mutating live Web state; screen must be in RESTORABLE_SCREENS and captures ordered 1..4.",
+      "failure": "Keep checkpoint and present recoverable state; never silently reset to splash or sectors."
+    }
+  },
+  "state_machines": {
+    "capture": [
+      "idle",
+      "request_pending",
+      "native_camera",
+      "take_pending_review",
+      "accepted",
+      "cancelled",
+      "error"
+    ],
+    "render": [
+      "not_requested",
+      "pending",
+      "rendering",
+      "ready",
+      "error_preserved"
+    ],
+    "output": [
+      "available",
+      "pending",
+      "success",
+      "error",
+      "offline",
+      "unknown_hand_off"
+    ],
+    "test_payment": [
+      "not_requested",
+      "pending",
+      "success_local_test",
+      "error",
+      "cancelled"
+    ],
+    "identity_rule": "Result -> subscription -> country -> pass -> activation/error -> same result keeps creationId/videoId. Only explicit new-ad action starts a new creation."
+  },
+  "idempotency": {
+    "native": "hostCaptureRequest, hostRenderRequestId and action request slots are singletons; terminal responses are bounded (96 entries) and replayed by requestId.",
+    "web": "hostPending slots and bounded terminal response map reject conflicting duplicates.",
+    "retry": "New retry means new requestId; it does not erase the source session or change videoId.",
+    "not_proven": "Durable replay after process death, chooser result reconciliation and provider payment idempotency key.",
+    "decision": "Approve an operation journal before claiming exactly-once behaviour across process death."
+  },
+  "error_contract": [
+    {
+      "code": "PERMISSIONS_MISSING|CAMERA_INIT_FAILED|NO_CAMERA_FOUND",
+      "owner": "CameraX",
+      "action": "retain session; request/retry; no fake take",
+      "status": "SOURCE_PATH_NOT_DEVICE_VERIFIED"
+    },
+    {
+      "code": "RECORDING_ENCODE_ERROR|INCOMPLETE_RECORDING",
+      "owner": "capture validator",
+      "action": "discard invalid target only; retry same scene",
+      "status": "SOURCE_PATH_NOT_DEVICE_VERIFIED"
+    },
+    {
+      "code": "CAPTURE_SHA_MISMATCH|CROSS_SESSION_FILE_OWNERSHIP_VIOLATION|SYNTHETIC_SCENE_REJECTED",
+      "owner": "session/preflight",
+      "action": "do not render; preserve evidence",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY|EXPORT_*|POST_VERIFY",
+      "owner": "engine",
+      "action": "FAILED_PRESERVED; retry with same session",
+      "status": "RUNTIME_UNPROVEN"
+    },
+    {
+      "code": "offline",
+      "owner": "output boundary",
+      "action": "retain same result/videoId; no artificial success",
+      "status": "RUNTIME_UNPROVEN"
+    },
+    {
+      "code": "payment_unknown",
+      "owner": "future provider",
+      "action": "no local activation; reconcile explicitly",
+      "status": "REQUIRES_DESIGN_DECISION"
+    }
+  ],
+  "form_package_boundary": {
+    "web_input": "JSON map of string answers",
+    "mapper": "MockupResponseMapper.parseFromWebJson(jsonStr, sessionManager.templateId)",
+    "session": "SessionLifecycleManager.updateResponses",
+    "engine": "TemplateJobAssembler.validateResponses and package schema",
+    "gap": "Commerce T4 fin optionality must be decided before implementation.",
+    "status": "REQUIRES_DESIGN_DECISION"
+  },
+  "founder_decisions_required": [
+    "Approve explicit creationId in result, restore, commercial and output payloads.",
+    "Approve operation journal semantics for process death and unknown chooser/payment results.",
+    "Resolve Commerce T4 fin requiredness against the package schema.",
+    "Approve exact offline policy while preserving current creationId/videoId.",
+    "Approve that local Pass/payment remains isolated test-only.",
+    "Approve existing WebView #video as final surface or explicitly authorize a different player."
+  ],
+  "source_refs": {
+    "bridge": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+    "activity": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+    "session": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+    "result_html": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+    "result_js": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+    "result_css": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css"
+  }
+}

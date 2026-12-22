@@ -1,0 +1,219 @@
+{
+  "artifact": "53_FINAL_VIDEO_VIEWPORT_DESIGN.json",
+  "title": "Final MP4 insertion into existing V17 result viewport",
+  "schema_version": "1.0.0",
+  "status": "PROPOSAL_PENDING_FOUNDER_APPROVAL",
+  "mission": "Specify how a verified final MP4 reaches the existing result UI without replacing the existing camera, circular progress ring, result design or output controls.",
+  "evidence_rule": "DOM/source path is current source evidence; Android content URI playback, geometry and visual parity are NOT_VERIFIED until a device run.",
+  "dom_contract": {
+    "html": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+    "viewport": "#video-frame.video-frame",
+    "media": "#video",
+    "placeholder": "#render-placeholder",
+    "surrounding": [
+      "#result-screen",
+      "header",
+      "#title",
+      "#intro",
+      ".credits",
+      ".actions",
+      "#action-status"
+    ],
+    "rule": "Do not append a second video. Existing #video receives the private URI and becomes visible only after loadeddata.",
+    "controller": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+    "styles": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css"
+  },
+  "source_sequence": [
+    {
+      "step": 1,
+      "owner": "VitrineRenderEngine/Media3/PostRenderVerifier",
+      "event": "verified Film.mp4 exists",
+      "source": "VitrineRenderEngine.renderPackage",
+      "status": "ANDROID_DEVICE_UNPROVEN"
+    },
+    {
+      "step": 2,
+      "owner": "MainActivity",
+      "event": "record private result and make FileProvider content URI",
+      "source": "showFinalPlayer/privateContentUri",
+      "status": "SOURCE_PATH_RUNTIME_UNPROVEN"
+    },
+    {
+      "step": 3,
+      "owner": "MainActivity -> bridge",
+      "event": "VitrineNativeCallback.showFinalResult(JSON)",
+      "source": "showFinalPlayer",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    {
+      "step": 4,
+      "owner": "bridge",
+      "event": "validate videoId/URI/duration, sessionStorage, navigate resultat/index.html",
+      "source": "showFinalResult",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    {
+      "step": 5,
+      "owner": "resultat.js",
+      "event": "setState/setRenderResult -> video.src -> video.load",
+      "source": "setRenderResult",
+      "status": "CONTRACT_ONLY"
+    },
+    {
+      "step": 6,
+      "owner": "WebView media element",
+      "event": "loadeddata -> usable, intrinsic ratio, wrapper aspect ratio",
+      "source": "loadeddata handler",
+      "status": "ANDROID_DEVICE_UNPROVEN"
+    },
+    {
+      "step": 7,
+      "owner": "existing result design",
+      "event": "controls, credits, actions and header remain in DOM",
+      "source": "resultat/index.html/css",
+      "status": "CONTRACT_ONLY"
+    }
+  ],
+  "current_geometry": {
+    "frame": {
+      "selector": "#video-frame",
+      "width": "min(100%, 247px) in final rule; max-width 400px base",
+      "default_ratio": "9/16",
+      "max_height": "440px",
+      "border": "5px solid white",
+      "radius": "18px",
+      "overflow": "hidden",
+      "background": "#eef2f9",
+      "layout": "grid place-items center",
+      "source": "resultat.css final rules",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    "video": {
+      "selector": "#video",
+      "position": "absolute inset 0",
+      "size": "100% x 100%",
+      "object_fit": "contain",
+      "background": "#000",
+      "controls": "HTML controls, playsinline, metadata preload",
+      "status": "CURRENT_SOURCE_PROOF"
+    },
+    "profiles": [
+      {
+        "name": "short_portrait",
+        "source": "resultat.css max-width/max-height media rules",
+        "rule": "frame height-aware clamp; actions two columns; keep credits and frame visible"
+      },
+      {
+        "name": "short_landscape",
+        "source": "resultat.css landscape rule",
+        "rule": "frame first grid column; headings/credits/actions second column"
+      },
+      {
+        "name": "large_portrait",
+        "source": "resultat.css large portrait rule",
+        "rule": "flex column; frame may expand but preserves ratio"
+      },
+      {
+        "name": "wide/tablet",
+        "source": "resultat.css base/tablet rules",
+        "rule": "result shell remains bounded and centered"
+      }
+    ]
+  },
+  "ratio_rules": {
+    "priority": [
+      "video.videoWidth/video.videoHeight after loadeddata",
+      "verified RenderReport dimensions",
+      "declared aspectRatio only as cross-check"
+    ],
+    "fit": "contain",
+    "distortion": "Never set independent dimensions with fill; never crop user media.",
+    "unknown": "Keep 9/16 placeholder and loading/error state when intrinsic dimensions are unavailable; do not claim playable final video.",
+    "examples": "Guide/previsualisation example media must never populate final #video."
+  },
+  "measurement_proposal": {
+    "when": "After loadeddata and after orientation/inset/keyboard changes; reject stale videoId/requestId.",
+    "dom_measurements": [
+      "#video-frame.getBoundingClientRect()",
+      "#video-frame.clientWidth/clientHeight and clientLeft/clientTop",
+      "video.videoWidth/video.videoHeight",
+      "window.innerWidth/innerHeight/devicePixelRatio/scroll",
+      "visualViewport width/height/scale/offsets",
+      "computed object-fit, border, radius, overflow and safe-area styles"
+    ],
+    "record": {
+      "version": "integer",
+      "creationId": "UUID",
+      "videoId": "string",
+      "cssRect": "left/top/width/height",
+      "cssContentRect": "left/top/width/height",
+      "intrinsic": "width/height/ratio",
+      "viewport": "inner dimensions, DPR, visual scale, scroll",
+      "orientation": "portrait|landscape",
+      "safeAreaCss": "recorded values",
+      "measuredAtMs": "integer"
+    },
+    "record_status": "REQUIRES_DESIGN_DECISION",
+    "note": "Measurement record is proposed; no application code is changed by this mission."
+  },
+  "css_to_android_if_overlay_needed": {
+    "default": "No native overlay is needed for the current WebView final player; avoid conversion entirely unless a founder-approved overlay is required.",
+    "inputs_web": [
+      "CSS rect",
+      "CSS viewport",
+      "scroll/page offsets",
+      "visualViewport scale/offsets",
+      "safe-area values"
+    ],
+    "inputs_native": [
+      "WebView screen origin and physical size",
+      "display density",
+      "WindowInsets"
+    ],
+    "steps": [
+      "Measure after layout in the same WebView document.",
+      "Convert document/visual CSS coordinates to local CSS coordinates using measured scroll/visual viewport offsets.",
+      "Use measured scaleX=WebView physical width/CSS viewport width and scaleY=physical height/CSS viewport height; never assume 1 CSS px equals 1 Android px.",
+      "Convert to physical px, add WebView screen origin, and account for insets exactly once because safe-area CSS and WindowInsets are separate.",
+      "Convert physical px to dp only at the Android API boundary; round only at final output.",
+      "Re-measure after rotation/keyboard/insets; disable overlay when scale is non-uniform or error exceeds approved tolerance."
+    ],
+    "formula": "localPx=(cssRect - cssScrollOrigin)*measuredScale; screenPx=webViewScreenOrigin+localPx",
+    "tolerance": "UNKNOWN/REQUIRES_DESIGN_DECISION; no pixel tolerance or device matrix is approved.",
+    "status": "UNKNOWN_UNTIL_ANDROID_GEOMETRY_RUN"
+  },
+  "preserve_surfaces": [
+    "CameraXSceneRecorder and its single PreviewView owner",
+    "RenderProgressRingView and indeterminate -1 state",
+    "native VitrineMediaPlayer for scene review",
+    "result header/logo/back button, credits, share/save/restart actions",
+    "existing WebView #video controls and rounded frame"
+  ],
+  "native_overlay_warning": {
+    "finding": "MainActivity builds a final TextureView overlay, but current showFinalPlayer path hides overlays and calls WebView showFinalResult.",
+    "decision": "Do not activate it as a second final player without founder approval and a geometry run.",
+    "status": "NOT_VERIFIED/REQUIRES_DESIGN_DECISION"
+  },
+  "acceptance_plan_not_executed": [
+    "Real four-scene CameraX session with requestId/creationId/capture hashes.",
+    "Standard and layered render with Film.mp4, controle.json, RenderReport and hash.",
+    "Android result opened through content URI; loadeddata, intrinsic ratio and controls recorded.",
+    "Portrait, landscape, tablet, safe-area and keyboard DOM-to-screen measurements.",
+    "No example substitution; no header/action/ring/camera drift.",
+    "Process interruption, retry, offline result preservation and same identity through commercial loop."
+  ],
+  "open_decisions": [
+    "Approve the existing DOM result surface.",
+    "Decide whether any native overlay is necessary.",
+    "Approve geometry tolerance and Android device matrix if it is necessary.",
+    "Approve separation of test entitlement from any future production payment."
+  ],
+  "source_refs": [
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+    "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt"
+  ]
+}

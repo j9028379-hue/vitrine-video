@@ -1,0 +1,2140 @@
+{
+  "artifact": "51_V17_INTEGRATION_POINT_MAP.json",
+  "schema_version": "1.0.0",
+  "title": "Mission A — cartographie technique des points d’intégration V17",
+  "status": "ANALYSIS_ONLY_NOT_CONNECTED",
+  "audit": {
+    "date": "2026-11-25",
+    "branch": "arena/dd66abee-vitrine-video",
+    "head": "a80267d",
+    "base": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+    "checkout": "de07663069d6a987ed9a4df7dfd45bf8c16c9f3e"
+  },
+  "scope": [
+    "Documentation only: no Kotlin/Java/application JS/HTML/CSS/package/ZIP/media/production changes.",
+    "No APK, Android build, emulator/device, CameraX, WebView content URI playback, Media3 export, save, share, payment or deployment was executed.",
+    "Static class/method/route presence is not integration proof.",
+    "Use NOT_FOUND, NOT_VERIFIED, UNKNOWN and REQUIRES_DESIGN_DECISION instead of filling missing evidence."
+  ],
+  "evidence": {
+    "functional_plan": "Drive plan 1wrAPrTyWqviQWNuIgfQzwHOpbCcVvfoFapOiZq1RsBE; working reference, partially extracted by connector.",
+    "working_folder": "Drive folder 1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_; metadata says versioned work folder, not final approval.",
+    "capture_reference": "Drive file 1ebo97uf4-LiF1xlIH0VofmseIQap-uBZ returned 404 File not found; NOT_FOUND and not consulted.",
+    "preview": "http://127.0.0.1:4186/ -> /inspection/index.html; existing route smoke test 29/29 PASS.",
+    "catalog": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+    "recovery_docs": "docs/LOT17_ENGINEERING_RECOVERY/12_FUNCTIONAL_DEPENDENCY_MAP.json through 21_PACKAGE_TO_RESOURCE_DEPENDENCY_MAP.json"
+  },
+  "counts": {
+    "routes": 29,
+    "audio_mp3": 134,
+    "static_files": 431,
+    "physical_zip_packages": 11,
+    "application_template_ids": 19,
+    "pedagogical_mp4": 49,
+    "pedagogical_webm": 49
+  },
+  "entry_points": {
+    "activity": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: onCreate -> setupWebView",
+    "webview": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: setupWebView",
+    "asset_client": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt :: AssetWebViewClient",
+    "entry_url": "https://appassets.vitrinevideo.local/mockup/v17/etapes/index.html?ecran=langue&lang=fr",
+    "bridge_url": "https://appassets.vitrinevideo.local/mockup/v17/android-v17-bridge.js"
+  },
+  "route_map": [
+    {
+      "position": 1,
+      "id": "s-splash",
+      "title": "Splash / boot",
+      "sector": "—",
+      "mode": "B",
+      "dimensions": [
+        928,
+        761
+      ],
+      "path": "etapes/index.html?ecran=langue&lang=fr",
+      "qualification": "boot alias — V17 has no distinct splash",
+      "availability": "boot-alias",
+      "native_boundary": false,
+      "v17_bridge_id": "s-splash",
+      "live_controls": [],
+      "exits": [
+        "s-lang"
+      ],
+      "source_assets": [
+        "assets/images/logo.webp"
+      ],
+      "visible_assets": [
+        "assets/images/logo.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=langue&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "boot alias",
+        "event_boundary": "none; alias of s-lang",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ALIAS",
+        "note": "No distinct splash source exists in V17.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 2,
+      "id": "s-lang",
+      "title": "Langue",
+      "sector": "—",
+      "mode": "B",
+      "dimensions": [
+        928,
+        761
+      ],
+      "path": "etapes/index.html?ecran=langue&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-lang",
+      "live_controls": [
+        ".lang-card[data-lang=fr]",
+        ".lang-card[data-lang=en]",
+        "#lang-next"
+      ],
+      "exits": [
+        "s-intro"
+      ],
+      "source_assets": [
+        "assets/images/logo.webp"
+      ],
+      "visible_assets": [
+        "assets/images/logo.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=langue&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web language selection",
+        "event_boundary": "vitrine:etapes-action language|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Language selection and navigation remain WebView-owned.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 3,
+      "id": "s-intro",
+      "title": "Introduction",
+      "sector": "—",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1891
+      ],
+      "path": "etapes/index.html?ecran=accueil&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-intro",
+      "live_controls": [
+        "#intro-back",
+        "#pres-hot-audio",
+        "#pres-track",
+        "#pres-toggle",
+        "#pres-back",
+        "#pres-seek",
+        "#pres-fwd",
+        "#intro-next"
+      ],
+      "exits": [
+        "s-lang",
+        "s-sector"
+      ],
+      "source_assets": [
+        "assets/images/presentation-accueil.webp",
+        "assets/images/en/presentation-accueil-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/presentation-accueil.webp",
+        "assets/images/en/presentation-accueil-en.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=accueil&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web introduction and audio",
+        "event_boundary": "vitrine:etapes-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "The page has WebView audio controls; native playback is not device-proven.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 4,
+      "id": "s-sector",
+      "title": "Sélection du secteur",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "parcours/index.html?ecran=secteurs&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-sector",
+      "live_controls": [
+        "#sector-back",
+        "[data-sec=commerce]",
+        "[data-sec=beaute]",
+        "[data-sec=resto]"
+      ],
+      "exits": [
+        "s-intro",
+        "s-presentation-commerce",
+        "s-specialty",
+        "s-presentation-resto"
+      ],
+      "source_assets": [
+        "assets/images/secteurs.webp",
+        "assets/images/en/secteurs-en.webp",
+        "assets/images/commerce.webp",
+        "assets/images/coiffure.webp",
+        "assets/images/resto.webp"
+      ],
+      "visible_assets": [
+        "assets/images/commerce.webp",
+        "assets/images/coiffure.webp",
+        "assets/images/resto.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "parcours/index.html?ecran=secteurs&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web sector selection",
+        "event_boundary": "vitrine:parcours-action select|back",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Commerce, beauty and restoration selection is WebView state.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 5,
+      "id": "s-presentation-commerce",
+      "title": "Présentation Commerce",
+      "sector": "Commerce",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "presentations/index.html?ecran=commerce&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-commerce",
+      "live_controls": [
+        "#com-back",
+        "#com-pres-hot",
+        "#com-track",
+        "#com-toggle",
+        "#com-back10",
+        "#com-seek",
+        "#com-fwd10",
+        "#com-next"
+      ],
+      "exits": [
+        "s-sector",
+        "s-formats-commerce"
+      ],
+      "source_assets": [
+        "assets/images/presentation-commerce.webp",
+        "assets/images/en/presentation-commerce-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/presentation-commerce.webp",
+        "assets/images/en/presentation-commerce-en.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "presentations/index.html?ecran=commerce&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web commerce presentation/audio",
+        "event_boundary": "vitrine:presentation-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Static route and audio references do not prove device playback.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 6,
+      "id": "s-formats-commerce",
+      "title": "Formats Commerce",
+      "sector": "Commerce",
+      "mode": "B",
+      "dimensions": [
+        841,
+        1870
+      ],
+      "path": "formats/index.html?secteur=commerce&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-commerce",
+      "live_controls": [
+        "#com-formats-back",
+        "[data-format=t1]",
+        "[data-format=t2]",
+        "[data-format=t3]",
+        "[data-format=t4]"
+      ],
+      "exits": [
+        "s-presentation-commerce",
+        "s-montre"
+      ],
+      "source_assets": [
+        "assets/images/formats-commerce.webp",
+        "assets/images/adaptive-crops/commerce-1.webp",
+        "assets/images/adaptive-crops/commerce-2.webp",
+        "assets/images/adaptive-crops/commerce-3.webp",
+        "assets/images/adaptive-crops/commerce-4.webp"
+      ],
+      "visible_assets": [
+        "assets/images/adaptive-crops/commerce-1.webp",
+        "assets/images/adaptive-crops/commerce-2.webp",
+        "assets/images/adaptive-crops/commerce-3.webp",
+        "assets/images/adaptive-crops/commerce-4.webp"
+      ],
+      "divergences": [
+        "A-COM-FMT reste la référence de provenance ; le mode B affiche les quatre crops approuvés et garde t1 à t4."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "formats/index.html?secteur=commerce&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Template selection",
+        "event_boundary": "vitrine:formats-action select|back",
+        "native_call_or_none": "onTemplateSelected -> selectTemplate -> preload package",
+        "boundary": "PACKAGE_SELECTION",
+        "note": "The repository call is source-verified; package loading is not executed here.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 7,
+      "id": "s-presentation-resto",
+      "title": "Présentation Restauration",
+      "sector": "Restauration",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "presentations/index.html?ecran=restauration&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-resto",
+      "live_controls": [
+        "#resto-back",
+        "#resto-pres-hot",
+        "#resto-track",
+        "#resto-toggle",
+        "#resto-back10",
+        "#resto-seek",
+        "#resto-fwd10",
+        "#resto-next"
+      ],
+      "exits": [
+        "s-sector",
+        "s-formats-resto"
+      ],
+      "source_assets": [
+        "assets/images/presentation-resto.webp",
+        "assets/images/en/presentation-resto-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/presentation-resto.webp",
+        "assets/images/en/presentation-resto-en.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "presentations/index.html?ecran=restauration&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web restoration presentation/audio",
+        "event_boundary": "vitrine:presentation-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Static route and audio references do not prove device playback.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 8,
+      "id": "s-formats-resto",
+      "title": "Formats Restauration",
+      "sector": "Restauration",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "formats/index.html?secteur=restauration&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-resto",
+      "live_controls": [
+        "#resto-formats-back",
+        "[data-format=r1]",
+        "[data-format=r2]",
+        "[data-format=r3]",
+        "[data-format=r4]"
+      ],
+      "exits": [
+        "s-presentation-resto",
+        "s-montre"
+      ],
+      "source_assets": [
+        "assets/images/formats-resto.webp",
+        "assets/images/en/formats-resto-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/formats-resto.webp",
+        "assets/images/en/formats-resto-en.webp"
+      ],
+      "divergences": [
+        "Les quatre actions r1 à r4 restent live ; r4 est conservé et résout nativement vers RESTAURATION-T5."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "formats/index.html?secteur=restauration&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Template selection",
+        "event_boundary": "vitrine:formats-action select|back",
+        "native_call_or_none": "onTemplateSelected -> selectTemplate -> preload package",
+        "boundary": "PACKAGE_SELECTION",
+        "note": "Application IDs resolve to physical packages through the repository.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 9,
+      "id": "s-specialty",
+      "title": "Spécialité",
+      "sector": "Beauté",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1891
+      ],
+      "path": "parcours/index.html?ecran=specialites&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-specialty",
+      "live_controls": [
+        "#specialty-back",
+        "[data-specialty=coiffeur]",
+        "[data-specialty=coiffeuse]",
+        "[data-specialty=estheticienne]"
+      ],
+      "exits": [
+        "s-sector",
+        "s-presentation-beaute"
+      ],
+      "source_assets": [
+        "assets/images/choix-secteur-beaute.webp",
+        "assets/images/en/choix-secteur-beaute-en.webp",
+        "assets/images/adaptive-crops/specialty-coiffeur.webp",
+        "assets/images/adaptive-crops/specialty-coiffeuse.webp",
+        "assets/images/adaptive-crops/specialty-esth.webp"
+      ],
+      "visible_assets": [
+        "assets/images/adaptive-crops/specialty-coiffeur.webp",
+        "assets/images/adaptive-crops/specialty-coiffeuse.webp",
+        "assets/images/adaptive-crops/specialty-esth.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "parcours/index.html?ecran=specialites&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web beauty specialty selection",
+        "event_boundary": "vitrine:parcours-action select|back",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Specialty is state used by the Beauty package aliases.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 10,
+      "id": "s-presentation-beaute",
+      "title": "Présentation Beauté",
+      "sector": "Beauté",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "presentations/index.html?ecran=coiffeur&lang=fr",
+      "qualification": "paramétré — spécialité coiffeur par défaut",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-beaute",
+      "live_controls": [
+        "#beaute-pres-back",
+        "#beaute-pres-hot",
+        "#beaute-pres-track",
+        "#beaute-toggle",
+        "#beaute-back10",
+        "#beaute-seek",
+        "#beaute-fwd10",
+        "#beaute-pres-next"
+      ],
+      "exits": [
+        "s-specialty",
+        "s-formats-beaute"
+      ],
+      "source_assets": [
+        "assets/images/presentation-coiffeur.webp",
+        "assets/images/presentation-coiffeuse.webp",
+        "assets/images/presentation-esth.webp",
+        "assets/images/en/presentation-coiffeur-en.webp",
+        "assets/images/en/presentation-coiffeuse-en.webp",
+        "assets/images/en/presentation-esth-en.webp",
+        "assets/images/presentation-references/coiffeur-fr.webp",
+        "assets/images/presentation-references/coiffeuse-fr.webp",
+        "assets/images/presentation-references/estheticienne-fr.webp"
+      ],
+      "visible_assets": [
+        "assets/images/presentation-references/coiffeur-fr.webp",
+        "assets/images/presentation-references/coiffeuse-fr.webp",
+        "assets/images/presentation-references/estheticienne-fr.webp"
+      ],
+      "divergences": [
+        "Les posters de référence sélectionnés sont FR ; faute d’une référence EN sélectionnée correspondante, l’adaptive réutilise la composition choisie sans inventer d’asset."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "presentations/index.html?ecran=coiffeur&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Parameterized Web beauty presentation",
+        "event_boundary": "vitrine:presentation-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY_PARAMETERIZED",
+        "note": "One page family is parameterized by specialty.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 11,
+      "id": "s-formats-beaute",
+      "title": "Formats Beauté",
+      "sector": "Beauté",
+      "mode": "B",
+      "dimensions": [
+        830,
+        1894
+      ],
+      "path": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
+      "qualification": "paramétré — spécialité coiffeur par défaut",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-beaute",
+      "live_controls": [
+        "#beaute-fmt-back",
+        "[data-format=b1]",
+        "[data-format=b2]",
+        "[data-format=b4]",
+        "[data-beauty-audio-format]"
+      ],
+      "exits": [
+        "s-presentation-beaute",
+        "s-montre"
+      ],
+      "source_assets": [
+        "assets/images/formats-coiffeur.webp",
+        "assets/images/en/formats-coiffeur-en.webp",
+        "assets/images/formats-coiffeuse.webp",
+        "assets/images/en/formats-coiffeuse-en.webp",
+        "assets/images/formats-esth.webp",
+        "assets/images/en/formats-esth-en.webp",
+        "assets/images/adaptive-crops/beauty-1.webp",
+        "assets/images/adaptive-crops/beauty-2.webp",
+        "assets/images/adaptive-crops/beauty-3.webp",
+        "assets/images/adaptive-crops/hairdresser-work.webp",
+        "assets/images/adaptive-crops/hairdresser-salon.webp",
+        "assets/images/adaptive-crops/hairdresser-tour.webp",
+        "assets/images/adaptive-crops/esthetician-work.webp",
+        "assets/images/adaptive-crops/esthetician-salon.webp",
+        "assets/images/adaptive-crops/esthetician-tour.webp"
+      ],
+      "visible_assets": [
+        "assets/images/adaptive-crops/beauty-1.webp",
+        "assets/images/adaptive-crops/hairdresser-work.webp",
+        "assets/images/adaptive-crops/esthetician-work.webp"
+      ],
+      "divergences": [
+        "Les trois formats b1, b2 et b4 restent. Les banques guides manquantes coiffeuse/b2 et esthéticienne/b2 gardent les fallbacks déclarés ; aucune voix n’est inventée."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Beauty template selection",
+        "event_boundary": "vitrine:parcours-action select|back",
+        "native_call_or_none": "onTemplateSelected -> selectTemplate -> preload package",
+        "boundary": "PACKAGE_SELECTION",
+        "note": "Three Beauty families map to physical package archives.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 12,
+      "id": "s-montre",
+      "title": "Montre / aperçu modèle",
+      "sector": "Tous",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "index.html?format=t1&specialite=coiffeur&lang=fr",
+      "qualification": "direct shell",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-montre",
+      "live_controls": [
+        "#montre-back",
+        "#montre-hot",
+        "#montre-track",
+        "#montre-toggle",
+        "#montre-back10",
+        "#montre-seek",
+        "#montre-fwd10",
+        "#montre-next"
+      ],
+      "exits": [
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute",
+        "s-questions"
+      ],
+      "source_assets": [
+        "assets/images/montre.webp",
+        "assets/images/en/montre-en.webp",
+        "assets/images/adaptive-crops/montre-header.webp",
+        "assets/images/adaptive-crops/montre-presenter.webp"
+      ],
+      "visible_assets": [
+        "assets/images/montre.webp",
+        "assets/images/en/montre-en.webp"
+      ],
+      "divergences": [
+        "Montre est une seule composition proportionnelle 831×1893 ; les crops header/presenter restent des références techniques et ne sont pas composés en calques."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "index.html?format=t1&specialite=coiffeur&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web model preview/audio",
+        "event_boundary": "vitrine:montre-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_ONLY",
+        "note": "Model preview is not a capture and not the final result player.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 13,
+      "id": "s-questions",
+      "title": "Questions",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        null,
+        null
+      ],
+      "path": "suite/index.html?ecran=questions&format=t1&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-questions",
+      "live_controls": [
+        "#questions-back",
+        "#q-nom",
+        "#q-produit",
+        "#q-prix",
+        "#q-accroche",
+        "#q-promo",
+        "#q-fin",
+        "#q-quartier",
+        "#q-whatsapp",
+        "#questions-next"
+      ],
+      "exits": [
+        "s-montre",
+        "s-guide-intro"
+      ],
+      "source_assets": [
+        "assets/images/logo.webp"
+      ],
+      "visible_assets": [
+        "assets/images/logo.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "suite/index.html?ecran=questions&format=t1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web form with native persistence boundary",
+        "event_boundary": "vitrine:suite-action back|next",
+        "native_call_or_none": "saveResponses -> parseFromWebJson -> updateResponses",
+        "boundary": "FORM_PERSISTENCE",
+        "note": "Mapping is source-visible; live package validation is not run.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 14,
+      "id": "s-guide-intro",
+      "title": "Guide introductif",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        null,
+        null
+      ],
+      "path": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-guide-intro",
+      "live_controls": [
+        "#guide-intro-back",
+        "#guide-intro-next"
+      ],
+      "exits": [
+        "s-questions",
+        "s-capture"
+      ],
+      "source_assets": [
+        "assets/images/logo.webp"
+      ],
+      "visible_assets": [
+        "assets/images/logo.webp"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web capture instruction",
+        "event_boundary": "vitrine:avant-tournage-action back|next",
+        "native_call_or_none": "none",
+        "boundary": "WEB_GUIDE",
+        "note": "Guide is not the native camera surface.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 15,
+      "id": "s-film-intro",
+      "title": "Introduction au tournage",
+      "sector": "Tous",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
+      "qualification": "direct / natif ensuite",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-film-intro",
+      "live_controls": [
+        "#film-intro-back",
+        "#film-intro-start"
+      ],
+      "exits": [
+        "s-capture"
+      ],
+      "source_assets": [
+        "assets/images/scene-film-intro.webp",
+        "assets/images/en/scene-film-intro-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/scene-film-intro.webp",
+        "assets/images/en/scene-film-intro-en.webp"
+      ],
+      "divergences": [
+        "Écran pré-caméra conservé et adaptive, mais la route normale validée est guide → s-capture → CameraX ; MainActivity le restaure comme s-capture."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Pre-camera Web route",
+        "event_boundary": "vitrine:avant-tournage-action back|start",
+        "native_call_or_none": "camera.open -> processHostCameraRequest -> openSceneCamera",
+        "boundary": "ANDROID_CAMERA_ENTRY",
+        "note": "Request boundary is source-visible; CameraX is not device-validated.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 16,
+      "id": "s-capture",
+      "title": "Capture / guide de scène",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        null,
+        null
+      ],
+      "path": "scenes/guide.html?format=t1&scene=1&lang=fr",
+      "qualification": "Web guide only — CameraX unavailable in browser",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-capture",
+      "live_controls": [
+        "#flow-back",
+        "#guide-audio-toggle",
+        "#guide-audio-back",
+        "#guide-audio-seek",
+        "#guide-audio-forward",
+        "#flow-start",
+        "#flow-recap-btn",
+        "#flow-play",
+        "#flow-sound",
+        "#flow-pause",
+        "#flow-redo",
+        "#flow-next"
+      ],
+      "exits": [
+        "s-guide-intro",
+        "s-film-intro",
+        "s-loading",
+        "s-result"
+      ],
+      "source_assets": [
+        "assets/video/scenes",
+        "assets/audio"
+      ],
+      "visible_assets": [
+        "#capture-root"
+      ],
+      "divergences": [
+        "SCENE_VIDEO fournit uniquement un indice de guide navigateur ; l’enregistrement et la revue réels restent CameraX/contrats natifs."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "scenes/guide.html?format=t1&scene=1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web scene guide plus native camera/review",
+        "event_boundary": "vitrine:scene-action start-filming; vitrine:review-action retake|next-scene|editing",
+        "native_call_or_none": "CameraXSceneRecorder -> SessionLifecycleManager -> VitrineMediaPlayer",
+        "boundary": "ANDROID_CAMERA_AND_REVIEW",
+        "note": "Example guide media and the user take are separate sources.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 17,
+      "id": "s-loading",
+      "title": "Chargement",
+      "sector": "Tous",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "suite/index.html?ecran=chargement&format=t1&lang=fr",
+      "qualification": "overlay contract — no native progress in browser",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-loading",
+      "live_controls": [],
+      "exits": [
+        "s-result",
+        "s-no-network"
+      ],
+      "source_assets": [
+        "assets/images/video-loading.webp",
+        "assets/images/en/video-loading-en.webp"
+      ],
+      "visible_assets": [
+        "native render overlay"
+      ],
+      "divergences": [
+        "La progression et la vérification sont natives ; aucun pourcentage JS ou faux rendu n’est utilisé."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "suite/index.html?ecran=chargement&format=t1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Native render overlay alias",
+        "event_boundary": "render.prepare; receiveRender progress|ready|error",
+        "native_call_or_none": "processHostRenderRequest -> launchRealMontageRender -> RenderListener -> RenderProgressRingView",
+        "boundary": "ANDROID_MEDIA3_RENDER",
+        "note": "Existing ring must be fed only from actual render callbacks.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 18,
+      "id": "s-result",
+      "title": "Résultat",
+      "sector": "Tous",
+      "mode": "C",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "resultat/index.html?lang=fr",
+      "qualification": "native MP4 required — browser surface only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "live_controls": [
+        "#result-play",
+        "#credit-digit",
+        "#result-whatsapp",
+        "#result-save",
+        "#result-restart"
+      ],
+      "exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "source_assets": [
+        "assets/images/video-result.webp",
+        "assets/images/en/video-result-en.webp"
+      ],
+      "visible_assets": [
+        "assets/images/video-result.webp",
+        "assets/images/en/video-result-en.webp"
+      ],
+      "divergences": [
+        "Le crédit reste dynamique ; l’aperçu final réel appartient à l’overlay natif après rendu vérifié."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "resultat/index.html?lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Web final result surface",
+        "event_boundary": "vitrine:result-action share|save|restart|back",
+        "native_call_or_none": "showFinalPlayer -> showFinalResult -> resultat.js #video; output actions",
+        "boundary": "ANDROID_RESULT_AND_OUTPUT",
+        "note": "Existing WebView result DOM is the connected final path.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 19,
+      "id": "s-abonnement",
+      "title": "Abonnement",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "etapes/index.html?ecran=abonnement&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-abonnement",
+      "live_controls": [
+        "#abo-back",
+        "#abo-audio",
+        "#abo-track",
+        "#abo-toggle",
+        "#abo-back10",
+        "#abo-seek",
+        "#abo-fwd10",
+        "#abo-next",
+        "#abo-restart"
+      ],
+      "exits": [
+        "s-result",
+        "s-pays"
+      ],
+      "source_assets": [
+        "assets/images/abonnement.webp",
+        "assets/images/en/abonnement-en.webp"
+      ],
+      "visible_assets": [
+        "logo + live test-pass UI"
+      ],
+      "divergences": [
+        "Pass et paiement restent des simulations locales de test ; aucune entitlement commerciale n’est revendiquée."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=abonnement&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Commercial test route",
+        "event_boundary": "vitrine:etapes-action plans|next|back|restart|continue",
+        "native_call_or_none": "none",
+        "boundary": "TEST_ONLY_COMMERCIAL",
+        "note": "Not evidence of a real subscription or payment.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 20,
+      "id": "s-pays",
+      "title": "Pays",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "pays/index.html?lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-pays",
+      "live_controls": [
+        "#pays-back",
+        "#pays-NG",
+        "#pays-GH",
+        "#pays-BJ",
+        "#pays-BF",
+        "#pays-CI",
+        "#pays-NE",
+        "#pays-SN",
+        "#pays-TG",
+        "#pays-ML",
+        "#pays-CM",
+        "#pays-KE",
+        "#pays-RW",
+        "#pays-ZA",
+        "#pays-UG",
+        "#pays-TZ"
+      ],
+      "exits": [
+        "s-abonnement",
+        "s-abo-choix"
+      ],
+      "source_assets": [
+        "assets/images/pays.webp",
+        "assets/images/en/pays-en.webp"
+      ],
+      "visible_assets": [
+        "logo + 15 live country buttons"
+      ],
+      "divergences": [
+        "Les prix sont des valeurs de test locales liées au pays choisi, pas une tarification commerciale."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "pays/index.html?lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Commercial test country",
+        "event_boundary": "vitrine:pays-action select",
+        "native_call_or_none": "none",
+        "boundary": "TEST_ONLY_COMMERCIAL",
+        "note": "Country and prices are local test data.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 21,
+      "id": "s-abo-choix",
+      "title": "Choix de l’abonnement",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "pass/index.html?country=BJ&lang=fr",
+      "qualification": "alias → s-pass",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-pass",
+      "live_controls": [
+        "#ac-back",
+        "#ac-audio-express",
+        "#ac-track-express",
+        "#ac-toggle-express",
+        "#ac-back10-express",
+        "#ac-seek-express",
+        "#ac-fwd10-express",
+        "#ac-choose-express",
+        "#ac-audio-pro",
+        "#ac-track-pro",
+        "#ac-toggle-pro",
+        "#ac-back10-pro",
+        "#ac-seek-pro",
+        "#ac-fwd10-pro",
+        "#ac-choose-pro"
+      ],
+      "exits": [
+        "s-pays",
+        "s-payer",
+        "s-active-express",
+        "s-active-pro"
+      ],
+      "source_assets": [
+        "assets/images/abo-choix.webp",
+        "assets/images/en/abo-choix-en.webp"
+      ],
+      "visible_assets": [
+        "live Express/Pro cards"
+      ],
+      "divergences": [
+        "Le choix de Pass reste une simulation locale ; il ne démarre jamais un checkout réel."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "pass/index.html?country=BJ&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Alias to test Pass route",
+        "event_boundary": "vitrine:pass-action choose|back|restart",
+        "native_call_or_none": "payment.request -> LocalTestEntitlementStore",
+        "boundary": "TEST_ONLY_PAYMENT",
+        "note": "Alias of s-pass; no commercial activation is proven.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 22,
+      "id": "s-payer",
+      "title": "Paiement",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "pass/index.html?country=BJ&lang=fr",
+      "qualification": "alias → s-pass; no checkout",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-pass",
+      "live_controls": [
+        "#pay-now",
+        "#pay-later"
+      ],
+      "exits": [
+        "s-abo-choix",
+        "s-active-express",
+        "s-active-pro",
+        "s-echec"
+      ],
+      "source_assets": [
+        "assets/images/payer.webp",
+        "assets/images/en/payer-en.webp"
+      ],
+      "visible_assets": [
+        "live simulation UI"
+      ],
+      "divergences": [
+        "pay-now/pay-later restent les actions de la simulation et sont interceptées par le bridge Android."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "pass/index.html?country=BJ&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Alias to test payment route",
+        "event_boundary": "vitrine:pass-action pay-now|pay-later",
+        "native_call_or_none": "payment.request -> LocalTestEntitlementStore",
+        "boundary": "TEST_ONLY_PAYMENT",
+        "note": "No card, provider, server entitlement or checkout is present.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 23,
+      "id": "s-active-express",
+      "title": "Activation Express",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "etapes/index.html?ecran=actif-express&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-active-express",
+      "live_controls": [
+        "#active-mes-pubs"
+      ],
+      "exits": [
+        "s-result-express"
+      ],
+      "source_assets": [
+        "assets/images/active-express.webp",
+        "assets/images/en/active-express-en.webp"
+      ],
+      "visible_assets": [
+        "live test activation UI"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=actif-express&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Test activation confirmation",
+        "event_boundary": "receivePayment success -> route",
+        "native_call_or_none": "LocalTestEntitlementStore snapshot",
+        "boundary": "TEST_ONLY_ACTIVATION",
+        "note": "Activation is local candidate/test state.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 24,
+      "id": "s-active-pro",
+      "title": "Activation Pro",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "etapes/index.html?ecran=actif-pro&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-active-pro",
+      "live_controls": [
+        "#active-mes-pubs-pro"
+      ],
+      "exits": [
+        "s-result-pro"
+      ],
+      "source_assets": [
+        "assets/images/active-pro.webp",
+        "assets/images/en/active-pro-en.webp"
+      ],
+      "visible_assets": [
+        "live test activation UI"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=actif-pro&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Test activation confirmation",
+        "event_boundary": "receivePayment success -> route",
+        "native_call_or_none": "LocalTestEntitlementStore snapshot",
+        "boundary": "TEST_ONLY_ACTIVATION",
+        "note": "Activation is local candidate/test state.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 25,
+      "id": "s-echec",
+      "title": "Échec",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "suite/index.html?ecran=echec&format=t1&lang=fr",
+      "qualification": "direct / restore gap",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-echec",
+      "live_controls": [
+        "#echec-retry",
+        "#echec-video"
+      ],
+      "exits": [
+        "s-abonnement",
+        "s-result"
+      ],
+      "source_assets": [
+        "assets/images/echec.webp",
+        "assets/images/en/echec-en.webp"
+      ],
+      "visible_assets": [
+        "live retry UI"
+      ],
+      "divergences": [
+        "Échec non destructif : réponses, prises et session sont conservées."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "suite/index.html?ecran=echec&format=t1&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Error recovery route",
+        "event_boundary": "vitrine:suite-action retry|continue|back",
+        "native_call_or_none": "dispatchRoute; native failed render preserves session",
+        "boundary": "ERROR_RECOVERY",
+        "note": "Route-level Android recovery is not device-proven.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 26,
+      "id": "s-result-express",
+      "title": "Résultat Express",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "resultat/index.html?mode=express&lang=fr",
+      "qualification": "alias → s-result",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "live_controls": [
+        "#resx-play",
+        "#resx-whatsapp",
+        "#resx-restart",
+        "#vitrine-save-express"
+      ],
+      "exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "source_assets": [
+        "assets/images/result-express.webp",
+        "assets/images/en/result-express-en.webp"
+      ],
+      "visible_assets": [
+        "private native preview + live actions"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "resultat/index.html?mode=express&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Alias to result with test mode",
+        "event_boundary": "vitrine:result-action share|save|restart|back",
+        "native_call_or_none": "same s-result path; mode=express labels",
+        "boundary": "ALIAS_TEST_RESULT",
+        "note": "No distinct native video path exists.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 27,
+      "id": "s-result-pro",
+      "title": "Résultat Pro",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "resultat/index.html?mode=pro&lang=fr",
+      "qualification": "alias → s-result",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "live_controls": [
+        "#resx-play-pro",
+        "#resx-whatsapp-pro",
+        "#resx-restart-pro",
+        "#vitrine-save-pro"
+      ],
+      "exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "source_assets": [
+        "assets/images/result-pro.webp",
+        "assets/images/en/result-pro-en.webp"
+      ],
+      "visible_assets": [
+        "private native preview + live actions"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "resultat/index.html?mode=pro&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Alias to result with test mode",
+        "event_boundary": "vitrine:result-action share|save|restart|back",
+        "native_call_or_none": "same s-result path; mode=pro labels",
+        "boundary": "ALIAS_TEST_RESULT",
+        "note": "No distinct native video path exists.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 28,
+      "id": "s-fin-abo",
+      "title": "Fin d’abonnement",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "etapes/index.html?ecran=expire&lang=fr",
+      "qualification": "adapted → s-expire",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-expire",
+      "live_controls": [
+        "#finabo-whatsapp",
+        "#finabo-abo",
+        "#finabo-save",
+        "#finabo-restart"
+      ],
+      "exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "source_assets": [
+        "assets/images/fin-abo.webp",
+        "assets/images/en/fin-abo-en.webp"
+      ],
+      "visible_assets": [
+        "live private-output actions"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=expire&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Alias to test expiration route",
+        "event_boundary": "vitrine:etapes-action plans|restart|continue",
+        "native_call_or_none": "LocalTestEntitlementStore guard",
+        "boundary": "TEST_ONLY_EXPIRATION",
+        "note": "Expiration is simulated locally.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    },
+    {
+      "position": 29,
+      "id": "s-no-network",
+      "title": "Absence de réseau",
+      "sector": "Tous",
+      "mode": "B",
+      "dimensions": [
+        831,
+        1893
+      ],
+      "path": "etapes/index.html?ecran=hors-ligne&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-no-network",
+      "live_controls": [
+        "#nn-retry"
+      ],
+      "exits": [
+        "s-result",
+        "s-abonnement"
+      ],
+      "source_assets": [
+        "assets/images/no-network.webp",
+        "assets/images/en/no-network-en.webp"
+      ],
+      "visible_assets": [
+        "live network-error UI"
+      ],
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "direct_access": "etapes/index.html?ecran=hors-ligne&lang=fr",
+      "missing_resources": [],
+      "integration": {
+        "role": "Network error/test route",
+        "event_boundary": "vitrine:etapes-action retry",
+        "native_call_or_none": "hasValidatedNetwork guards output; no remote retry service",
+        "boundary": "NETWORK_RECOVERY_GAP",
+        "note": "Same result identity through a real outage is not demonstrated.",
+        "source_evidence": [
+          "screen-catalog.json",
+          "android-v17-bridge.js",
+          "MainActivity.kt"
+        ],
+        "runtime_qualification": "Static presence is not Android execution proof."
+      }
+    }
+  ],
+  "call_graph": {
+    "nodes": [
+      {
+        "id": "preview.root",
+        "kind": "preview",
+        "source": "tools/serve_lot17_preview.py",
+        "symbol": "root -> /inspection/index.html",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Browser inspection only; no native interface."
+      },
+      {
+        "id": "android.activity",
+        "kind": "android_activity",
+        "source": "MainActivity.kt",
+        "symbol": "onCreate/setupWebView",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Creates WebView, CameraX, review, render and output owners."
+      },
+      {
+        "id": "web.asset_client",
+        "kind": "asset_transport",
+        "source": "AssetWebRequestHandler.kt",
+        "symbol": "AssetWebViewClient",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Serves the official mockup/v17 tree over appassets host."
+      },
+      {
+        "id": "web.bridge",
+        "kind": "js_adapter",
+        "source": "android-v17-bridge.js",
+        "symbol": "emitHostRequest/dispatchRoute",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Protocol version 1 page/native adapter."
+      },
+      {
+        "id": "native.js",
+        "kind": "js_interface",
+        "source": "MainActivity.kt",
+        "symbol": "VitrineJsBridge.handleHostRequest",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Main-thread dispatch to native handlers."
+      },
+      {
+        "id": "native.camera",
+        "kind": "camerax",
+        "source": "CameraXSceneRecorder.kt",
+        "symbol": "bindPreview/startRecording",
+        "status": "ANDROID_DEVICE_UNPROVEN",
+        "note": "Existing single real capture owner."
+      },
+      {
+        "id": "native.review",
+        "kind": "media3_review",
+        "source": "VitrineMediaPlayer.kt",
+        "symbol": "playFile",
+        "status": "ANDROID_DEVICE_UNPROVEN",
+        "note": "Existing native scene review owner."
+      },
+      {
+        "id": "native.session",
+        "kind": "session",
+        "source": "SessionLifecycleManager.kt",
+        "symbol": "buildVerifiedRenderInputs/onRenderSucceededAndVerified",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Owns creationId, takes, answers and checkpoints."
+      },
+      {
+        "id": "engine.package",
+        "kind": "package_loader",
+        "source": "TemplatePackageRepository.kt",
+        "symbol": "ensureLoaded",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "19 IDs resolve to 11 physical ZIPs."
+      },
+      {
+        "id": "engine.render",
+        "kind": "render_engine",
+        "source": "VitrineRenderEngine.kt",
+        "symbol": "renderPackage",
+        "status": "ANDROID_DEVICE_UNPROVEN",
+        "note": "Assembly, preflight, Media3 and post-verification."
+      },
+      {
+        "id": "native.progress",
+        "kind": "progress_ring",
+        "source": "MainActivity.kt / RenderProgressRingView.kt",
+        "symbol": "RenderListener.onProgress -> setProgress",
+        "status": "ANDROID_DEVICE_UNPROVEN",
+        "note": "Existing ring; indeterminate state supported."
+      },
+      {
+        "id": "web.result",
+        "kind": "result_dom",
+        "source": "resultat/index.html",
+        "symbol": " #video-frame/#video",
+        "status": "CONTRACT_ONLY",
+        "note": "Existing final WebView viewport."
+      },
+      {
+        "id": "web.result_controller",
+        "kind": "result_controller",
+        "source": "resultat.js",
+        "symbol": "setState/setRenderResult",
+        "status": "CONTRACT_ONLY",
+        "note": "URI validation, loadeddata and intrinsic ratio."
+      },
+      {
+        "id": "native.output",
+        "kind": "output_boundary",
+        "source": "MainActivity.kt",
+        "symbol": "save/share handlers",
+        "status": "ANDROID_DEVICE_UNPROVEN",
+        "note": "Explicit output operations; chooser is not delivery proof."
+      },
+      {
+        "id": "native.test_payment",
+        "kind": "test_ledger",
+        "source": "LocalTestEntitlementStore.kt",
+        "symbol": "activatePass/beginOutput",
+        "status": "CONTRACT_ONLY",
+        "note": "Candidate/test simulation only."
+      }
+    ],
+    "edges": [
+      {
+        "from": "preview.root",
+        "to": "web.asset_client",
+        "event": "not an Android call",
+        "data": "inspection browser root",
+        "gate": "preview-only",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Separate from Android ENTRY_URL."
+      },
+      {
+        "from": "android.activity",
+        "to": "web.asset_client",
+        "event": "loadUrl(ENTRY_URL)",
+        "data": "official appassets URL",
+        "gate": "host/path allowlist",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "web.asset_client",
+        "to": "web.bridge",
+        "event": "onPageFinished injection",
+        "data": "android-v17-bridge.js",
+        "gate": "inject once per document",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "web.bridge",
+        "to": "native.js",
+        "event": "handleHostRequest",
+        "data": "version=1/action/payload",
+        "gate": "validate action and payload",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "web.bridge",
+        "to": "native.js",
+        "event": "saveResponses",
+        "data": "JSON answer map",
+        "gate": "mapper and session validation",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "native.js",
+        "to": "native.camera",
+        "event": "camera.open",
+        "data": "requestId + scene",
+        "gate": "progression and singleton request",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "CameraX run remains unproven."
+      },
+      {
+        "from": "native.camera",
+        "to": "native.session",
+        "event": "recording completion",
+        "data": "take file/hash/metadata",
+        "gate": "source/file/scene validation",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "native.session",
+        "to": "native.review",
+        "event": "accepted take",
+        "data": "session-scoped MP4",
+        "gate": "merchant review and accept",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Native playback remains unproven."
+      },
+      {
+        "from": "web.bridge",
+        "to": "native.js",
+        "event": "render.prepare",
+        "data": "four ordered video IDs",
+        "gate": "must equal actualCaptureVideoIds",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "native.session",
+        "to": "engine.package",
+        "event": "ensureLoaded",
+        "data": "template ID",
+        "gate": "catalogue/repository mapping",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "native.session",
+        "to": "engine.render",
+        "event": "renderPackage",
+        "data": "verified responses and descriptors",
+        "gate": "job/preflight gates",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Media3 execution remains unproven."
+      },
+      {
+        "from": "engine.render",
+        "to": "native.progress",
+        "event": "onProgress",
+        "data": "percent 0..99",
+        "gate": "monotonic ring update",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "engine.render",
+        "to": "native.session",
+        "event": "onCompleted/onFailed",
+        "data": "verified MP4 or structured error",
+        "gate": "close only after verification",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "engine.render",
+        "to": "web.result_controller",
+        "event": "showFinalResult",
+        "data": "private URI + videoId",
+        "gate": "URI/id/duration validation",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "web.result_controller",
+        "to": "web.result",
+        "event": "setRenderResult",
+        "data": "video.src content URI",
+        "gate": "loadeddata before usable",
+        "status": "CONTRACT_ONLY",
+        "note": "WebView playback not observed on device."
+      },
+      {
+        "from": "web.result",
+        "to": "native.output",
+        "event": "result-action share/save",
+        "data": "current videoId",
+        "gate": "explicit action + guards",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Save/share execution remains unproven."
+      },
+      {
+        "from": "web.bridge",
+        "to": "native.test_payment",
+        "event": "payment.request",
+        "data": "pass/country/requestId",
+        "gate": "test ledger only",
+        "status": "CONTRACT_ONLY",
+        "note": "No real payment."
+      }
+    ],
+    "refs": {
+      "entry": {
+        "activity": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: onCreate -> setupWebView",
+        "webview": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: setupWebView",
+        "asset_client": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt :: AssetWebViewClient",
+        "entry_url": "https://appassets.vitrinevideo.local/mockup/v17/etapes/index.html?ecran=langue&lang=fr",
+        "bridge_url": "https://appassets.vitrinevideo.local/mockup/v17/android-v17-bridge.js"
+      },
+      "web_bridge": {
+        "route_dispatch": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js :: dispatchRoute",
+        "request_capture": ".../android-v17-bridge.js :: requestCapture/receiveCapture",
+        "request_render": ".../android-v17-bridge.js :: requestRender/receiveRender",
+        "output_payment": ".../android-v17-bridge.js :: receiveAction/receivePayment",
+        "restore": ".../android-v17-bridge.js :: restoreSessionUi/showFinalResult",
+        "public_api": ".../android-v17-bridge.js :: window.vitrineParcours and window.VitrineNativeCallback"
+      },
+      "native": {
+        "host_dispatch": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: processHostRequest and handlers",
+        "camera": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt :: bindPreview/startRecording",
+        "review": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt :: playFile",
+        "render": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: launchRealMontageRender",
+        "final": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: showFinalPlayer/privateContentUri",
+        "output": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: requestVideoSaveForHost/requestVideoShareForHost",
+        "js_bridge": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt :: VitrineJsBridge"
+      },
+      "session": {
+        "identity": ".../flow/SessionLifecycleManager.kt :: creationId and progression",
+        "verified_inputs": ".../flow/SessionLifecycleManager.kt :: buildVerifiedRenderInputs",
+        "success_failure": ".../flow/SessionLifecycleManager.kt :: onRenderSucceededAndVerified/onRenderFailed",
+        "ui_checkpoint": ".../flow/V10UiCheckpointStore.kt",
+        "latest_video": ".../flow/LatestPrivateVideoStore.kt"
+      },
+      "engine": {
+        "package": ".../flow/TemplatePackageRepository.kt :: ensureLoaded",
+        "assembly": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt :: assemble",
+        "interpreter": ".../interpreter/UniversalJsonInterpreter.kt :: parsePartitionJson",
+        "preflight": ".../timeline/PreFlightValidator.kt :: validate",
+        "media3": ".../export/Media3RenderPipeline.kt :: execute",
+        "verify": ".../export/PostRenderVerifier.kt :: verifyAndBuildReport",
+        "orchestrator": ".../api/VitrineRenderEngine.kt :: renderPackage"
+      }
+    }
+  },
+  "package_form_media": {
+    "physical_packages": 11,
+    "application_ids": 19,
+    "beauty_aliases": "Beauty T1/T2/T4 specialty IDs resolve to one physical archive per family; do not count aliases as archives.",
+    "form_path": "Web JSON -> MockupResponseMapper.parseFromWebJson -> SessionLifecycleManager.updateResponses -> TemplateJobAssembler.validateResponses.",
+    "form_gap": {
+      "status": "REQUIRES_DESIGN_DECISION",
+      "finding": "Commerce T4 fin optionality in mapper intent must be reconciled with package schema requiredness before connection."
+    },
+    "media": "134 MP3, 49 MP4 and 49 WebM are static/pedagogical assets; none is a user capture or proof of Android playback.",
+    "capture_media": "CameraX takes are private, session-scoped and may enter render only through validated descriptors."
+  },
+  "identity_persistence": {
+    "creation_id": "SessionLifecycleManager owns creationId; responses, accepted takes, checkpoints and final private path are session-scoped.",
+    "capture_id": "capture identity includes creation/session, scene and hash; native checks expected capture IDs before render.",
+    "final_id": "outputVideoId is derived from the private final file/session and is echoed to the result/output contract.",
+    "private_final": "filesDir/vitrine_exports/<creationId>/Film.mp4 plus LatestPrivateVideoStore pointer.",
+    "success": "Media3 success + PostRenderVerifier + durable private file -> onRenderSucceededAndVerified.",
+    "failure": "onRenderFailed preserves answers/takes/session for retry.",
+    "retake": "Only the selected scene is invalidated; other accepted scenes and creationId remain.",
+    "unproven": "Process death, rotation, FileProvider readback and durable in-flight operation recovery are NOT_VERIFIED/UNKNOWN."
+  },
+  "commercial_network_idempotency": {
+    "payment": "payment.request reaches LocalTestEntitlementStore only; TEST_ONLY, not real payment.",
+    "share": "Generic chooser hand-off; delivery to WhatsApp/recipient is not claimed.",
+    "save": "Explicit save path guarded by current video identity and validated network; Android MediaStore/readback unproven.",
+    "request_id": "Web/native correlate requests and replay bounded terminal responses; process-death persistence is UNKNOWN.",
+    "identity_invariant": "Same creationId/videoId from result through country/pass/activation/error; only explicit new-ad action starts a new creation.",
+    "offline_gap": "REQUIRES_DESIGN_DECISION for offline output and unknown payment/chooser outcomes."
+  },
+  "final_video_path": {
+    "surface": "Existing resultat/index.html #video-frame/#video; no new element proposed.",
+    "sequence": "render verified -> MainActivity.showFinalPlayer -> VitrineNativeCallback.showFinalResult -> bridge sessionStorage -> resultat.js.setRenderResult -> #video.src -> loadeddata -> intrinsic ratio.",
+    "fit": "Existing object-fit:contain; preserve ratio, header, credits, actions, CameraX player and circular progress ring.",
+    "native_final_overlay": "MainActivity constructs a TextureView overlay, but current showFinalPlayer path hands off to WebView; activation as second final player is NOT_VERIFIED/REQUIRES_DESIGN_DECISION.",
+    "design": "See 53_FINAL_VIDEO_VIEWPORT_DESIGN.json."
+  },
+  "known_gaps": [
+    {
+      "id": "G-01",
+      "status": "REQUIRES_DESIGN_DECISION",
+      "finding": "Commerce T4 fin requiredness."
+    },
+    {
+      "id": "G-02",
+      "status": "NOT_VERIFIED",
+      "finding": "Android content:// playback, loadeddata and intrinsic ratio."
+    },
+    {
+      "id": "G-03",
+      "status": "NOT_VERIFIED",
+      "finding": "CameraX permission/finalization/microphone/portrait geometry."
+    },
+    {
+      "id": "G-04",
+      "status": "NOT_VERIFIED",
+      "finding": "Media3 standard/layered export, codec, post-verifier and actual ring progress."
+    },
+    {
+      "id": "G-05",
+      "status": "NOT_VERIFIED",
+      "finding": "FileProvider, MediaStore, chooser and readback."
+    },
+    {
+      "id": "G-06",
+      "status": "PRODUCTION_UNPROVEN",
+      "finding": "Payment, server entitlement, deployment and external delivery."
+    },
+    {
+      "id": "G-07",
+      "status": "NOT_FOUND",
+      "finding": "Exact supplied capture reference is Drive 404 and not consulted."
+    },
+    {
+      "id": "G-08",
+      "status": "UNKNOWN",
+      "finding": "Founder-approved geometry tolerance/device matrix and any native overlay need."
+    }
+  ],
+  "deliverables": [
+    "52_V17_WEB_ANDROID_CONTRACT_PROPOSAL.json",
+    "53_FINAL_VIDEO_VIEWPORT_DESIGN.json",
+    "54_V17_INTEGRATION_ARCHITECTURE_REPORT.md",
+    "55_INTEGRATION_APPROVAL_MATRIX.csv"
+  ]
+}
