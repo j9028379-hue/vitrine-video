@@ -130,7 +130,21 @@ class GlobalMusicCatalog private constructor(
     fun materialize(context: Context, track: Track, workDir: File, runId: String, requiredDurationSec: Double, fallbackAssetRoot: File? = null): Pair<ApprovedTrack, File> {
         val remainder = runId.hashCode() % track.versions.size
         val versionIndex = (remainder + track.versions.size) % track.versions.size
-        val version = track.versions[versionIndex]
+        return materialize(context, track, track.versions[versionIndex], workDir, requiredDurationSec, fallbackAssetRoot)
+    }
+
+    /** Materializes the exact catalog version selected by MusicCatalogueRegistry. */
+    fun materialize(
+        context: Context,
+        track: Track,
+        version: Version,
+        workDir: File,
+        requiredDurationSec: Double,
+        fallbackAssetRoot: File? = null
+    ): Pair<ApprovedTrack, File> {
+        require(track.versions.any { it.sha256.equals(version.sha256, ignoreCase = true) }) {
+            "Version musicale absente du morceau ${track.stableId}"
+        }
         require(requiredDurationSec.isFinite() && requiredDurationSec > 0.0 && version.playableDurationSec + 0.001 >= requiredDurationSec) {
             "Durée audio disponible insuffisante pour ${track.title}: ${version.playableDurationSec}s < ${requiredDurationSec}s"
         }

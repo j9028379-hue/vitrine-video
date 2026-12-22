@@ -1,5 +1,6 @@
 package com.vitrinevideo.engine.api
 
+import com.vitrinevideo.engine.interpreter.RenderRotationMetadata
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -23,7 +24,8 @@ data class RenderResult(
     val outputPath: String,
     val sha256: String,
     val musicId: Int?,
-    val musicCredit: String?
+    val musicCredit: String?,
+    val rotationMetadata: RenderRotationMetadata? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("status", status)
@@ -35,6 +37,7 @@ data class RenderResult(
         put("sha256", sha256)
         if (musicId != null) put("music_id", musicId)
         if (musicCredit != null) put("music_credit", musicCredit)
+        rotationMetadata?.let { put("rotation", it.toJson()) }
     }
 
     /**

@@ -430,6 +430,7 @@ object RealSessionGuard {
                 rotation = take.rotation,
                 audioPresent = take.audioPresent,
                 sha256 = take.sha256.lowercase(),
+                videoId = "capture-${sessionId}-${sc.id}-${take.sha256.take(16)}",
                 recordingStatus = SceneRecordingStatus.COMPLETED,
                 validatedByMerchant = true,
                 recordedAtEpochMs = take.recordedAtEpochMs

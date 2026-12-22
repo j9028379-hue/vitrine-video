@@ -33,6 +33,15 @@ object TemplatePackageRepository {
     /** Resolves the APK asset through the same registry used by ensureLoaded. */
     internal fun packageAssetPath(templateId: String): String? = supported[templateId]?.path
 
+    /** Loads every distinct real package once for the universal montage inventory. */
+    @Synchronized
+    fun ensureAllRotationPackages(context: Context): List<LoadedTemplatePackage> =
+        supported.entries
+            .groupBy { (_, asset) -> asset.packageId }
+            .toList()
+            .sortedBy { (packageId, _) -> packageId }
+            .map { (_, aliases) -> ensureLoaded(context, aliases.first().key) }
+
     @Synchronized
     fun ensureLoaded(context: Context, templateId: String): LoadedTemplatePackage {
         val asset = supported[templateId] ?: throw IllegalArgumentException("Gabarit non pris en charge: $templateId")

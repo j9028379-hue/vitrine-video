@@ -1717,6 +1717,10 @@ class MainActivity : AppCompatActivity() {
                 val outDir = File(File(activityFilesDir, "vitrine_exports"), renderSessionId)
                     .apply { mkdirs() }
                 val rotationDb = File(activityFilesDir, "vitrine_music_rotation.db")
+                // The coordinator scans only verified real packages. This does not add a UI
+                // choice; it supplies the founder-locked source inventory and lets the engine
+                // return an explicit 12-profile coverage block when the inventory is short.
+                val rotationPackages = TemplatePackageRepository.ensureAllRotationPackages(applicationContext)
 
                 val engine = VitrineRenderEngine(applicationContext).also { renderEngine = it }
                 val outcome = engine.renderPackage(
@@ -1729,6 +1733,9 @@ class MainActivity : AppCompatActivity() {
                     visitedScreens = (1..12).toList(),
                     rejectedPreviousSessionIds = verifiedInputs.rejectedPreviousSessionIds,
                     rejectedPreviousCaptureSha256s = verifiedInputs.rejectedPreviousCaptureSha256s,
+                    targetTemplateId = selectedTemplate,
+                    requestId = hostRequestId ?: UUID.randomUUID().toString(),
+                    rotationPackages = rotationPackages,
                     listener = object : RenderListener {
                         override fun onProgress(progress: RenderProgress) {
                             // The engine's stage text is diagnostic; the merchant gets
@@ -2382,12 +2389,22 @@ class MainActivity : AppCompatActivity() {
         val operationId = UUID.randomUUID().toString()
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
+        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
             hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("no_credit")
             return
         }
+        if (reservation.status != "accepted") {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
+            notifyWebOutputResult("failed")
+            return
+        }
+        // Acceptance is the debit boundary. Reflect the new balance before any chooser or
+        // destination is opened; later delivery callbacks are bookkeeping only.
+        refreshFinalCreditLabel()
+        notifyWebEntitlements()
+        recordLocalEvent("output.accepted", operationId)
         if (!hasValidatedNetwork()) {
             localTestEntitlements.finishOperation(operationId, success = false)
             hostRequest?.let { sendHostActionResponse(it, "error") }
@@ -2530,12 +2547,22 @@ class MainActivity : AppCompatActivity() {
         val operationId = UUID.randomUUID().toString()
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
+        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
             hostRequest?.let { sendHostActionResponse(it, "error") }
             notifyWebOutputResult("no_credit")
             return
         }
+        if (reservation.status != "accepted") {
+            hostRequest?.let { sendHostActionResponse(it, "error") }
+            notifyWebOutputResult("failed")
+            return
+        }
+        // Acceptance is the debit boundary. Reflect the new balance before any chooser or
+        // destination is opened; later delivery callbacks are bookkeeping only.
+        refreshFinalCreditLabel()
+        notifyWebEntitlements()
+        recordLocalEvent("output.accepted", operationId)
         if (!hasValidatedNetwork()) {
             localTestEntitlements.finishOperation(operationId, success = false)
             hostRequest?.let { sendHostActionResponse(it, "error") }

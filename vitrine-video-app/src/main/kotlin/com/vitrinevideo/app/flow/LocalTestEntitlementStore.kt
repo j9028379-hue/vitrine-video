@@ -135,7 +135,51 @@ class LocalTestEntitlementStore(
         return Reservation("reserved", source)
     }
 
-    /** Idempotent completion. Failed/canceled operations release their reservation at no cost. */
+    /**
+     * Atomically accepts the first Share/Save action before opening a chooser or delivering
+     * bytes. The videoId becomes unlocked immediately, so later actions are free and a
+     * process death cannot debit twice. TEST_ONLY passes are tracked in the same ledger.
+     */
+    @Synchronized
+    fun acceptOutput(operationId: String, videoId: String): Reservation {
+        require(operationId.matches(ID_PATTERN))
+        require(videoId.matches(ID_PATTERN))
+        val data = read()
+        if (operationId in data.completed) return Reservation("already_completed")
+        if (videoId in data.unlockedVideos) {
+            data.completed += operationId
+            while (data.completed.size > MAX_COMPLETED_IDS) data.completed.remove(data.completed.first())
+            write(data)
+            return Reservation("accepted", "free")
+        }
+        val existing = data.pending[operationId]
+        if (existing != null && existing != videoId) return Reservation("error")
+        val source = data.videoReservations[videoId] ?: run {
+            val now = simulatedNow()
+            val active = data.pass.takeIf { it.isNotEmpty() && now < data.expirySimMs }
+            when (active) {
+                "pro" -> "pro"
+                "express" -> if (data.expressUsed + data.videoReservations.values.count { it == "express" } < 6) "express" else null
+                else -> null
+            } ?: if (data.credits - data.videoReservations.values.count { it == "gift" } > 0) "gift" else null
+                ?: return Reservation("no_credit")
+        }
+        when (source) {
+            "gift" -> data.credits = (data.credits - 1).coerceAtLeast(0)
+            "express" -> data.expressUsed += 1
+            "pro", "free" -> Unit
+            else -> return Reservation("error")
+        }
+        data.videoReservations.remove(videoId)
+        data.pending.entries.removeIf { it.value == videoId }
+        data.unlockedVideos += videoId
+        data.completed += operationId
+        while (data.completed.size > MAX_COMPLETED_IDS) data.completed.remove(data.completed.first())
+        write(data)
+        return Reservation("accepted", source)
+    }
+
+    /** Idempotent completion retained for delivery/result callbacks; it never debits again. */
     @Synchronized
     fun finishOperation(operationId: String, success: Boolean): Boolean {
         val data = read()

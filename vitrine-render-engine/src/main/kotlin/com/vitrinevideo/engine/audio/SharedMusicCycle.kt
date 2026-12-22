@@ -17,127 +17,261 @@ object SharedMusicCycleAlgorithm {
             "Le cycle partagé exige les numéros stables contigus 1..N"
         }
         val order = songNumbers.toList()
-        // Normally N is followed by 1. On a migrated/partial state ending at 1, rotate
-        // once to keep the boundary distinct while retaining sequential circular order.
         return if (order.size > 1 && previous == order.first()) order.drop(1) + order.first() else order
     }
 }
 
-data class SharedMusicReservation(val trackNumber: Int, val alreadyCommitted: Boolean)
-
-/** Own SQLite tables, separate from and non-destructive to all legacy template rotation rows. */
-class SharedMusicRotationStore(context: Context, dbFile: File) :
-    SQLiteOpenHelper(context, dbFile.absolutePath, null, 1) {
-
-    companion object {
-        private val ownerToken: String = "${android.os.Process.myPid()}:${UUID.randomUUID()}"
+/**
+ * One additive migration shared by the legacy store and the universal rotation store. The old
+ * singleton rows remain untouched; they are copied under the explicit legacy target namespace
+ * so a process that opens the database through either helper cannot silently lose its cursor.
+ */
+object LegacyMusicSchemaMigration {
+    fun migrate(db: SQLiteDatabase) {
+        if (!hasTable(db, "global_music_state")) return
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_state (target_template_id TEXT PRIMARY KEY, catalog_hash TEXT NOT NULL, cycle_order TEXT NOT NULL, cursor INTEGER NOT NULL, last_track INTEGER)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_reservation (reservation_id TEXT PRIMARY KEY, target_template_id TEXT NOT NULL, creation_id TEXT NOT NULL, request_id TEXT NOT NULL, track INTEGER NOT NULL, owner TEXT NOT NULL, UNIQUE(target_template_id, creation_id))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_delivery (target_template_id TEXT NOT NULL, creation_id TEXT NOT NULL, reservation_id TEXT NOT NULL UNIQUE, track INTEGER NOT NULL, delivered_at INTEGER NOT NULL, PRIMARY KEY(target_template_id, creation_id))")
+        db.execSQL(
+            """
+            INSERT OR IGNORE INTO vv_legacy_music_state(target_template_id,catalog_hash,cycle_order,cursor,last_track)
+            SELECT '__legacy__',catalog_hash,cycle_order,cursor,last_track
+            FROM global_music_state WHERE singleton=1
+            """.trimIndent()
+        )
+        if (hasTable(db, "global_music_reservation")) {
+            db.execSQL(
+                """
+                INSERT OR IGNORE INTO vv_legacy_music_reservation(reservation_id,target_template_id,creation_id,request_id,track,owner)
+                SELECT 'legacy-reservation:' || run_id,'__legacy__',run_id,run_id,track,owner
+                FROM global_music_reservation WHERE singleton=1
+                """.trimIndent()
+            )
+        }
+        if (hasTable(db, "global_music_deliveries")) {
+            db.execSQL(
+                """
+                INSERT OR IGNORE INTO vv_legacy_music_delivery(target_template_id,creation_id,reservation_id,track,delivered_at)
+                SELECT '__legacy__',run_id,'legacy-delivery:' || run_id,track,delivered_at
+                FROM global_music_deliveries
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                DELETE FROM vv_legacy_music_reservation
+                WHERE target_template_id='__legacy__'
+                  AND creation_id IN (
+                      SELECT creation_id FROM vv_legacy_music_delivery WHERE target_template_id='__legacy__'
+                  )
+                """.trimIndent()
+            )
+        }
     }
+
+    private fun hasTable(db: SQLiteDatabase, name: String): Boolean =
+        db.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
+            arrayOf(name)
+        ).use { it.moveToFirst() }
+}
+
+data class SharedMusicReservation(
+    val trackNumber: Int,
+    val alreadyCommitted: Boolean,
+    val reservationId: String = ""
+)
+
+/**
+ * Legacy fallback store retained for raw RenderRequest callers. Unlike the former singleton
+ * tables, every state row is keyed by targetTemplateId and every delivery is keyed by
+ * targetTemplateId + creationId. Package renders use the stricter combined coordinator.
+ */
+class SharedMusicRotationStore(context: Context, dbFile: File) :
+    SQLiteOpenHelper(context, dbFile.absolutePath, null, DATABASE_VERSION) {
+    // Retries can recreate SQLiteOpenHelper inside the same process. Ownership therefore
+    // remains process-scoped; a dead PID is reclaimed explicitly by clearDeadReservation.
+    private val ownerToken = PROCESS_OWNER_TOKEN
 
     override fun onCreate(db: SQLiteDatabase) = createTables(db)
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
-    override fun onOpen(db: SQLiteDatabase) { super.onOpen(db); createTables(db) }
-
-    private fun createTables(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS global_music_state (singleton INTEGER PRIMARY KEY CHECK(singleton=1), catalog_hash TEXT NOT NULL, cycle_order TEXT NOT NULL, cursor INTEGER NOT NULL, last_track INTEGER)")
-        db.execSQL("CREATE TABLE IF NOT EXISTS global_music_reservation (singleton INTEGER PRIMARY KEY CHECK(singleton=1), run_id TEXT NOT NULL, track INTEGER NOT NULL, owner TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE IF NOT EXISTS global_music_deliveries (run_id TEXT PRIMARY KEY, track INTEGER NOT NULL, delivered_at INTEGER NOT NULL)")
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        createTables(db)
+        LegacyMusicSchemaMigration.migrate(db)
+    }
+    override fun onOpen(db: SQLiteDatabase) {
+        super.onOpen(db)
+        createTables(db)
+        LegacyMusicSchemaMigration.migrate(db)
     }
 
-    /** Serializes competing renders; a process restart invalidates only its abandoned in-flight reservation. */
+    private fun createTables(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_state (target_template_id TEXT PRIMARY KEY, catalog_hash TEXT NOT NULL, cycle_order TEXT NOT NULL, cursor INTEGER NOT NULL, last_track INTEGER)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_reservation (reservation_id TEXT PRIMARY KEY, target_template_id TEXT NOT NULL, creation_id TEXT NOT NULL, request_id TEXT NOT NULL, track INTEGER NOT NULL, owner TEXT NOT NULL, UNIQUE(target_template_id, creation_id))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS vv_legacy_music_delivery (target_template_id TEXT NOT NULL, creation_id TEXT NOT NULL, reservation_id TEXT NOT NULL UNIQUE, track INTEGER NOT NULL, delivered_at INTEGER NOT NULL, PRIMARY KEY(target_template_id, creation_id))")
+    }
+
+    /** Backward-compatible entry point for old engine callers. */
     @Synchronized
-    fun reserve(runId: String, catalogHash: String, songNumbers: List<Int>): SharedMusicReservation {
-        require(runId.isNotBlank())
+    fun reserve(runId: String, catalogHash: String, songNumbers: List<Int>): SharedMusicReservation =
+        reserve("__legacy__", runId, runId, catalogHash, songNumbers)
+
+    @Synchronized
+    fun reserve(
+        targetTemplateId: String,
+        creationId: String,
+        requestId: String,
+        catalogHash: String,
+        songNumbers: List<Int>
+    ): SharedMusicReservation {
+        require(targetTemplateId.isNotBlank() && creationId.isNotBlank() && requestId.isNotBlank())
+        require(songNumbers.isNotEmpty() && songNumbers.distinct().size == songNumbers.size)
         val db = writableDatabase
-        db.beginTransaction()
+        db.beginTransactionNonExclusive()
         try {
-            db.rawQuery("SELECT track FROM global_music_deliveries WHERE run_id=?", arrayOf(runId)).use {
+            db.rawQuery("SELECT reservation_id,track FROM vv_legacy_music_delivery WHERE target_template_id=? AND creation_id=?", arrayOf(targetTemplateId, creationId)).use {
                 if (it.moveToFirst()) {
-                    val result = SharedMusicReservation(it.getInt(0), alreadyCommitted = true)
+                    val result = SharedMusicReservation(it.getInt(1), true, it.getString(0))
                     db.setTransactionSuccessful(); return result
                 }
             }
-            db.rawQuery("SELECT run_id, track, owner FROM global_music_reservation WHERE singleton=1", null).use {
+            clearDeadReservation(db, targetTemplateId)
+            db.rawQuery("SELECT reservation_id,track,owner FROM vv_legacy_music_reservation WHERE target_template_id=? AND creation_id=?", arrayOf(targetTemplateId, creationId)).use {
                 if (it.moveToFirst()) {
-                    if (it.getString(0) == runId && it.getString(2) == ownerToken) {
-                        val result = SharedMusicReservation(it.getInt(1), alreadyCommitted = false)
-                        db.setTransactionSuccessful(); return result
+                    require(it.getString(2) == ownerToken) {
+                        "La création $creationId est déjà réservée par un autre processus"
                     }
-                    val owner = it.getString(2)
-                    val ownerPid = owner.substringBefore(':').toIntOrNull()
-                    val ownerAlive = ownerPid != null && File("/proc/$ownerPid").exists()
-                    if (ownerAlive) {
-                        throw IllegalStateException("Un autre montage utilise déjà le cycle musical partagé; réessaie quand il est terminé.")
-                    }
-                    // The reservation survives crashes; reclaim it only after its owning process exits.
-                    db.delete("global_music_reservation", "singleton=1", null)
+                    val result = SharedMusicReservation(it.getInt(1), false, it.getString(0))
+                    db.setTransactionSuccessful(); return result
                 }
             }
-            var order: List<Int> = emptyList()
-            var cursor = 0
-            var last: Int? = null
-            var storedHash = ""
-            db.rawQuery("SELECT catalog_hash, cycle_order, cursor, last_track FROM global_music_state WHERE singleton=1", null).use {
+            db.rawQuery("SELECT creation_id,owner FROM vv_legacy_music_reservation WHERE target_template_id=? LIMIT 1", arrayOf(targetTemplateId)).use {
                 if (it.moveToFirst()) {
-                    storedHash = it.getString(0)
-                    val parsed = JSONArray(it.getString(1))
-                    order = (0 until parsed.length()).map(parsed::getInt)
-                    cursor = it.getInt(2)
-                    last = if (it.isNull(3)) null else it.getInt(3)
+                    throw IllegalStateException("Un autre montage utilise déjà le cycle musical de $targetTemplateId")
                 }
             }
-            val currentOrder = if (storedHash != catalogHash || order.toSet() != songNumbers.toSet()) {
-                SharedMusicCycleAlgorithm.nextOrder(songNumbers, last)
-            } else if (cursor >= order.size) {
-                SharedMusicCycleAlgorithm.nextOrder(songNumbers, last)
-            } else order
-            val currentCursor = if (currentOrder !== order) 0 else cursor
-            if (storedHash != catalogHash || currentOrder !== order) {
-                db.execSQL("INSERT OR REPLACE INTO global_music_state(singleton,catalog_hash,cycle_order,cursor,last_track) VALUES(1,?,?,?,?)",
-                    arrayOf(catalogHash, JSONArray(currentOrder).toString(), 0, last))
+
+            val state = db.rawQuery(
+                "SELECT catalog_hash,cycle_order,cursor,last_track FROM vv_legacy_music_state WHERE target_template_id=?",
+                arrayOf(targetTemplateId)
+            ).use { c ->
+                if (!c.moveToFirst()) null else State(
+                    c.getString(0),
+                    JSONArray(c.getString(1)).let { arr -> (0 until arr.length()).map(arr::getInt) },
+                    c.getInt(2),
+                    if (c.isNull(3)) null else c.getInt(3)
+                )
             }
-            val chosen = currentOrder[currentCursor]
-            db.execSQL("INSERT INTO global_music_reservation(singleton,run_id,track,owner) VALUES(1,?,?,?)", arrayOf(runId, chosen, ownerToken))
+            val validState = state != null && state.catalogHash == catalogHash && state.order == songNumbers
+            val order = if (validState) state!!.order else SharedMusicCycleAlgorithm.nextOrder(songNumbers, state?.lastTrack)
+            val cursor = if (validState) state!!.cursor.mod(order.size) else 0
+            if (!validState) {
+                db.execSQL(
+                    "INSERT OR REPLACE INTO vv_legacy_music_state(target_template_id,catalog_hash,cycle_order,cursor,last_track) VALUES(?,?,?,?,?)",
+                    arrayOf(targetTemplateId, catalogHash, JSONArray(order).toString(), cursor, state?.lastTrack)
+                )
+            }
+            val reservationId = UUID.randomUUID().toString()
+            db.execSQL(
+                "INSERT INTO vv_legacy_music_reservation(reservation_id,target_template_id,creation_id,request_id,track,owner) VALUES(?,?,?,?,?,?)",
+                arrayOf(reservationId, targetTemplateId, creationId, requestId, order[cursor], ownerToken)
+            )
             db.setTransactionSuccessful()
-            return SharedMusicReservation(chosen, alreadyCommitted = false)
+            return SharedMusicReservation(order[cursor], false, reservationId)
         } finally { db.endTransaction() }
     }
 
     @Synchronized
-    fun commit(runId: String, catalogHash: String, songNumbers: List<Int>, trackNumber: Int) {
+    fun commit(runId: String, catalogHash: String, songNumbers: List<Int>, trackNumber: Int) =
+        commit("__legacy__", runId, runId, catalogHash, songNumbers, trackNumber)
+
+    @Synchronized
+    fun commit(
+        targetTemplateId: String,
+        creationId: String,
+        requestId: String,
+        catalogHash: String,
+        songNumbers: List<Int>,
+        trackNumber: Int
+    ) {
         val db = writableDatabase
-        db.beginTransaction()
+        db.beginTransactionNonExclusive()
         try {
-            db.rawQuery("SELECT track FROM global_music_deliveries WHERE run_id=?", arrayOf(runId)).use {
+            db.rawQuery("SELECT track FROM vv_legacy_music_delivery WHERE target_template_id=? AND creation_id=?", arrayOf(targetTemplateId, creationId)).use {
                 if (it.moveToFirst()) {
                     require(it.getInt(0) == trackNumber) { "Ce travail a déjà été validé avec une autre piste musicale" }
                     db.setTransactionSuccessful(); return
                 }
             }
-            db.rawQuery("SELECT track,owner FROM global_music_reservation WHERE singleton=1 AND run_id=?", arrayOf(runId)).use {
-                require(it.moveToFirst()) { "Réservation musicale absente pour ce rendu" }
-                require(it.getInt(0) == trackNumber && it.getString(1) == ownerToken) { "Réservation musicale incohérente" }
+            val row = db.rawQuery(
+                "SELECT reservation_id,track,owner FROM vv_legacy_music_reservation WHERE target_template_id=? AND creation_id=?",
+                arrayOf(targetTemplateId, creationId)
+            ).use { c ->
+                require(c.moveToFirst()) { "Réservation musicale absente pour ce rendu" }
+                Triple(c.getString(0), c.getInt(1), c.getString(2))
             }
-            var order: List<Int> = emptyList()
-            var cursor = 0
-            db.rawQuery("SELECT cycle_order,cursor,last_track,catalog_hash FROM global_music_state WHERE singleton=1", null).use {
-                require(it.moveToFirst() && it.getString(3) == catalogHash) { "État du cycle musical absent ou périmé" }
-                val array = JSONArray(it.getString(0)); order = (0 until array.length()).map(array::getInt)
-                cursor = it.getInt(1)
+            require(row.second == trackNumber && row.third == ownerToken) { "Réservation musicale incohérente" }
+            val state = db.rawQuery(
+                "SELECT cycle_order,cursor,catalog_hash FROM vv_legacy_music_state WHERE target_template_id=?",
+                arrayOf(targetTemplateId)
+            ).use { c ->
+                require(c.moveToFirst() && c.getString(2) == catalogHash) { "État du cycle musical absent ou périmé" }
+                State(c.getString(2), JSONArray(c.getString(0)).let { a -> (0 until a.length()).map(a::getInt) }, c.getInt(1), null)
             }
-            require(cursor in order.indices && order[cursor] == trackNumber && trackNumber in songNumbers) { "L'ordre du cycle musical a changé pendant le rendu" }
-            db.execSQL("INSERT INTO global_music_deliveries(run_id,track,delivered_at) VALUES(?,?,?)", arrayOf(runId,trackNumber,System.currentTimeMillis()))
-            db.execSQL("UPDATE global_music_state SET cursor=?,last_track=? WHERE singleton=1", arrayOf(cursor + 1,trackNumber))
-            db.delete("global_music_reservation", "singleton=1 AND run_id=?", arrayOf(runId))
+            require(trackNumber in songNumbers && state.cursor in state.order.indices && state.order[state.cursor] == trackNumber) {
+                "L'ordre du cycle musical a changé pendant le rendu"
+            }
+            db.execSQL(
+                "INSERT INTO vv_legacy_music_delivery(target_template_id,creation_id,reservation_id,track,delivered_at) VALUES(?,?,?,?,?)",
+                arrayOf(targetTemplateId, creationId, row.first, trackNumber, System.currentTimeMillis())
+            )
+            db.execSQL(
+                "UPDATE vv_legacy_music_state SET cursor=?,last_track=? WHERE target_template_id=?",
+                arrayOf((state.cursor + 1).mod(state.order.size), trackNumber, targetTemplateId)
+            )
+            db.delete("vv_legacy_music_reservation", "reservation_id=?", arrayOf(row.first))
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
     }
 
     @Synchronized
     fun release(runId: String) {
-        writableDatabase.delete("global_music_reservation", "singleton=1 AND run_id=? AND owner=?", arrayOf(runId, ownerToken))
+        writableDatabase.delete("vv_legacy_music_reservation", "creation_id=? AND owner=?", arrayOf(runId, ownerToken))
     }
 
-    fun history(): List<Int> = writableDatabase.rawQuery("SELECT track FROM global_music_deliveries ORDER BY delivered_at, rowid", null).use {
-        buildList { while (it.moveToNext()) add(it.getInt(0)) }
+    @Synchronized
+    fun release(targetTemplateId: String, creationId: String) {
+        writableDatabase.delete(
+            "vv_legacy_music_reservation",
+            "target_template_id=? AND creation_id=? AND owner=?",
+            arrayOf(targetTemplateId, creationId, ownerToken)
+        )
     }
+
+    fun history(targetTemplateId: String = "__legacy__"): List<Int> = writableDatabase.rawQuery(
+        "SELECT track FROM vv_legacy_music_delivery WHERE target_template_id=? ORDER BY delivered_at, rowid",
+        arrayOf(targetTemplateId)
+    ).use { buildList { while (it.moveToNext()) add(it.getInt(0)) } }
+
+    private fun clearDeadReservation(db: SQLiteDatabase, target: String) {
+        val dead = mutableListOf<String>()
+        db.rawQuery("SELECT reservation_id,owner FROM vv_legacy_music_reservation WHERE target_template_id=?", arrayOf(target)).use {
+            while (it.moveToNext()) {
+                val pid = it.getString(1).substringBefore(':').toIntOrNull()
+                if (pid == null || !File("/proc/$pid").exists()) dead += it.getString(0)
+            }
+        }
+        dead.forEach { db.delete("vv_legacy_music_reservation", "reservation_id=?", arrayOf(it)) }
+    }
+
+    private data class State(val catalogHash: String, val order: List<Int>, val cursor: Int, val lastTrack: Int?)
+
+    companion object {
+        private const val DATABASE_VERSION = 3
+        private val PROCESS_OWNER_TOKEN = "${android.os.Process.myPid()}:${UUID.randomUUID()}"
+    }
+}
+
+private fun Int.mod(size: Int): Int {
+    require(size > 0)
+    val value = this % size
+    return if (value < 0) value + size else value
 }

@@ -13,6 +13,7 @@ import com.vitrinevideo.engine.timeline.PreFlightValidator
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 data class AssembledTemplateJob(
     val jobJson: JSONObject,
@@ -37,6 +38,8 @@ object TemplateJobAssembler {
         rotationDbFile: File,
         visitedScreens: List<Int> = emptyList(),
         permissions: CapturePermissionsSnapshot = CapturePermissionsSnapshot(),
+        targetTemplateId: String = pkg.templateId,
+        requestId: String = UUID.randomUUID().toString(),
         rejectedPreviousSessionIds: Set<String> = emptySet(),
         rejectedPreviousCaptureSha256s: Set<String> = emptySet()
     ): AssembledTemplateJob {
@@ -46,6 +49,13 @@ object TemplateJobAssembler {
                 "Un creation_id / session_id valide est obligatoire."
             )
         }
+        if (!pkg.acceptsSessionTemplateId(targetTemplateId)) {
+            throw TemplateFormValidationException(
+                "TARGET_TEMPLATE_PACKAGE_MISMATCH",
+                "Le package ${pkg.templateId} n'accepte pas le targetTemplateId $targetTemplateId"
+            )
+        }
+        require(requestId.isNotBlank()) { "Un requestId distinct est obligatoire pour chaque tentative de rendu" }
         val validatedResponses = validateResponses(pkg, rawResponses)
         val validatedCaptures = validateCaptures(pkg, captures, expectedSessionId = sessionId)
         val effectiveScreens = when {
@@ -136,7 +146,17 @@ object TemplateJobAssembler {
             rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
             preparsedPlan = pkg.renderPlan,
             preparsedAudioProfile = pkg.audioProfile,
-            layeredMontageSpec = pkg.layeredMontageSpec
+            layeredMontageSpec = pkg.layeredMontageSpec,
+            targetTemplateId = targetTemplateId,
+            sourceStyleTemplateId = targetTemplateId,
+            montageProfileId = "native_$targetTemplateId",
+            adapterId = "pending_rotation",
+            rotationCatalogueVersion = "pending",
+            creationId = sessionId,
+            requestId = requestId,
+            fourValidatedTakeIds = validatedCaptures.map {
+                it.videoId.ifBlank { "capture-${sessionId}-${it.sceneId}-${it.sha256.take(16)}" }
+            }
         )
 
         return AssembledTemplateJob(jobJson, guidedSession, renderRequest)
@@ -295,7 +315,11 @@ object TemplateJobAssembler {
                     "Durée capture ${sc.id} insuffisante (${cap.durationUs / 1000} ms < ${requiredUs / 1000} ms)"
                 )
             }
-            result += cap.copy(sha256 = finalSha, templateId = pkg.templateId)
+            result += cap.copy(
+                sha256 = finalSha,
+                templateId = pkg.templateId,
+                videoId = cap.videoId.ifBlank { "capture-${cap.sessionId}-${cap.sceneId}-${finalSha.take(16)}" }
+            )
         }
         return result
     }

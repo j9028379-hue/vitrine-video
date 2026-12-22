@@ -24,6 +24,14 @@ import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageException
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
+import com.vitrinevideo.engine.rotation.AndroidRotationStateStore
+import com.vitrinevideo.engine.rotation.MontageProfileRegistry
+import com.vitrinevideo.engine.rotation.MusicCatalogueRegistry
+import com.vitrinevideo.engine.rotation.RenderRotationCoordinator
+import com.vitrinevideo.engine.rotation.TemplateMontageCompatibilityRegistry
+import com.vitrinevideo.engine.rotation.MontageRotationCoverageException
+import com.vitrinevideo.engine.rotation.MusicPoolBlockedException
+import com.vitrinevideo.engine.rotation.RotationAssignment
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
 import java.io.File
@@ -105,7 +113,12 @@ class VitrineRenderEngine(
         visitedScreens: List<Int> = emptyList(),
         listener: RenderListener? = null,
         rejectedPreviousSessionIds: Set<String> = emptySet(),
-        rejectedPreviousCaptureSha256s: Set<String> = emptySet()
+        rejectedPreviousCaptureSha256s: Set<String> = emptySet(),
+        targetTemplateId: String = pkg.templateId,
+        requestId: String = UUID.randomUUID().toString(),
+        /** Empty keeps direct/legacy callers on the existing single-package path; the Android
+         * entry point passes the explicit real-package inventory to enable universal rotation. */
+        rotationPackages: List<LoadedTemplatePackage> = emptyList()
     ): RenderOutcome {
         return try {
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 2, "Assemblage et validation du RenderJob"))
@@ -118,10 +131,12 @@ class VitrineRenderEngine(
                 rotationDbFile = rotationDbFile,
                 visitedScreens = visitedScreens,
                 rejectedPreviousSessionIds = rejectedPreviousSessionIds,
-                rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s
+                rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
+                targetTemplateId = targetTemplateId,
+                requestId = requestId
             )
             File(outputDir.apply { mkdirs() }, "job.json").writeText(assembled.jobJson.toString(2))
-            renderGuidedSession(assembled.guidedSession, listener)
+            render(assembled.renderRequest, listener, rotationPackages = rotationPackages, targetPackage = pkg)
         } catch (e: TemplateFormValidationException) {
             fail(outputDir, "FORM_AND_JOB_CONTRACT", e.code, e.message ?: "Réponses ou captures invalides", listener)
         } catch (e: TemplatePackageException) {
@@ -189,19 +204,27 @@ class VitrineRenderEngine(
         activePipeline?.cancel()
     }
 
-    fun render(request: RenderRequest, listener: RenderListener? = null): RenderOutcome {
+    fun render(
+        request: RenderRequest,
+        listener: RenderListener? = null,
+        rotationPackages: List<LoadedTemplatePackage> = emptyList(),
+        targetPackage: LoadedTemplatePackage? = null
+    ): RenderOutcome {
         val startMs = System.currentTimeMillis()
-        if (config.cleanTempOnStart) {
-            sweepOrphanedTempDirs(request.outputDir)
-        }
-        val workDir = File(request.outputDir, ".vitrine_work_${UUID.randomUUID()}")
-        workDir.mkdirs()
-        var sharedRotationStore: SharedMusicRotationStore? = null
-        var sharedReservationRunId: String? = null
+        if (config.cleanTempOnStart) sweepOrphanedTempDirs(request.outputDir)
+        val workDir = File(request.outputDir, ".vitrine_work_${UUID.randomUUID()}").apply { mkdirs() }
+        var legacyMusicStore: SharedMusicRotationStore? = null
+        var legacyMusicReservationId: String? = null
+        var legacyMusicTarget: String? = null
+        var legacyMusicCreation: String? = null
+        var legacyMusicRequest: String? = null
+        var rotationCoordinator: RenderRotationCoordinator? = null
+        var rotationAssignment: RotationAssignment? = null
+        var rotationCommitted = false
 
         try {
             listener?.onProgress(RenderProgress(RenderStage.INTERPRETER, 5, "Interprétation de la partition JSON"))
-            val plan = request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
+            val nativePlan = request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
             val founderApprovalJson = runCatching {
                 context.assets.open("config/founder-audio-approvals.json").use { stream ->
                     stream.readBytes().toString(Charsets.UTF_8)
@@ -214,36 +237,116 @@ class VitrineRenderEngine(
                 templateId = request.templateId
             )
 
-            listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 12, "Validation intégrité captures et stockage"))
-            val preFlight = PreFlightValidator.validate(context, request, plan, audioProfile, config)
-
-            // Keep the old per-template rotation tables intact. All packaged templates now
-            // reserve from one new durable shuffle-bag state in the same SQLite database.
-            var musicPcmFile: File? = null
+            var effectiveRequest = request
+            var plan = nativePlan
             var selectedTrackNumber: Int? = null
             var selectedTrackCredit: String? = null
+            var selectedMusicTrackFile: File? = null
             var mixConfig = audioProfile?.mix ?: AudioMixConfig(
                 profileId = "default_silent_music",
                 includeCaptureVoice = true
             )
 
-            if (audioProfile != null) {
+            // Package renders use the founder-locked combined coordinator. With the current
+            // inventory this intentionally returns MONTAGE_ROTATION_12_COVERAGE_BLOCKED instead
+            // of silently repeating the native plan.
+            if (targetPackage != null && rotationPackages.isNotEmpty()) {
+                val globalCatalog = GlobalMusicCatalog.load(
+                    context,
+                    GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
+                )
+                val profileRegistry = MontageProfileRegistry.fromPackages(rotationPackages)
+                val compatibility = TemplateMontageCompatibilityRegistry(profileRegistry)
+                val musicRegistry = MusicCatalogueRegistry(globalCatalog)
+                val store = AndroidRotationStateStore(context, request.rotationDbFile)
+                rotationCoordinator = RenderRotationCoordinator(compatibility, musicRegistry, store)
+                val targetTemplateId = request.targetTemplateId.ifBlank { targetPackage.templateId }
+                val requestId = request.requestId.ifBlank { UUID.randomUUID().toString() }
+                val creationId = request.creationId.ifBlank { request.sessionId }
+                val assignment = rotationCoordinator.reserve(
+                    targetTemplateId = targetTemplateId,
+                    targetPackage = targetPackage,
+                    creationId = creationId,
+                    requestId = requestId,
+                    responses = request.responses,
+                    requiredDurationSec = nativePlan.durationSec
+                )
+                rotationAssignment = assignment
+                val takeIds = request.fourValidatedTakeIds.ifEmpty {
+                    request.captures.map { it.sessionId + ":" + it.sceneId + ":" + it.expectedSha256.take(16) }
+                }
+                require(takeIds.size == 4 && takeIds.distinct().size == 4) {
+                    "Le RenderJob doit porter exactement quatre prises validées distinctes"
+                }
+                val metadata = assignment.toMetadata(takeIds, audioProfile?.id)
+                plan = assignment.effectivePlan.copy(rotationMetadata = metadata)
+                effectiveRequest = request.copy(
+                    targetTemplateId = targetTemplateId,
+                    sourceStyleTemplateId = metadata.sourceStyleTemplateId,
+                    montageProfileId = metadata.montageProfileId,
+                    adapterId = metadata.adapterId,
+                    rotationSlot = metadata.rotationSlot,
+                    rotationCatalogueVersion = metadata.rotationCatalogueVersion,
+                    rotationReservationId = metadata.rotationReservationId,
+                    creationId = creationId,
+                    requestId = requestId,
+                    fourValidatedTakeIds = takeIds,
+                    musicTrackId = metadata.musicTrackId,
+                    musicAssetSha256 = metadata.musicAssetSha256,
+                    musicLicenceId = metadata.musicLicenceId,
+                    musicCatalogueVersion = metadata.musicCatalogueVersion,
+                    musicRotationSlot = metadata.musicRotationSlot,
+                    musicRotationReservationId = metadata.musicRotationReservationId,
+                    rotationMetadata = metadata,
+                    preparsedPlan = plan
+                )
+                selectedTrackNumber = assignment.music.catalogueNumber
+                selectedTrackCredit = assignment.music.credit
+                selectedMusicTrackFile = File(workDir, "global_music")
+                val fallbackRoot = GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
+                val (_, materialized) = globalCatalog.materialize(
+                    context = context,
+                    track = assignment.music.track,
+                    version = assignment.music.version,
+                    workDir = selectedMusicTrackFile,
+                    requiredDurationSec = plan.durationSec,
+                    fallbackAssetRoot = fallbackRoot
+                )
+                selectedMusicTrackFile = materialized
+            }
+
+            listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 12, "Validation intégrité captures et stockage"))
+            val preFlight = PreFlightValidator.validate(context, effectiveRequest, plan, audioProfile, config)
+
+            // Raw/guided callers that have not supplied the package registry retain their
+            // existing path, but the key includes targetTemplateId and the request is still
+            // idempotent. Package renders never enter this legacy branch.
+            if (audioProfile != null && rotationAssignment == null) {
                 listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
                 val globalCatalog = GlobalMusicCatalog.load(context, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
                 val cycleStore = SharedMusicRotationStore(context, request.rotationDbFile)
-                sharedRotationStore = cycleStore
-                val globalRunId = "${request.templateId}:${preFlight.runId}"
-                sharedReservationRunId = globalRunId
+                legacyMusicStore = cycleStore
+                val legacyRunId = "${effectiveRequest.targetTemplateId}:${effectiveRequest.creationId.ifBlank { preFlight.runId }}"
+                legacyMusicTarget = effectiveRequest.targetTemplateId
+                legacyMusicCreation = effectiveRequest.creationId.ifBlank { preFlight.runId }
+                legacyMusicRequest = effectiveRequest.requestId.ifBlank { legacyRunId }
+                legacyMusicReservationId = legacyRunId
                 val reservation = cycleStore.reserve(
-                    runId = globalRunId,
+                    targetTemplateId = legacyMusicTarget!!,
+                    creationId = legacyMusicCreation!!,
+                    requestId = legacyMusicRequest!!,
                     catalogHash = globalCatalog.catalogHash,
                     songNumbers = globalCatalog.tracks.map { it.number }
                 )
                 val selectedSong = globalCatalog.tracks.firstOrNull { it.number == reservation.trackNumber }
                     ?: throw IllegalStateException("La piste réservée ${reservation.trackNumber} n'existe pas dans le catalogue global")
-                val (track, trackFile) = globalCatalog.materialize(context, selectedSong, File(workDir, "global_music"), globalRunId, plan.durationSec, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
+                val (track, trackFile) = globalCatalog.materialize(
+                    context, selectedSong, File(workDir, "legacy_music"), legacyRunId,
+                    plan.durationSec, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
+                )
                 selectedTrackNumber = track.number
                 selectedTrackCredit = track.credit
+                selectedMusicTrackFile = trackFile
                 mixConfig = mixConfig.copy(
                     sourceMusicLufs = track.preMeasuredLufs ?: mixConfig.sourceMusicLufs,
                     sourceMusicTruePeakDbtp = track.preMeasuredTruePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
@@ -253,29 +356,41 @@ class VitrineRenderEngine(
                     musicFadeInMs = track.fadeInMs,
                     musicFadeOutMs = track.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
                 )
+            } else if (rotationAssignment != null) {
+                val selected = rotationAssignment!!.music
+                mixConfig = mixConfig.copy(
+                    sourceMusicLufs = selected.version.lufs ?: mixConfig.sourceMusicLufs,
+                    sourceMusicTruePeakDbtp = selected.version.truePeakDbtp ?: mixConfig.sourceMusicTruePeakDbtp,
+                    targetLufs = selected.version.targetLufs ?: mixConfig.targetLufs,
+                    truePeakMaxDbtp = mixConfig.truePeakMaxDbtp ?: mixConfig.peakLimitDb,
+                    peakLimitDb = mixConfig.peakLimitDb,
+                    musicFadeInMs = selected.version.fadeInMs,
+                    musicFadeOutMs = selected.version.fadeOutMs.takeIf { it > 0 } ?: mixConfig.musicFadeOutMs
+                )
+            }
+
+            var musicPcmFile: File? = null
+            selectedMusicTrackFile?.let { source ->
                 musicPcmFile = File(workDir, "music_48k_stereo.pcm")
                 PcmTrackDecoder.decodeTo48kStereoPcm(
-                    sourceFile = trackFile,
-                    destPcmFile = musicPcmFile,
-                    sourceStartSec = track.sourceStartSec,
+                    sourceFile = source,
+                    destPcmFile = musicPcmFile!!,
+                    sourceStartSec = if (rotationAssignment != null) rotationAssignment!!.music.version.startSec else 0.0,
                     targetSampleRate = config.audioSampleRateHz,
                     targetChannels = config.audioChannels,
                     maxDurationSec = plan.durationSec + 2.0
                 )
             }
 
-            // Music selection is deliberately independent of merchant-facing text.
-            val renderResponses = request.responses
             val tempMp4 = File(workDir, "export_tmp.mp4")
             val pipeline = Media3RenderPipeline(context, config)
             activePipeline = pipeline
-
             listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, 30, "Rendu vidéo Media3 en cours"))
             val usedHardware = pipeline.execute(
                 plan = plan,
                 preFlight = preFlight,
-                responses = renderResponses,
-                resourcesDir = request.resourcesDir,
+                responses = effectiveRequest.responses,
+                resourcesDir = effectiveRequest.resourcesDir,
                 musicPcmFile = musicPcmFile,
                 mixConfig = mixConfig,
                 tempMp4Out = tempMp4,
@@ -283,11 +398,11 @@ class VitrineRenderEngine(
                     val scaled = 30 + (pct * 58) / 100
                     listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, scaled, "Encodage MP4 ($pct%)"))
                 },
-                layeredMontageSpec = request.layeredMontageSpec
+                layeredMontageSpec = effectiveRequest.layeredMontageSpec
             )
 
             listener?.onProgress(RenderProgress(RenderStage.POST_VERIFY, 90, "Vérification du MP4 produit"))
-            val priceDisplayed = !request.responses["prix"].isNullOrBlank()
+            val priceDisplayed = !effectiveRequest.responses["prix"].isNullOrBlank()
             val report = PostRenderVerifier.verifyAndBuildReport(
                 mp4File = tempMp4,
                 plan = plan,
@@ -297,23 +412,22 @@ class VitrineRenderEngine(
                 usedHardwareEncoder = usedHardware,
                 renderDurationMs = System.currentTimeMillis() - startMs
             )
-            if (request.templateId == "BEAUTE-T2") {
+            if (effectiveRequest.templateId == "BEAUTE-T2") {
                 val telemetry = pipeline.lastAudioMixTelemetry
                     ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
                 require(telemetry.sampleRateHz == 48_000 && telemetry.channels == 2 &&
                     telemetry.totalDuckingHops > 0L && telemetry.activeDuckingHops > 0L) {
                     "Métriques de mix Beauté T2 incomplètes"
                 }
-                File(request.outputDir, "audio-mix-telemetry.json").writeText(telemetry.toJson().toString(2))
+                File(effectiveRequest.outputDir, "audio-mix-telemetry.json").writeText(telemetry.toJson().toString(2))
             }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 96, "Finalisation atomique"))
             val finalFileName = "Film.mp4"
-            val finalMp4 = File(request.outputDir, finalFileName)
+            val finalMp4 = File(effectiveRequest.outputDir, finalFileName)
             if (finalMp4.exists()) finalMp4.delete()
-            if (!tempMp4.renameTo(finalMp4)) {
-                tempMp4.copyTo(finalMp4, overwrite = true)
-            }
+            if (!tempMp4.renameTo(finalMp4)) tempMp4.copyTo(finalMp4, overwrite = true)
+            require(finalMp4.isFile && finalMp4.length() > 0L) { "MP4 final absent après finalisation" }
 
             val result = RenderResult(
                 templateId = plan.templateId,
@@ -323,28 +437,53 @@ class VitrineRenderEngine(
                 outputPath = finalMp4.absolutePath,
                 sha256 = report.videoSha256,
                 musicId = selectedTrackNumber,
-                musicCredit = selectedTrackCredit
+                musicCredit = selectedTrackCredit,
+                rotationMetadata = effectiveRequest.rotationMetadata
             )
-            File(request.outputDir, "resultat.json").writeText(result.toSchemaResultJson().toString(2))
-            File(request.outputDir, "controle.json").writeText(report.toJson().toString(2))
-            selectedTrackCredit?.let { File(request.outputDir, "CREDITS.txt").writeText(it) }
+            File(effectiveRequest.outputDir, "resultat.json").writeText(result.toSchemaResultJson().toString(2))
+            File(effectiveRequest.outputDir, "resultat.audit.json").writeText(result.toJson().toString(2))
+            File(effectiveRequest.outputDir, "controle.json").writeText(report.toJson().toString(2))
+            effectiveRequest.rotationMetadata?.let {
+                File(effectiveRequest.outputDir, "rotation.json").writeText(it.toJson().toString(2))
+            }
+            selectedTrackCredit?.let { File(effectiveRequest.outputDir, "CREDITS.txt").writeText(it) }
 
-            // Commit only after render verification, final MP4 placement, and delivery metadata succeed.
-            if (audioProfile != null && selectedTrackNumber != null && sharedReservationRunId != null) {
+            // The durable SQLite transaction is the last step: verified MP4, verifier report,
+            // audit result and private result path all exist before either cursor advances.
+            rotationAssignment?.let { assignment ->
+                rotationCoordinator!!.commitAfterVerifiedRender(
+                    assignment = assignment,
+                    resultSha256 = report.videoSha256,
+                    fourValidatedTakeIds = effectiveRequest.fourValidatedTakeIds
+                )
+                rotationCommitted = true
+            }
+            if (legacyMusicReservationId != null) {
                 val globalCatalog = GlobalMusicCatalog.load(context, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))
-                sharedRotationStore!!.commit(
-                    runId = sharedReservationRunId!!,
+                legacyMusicStore!!.commit(
+                    targetTemplateId = legacyMusicTarget!!,
+                    creationId = legacyMusicCreation!!,
+                    requestId = legacyMusicRequest!!,
                     catalogHash = globalCatalog.catalogHash,
                     songNumbers = globalCatalog.tracks.map { it.number },
                     trackNumber = selectedTrackNumber!!
                 )
-                sharedReservationRunId = null
+                legacyMusicReservationId = null
             }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 100, "Rendu terminé"))
             val outcome = RenderOutcome.Success(result, report)
             listener?.onCompleted(outcome)
             return outcome
+        } catch (e: MontageRotationCoverageException) {
+            runCatching {
+                request.outputDir.mkdirs()
+                File(request.outputDir, "montage-rotation-coverage-block.json")
+                    .writeText(e.coverage.toJson().toString(2))
+            }
+            return fail(request.outputDir, "MONTAGE_ROTATION", e.code, e.message ?: e.code, listener)
+        } catch (e: MusicPoolBlockedException) {
+            return fail(request.outputDir, "MUSIC_ROTATION", e.code, e.message ?: e.code, listener)
         } catch (e: UnsupportedCapabilityException) {
             return fail(request.outputDir, "CAPABILITY_CHECK", "UNSUPPORTED_CAPABILITY", e.message ?: "Capacité non supportée", listener)
         } catch (e: PreFlightException) {
@@ -356,8 +495,14 @@ class VitrineRenderEngine(
         } catch (t: Throwable) {
             return failFromThrowable(request.outputDir, t, listener)
         } finally {
-            sharedReservationRunId?.let { runId -> runCatching { sharedRotationStore?.release(runId) } }
-            sharedRotationStore?.close()
+            if (!rotationCommitted) rotationCoordinator?.release(rotationAssignment)
+            if (legacyMusicReservationId != null) {
+                runCatching {
+                    legacyMusicStore?.release(legacyMusicTarget!!, legacyMusicCreation!!)
+                }
+            }
+            legacyMusicStore?.close()
+            rotationCoordinator?.close()
             activePipeline = null
             workDir.deleteRecursively()
         }

@@ -14,6 +14,7 @@ import com.vitrinevideo.engine.timeline.PreFlightValidator
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 enum class CaptureSessionState {
     RECORDING,
@@ -52,6 +53,8 @@ data class SceneCaptureDescriptor(
     val rotation: Int,
     val audioPresent: Boolean,
     val sha256: String = "",
+    /** Stable identity of this validated take; never an output videoId or rotation key. */
+    val videoId: String = "",
     val recordingStatus: SceneRecordingStatus = SceneRecordingStatus.COMPLETED,
     val validatedByMerchant: Boolean = true,
     val recordedAtEpochMs: Long = 0L
@@ -68,6 +71,7 @@ data class SceneCaptureDescriptor(
         put("rotation", rotation)
         put("audio_present", audioPresent)
         if (sha256.isNotEmpty()) put("sha256", sha256)
+        if (videoId.isNotBlank()) put("video_id", videoId)
         put("recording_status", recordingStatus.name)
         put("validated_by_merchant", validatedByMerchant)
         put("recorded_at_epoch_ms", recordedAtEpochMs)
@@ -86,6 +90,7 @@ data class SceneCaptureDescriptor(
             rotation = json.optInt("rotation", 0),
             audioPresent = json.optBoolean("audio_present", false),
             sha256 = json.optString("sha256", ""),
+            videoId = json.optString("video_id", ""),
             recordingStatus = runCatching {
                 SceneRecordingStatus.valueOf(json.optString("recording_status", "COMPLETED"))
             }.getOrDefault(SceneRecordingStatus.COMPLETED),
@@ -541,7 +546,13 @@ object GuidedCaptureValidator {
             rejectedPreviousCaptureSha256s = session.rejectedPreviousCaptureSha256s,
             preparsedPlan = session.preparsedPlan,
             preparsedAudioProfile = session.preparsedAudioProfile,
-            layeredMontageSpec = session.layeredMontageSpec
+            layeredMontageSpec = session.layeredMontageSpec,
+            targetTemplateId = session.templateId,
+            creationId = session.sessionId,
+            requestId = UUID.randomUUID().toString(),
+            fourValidatedTakeIds = session.captures.map {
+                it.videoId.ifBlank { "capture-${session.sessionId}-${it.sceneId}-${it.sha256.take(16)}" }
+            }
         )
         return plan to request
     }

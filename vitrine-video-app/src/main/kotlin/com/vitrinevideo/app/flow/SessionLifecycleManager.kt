@@ -369,6 +369,7 @@ class SessionLifecycleManager(
                             put("rotation", t.rotation)
                             put("audio_present", t.audioPresent)
                             put("sha256", t.sha256)
+                            put("video_id", "capture-${creationId}-${t.sceneId}-${t.sha256.take(16)}")
                             put("source", t.source.name)
                             put("validated_by_merchant", t.validatedByMerchant)
                             put("recorded_at_epoch_ms", t.recordedAtEpochMs)

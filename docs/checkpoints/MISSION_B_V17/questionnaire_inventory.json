@@ -1,0 +1,1074 @@
+{
+  "calibration_date": "2026-11-25",
+  "packages": [
+    {
+      "template_id": "BEAUTE-T1-ADAPTE",
+      "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Quel est le nom de ton salon ou de ton activité ?",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "exemple": "Studio Vitrine",
+              "obligatoire": true,
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "service",
+            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "service",
+              "exemple": "Ex. Coupe homme",
+              "obligatoire": true,
+              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "exemple": "Cotonou",
+              "obligatoire": false,
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "contact",
+            "label": "Quel est ton numéro WhatsApp ou téléphone ?",
+            "type": "telephone",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": false,
+              "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "type": "telephone"
+            }
+          },
+          {
+            "order": 5,
+            "key": "prix",
+            "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "À partir de 2 500 FCFA",
+              "obligatoire": false,
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
+              "type": "texte"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "BEAUTE-T2",
+      "package_file": "BEAUTE-T2-3.0.0.zip",
+      "form_source": {
+        "path": "templates/beauty/beaute-t2/form/questions.json",
+        "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité ou du salon",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "obligatoire": true,
+              "question": "Nom de l’activité ou du salon",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "obligatoire": true,
+              "question": "Ville de l’activité",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Numéro de contact",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "obligatoire": true,
+              "question": "Numéro de contact",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ à afficher (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": false,
+              "question": "Prix de départ à afficher (facultatif)",
+              "type": "texte"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "BEAUTE-T4-ADAPTE",
+      "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "form_source": {
+        "path": "templates/beauty/beaute-t4/form/questions.json",
+        "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "obligatoire": true,
+              "question": "Nom de l’activité",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "obligatoire": true,
+              "question": "Ville",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Téléphone / WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "obligatoire": true,
+              "question": "Téléphone / WhatsApp",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": false,
+              "question": "Prix de départ (facultatif)",
+              "type": "texte"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "COMMERCE-T1",
+      "package_file": "COMMERCE-T1-2.0.0.zip",
+      "form_source": {
+        "path": "templates/commerce/commerce-t1/form/questions.json",
+        "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "nom": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "produit": "Qu'est-ce que tu veux présenter dans ta publicité ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel prix veux-tu afficher ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "prix": "Quel prix veux-tu afficher ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Qu'est-ce que tu veux dire aux clients ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "accroche": "Qu'est-ce que tu veux dire aux clients ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "quartier": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "whatsapp": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "COMMERCE-T2",
+      "package_file": "COMMERCE-T2-1.0.0.zip",
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "exemple": "Boutique Élégance",
+              "question": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel nouvel article veux-tu présenter ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Sac à main pour femme",
+              "question": "Quel nouvel article veux-tu présenter ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est son prix ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "8 000 FCFA",
+              "question": "Quel est son prix ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Quel message veux-tu donner aux clients ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "accroche",
+              "exemple": "Nos nouveaux sacs sont disponibles !",
+              "question": "Quel message veux-tu donner aux clients ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "exemple": "Cotonou, Akpakpa",
+              "question": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "+229 XX XX XX XX",
+              "question": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "COMMERCE-T3",
+      "package_file": "COMMERCE-T3-1.0.0.zip",
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "exemple": "Boutique Élégance",
+              "obligatoire": true,
+              "question": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel produit veux-tu présenter ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Lampe rechargeable",
+              "obligatoire": true,
+              "question": "Quel produit veux-tu présenter ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce produit ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "12 000 FCFA",
+              "obligatoire": false,
+              "question": "Quel est le prix de ce produit ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "demonstration",
+            "label": "Qu'est-ce que tu veux montrer avec ce produit ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "demonstration",
+              "exemple": "Comment allumer la lampe et régler sa lumière.",
+              "obligatoire": true,
+              "question": "Qu'est-ce que tu veux montrer avec ce produit ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "exemple": "Cotonou, Akpakpa",
+              "obligatoire": true,
+              "question": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true,
+              "question": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "COMMERCE-T4",
+      "package_file": "COMMERCE-T4-1.0.0.zip",
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "questions": [
+          {
+            "order": 1,
+            "key": "commerce",
+            "label": "Nom du commerce",
+            "type": null,
+            "required": true,
+            "group": 1,
+            "raw": {
+              "cle": "commerce",
+              "exemple": "Boutique Grâce",
+              "libelle": "Nom du commerce",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Produit",
+            "type": null,
+            "required": true,
+            "group": 2,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Sac à main, chaussures, robe, téléphone",
+              "libelle": "Produit",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 3,
+            "key": "habituel",
+            "label": "Prix habituel",
+            "type": null,
+            "required": true,
+            "group": 3,
+            "raw": {
+              "cle": "habituel",
+              "exemple": "10 000 F",
+              "libelle": "Prix habituel",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 4,
+            "key": "promo",
+            "label": "Prix en promotion",
+            "type": null,
+            "required": true,
+            "group": 3,
+            "raw": {
+              "cle": "promo",
+              "exemple": "7 000 F",
+              "libelle": "Prix en promotion",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 5,
+            "key": "fin",
+            "label": "Date ou condition (facultatif)",
+            "type": null,
+            "required": false,
+            "group": 4,
+            "raw": {
+              "cle": "fin",
+              "exemple": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+              "libelle": "Date ou condition (facultatif)",
+              "obligatoire": false
+            }
+          },
+          {
+            "order": 6,
+            "key": "localisation",
+            "label": "Adresse ou quartier",
+            "type": null,
+            "required": true,
+            "group": 5,
+            "raw": {
+              "cle": "localisation",
+              "exemple": "Abomey-Calavi, Arconville",
+              "libelle": "Adresse ou quartier",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 7,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": 6,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "01 XX XX XX XX",
+              "libelle": "Numéro WhatsApp",
+              "obligatoire": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "RESTAURATION-T1",
+      "package_file": "RESTAURATION-T1-1.0.0.zip",
+      "form_source": {
+        "path": "templates/restauration/restauration-t1/form/questions.json",
+        "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom de ton restaurant ou maquis",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "obligatoire": true,
+              "question": "Nom de ton restaurant ou maquis",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Nom du plat du jour",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "obligatoire": true,
+              "question": "Nom du plat du jour",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Prix du plat",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": true,
+              "question": "Prix du plat",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "obligatoire": true,
+              "question": "Numéro WhatsApp",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Quartier ou adresse",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "obligatoire": true,
+              "question": "Quartier ou adresse",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Accroche facultative",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "accroche",
+              "obligatoire": false,
+              "question": "Accroche facultative",
+              "type": "texte"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "RESTAURATION-T2",
+      "package_file": "RESTAURATION-T2-1.0.0.zip",
+      "form_source": {
+        "path": "contracts/form/questions_T2.json",
+        "sha256": "1bbfe5b92f360910e8f2d8224a57f4315a9c078c218faf4058ee6446456effde",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s’appelle ton restaurant ou ton maquis ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s’appelle ton restaurant ou ton maquis ?",
+              "required": true
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat allons-nous montrer avant et après ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "produit",
+              "json_target": "merchant_payload.produit",
+              "maxLength": 32,
+              "minLength": 1,
+              "question": "Quel plat allons-nous montrer avant et après ?",
+              "required": true
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "helper": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "maxLength": 7,
+              "minLength": 1,
+              "pattern": "^[0-9 .]+$",
+              "question": "Quel est le prix de ce plat ?",
+              "required": true
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "required": true
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "required": true
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Veux-tu ajouter une petite phrase ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "id": "accroche",
+              "json_target": "merchant_payload.accroche",
+              "maxLength": 48,
+              "minLength": 0,
+              "question": "Veux-tu ajouter une petite phrase ?",
+              "required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "RESTAURATION-T3",
+      "package_file": "RESTAURATION-T3-1.0.0.zip",
+      "form_source": {
+        "path": "contracts/form/questions_T3.json",
+        "sha256": "3a726446e3594a15964bf3722021fb2148975d72c7eb993def8bdc5c08c9ac01",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Chez Afi",
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+              "required": true,
+              "usage": [
+                "ouverture",
+                "signature finale",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Poulet braisé et alloco",
+              "id": "produit",
+              "json_target": "merchant_payload.produit",
+              "maxLength": 32,
+              "minLength": 1,
+              "question": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+              "required": true,
+              "usage": [
+                "titre principal",
+                "dressage",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ou de cette portion ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "2500",
+              "helper": "Écris seulement le nombre. FCFA sera ajouté à l'affichage.",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "maxLength": 7,
+              "minLength": 1,
+              "pattern": "^[0-9 .]+$",
+              "question": "Quel est le prix de ce plat ou de cette portion ?",
+              "required": true,
+              "usage": [
+                "rappel commercial",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "+229 01 97 00 00 00",
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "required": true,
+              "usage": [
+                "CTA final"
+              ]
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Kandi, près du marché central",
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "required": true,
+              "usage": [
+                "signature finale",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Qu'est-ce qui rend cette préparation spéciale ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "example": "Préparé à la commande avec nos épices maison",
+              "helper": "Écris seulement une phrase vraie. Si tu n'en veux pas, laisse le champ vide.",
+              "id": "accroche",
+              "json_target": "merchant_payload.accroche",
+              "maxLength": 48,
+              "minLength": 0,
+              "question": "Qu'est-ce qui rend cette préparation spéciale ?",
+              "required": false,
+              "usage": [
+                "scène de préparation ou de dressage"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "RESTAURATION-T5",
+      "package_file": "RESTAURATION-T5-1.0.0.zip",
+      "form_source": {
+        "path": "contracts/form/questions_T5.json",
+        "sha256": "2284c765972e607c5ff75cce5ac39800c258d8cee2262daa61ebe99ee35212cb",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom du restaurant",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Burger Atelier Kandi",
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "label": "Nom du restaurant",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s'appelle ton restaurant ?",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S4"
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "key": "offre",
+            "label": "Nom de la formule",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Formule Double Burger",
+              "id": "offre",
+              "json_target": "merchant_payload.offre",
+              "label": "Nom de la formule",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Comment tu appelles cette formule ?",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 3,
+            "key": "contenu",
+            "label": "Ce qu'il y a dans la formule",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "1 double burger\n1 portion de frites\n1 verre de cola",
+              "example_items": [
+                "1 double burger",
+                "1 portion de frites",
+                "1 verre de cola"
+              ],
+              "id": "contenu",
+              "json_target": "merchant_payload.contenu",
+              "label": "Ce qu'il y a dans la formule",
+              "maxLength": 140,
+              "minLength": 1,
+              "question": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S2",
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "5 000 FCFA",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "label": "Prix",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Tu vends cette formule à combien ?",
+              "required": true,
+              "used_in_scenes": [
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 5,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "+229 01 97 00 00 00",
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "label": "Numéro WhatsApp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+              "required": true,
+              "used_in_scenes": [
+                "S4"
+              ]
+            }
+          },
+          {
+            "order": 6,
+            "key": "quartier",
+            "label": "Lieu de retrait",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Kandi, près du marché central",
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "label": "Lieu de retrait",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Les clients peuvent venir chercher leur commande où ?",
+              "required": true,
+              "used_in_scenes": [
+                "S4"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

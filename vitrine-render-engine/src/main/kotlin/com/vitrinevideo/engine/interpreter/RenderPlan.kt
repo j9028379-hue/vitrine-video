@@ -505,7 +505,9 @@ data class RenderPlan(
     /** Whether source capture audio may be retained; false still permits a silent AAC export track. */
     val includeCaptureAudio: Boolean = true,
     /** Exact source plan JSON for audit/replay when adapting a historical template identity. */
-    val sourcePlanJson: String = ""
+    val sourcePlanJson: String = "",
+    /** Runtime assignment metadata; null before rotation preparation. */
+    val rotationMetadata: RenderRotationMetadata? = null
 ) {
     val durationSec: Double get() = totalFrames.toDouble() / fps.toDouble()
 }

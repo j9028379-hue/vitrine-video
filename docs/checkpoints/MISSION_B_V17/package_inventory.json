@@ -1,0 +1,5043 @@
+{
+  "calibration_date": "2026-11-25",
+  "package_count": 11,
+  "packages": [
+    {
+      "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "package_sha256": "79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427",
+      "package_bytes": 210629,
+      "template_id": "BEAUTE-T1-ADAPTE",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "BEAUTE-T1-ADAPTE-1.0.0",
+        "compatible_template_ids": [
+          "BEAUTE-COIFFEUR-T1",
+          "BEAUTE-COIFFEUSE-T1",
+          "BEAUTE-ESTHETICIENNE-T1"
+        ],
+        "runtime_bundle": true,
+        "production_only": null,
+        "independent_adaptation": true
+      },
+      "catalogue_entry": {
+        "audio_profile": "beauty_t1_commerce_t2_cycle_v1",
+        "cartes": "capture-guide/ecrans.json",
+        "contrat": "montage/partition.json",
+        "duree_s": 30.0,
+        "format": "9:16",
+        "formulaire": "form/questions.json",
+        "schema_job": "schemas/render-job.json",
+        "secteur": "Beauté",
+        "statut": "adaptation indépendante",
+        "template_id": "BEAUTE-T1-ADAPTE",
+        "titre": "Ma vidéo beauté — adaptation T2",
+        "validation": "approvals/validation.json",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "montage/partition.json",
+        "sha256": "1ce4c5c3de6f9e2adc3d0b05db269e76528ccc1c534682bd48bbb9b2994a652b",
+        "json_schema": null,
+        "declared_template": "BEAUTE-T1-ADAPTE",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "cadrage",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "field_bindings",
+          "format_propose",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "scenes",
+          "schema_version",
+          "source_templates",
+          "template_id",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Quel est le nom de ton salon ou de ton activité ?",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "exemple": "Studio Vitrine",
+              "obligatoire": true,
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "service",
+            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "service",
+              "exemple": "Ex. Coupe homme",
+              "obligatoire": true,
+              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "exemple": "Cotonou",
+              "obligatoire": false,
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "contact",
+            "label": "Quel est ton numéro WhatsApp ou téléphone ?",
+            "type": "telephone",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": false,
+              "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "type": "telephone"
+            }
+          },
+          {
+            "order": 5,
+            "key": "prix",
+            "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "À partir de 2 500 FCFA",
+              "obligatoire": false,
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
+              "type": "texte"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "capture-guide/ecrans.json",
+        "sha256": "68bdfacab748377a8dd390b63f3e6e044184d687e207223d1f73fd0a331de9d1",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "music/BEAUTE-T1-ADAPTE/1.0.0/library.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": "162190",
+          "number": 1,
+          "title": "Afro love 1 By Gis prod",
+          "license": "Pixabay Content License",
+          "sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": "303023",
+          "number": 2,
+          "title": "Ifunanya",
+          "license": "Pixabay Content License",
+          "sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": "260353",
+          "number": 3,
+          "title": "Afrobeat Sunset Groove",
+          "license": "Pixabay Content License",
+          "sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": "300338",
+          "number": 4,
+          "title": "Afrofire",
+          "license": "Pixabay Content License",
+          "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
+          "relativePath": null
+        },
+        {
+          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": null,
+          "license": null,
+          "sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
+          "relativePath": "01.mp3.vault"
+        },
+        {
+          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": null,
+          "license": null,
+          "sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
+          "relativePath": "02.mp3.vault"
+        },
+        {
+          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": null,
+          "license": null,
+          "sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
+          "relativePath": "03.mp3.vault"
+        },
+        {
+          "file": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": null,
+          "license": null,
+          "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
+          "relativePath": "04.mp3.vault"
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "README-INTEGRATION.txt",
+          "sha256": "ced9bcb1ece957429de504f572db84e6d5331d28739cef2d30ede09a4840a97f",
+          "bytes": 385
+        },
+        {
+          "path": "approvals/validation.json",
+          "sha256": "0accaf12499991881c84b00fdd3f2e48630a81be07561a1fd2a73c26608d0f1a",
+          "bytes": 342
+        },
+        {
+          "path": "assets/fonts/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "assets/fonts/OFL-PlusJakartaSans.txt",
+          "sha256": "f9a8e776b4b048227f2f046b8716083eb04b1539d9ad1d4b87e81c1df28f86e3",
+          "bytes": 4401
+        },
+        {
+          "path": "assets/fonts/OFL-dmserifdisplay.txt",
+          "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+          "bytes": 4512
+        },
+        {
+          "path": "assets/fonts/OFL-pinyonscript.txt",
+          "sha256": "5b6456d2e1a11e06ba40ed52863a9de58eef6221c78005abba4182bb4810fc73",
+          "bytes": 4384
+        },
+        {
+          "path": "assets/fonts/PinyonScript-Regular.ttf",
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a",
+          "bytes": 151412
+        },
+        {
+          "path": "assets/fonts/PlusJakartaSans-Variable.ttf",
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+          "bytes": 176288
+        },
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "073c548c902774a0ba2455dc1bb6ff61e9e110c20e4de93c7321f909f9a54075",
+          "bytes": 5471
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "89c0c354eb039f391fa3a0ca7689472086fc8c446a2113275cc5ee9db4581fcd",
+          "bytes": 1034
+        },
+        {
+          "path": "capture-guide/ecrans.json",
+          "sha256": "68bdfacab748377a8dd390b63f3e6e044184d687e207223d1f73fd0a331de9d1",
+          "bytes": 8734
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "79c73aa60197a26cd0acf6f8289822c78c2e53486e7c8117b8b1035979a94ac4",
+          "bytes": 587
+        },
+        {
+          "path": "form/questions.json",
+          "sha256": "cc490b14ba285126c035ec2ac25955cc45eaec933e2fefd0e86dff65e4efafca",
+          "bytes": 1044
+        },
+        {
+          "path": "form/schema.json",
+          "sha256": "adad6e932384f7c870b40d85ecd19d866b0872338636c868e9d3341684bb9b85",
+          "bytes": 354
+        },
+        {
+          "path": "montage/partition.json",
+          "sha256": "1ce4c5c3de6f9e2adc3d0b05db269e76528ccc1c534682bd48bbb9b2994a652b",
+          "bytes": 8492
+        },
+        {
+          "path": "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "sha256": "fd2577fe3f63e5b05852df60b1d44713783f574616b0bbd205c2bbd0603a95ec",
+          "bytes": 1814
+        },
+        {
+          "path": "render/film.py",
+          "sha256": "f546da2a9cdffdcce12c6ae0512324714b26cbb16fe2ed82350a10599825479f",
+          "bytes": 896
+        },
+        {
+          "path": "schemas/render-job.json",
+          "sha256": "c2dea755abf99f836430b8ecec50b39b7c1f4b6aae44909e9fc493b5c8bd26cc",
+          "bytes": 3177
+        },
+        {
+          "path": "schemas/render-result.json",
+          "sha256": "06df64cdd01b1a6d91d3e430bee38177dc733de9ed2bc8350969a3be214fa329",
+          "bytes": 247
+        },
+        {
+          "path": "schemas/template.json",
+          "sha256": "9c6ca2892256f84eaf6234752eccaae3cb0843ecb5dced91e3e8e436f10367b0",
+          "bytes": 326
+        }
+      ],
+      "zip_entries": 21
+    },
+    {
+      "package_file": "BEAUTE-T2-3.0.0.zip",
+      "package_sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+      "package_bytes": 468874,
+      "template_id": "BEAUTE-T2",
+      "version": "3.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "BEAUTE-T2-3.0.0",
+        "compatible_template_ids": [
+          "BEAUTE-COIFFEUR-T2",
+          "BEAUTE-COIFFEUSE-T2",
+          "BEAUTE-ESTHETICIENNE-T2"
+        ],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "beaute_T2_t3_afrobeat_v1_0_0",
+        "cartes": "templates/beauty/beaute-t2/capture-guide/ecrans.json",
+        "contrat": "templates/beauty/beaute-t2/montage/contrat-candidat.json",
+        "formulaire": "templates/beauty/beaute-t2/form/questions.json",
+        "ota_implemented": false,
+        "paquet": "BEAUTE-T2-3.0.0.zip",
+        "profil": "Android / moteur universel",
+        "schema_job": "templates/beauty/beaute-t2/schemas/render-job.json",
+        "secteur": "Beauté",
+        "source_ids": {
+          "archive_sha256": "372136baba5173a452850bbb7a9379041048f3e583651af964e2d541c020e6f3",
+          "contract": "v0.4"
+        },
+        "tag": "beaute-t2-t3-adaptation-v3.0.0",
+        "template_id": "BEAUTE-T2",
+        "titre": "Ma vidéo beauté",
+        "version": "3.0.0"
+      },
+      "montage_source": {
+        "path": "templates/beauty/beaute-t2/montage/contrat-candidat.json",
+        "sha256": "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8",
+        "json_schema": null,
+        "declared_template": "BEAUTE-T2",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "font_hashes",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "polices",
+          "scenes",
+          "schema_version",
+          "source_frame_semantics",
+          "source_templates",
+          "source_timeline_event_count",
+          "template_id",
+          "text_motion_source",
+          "typographie",
+          "version",
+          "visual_policy"
+        ]
+      },
+      "form_source": {
+        "path": "templates/beauty/beaute-t2/form/questions.json",
+        "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité ou du salon",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "obligatoire": true,
+              "question": "Nom de l’activité ou du salon",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "obligatoire": true,
+              "question": "Ville de l’activité",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Numéro de contact",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "obligatoire": true,
+              "question": "Numéro de contact",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ à afficher (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": false,
+              "question": "Prix de départ à afficher (facultatif)",
+              "type": "texte"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/beauty/beaute-t2/capture-guide/ecrans.json",
+        "sha256": "5de0189b63609964ccb00056081171d0fada83050626d551a7f4c4885e0bbd62",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+        "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+        "contracts/schemas/T3_music_pack.schema.json",
+        "contracts/schemas/T3_music_selection_state.schema.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "LASER",
+          "license": null,
+          "sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Omalicha Nwa",
+          "license": null,
+          "sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Safe",
+          "license": null,
+          "sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Dlozi Lam",
+          "license": null,
+          "sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 0,
+          "id": null,
+          "number": null,
+          "title": "LASER",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 1,
+          "id": null,
+          "number": null,
+          "title": "Omalicha Nwa",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 2,
+          "id": null,
+          "number": null,
+          "title": "Safe",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 3,
+          "id": null,
+          "number": null,
+          "title": "Dlozi Lam",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 0,
+          "id": "t3_music_481806",
+          "number": null,
+          "title": "LASER",
+          "license": null,
+          "sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 1,
+          "id": "t3_music_360659",
+          "number": null,
+          "title": "Omalicha Nwa",
+          "license": null,
+          "sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 2,
+          "id": "t3_music_485507",
+          "number": null,
+          "title": "Safe",
+          "license": null,
+          "sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 3,
+          "id": "t3_music_245452",
+          "number": null,
+          "title": "Dlozi Lam",
+          "license": null,
+          "sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "b273c4e03c33b7413b795fc06ef10aec3b8f1b32300f569f9ce529a4bcbeab4b",
+          "bytes": 3095
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "50256b45ca559f6df8d3e4597247d8216dd9817d50025412cd359fa390cefa45",
+          "bytes": 1692
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "835b37b23cfd02493e9a7db10cd364b08ea4fb4943cec7d8fb0b242a2438b262",
+          "bytes": 884
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-DMSerifDisplay.txt",
+          "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+          "bytes": 4512
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-Montserrat.txt",
+          "sha256": "fa036c290600f85c9c7747dbd2bd3ac26d28de0ac0582ff9320c53161765e19b",
+          "bytes": 4399
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-PlusJakartaSans.txt",
+          "sha256": "f9a8e776b4b048227f2f046b8716083eb04b1539d9ad1d4b87e81c1df28f86e3",
+          "bytes": 4401
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+          "sha256": "319f54ddfa5695801f91b3e3d70d3deb1fe115c33df814766922d2e1a5c3bc2d",
+          "bytes": 1000
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/SHA256SUMS.txt",
+          "sha256": "a72e068a8f7c6cb1311e118956dc821b4ca106c129d23f23aee4580c747067a3",
+          "bytes": 977
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "sha256": "820e542fa0127623afaf7df5f2d6a43e03997628fa09ea11f901e350371d5cc0",
+          "bytes": 3464
+        },
+        {
+          "path": "contracts/capture-guide/consignes_T3.json",
+          "sha256": "ea05c049bec893cff6e246d19e8fd03e1bb99e093aee4460369d88bfbe81b330",
+          "bytes": 6391
+        },
+        {
+          "path": "contracts/config/T3_CAPTURE_FLOW_V1_0_0.json",
+          "sha256": "4ce0bee019279d0497063d47972a754ef9de4f774642066261573ab2fd29751f",
+          "bytes": 18340
+        },
+        {
+          "path": "contracts/config/T3_COULISSES_TEMPLATE_V1_0_0.json",
+          "sha256": "3d1593f4b7fb3b57db73b4d8b6f01f55d0aec3687f783af12bdcca04618ce67e",
+          "bytes": 2650
+        },
+        {
+          "path": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "sha256": "f0b81846b7eb61b1f88b8075bb6a833db447c7366b06a4462bb9f91548558843",
+          "bytes": 7810
+        },
+        {
+          "path": "contracts/config/T3_TEXT_MOTION_V0_4_0.json",
+          "sha256": "dc3111f81d2e1b7258b86549e7baf46a42f0923cf25cf60bb411127d189afbee",
+          "bytes": 7203
+        },
+        {
+          "path": "contracts/form/questions_T3.json",
+          "sha256": "958fc6b0270736ad74ab85c8a4d25dcb63bc5b8b00319ce74cc7937a6a03c8ff",
+          "bytes": 734
+        },
+        {
+          "path": "contracts/reverse-engineering/T3_TRANSITIONS_30S.json",
+          "sha256": "41a02849a96fb35ecb368c4d208b0e7174735fb1c3674163ab457f4edf9e0900",
+          "bytes": 44792
+        },
+        {
+          "path": "contracts/schemas/T3_music_pack.schema.json",
+          "sha256": "9817ad84fe002fbe048dcd5b5a00ba4f4f8917cbd09ab5d70a4847f65117966d",
+          "bytes": 4342
+        },
+        {
+          "path": "contracts/schemas/T3_music_selection_state.schema.json",
+          "sha256": "2953a1751bec85e0cf93e670248d42625b7140e5246e1ef0329af7c0bb134aca",
+          "bytes": 2070
+        },
+        {
+          "path": "contracts/schemas/T3_template_package.schema.json",
+          "sha256": "5c23c292a12f00b46d168b6357612a58aca490ac505cc8ccf40f42a1f2ad2bae",
+          "bytes": 4068
+        },
+        {
+          "path": "contracts/schemas/T3_voice_mix.schema.json",
+          "sha256": "19318314ab88bdb27d48adaf82e43c4185380efcf0d63b92df1f0274ccfd6e9b",
+          "bytes": 1633
+        },
+        {
+          "path": "contracts/schemas/render_error.schema.json",
+          "sha256": "e1e350eb6464be1a4709bacfebefb2818ee0e273c6560111df9070fc70f9f4f5",
+          "bytes": 1380
+        },
+        {
+          "path": "contracts/schemas/render_job.schema.json",
+          "sha256": "5355f6911b6f773dd128ca2797822075fdd9cdb547e10a8232c6475da9036bf6",
+          "bytes": 6586
+        },
+        {
+          "path": "contracts/schemas/render_result.schema.json",
+          "sha256": "018b27bdddeb88240e6181dff8346dd54c76302b368f0a0099e890fdab17ea97",
+          "bytes": 2990
+        },
+        {
+          "path": "provenance/adaptation.json",
+          "sha256": "4f472888ba419d4881d19806015158dcfe13b7d45f964a402e30f80386b6ef99",
+          "bytes": 1354
+        },
+        {
+          "path": "templates/beauty/beaute-t2/assets/fonts/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "templates/beauty/beaute-t2/assets/fonts/Montserrat-Variable.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "templates/beauty/beaute-t2/assets/fonts/PlusJakartaSans-Variable.ttf",
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+          "bytes": 176288
+        },
+        {
+          "path": "templates/beauty/beaute-t2/capture-guide/ecrans.json",
+          "sha256": "5de0189b63609964ccb00056081171d0fada83050626d551a7f4c4885e0bbd62",
+          "bytes": 3204
+        },
+        {
+          "path": "templates/beauty/beaute-t2/form/questions.json",
+          "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+          "bytes": 739
+        },
+        {
+          "path": "templates/beauty/beaute-t2/form/schema.json",
+          "sha256": "52621a536bfe4b3e5656975e816d2bd00097fa5f9faa5798617d9ca48b34c59e",
+          "bytes": 381
+        },
+        {
+          "path": "templates/beauty/beaute-t2/montage/contrat-candidat.json",
+          "sha256": "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8",
+          "bytes": 62926
+        },
+        {
+          "path": "templates/beauty/beaute-t2/schemas/render-job.json",
+          "sha256": "ae4cbffca0eff0a62831d5dacff6f00c9dfee95e602ed843a701d8b415e60f6e",
+          "bytes": 2419
+        }
+      ],
+      "zip_entries": 33
+    },
+    {
+      "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "package_sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+      "package_bytes": 432895,
+      "template_id": "BEAUTE-T4-ADAPTE",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "BEAUTE-T4-ADAPTE-1.0.0",
+        "compatible_template_ids": [
+          "BEAUTE-COIFFEUR-T4",
+          "BEAUTE-COIFFEUSE-T4",
+          "BEAUTE-ESTHETICIENNE-T4"
+        ],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": true
+      },
+      "catalogue_entry": {
+        "audio_profile": "beaute_t4_t1_music_cycle_v1",
+        "cartes": "templates/beauty/beaute-t4/capture-guide/ecrans.json",
+        "contrat": "templates/beauty/beaute-t4/montage/contrat-candidat.json",
+        "formulaire": "templates/beauty/beaute-t4/form/questions.json",
+        "paquet": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "profil": "Android / moteur universel",
+        "schema_job": "templates/beauty/beaute-t4/schemas/render-job.json",
+        "secteur": "Beauté",
+        "tag": "beaute-t4-independent-1.0.0",
+        "template_id": "BEAUTE-T4-ADAPTE",
+        "titre": "Ma boutique & mon service",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "templates/beauty/beaute-t4/montage/contrat-candidat.json",
+        "sha256": "d44c1b9bf207a56b715289ac65aab23b2c6fee2a5aee3fe5ee9670f3a8405df4",
+        "json_schema": null,
+        "declared_template": "BEAUTE-T4-ADAPTE",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "font_hashes",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "plans",
+          "polices",
+          "scenes",
+          "schema_version",
+          "source_effect_events",
+          "source_templates",
+          "template_id",
+          "text_motion_source",
+          "typographie",
+          "version",
+          "visual_effects",
+          "visual_policy"
+        ]
+      },
+      "form_source": {
+        "path": "templates/beauty/beaute-t4/form/questions.json",
+        "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "salon",
+              "obligatoire": true,
+              "question": "Nom de l’activité",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "ville",
+              "obligatoire": true,
+              "question": "Ville",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Téléphone / WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "contact",
+              "obligatoire": true,
+              "question": "Téléphone / WhatsApp",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": false,
+              "question": "Prix de départ (facultatif)",
+              "type": "texte"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/beauty/beaute-t4/capture-guide/ecrans.json",
+        "sha256": "dd9578b96c3eed2cc6488814693315d214d1e93f24016de0b972170e88403fd2",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Go Down — T1 120 BPM edit",
+          "license": null,
+          "sha256": "bc4caf2d2e34cd099801c54af24cfe6426a117b5d3e4fe9dd61679a133858d8a",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "ALONE — T1 120 BPM edit",
+          "license": null,
+          "sha256": "05b196f07598a9d7b26231930019b353914661fb7408536b45690377c099fbd6",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "PAUSE — T1 120 BPM edit",
+          "license": null,
+          "sha256": "156c7cc2927425cb407f71652579ea59af3e0212f50114d92bac97568ff9a056",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Match Out — T1 120 BPM edit",
+          "license": null,
+          "sha256": "08a9816f7f130919f1ac610dba9ce7fe8acc6b2e8a2acbb0b4f3b463f7eaf99b",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "900f5af3b16844eb86a26f55d6994cd92e38cfbf07722ab7b08f290bfac85f5a",
+          "bytes": 4395
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "781a7371361ceb2828db356ead477b99cdcd221d6e432fa953f1ca28d96247a2",
+          "bytes": 2023
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "4648b2d77aa8637eea257787c296d90f7b73adef2b230b62e17d6684ec162e02",
+          "bytes": 685
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/Montserrat-Variable.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/OFL-DMSerifDisplay.txt",
+          "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+          "bytes": 4512
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/OFL-Montserrat.txt",
+          "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+          "bytes": 4400
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/OFL-PlusJakartaSans.txt",
+          "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99",
+          "bytes": 4402
+        },
+        {
+          "path": "templates/beauty/beaute-t4/assets/fonts/PlusJakartaSans-Variable.ttf",
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+          "bytes": 176288
+        },
+        {
+          "path": "templates/beauty/beaute-t4/capture-guide/ecrans.json",
+          "sha256": "dd9578b96c3eed2cc6488814693315d214d1e93f24016de0b972170e88403fd2",
+          "bytes": 5612
+        },
+        {
+          "path": "templates/beauty/beaute-t4/form/questions.json",
+          "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+          "bytes": 675
+        },
+        {
+          "path": "templates/beauty/beaute-t4/form/schema.json",
+          "sha256": "dd8f68e2826dd925a5bab9219a168c04c493a3ce6c38411591a16704bed866c3",
+          "bytes": 386
+        },
+        {
+          "path": "templates/beauty/beaute-t4/montage/contrat-candidat.json",
+          "sha256": "d44c1b9bf207a56b715289ac65aab23b2c6fee2a5aee3fe5ee9670f3a8405df4",
+          "bytes": 30426
+        },
+        {
+          "path": "templates/beauty/beaute-t4/schemas/render-job.json",
+          "sha256": "3e021c6a4e387e1f5810fbcfb9cdd9c6c20e1c50baa0c12883648a570f06c057",
+          "bytes": 2360
+        }
+      ],
+      "zip_entries": 15
+    },
+    {
+      "package_file": "COMMERCE-T1-2.0.0.zip",
+      "package_sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "package_bytes": 2696573,
+      "template_id": "COMMERCE-T1",
+      "version": "2.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": null,
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "afrobeat_amapiano_commerce",
+        "contrat": "templates/commerce/commerce-t1/montage/contrat-candidat.json",
+        "ota_implemented": false,
+        "paquet": "COMMERCE-T1-2.0.0.zip",
+        "profil": "Python 3.12 / Linux x64",
+        "secteur": "Commerce",
+        "tag": "commerce-t1-v2.0.0",
+        "template_id": "COMMERCE-T1",
+        "titre": "Produit vedette",
+        "version": "2.0.0"
+      },
+      "montage_source": {
+        "path": "templates/commerce/commerce-t1/montage/contrat-candidat.json",
+        "sha256": "57b1a85a11a4541501f765287f41c2bec054df2c754cf7f02c7249ef1ec8ac9d",
+        "json_schema": null,
+        "declared_template": "COMMERCE-T1",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S4",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "audio",
+          "audio_profile",
+          "calques",
+          "duree_s",
+          "effets",
+          "etat",
+          "formulaire",
+          "guide",
+          "id",
+          "polices",
+          "reference",
+          "scenes",
+          "schema_version",
+          "template_id",
+          "typographie",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "templates/commerce/commerce-t1/form/questions.json",
+        "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "nom": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "produit": "Qu'est-ce que tu veux présenter dans ta publicité ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel prix veux-tu afficher ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "prix": "Quel prix veux-tu afficher ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Qu'est-ce que tu veux dire aux clients ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "accroche": "Qu'est-ce que tu veux dire aux clients ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "quartier": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": "text",
+            "required": true,
+            "group": null,
+            "raw": {
+              "whatsapp": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/commerce/commerce-t1/capture-guide/guide.json",
+        "sha256": "f2c908a813fee66be73404363ef7330442c53effa833d85c8153f223e0a4e5db",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "templates/commerce/commerce-t1/audio/auditions/sources.json",
+        "templates/commerce/commerce-t1/audio/catalogue.json",
+        "templates/commerce/commerce-t1/audio/profil.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "templates/commerce/commerce-t1/audio/catalogue.json",
+          "index": 0,
+          "id": 623364,
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/catalogue.json",
+          "index": 1,
+          "id": 523977,
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/catalogue.json",
+          "index": 2,
+          "id": 277584,
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/catalogue.json",
+          "index": 3,
+          "id": 597968,
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/profil.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Afrobeat Groove",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": "templates/commerce/commerce-t1/audio/pistes/01-Sonican.mp3"
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/profil.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Afrobeat Afro Summer",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": "templates/commerce/commerce-t1/audio/pistes/02-SolarFLEX.mp3"
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/profil.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Afrobeat",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": "templates/commerce/commerce-t1/audio/pistes/03-Kulakovka.mp3"
+        },
+        {
+          "file": "templates/commerce/commerce-t1/audio/profil.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Amapiano Afrobeat",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": "templates/commerce/commerce-t1/audio/pistes/04-SigmaMusicArt.mp3"
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "a74f41b5bd6577db0f07febc48000430690a77fa11c7d809a8ac5231acdd2e89",
+          "bytes": 506
+        },
+        {
+          "path": "templates/commerce/commerce-t1/approvals/mixes-valides.json",
+          "sha256": "012b984f4a6cae16bff767b5ce7c95b7c914c4f2f2c5c94e120052c1718b4510",
+          "bytes": 1053
+        },
+        {
+          "path": "templates/commerce/commerce-t1/approvals/musiques-validees.json",
+          "sha256": "f5dd1d2ce00dd24b09a36d0504ee6b2ed032e49a5d22c1e7ef3c78f32af35543",
+          "bytes": 810
+        },
+        {
+          "path": "templates/commerce/commerce-t1/assets/fonts/DejaVuSans.ttf",
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+          "bytes": 759720
+        },
+        {
+          "path": "templates/commerce/commerce-t1/assets/fonts/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "templates/commerce/commerce-t1/assets/fonts/greatvibes/GreatVibes-Regular.ttf",
+          "sha256": "8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15",
+          "bytes": 457588
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/auditions/sources.json",
+          "sha256": "cc26191490a9c63bd0062f11347eeceb13cc036f12d6c09368807a642e1e65e1",
+          "bytes": 2257
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/catalogue.json",
+          "sha256": "b7ebb1f826d274237ab787e12b91cd95d2ebc774250fff61da1aacee85aae9c2",
+          "bytes": 751
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/pistes/01-Sonican.mp3",
+          "sha256": "f3f3bb776068e40252c5d5d6df0aa9911e4525ee439675964236566dad3427da",
+          "bytes": 513068
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/pistes/02-SolarFLEX.mp3",
+          "sha256": "22bc51be828a144875d5a3955b0d3f75fe9f73520b378320c56980834bc29188",
+          "bytes": 513068
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/pistes/03-Kulakovka.mp3",
+          "sha256": "024be520b80f405bc57f73f392ed9407cabe21c04b48c1b3fb279c8ef3a58483",
+          "bytes": 513068
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/pistes/04-SigmaMusicArt.mp3",
+          "sha256": "4e5c5e7036a2ac344513456177b47385e54618eeacc36ded2445ba90410d90fa",
+          "bytes": 513068
+        },
+        {
+          "path": "templates/commerce/commerce-t1/audio/profil.json",
+          "sha256": "fd02277908d397be9a4bb6c93db3a049b669f880a23785cffdd8f23e08fe24d2",
+          "bytes": 3204
+        },
+        {
+          "path": "templates/commerce/commerce-t1/capture-guide/flux.json",
+          "sha256": "f2b023cd8a54429ad74cc64f26c60a66321d082edb3ef3d2e25db8670d62258b",
+          "bytes": 2054
+        },
+        {
+          "path": "templates/commerce/commerce-t1/capture-guide/guide.json",
+          "sha256": "f2c908a813fee66be73404363ef7330442c53effa833d85c8153f223e0a4e5db",
+          "bytes": 4763
+        },
+        {
+          "path": "templates/commerce/commerce-t1/engine/format.json",
+          "sha256": "033bd078575fbb845cc5d4c07891f4e21c0b870bc9bc2dc48db612306f94a698",
+          "bytes": 141
+        },
+        {
+          "path": "templates/commerce/commerce-t1/form/questions.json",
+          "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+          "bytes": 309
+        },
+        {
+          "path": "templates/commerce/commerce-t1/form/schema-v2.json",
+          "sha256": "5f44e70d4d98f01ba5fec8e15bc447c299ae219bfb774356caacb4ab8dac03a2",
+          "bytes": 523
+        },
+        {
+          "path": "templates/commerce/commerce-t1/montage/contrat-candidat.json",
+          "sha256": "57b1a85a11a4541501f765287f41c2bec054df2c754cf7f02c7249ef1ec8ac9d",
+          "bytes": 7177
+        },
+        {
+          "path": "templates/commerce/commerce-t1/schemas/render-error.json",
+          "sha256": "f1569256a2eff8660cdd54946ab889c390582411f02f1063a7eaf3f9544778a6",
+          "bytes": 713
+        },
+        {
+          "path": "templates/commerce/commerce-t1/schemas/render-job.json",
+          "sha256": "7e0eabde5ede8607491916409f45488bb1353fcb8d0dcfdea0b98c0afaa46d68",
+          "bytes": 3654
+        },
+        {
+          "path": "templates/commerce/commerce-t1/schemas/render-result.json",
+          "sha256": "9f1d5f9ace56fae8506b7b7e938fcd1384deab504385bdf947d246df70cf9fba",
+          "bytes": 824
+        },
+        {
+          "path": "templates/commerce/commerce-t1/schemas/template.json",
+          "sha256": "d771c294c134a1d62112444cd3f9975b81b88efab1c0cc67ec570ae63da0347c",
+          "bytes": 30665
+        }
+      ],
+      "zip_entries": 24
+    },
+    {
+      "package_file": "COMMERCE-T2-1.0.0.zip",
+      "package_sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+      "package_bytes": 64342,
+      "template_id": "COMMERCE-T2",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": null,
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "afrobeat_arrivage_commerce",
+        "contrat": "reverse-engineering/effets.json",
+        "ota_implemented": false,
+        "paquet": "COMMERCE-T2-1.0.0.zip",
+        "secteur": "Commerce",
+        "template_id": "COMMERCE-T2",
+        "titre": "Nouvel arrivage",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "reverse-engineering/effets.json",
+        "sha256": "676a237374e425e8ea3af61ea9601052c6810f98a1f909cbf3cc45b58d8b0316",
+        "json_schema": null,
+        "declared_template": "COMMERCE-T2",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "top_level_keys": [
+          "audio_profile",
+          "cadrage",
+          "conventions",
+          "effets",
+          "format_propose",
+          "revision_visuelle",
+          "scenes",
+          "statut",
+          "template_id",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "exemple": "Boutique Élégance",
+              "question": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel nouvel article veux-tu présenter ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Sac à main pour femme",
+              "question": "Quel nouvel article veux-tu présenter ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est son prix ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "8 000 FCFA",
+              "question": "Quel est son prix ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Quel message veux-tu donner aux clients ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "accroche",
+              "exemple": "Nos nouveaux sacs sont disponibles !",
+              "question": "Quel message veux-tu donner aux clients ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "exemple": "Cotonou, Akpakpa",
+              "question": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": null,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "+229 XX XX XX XX",
+              "question": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "capture-guide/ecrans.json",
+        "sha256": "b8c3c346b6a95b2bbc63a52faaef194f9961d6c0e964c54c36d58214a7970686",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 162190,
+          "number": 1,
+          "title": "Afro love 1 By Gis prod",
+          "license": null,
+          "sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 303023,
+          "number": 2,
+          "title": "Ifunanya",
+          "license": null,
+          "sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 260353,
+          "number": 3,
+          "title": "Afrobeat Sunset Groove",
+          "license": null,
+          "sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 300338,
+          "number": 4,
+          "title": "Afrofire",
+          "license": null,
+          "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": ".github/workflows/rendu-silencieux.yml",
+          "sha256": "bdfd29d1db8dd73d3026ec161d5f2302c8e29c2de54298cbf7ad13b688238f12",
+          "bytes": 1250
+        },
+        {
+          "path": ".github/workflows/sonoriser.yml",
+          "sha256": "8404989f80b9e84b0655efc6f8f8fbda4b3adeb393fed471566ea697c04e1005",
+          "bytes": 3419
+        },
+        {
+          "path": "README.md",
+          "sha256": "cb45972ad8c5ba58f170f699989fa36c341cb119ffc8ee6d8939e22a1b462928",
+          "bytes": 3791
+        },
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "93615618842156d93cf77dcc5f62d5ea3d66806c7ea00c2edef5c80bdb2f3699",
+          "bytes": 3252
+        },
+        {
+          "path": "audio/mixer.py",
+          "sha256": "07b8ab95ed14a9ecac1834ec83ae1326da521fda49889e5db491683064aff291",
+          "bytes": 4861
+        },
+        {
+          "path": "audio/rotation.py",
+          "sha256": "ef1a066180bd8a07b3d9286bfcde4d0ac3624103cd6bbce38fd2d29377fd95da",
+          "bytes": 509
+        },
+        {
+          "path": "audio/telecharger.py",
+          "sha256": "4e5b8be93e1c7c50005ef34106fa42507f74426cfec2eef7b72bf183927881a3",
+          "bytes": 415
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "6b8cd0bc6a73638cf652eefade4ea66dd9b13e88a602f88123bc6f48f6addd2f",
+          "bytes": 2392
+        },
+        {
+          "path": "capture-guide/12-ecrans.md",
+          "sha256": "7c4637f5f653334de6bfde8967181a44c36ced332df1989c816d7a3c76cbc3f6",
+          "bytes": 5625
+        },
+        {
+          "path": "capture-guide/ecrans.json",
+          "sha256": "b8c3c346b6a95b2bbc63a52faaef194f9961d6c0e964c54c36d58214a7970686",
+          "bytes": 8410
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "f41fa645fccab50875a4e6e3113ad9434f31cf49ca8b1b0f945c5f113cf067dd",
+          "bytes": 399
+        },
+        {
+          "path": "docs/.nojekyll",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "docs/film.html",
+          "sha256": "4c734481a59d29efffb29dbeef64e9a240b3382f8beb6476d6d9897be7ee5cae",
+          "bytes": 2162
+        },
+        {
+          "path": "docs/index.html",
+          "sha256": "1a90ebbfee4586f770bc28def1cd557cafd9ab263384fbad39e301d0fc1872da",
+          "bytes": 18332
+        },
+        {
+          "path": "form/questions.json",
+          "sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+          "bytes": 940
+        },
+        {
+          "path": "golden/job.json",
+          "sha256": "5a2cb7137c55b02a0601d79ae2cc748e29f7666a007f65d00d4db707691569d4",
+          "bytes": 944
+        },
+        {
+          "path": "package/livrer.py",
+          "sha256": "27b2eabf6dded2f022c428cfff13b66c7a6761a9430b0670f64e88e9f20352a4",
+          "bytes": 1789
+        },
+        {
+          "path": "preuves/RenderResult.json",
+          "sha256": "3663ad0f30638b52888ca964f3df8b48c1b8eb0662e1907c0d309da0bccc2de6",
+          "bytes": 233
+        },
+        {
+          "path": "preuves/controle-mixes.json",
+          "sha256": "573dda73207e467265ca35523a75ca823fc4b5d3c21549bffad658fee1bc7308",
+          "bytes": 2345
+        },
+        {
+          "path": "preuves/controle.json",
+          "sha256": "47210162a83787b7ae8c76c1a3ae425349338976e05be917f1a332f96d66755c",
+          "bytes": 3142
+        },
+        {
+          "path": "preuves/cq-architecture.json",
+          "sha256": "3bd30ff8c9281d3fdcc2b0aad157960f2c1b479398620c5c78873a50a285c5ce",
+          "bytes": 1584
+        },
+        {
+          "path": "preuves/job.json",
+          "sha256": "5a2cb7137c55b02a0601d79ae2cc748e29f7666a007f65d00d4db707691569d4",
+          "bytes": 944
+        },
+        {
+          "path": "preuves/rotation.json",
+          "sha256": "1ee9deb946b2f3109c43121db5e9b201f1549d3eb907b5b029725d1869a2018d",
+          "bytes": 462
+        },
+        {
+          "path": "qc/choix.py",
+          "sha256": "0bd3c59b0edef8e1cd78a526a9804d9d16faa646f348c8910871e8267df190d2",
+          "bytes": 1377
+        },
+        {
+          "path": "qc/confirmer.py",
+          "sha256": "599d38e634d01deb7e4c2b4e6ef513ff9fadd6df39a9091f58046b42b7f89a39",
+          "bytes": 1054
+        },
+        {
+          "path": "qc/guard.py",
+          "sha256": "398368674a52f76b42c0f09ec609ead901a98d037820d611868af2d66f6338b5",
+          "bytes": 588
+        },
+        {
+          "path": "qc/marchand.py",
+          "sha256": "e3e2e1aee728f4ab121181ffdf5af43f2fa2c92a33094f338c3e376f528e01be",
+          "bytes": 1793
+        },
+        {
+          "path": "qc/paquet.py",
+          "sha256": "28627bd579baebe924f199633662cacb23c771e679591bcca08643be14e06716",
+          "bytes": 594
+        },
+        {
+          "path": "qc/preparer.py",
+          "sha256": "bee3c23049eddb68ec373571f3e735826dd9e8acf6f8db6caa125ddae38e4c26",
+          "bytes": 2423
+        },
+        {
+          "path": "qc/reference.py",
+          "sha256": "98bbb7d68d9df57299fe3ab480eda5bb8ae0210e3f8f121eaccc7bf105ce6a2a",
+          "bytes": 787
+        },
+        {
+          "path": "render/README.md",
+          "sha256": "79a8660558650ef1c448ca5551e09a264d7993c4b4866017709d0bc068474da5",
+          "bytes": 1120
+        },
+        {
+          "path": "render/demo/reponses.json",
+          "sha256": "b5d74a0ead947f531af7122ff985e751bee3440ed182aa0dc8f97e9d6022ff1e",
+          "bytes": 200
+        },
+        {
+          "path": "render/demo/rushs.json",
+          "sha256": "1368c4a4afdcca83e5a0640bf5bb1af387340a5af0c5fa16f089b6b9f664d263",
+          "bytes": 1505
+        },
+        {
+          "path": "render/film.py",
+          "sha256": "d5b666441cde014eb28ea34964ca9cc0a256f7678f02c25081b06f5deaeaf27b",
+          "bytes": 6585
+        },
+        {
+          "path": "render/inputs.py",
+          "sha256": "744df715065ea4f9bdaf5b53c21dc1531cc86209d3e752dde0e1cd424c17ac44",
+          "bytes": 345
+        },
+        {
+          "path": "render/marchand.py",
+          "sha256": "50fc8d78060838fcd3671feaf9b19d929771e6d2052b99e970cb4aec4dbe7219",
+          "bytes": 2883
+        },
+        {
+          "path": "render/parcours.cjs",
+          "sha256": "344ef241524bb5333008d5efae770ba733f56d92185a4fb19f0ad0378e1bb9ed",
+          "bytes": 1627
+        },
+        {
+          "path": "research/lot-01.md",
+          "sha256": "4b703466fafc943a3bd48ad4e4952112d34370d4dda29e3d428687178e86c65e",
+          "bytes": 3686
+        },
+        {
+          "path": "research/reference-1.md",
+          "sha256": "ead42387e4f7e6e19030947390ddbd8676ad310b6578956d74f7003903405a62",
+          "bytes": 1550
+        },
+        {
+          "path": "research/reference-4.md",
+          "sha256": "58f881dc4b8a6a9536d52e3d2edf999270b58b3cc3cb49d488c2eaf6e31b843f",
+          "bytes": 1620
+        },
+        {
+          "path": "research/references.json",
+          "sha256": "f5d91203b5a6d7e76aaf7224cb07f5acbfa9059829bdeefc5ccb98de2998eadf",
+          "bytes": 4860
+        },
+        {
+          "path": "reverse-engineering/REPORT.md",
+          "sha256": "2a518e8d05a29001ef84832ecfdeabb40b6b4633bb87be0cfa69230b85434e1c",
+          "bytes": 2800
+        },
+        {
+          "path": "reverse-engineering/effets.json",
+          "sha256": "676a237374e425e8ea3af61ea9601052c6810f98a1f909cbf3cc45b58d8b0316",
+          "bytes": 8069
+        },
+        {
+          "path": "schemas/package.json",
+          "sha256": "5c79b30e532b3ca71750324f6bc723c96747643d78d6cb8db7907e33b2001ab6",
+          "bytes": 1131
+        },
+        {
+          "path": "schemas/render-error.json",
+          "sha256": "c17a10b8e395d1fcfa04b6ff92bff2222e05dea159c536e4d603821f79925dc6",
+          "bytes": 323
+        },
+        {
+          "path": "schemas/render-job.json",
+          "sha256": "a82619b45be354e2f47b1ef2a31424de7e477b5d4d56cdaf4c7e7c42574cd576",
+          "bytes": 1780
+        },
+        {
+          "path": "schemas/render-result.json",
+          "sha256": "bd8d42c941c8091bfcaf44a6f750ba9e3ee049ae095c8d7356a1499b010b54f9",
+          "bytes": 625
+        },
+        {
+          "path": "schemas/template.json",
+          "sha256": "e68d9961df70203cb6cf6dfd98d2dd139fb70ad30a8fb2fcf08522bd859cc407",
+          "bytes": 888
+        },
+        {
+          "path": "shared/cloudflare-control-plane/test.mjs",
+          "sha256": "219f969d9124307bf894ec7f935970925a8e4fd68f15e9ccc2fc86bc33861a83",
+          "bytes": 506
+        },
+        {
+          "path": "shared/cloudflare-control-plane/worker.mjs",
+          "sha256": "ad08e6d247744cc69273b3ceefcd8ef0806655e731604b747ff2b684dd8dadec",
+          "bytes": 570
+        },
+        {
+          "path": "shared/cloudflare-control-plane/wrangler.toml",
+          "sha256": "d037946fd2b2e70b276d8395b1b632e7daeb1ae98dfc53972ed51f817c1fa6d2",
+          "bytes": 134
+        },
+        {
+          "path": "tools/construire.py",
+          "sha256": "ae45acee14b01b4a2fec77e3a10568627de51507acb87c59ff96dd69ec59ade1",
+          "bytes": 391
+        },
+        {
+          "path": "tools/parcours.html.in",
+          "sha256": "28b529ef7efb6c0aaf7b9224d978fd4ad0bfbc41c652c13c566f90a3e0468b66",
+          "bytes": 10985
+        }
+      ],
+      "zip_entries": 54
+    },
+    {
+      "package_file": "COMMERCE-T3-1.0.0.zip",
+      "package_sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "package_bytes": 2768692,
+      "template_id": "COMMERCE-T3",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": null,
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio": "audio/profil.json",
+        "audio_profile": "afrobeat_demo_commerce",
+        "cartes": "capture-guide/ecrans.json",
+        "contrat": "montage/partition.json",
+        "formulaire": "form/questions.json",
+        "ota_implemented": false,
+        "paquet": "COMMERCE-T3-1.0.0.zip",
+        "schema_job": "schemas/render-job.json",
+        "secteur": "Commerce",
+        "tag": "commerce-t3-v1.0.0",
+        "template_id": "COMMERCE-T3",
+        "titre": "Regarde comment ça marche",
+        "validation": "approvals/validation.json",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "montage/partition.json",
+        "sha256": "7bb5cf1d82d513eb535959a0aca2db77e80f582f47e19c6543d1e8f612c2503e",
+        "json_schema": null,
+        "declared_template": "COMMERCE-T3",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "top_level_keys": [
+          "audio_profile",
+          "dimensions",
+          "etalonnage",
+          "fps",
+          "images",
+          "liaisons",
+          "raccords",
+          "scenes",
+          "statut",
+          "template_id",
+          "texte",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "exemple": "Boutique Élégance",
+              "obligatoire": true,
+              "question": "Comment s'appelle ton commerce ?"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel produit veux-tu présenter ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Lampe rechargeable",
+              "obligatoire": true,
+              "question": "Quel produit veux-tu présenter ?"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce produit ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "exemple": "12 000 FCFA",
+              "obligatoire": false,
+              "question": "Quel est le prix de ce produit ?"
+            }
+          },
+          {
+            "order": 4,
+            "key": "demonstration",
+            "label": "Qu'est-ce que tu veux montrer avec ce produit ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "demonstration",
+              "exemple": "Comment allumer la lampe et régler sa lumière.",
+              "obligatoire": true,
+              "question": "Qu'est-ce que tu veux montrer avec ce produit ?"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "exemple": "Cotonou, Akpakpa",
+              "obligatoire": true,
+              "question": "Où peut-on te trouver ?"
+            }
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true,
+              "question": "Quel est ton numéro WhatsApp ?"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "capture-guide/ecrans.json",
+        "sha256": "97f430b73f60306431b4dcff76624681f0b1feb360bb7d69807edeb066ffed7c",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/profil.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/profil.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Afrobeat",
+          "license": "https://creativecommons.org/licenses/by/4.0",
+          "sha256": null,
+          "relativePath": "audio/pistes/01-Afrobeat.mp3"
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Sun Still Sky",
+          "license": "https://creativecommons.org/licenses/by/4.0",
+          "sha256": null,
+          "relativePath": "audio/pistes/02-Sun-Still-Sky.mp3"
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Jungle Frequency With Heavy Tribal Percussion",
+          "license": "https://creativecommons.org/licenses/by/4.0",
+          "sha256": null,
+          "relativePath": "audio/pistes/03-Jungle-Frequency-With-Heavy-Tribal-Percussion.mp3"
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Amapiano Beats With Log Drum Groove",
+          "license": "https://creativecommons.org/licenses/by/4.0",
+          "sha256": null,
+          "relativePath": "audio/pistes/04-Amapiano-Beats-With-Log-Drum-Groove.mp3"
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": ".github/workflows/audition-serif.yml",
+          "sha256": "408eae9a01537dd1e1a01b29532bad60eef614b02a7f97909958b1ab96fdec7d",
+          "bytes": 1553
+        },
+        {
+          "path": ".github/workflows/controle-audio.yml",
+          "sha256": "379504325a46bb2ecb53a0c5bd99a8a68ce89debe4b69d05ba3aee0245331de7",
+          "bytes": 355
+        },
+        {
+          "path": ".github/workflows/controle.yml",
+          "sha256": "03723d7773399b16d70bf1ef56ccd243a5f80556210ef8fafcfe9688238179bb",
+          "bytes": 451
+        },
+        {
+          "path": ".github/workflows/parite.yml",
+          "sha256": "b11be99f866383885ef0eedaf3987742e9ad40f4dc7caf03a11db772c65b8971",
+          "bytes": 2041
+        },
+        {
+          "path": ".github/workflows/rendu-silencieux.yml",
+          "sha256": "e8eee2dcf7e73fa20c644dc2b10b6eca4f0eee6979c74ebf972ccd2ca9f121db",
+          "bytes": 1530
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "9f9350d14cd2301678b8c38870477dd1f0f86f2022c7eba71f6ca2e6202843f4",
+          "bytes": 83
+        },
+        {
+          "path": "README.md",
+          "sha256": "b44ca2ba23e8a9fdcc17705b757969bd4a78ddc304ec70b8915cc793d25937b8",
+          "bytes": 3833
+        },
+        {
+          "path": "approvals/reference.json",
+          "sha256": "8178d05f85b09563f268fabfc86afe6ffef83e93aad0fa82b341dd9389d6f8c9",
+          "bytes": 455
+        },
+        {
+          "path": "approvals/validation.json",
+          "sha256": "dba7f481dcfcd5557c85c2622172f6ad653a44cbde75d8f4e740f006c2f53e0a",
+          "bytes": 677
+        },
+        {
+          "path": "audio/CREDITS.md",
+          "sha256": "da68cffd0f81f0b4be7e01b7392d124d323f1f5477bb0c00f5cef581a0b14cc0",
+          "bytes": 1426
+        },
+        {
+          "path": "audio/README.md",
+          "sha256": "51a7aabb746660d7ff276ca652e3ccfc4a4a2db182026f09a526626f831d45e0",
+          "bytes": 562
+        },
+        {
+          "path": "audio/mixer.py",
+          "sha256": "9d75f5de1488944931c7e4e183d09f13d311b7bebeb5487564232da4b1bf4c1b",
+          "bytes": 4977
+        },
+        {
+          "path": "audio/pistes/01-Afrobeat.mp3",
+          "sha256": "70b15dabc80819098310c66cfac4a2e043cc5fbc809e4a6715db2e2c73dc3c5f",
+          "bytes": 601696
+        },
+        {
+          "path": "audio/pistes/02-Sun-Still-Sky.mp3",
+          "sha256": "db57d154d8881917ce03abd565fc0339090fa0a31aba2a3eeaaf071d6e051d6c",
+          "bytes": 601676
+        },
+        {
+          "path": "audio/pistes/03-Jungle-Frequency-With-Heavy-Tribal-Percussion.mp3",
+          "sha256": "e12cae52b1a43ae120a70e290c89bb39327d4cadecde99411efa730541aa32f6",
+          "bytes": 601800
+        },
+        {
+          "path": "audio/pistes/04-Amapiano-Beats-With-Log-Drum-Groove.mp3",
+          "sha256": "260fbc073d0075c17520775331f8d1106a75c12055ae8a14cfcf05aab306fbf7",
+          "bytes": 601768
+        },
+        {
+          "path": "audio/profil.json",
+          "sha256": "bfde8ac43d06b4559633a7e6ac856946a22900ce0cf2a5e51199e92413695155",
+          "bytes": 4581
+        },
+        {
+          "path": "audio/rotation.py",
+          "sha256": "ede9a98595d0cc4bc8245f4370b22c127c8dd56dd4ea974558daafd284153fa4",
+          "bytes": 1548
+        },
+        {
+          "path": "capture-guide/ecrans.json",
+          "sha256": "97f430b73f60306431b4dcff76624681f0b1feb360bb7d69807edeb066ffed7c",
+          "bytes": 7889
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "ec8d34c5f754d764d58a3cc372bc21fa15e8c4b0ab0a8a540caa33febf6684e0",
+          "bytes": 652
+        },
+        {
+          "path": "docs/apercu.html",
+          "sha256": "3db9e8c9d7241cbd547e8c7d6c71c2dffc5fb628b92fd8f716c951b026fe78d5",
+          "bytes": 1293
+        },
+        {
+          "path": "docs/assets/DMSerifText-OFL.txt",
+          "sha256": "a3e5cdd67d4571dd0a24fcc968de0efde7ae97ef752daf0906e4767619dd7231",
+          "bytes": 4605
+        },
+        {
+          "path": "docs/assets/DMSerifText-Regular.ttf",
+          "sha256": "94b5fa7bac0f406cb3149512037f37ea21b55cecd732c3fd3a076260441399cd",
+          "bytes": 78376
+        },
+        {
+          "path": "docs/assets/Montserrat.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "docs/assets/OFL.txt",
+          "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+          "bytes": 4400
+        },
+        {
+          "path": "docs/data.js",
+          "sha256": "1672f88f789fbcf76bc9bc0d8be42ecc3bd46d62508eb1cfe4e99a04a62db7d0",
+          "bytes": 11459
+        },
+        {
+          "path": "docs/film.html",
+          "sha256": "fe634e065ec63cc58dfee5787af58fc92243f27f006f0b03eafbfaeb229dc5bc",
+          "bytes": 1997
+        },
+        {
+          "path": "docs/index.html",
+          "sha256": "63eb600bc8b359e5812148d07e45a5a0613859b8e2744c0e4ae8100239cd104b",
+          "bytes": 1564
+        },
+        {
+          "path": "docs/lampe.js",
+          "sha256": "d221bdca5019a5e73ea4d4828419f413d7f26c7bffa7b0df79f4b2a2e62e9c7c",
+          "bytes": 2588
+        },
+        {
+          "path": "docs/motion.js",
+          "sha256": "ad41bc351fc904f959d76055b0af5217e7381916c86d04b665228223056d9cdc",
+          "bytes": 5038
+        },
+        {
+          "path": "docs/parcours.js",
+          "sha256": "692d5d7ef61eb18eee9eeb4d3ed1bb52bb5c37849a27795cd43d12559b248d3c",
+          "bytes": 5339
+        },
+        {
+          "path": "form/questions.json",
+          "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+          "bytes": 1027
+        },
+        {
+          "path": "golden/controle.json",
+          "sha256": "49b554640c7355965354d32194a26a0c939c75e386082b85ed1897de259ca1ee",
+          "bytes": 1965
+        },
+        {
+          "path": "golden/job.json",
+          "sha256": "040bed912e462d654eb49cb7f50622cf0a235e2c6cf7b1821fb8344f4e438739",
+          "bytes": 1010
+        },
+        {
+          "path": "golden/preuve-champs.json",
+          "sha256": "9822e9e0856684bcce7e8671e5b800bc2f60668906d0355d057b968980a5f4cc",
+          "bytes": 1006
+        },
+        {
+          "path": "golden/titres.json",
+          "sha256": "14d35752489bdf25c6cbd53369b26a1df14cead644cab21ed7d472cc161e0161",
+          "bytes": 263
+        },
+        {
+          "path": "montage/partition.json",
+          "sha256": "7bb5cf1d82d513eb535959a0aca2db77e80f582f47e19c6543d1e8f612c2503e",
+          "bytes": 6735
+        },
+        {
+          "path": "package/livrer.py",
+          "sha256": "61f11968dda6a9d0ef46ef44bc2ba2f2f7b2fd91840528066c46b1d78e3c95e2",
+          "bytes": 2751
+        },
+        {
+          "path": "qc/champs.py",
+          "sha256": "1ce85973d75ae768f61718076d04969f96e8efe4e901ffa48cee40578e209cb3",
+          "bytes": 1584
+        },
+        {
+          "path": "qc/parite.py",
+          "sha256": "4dc263809965cd0ea3c8d0172e98906405bfee21b4195ce8dadeaf871974b18b",
+          "bytes": 2395
+        },
+        {
+          "path": "qc/preuves/controle.json",
+          "sha256": "119a9825e4cb9dfcc4c9b16ce30ac38db28f4ac7ac34e341d80898818b1e0555",
+          "bytes": 1600
+        },
+        {
+          "path": "qc/preuves/job.json",
+          "sha256": "0837ebadce27a0de0f9085a4327be4bb47a6de8d37c925e9030d25e11341ec06",
+          "bytes": 953
+        },
+        {
+          "path": "qc/preuves/revision-02/controle.json",
+          "sha256": "897836be5f39dd11f7ff0cd7c9712802e8eb5560b42ec106cefffc9ee951c220",
+          "bytes": 1600
+        },
+        {
+          "path": "qc/preuves/revision-03/controle.json",
+          "sha256": "bfcb2b52200ed3797f9c5673b91197a0b03d8188872547972ae1f2e9b3ef7964",
+          "bytes": 1948
+        },
+        {
+          "path": "qc/preuves/revision-04/controle.json",
+          "sha256": "28f51b10dde15d187ae45a11370f3296df2f7f90b37beabbc67870947469f34e",
+          "bytes": 1965
+        },
+        {
+          "path": "qc/preuves/revision-04/job.json",
+          "sha256": "9ebc5c6553b4bc5307a8a79c3515d02879afce86346ada49f2ed491adede9ab0",
+          "bytes": 978
+        },
+        {
+          "path": "qc/preuves/revision-04/preuve-champs.json",
+          "sha256": "46ab414ff163dbff8e4b77136c6215ea2e888744a40ec6ced78024d157149d88",
+          "bytes": 1008
+        },
+        {
+          "path": "qc/preuves/revision-04/titres.json",
+          "sha256": "14d35752489bdf25c6cbd53369b26a1df14cead644cab21ed7d472cc161e0161",
+          "bytes": 263
+        },
+        {
+          "path": "qc/preuves/revision-05/controle.json",
+          "sha256": "dc59b2099457679675020bce5007a1a325e3eab988f2796f75f7971d8bb4b4f5",
+          "bytes": 1965
+        },
+        {
+          "path": "qc/preuves/revision-05/job.json",
+          "sha256": "7814a2b75897443bbab37b1ff173630fc47c98cf872197d707b4dfa4da5d63ce",
+          "bytes": 978
+        },
+        {
+          "path": "qc/preuves/revision-05/plans-filmes.json",
+          "sha256": "eadb15cd1ee277dd8849c4f85e7129879358c36bac2f8390dc915b82d18ce607",
+          "bytes": 1448
+        },
+        {
+          "path": "qc/preuves/revision-05/preuve-champs.json",
+          "sha256": "46ab414ff163dbff8e4b77136c6215ea2e888744a40ec6ced78024d157149d88",
+          "bytes": 1008
+        },
+        {
+          "path": "qc/preuves/revision-05/titres.json",
+          "sha256": "14d35752489bdf25c6cbd53369b26a1df14cead644cab21ed7d472cc161e0161",
+          "bytes": 263
+        },
+        {
+          "path": "qc/site.cjs",
+          "sha256": "d03f4927c20dcdd130608746bb30ebdc23a634de8bf5b8967f5975458d3eb22a",
+          "bytes": 1488
+        },
+        {
+          "path": "qc/temoin.json",
+          "sha256": "4c470da33fd916fa8e5bd039146f565a6090cd50f44ad9bdd9b60d6e1e513ab4",
+          "bytes": 173
+        },
+        {
+          "path": "qc/temoin.py",
+          "sha256": "0744f17576343d92e8277779ddb5bdef413fca74cdb80aaf902c1f813d7ed62c",
+          "bytes": 2334
+        },
+        {
+          "path": "qc/test-audio-local.py",
+          "sha256": "755733c2d18db5a148cf286921caf3cacee03e3988ac9fb52640fb9cef274c65",
+          "bytes": 1778
+        },
+        {
+          "path": "render/audition_serif.py",
+          "sha256": "68060e97caad8849b62471c935d36c5a191a9c892000cf0242096858f607f74f",
+          "bytes": 1157
+        },
+        {
+          "path": "render/browser.cjs",
+          "sha256": "961e692c42584e923ac2e3cdccce0e250138b08ce23321f41d63dc29ec6d23b1",
+          "bytes": 1511
+        },
+        {
+          "path": "render/film.py",
+          "sha256": "b6c9a317b7030a33dfa1c4dfafc9c25cc8f30613bad169452c07c8cb84716a48",
+          "bytes": 4789
+        },
+        {
+          "path": "render/marchand.py",
+          "sha256": "e71e92c49fbebbeed293700f532f7c1798fcd2174a11b252548fc9fda8e34d4d",
+          "bytes": 4731
+        },
+        {
+          "path": "render/panorama.py",
+          "sha256": "4c11b19e8876656e66964b0c735f5d88dd0389e27c37360fc46138dceca5adf2",
+          "bytes": 978
+        },
+        {
+          "path": "render/prises_filmees.py",
+          "sha256": "b0be2247ad05a529194db261dc8db25380f6f8d365efeada8f1f3749cb99d641",
+          "bytes": 1411
+        },
+        {
+          "path": "render/sources.py",
+          "sha256": "919d8464877d4ff13b7ec3adf6f4ecbe61e67867c0ff3760ea9ef267b2914565",
+          "bytes": 348
+        },
+        {
+          "path": "render/titres.cjs",
+          "sha256": "f8ed4b79f54d5d054c83043772c70c962cc42874ee116d15f8a71a2fd3747ad4",
+          "bytes": 1426
+        },
+        {
+          "path": "research/lot-01.md",
+          "sha256": "b09be8222baaa8e56f0122025d5349fdd2127709655534499a9109fa7085154b",
+          "bytes": 1141
+        },
+        {
+          "path": "research/lot-02.md",
+          "sha256": "f4260c424744253e3aa3ba0e815e38c06a86eba2537f64e3a9845303067bfd76",
+          "bytes": 1524
+        },
+        {
+          "path": "research/ninja.md",
+          "sha256": "7710ae4d59164b19f9caca7b27793b193f8d9dcebc3fad156e68da2946dbb8f8",
+          "bytes": 3238
+        },
+        {
+          "path": "schemas/package.json",
+          "sha256": "24570173eee4ad17f8854dac079131970eb5ad2a1096cbbc84641655e42b908c",
+          "bytes": 1131
+        },
+        {
+          "path": "schemas/render-error.json",
+          "sha256": "c17a10b8e395d1fcfa04b6ff92bff2222e05dea159c536e4d603821f79925dc6",
+          "bytes": 323
+        },
+        {
+          "path": "schemas/render-job.json",
+          "sha256": "730dfee74f7c004c84d4a9b32c91cde4bcc197cd44ae8833906b5b605367484c",
+          "bytes": 2355
+        },
+        {
+          "path": "schemas/render-result.json",
+          "sha256": "de8814e44735e8cd5f39f498d7641829d451cb61d4b351be1e2f162246ee3c83",
+          "bytes": 605
+        },
+        {
+          "path": "schemas/template.json",
+          "sha256": "655273470394524664c0116317c9141ec1d2d40db0d805c4a54ef1f965509b89",
+          "bytes": 854
+        },
+        {
+          "path": "shared/cloudflare-control-plane/README.md",
+          "sha256": "e06a8e4acf50cbc1d4021f13391475c0cbe03b4d90fac5b21de0bcb22690a8c3",
+          "bytes": 1134
+        },
+        {
+          "path": "shared/cloudflare-control-plane/test.mjs",
+          "sha256": "aaa814191c82afc4a3c55ec18d0881b2ee72f38fccc618c8e641989246d9f460",
+          "bytes": 1015
+        },
+        {
+          "path": "shared/cloudflare-control-plane/worker.mjs",
+          "sha256": "6108849ec58fd38c1051670bebb82295c43ec68f7878b5244fbb74a9d46e42b8",
+          "bytes": 1035
+        },
+        {
+          "path": "shared/cloudflare-control-plane/wrangler.toml",
+          "sha256": "0ea9ba59ecd48445fd9b49a5a59fb1e9e1cf245065b6a8dca27fa56e78782d61",
+          "bytes": 134
+        },
+        {
+          "path": "tools/site.py",
+          "sha256": "1beef93e4f2b1301993113954c020168857f0597308f2130ce941528ebe48025",
+          "bytes": 991
+        }
+      ],
+      "zip_entries": 79
+    },
+    {
+      "package_file": "COMMERCE-T4-1.0.0.zip",
+      "package_sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+      "package_bytes": 2468176,
+      "template_id": "COMMERCE-T4",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": null,
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio": "audio/profil.json",
+        "audio_profile": "promo_afrobeats",
+        "cartes": "capture-guide/ecrans.json",
+        "ota_implemented": false,
+        "paquet": "COMMERCE-T4-1.0.0.zip",
+        "partition": "montage/partition.json",
+        "questions": "form/questions.json",
+        "schema_job": "schemas/render-job.json",
+        "statut": "Voix et musiques validées ; mix soumis à écoute",
+        "template_id": "COMMERCE-T4",
+        "titre": "Promotion",
+        "validation": "approvals/validation.json",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "montage/partition.json",
+        "sha256": "70dde8a1e0bd73d935070bd665fac0d75b549fb537ea2eedeaa741b0be5ee1ea",
+        "json_schema": null,
+        "declared_template": "COMMERCE-T4",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "top_level_keys": [
+          "audio",
+          "audio_profile",
+          "dimensions",
+          "effets",
+          "fps",
+          "images",
+          "scenes",
+          "template_id",
+          "texte",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "form/questions.json",
+        "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "questions": [
+          {
+            "order": 1,
+            "key": "commerce",
+            "label": "Nom du commerce",
+            "type": null,
+            "required": true,
+            "group": 1,
+            "raw": {
+              "cle": "commerce",
+              "exemple": "Boutique Grâce",
+              "libelle": "Nom du commerce",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Produit",
+            "type": null,
+            "required": true,
+            "group": 2,
+            "raw": {
+              "cle": "produit",
+              "exemple": "Sac à main, chaussures, robe, téléphone",
+              "libelle": "Produit",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 3,
+            "key": "habituel",
+            "label": "Prix habituel",
+            "type": null,
+            "required": true,
+            "group": 3,
+            "raw": {
+              "cle": "habituel",
+              "exemple": "10 000 F",
+              "libelle": "Prix habituel",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 4,
+            "key": "promo",
+            "label": "Prix en promotion",
+            "type": null,
+            "required": true,
+            "group": 3,
+            "raw": {
+              "cle": "promo",
+              "exemple": "7 000 F",
+              "libelle": "Prix en promotion",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 5,
+            "key": "fin",
+            "label": "Date ou condition (facultatif)",
+            "type": null,
+            "required": false,
+            "group": 4,
+            "raw": {
+              "cle": "fin",
+              "exemple": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+              "libelle": "Date ou condition (facultatif)",
+              "obligatoire": false
+            }
+          },
+          {
+            "order": 6,
+            "key": "localisation",
+            "label": "Adresse ou quartier",
+            "type": null,
+            "required": true,
+            "group": 5,
+            "raw": {
+              "cle": "localisation",
+              "exemple": "Abomey-Calavi, Arconville",
+              "libelle": "Adresse ou quartier",
+              "obligatoire": true
+            }
+          },
+          {
+            "order": 7,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": 6,
+            "raw": {
+              "cle": "whatsapp",
+              "exemple": "01 XX XX XX XX",
+              "libelle": "Numéro WhatsApp",
+              "obligatoire": true
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "capture-guide/ecrans.json",
+        "sha256": "6a4e72967bf13edbf496ea24147a0c75fa5ea544a9b76ff9a1c43b96a299a5c8",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/profil.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/profil.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Afrobeast",
+          "license": "https://creativecommons.org/licenses/by/4.0/",
+          "sha256": "6a9f3f16724f79b349caa5335ae6bf9ff2f4c9daf3ffbeb583f65d95d332797b",
+          "relativePath": "audio/pistes/01-Afrobeast.mp3"
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Adolescence — Afro Pop x Afrobeat | Guitar & Brass | Rema Style",
+          "license": "https://pixabay.com/service/terms/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Project Runaway",
+          "license": "https://creativecommons.org/licenses/by/4.0/",
+          "sha256": "95f0493f4d7bdea93f309ed3f1925a83ec7514d9cedf389f57263ef2c531ad98",
+          "relativePath": "audio/pistes/03-Project-Runaway.mp3"
+        },
+        {
+          "file": "audio/profil.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Collective Spirit",
+          "license": "https://creativecommons.org/licenses/by/4.0/",
+          "sha256": "2ab27a9353384d1421de75522a352a8f3c6c87378728e4b5583397bc7bd18a54",
+          "relativePath": "audio/pistes/04-Collective-Spirit.mp3"
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": ".github/workflows/livrer.yml",
+          "sha256": "213a7ba4030ca6c0c0412db14969da2ddbedf560746cdc60b9d16ed1322de96c",
+          "bytes": 3767
+        },
+        {
+          "path": ".github/workflows/silencieux.yml",
+          "sha256": "0b4a3cc0f5b464f7fc2ffdd8923b33baba6c7cb98338729fca3dc9db55646fe9",
+          "bytes": 1351
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "4d9a67e697664fd0f8093b24de2ee345598bd1bdc9d38188b6bb2a41e8d38fb6",
+          "bytes": 96
+        },
+        {
+          "path": "README.md",
+          "sha256": "36e7dd4d3a1b548c1c3a5a5de1931aa9c6c036d740538bf4300cb4b87f9ad412",
+          "bytes": 3740
+        },
+        {
+          "path": "approvals/references.json",
+          "sha256": "6019194f46e6a56b383289b7b6615038eb3346f98a890cad19260d2af6f502df",
+          "bytes": 1033
+        },
+        {
+          "path": "approvals/validation.json",
+          "sha256": "99ade6cfdee952b1bc6324e1392ee3afbd24c4bcfeb165d3b8f2d9a674cb9d02",
+          "bytes": 440
+        },
+        {
+          "path": "audio/CREDITS.md",
+          "sha256": "cdb92c50d128a5893ce7b40740c448bd42f000b3f1ba4a5765762a46d1d2b92d",
+          "bytes": 872
+        },
+        {
+          "path": "audio/mixer.py",
+          "sha256": "e2d07e1f4bd89d8de19533938bdda8499f2443b325137b4ea25537f14b3f2833",
+          "bytes": 5474
+        },
+        {
+          "path": "audio/pistes/01-Afrobeast.mp3",
+          "sha256": "6a9f3f16724f79b349caa5335ae6bf9ff2f4c9daf3ffbeb583f65d95d332797b",
+          "bytes": 721942
+        },
+        {
+          "path": "audio/pistes/03-Project-Runaway.mp3",
+          "sha256": "95f0493f4d7bdea93f309ed3f1925a83ec7514d9cedf389f57263ef2c531ad98",
+          "bytes": 721963
+        },
+        {
+          "path": "audio/pistes/04-Collective-Spirit.mp3",
+          "sha256": "2ab27a9353384d1421de75522a352a8f3c6c87378728e4b5583397bc7bd18a54",
+          "bytes": 721966
+        },
+        {
+          "path": "audio/profil.json",
+          "sha256": "162fefcb7400ae797dc1998c893438445f53425c19fff726da48d850981b7253",
+          "bytes": 3218
+        },
+        {
+          "path": "audio/rotation.py",
+          "sha256": "7d304f6b3010bca64cb69f1888a1f7bf4e9c3a865de7bf8776def80d63cf45f3",
+          "bytes": 2354
+        },
+        {
+          "path": "capture-guide/ecrans.json",
+          "sha256": "6a4e72967bf13edbf496ea24147a0c75fa5ea544a9b76ff9a1c43b96a299a5c8",
+          "bytes": 6251
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "59ec6d44e30cefbd0a00c68d9f0b7c04a4f2db35f43c05aefe7dbd9737071ee6",
+          "bytes": 606
+        },
+        {
+          "path": "docs/apercu.js",
+          "sha256": "9ef8c00e9ce44cc13d16db0f72c3dbadd673d1289ca93b89c8eb685487793877",
+          "bytes": 3357
+        },
+        {
+          "path": "docs/app.js",
+          "sha256": "2ae19062ca6ebd964ec40ad2992a6b17ce02e471cf3fc762eac6ea42bc27b914",
+          "bytes": 4723
+        },
+        {
+          "path": "docs/assets/Montserrat.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "docs/assets/OFL.txt",
+          "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+          "bytes": 4400
+        },
+        {
+          "path": "docs/data.js",
+          "sha256": "bf977ab6cc2fcdda5f22f3313b49af9cba843452fc4abd1df9e4516157a00006",
+          "bytes": 9903
+        },
+        {
+          "path": "docs/film.html",
+          "sha256": "766fef796caebe4376f76606dd214a84f4ef450524052e722a2897dba42bdfbe",
+          "bytes": 915
+        },
+        {
+          "path": "docs/index.html",
+          "sha256": "f0e7de7fa5bad7fac0276c0f509663c2d2b13d5b02d14a1c9eee688d17826833",
+          "bytes": 1535
+        },
+        {
+          "path": "form/questions.json",
+          "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+          "bytes": 1756
+        },
+        {
+          "path": "golden/job.json",
+          "sha256": "e90f86d21fc155f85b82f18951b228f3fd7e96bbc9a847ce603c3c4731693c33",
+          "bytes": 1024
+        },
+        {
+          "path": "golden/titres.json",
+          "sha256": "aa7b2c2973a02112821f6269d27e6fc5f04acbde445935bce85d7e6609bc3607",
+          "bytes": 1686
+        },
+        {
+          "path": "integration/etat.py",
+          "sha256": "0b9149bdad7179b8d075bbdb039466babf87e9c19d1f2e46ee8c976af2798f9b",
+          "bytes": 1301
+        },
+        {
+          "path": "montage/partition.json",
+          "sha256": "70dde8a1e0bd73d935070bd665fac0d75b549fb537ea2eedeaa741b0be5ee1ea",
+          "bytes": 4220
+        },
+        {
+          "path": "package/livrer.py",
+          "sha256": "2bf848bf98d6bd7777fa597a32837d4b7576ac80a14998275b0174053915e3e8",
+          "bytes": 2931
+        },
+        {
+          "path": "qc/architecture.py",
+          "sha256": "bd5cb8abd0929475a7fb24dfba51883d34d0a34af4a5b317c0217e9a164704d6",
+          "bytes": 2439
+        },
+        {
+          "path": "qc/audit.py",
+          "sha256": "77c41ded95c9e75ad880767b420cea6dc6b5038622ef079e3e9c2a2b9b6ce736",
+          "bytes": 1628
+        },
+        {
+          "path": "qc/contre_epreuve.py",
+          "sha256": "4853667f0635e77a3900361dfb679f35254ad9f218abf9223530f530d774b189",
+          "bytes": 1533
+        },
+        {
+          "path": "qc/marchand-test.json",
+          "sha256": "175b204d5af3eebcae3be3deed927a147cbfbe3dea25f947c7a4c5bf29df9b1e",
+          "bytes": 156
+        },
+        {
+          "path": "render/demo/plans.json",
+          "sha256": "3d42d80f0c18f9a946aafe1897e95351f9e5f26eed018b0d259a63886ea8aeb9",
+          "bytes": 1071
+        },
+        {
+          "path": "render/demo/preparer.py",
+          "sha256": "6455412d9f3c650cc7738624a2389e80e32c716bb3065c63db080802f6a751d6",
+          "bytes": 977
+        },
+        {
+          "path": "render/demo/reponses.json",
+          "sha256": "812e23ab4d8f018bc7f52230d97919b1bd2c04c03e475a7adb4a5cb8aa901b9a",
+          "bytes": 227
+        },
+        {
+          "path": "render/film.py",
+          "sha256": "96c1d63d8fe3639706aa39c338c0c7a9ed0248fea7188ca44b914630f0df161c",
+          "bytes": 6117
+        },
+        {
+          "path": "render/marchand.py",
+          "sha256": "c3ae064aca8d1e88d93b020bad78a93e2b4deb0368ec0b32c65bc383dfe37c90",
+          "bytes": 5718
+        },
+        {
+          "path": "render/parcours.cjs",
+          "sha256": "63aca2f42d4732bc566fb69041a1bd760fa5bf456aaf15ab8939bdd97a7eb6e0",
+          "bytes": 1547
+        },
+        {
+          "path": "schemas/package.json",
+          "sha256": "b426d419de04a7cc2e9383435a0c08510d7c14c85e8b68faf713bbfbc2d2577d",
+          "bytes": 1131
+        },
+        {
+          "path": "schemas/render-error.json",
+          "sha256": "c17a10b8e395d1fcfa04b6ff92bff2222e05dea159c536e4d603821f79925dc6",
+          "bytes": 323
+        },
+        {
+          "path": "schemas/render-job.json",
+          "sha256": "8c8c286b45c16b9e08a1b4c871ded832fa102cef4fd6d25e03ec05cf59bdf92c",
+          "bytes": 3409
+        },
+        {
+          "path": "schemas/render-result.json",
+          "sha256": "a5e6c6aa17dce2d06b48ba18e2045535461fd57594b619da4b15311219a96955",
+          "bytes": 605
+        },
+        {
+          "path": "schemas/template.json",
+          "sha256": "4aa69746e006bce744c9b13b0db3a26e26a78e0d71aadec8b4c64c44bf367afa",
+          "bytes": 796
+        },
+        {
+          "path": "shared/cloudflare-control-plane/README.md",
+          "sha256": "90b2fc9f458895e81bff31967f413564b9cd4cd22cf20bbe0460ee6a8d641221",
+          "bytes": 1134
+        },
+        {
+          "path": "shared/cloudflare-control-plane/test.mjs",
+          "sha256": "c1aadb1704cd80fc83a3b1defed5ce8176c5ead7c5d77e3a572d77550e7a17e7",
+          "bytes": 1008
+        },
+        {
+          "path": "shared/cloudflare-control-plane/worker.mjs",
+          "sha256": "16c5984ec0fc53e248ddf2c4171ced0396f69d06c75dae013aa62acb3c71500f",
+          "bytes": 1028
+        },
+        {
+          "path": "shared/cloudflare-control-plane/wrangler.toml",
+          "sha256": "f34337a6104c4ef93269595592a3d6fbc887d45b9c8e0a8ef4de1865dd632474",
+          "bytes": 134
+        },
+        {
+          "path": "tools/site.py",
+          "sha256": "cb0ca8aeaa7ed161fd46e0616b5f09405ec2e319e763dc42418b5a3925511658",
+          "bytes": 294
+        }
+      ],
+      "zip_entries": 49
+    },
+    {
+      "package_file": "RESTAURATION-T1-1.0.0.zip",
+      "package_sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "package_bytes": 490351,
+      "template_id": "RESTAURATION-T1",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "RESTAURATION-T1-1.0.0",
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "audio_profile": "restaurants_maquis_T1_afrobeat_amapiano_v1_0_0",
+        "cartes": "templates/restauration/restauration-t1/capture-guide/ecrans.json",
+        "contrat": "templates/restauration/restauration-t1/montage/contrat-candidat.json",
+        "formulaire": "templates/restauration/restauration-t1/form/questions.json",
+        "profil": "Android / moteur universel",
+        "schema_job": "templates/restauration/restauration-t1/schemas/render-job.json",
+        "secteur": "Restauration",
+        "tag": "restauration-t1-plat-du-jour-v1.0.0",
+        "template_id": "RESTAURATION-T1",
+        "titre": "Plat du jour",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "templates/restauration/restauration-t1/montage/contrat-candidat.json",
+        "sha256": "3dc206d8ece179624e7566422cd99663c4939d57455b5fcd6572b64476570c5e",
+        "json_schema": null,
+        "declared_template": "RESTAURATION-T1",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "font_hashes",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "plans",
+          "polices",
+          "scenes",
+          "schema_version",
+          "source_effect_events",
+          "source_templates",
+          "template_id",
+          "text_motion_source",
+          "typographie",
+          "version",
+          "visual_effects",
+          "visual_policy"
+        ]
+      },
+      "form_source": {
+        "path": "templates/restauration/restauration-t1/form/questions.json",
+        "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom de ton restaurant ou maquis",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "nom",
+              "obligatoire": true,
+              "question": "Nom de ton restaurant ou maquis",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Nom du plat du jour",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "produit",
+              "obligatoire": true,
+              "question": "Nom du plat du jour",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Prix du plat",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "prix",
+              "obligatoire": true,
+              "question": "Prix du plat",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "whatsapp",
+              "obligatoire": true,
+              "question": "Numéro WhatsApp",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Quartier ou adresse",
+            "type": "texte",
+            "required": true,
+            "group": null,
+            "raw": {
+              "cle": "quartier",
+              "obligatoire": true,
+              "question": "Quartier ou adresse",
+              "type": "texte"
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Accroche facultative",
+            "type": "texte",
+            "required": false,
+            "group": null,
+            "raw": {
+              "cle": "accroche",
+              "obligatoire": false,
+              "question": "Accroche facultative",
+              "type": "texte"
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/restauration/restauration-t1/capture-guide/ecrans.json",
+        "sha256": "17141ca64b00cdf647a8d79be4ab0accb8ecfadca4272d75792fcccc2e263e40",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t1-afrobeat-amapiano-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+        "contracts/config/T1_special_menu_music_pack_v1_0_0.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Go Down — T1 120 BPM edit",
+          "license": null,
+          "sha256": "bc4caf2d2e34cd099801c54af24cfe6426a117b5d3e4fe9dd61679a133858d8a",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "ALONE — T1 120 BPM edit",
+          "license": null,
+          "sha256": "05b196f07598a9d7b26231930019b353914661fb7408536b45690377c099fbd6",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "PAUSE — T1 120 BPM edit",
+          "license": null,
+          "sha256": "156c7cc2927425cb407f71652579ea59af3e0212f50114d92bac97568ff9a056",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Match Out — T1 120 BPM edit",
+          "license": null,
+          "sha256": "08a9816f7f130919f1ac610dba9ce7fe8acc6b2e8a2acbb0b4f3b463f7eaf99b",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "index": 0,
+          "id": null,
+          "number": null,
+          "title": "Go Down",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "index": 1,
+          "id": null,
+          "number": null,
+          "title": "ALONE",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "index": 2,
+          "id": null,
+          "number": null,
+          "title": "PAUSE",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "index": 3,
+          "id": null,
+          "number": null,
+          "title": "Match Out",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "index": 0,
+          "id": "t1_music_239426",
+          "number": null,
+          "title": "Go Down — T1 120 BPM edit",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": "bc4caf2d2e34cd099801c54af24cfe6426a117b5d3e4fe9dd61679a133858d8a",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "index": 1,
+          "id": "t1_music_464383",
+          "number": null,
+          "title": "ALONE — T1 120 BPM edit",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": "05b196f07598a9d7b26231930019b353914661fb7408536b45690377c099fbd6",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "index": 2,
+          "id": "t1_music_406552",
+          "number": null,
+          "title": "PAUSE — T1 120 BPM edit",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": "156c7cc2927425cb407f71652579ea59af3e0212f50114d92bac97568ff9a056",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "index": 3,
+          "id": "t1_music_178406",
+          "number": null,
+          "title": "Match Out — T1 120 BPM edit",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": "08a9816f7f130919f1ac610dba9ce7fe8acc6b2e8a2acbb0b4f3b463f7eaf99b",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "c8d6cf765e66e270493a08015398b20a5ce9e19279b98ab70576e1c58b15736a",
+          "bytes": 4111
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "4c55a1ac854e9c6873e773a3f6fe4fc04a6da9471862fe66d5061941b4d46899",
+          "bytes": 1964
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "24b92f28b4fce1e4b00ec72fbb264a1fa74049ec43021498fcbbbadf2b8330a4",
+          "bytes": 705
+        },
+        {
+          "path": "contracts/audio/music/t1-afrobeat-amapiano-v1/BUILD_PROVENANCE.json",
+          "sha256": "1ff2ef0e23a0bf27ea286b28d307c13b426fa9ebc37829481e57b275c1901d4d",
+          "bytes": 1219
+        },
+        {
+          "path": "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "sha256": "10b281a5c61a878e76eda31d12162c02652da2459797c8582fc355763a0b496c",
+          "bytes": 3071
+        },
+        {
+          "path": "contracts/capture-guide/consignes_T1.json",
+          "sha256": "93a807f88e0e0f909cb589e8539419a4d1c387c12bc1b9966ba7dbe1a936075c",
+          "bytes": 2904
+        },
+        {
+          "path": "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "sha256": "74a204a263000a036fbd93676d67e9746b578780c9a94d6a12564af43756e0b4",
+          "bytes": 11966
+        },
+        {
+          "path": "contracts/config/T1_special_menu_reference_v3_1.json",
+          "sha256": "ce29eb91b5f03ebddd3922156ad7c796a7b333d916dfde2728dce8bb632c19f2",
+          "bytes": 77256
+        },
+        {
+          "path": "contracts/config/T1_special_menu_template_v1_0_0.json",
+          "sha256": "ba4ef9a1fc15f9b023dec618bbcbd69ad9bb365476e71949f982b42f456cf876",
+          "bytes": 84205
+        },
+        {
+          "path": "contracts/specs/T1_ENGINEERING_SPEC_V1_2.json",
+          "sha256": "06fb0450b0c1e7ecbc3d6091ab43d52eb3868417191538a86ed8f37ed596e81a",
+          "bytes": 89203
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/Montserrat-Variable.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/OFL-DMSerifDisplay.txt",
+          "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+          "bytes": 4512
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/OFL-Montserrat.txt",
+          "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+          "bytes": 4400
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/OFL-PlusJakartaSans.txt",
+          "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99",
+          "bytes": 4402
+        },
+        {
+          "path": "templates/restauration/restauration-t1/assets/fonts/PlusJakartaSans-Variable.ttf",
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+          "bytes": 176288
+        },
+        {
+          "path": "templates/restauration/restauration-t1/capture-guide/ecrans.json",
+          "sha256": "17141ca64b00cdf647a8d79be4ab0accb8ecfadca4272d75792fcccc2e263e40",
+          "bytes": 6822
+        },
+        {
+          "path": "templates/restauration/restauration-t1/form/questions.json",
+          "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+          "bytes": 926
+        },
+        {
+          "path": "templates/restauration/restauration-t1/form/schema.json",
+          "sha256": "3571e9f94f49f264a50dd37c6f1ecc0032ab46218760147aff35d43396388807",
+          "bytes": 445
+        },
+        {
+          "path": "templates/restauration/restauration-t1/montage/contrat-candidat.json",
+          "sha256": "3dc206d8ece179624e7566422cd99663c4939d57455b5fcd6572b64476570c5e",
+          "bytes": 35731
+        },
+        {
+          "path": "templates/restauration/restauration-t1/schemas/render-job.json",
+          "sha256": "2079d76b8a1711a3520f84149aea5b5c5ac5241bdd027f857a4533a550beb575",
+          "bytes": 2516
+        }
+      ],
+      "zip_entries": 22
+    },
+    {
+      "package_file": "RESTAURATION-T2-1.0.0.zip",
+      "package_sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "package_bytes": 1948598,
+      "template_id": "RESTAURATION-T2",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "RESTAURATION-T2-1.0.0",
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "afrobeat_restaurants_maquis",
+        "contrat": "templates/restauration/restauration-t2/montage/contrat-candidat.json",
+        "ota_implemented": false,
+        "paquet": "RESTAURATION-T2-1.0.0.zip",
+        "profil": "Android / VITRINE VIDÉO moteur universel",
+        "secteur": "Restauration",
+        "source_ids": {
+          "archive": "restaurants_maquis_T2_avant_apres_v0_1_0",
+          "domain": "AVANT_APRES",
+          "ui": "r2"
+        },
+        "tag": "restauration-t2-v1.0.0",
+        "template_id": "RESTAURATION-T2",
+        "titre": "Avant / Après",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "templates/restauration/restauration-t2/montage/contrat-candidat.json",
+        "sha256": "3941a03e4b037f9279b97e1ff378442ae45d25df3c5bf5838dfa921fa364946a",
+        "json_schema": null,
+        "declared_template": "RESTAURATION-T2",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "font_hashes",
+          "formulaire",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "polices",
+          "scenes",
+          "schema_version",
+          "schema_version_moteur",
+          "source_templates",
+          "template_id",
+          "template_id_moteur",
+          "typographie",
+          "version"
+        ]
+      },
+      "form_source": {
+        "path": "contracts/form/questions_T2.json",
+        "sha256": "1bbfe5b92f360910e8f2d8224a57f4315a9c078c218faf4058ee6446456effde",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s’appelle ton restaurant ou ton maquis ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s’appelle ton restaurant ou ton maquis ?",
+              "required": true
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat allons-nous montrer avant et après ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "produit",
+              "json_target": "merchant_payload.produit",
+              "maxLength": 32,
+              "minLength": 1,
+              "question": "Quel plat allons-nous montrer avant et après ?",
+              "required": true
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "helper": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "maxLength": 7,
+              "minLength": 1,
+              "pattern": "^[0-9 .]+$",
+              "question": "Quel est le prix de ce plat ?",
+              "required": true
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "required": true
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "required": true
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Veux-tu ajouter une petite phrase ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "id": "accroche",
+              "json_target": "merchant_payload.accroche",
+              "maxLength": 48,
+              "minLength": 0,
+              "question": "Veux-tu ajouter une petite phrase ?",
+              "required": false
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/restauration/restauration-t2/capture-guide/ecrans.json",
+        "sha256": "fc422ba634f151db331abbd025ebc68210b56489746ca315e7d501924fe2f96d",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/approvals/T2_MUSIC_POOL_APPROVAL_2026-11-18.json",
+        "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+        "contracts/config/T2_music_pool_v1_0_0.json",
+        "contracts/schemas/T2_music_pool_v1_0_0.schema.json",
+        "contracts/schemas/T2_music_selection_state.schema.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Naija Flow",
+          "license": null,
+          "sha256": "d6f9c2e1c03bcda34e758958546c768114b3d2da84a1ac14e1bde3c26d1d940b",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Savanna Beats",
+          "license": null,
+          "sha256": "820ba48c5ebe01de9e67da26e521112eedf558f67b506b7a85737cd112625e50",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Vibe Republic",
+          "license": null,
+          "sha256": "1f78562b2bd6b169824afcddefc1764717f26221187574491c823e5f721c92b8",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Adolescence — Afro Pop x Afrobeat, Guitar & Brass",
+          "license": null,
+          "sha256": "96d43530088ce467547c4bda2993f3c58292feedcf62fcfc6d8666ce9bfee6e7",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "index": 0,
+          "id": "A",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "index": 1,
+          "id": "B",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "index": 2,
+          "id": "C",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "index": 3,
+          "id": "D",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "bc28237a7271538fd99d88793fd44c4ddfd206d59a1c8e0eeffc1e6c34852edf",
+          "bytes": 2296
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "6f448412f4a18229521fbf7769c73d4b551f22767e03967ad423d01c45363dce",
+          "bytes": 1723
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "53a2559cf4792a2c2101cb5072436eebafc5b21348857c87320b489fa67eff78",
+          "bytes": 694
+        },
+        {
+          "path": "contracts/approvals/T2_MUSIC_POOL_APPROVAL_2026-11-18.json",
+          "sha256": "66cba89468e480ab8953d5c73e175532a0dcf7e72f00d2caf146e1e5df178e3d",
+          "bytes": 2353
+        },
+        {
+          "path": "contracts/assets/fonts/DEJAVU-LICENSE.txt",
+          "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+          "bytes": 3859
+        },
+        {
+          "path": "contracts/assets/fonts/DejaVuSans-Bold.ttf",
+          "sha256": "a4c5bc453ca281d90ea079e596da7ae0dfeb5777497c29ec254e76d97ff6f890",
+          "bytes": 708920
+        },
+        {
+          "path": "contracts/assets/fonts/DejaVuSans.ttf",
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+          "bytes": 759720
+        },
+        {
+          "path": "contracts/assets/fonts/OFL.txt",
+          "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+          "bytes": 4449
+        },
+        {
+          "path": "contracts/assets/fonts/PINYON-SCRIPT-OFL.txt",
+          "sha256": "61d07cb0eaa943943648df2b11d0c2210e772053c192871e13f680b53fe0b77e",
+          "bytes": 4384
+        },
+        {
+          "path": "contracts/assets/fonts/PinyonScript-Regular.ttf",
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a",
+          "bytes": 151412
+        },
+        {
+          "path": "contracts/assets/fonts/PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "bytes": 300724
+        },
+        {
+          "path": "contracts/audio/music/t2-afrobeat-v1/SHA256SUMS.txt",
+          "sha256": "65c2e083ca0ef1b3cde2054faacaf8acfb0902bc7463ef087a49c39c0b5da372",
+          "bytes": 918
+        },
+        {
+          "path": "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "sha256": "60316aa4f6e91e63a156e39b51bfd0f60f6b8fdfd46267814d70ec50a095a443",
+          "bytes": 4593
+        },
+        {
+          "path": "contracts/capture-guide/consignes_T2.json",
+          "sha256": "47d2768eef5fe99cddd90376dd94228455eca7915a02c4b4da82d80b004b244e",
+          "bytes": 3970
+        },
+        {
+          "path": "contracts/config/T2_avant_apres_template_v0_1_0.json",
+          "sha256": "508235c7ecf5f702e5186b3085d78017388513989b16ae10da6e403788b8d966",
+          "bytes": 3780
+        },
+        {
+          "path": "contracts/config/T2_capture_flow_v1_0_0.json",
+          "sha256": "7b94baa332bd9a0cc7b4125b9af4532002f7639aafd3d4ceae132f42cf801d67",
+          "bytes": 27909
+        },
+        {
+          "path": "contracts/config/T2_capture_media_reference_v1_0_0.json",
+          "sha256": "3b64c3951583b7147e7beb924f6b45aed866bb4e90a483f833d22c4e39924ac5",
+          "bytes": 1477
+        },
+        {
+          "path": "contracts/config/T2_complete_voice_mix_v1_0_0_A.json",
+          "sha256": "93b363a01da2aadada9979039f658ee23db555612bfa5044316de2e2397feb92",
+          "bytes": 6564
+        },
+        {
+          "path": "contracts/config/T2_complete_voice_mix_v1_0_0_B.json",
+          "sha256": "03e6877384e4f8f291fdf3142211bba3b09fa76a681899a63b9eb6b74985d9be",
+          "bytes": 6579
+        },
+        {
+          "path": "contracts/config/T2_complete_voice_mix_v1_0_0_C.json",
+          "sha256": "a959805b6a624095444829a28b8e23d98de63f450d7a1d65d814ea62f3bfcf36",
+          "bytes": 6579
+        },
+        {
+          "path": "contracts/config/T2_complete_voice_mix_v1_0_0_D.json",
+          "sha256": "e0466f228ed99c7c5ac6ab66a074788b53344c08adc738a0fdb4e7bb9396131f",
+          "bytes": 6751
+        },
+        {
+          "path": "contracts/config/T2_music_pool_v1_0_0.json",
+          "sha256": "fd1d931a33ef501bdf830452e2e26c403234adeed6360faa6546ce2aa0a4efcd",
+          "bytes": 7224
+        },
+        {
+          "path": "contracts/config/T2_runtime_contract_v1_0_0.json",
+          "sha256": "091b787bddca00858c278b9cc61d2519d05077e2776234a5d344398999616c5b",
+          "bytes": 8557
+        },
+        {
+          "path": "contracts/config/T2_text_motion_v0_3_0.json",
+          "sha256": "0dff8b682248465c0965625d563bb03fe66365ad1f96d4dd0acbf947e11e9fd2",
+          "bytes": 3018
+        },
+        {
+          "path": "contracts/form/questions_T2.json",
+          "sha256": "1bbfe5b92f360910e8f2d8224a57f4315a9c078c218faf4058ee6446456effde",
+          "bytes": 2114
+        },
+        {
+          "path": "contracts/schemas/T2_complete_voice_mix_v1_0_0.schema.json",
+          "sha256": "f159661f2221ec58fab8d7d89472f5d560a6e9c0d83be53cc2bf4e1e582ee0ab",
+          "bytes": 17636
+        },
+        {
+          "path": "contracts/schemas/T2_music_pool_v1_0_0.schema.json",
+          "sha256": "3827b459f9e3ac9890155c68add685c59445c104ca88922c5dc537aadd504103",
+          "bytes": 9924
+        },
+        {
+          "path": "contracts/schemas/T2_music_selection_state.schema.json",
+          "sha256": "2849e1d90a85f805985bd3be42fbf8a41c03cf3e1a4f84fa3f3f812cfc217e19",
+          "bytes": 1589
+        },
+        {
+          "path": "contracts/schemas/render_error.schema.json",
+          "sha256": "9eec2423190688b59c8fa5fb4372b94bc213c6ac841cbc496182d2dddbd424ed",
+          "bytes": 1671
+        },
+        {
+          "path": "contracts/schemas/render_job.schema.json",
+          "sha256": "4d9a1ce67dea3cb3fbaf2e22a39d8ca277091d68db40f43b4c7bebb90b809f38",
+          "bytes": 39114
+        },
+        {
+          "path": "contracts/schemas/render_result.schema.json",
+          "sha256": "664a8bc261a60cfb59757ec25869cca63b4b78e27d969a95d79580854e4c9910",
+          "bytes": 4376
+        },
+        {
+          "path": "templates/restauration/restauration-t2/assets/fonts/DejaVuSans-Bold.ttf",
+          "sha256": "a4c5bc453ca281d90ea079e596da7ae0dfeb5777497c29ec254e76d97ff6f890",
+          "bytes": 708920
+        },
+        {
+          "path": "templates/restauration/restauration-t2/assets/fonts/DejaVuSans.ttf",
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+          "bytes": 759720
+        },
+        {
+          "path": "templates/restauration/restauration-t2/assets/fonts/PinyonScript-Regular.ttf",
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a",
+          "bytes": 151412
+        },
+        {
+          "path": "templates/restauration/restauration-t2/assets/fonts/PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "bytes": 300724
+        },
+        {
+          "path": "templates/restauration/restauration-t2/capture-guide/ecrans.json",
+          "sha256": "fc422ba634f151db331abbd025ebc68210b56489746ca315e7d501924fe2f96d",
+          "bytes": 8567
+        },
+        {
+          "path": "templates/restauration/restauration-t2/form/questions.json",
+          "sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5",
+          "bytes": 1306
+        },
+        {
+          "path": "templates/restauration/restauration-t2/form/schema.json",
+          "sha256": "5300c8a95710c10b4f53cf08e2eaa581b77eed753727d74bd51737bd8b71b4fb",
+          "bytes": 807
+        },
+        {
+          "path": "templates/restauration/restauration-t2/montage/contrat-candidat.json",
+          "sha256": "3941a03e4b037f9279b97e1ff378442ae45d25df3c5bf5838dfa921fa364946a",
+          "bytes": 10001
+        },
+        {
+          "path": "templates/restauration/restauration-t2/schemas/render-job.json",
+          "sha256": "bba8a51d950d6df18c8710fbbcadb97f5425ac4bd20148d954004a023a0459c7",
+          "bytes": 2061
+        }
+      ],
+      "zip_entries": 41
+    },
+    {
+      "package_file": "RESTAURATION-T3-1.0.0.zip",
+      "package_sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "package_bytes": 472737,
+      "template_id": "RESTAURATION-T3",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "RESTAURATION-T3-1.0.0",
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "restauration_T3_afrobeat_music_v1_0_0",
+        "contrat": "templates/restauration/restauration-t3/montage/contrat-candidat.json",
+        "ota_implemented": false,
+        "paquet": "RESTAURATION-T3-1.0.0.zip",
+        "profil": "Android / moteur universel",
+        "secteur": "Restauration",
+        "source_ids": {
+          "archive_sha256": "372136baba5173a452850bbb7a9379041048f3e583651af964e2d541c020e6f3",
+          "contract": "v0.4"
+        },
+        "tag": "restauration-t3-v1.0.0",
+        "template_id": "RESTAURATION-T3",
+        "titre": "Coulisses de préparation",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "templates/restauration/restauration-t3/montage/contrat-candidat.json",
+        "sha256": "f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405",
+        "json_schema": null,
+        "declared_template": "RESTAURATION-T3",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "font_hashes",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "polices",
+          "scenes",
+          "schema_version",
+          "source_frame_semantics",
+          "source_templates",
+          "source_timeline_event_count",
+          "template_id",
+          "text_motion_source",
+          "typographie",
+          "version",
+          "visual_policy"
+        ]
+      },
+      "form_source": {
+        "path": "contracts/form/questions_T3.json",
+        "sha256": "3a726446e3594a15964bf3722021fb2148975d72c7eb993def8bdc5c08c9ac01",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Chez Afi",
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+              "required": true,
+              "usage": [
+                "ouverture",
+                "signature finale",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Poulet braisé et alloco",
+              "id": "produit",
+              "json_target": "merchant_payload.produit",
+              "maxLength": 32,
+              "minLength": 1,
+              "question": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+              "required": true,
+              "usage": [
+                "titre principal",
+                "dressage",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ou de cette portion ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "2500",
+              "helper": "Écris seulement le nombre. FCFA sera ajouté à l'affichage.",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "maxLength": 7,
+              "minLength": 1,
+              "pattern": "^[0-9 .]+$",
+              "question": "Quel est le prix de ce plat ou de cette portion ?",
+              "required": true,
+              "usage": [
+                "rappel commercial",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "+229 01 97 00 00 00",
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "required": true,
+              "usage": [
+                "CTA final"
+              ]
+            }
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Kandi, près du marché central",
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "required": true,
+              "usage": [
+                "signature finale",
+                "CTA"
+              ]
+            }
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Qu'est-ce qui rend cette préparation spéciale ?",
+            "type": null,
+            "required": false,
+            "group": null,
+            "raw": {
+              "example": "Préparé à la commande avec nos épices maison",
+              "helper": "Écris seulement une phrase vraie. Si tu n'en veux pas, laisse le champ vide.",
+              "id": "accroche",
+              "json_target": "merchant_payload.accroche",
+              "maxLength": 48,
+              "minLength": 0,
+              "question": "Qu'est-ce qui rend cette préparation spéciale ?",
+              "required": false,
+              "usage": [
+                "scène de préparation ou de dressage"
+              ]
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/restauration/restauration-t3/capture-guide/ecrans.json",
+        "sha256": "cde0c80fc9681983bb3ccd9ac1420300b5de6522f79a0c0730ca560df5ddd52e",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+        "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+        "contracts/schemas/T3_music_pack.schema.json",
+        "contracts/schemas/T3_music_selection_state.schema.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "LASER",
+          "license": null,
+          "sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Omalicha Nwa",
+          "license": null,
+          "sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Safe",
+          "license": null,
+          "sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Dlozi Lam",
+          "license": null,
+          "sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 0,
+          "id": null,
+          "number": null,
+          "title": "LASER",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 1,
+          "id": null,
+          "number": null,
+          "title": "Omalicha Nwa",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 2,
+          "id": null,
+          "number": null,
+          "title": "Safe",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "index": 3,
+          "id": null,
+          "number": null,
+          "title": "Dlozi Lam",
+          "license": "https://pixabay.com/service/license-summary/",
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 0,
+          "id": "t3_music_481806",
+          "number": null,
+          "title": "LASER",
+          "license": null,
+          "sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 1,
+          "id": "t3_music_360659",
+          "number": null,
+          "title": "Omalicha Nwa",
+          "license": null,
+          "sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 2,
+          "id": "t3_music_485507",
+          "number": null,
+          "title": "Safe",
+          "license": null,
+          "sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "index": 3,
+          "id": "t3_music_245452",
+          "number": null,
+          "title": "Dlozi Lam",
+          "license": null,
+          "sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "1964434a7946305aa9ef1866ea6dfb27e9d7eafa27e526e119a07ff3ae3029cf",
+          "bytes": 3054
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "997b24f8898b6a82cbfa5eb2bb226b97537024cab66d89bc1e7047f0de351e5e",
+          "bytes": 1647
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "5a9d48147d3bce3b2862a8332f5620d44a193c1ebaa6eaed0ace49abf06e0c53",
+          "bytes": 706
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-DMSerifDisplay.txt",
+          "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+          "bytes": 4512
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-Montserrat.txt",
+          "sha256": "fa036c290600f85c9c7747dbd2bd3ac26d28de0ac0582ff9320c53161765e19b",
+          "bytes": 4399
+        },
+        {
+          "path": "contracts/assets/fonts/OFL-PlusJakartaSans.txt",
+          "sha256": "f9a8e776b4b048227f2f046b8716083eb04b1539d9ad1d4b87e81c1df28f86e3",
+          "bytes": 4401
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+          "sha256": "319f54ddfa5695801f91b3e3d70d3deb1fe115c33df814766922d2e1a5c3bc2d",
+          "bytes": 1000
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/SHA256SUMS.txt",
+          "sha256": "a72e068a8f7c6cb1311e118956dc821b4ca106c129d23f23aee4580c747067a3",
+          "bytes": 977
+        },
+        {
+          "path": "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "sha256": "820e542fa0127623afaf7df5f2d6a43e03997628fa09ea11f901e350371d5cc0",
+          "bytes": 3464
+        },
+        {
+          "path": "contracts/capture-guide/consignes_T3.json",
+          "sha256": "cfed4d23606af022199f3abb41fea509c8c47d478302dc27d402a7b3ff82ad06",
+          "bytes": 5920
+        },
+        {
+          "path": "contracts/config/T3_CAPTURE_FLOW_V1_0_0.json",
+          "sha256": "3d9a5dd61a5164fb3ca149b899a28af0888472ec8873ae47ace60508b0fd3074",
+          "bytes": 17962
+        },
+        {
+          "path": "contracts/config/T3_COULISSES_TEMPLATE_V1_0_0.json",
+          "sha256": "b0eb95f75bf2b6f0ed89af1dbe3ccea334df123036c1934e0376cc423b6586c2",
+          "bytes": 3314
+        },
+        {
+          "path": "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "sha256": "4d4f86cb46c3a32b16c19497b88ae28a832fe94e164c487ea0a8d89978e6eaf1",
+          "bytes": 7829
+        },
+        {
+          "path": "contracts/config/T3_TEXT_MOTION_V0_4_0.json",
+          "sha256": "c8d0cc22881bf7705df128737ff43b6702ca7eb22fd5a362b534705b71e968d9",
+          "bytes": 7432
+        },
+        {
+          "path": "contracts/form/questions_T3.json",
+          "sha256": "3a726446e3594a15964bf3722021fb2148975d72c7eb993def8bdc5c08c9ac01",
+          "bytes": 3757
+        },
+        {
+          "path": "contracts/reverse-engineering/T3_TRANSITIONS_30S.json",
+          "sha256": "94d0cd6a58fb001298b003c7bc7ae4637e9ece289e3169cc210cb5cdff807f60",
+          "bytes": 44798
+        },
+        {
+          "path": "contracts/schemas/T3_music_pack.schema.json",
+          "sha256": "038b967841734686f8da34bfcb489d7440376c503c4b991668d9e148c8aa79cf",
+          "bytes": 3228
+        },
+        {
+          "path": "contracts/schemas/T3_music_selection_state.schema.json",
+          "sha256": "d91e2ecd056ac63ba8534f1a223adca4e308219ba331a921e97617e4a978b263",
+          "bytes": 1703
+        },
+        {
+          "path": "contracts/schemas/T3_template_package.schema.json",
+          "sha256": "004b54c8ea767e4496eb7cca4c850787c736ecc9046626579034b9a67f9fdacc",
+          "bytes": 3088
+        },
+        {
+          "path": "contracts/schemas/T3_voice_mix.schema.json",
+          "sha256": "19318314ab88bdb27d48adaf82e43c4185380efcf0d63b92df1f0274ccfd6e9b",
+          "bytes": 1633
+        },
+        {
+          "path": "contracts/schemas/render_error.schema.json",
+          "sha256": "f4fac460bf2e9aa42ab7dadf6ed866576522c07991b0f7d22395010ae41468ef",
+          "bytes": 1066
+        },
+        {
+          "path": "contracts/schemas/render_job.schema.json",
+          "sha256": "a21499f276493369ddc4c2c55f40a41d88ef92970ebe82a41fabd1e7d50f3e77",
+          "bytes": 6592
+        },
+        {
+          "path": "contracts/schemas/render_result.schema.json",
+          "sha256": "44ce26a918da0206e8e3dd91b1c67a2a3adee24ae60355ff653549c43584136e",
+          "bytes": 2094
+        },
+        {
+          "path": "templates/restauration/restauration-t3/assets/fonts/DMSerifDisplay-Regular.ttf",
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+          "bytes": 76580
+        },
+        {
+          "path": "templates/restauration/restauration-t3/assets/fonts/Montserrat-Variable.ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "path": "templates/restauration/restauration-t3/assets/fonts/PlusJakartaSans-Variable.ttf",
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+          "bytes": 176288
+        },
+        {
+          "path": "templates/restauration/restauration-t3/capture-guide/ecrans.json",
+          "sha256": "cde0c80fc9681983bb3ccd9ac1420300b5de6522f79a0c0730ca560df5ddd52e",
+          "bytes": 2915
+        },
+        {
+          "path": "templates/restauration/restauration-t3/form/questions.json",
+          "sha256": "8d7ba25cf3d2bef91e289fb9e77fef28ca395ab478f6e66e94ff6fb56282a1a3",
+          "bytes": 1459
+        },
+        {
+          "path": "templates/restauration/restauration-t3/form/schema.json",
+          "sha256": "5300c8a95710c10b4f53cf08e2eaa581b77eed753727d74bd51737bd8b71b4fb",
+          "bytes": 807
+        },
+        {
+          "path": "templates/restauration/restauration-t3/montage/contrat-candidat.json",
+          "sha256": "f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405",
+          "bytes": 64170
+        },
+        {
+          "path": "templates/restauration/restauration-t3/schemas/render-job.json",
+          "sha256": "12efea16fe8bbaaa7e78ffc8839ba55c2c873946f5b7a30ed4ee09abfc0d9790",
+          "bytes": 2935
+        }
+      ],
+      "zip_entries": 32
+    },
+    {
+      "package_file": "RESTAURATION-T5-1.0.0.zip",
+      "package_sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "package_bytes": 329868,
+      "template_id": "RESTAURATION-T5",
+      "version": "1.0.0",
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "RESTAURATION-T5-1.0.0",
+        "compatible_template_ids": [],
+        "runtime_bundle": true,
+        "production_only": true,
+        "independent_adaptation": null
+      },
+      "catalogue_entry": {
+        "android_verified": false,
+        "audio_profile": "restauration_T5_afrobeat_music_v1_0_0",
+        "contrat": "templates/restauration/restauration-t5/montage/contrat-candidat.json",
+        "ota_implemented": false,
+        "paquet": "RESTAURATION-T5-1.0.0.zip",
+        "profil": "Android / VITRINE VIDÉO moteur universel",
+        "secteur": "Restauration",
+        "source_ids": {
+          "archive": "3036c8b648b04fa3a9e5c982c7eb1f1a6fc86e00",
+          "domain": "FORMULE",
+          "ui": "r4"
+        },
+        "tag": "restauration-t5-v1.0.0",
+        "template_id": "RESTAURATION-T5",
+        "titre": "Formule, combo et offre",
+        "version": "1.0.0"
+      },
+      "montage_source": {
+        "path": "templates/restauration/restauration-t5/montage/contrat-candidat.json",
+        "sha256": "241269da2be0c0e34a707eb3f7e98e8e9f18fba31e309501ca315a7b7665b51b",
+        "json_schema": null,
+        "declared_template": "RESTAURATION-T5",
+        "scene_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ],
+        "top_level_keys": [
+          "asset_root",
+          "audio",
+          "audio_profile",
+          "calques",
+          "capture_stable_screens",
+          "duree_s",
+          "effets",
+          "etat",
+          "fade_frames",
+          "font_hashes",
+          "formulaire",
+          "fps",
+          "guide",
+          "hauteur",
+          "id",
+          "largeur",
+          "polices",
+          "scenes",
+          "schema_version",
+          "schema_version_moteur",
+          "source_templates",
+          "template_id",
+          "template_id_moteur",
+          "typographie",
+          "version",
+          "visual_policy"
+        ]
+      },
+      "form_source": {
+        "path": "contracts/form/questions_T5.json",
+        "sha256": "2284c765972e607c5ff75cce5ac39800c258d8cee2262daa61ebe99ee35212cb",
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom du restaurant",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Burger Atelier Kandi",
+              "id": "nom",
+              "json_target": "merchant_payload.nom",
+              "label": "Nom du restaurant",
+              "maxLength": 40,
+              "minLength": 1,
+              "question": "Comment s'appelle ton restaurant ?",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S4"
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "key": "offre",
+            "label": "Nom de la formule",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Formule Double Burger",
+              "id": "offre",
+              "json_target": "merchant_payload.offre",
+              "label": "Nom de la formule",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Comment tu appelles cette formule ?",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 3,
+            "key": "contenu",
+            "label": "Ce qu'il y a dans la formule",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "1 double burger\n1 portion de frites\n1 verre de cola",
+              "example_items": [
+                "1 double burger",
+                "1 portion de frites",
+                "1 verre de cola"
+              ],
+              "id": "contenu",
+              "json_target": "merchant_payload.contenu",
+              "label": "Ce qu'il y a dans la formule",
+              "maxLength": 140,
+              "minLength": 1,
+              "question": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+              "required": true,
+              "used_in_scenes": [
+                "S1",
+                "S2",
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "5 000 FCFA",
+              "id": "prix",
+              "json_target": "merchant_payload.prix",
+              "label": "Prix",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Tu vends cette formule à combien ?",
+              "required": true,
+              "used_in_scenes": [
+                "S3"
+              ]
+            }
+          },
+          {
+            "order": 5,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "+229 01 97 00 00 00",
+              "id": "whatsapp",
+              "json_target": "merchant_payload.whatsapp",
+              "label": "Numéro WhatsApp",
+              "maxLength": 20,
+              "minLength": 4,
+              "question": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+              "required": true,
+              "used_in_scenes": [
+                "S4"
+              ]
+            }
+          },
+          {
+            "order": 6,
+            "key": "quartier",
+            "label": "Lieu de retrait",
+            "type": null,
+            "required": true,
+            "group": null,
+            "raw": {
+              "example": "Kandi, près du marché central",
+              "id": "quartier",
+              "json_target": "merchant_payload.quartier",
+              "label": "Lieu de retrait",
+              "maxLength": 48,
+              "minLength": 1,
+              "question": "Les clients peuvent venir chercher leur commande où ?",
+              "required": true,
+              "used_in_scenes": [
+                "S4"
+              ]
+            }
+          }
+        ]
+      },
+      "guide_source": {
+        "path": "templates/restauration/restauration-t5/capture-guide/ecrans.json",
+        "sha256": "0823732f8acec188f7d493eeb6df8df248f3e6b46788d34f996e9b434b1bcd5d",
+        "scene_ids": [
+          "S1",
+          "S1",
+          "S1",
+          "S2",
+          "S2",
+          "S2",
+          "S3",
+          "S3",
+          "S3",
+          "S4",
+          "S4",
+          "S4"
+        ]
+      },
+      "audio_sources": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+        "contracts/config/T5_AUDIO_MIX_V1_0_0.json",
+        "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+        "contracts/schemas/T5_audio_mix.schema.json",
+        "contracts/schemas/T5_music_pack.schema.json",
+        "contracts/schemas/T5_music_selection_state.schema.json"
+      ],
+      "declared_audio_tracks": [
+        {
+          "file": "audio/catalogue.json",
+          "index": 0,
+          "id": 1,
+          "number": 1,
+          "title": "Afrofire",
+          "license": null,
+          "sha256": "41ab3ce4be5a50d7ce451f7ada9b74dbe53d176a7822ad8d6d61573d9ecd1fd4",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 1,
+          "id": 2,
+          "number": 2,
+          "title": "Afro 10",
+          "license": null,
+          "sha256": "c4b0aef58e38e6fc69bf5a558df83355365d805bfaaf291ed1bb0aea108f023a",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 2,
+          "id": 3,
+          "number": 3,
+          "title": "Afro Trap x Football x Sport (Snitch)",
+          "license": null,
+          "sha256": "565aca293ea38c330e1dbc27cbb7524cddf339eaf5299af92755be9e63668949",
+          "relativePath": null
+        },
+        {
+          "file": "audio/catalogue.json",
+          "index": 3,
+          "id": 4,
+          "number": 4,
+          "title": "Dance Fever Dreams — Afrobeats",
+          "license": null,
+          "sha256": "b458c78386617c0527250e850ec648999ea25b8ed6ddb43bb01ce8ccb70c8348",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "index": 0,
+          "id": "t5_music_300338",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "index": 1,
+          "id": "t5_music_324016",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "index": 2,
+          "id": "t5_music_292156",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "index": 3,
+          "id": "t5_music_345669",
+          "number": null,
+          "title": null,
+          "license": null,
+          "sha256": null,
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "index": 0,
+          "id": "t5_music_300338",
+          "number": null,
+          "title": "Afrofire",
+          "license": null,
+          "sha256": "41ab3ce4be5a50d7ce451f7ada9b74dbe53d176a7822ad8d6d61573d9ecd1fd4",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "index": 1,
+          "id": "t5_music_324016",
+          "number": null,
+          "title": "Afro 10",
+          "license": null,
+          "sha256": "c4b0aef58e38e6fc69bf5a558df83355365d805bfaaf291ed1bb0aea108f023a",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "index": 2,
+          "id": "t5_music_292156",
+          "number": null,
+          "title": "Afro Trap x Football x Sport (Snitch)",
+          "license": null,
+          "sha256": "565aca293ea38c330e1dbc27cbb7524cddf339eaf5299af92755be9e63668949",
+          "relativePath": null
+        },
+        {
+          "file": "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "index": 3,
+          "id": "t5_music_345669",
+          "number": null,
+          "title": "Dance Fever Dreams — Afrobeats",
+          "license": null,
+          "sha256": "b458c78386617c0527250e850ec648999ea25b8ed6ddb43bb01ce8ccb70c8348",
+          "relativePath": null
+        }
+      ],
+      "manifest_files": [
+        {
+          "path": "audio/catalogue.json",
+          "sha256": "e9ef21fe2b66bc9462eb39852e7f696799310f24c8861676ff6d64d42bd7c0d2",
+          "bytes": 3444
+        },
+        {
+          "path": "audio/voix.json",
+          "sha256": "9e372f6eb7d2a7b66d7a2dcbb814351a84a904eeb0e125a31294ed982d671060",
+          "bytes": 2375
+        },
+        {
+          "path": "catalogue/catalogue.json",
+          "sha256": "7b76e5be916d5cc20bec0f8c638a354d15c27d565fb618cf99ae3a78e4f6a1f6",
+          "bytes": 709
+        },
+        {
+          "path": "contracts/assets/fonts/playfair-display/OFL.txt",
+          "sha256": "0bb2b43ffd21233963b5d0c0eb6f1abffa776ec53c56131b5818708f2730ffd6",
+          "bytes": 4448
+        },
+        {
+          "path": "contracts/assets/fonts/playfair-display/PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "bytes": 300724
+        },
+        {
+          "path": "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json",
+          "sha256": "abf4a74fa9ca5f70cee6db0ac1bf6bc11d2567754c062eecb5ebea38ff354239",
+          "bytes": 1923
+        },
+        {
+          "path": "contracts/audio/music/t5-afrobeat-v1/SHA256SUMS.txt",
+          "sha256": "1059a27400f0d5874a5050512c04db2e207355f2b9a47d2560ea95e89bdc7c19",
+          "bytes": 910
+        },
+        {
+          "path": "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "sha256": "4d32c3399dde9f0ae07791a0a03c93162de5af55a11c75f0b2684a11dfdc67d5",
+          "bytes": 4635
+        },
+        {
+          "path": "contracts/capture-guide/consignes_T5.json",
+          "sha256": "a189f7661bbe56aef363b488faa6c9b1ff86d29623998ed5c512f1b1dc6dad94",
+          "bytes": 9078
+        },
+        {
+          "path": "contracts/config/T5_AUDIO_MIX_V1_0_0.json",
+          "sha256": "c648217196738c35d5833b9a0eefa0f99fb6eba71808deb06aa6e87453c802ea",
+          "bytes": 4586
+        },
+        {
+          "path": "contracts/config/T5_CAPTURE_FLOW_V1_0_0.json",
+          "sha256": "f04f3d5f4a1990948baf13f0f1c834f499c2373295e22250cbf5262df7429ca7",
+          "bytes": 36898
+        },
+        {
+          "path": "contracts/config/T5_FORMULE_COMBO_OFFRE_TEMPLATE_V1_0_0.json",
+          "sha256": "303ee4340b732537c1fe2498b14fd5e306bdb86fc50908a1c8f4e8bf33d417ca",
+          "bytes": 2326
+        },
+        {
+          "path": "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "sha256": "428d5826e96a87bcddb1d585104968a1aa5ee29483ac00da60c50f85747a6c54",
+          "bytes": 7188
+        },
+        {
+          "path": "contracts/config/T5_RUNTIME_CONTRACT_V3_0_0.json",
+          "sha256": "7687d80dc0da12ebec525fd944593a4cfe6165a3bd76272df51efc9e81735091",
+          "bytes": 5126
+        },
+        {
+          "path": "contracts/config/T5_TEXT_MOTION_V4_0_0.json",
+          "sha256": "aeb1a6451b61f78b4d96ee4bfe2539484ddcb11f09ee7ee1e98d7bf1cc6835f5",
+          "bytes": 9408
+        },
+        {
+          "path": "contracts/form/questions_T5.json",
+          "sha256": "2284c765972e607c5ff75cce5ac39800c258d8cee2262daa61ebe99ee35212cb",
+          "bytes": 3287
+        },
+        {
+          "path": "contracts/montage/T5_MONTAGE_COMPLET_V3_0_0.json",
+          "sha256": "379ea350229134a840bffdb3d5219ebd2cee09cf21e2cc02a8d5e7eee064930f",
+          "bytes": 8740
+        },
+        {
+          "path": "contracts/schemas/T5_audio_mix.schema.json",
+          "sha256": "49d385d71af7f7fec2000469d00894af6138df9212a18de31b1f44396b1beb99",
+          "bytes": 9137
+        },
+        {
+          "path": "contracts/schemas/T5_capture_flow.schema.json",
+          "sha256": "e74eb7a3f83bf82f9ae73f298fdc236cce16d329e3c3a48889f4152a6f116b47",
+          "bytes": 7641
+        },
+        {
+          "path": "contracts/schemas/T5_music_pack.schema.json",
+          "sha256": "8d0d6150508591e6397cb7ba8de0f04fd1e384450c73273c291a3cb644bf6800",
+          "bytes": 14949
+        },
+        {
+          "path": "contracts/schemas/T5_music_selection_state.schema.json",
+          "sha256": "743134de6492f62abca31b75a80671b0e1e03e690b0f7b784c104afe64f311e4",
+          "bytes": 1799
+        },
+        {
+          "path": "contracts/schemas/T5_questions.schema.json",
+          "sha256": "985150c712fcd838f9614068f9934f2c964d32aa1455f195309ff45d34a9f794",
+          "bytes": 6640
+        },
+        {
+          "path": "contracts/schemas/T5_render_error.schema.json",
+          "sha256": "09b3aa0b59b1877ef63d0b778ffa04cf49d6bd8a0041c94d188cb17ead7b2c8b",
+          "bytes": 919
+        },
+        {
+          "path": "contracts/schemas/T5_render_job.schema.json",
+          "sha256": "518cfa3b94327105753959c76dc3c64204d096ef19bd045c583ae20e53b8fbdd",
+          "bytes": 20728
+        },
+        {
+          "path": "contracts/schemas/T5_render_result.schema.json",
+          "sha256": "45441a5da423466b4dbf019c10804f9200492a5f074255998a4a6931209128f9",
+          "bytes": 16637
+        },
+        {
+          "path": "contracts/schemas/T5_text_motion_v4.schema.json",
+          "sha256": "b72e358cc24691c450932e177b89f43fd096bb72318ce477d0fc069413283ede",
+          "bytes": 9890
+        },
+        {
+          "path": "templates/restauration/restauration-t5/assets/fonts/PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "bytes": 300724
+        },
+        {
+          "path": "templates/restauration/restauration-t5/capture-guide/ecrans.json",
+          "sha256": "0823732f8acec188f7d493eeb6df8df248f3e6b46788d34f996e9b434b1bcd5d",
+          "bytes": 9242
+        },
+        {
+          "path": "templates/restauration/restauration-t5/form/questions.json",
+          "sha256": "b3ff859955611d71f3324402d0b5042920e41e11e5457a9bb04dc75fda111bdd",
+          "bytes": 1477
+        },
+        {
+          "path": "templates/restauration/restauration-t5/form/schema.json",
+          "sha256": "ac504aeb5bc8d2ede564e0aeb06fdf14852585220509dde0a51b69c1638b7372",
+          "bytes": 517
+        },
+        {
+          "path": "templates/restauration/restauration-t5/montage/contrat-candidat.json",
+          "sha256": "241269da2be0c0e34a707eb3f7e98e8e9f18fba31e309501ca315a7b7665b51b",
+          "bytes": 10013
+        },
+        {
+          "path": "templates/restauration/restauration-t5/schemas/render-job.json",
+          "sha256": "a51ee32b3919ec9915d811ea84b5a17e8bb82dff38678d1884b7fdebe4606040",
+          "bytes": 2075
+        }
+      ],
+      "zip_entries": 33
+    }
+  ],
+  "visible_target_to_package": {
+    "COMMERCE-T1": "COMMERCE-T1",
+    "COMMERCE-T2": "COMMERCE-T2",
+    "COMMERCE-T3": "COMMERCE-T3",
+    "COMMERCE-T4": "COMMERCE-T4",
+    "RESTAURATION-T1": "RESTAURATION-T1",
+    "RESTAURATION-T2": "RESTAURATION-T2",
+    "RESTAURATION-T3": "RESTAURATION-T3",
+    "RESTAURATION-T5": "RESTAURATION-T5",
+    "BEAUTE-T1-ADAPTE": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-T2": "BEAUTE-T2",
+    "BEAUTE-T4-ADAPTE": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+    "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+  }
+}

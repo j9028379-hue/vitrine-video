@@ -1,0 +1,80 @@
+name: Mission B V1.7 preflight and gated build
+
+on:
+  workflow_dispatch:
+    inputs:
+      autorisation_compilation:
+        description: "Set true only after the founder explicitly grants AUTORISATION_COMPILATION"
+        required: true
+        default: "false"
+        type: string
+      run_android_build:
+        description: "Run the Android build after the explicit compilation gate"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  inventory-and-static-preflight:
+    name: Inventory and static preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the compilation gate is not implicit
+        run: |
+          test "${{ inputs.autorisation_compilation }}" = "true" || echo "PREPARED_ONLY: compilation is not authorized"
+      - name: Validate committed Mission B inventory JSON
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('docs/checkpoints/MISSION_B_V17')
+          required = [
+              'package_inventory.json',
+              'questionnaire_inventory.json',
+              'music_inventory.json',
+              'montage_profile_inventory.json',
+              'coverage_matrix.json',
+          ]
+          for name in required:
+              json.loads((root / name).read_text())
+          coverage = json.loads((root / 'coverage_matrix.json').read_text())
+          targets = coverage.get('targets', [])
+          assert targets, 'coverage matrix has no targets'
+          assert all(target.get('montage_coverage_status') in {
+              'MONTAGE_ROTATION_12_COVERAGE_BLOCKED', 'READY'
+          } for target in targets)
+          print(f'inventory JSON: PASS ({len(targets)} targets)')
+          PY
+      - name: Check whitespace and repository status
+        run: |
+          git diff --check
+          git status --short
+
+  gated-android-build:
+    name: Gated Android build
+    needs: inventory-and-static-preflight
+    if: ${{ inputs.autorisation_compilation == 'true' && inputs.run_android_build == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build only after explicit AUTORISATION_COMPILATION
+        run: ./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testCandidateUnitTest --no-daemon --stacktrace
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mission-b-v17-unit-test-reports
+          path: |
+            vitrine-render-engine/build/test-results/**
+            vitrine-video-app/build/test-results/**
+            vitrine-render-engine/build/reports/**
+            vitrine-video-app/build/reports/**
+          if-no-files-found: warn

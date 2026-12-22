@@ -1,0 +1,207 @@
+{
+  "calibration_date": "2026-11-25",
+  "required_distinct_profiles_per_target": 12,
+  "targets": [
+    {
+      "target_template_id": "COMMERCE-T1",
+      "native_package_id": "COMMERCE-T1",
+      "native_profile_id": "montage:57b1a85a11a4541501f76528",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "COMMERCE-T2",
+      "native_package_id": "COMMERCE-T2",
+      "native_profile_id": "montage:676a237374e425e8ea3af61e",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "COMMERCE-T3",
+      "native_package_id": "COMMERCE-T3",
+      "native_profile_id": "montage:7bb5cf1d82d513eb535959a0",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "COMMERCE-T4",
+      "native_package_id": "COMMERCE-T4",
+      "native_profile_id": "montage:70dde8a1e0bd73d935070bd6",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "RESTAURATION-T1",
+      "native_package_id": "RESTAURATION-T1",
+      "native_profile_id": "montage:3dc206d8ece179624e756642",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "RESTAURATION-T2",
+      "native_package_id": "RESTAURATION-T2",
+      "native_profile_id": "montage:3941a03e4b037f9279b97e1f",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "RESTAURATION-T3",
+      "native_package_id": "RESTAURATION-T3",
+      "native_profile_id": "montage:f59dd7a537e05cb3c4679129",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "RESTAURATION-T5",
+      "native_package_id": "RESTAURATION-T5",
+      "native_profile_id": "montage:241269da2be0c0e34a707eb3",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-T1-ADAPTE",
+      "native_package_id": "BEAUTE-T1-ADAPTE",
+      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-T2",
+      "native_package_id": "BEAUTE-T2",
+      "native_profile_id": "montage:6fddbf696f054ea4857dde1b",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-T4-ADAPTE",
+      "native_package_id": "BEAUTE-T4-ADAPTE",
+      "native_profile_id": "montage:d44c1b9bf207a56b715289ac",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUR-T1",
+      "native_package_id": "BEAUTE-T1-ADAPTE",
+      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUSE-T1",
+      "native_package_id": "BEAUTE-T1-ADAPTE",
+      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-ESTHETICIENNE-T1",
+      "native_package_id": "BEAUTE-T1-ADAPTE",
+      "native_profile_id": "montage:1ce4c5c3de6f9e2adc3d0b05",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUR-T2",
+      "native_package_id": "BEAUTE-T2",
+      "native_profile_id": "montage:6fddbf696f054ea4857dde1b",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUSE-T2",
+      "native_package_id": "BEAUTE-T2",
+      "native_profile_id": "montage:6fddbf696f054ea4857dde1b",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-ESTHETICIENNE-T2",
+      "native_package_id": "BEAUTE-T2",
+      "native_profile_id": "montage:6fddbf696f054ea4857dde1b",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUR-T4",
+      "native_package_id": "BEAUTE-T4-ADAPTE",
+      "native_profile_id": "montage:d44c1b9bf207a56b715289ac",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-COIFFEUSE-T4",
+      "native_package_id": "BEAUTE-T4-ADAPTE",
+      "native_profile_id": "montage:d44c1b9bf207a56b715289ac",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    },
+    {
+      "target_template_id": "BEAUTE-ESTHETICIENNE-T4",
+      "native_package_id": "BEAUTE-T4-ADAPTE",
+      "native_profile_id": "montage:d44c1b9bf207a56b715289ac",
+      "music_pool_candidate_count": 11,
+      "music_pool_status": "REQUIRES_TARGET_COMPATIBILITY_VALIDATION",
+      "montage_valid_profile_count_current": 1,
+      "montage_coverage_status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED",
+      "coverage_reason": "Only the package native plan is currently proven compatible; no donor adapter has been proven. The 12-profile threshold must not be fabricated."
+    }
+  ],
+  "status": "MONTAGE_ROTATION_12_COVERAGE_BLOCKED"
+}
