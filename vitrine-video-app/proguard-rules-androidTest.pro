@@ -6,7 +6,7 @@
 -dontobfuscate
 # AndroidX Test's runner is initialized before the target application classes are
 # available to its classloader. Keep the Kotlin runtime used by TestDirCalculator.
--keep class kotlin.LazyKt { *; }
--keep class kotlin.LazyKt__LazyJVMKt { *; }
+-keep class kotlin.** { *; }
+-keep class kotlin.jvm.** { *; }
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.lang.model.**
