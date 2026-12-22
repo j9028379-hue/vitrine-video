@@ -365,28 +365,12 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           ZIPALIGN="$ANDROID_HOME/build-tools/35.0.0/zipalign"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
-          # Remove only the superseded mockup payload, restore alignment, and
-          # sign with a temporary identity used only by this separate package ID.
-          if ! python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-test-candidate.apk; then
-            echo "::error title=Candidate filtering failed::Could not remove the approved superseded mockup payload."
-            exit 1
-          fi
-          if ! "$ZIPALIGN" -f -p 4 ci-artifacts/VitrineVideo-test-candidate.apk ci-artifacts/VitrineVideo-test-candidate-aligned.apk; then
-            echo "::error title=Candidate alignment failed::zipalign could not prepare the filtered APK."
-            exit 1
-          fi
-          mv ci-artifacts/VitrineVideo-test-candidate-aligned.apk ci-artifacts/VitrineVideo-test-candidate.apk
-          CANDIDATE_KEYSTORE="$RUNNER_TEMP/vitrine-video-candidate.keystore"
-          if ! keytool -genkeypair -noprompt -keystore "$CANDIDATE_KEYSTORE" -storepass candidate-only -keypass candidate-only -alias candidate-only -dname "CN=Vitrine Video CI Candidate, OU=Test Only, O=Vitrine Video, C=US" -keyalg RSA -keysize 2048 -validity 10000; then
-            echo "::error title=Candidate test key generation failed::Could not create a temporary key for the separate candidate package ID."
-            exit 1
-          fi
-          if ! "$APKSIGNER" sign --ks "$CANDIDATE_KEYSTORE" --ks-pass pass:candidate-only --key-pass pass:candidate-only --ks-key-alias candidate-only ci-artifacts/VitrineVideo-test-candidate.apk; then
-            echo "::error title=Candidate signing failed::The temporary test-only key could not sign the separate package ID."
-            exit 1
-          fi
+          # The Candidate is already built from the generated Lot 17 asset tree
+          # and is signed by its CI-only debug signing config. Do not apply the
+          # historical v10 asset filter here: its expected paths are absent from
+          # the active v17 source set and stripping would corrupt the APK ZIP.
           if ! "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-test-candidate.apk; then
-            echo "::error title=Candidate signature verification failed::The filtered side-by-side APK did not verify."
+            echo "::error title=Candidate signature verification failed::The Lot 17 side-by-side APK did not verify."
             exit 1
           fi
           candidate_size=$(stat -c '%s' ci-artifacts/VitrineVideo-test-candidate.apk)
@@ -401,21 +385,20 @@ jobs:
             echo 'package_id=com.vitrinevideo.app.founderqa'
             echo 'purpose=founder QA capture candidate; separate app data sandbox'
             echo 'screenshots=allowed (candidate variant clears FLAG_SECURE)'
-            echo 'signature=fresh per-run CI-only test key; not production; cannot update a candidate signed by a prior run'
+            echo 'signature=CI-only Candidate debug signing config; not production'
             echo "signer_certificate_sha256=$candidate_cert"
             echo "apk_size_bytes=$candidate_size"
             echo "apk_sha256=$candidate_sha"
           } > ci-artifacts/CANDIDATE_MANIFEST.txt
           sha256sum ci-artifacts/VitrineVideo-test-candidate.apk > ci-artifacts/CANDIDATE_SHA256SUMS.txt
           cat ci-artifacts/CANDIDATE_MANIFEST.txt
-          echo "::notice title=Screenshot-enabled founder candidate::PACKAGE_ID=com.vitrinevideo.app.founderqa APK_BYTES=$candidate_size APK_SHA256=$candidate_sha SIGNER_CERT_SHA256=$candidate_cert SIGNATURE=fresh-per-run-CI-key"
+          echo "::notice title=Screenshot-enabled founder candidate::PACKAGE_ID=com.vitrinevideo.app.founderqa APK_BYTES=$candidate_size APK_SHA256=$candidate_sha SIGNER_CERT_SHA256=$candidate_cert SIGNATURE=CI-only-Candidate-debug-key"
           echo "candidate_size=$candidate_size" >> "$GITHUB_OUTPUT"
           echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
-            # Strip the superseded mockup payload, then restore ZIP alignment before
-            # the CI-only signature. The source assets remain unchanged in the repo.
+            # The generated Lot 17 source tree is already the delivery boundary;
+            # restore ZIP alignment and apply only the CI verification signature.
             cp "$RELEASE_APK" ci-artifacts/VitrineVideo-release-ci-signed.apk
-            python3 tools/strip_legacy_apk_assets.py ci-artifacts/VitrineVideo-release-ci-signed.apk
             "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
               ci-artifacts/VitrineVideo-release-ci-signed.apk ci-artifacts/VitrineVideo-release-aligned.apk
             mv ci-artifacts/VitrineVideo-release-aligned.apk ci-artifacts/VitrineVideo-release-ci-signed.apk
@@ -428,7 +411,7 @@ jobs:
               --ks-pass pass:vitrine-ci-only --key-pass pass:vitrine-ci-only \
               ci-artifacts/VitrineVideo-release-ci-signed.apk >/dev/null 2>&1
           else
-            echo "Release APK must be unsigned before legacy-asset filtering: $RELEASE_APK" >&2
+            echo "Release APK must be unsigned before CI-only signing: $RELEASE_APK" >&2
             exit 1
           fi
           rm -f ci-artifacts/ci-only.jks
@@ -465,9 +448,9 @@ jobs:
           audit 'Beauty T4 APK audit' ci-artifacts/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$RELEASE_DELIVERY"
           audit 'Global music catalogue APK audit' ci-artifacts/GLOBAL_MUSIC_CATALOG_APK_AUDIT.txt python3 tools/verify_global_music_catalog.py "$RELEASE_DELIVERY"
           audit 'Protected package APK audit' ci-artifacts/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$RELEASE_DELIVERY"
-          audit 'V10 media integrity APK audit' ci-artifacts/V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$RELEASE_DELIVERY"
+          audit 'Lot 17 Android asset boundary APK audit' ci-artifacts/LOT17_ASSET_AUDIT_APK.txt python3 tools/lot17_android_asset_audit.py --apk "$RELEASE_DELIVERY"
           audit 'Test candidate protected package audit' ci-artifacts/CANDIDATE_PROTECTED_PACKAGES_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$CANDIDATE_DELIVERY"
-          audit 'Test candidate V10 media integrity audit' ci-artifacts/CANDIDATE_V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$CANDIDATE_DELIVERY"
+          audit 'Test candidate Lot 17 Android asset boundary audit' ci-artifacts/CANDIDATE_LOT17_ASSET_AUDIT_APK.txt python3 tools/lot17_android_asset_audit.py --apk "$CANDIDATE_DELIVERY"
 
       - name: Upload APKs and integrity report
         uses: actions/upload-artifact@v4
