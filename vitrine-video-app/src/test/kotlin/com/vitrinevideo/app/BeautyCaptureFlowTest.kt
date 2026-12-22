@@ -322,12 +322,12 @@ class BeautyCaptureFlowTest {
         assertEquals("", merchantPayload.getString("prix"))
         assertFalse(merchantPayload.has("service"))
         assertFalse(merchantPayload.has("demonstration"))
-        assertEquals(12, pkg.renderPlan.scenes.sumOf { it.shots.size })
+        assertEquals(4, pkg.renderPlan.scenes.sumOf { it.shots.size })
         assertEquals(responses, assembled.renderRequest.responses)
     }
 
     @Test
-    fun beautyFormKeepsOnlySalonAndServiceRequiredAndDoesNotPreselectB1() {
+    fun beautyFormKeepsOnlySalonCityContactAndOptionalPriceAndDoesNotPreselectB1() {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
         val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
