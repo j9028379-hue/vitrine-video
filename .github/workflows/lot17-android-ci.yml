@@ -264,11 +264,38 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             log_failure_text=$(grep -E 'FAILED|failure|What went wrong|Execution failed|AssertionError|expected|actual|Caused by|There were failing tests|tests? failed' ci-artifacts/android/jvm-tests.log | tail -n 24 || true)
-            xml_failure_text=$(find vitrine-render-engine/build/test-results vitrine-video-app/build/test-results -type f -name '*.xml' -print0 2>/dev/null \
-              | xargs -0 -r grep -hE '<failure|<error' 2>/dev/null | tail -n 12 || true)
-            failure_text=$(printf '%s\\n%s' "$log_failure_text" "$xml_failure_text" \
-              | tr '\\n' ' ' \
-              | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\\r", "%0D").replace("\\n", "%0A"), end="")')
+            failure_text=$(python3 - <<'PY'
+          import glob
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          rows = []
+          log_path = pathlib.Path('ci-artifacts/android/jvm-tests.log')
+          if log_path.is_file():
+              log_lines = [
+                  line for line in log_path.read_text(errors='replace').splitlines()
+                  if any(marker in line for marker in ('FAILED', 'failure', 'AssertionError', 'expected', 'actual', 'Caused by', 'tests failed'))
+              ]
+              rows.extend(log_lines[-24:])
+          for filename in glob.glob('vitrine-render-engine/build/test-results/**/*.xml', recursive=True) + glob.glob('vitrine-video-app/build/test-results/**/*.xml', recursive=True):
+              try:
+                  root = ET.parse(filename).getroot()
+              except (OSError, ET.ParseError):
+                  continue
+              for testcase in root.findall('.//testcase'):
+                  failure = testcase.find('./failure')
+                  if failure is None:
+                      failure = testcase.find('./error')
+                  if failure is None:
+                      continue
+                  detail = ' '.join((failure.get('message') or '').split())
+                  body = ' '.join(' '.join(failure.itertext()).split())
+                  detail = (detail or body)[:3000]
+                  rows.append(f"{filename}:{testcase.get('classname')}#{testcase.get('name')}: {detail}")
+          value = ' | '.join(rows[-24:])
+          print(value.replace('%', '%25').replace('\\r', '%0D').replace('\\n', '%0A'), end='')
+          PY
+            )
             echo "::error title=Android JVM test failure::$failure_text"
           fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
