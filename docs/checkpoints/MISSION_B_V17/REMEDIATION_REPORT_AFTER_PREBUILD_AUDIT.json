@@ -1,0 +1,280 @@
+{
+  "document_id": "MISSION_B_V17_REMEDIATION_REPORT_AFTER_PREBUILD_AUDIT",
+  "version": "1.0.0",
+  "date": "2026-11-25",
+  "language": "fr",
+  "authority": "FOUNDER_LOCKED",
+  "repository": {
+    "name": "j9028379-hue/vitrine-video",
+    "branch": "arena/dd66abee-vitrine-video",
+    "audited_commit_before_remediation": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
+    "source_tree_head_at_report": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
+    "working_tree": "MODIFIED_SOURCE_NOT_COMMITTED",
+    "build_authorization": false
+  },
+  "decision": {
+    "current_prebuild_gate": "INCOMPLETE",
+    "build_authorized": false,
+    "autorisation_compilation": false,
+    "run_android_build": false,
+    "gradle_compile_allowed": false,
+    "apk_generation_allowed": false,
+    "github_actions_build_dispatch_allowed": false,
+    "source_code_remediation_allowed": true,
+    "static_source_inspection_allowed": true,
+    "non_build_static_checks_allowed": true,
+    "status": "SOURCE_REMEDIATION_APPLIED_WITHOUT_RUNTIME_OR_BUILD_PROOF",
+    "reason": "Les transitions et la surface de chargement ont été raccordées statiquement, mais les blocages de couverture montage, de validation runtime et de build restent ouverts."
+  },
+  "completed_work": [
+    {
+      "id": "R-LOADING-01",
+      "status": "SOURCE_REMEDIATED",
+      "summary": "Le bridge persiste la demande de rendu, restaure son état après navigation/recréation WebView, ouvre suite/index.html?ecran=chargement côté hôte natif et pousse la progression réelle vers window.vitrineLoading.setProgress.",
+      "files": [
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+      ],
+      "symbols": [
+        "requestRender",
+        "receiveRender",
+        "persistPendingRender",
+        "syncLoadingSurface",
+        "restoreSessionUi"
+      ]
+    },
+    {
+      "id": "R-RETRY-01",
+      "status": "SOURCE_REMEDIATED",
+      "summary": "render-retry est maintenant dispatché vers requestRenderRetry; une erreur de rendu conservée retourne à la surface résultat avec le même identifiant de création et les mêmes prises pour le retry.",
+      "files": [
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+      ],
+      "symbols": [
+        "dispatchRoute",
+        "requestRenderRetry",
+        "receiveRender"
+      ]
+    },
+    {
+      "id": "R-COMMERCE-01",
+      "status": "SOURCE_REMEDIATED_NOT_RUNTIME_PROVEN",
+      "summary": "continue revient au résultat conservé lorsqu’un videoId/URI valide existe; restart efface l’état de résultat et délègue le reset de session au natif; no_credit et offline conservent le résultat pour le retour commercial.",
+      "files": [
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+      ],
+      "symbols": [
+        "continueToExistingResult",
+        "startNewCreation",
+        "onOutputResult",
+        "receivePayment"
+      ]
+    },
+    {
+      "id": "R-PAYMENT-01",
+      "status": "SOURCE_REMEDIATED_TEST_ONLY",
+      "summary": "La sélection du Pass et l’étape payer sont désormais des routes distinctes réutilisant les contrôles existants; le paiement reste exclusivement le ledger local de test, sans paiement réel. L’échec passe par s-echec.",
+      "files": [
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js"
+      ],
+      "symbols": [
+        "screenForLocation",
+        "vitrine:pass-action",
+        "requestPayment",
+        "receivePayment",
+        "payerScreen"
+      ]
+    },
+    {
+      "id": "R-RESTORE-01",
+      "status": "SOURCE_REMEDIATED_NOT_PROCESS_DEATH_PROVEN",
+      "summary": "Pendant un rendu natif actif, la restauration WebView cible s-loading et rejoue la dernière progression connue; le callback reste corrélé au requestId.",
+      "files": [
+        "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+      ],
+      "symbols": [
+        "restoreSessionUiInWeb",
+        "evaluateUiCheckpoint",
+        "sendHostRenderProgress"
+      ]
+    },
+    {
+      "id": "R-ROTATION-01",
+      "status": "INTENTIONALLY_NOT_CLOSED",
+      "summary": "Aucun doublon de profil, package synthétique ou nouvelle piste n’a été ajouté. Le gate de douze profils reste bloqué avec l’inventaire réel existant.",
+      "files": [
+        "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MontageProfiles.kt",
+        "docs/checkpoints/MISSION_B_V17/UNIVERSAL_MONTAGE_COMPATIBILITY.json"
+      ]
+    },
+    {
+      "id": "R-TEST-01",
+      "status": "STATIC_TEST_ADDED",
+      "summary": "Un contrat Node/jsdom reproductible couvre la liaison s-loading, la progression native simulée par callback, la corrélation des quatre prises et le retry après erreur.",
+      "files": [
+        "tools/test_v17_remediation_contract.js",
+        "package.json"
+      ],
+      "symbols": [
+        "test:v17-remediation"
+      ]
+    }
+  ],
+  "evidence": {
+    "source_files": [
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "sha256": "cbc65a7aaede1afd1935a6cd4813584220f93b48d455c4246bb57e4a7b71836c"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+        "sha256": "d22101b4882ebbae2cc83573a424433552188df9425f0d5b99109158f280065a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+        "sha256": "359552cde1b44b76a589eef4883b08fbd3131f4a306c4300fd654acac2cb5fde"
+      },
+      {
+        "path": "tools/test_v17_remediation_contract.js",
+        "sha256": "a6e12352db21ce05091e32bcb543d77cc62f143762d510c422c387c66064f232"
+      },
+      {
+        "path": "package.json",
+        "sha256": "9318d90c6190708d45f0393c4729dc6634b916708634bce6e67d1ced864a9478"
+      }
+    ],
+    "static_checks": [
+      {
+        "command": "node --check vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "status": "PASS"
+      },
+      {
+        "command": "node --check vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+        "status": "PASS"
+      },
+      {
+        "command": "node --check vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
+        "status": "PASS"
+      },
+      {
+        "command": "node --check vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:v17-phase1",
+        "status": "PASS",
+        "note": "test source/browser contract; no Gradle or Android build"
+      },
+      {
+        "command": "npm run test:v17-remediation",
+        "status": "PASS",
+        "observed": [
+          "four-scene correlated render request",
+          "real progress 42 percent reaches s-loading ring",
+          "render retry creates a fresh request after error"
+        ],
+        "note": "Node/jsdom source contract; no Gradle or Android build"
+      },
+      {
+        "command": "git diff --check",
+        "status": "PASS"
+      }
+    ],
+    "static_inventory_unchanged": {
+      "physical_packages": 11,
+      "application_targets": 20,
+      "distinct_montage_profiles": 11,
+      "required_montage_slots_per_target": 12,
+      "targets_with_12_profiles_proven": 0,
+      "music_tracks": 30,
+      "music_versions": 31,
+      "routes": 29,
+      "controls": 156
+    },
+    "build_and_runtime": {
+      "gradle_executed": false,
+      "android_build_executed": false,
+      "github_actions_build_dispatched": false,
+      "apk_generated": false,
+      "aab_generated": false,
+      "device_tested": false,
+      "media3_decoding_proven": false,
+      "content_uri_loadeddata_proven": false,
+      "process_death_proven": false,
+      "post_render_verifier_runtime_proven": false
+    }
+  },
+  "blockers": [
+    {
+      "id": "B-MONTAGE-12",
+      "status": "BLOCKED_WITH_EVIDENCE",
+      "description": "L’inventaire réel contient onze plans distincts; la directive exige douze profils compatibles par cible et interdit la duplication artificielle.",
+      "evidence": "11 distinct raw profiles and 0 target with 12 proven."
+    },
+    {
+      "id": "B-MUSIC-RUNTIME",
+      "status": "INCOMPLETE",
+      "description": "Le catalogue 30/31 est présent et le code de pool existe, mais décodage Media3, durée/licence effective, mix et reprise process death ne sont pas exécutés.",
+      "evidence": "Static inventory only."
+    },
+    {
+      "id": "B-QUESTION-CONTRACT",
+      "status": "OPEN",
+      "description": "Les divergences D-06 et D-38 concernant Commerce T4 fin et les contrats Beauty restent non arbitrées.",
+      "evidence": "QUESTIONNAIRE_ADAPTER_MAP.json."
+    },
+    {
+      "id": "B-ANDROID-PROOF",
+      "status": "NOT_PROVEN",
+      "description": "CameraX, Media3, URI content, loadeddata, partage et process death ne sont pas démontrés sur Android.",
+      "evidence": "No APK/device/build allowed."
+    },
+    {
+      "id": "B-BUILD-GATE",
+      "status": "NOT_AUTHORIZED",
+      "description": "Aucune autorisation AUTORISATION_COMPILATION n’a été fournie.",
+      "evidence": "Decision flags remain false."
+    }
+  ],
+  "founder_decisions_needed": [
+    {
+      "id": "F-01",
+      "question": "Fournir ou approuver onze profils donneurs compatibles supplémentaires sans duplication artificielle, ou accepter le blocage montage 12.",
+      "required_before_build": true
+    },
+    {
+      "id": "F-02",
+      "question": "Arbitrer Beauty b1/T1 et Commerce T4 fin sans modifier silencieusement les questionnaires.",
+      "required_before_build": true
+    },
+    {
+      "id": "F-03",
+      "question": "Confirmer que le parcours payer réutilisant les contrôles Pass existants respecte la surface visuelle approuvée.",
+      "required_before_build": true
+    },
+    {
+      "id": "F-04",
+      "question": "Fournir AUTORISATION_COMPILATION uniquement après fermeture des blockers.",
+      "required_before_build": true
+    }
+  ],
+  "next_actions": [
+    {
+      "order": 1,
+      "action": "Obtenir les décisions fondatrices F-01 à F-03; ne pas ajouter de profils ou questions synthétiques sans approbation."
+    },
+    {
+      "order": 2,
+      "action": "Si F-01 est approuvé, ajouter uniquement les packages/recettes réels puis recalculer les matrices et pools."
+    },
+    {
+      "order": 3,
+      "action": "Ajouter ou exécuter les preuves browser/native autorisées pour s-loading, retry, paiement test-only, URI, Media3 et process death; ne pas les déclarer PASS avant exécution."
+    },
+    {
+      "order": 4,
+      "action": "Maintenir le workflow Android et Gradle non exécutés jusqu’à AUTORISATION_COMPILATION explicite."
+    }
+  ],
+  "status": "PREBUILD_GATE_INCOMPLETE"
+}

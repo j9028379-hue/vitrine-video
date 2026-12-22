@@ -17,6 +17,7 @@
   const NATIVE_RESTORE_MARKER = 'vitrine-lot17-native-restore';
   const STATE_KEY = 'vitrine-lot17-state';
   const RESULT_KEY = 'vitrine-lot17-result';
+  const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -36,7 +37,7 @@
     's-lang', 's-intro', 's-sector', 's-specialty',
     's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
-    's-guide-intro', 's-film-intro', 's-capture', 's-result'
+    's-guide-intro', 's-film-intro', 's-capture', 's-loading', 's-result'
   ]);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
@@ -171,7 +172,8 @@
       aspectRatio: null,
       errorMessage: null
     };
-    return emitHostRequest('render.prepare', {
+    persistPendingRender();
+    const request = emitHostRequest('render.prepare', {
       requestId,
       creationId: state.creationId,
       format: state.format,
@@ -180,6 +182,15 @@
       scenes,
       language: state.language
     });
+    // The official s-loading document is the active WebView surface. The native
+    // host owns the real work; this deferred navigation lets a synchronous host
+    // rejection remain visible and prevents a ready callback from being hidden.
+    window.setTimeout(() => {
+      if (hasNative('handleHostRequest') && hostPending.render && hostPending.render.requestId === requestId) {
+        navigate('suite/index.html', { ecran: 'chargement', format: state.format });
+      }
+    }, 0);
+    return request;
   }
 
   function requestRenderRetry() {
@@ -202,7 +213,8 @@
     if (!['express', 'pro'].includes(pass)) return null;
     if (hostPending.payment) return hostPending.payment.requestId;
     const requestId = nextRequestId('payment');
-    hostPending.payment = { requestId, pass };
+    const returnVideoId = safeVideoId(renderState.videoId) ? renderState.videoId : null;
+    hostPending.payment = { requestId, pass, returnVideoId };
     return emitHostRequest('payment.request', {
       requestId,
       creationId: state.creationId,
@@ -296,7 +308,12 @@
     if (input.renderStatus === 'ready' || input.renderStatus === 'error') {
       hostPending.render = null;
       rememberTerminal(input.requestId, 'render', input);
+      if (input.renderStatus === 'ready') clearPendingRender();
+      else persistPendingRender();
+    } else {
+      persistPendingRender();
     }
+    syncLoadingSurface();
     if (input.renderStatus === 'ready') {
       showFinalResult({
         requestId: input.requestId,
@@ -307,6 +324,8 @@
         duration: input.duration,
         aspectRatio: input.aspectRatio
       });
+    } else if (input.renderStatus === 'error' && pageName() === 'suite/index.html') {
+      navigate('resultat/index.html');
     } else if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setRenderResult === 'function') {
       try { window.vitrineResultat.setRenderResult(renderState); } catch (_) {}
     }
@@ -351,10 +370,14 @@
     if (input.status === 'success') {
       hostPending.payment = null;
       rememberTerminal(input.requestId, 'payment', input);
+      if (pending.returnVideoId && pending.returnVideoId === renderState.videoId && hasStoredResult()) {
+        return navigate('resultat/index.html');
+      }
       return navigate('etapes/index.html', { ecran: pending.pass === 'pro' ? 'actif-pro' : 'actif-express' });
     }
     hostPending.payment = null;
     rememberTerminal(input.requestId, 'payment', input);
+    if (pageName() === 'pass/index.html') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
     return true;
   }
 
@@ -383,6 +406,56 @@
       return fallback;
     }
   };
+  function persistPendingRender() {
+    if (!renderState.requestId || !safeRequestId(renderState.requestId) || !safeCreationId(renderState.creationId || state.creationId)) return;
+    writeJson(PENDING_RENDER_KEY, {
+      requestId: renderState.requestId,
+      creationId: renderState.creationId || state.creationId,
+      renderStatus: renderState.renderStatus,
+      progress: renderState.progress,
+      errorMessage: renderState.errorMessage || null
+    });
+  }
+
+  function clearPendingRender() {
+    try { sessionStorage.removeItem(PENDING_RENDER_KEY); } catch (_) {}
+  }
+
+  function syncLoadingSurface() {
+    if (pageName() !== 'suite/index.html' || !window.vitrineLoading || typeof window.vitrineLoading.setProgress !== 'function') return;
+    try {
+      if (renderState.renderStatus === 'rendering' && Number.isFinite(renderState.progress)) {
+        window.vitrineLoading.setProgress(renderState.progress);
+      } else if (renderState.renderStatus === 'pending') {
+        window.vitrineLoading.setProgress(null);
+      } else {
+        window.vitrineLoading.setProgress(null);
+      }
+    } catch (_) {}
+  }
+
+  function hasStoredResult() {
+    const result = readJson(RESULT_KEY, {});
+    return safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl) &&
+      (result.creationId == null || safeCreationId(result.creationId));
+  }
+
+  function continueToExistingResult() {
+    if (hasStoredResult()) return navigate('resultat/index.html');
+    return navigate('parcours/index.html', { ecran: 'secteurs' });
+  }
+
+  function startNewCreation() {
+    clearPendingRender();
+    try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
+    const nativeRestart = hasNative('startNewSessionFromUi');
+    callNative('startNewSessionFromUi');
+    // Android resets the official page through resetSessionToBlank; avoid racing
+    // that callback with a second browser navigation. Browser harnesses keep the
+    // existing visual route when no native host is present.
+    return nativeRestart ? true : navigate('parcours/index.html', { ecran: 'secteurs' });
+  }
+
   const langOf = value => value === 'en' ? 'en' : 'fr';
   const params = new URLSearchParams(location.search);
   const stored = readJson(STATE_KEY);
@@ -414,6 +487,25 @@
       aspectRatio: storedResult.aspectRatio || null,
       errorMessage: null
     };
+  }
+  const storedPendingRender = readJson(PENDING_RENDER_KEY, {});
+  if (safeRequestId(storedPendingRender.requestId) && safeCreationId(storedPendingRender.creationId) &&
+      (!state.creationId || state.creationId === storedPendingRender.creationId) &&
+      ['pending', 'rendering', 'error'].includes(storedPendingRender.renderStatus)) {
+    renderState = {
+      requestId: storedPendingRender.requestId,
+      creationId: storedPendingRender.creationId,
+      renderStatus: storedPendingRender.renderStatus,
+      progress: Number.isFinite(Number(storedPendingRender.progress)) ? Number(storedPendingRender.progress) : null,
+      videoId: null,
+      videoUri: null,
+      posterUri: null,
+      duration: null,
+      aspectRatio: null,
+      errorMessage: typeof storedPendingRender.errorMessage === 'string' ? storedPendingRender.errorMessage : null
+    };
+    if (!state.creationId) state.creationId = storedPendingRender.creationId;
+    if (storedPendingRender.renderStatus !== 'error') hostPending.render = { requestId: storedPendingRender.requestId };
   }
   let restoredCanonicalResponses = {};
   let restoredUi = {};
@@ -479,7 +571,7 @@
     if (page === 'scenes/guide.html') return 's-capture';
     if (page === 'previsualisation/vue.html') return 's-review';
     if (page === 'pays/index.html') return 's-pays';
-    if (page === 'pass/index.html') return 's-pass';
+    if (page === 'pass/index.html') return params.get('ecran') === 'payer' ? 's-payer' : 's-abo-choix';
     if (page === 'resultat/index.html') return 's-result';
     return 's-lang';
   }
@@ -627,7 +719,7 @@
     const label = state.language === 'en'
       ? `TEST ONLY · SIMULATION · ${Number.isFinite(credits) ? credits : 3} free export credits · no real payment`
       : `TEST UNIQUEMENT · SIMULATION · ${Number.isFinite(credits) ? credits : 3} crédits d’export gratuits · aucun paiement réel`;
-    if (!['s-abonnement', 's-pays', 's-pass', 's-active-express', 's-active-pro', 's-expire', 's-result'].includes(state.screenId)) return data;
+    if (!['s-abonnement', 's-pays', 's-abo-choix', 's-payer', 's-active-express', 's-active-pro', 's-expire', 's-result'].includes(state.screenId)) return data;
     let badge = document.getElementById('vitrine-lot17-test-badge');
     if (!badge) {
       badge = document.createElement('div');
@@ -683,8 +775,11 @@
       if (detail.screen === 'abonnement' && action === 'next') return navigate('pays/index.html');
       if (detail.screen === 'abonnement' && action === 'back') return navigate('parcours/index.html', { ecran: 'secteurs' });
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
-      if (action === 'restart' || action === 'continue') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (action === 'retry') return navigate('etapes/index.html', { ecran: 'accueil' });
+      if (action === 'restart') return startNewCreation();
+      if (action === 'continue') return continueToExistingResult();
+      if (action === 'retry') return hasStoredResult()
+        ? navigate('resultat/index.html')
+        : navigate('etapes/index.html', { ecran: 'accueil' });
       return;
     }
 
@@ -759,8 +854,10 @@
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
       if (action === 'back') return navigate('index.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined });
-      if (action === 'restart') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (action === 'retry') return navigate('pays/index.html');
+      if (action === 'restart') return startNewCreation();
+      if (action === 'retry') return detail.screen === 'echec'
+        ? navigate('pass/index.html', { country: state.country || undefined })
+        : navigate('pays/index.html');
       if (action === 'next' && detail.screen === 'questions') {
         state.answers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
         state.__lastAnswers = '';
@@ -796,14 +893,17 @@
     }
 
     if (event.type === 'vitrine:pass-action') {
-      if (action === 'back') return navigate('pays/index.html');
-      if (action === 'restart') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (action === 'choose' && detail.pass) {
-        // The available pass pages are explicitly a local test simulation. The
-        // native host confirms the durable test ledger through the same correlated
-        // request boundary as the other external operations.
-        return requestPayment(detail.pass);
+      if (action === 'back') {
+        if (detail.screen === 'payer') return navigate('pass/index.html', { country: state.country || undefined });
+        return navigate('pays/index.html');
       }
+      if (action === 'restart') return startNewCreation();
+      if (action === 'choose' && detail.pass) {
+        // The first tap selects the existing pass surface; payment is a separate
+        // correlated step and remains test-only in the native host.
+        return navigate('pass/index.html', { country: state.country || undefined, ecran: 'payer', pass: detail.pass });
+      }
+      if (action === 'pay' && detail.pass) return requestPayment(detail.pass);
       return;
     }
 
@@ -837,7 +937,8 @@
     if (event.type === 'vitrine:result-action') {
       if (action === 'share') return requestOutputAction('share', detail.videoId);
       if (action === 'save') return requestOutputAction('save', detail.videoId);
-      if (action === 'restart') return callNative('startNewSessionFromUi');
+      if (action === 'render-retry') return requestRenderRetry();
+      if (action === 'restart') return startNewCreation();
     }
   }
 
@@ -894,9 +995,15 @@
         restoredUi.__applying = true;
         applyAnswerMap(restoredCanonicalResponses);
         restoredUi.__applying = false;
+        syncLoadingSurface();
       }, 0);
     }
-    if (pageName() === 'resultat/index.html') window.setTimeout(applyResultState, 0);
+    if (pageName() === 'resultat/index.html') window.setTimeout(() => {
+      applyResultState();
+      if (renderState.renderStatus === 'error' || renderState.renderStatus === 'rendering') {
+        try { window.vitrineResultat?.setRenderResult(renderState); } catch (_) {}
+      }
+    }, 0);
     scheduleTestBadge();
   }
 
@@ -924,9 +1031,11 @@
       case 's-guide-intro': return ['avant-tournage/guide-intro.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-film-intro': return ['avant-tournage/parle-fort.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-capture': return ['scenes/guide.html', { format, ...beautyParams, scene: state.scene + 1 }];
+      case 's-loading': return ['suite/index.html', { ecran: 'chargement', format }];
       case 's-review': return ['previsualisation/vue.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-pays': return ['pays/index.html', {}];
-      case 's-pass': return ['pass/index.html', { country: state.country || undefined }];
+      case 's-abo-choix': return ['pass/index.html', { country: state.country || undefined }];
+      case 's-payer': return ['pass/index.html', { country: state.country || undefined, ecran: 'payer' }];
       case 's-result': return ['resultat/index.html', {}];
       default: return ['etapes/index.html', { ecran: 'langue' }];
     }
@@ -1125,7 +1234,7 @@
     if (!adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
-    if (result.status === 'no_credit') return navigate('pays/index.html');
+    if (result.status === 'no_credit') return navigate('etapes/index.html', { ecran: 'abonnement' });
     if (result.status === 'offline') return navigate('etapes/index.html', { ecran: 'hors-ligne' });
     const messages = {
       saved: english ? 'Saved to your phone. Your private in-app copy is kept.' : 'Vidéo enregistrée sur ton téléphone. La copie privée est conservée.',
@@ -1189,6 +1298,7 @@
       hostPending.actions = Object.create(null);
       renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
       try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
+      clearPendingRender();
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
     handleAndroidBack: () => {
@@ -1209,6 +1319,8 @@
         's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
         's-film-intro': ['scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 }],
         's-capture': ['avant-tournage/guide-intro.html', { format: state.format, scene: state.scene + 1 }],
+        's-abo-choix': ['pays/index.html', {}],
+        's-payer': ['pass/index.html', { country: state.country || undefined }],
         's-result': ['parcours/index.html', { ecran: 'secteurs' }]
       }[current];
       if (!back) return 'EXIT_APP';

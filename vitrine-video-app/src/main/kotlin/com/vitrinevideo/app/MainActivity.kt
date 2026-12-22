@@ -1074,7 +1074,12 @@ class MainActivity : AppCompatActivity() {
             // A present but malformed checkpoint is a restoration failure, not an invitation
             // to discard the user's state or continue at the introduction.
             val savedUi = savedUiJson?.let(::JSONObject)
-            val savedScreen = if (hasDraft) {
+            val savedScreen = if (hostRenderRequestId != null) {
+                // A WebView navigation during an active native render must reopen the
+                // official loading surface; the request correlation and native progress
+                // remain authoritative until ready/error.
+                "s-loading"
+            } else if (hasDraft) {
                 val persistedScreen = v10UiCheckpointStore.screenForSession(sessionManager.creationId)
                     ?: sessionManager.lastUiScreenId
                 // A review overlay is never restored as an active player; the
@@ -1150,6 +1155,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 webScreenPersistenceEnabled = true
                 webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();", null)
+                hostRenderRequestId?.let { requestId ->
+                    if (hostRenderProgress >= 0) sendHostRenderProgress(requestId, hostRenderProgress)
+                }
                 webView.visibility = View.VISIBLE
             } catch (failure: Throwable) {
                 showWebRestoreFailure(failure)

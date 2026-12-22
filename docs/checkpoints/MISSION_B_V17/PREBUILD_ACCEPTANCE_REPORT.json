@@ -14366,10 +14366,10 @@
         "root_cause": "Branches bridge historiques: render-retry absent, no_credit vers pays, payment direct, overlay natif.",
         "source_files": "screen-catalog.json; android-v17-bridge.js; suite.js; resultat.js; pass.js; MainActivity.kt",
         "source_symbols": "dispatchRoute; requestRender; receiveRender; processHostPaymentRequest",
-        "implementation_commit": "be2cd07b2dbff81405f3bfe2c75e8496bedf083c",
+        "implementation_commit": null,
         "verification_evidence": "29 route/control entries; source only; no browser/device run",
-        "status": "INCOMPLETE",
-        "remaining_blocker": "Corrections chirurgicales puis preuves browser/native",
+        "status": "SOURCE_REMEDIATED_NOT_RUNTIME_PROVEN",
+        "remaining_blocker": "Browser/Android runtime proof; no build authorized.",
         "description": "29 routes/selectors et événements existent; s-loading/payer/échec/retours commerciaux divergent.",
         "owner_or_next_action": "Corrections chirurgicales puis preuves browser/native"
       }
@@ -14533,5 +14533,27 @@
       "required_action": "ajouter/valider donneurs ou accepter blocage"
     }
   ],
-  "status": "PREBUILD_GATE_INCOMPLETE"
+  "status": "PREBUILD_GATE_INCOMPLETE",
+  "source_remediation": {
+    "baseline_commit": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
+    "status": "APPLIED_NOT_RUNTIME_PROVEN",
+    "files": [
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+    ],
+    "changes": [
+      "pending render state and s-loading progress binding",
+      "render-retry dispatch and same-result commercial returns",
+      "distinct payer/error route semantics using existing controls",
+      "active-render WebView restoration and progress replay"
+    ],
+    "checks": [
+      "node --check PASS",
+      "npm run test:v17-phase1 PASS",
+      "custom remediation smoke PASS",
+      "git diff --check PASS"
+    ],
+    "build_executed": false
+  }
 }
