@@ -362,7 +362,6 @@ class VitrineRenderEngine(
                     rotationMetadata = metadata,
                     preparsedPlan = plan
                 )
-                selectedMusicTrackFile = materialized
             }
 
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 12, "Validation intégrité captures et stockage"))

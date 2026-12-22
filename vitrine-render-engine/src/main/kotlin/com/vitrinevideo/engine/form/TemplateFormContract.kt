@@ -361,17 +361,17 @@ object TemplateFormParser {
 
     private fun displayMetadata(field: JSONObject, inherited: MutableGroup?, index: Int): DisplayMetadata {
         val groupObj = field.optJSONObject("group") ?: field.optJSONObject("groupe")
-        val groupId = field.optString("group_id", field.optString("groupe_id", ""))
-            .ifBlank { groupObj?.optString("id", "") }
-            .ifBlank { inherited?.id }
-        val groupLabel = field.optString("group_label", field.optString("groupe_label", ""))
-            .ifBlank { groupObj?.optString("label", "") }
+        val groupId = field.optString("group_id", field.optString("groupe_id", "")).orEmpty()
+            .ifBlank { groupObj?.optString("id", "").orEmpty() }
+            .ifBlank { inherited?.id.orEmpty() }
+        val groupLabel = field.optString("group_label", field.optString("groupe_label", "")).orEmpty()
+            .ifBlank { groupObj?.optString("label", "").orEmpty() }
             .ifBlank { inherited?.label.orEmpty() }
         val groupOrder = field.optInt("group_order", field.optInt("groupe_order", inherited?.order ?: index + 1))
-        val phase = field.optString("display_phase", field.optString("phase", ""))
-            .ifBlank { field.optString("affichage", "") }
-            .ifBlank { groupObj?.optString("display_phase", "") }
-            .ifBlank { inherited?.displayPhase ?: "main" }
+        val phase = field.optString("display_phase", field.optString("phase", "")).orEmpty()
+            .ifBlank { field.optString("affichage", "").orEmpty() }
+            .ifBlank { groupObj?.optString("display_phase", "").orEmpty() }
+            .ifBlank { inherited?.displayPhase.orEmpty().ifBlank { "main" } }
         val late = field.optBoolean("late", field.optBoolean("tardif", false)) ||
             field.optBoolean("late_display", false) ||
             field.optString("position", "").lowercase() in setOf("late", "end", "final", "last") ||

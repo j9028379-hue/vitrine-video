@@ -62,7 +62,7 @@ interface RotationStateStore : AutoCloseable {
     )
 
     fun release(reservation: StoredRotationReservation)
-    override fun close() {}
+    override fun close()
 }
 
 /**
