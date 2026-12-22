@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64, hashlib, hmac, json, sys, zipfile
 from pathlib import Path
 
-from v10_apk_media_audit import audit_apk_media
+from lot17_android_asset_audit import apk_report
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip"
@@ -100,7 +100,9 @@ def verify_apk(apk_path: Path, expected_sha: str) -> None:
         assert "assets/packages/BEAUTE-T1-1.0.1.zip" not in apk_names, "superseded Beauty T1 archive still shipped"
         duplicate = [name for name in apk_names if name.startswith(f"assets/music/{ID}/") and name.endswith(".vault")]
         assert not duplicate, f"duplicate Beauty T1 vault assets in APK: {duplicate}"
-        audit_apk_media(apk_names, apk.read)
+        # The active Android source set is the official Lot 17 boundary; the
+        # historical v10 asset audit would reject the current APK by design.
+        apk_report(apk_path, [])
         test_assets = [name for name in apk_names if name.startswith("assets/") and any(
             token in name.lower() for token in ("/test/", "/tests/", "test-fixtures", "fixture-audio")
         )]
@@ -117,4 +119,4 @@ if __name__ == "__main__":
     if len(sys.argv) > 1: verify_apk(Path(sys.argv[1]), digest)
     print(f"PASS package={PKG.name} sha256={digest} bytes={PKG.stat().st_size}")
     print(f"PASS manifest files={len(manifest['files'])}; shared Commerce vaults=4 (no duplicate); independent Beauty cycle/order/credits/offsets")
-    if len(sys.argv) > 1: print(f"PASS APK has the exact SHA-pinned v10 asset bundle, excludes legacy mockup files, and shares Commerce T2 vault assets without duplicate Beauty vaults: {sys.argv[1]}")
+    if len(sys.argv) > 1: print(f"PASS APK has the exact Beauty T1 package, passes the Lot 17 asset boundary, excludes test/fixture assets, and shares Commerce T2 vault assets without duplicate Beauty vaults: {sys.argv[1]}")

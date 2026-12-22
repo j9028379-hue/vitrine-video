@@ -105,7 +105,9 @@ jobs:
             echo "::error::Expected an unsigned Gradle Release APK so approved filtering can happen before signing: $release_apk"
             exit 1
           fi
-          python3 tools/strip_legacy_apk_assets.py "$apk"
+          # The Android source set already packages only the official Lot 17
+          # tree; no legacy v10 filtering is valid on this APK. Restore ZIP
+          # alignment before applying the temporary CI verification signature.
           "$zipalign" -f -p 4 "$apk" ci-final/VitrineVideo-release-aligned.apk
           mv ci-final/VitrineVideo-release-aligned.apk "$apk"
           keytool -genkeypair -keystore ci-final/ci-only.jks \
@@ -134,7 +136,7 @@ jobs:
             exit 1
           fi
           audit 'Protected package APK audit' ci-final/PROTECTED_PACKAGES_APK_AUDIT.txt python3 tools/verify_protected_packages_in_apk.py "$apk"
-          audit 'V10 media integrity APK audit' ci-final/V10_APK_MEDIA_AUDIT.txt python3 tools/v10_apk_media_audit.py "$apk"
+          audit 'Lot 17 Android asset boundary audit' ci-final/LOT17_ASSET_AUDIT_APK.txt python3 tools/lot17_android_asset_audit.py --apk "$apk"
           audit 'Beauty T4 APK audit' ci-final/BEAUTE_T4_APK_AUDIT.txt python3 tools/verify_beaute_t4_adaptation.py "$apk"
           audit 'Beauty T1 APK audit' ci-final/BEAUTE_T1_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$apk"
           audit 'Beauty T2 APK audit' ci-final/BEAUTE_T2_APK_AUDIT.txt python3 tools/verify_beauty_t2_t3_adaptation.py "$apk"
