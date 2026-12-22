@@ -133,5 +133,4 @@ dependencies {
     // Keep the stdlib in the instrumentation APK as well as the candidate app;
     // the test APK is loaded by a separate classloader on the emulator.
     androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
-    add("candidateAndroidTestImplementation", "org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
 }

@@ -583,6 +583,36 @@ jobs:
           set -euo pipefail
           ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain
 
+      - name: Inspect instrumentation APK runtime payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/candidate -maxdepth 1 -type f -name '*.apk' -print -quit 2>/dev/null || true)
+          if [ -z "$test_apk" ]; then
+            echo "::error title=Instrumentation APK::No candidate androidTest APK was produced"
+            exit 0
+          fi
+          kotlin_lazy=no
+          while IFS= read -r dex; do
+            if unzip -p "$test_apk" "$dex" | strings | grep -q 'kotlin/LazyKt'; then
+              kotlin_lazy=yes
+              break
+            fi
+          done < <(unzip -Z1 "$test_apk" | grep -E '^classes([0-9]+)?\\.dex$' || true)
+          dependency_line=$(./gradlew :vitrine-video-app:dependencies --configuration candidateAndroidTestRuntimeClasspath --no-daemon --console=plain 2>/dev/null | grep -E 'org.jetbrains.kotlin:kotlin-stdlib|androidx.test:(runner|core)' | tail -n 8 | tr '\\n' ' ' | cut -c1-2500 || true)
+          echo "test_apk=$test_apk"
+          echo "kotlin_LazyKt_in_test_apk=$kotlin_lazy"
+          echo "resolved_test_runtime=$dependency_line"
+          compact="apk=$test_apk; kotlin_LazyKt=$kotlin_lazy; resolved_test_runtime=$dependency_line"
+          safe=${compact//'%'/'%25'}
+          safe=${safe//$'\\r'/'%0D'}
+          safe=${safe//$'\\n'/'%0A'}
+          if [ "$kotlin_lazy" = yes ]; then
+            echo "::notice title=Instrumentation APK runtime::$safe"
+          else
+            echo "::error title=Instrumentation APK runtime::$safe"
+          fi
+
       - name: Run candidate tests on Android API 33 emulator
         id: emulator_smoke
         continue-on-error: true
