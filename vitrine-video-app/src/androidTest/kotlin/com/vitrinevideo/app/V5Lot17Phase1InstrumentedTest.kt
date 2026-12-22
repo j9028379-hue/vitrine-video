@@ -202,7 +202,7 @@ class V5Lot17Phase1InstrumentedTest {
         val commit = InstrumentationRegistry.getArguments().getString("v17_commit") ?: "unknown"
         checkpoint(root, "test:start")
         try {
-            waitFor(webView, "String(window.__vitrineV17BridgeInstalled===true)", "true", 45)
+            waitFor(webView, "String(window.__vitrineOfficialLot17BridgeInstalled===true)", "true", 45)
             checkpoint(root, "ready:bridge")
             waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 45)
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/etapes/index.html') && new URLSearchParams(location.search).get('ecran')==='langue')", "true", 30)
