@@ -9,8 +9,9 @@
     "branch": "arena/dd66abee-vitrine-video",
     "audited_commit_before_remediation": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
     "source_tree_head_at_report": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
-    "working_tree": "MODIFIED_SOURCE_NOT_COMMITTED",
-    "build_authorization": false
+    "working_tree": "CLEAN_AT_SOURCE_REMEDIATION_COMMIT",
+    "build_authorization": false,
+    "source_remediation_commit": "fabcbed"
   },
   "decision": {
     "current_prebuild_gate": "INCOMPLETE",
@@ -202,7 +203,8 @@
       "content_uri_loadeddata_proven": false,
       "process_death_proven": false,
       "post_render_verifier_runtime_proven": false
-    }
+    },
+    "source_remediation_commit": "fabcbed"
   },
   "blockers": [
     {

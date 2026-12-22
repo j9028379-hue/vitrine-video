@@ -14366,7 +14366,7 @@
         "root_cause": "Branches bridge historiques: render-retry absent, no_credit vers pays, payment direct, overlay natif.",
         "source_files": "screen-catalog.json; android-v17-bridge.js; suite.js; resultat.js; pass.js; MainActivity.kt",
         "source_symbols": "dispatchRoute; requestRender; receiveRender; processHostPaymentRequest",
-        "implementation_commit": null,
+        "implementation_commit": "fabcbed",
         "verification_evidence": "29 route/control entries; source only; no browser/device run",
         "status": "SOURCE_REMEDIATED_NOT_RUNTIME_PROVEN",
         "remaining_blocker": "Browser/Android runtime proof; no build authorized.",
@@ -14554,6 +14554,7 @@
       "custom remediation smoke PASS",
       "git diff --check PASS"
     ],
-    "build_executed": false
+    "build_executed": false,
+    "source_remediation_commit": "fabcbed"
   }
 }
