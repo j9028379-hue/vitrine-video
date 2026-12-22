@@ -19,6 +19,7 @@
 -keep class kotlin.Result { *; }
 -keep class kotlin.ResultKt { *; }
 -keep class kotlin.PreconditionsKt { *; }
+-keep class kotlin.ExceptionsKt { *; }
 -keep class kotlin.jvm.internal.Intrinsics { *; }
 -keep class kotlin.jvm.internal.FakeKt { *; }
 -keep class kotlin.collections.MapsKt { *; }
