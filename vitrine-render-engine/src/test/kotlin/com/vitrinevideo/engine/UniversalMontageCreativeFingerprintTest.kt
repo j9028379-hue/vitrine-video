@@ -29,10 +29,12 @@ class UniversalMontageCreativeFingerprintTest {
             "RESTAURATION-T3-1.0.0.zip",
             "RESTAURATION-T5-1.0.0.zip"
         )
+        val sharedMusicRoot = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
         packageNames.forEachIndexed { index, name ->
             val pkg = TemplatePackageLoader.importZip(
                 TestAssetLocator.packageZip(name),
-                tmp.newFolder("creative-$index")
+                tmp.newFolder("creative-$index"),
+                sharedMusicRoot
             )
             val variants = InternalMontageRecipe.fromTargetVariants(pkg)
             assertEquals(11, variants.size)
