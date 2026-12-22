@@ -67,6 +67,10 @@ android {
             // bytecode and keeps the Candidate below the hard byte ceiling.
             isMinifyEnabled = true
             isShrinkResources = true
+            // Explicitly apply the instrumentation keep rules to the minified
+            // candidate test variant; initWith does not reliably copy test
+            // proguard files across AGP versions.
+            testProguardFiles("proguard-rules-androidTest.pro")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
