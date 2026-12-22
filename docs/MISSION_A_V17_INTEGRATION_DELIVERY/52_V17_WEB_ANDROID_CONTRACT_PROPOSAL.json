@@ -87,7 +87,8 @@
         "sector": "string|null",
         "specialty": "string|null",
         "language": "fr|en",
-        "answers": "object<string,string>"
+        "answers": "object<string,string>",
+        "creationId": "UUID; required in approved contract; current bridge proposal field"
       },
       "caller": "bridge requestCapture -> emitHostRequest",
       "native": "processHostCameraRequest -> progression check -> openSceneCamera",
@@ -99,14 +100,16 @@
         "videoUri": "absolute private content URI",
         "posterUri": "absolute URI|null",
         "duration": "number|null",
-        "aspectRatio": "string|null"
+        "aspectRatio": "string|null",
+        "creationId": "UUID"
       },
       "failure": {
         "requestId": "string",
         "scene": "1..4",
         "status": "error|cancelled",
         "errorCode": "string|null",
-        "errorMessage": "<=300 chars"
+        "errorMessage": "<=300 chars",
+        "creationId": "UUID"
       },
       "invariants": [
         "One active request per native camera session.",
@@ -122,7 +125,9 @@
         "sector": "string|null",
         "specialty": "string|null",
         "language": "fr|en",
-        "scenes": "exactly four ordered objects {scene:1..4,videoId:string}"
+        "scenes": "exactly four ordered objects {scene:1..4,videoId:string}",
+        "creationId": "UUID; required in approved contract; current bridge proposal field",
+        "videoId": "optional current result videoId when rendering an existing result; never use it instead of creationId"
       },
       "caller": "bridge requestRender -> emitHostRequest",
       "native": "processHostRenderRequest verifies all four IDs equal actualCaptureVideoIds and progression is complete",
@@ -130,7 +135,8 @@
         "requestId": "string",
         "renderStatus": "rendering",
         "progress": "integer 0..99; monotonic",
-        "message": "string"
+        "message": "string",
+        "creationId": "UUID"
       },
       "ready": {
         "requestId": "string",
@@ -140,13 +146,15 @@
         "posterUri": "absolute URI|null",
         "duration": "number|null",
         "aspectRatio": "string|null",
-        "progress": 100
+        "progress": 100,
+        "creationId": "UUID"
       },
       "error": {
         "requestId": "string",
         "renderStatus": "error",
         "errorCode": "string|null",
-        "errorMessage": "<=300 chars"
+        "errorMessage": "<=300 chars",
+        "creationId": "UUID"
       },
       "invariants": [
         "ready is terminal for requestId.",
@@ -158,15 +166,17 @@
       "status": "CURRENT_SOURCE_PROOF_WITH_RUNTIME_GAP",
       "request": {
         "requestId": "string",
-        "videoId": "string",
-        "language": "fr|en"
+        "videoId": "required final video identity",
+        "language": "fr|en",
+        "creationId": "UUID; required in approved contract; current bridge proposal field"
       },
       "callback": {
         "requestId": "string",
         "action": "share|save",
         "videoId": "string",
         "status": "pending|success|error",
-        "operationId": "string|null"
+        "operationId": "string|null",
+        "creationId": "UUID"
       },
       "native_rule": "Validate current private video ID, test entitlement/output reservation and validated network before starting explicit action.",
       "qualification": "success means local hand-off/save callback only; it does not prove WhatsApp delivery or durable external receipt.",
@@ -178,13 +188,17 @@
         "requestId": "string",
         "pass": "express|pro",
         "country": "string|null",
-        "language": "fr|en"
+        "language": "fr|en",
+        "creationId": "UUID; required in approved contract; current bridge proposal field",
+        "videoId": "final video identity when payment is initiated from result/commercial loop"
       },
       "callback": {
         "requestId": "string",
         "status": "success|error|cancelled",
         "pass": "express|pro",
-        "testOnly": true
+        "testOnly": true,
+        "creationId": "UUID",
+        "videoId": "string|null"
       },
       "native_rule": "Current path uses LocalTestEntitlementStore only.",
       "production_rule": "Must be replaced by an approved provider/server contract or disabled; local success must never be labelled real payment."
@@ -202,15 +216,19 @@
         "videoUrl",
         "videoId",
         "renderStatus",
-        "responses"
+        "responses",
+        "requestId"
       ],
       "proposed_fields": [
         "creationId",
+        "videoId",
         "operationId",
-        "lastKnownNetworkState"
+        "lastKnownNetworkState",
+        "requestId"
       ],
       "validation": "Validate the whole snapshot before mutating live Web state; screen must be in RESTORABLE_SCREENS and captures ordered 1..4.",
-      "failure": "Keep checkpoint and present recoverable state; never silently reset to splash or sectors."
+      "failure": "Keep checkpoint and present recoverable state; never silently reset to splash or sectors.",
+      "identity_rule": "Restore must carry the full creation identity; videoId alone cannot restore or authorize a session."
     }
   },
   "state_machines": {
@@ -252,7 +270,8 @@
     "web": "hostPending slots and bounded terminal response map reject conflicting duplicates.",
     "retry": "New retry means new requestId; it does not erase the source session or change videoId.",
     "not_proven": "Durable replay after process death, chooser result reconciliation and provider payment idempotency key.",
-    "decision": "Approve an operation journal before claiming exactly-once behaviour across process death."
+    "decision": "Approve an operation journal before claiming exactly-once behaviour across process death.",
+    "identity": "requestId is per attempt; creationId/videoId stay stable for the same creation/result; operationId is separate for output/payment ledger."
   },
   "error_contract": [
     {
@@ -306,7 +325,9 @@
     "Resolve Commerce T4 fin requiredness against the package schema.",
     "Approve exact offline policy while preserving current creationId/videoId.",
     "Approve that local Pass/payment remains isolated test-only.",
-    "Approve existing WebView #video as final surface or explicitly authorize a different player."
+    "Approve existing WebView #video as final surface or explicitly authorize a different player.",
+    "Approve the explicit scene-guide -> Parle fort navigation correction before any bridge implementation.",
+    "Approve that the current result back control is a source divergence and that system back has no invented page destination."
   ],
   "source_refs": {
     "bridge": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
@@ -315,5 +336,210 @@
     "result_html": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
     "result_js": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
     "result_css": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css"
+  },
+  "revision": {
+    "mission": "MISSION A.1",
+    "parent_delivery_commit": "ed0c240",
+    "date": "2026-11-25",
+    "status": "DOCUMENTARY_ONLY_REQUIRES_FOUNDER_APPROVAL",
+    "changes": [
+      "container geometry is fixed by approved responsive CSS",
+      "result visual back arrow excluded from approved contract; system back separated",
+      "Parle fort becomes mandatory pre-camera step",
+      "explicit identity propagation expanded",
+      "mandatory Android WebView private-MP4 test added"
+    ]
+  },
+  "visual_and_navigation_contract": {
+    "result_player": "Use existing resultat/index.html #video-frame/#video/resultat.js/resultat.css; do not activate native final TextureView.",
+    "result_back_arrow": {
+      "approved": "false",
+      "current_source": "header .back[data-action=\"back\"] exists in checkout and bridge has a legacy result back mapping",
+      "contract": "exclude from approved v1.7 result UI; do not invent a page destination"
+    },
+    "system_back": {
+      "separate_from_page_controls": true,
+      "rule": "Preserve creationId/videoId and private result; do not silently erase or reset the creation. Destination/exit behavior must be confirmed against v1.7 before implementation.",
+      "status": "REQUIRES_DESIGN_DECISION"
+    },
+    "android_webview_test": {
+      "mandatory": true,
+      "evidence": [
+        "private FileProvider URI accepted by WebView",
+        "loadeddata fires",
+        "videoWidth/videoHeight available",
+        "#video-frame responsive geometry unchanged",
+        "same creationId/videoId in result and output actions"
+      ],
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "identity_propagation": [
+    {
+      "exchange": "render_success",
+      "producer": "native RenderListener / sendHostRenderReady",
+      "fields": [
+        "creationId",
+        "requestId",
+        "videoId",
+        "videoUri",
+        "duration",
+        "aspectRatio"
+      ],
+      "rule": "verified Film.mp4 belongs to the current creation; success closes only after private durable placement",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    },
+    {
+      "exchange": "result_return",
+      "producer": "showFinalPlayer -> VitrineNativeCallback.showFinalResult -> bridge -> resultat.js",
+      "fields": [
+        "creationId",
+        "requestId",
+        "videoId",
+        "videoUri",
+        "duration",
+        "aspectRatio"
+      ],
+      "rule": "result page may display only the matching private video; no videoId-only substitution",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    },
+    {
+      "exchange": "session_restore",
+      "producer": "SessionLifecycleManager/V10UiCheckpointStore -> restoreSessionUi",
+      "fields": [
+        "creationId",
+        "requestId",
+        "videoId",
+        "screenId",
+        "sceneIndex",
+        "validatedCaptures",
+        "uiStateJson"
+      ],
+      "rule": "validate complete snapshot before mutating Web state; preserve identity on process/reload",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    },
+    {
+      "exchange": "subscription_access",
+      "producer": "result -> abonnement/pays/pass test routes",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId"
+      ],
+      "rule": "commercial navigation never creates a new result or resets to sectors",
+      "status": "TEST_ONLY_CONTRACT"
+    },
+    {
+      "exchange": "payment_simulation",
+      "producer": "pass -> payment.request -> LocalTestEntitlementStore",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId",
+        "operationId"
+      ],
+      "rule": "local activation is test-only and tied to the current creation/result",
+      "status": "TEST_ONLY_CONTRACT"
+    },
+    {
+      "exchange": "simulated_activation",
+      "producer": "receivePayment -> actif-express/actif-pro",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId",
+        "operationId"
+      ],
+      "rule": "return to the same result identity; no production entitlement claim",
+      "status": "TEST_ONLY_CONTRACT"
+    },
+    {
+      "exchange": "failure_or_cancellation",
+      "producer": "CameraX/render/output callbacks",
+      "fields": [
+        "creationId",
+        "videoId|null",
+        "requestId",
+        "operationId|null",
+        "errorCode"
+      ],
+      "rule": "preserve source session and identity; retry gets a new requestId, not a new creation",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    },
+    {
+      "exchange": "no_network",
+      "producer": "output guard / s-no-network",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId",
+        "operationId|null"
+      ],
+      "rule": "keep the same private result; no artificial success or silent reset",
+      "status": "REQUIRES_DESIGN_DECISION"
+    },
+    {
+      "exchange": "save",
+      "producer": "export.save -> native save callback",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId",
+        "operationId"
+      ],
+      "rule": "explicit save only; operation journal must prevent double debit after unknown outcome",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    },
+    {
+      "exchange": "share",
+      "producer": "share.whatsapp -> native chooser callback",
+      "fields": [
+        "creationId",
+        "videoId",
+        "requestId",
+        "operationId"
+      ],
+      "rule": "chooser hand-off is not recipient delivery; unknown remains unknown",
+      "status": "CONTRACT_PROPOSAL_RUNTIME_UNPROVEN"
+    }
+  ],
+  "identity_rule": "creationId is the creation/session identity; videoId identifies one capture or final result inside it; requestId identifies one attempted operation. Never substitute videoId for creationId.",
+  "scene_camera_sequence": {
+    "approved_sequence": [
+      {
+        "step": 1,
+        "route": "s-capture",
+        "file": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html + guide.js",
+        "control": "#flow-start",
+        "event": "vitrine:scene-action {action:'start-filming'}",
+        "effect": "navigate to s-film-intro / avant-tournage/parle-fort.html only"
+      },
+      {
+        "step": 2,
+        "route": "s-film-intro",
+        "file": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html + avant-tournage.js",
+        "control": "#film-intro-start",
+        "event": "vitrine:avant-tournage-action {screen:'parle-fort', action:'start'}",
+        "effect": "bridge requestCapture(scene) emits camera.open with a new requestId"
+      },
+      {
+        "step": 3,
+        "route": "native",
+        "file": "MainActivity.kt",
+        "method": "processHostCameraRequest -> openSceneCamera",
+        "event": "camera.open",
+        "effect": "native CameraX surface/permission/bind boundary"
+      },
+      {
+        "step": 4,
+        "route": "native",
+        "file": "MainActivity.kt + CameraXSceneRecorder.kt",
+        "method": "onCameraActionClick -> beginCameraRecording -> startRecording",
+        "event": "native camera action",
+        "effect": "real recording, receiveCapture, then native review"
+      }
+    ],
+    "current_source_gap": "android-v17-bridge.dispatchRoute currently handles s-capture start-filming by requestCapture directly; this direct path is not the approved A.1 sequence and remains a documented implementation gap. No code is changed in A.1.",
+    "status": "REQUIRES_DESIGN_DECISION_BEFORE_IMPLEMENTATION"
   }
 }

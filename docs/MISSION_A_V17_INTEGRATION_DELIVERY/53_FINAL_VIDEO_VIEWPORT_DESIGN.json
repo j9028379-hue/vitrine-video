@@ -21,7 +21,26 @@
     ],
     "rule": "Do not append a second video. Existing #video receives the private URI and becomes visible only after loadeddata.",
     "controller": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
-    "styles": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css"
+    "styles": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+    "approved_visual_reference": {
+      "status": "ACCESSIBLE_CONSULTED",
+      "archive_id": "1pvlcOLa3xsO33NlCw0Jz3_3soh3jHkcb",
+      "archive_name": "VITRINE-VIDEO-CAPTURES-STYLE-v1.7.zip",
+      "archive_size_bytes": 7639669,
+      "archive_entries_consulted": [
+        "FR/21-avant-tournage-parle-fort.png",
+        "FR/22-scenes-guide.png",
+        "FR/32-resultat-apercu.png",
+        "FR/33-resultat-apercu.png",
+        "FR/34-resultat-apercu.png"
+      ],
+      "result_observation": "FR/32-34 show the approved result composition without a back arrow; this is complementary visual evidence, not Android playback evidence."
+    },
+    "result_back_control": {
+      "approved": "absent",
+      "current_source_divergence": "resultat/index.html still contains header .back[data-action=\"back\"] in the checkout; A.1 does not change it.",
+      "rule": "Do not preserve, expose or invent a result-page arrow in the approved design. System back is a separate contract and must preserve creation/result identity."
+    }
   },
   "source_sequence": [
     {
@@ -62,16 +81,30 @@
     {
       "step": 6,
       "owner": "WebView media element",
-      "event": "loadeddata -> usable, intrinsic ratio, wrapper aspect ratio",
+      "event": "loadeddata validates media readiness and intrinsic ratio; it must not resize the approved #video-frame container",
       "source": "loadeddata handler",
       "status": "ANDROID_DEVICE_UNPROVEN"
     },
     {
       "step": 7,
       "owner": "existing result design",
-      "event": "controls, credits, actions and header remain in DOM",
+      "event": "existing responsive container, header, credits and output actions remain in the same composition",
       "source": "resultat/index.html/css",
       "status": "CONTRACT_ONLY"
+    },
+    {
+      "step": 8,
+      "owner": "Android test harness",
+      "event": "mandatory WebView proof of private MP4 playback",
+      "source": "future device test; not executed in A.1",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "content:// URI is readable by WebView",
+        "loadeddata fires",
+        "videoWidth/videoHeight > 0",
+        "media ratio is preserved inside the fixed responsive frame",
+        "creationId/videoId remain attached"
+      ]
     }
   ],
   "current_geometry": {
@@ -86,7 +119,10 @@
       "background": "#eef2f9",
       "layout": "grid place-items center",
       "source": "resultat.css final rules",
-      "status": "CURRENT_SOURCE_PROOF"
+      "status": "CURRENT_SOURCE_PROOF",
+      "owner": "approved responsive CSS rules only",
+      "container_ratio_rule": "The container ratio/width/height comes from responsive CSS and layout profile, not from the MP4 intrinsic dimensions.",
+      "runtime_mutation": "NOT_APPROVED: resultat.js currently assigns #video-frame.style.aspectRatio on loadeddata; this A.1 contract explicitly rejects that mutation. No code is changed here."
     },
     "video": {
       "selector": "#video",
@@ -95,7 +131,9 @@
       "object_fit": "contain",
       "background": "#000",
       "controls": "HTML controls, playsinline, metadata preload",
-      "status": "CURRENT_SOURCE_PROOF"
+      "status": "CURRENT_SOURCE_PROOF",
+      "media_ratio_rule": "The MP4 intrinsic ratio controls the media fitting rectangle inside the existing content box; it does not redefine the outer container.",
+      "letterbox": "Allowed inside the fixed frame with existing background; cropping is forbidden."
     },
     "profiles": [
       {
@@ -121,15 +159,18 @@
     ]
   },
   "ratio_rules": {
+    "container_ratio": "Owned by the approved responsive CSS/layout profile. It remains stable for the current viewport state and must not be overwritten by media metadata.",
+    "media_ratio": "video.videoWidth/video.videoHeight (or verified RenderReport dimensions) determines how #video is fitted inside the container.",
     "priority": [
       "video.videoWidth/video.videoHeight after loadeddata",
-      "verified RenderReport dimensions",
-      "declared aspectRatio only as cross-check"
+      "verified RenderReport width/height as cross-check",
+      "declared aspectRatio only as validation metadata"
     ],
     "fit": "contain",
-    "distortion": "Never set independent dimensions with fill; never crop user media.",
-    "unknown": "Keep 9/16 placeholder and loading/error state when intrinsic dimensions are unavailable; do not claim playable final video.",
-    "examples": "Guide/previsualisation example media must never populate final #video."
+    "distortion": "Never stretch, fill or independently force media width/height; never crop user media.",
+    "layout_preservation": "Do not move credits, title, intro, actions, header or any content around the reader.",
+    "unknown": "Keep the fixed responsive placeholder geometry and loading/error state when intrinsic dimensions are unavailable; do not claim a playable final video.",
+    "status": "CONTRACT_RULE_NOT_IMPLEMENTED_IN_A_1"
   },
   "measurement_proposal": {
     "when": "After loadeddata and after orientation/inset/keyboard changes; reject stale videoId/requestId.",
@@ -139,7 +180,8 @@
       "video.videoWidth/video.videoHeight",
       "window.innerWidth/innerHeight/devicePixelRatio/scroll",
       "visualViewport width/height/scale/offsets",
-      "computed object-fit, border, radius, overflow and safe-area styles"
+      "computed object-fit, border, radius, overflow and safe-area styles",
+      "computed #video-frame aspect-ratio/width/height before and after loadeddata; assert the approved container rule is unchanged"
     ],
     "record": {
       "version": "integer",
@@ -154,10 +196,17 @@
       "measuredAtMs": "integer"
     },
     "record_status": "REQUIRES_DESIGN_DECISION",
-    "note": "Measurement record is proposed; no application code is changed by this mission."
+    "note": "Measurement record is proposed; no application code is changed by this mission.",
+    "purpose": "Audit the fixed responsive container and the fitted media rectangle; measurements must not feed back into #video-frame geometry unless a future approved design changes the rule.",
+    "assertions": [
+      "The frame rect is determined by CSS/layout profile for the same viewport.",
+      "The media content rect fits the intrinsic ratio within the frame using contain.",
+      "Loading the MP4 does not move credits, text or action buttons.",
+      "A ratio mismatch creates letterbox/error evidence, not a container rewrite."
+    ]
   },
   "css_to_android_if_overlay_needed": {
-    "default": "No native overlay is needed for the current WebView final player; avoid conversion entirely unless a founder-approved overlay is required.",
+    "default": "No native overlay is needed for the current WebView final player. If an approved overlay is ever required, align it to the fixed DOM frame, not to a media-driven replacement frame.",
     "inputs_web": [
       "CSS rect",
       "CSS viewport",
@@ -186,13 +235,14 @@
     "CameraXSceneRecorder and its single PreviewView owner",
     "RenderProgressRingView and indeterminate -1 state",
     "native VitrineMediaPlayer for scene review",
-    "result header/logo/back button, credits, share/save/restart actions",
-    "existing WebView #video controls and rounded frame"
+    "result header/logo and the v1.7 result composition without a visual back arrow",
+    "existing WebView #video controls, fixed responsive frame, credits and share/save/restart actions"
   ],
   "native_overlay_warning": {
     "finding": "MainActivity builds a final TextureView overlay, but current showFinalPlayer path hides overlays and calls WebView showFinalResult.",
     "decision": "Do not activate it as a second final player without founder approval and a geometry run.",
-    "status": "NOT_VERIFIED/REQUIRES_DESIGN_DECISION"
+    "status": "NOT_VERIFIED/REQUIRES_DESIGN_DECISION",
+    "result_back_warning": "The result visual back arrow is not an approved surface; native/system back must be handled separately without inventing a route."
   },
   "acceptance_plan_not_executed": [
     "Real four-scene CameraX session with requestId/creationId/capture hashes.",
@@ -206,7 +256,10 @@
     "Approve the existing DOM result surface.",
     "Decide whether any native overlay is necessary.",
     "Approve geometry tolerance and Android device matrix if it is necessary.",
-    "Approve separation of test entitlement from any future production payment."
+    "Approve separation of test entitlement from any future production payment.",
+    "Approve the fixed-container rule over the current resultat.js runtime aspectRatio assignment.",
+    "Approve removal/non-exposure of the result-page back arrow in a future implementation; system back remains separate.",
+    "Approve the explicit scene-guide -> Parle fort transition before any camera bridge change."
   ],
   "source_refs": [
     "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
@@ -215,5 +268,70 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
     "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
     "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt"
-  ]
+  ],
+  "revision": {
+    "mission": "MISSION A.1",
+    "parent_delivery_commit": "ed0c240",
+    "date": "2026-11-25",
+    "status": "DOCUMENTARY_ONLY_PROPOSAL_PENDING_FOUNDER_APPROVAL",
+    "changes": [
+      "fixed responsive container ownership",
+      "explicit media-ratio versus container-ratio distinction",
+      "result back arrow excluded from approved visual",
+      "mandatory Android WebView private-MP4 test",
+      "accessible alternative PNG archive incorporated"
+    ]
+  },
+  "android_device_test_mandate": {
+    "mandatory_before_final_approval": true,
+    "not_run_in_A_1": true,
+    "test_cases": [
+      "portrait small phone",
+      "portrait large phone",
+      "landscape small phone",
+      "landscape large phone",
+      "safe-area/inset change",
+      "keyboard or viewport resize",
+      "private content URI load/readback",
+      "unknown/failed media"
+    ],
+    "pass_conditions": [
+      "#video-frame container remains the responsive CSS geometry",
+      "video preserves intrinsic ratio via contain",
+      "no clipping/stretching",
+      "credits/text/actions do not move unexpectedly",
+      "same creationId/videoId are present in result/output callbacks"
+    ],
+    "failure_policy": "Keep A.1 as NOT_VERIFIED; do not compensate by activating TextureView or changing the production design."
+  },
+  "scene_camera_sequence": {
+    "status": "REQUIRES_DESIGN_DECISION_BEFORE_IMPLEMENTATION",
+    "flow": [
+      {
+        "step": 1,
+        "route": "s-capture",
+        "file": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html + guide.js",
+        "control": "#flow-start",
+        "event": "vitrine:scene-action {action:'start-filming'}",
+        "expected": "navigate to Parle fort only"
+      },
+      {
+        "step": 2,
+        "route": "s-film-intro",
+        "file": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html + avant-tournage.js",
+        "control": "#film-intro-start",
+        "event": "vitrine:avant-tournage-action {screen:'parle-fort', action:'start'}",
+        "expected": "request camera.open"
+      },
+      {
+        "step": 3,
+        "route": "native",
+        "file": "MainActivity.kt + CameraXSceneRecorder.kt",
+        "method": "processHostCameraRequest -> openSceneCamera -> bindPreview/startRecording",
+        "event": "camera.open",
+        "expected": "native CameraX boundary"
+      }
+    ],
+    "current_source_gap": "The current bridge direct branch from s-capture start-filming to requestCapture is retained as a documented source gap; no code is changed in A.1."
+  }
 }

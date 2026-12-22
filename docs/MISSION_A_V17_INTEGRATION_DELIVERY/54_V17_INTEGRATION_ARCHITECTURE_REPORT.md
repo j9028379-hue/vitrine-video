@@ -5,7 +5,9 @@
 **Branche :** `arena/dd66abee-vitrine-video`
 **HEAD audité :** `a80267d` — `fix: open Lot 17 inspection from preview root`
 **Base :** `145e85f1bc25e52d2601c4f0f5bd23f12618ca8f`
-**Statut :** **ANALYSE UNIQUEMENT — AUCUN RACCORDEMENT COMMENCÉ**
+**Statut :** **ANALYSE DOCUMENTAIRE A.1 — AUCUN RACCORDEMENT COMMENCÉ**
+
+**Révision par rapport à `ed0c240` :** corrections de contrat demandées par le fondateur; les fichiers initiaux restent dans l’historique Git.
 
 ## Résumé exécutif
 
@@ -20,6 +22,7 @@ Les livrables machine-readable sont dans [`docs/MISSION_A_V17_INTEGRATION_DELIVE
 - [`53_FINAL_VIDEO_VIEWPORT_DESIGN.json`](./53_FINAL_VIDEO_VIEWPORT_DESIGN.json) — insertion MP4 et géométrie du viewport existant;
 - [`54_V17_INTEGRATION_ARCHITECTURE_REPORT.md`](./54_V17_INTEGRATION_ARCHITECTURE_REPORT.md) — ce rapport;
 - [`55_INTEGRATION_APPROVAL_MATRIX.csv`](./55_INTEGRATION_APPROVAL_MATRIX.csv) — approbations et preuves attendues.
+- [`56_MISSION_A_1_REVISION_SUMMARY.md`](./56_MISSION_A_1_REVISION_SUMMARY.md) — résumé des corrections A.1 et des points encore en attente.
 
 ## 1. Niveaux de preuve obligatoires
 
@@ -34,6 +37,24 @@ Les livrables machine-readable sont dans [`docs/MISSION_A_V17_INTEGRATION_DELIVE
 | `REQUIRES_DESIGN_DECISION` | Une décision du fondateur est requise avant d’implémenter. |
 
 La référence Drive fournie pour les captures, `1ebo97uf4-LiF1xlIH0VofmseIQap-uBZ`, a renvoyé **404 File not found**. Elle est `NOT_FOUND`, n’a pas été consultée et n’est pas utilisée comme preuve visuelle. Le dossier Drive `1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_` est accessible par métadonnées, mais sa description indique un dossier de travail versionné et non une référence finale approuvée. Le plan officiel v1.7 (`1wrAPrTyWqviQWNuIgfQzwHOpbCcVvfoFapOiZq1RsBE`) est conservé comme référence fonctionnelle de travail, avec ses limites de simulation.
+
+## 1.1 Référence visuelle alternative vérifiée
+
+L’archive PNG alternative fournie par le fondateur est accessible :
+
+- `VITRINE-VIDEO-CAPTURES-STYLE-v1.7.zip`;
+- Drive ID `1pvlcOLa3xsO33NlCw0Jz3_3soh3jHkcb`;
+- taille `7 639 669` octets;
+- 74 PNG, 37 FR et 37 EN;
+- URL : `https://drive.google.com/file/d/1pvlcOLa3xsO33NlCw0Jz3_3soh3jHkcb/view?usp=drivesdk`.
+
+Les entrées FR consultées sont `FR/21-avant-tournage-parle-fort.png`, `FR/22-scenes-guide.png` et `FR/32-34-resultat-apercu.png`. Elles confirment trois points documentaires :
+
+1. **Parle fort** est un écran distinct avec son propre bouton « Commencer à filmer »;
+2. le **guide de scène** possède un bouton « Commencer à filmer » distinct et affiche une vidéo d’exemple;
+3. la composition **Résultat** consultée ne comporte pas de flèche retour visuelle, tout en conservant le lecteur, les crédits et les actions de sortie.
+
+Cette archive est une référence visuelle complémentaire, pas une preuve de lecture Android, de CameraX, de Media3 ou de paiement. Le PDF de captures avec l’ID `1ebo97uf4-LiF1xlIH0VofmseIQap-uBZ` reste `NOT_FOUND` (404) et n’a pas été consulté.
 
 ## 2. Les deux entrées à ne pas confondre
 
@@ -96,6 +117,40 @@ suite/index.html
 
 Les libellés et champs HTML ne doivent jamais être traités comme le contrat du package. Le mapper et le schéma doivent converger avant toute Mission B.
 
+## 4.1 Parcours explicite « Guide de scène → Parle fort → CameraX »
+
+La référence visuelle et le contrat A.1 imposent deux boutons distincts. Aucun chemin direct du premier bouton vers `camera.open` ne doit être considéré comme le parcours approuvé :
+
+```text
+s-capture / scenes/guide.html
+  #flow-start
+  -> vitrine:scene-action { action: "start-filming", scene, format, specialty, language }
+  -> navigation seule vers s-film-intro
+
+s-film-intro / avant-tournage/parle-fort.html
+  #film-intro-start
+  -> vitrine:avant-tournage-action { screen: "parle-fort", action: "start", language }
+  -> android-v17-bridge.requestCapture(scene)
+  -> emitHostRequest("camera.open", payload avec requestId)
+
+MainActivity
+  -> VitrineJsBridge.handleHostRequest
+  -> processHostCameraRequest
+  -> openSceneCamera(scene - 1)
+  -> CameraXSceneRecorder.bindPreview / permissions
+  -> onCameraActionClick -> beginCameraRecording -> startRecording
+```
+
+Les fichiers et méthodes sont donc :
+
+- guide : `vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html`, `guide.js`, bouton `#flow-start`, événement `vitrine:scene-action`;
+- Parle fort : `vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html`, `avant-tournage.js`, bouton `#film-intro-start`, événement `vitrine:avant-tournage-action`;
+- bridge : `android-v17-bridge.js`, branche `dispatchRoute`, `requestCapture`, `emitHostRequest('camera.open')`;
+- natif : `MainActivity.processHostCameraRequest`, `openSceneCamera`, `onCameraActionClick`, `beginCameraRecording`;
+- capture : `CameraXSceneRecorder.bindPreview/startRecording`.
+
+**Écart de source conservé et signalé :** le checkout actuel traite encore `vitrine:scene-action` `start-filming` dans `dispatchRoute` par un `requestCapture` direct. A.1 ne modifie pas ce code; elle le classe `SOURCE_GAP / REQUIRES_DESIGN_DECISION`. Le premier bouton ne doit donc pas être documenté comme déclenchant CameraX tant que cette correction de parcours n’est pas autorisée et implémentée.
+
 ## 5. Capture CameraX et revue de scène
 
 `CameraXSceneRecorder` est l’unique propriétaire de la capture réelle connue. La source expose `bindPreview` et `startRecording`; elle finalise un MP4 dans le dossier privé de la session, vérifie la présence/le format, sonde les métadonnées, calcule un SHA-256 et renvoie un `CapturedSceneTake`. Le chemin est donc cohérent avec une prise réelle, mais la permission, le micro, la finalisation, la rotation, les dimensions portrait et la disponibilité de l’appareil sont `ANDROID_DEVICE_UNPROVEN`.
@@ -133,21 +188,39 @@ L’anneau existant est `RenderProgressRingView` dans l’overlay de montage. `R
 
 ## 7. MP4 final dans la zone vidéo existante
 
-La conception détaillée est dans `53_FINAL_VIDEO_VIEWPORT_DESIGN.json`. Le chemin actuellement connecté par le code source est :
+### Principe approuvé
+
+Le lecteur final privilégié est le lecteur HTML existant : `resultat/index.html`, `#video-frame`, `#video`, `resultat.js` et `resultat.css`. Le `TextureView` de `MainActivity.buildFinalOverlay` ne doit pas être activé comme second lecteur final. `VitrineMediaPlayer` reste le lecteur natif de revue des scènes, dans son rôle actuel.
+
+Le chemin source est :
 
 1. succès Media3 + `PostRenderVerifier`;
-2. conservation de `filesDir/vitrine_exports/<creationId>/Film.mp4` et pointeur `LatestPrivateVideoStore`;
-3. `MainActivity.showFinalPlayer` crée un URI `content://` via le `FileProvider` et appelle `VitrineNativeCallback.showFinalResult`;
-4. `android-v17-bridge.showFinalResult` valide l’URI, le `videoId` et la durée, écrit le résultat en `sessionStorage` puis ouvre `resultat/index.html`;
-5. `resultat.js.setState/setRenderResult` met l’URI sur l’élément HTML existant `#video`;
-6. `loadeddata` rend le résultat utilisable, lit `videoWidth/videoHeight` et ajuste le ratio du cadre;
-7. le CSS existant garde `object-fit: contain`, le cadre arrondi, le fond, les contrôles, l’en-tête, les crédits et les actions.
+2. conservation de `filesDir/vitrine_exports/<creationId>/Film.mp4` et du pointeur `LatestPrivateVideoStore`;
+3. `MainActivity.showFinalPlayer` crée la référence privée `content://` via `FileProvider` et appelle `VitrineNativeCallback.showFinalResult`;
+4. `android-v17-bridge.showFinalResult` valide URI, `videoId` et durée, écrit le résultat en `sessionStorage` puis ouvre `resultat/index.html`;
+5. `resultat.js.setState/setRenderResult` transmet l’URI à l’élément existant `#video`;
+6. la vidéo devient utilisable après `loadeddata`;
+7. les actions crédits/partage/enregistrement/recommencer restent dans la composition approuvée.
 
-**Décision de conception proposée :** ne pas ajouter de deuxième élément `<video>` et ne pas activer le `TextureView` du `finalOverlay` natif comme second lecteur. `MainActivity` construit une surcouche finale, mais `showFinalPlayer` masque les overlays et transmet le résultat à la page Web officielle. Activer les deux lecteurs serait une `REQUIRES_DESIGN_DECISION` et créerait un risque de divergence, de ratio et de contrôle.
+Une preuve Android est **obligatoire avant l’approbation finale** : elle doit démontrer que le MP4 privé est réellement lisible dans WebView, que `loadeddata` arrive, que `videoWidth/videoHeight` sont disponibles et que les mêmes `creationId`/`videoId` restent attachés. Cette preuve n’a pas été exécutée dans A.1.
 
-Le cadre existant est un viewport responsive : base `aspect-ratio: 9/16`, largeur bornée, hauteur maximale, bordure blanche, rayon, `overflow:hidden`, fond clair; le média est positionné `absolute` et en `contain`. Les profils portrait court, paysage court, grand portrait et tablette sont déjà décrits dans le CSS. Tant que `videoWidth/videoHeight` est inconnu, le placeholder doit rester un état de chargement/erreur, pas une fausse vidéo prête.
+### Géométrie : conteneur versus média
 
-Si une surcouche native devait être alignée, la mesure proposée est : `getBoundingClientRect`, largeur/hauteur utiles hors bordure, dimensions intrinsèques, `innerWidth/innerHeight`, `devicePixelRatio`, `visualViewport`, scroll, safe-area et origine écran du WebView. Il faut calculer une échelle mesurée WebView physique / viewport CSS; il est interdit de supposer `1 CSS px = 1 Android px`. Une nouvelle mesure est nécessaire après rotation, clavier ou WindowInsets. La tolérance en pixels et la matrice d’appareils sont `UNKNOWN` et `REQUIRES_DESIGN_DECISION`.
+La règle corrigée est stricte :
+
+- **rapport du conteneur `#video-frame` :** déterminé par les règles responsive approuvées de la maquette et par l’état du viewport; il ne doit pas être réécrit par les dimensions intrinsèques du MP4;
+- **rapport du MP4 :** fourni par `video.videoWidth/video.videoHeight` après chargement, ou contrôlé par le `RenderReport`; il sert à calculer le rectangle du média à l’intérieur du cadre;
+- **ajustement :** `object-fit: contain`, donc letterboxing éventuel dans le cadre, sans étirement, découpe ou remplissage forcé;
+- **composition :** crédits, textes, header et boutons ne bougent pas parce qu’une vidéo est chargée;
+- **profils :** petit téléphone portrait, grand téléphone portrait, petit paysage et grand paysage restent gouvernés par les media queries/layout rules de `resultat.css`.
+
+Le checkout actuel contient dans `resultat.js` une affectation de `#video-frame.style.aspectRatio` lors de `loadeddata`. Cette mutation est précisément la divergence identifiée par A.1 : elle n’est pas une règle du contrat révisé. Aucun code n’est modifié dans cette mission, mais une future implémentation ne doit pas laisser les dimensions du MP4 redéfinir arbitrairement le cadre validé.
+
+### Flèche retour et retour système
+
+La référence v1.7 consultée ne comporte pas de flèche retour sur Résultat. La flèche `.back[data-action="back"]` actuellement présente dans le HTML du checkout et le mapping `s-result -> secteurs` de `handleAndroidBack` sont donc une **divergence de source non approuvée**, pas une surface à préserver et pas une destination autorisée par A.1.
+
+Le retour système Android est un sujet séparé : il doit respecter la protection de la création et du résultat, préserver `creationId`/`videoId`, ne pas supprimer le MP4 privé et ne pas inventer un retour vers secteurs. Sa destination exacte reste à arbitrer contre v1.7; elle est `REQUIRES_DESIGN_DECISION`.
 
 ## 8. Packages, formulaires et inventaires médias
 
@@ -164,6 +237,23 @@ Point bloquant : Commerce T4 présente une divergence entre l’intention du map
 Un succès exige un MP4 existant, non vide, vérifié et placé dans un emplacement privé durable. `onRenderSucceededAndVerified` clôture la création, marque les hashes consommés, supprime les prises temporaires et prépare une nouvelle session; il ne doit pas supprimer le MP4 final. Un échec appelle `onRenderFailed`, garde le même `creationId`, les réponses et les prises pour retry.
 
 La règle fonctionnelle à préserver est : **même création, même vidéo, même résultat** pendant le résultat, le pays, le Pass, l’activation, l’échec et le retour. Seul le bouton explicite « recommencer une nouvelle publicité » crée une nouvelle session. Le process death, la rotation, le readback FileProvider, la reprise d’une opération de chooser et la persistance durable d’une opération inconnue restent `NOT_VERIFIED`/`UNKNOWN`.
+
+## 9.1 Identité complète dans chaque échange de la même création
+
+La proposition A.1 distingue trois niveaux : `creationId` identifie la création/session, `videoId` identifie une prise ou le MP4 final à l’intérieur de cette création, et `requestId` identifie une tentative d’opération. Un `videoId` seul ne remplace jamais l’identité complète.
+
+Les échanges documentés dans le contrat 52 portent explicitement ces identifiants :
+
+- succès du montage : `creationId`, `requestId`, `videoId`, URI privée et métadonnées;
+- retour du résultat : mêmes identifiants dans `showFinalResult`, `sessionStorage` et `resultat.js`;
+- restauration : `creationId`, `videoId`, `requestId`, écran, scène, prises validées et checkpoint;
+- abonnement/pays/Pass : `creationId`, `videoId`, `requestId`, sans nouvelle création;
+- paiement et activation simulés : mêmes identifiants plus `operationId`, toujours dans le ledger test-only;
+- échec/annulation : conservation de la création, nouveau `requestId` seulement pour un retry;
+- absence de réseau : conservation de la vidéo privée et de son identité, sans faux succès;
+- enregistrement et partage : `creationId`, `videoId`, `requestId`, `operationId`; un résultat de chooser inconnu reste inconnu.
+
+Cette propagation est proposée contractuellement; elle n’a pas été branchée dans le code applicatif en A.1.
 
 ## 10. Parcours commerciaux, réseau et idempotence
 
@@ -183,20 +273,24 @@ Le bridge et Android maintiennent des slots actifs et un cache borné de termina
 
 La matrice `55_INTEGRATION_APPROVAL_MATRIX.csv` porte les exigences de preuve pour chaque route et chaque frontière. Les décisions bloquantes sont :
 
-1. approuver `#video-frame/#video` comme surface finale;
-2. décider par écrit si une surcouche native est réellement nécessaire — la proposition par défaut est non;
-3. résoudre `fin` Commerce T4;
-4. approuver `creationId` + `videoId` explicites sur les payloads de résultat, commercial et sortie;
-5. définir la politique offline et les états inconnus de paiement/chooser;
-6. maintenir le paiement local dans un ledger test-only, séparé de tout futur fournisseur;
-7. définir la matrice Android, la tolérance géométrique et les artefacts de preuve;
-8. obtenir une référence captures accessible si une comparaison visuelle est requise.
+1. approuver le lecteur HTML existant comme lecteur final et conserver `VitrineMediaPlayer` seulement pour la revue de scène;
+2. exécuter et réussir le test Android obligatoire de lecture du MP4 privé dans WebView;
+3. approuver le cadre responsive fixe : le rapport du MP4 ne réécrit pas le rapport du conteneur;
+4. confirmer l’absence de flèche retour visuelle sur Résultat; traiter le retour système séparément, sans destination inventée;
+5. approuver le parcours explicite `Guide de scène -> Parle fort -> camera.open -> CameraX` et corriger plus tard l’écart de source direct;
+6. approuver `creationId` + `videoId` + `requestId` explicites sur les dix échanges de la proposition;
+7. résoudre Commerce T4 et le champ `fin`;
+8. définir la reprise après interruption, les résultats de partage inconnus, la perte de processus et la politique offline;
+9. maintenir les droits commerciaux et le paiement dans le périmètre test-only tant qu’un contrat production n’est pas approuvé;
+10. définir la matrice Android, la tolérance géométrique et les artefacts de preuve.
+
+Les parties indépendantes — cartographie Web, inventaire, rôle du lecteur de revue, règles de session et contrat de résultat — restent documentées et ne sont pas bloquées par les décisions commerciales.
 
 ## Conclusion
 
 Le checkout contient une chaîne statique cohérente : entrée WebView filtrée, bridge corrélé, session privée, unique propriétaire CameraX, revue native, moteur de rendu universel Media3, vérification post-rendu, anneau indéterminé/progressif, résultat WebView existant et opérations de sortie explicites. Cette cohérence est une **architecture candidate**, pas une validation de fonctionnement.
 
-La mission s’arrête volontairement à la cartographie, au contrat et au design. Aucun raccordement ne doit commencer avant l’approbation des décisions `REQUIRES_DESIGN_DECISION` et l’exécution d’un plan Android qui produira les preuves `NOT_VERIFIED` manquantes.
+La mission A.1 s’arrête volontairement à la cartographie, au contrat et au design corrigés. Aucun raccordement ne doit commencer avant l’approbation des décisions `REQUIRES_DESIGN_DECISION`, la correction du parcours Parle fort et l’exécution du test Android obligatoire qui produira les preuves `NOT_VERIFIED` manquantes.
 
 ## Références source principales
 

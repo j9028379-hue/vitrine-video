@@ -6,9 +6,11 @@
   "audit": {
     "date": "2026-11-25",
     "branch": "arena/dd66abee-vitrine-video",
-    "head": "a80267d",
+    "head": "ed0c240",
     "base": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
-    "checkout": "de07663069d6a987ed9a4df7dfd45bf8c16c9f3e"
+    "checkout": "de07663069d6a987ed9a4df7dfd45bf8c16c9f3e",
+    "parent_delivery_commit": "ed0c240",
+    "source_revision": "51-55 from ed0c240; A.1 corrections"
   },
   "scope": [
     "Documentation only: no Kotlin/Java/application JS/HTML/CSS/package/ZIP/media/production changes.",
@@ -22,7 +24,29 @@
     "capture_reference": "Drive file 1ebo97uf4-LiF1xlIH0VofmseIQap-uBZ returned 404 File not found; NOT_FOUND and not consulted.",
     "preview": "http://127.0.0.1:4186/ -> /inspection/index.html; existing route smoke test 29/29 PASS.",
     "catalog": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
-    "recovery_docs": "docs/LOT17_ENGINEERING_RECOVERY/12_FUNCTIONAL_DEPENDENCY_MAP.json through 21_PACKAGE_TO_RESOURCE_DEPENDENCY_MAP.json"
+    "recovery_docs": "docs/LOT17_ENGINEERING_RECOVERY/12_FUNCTIONAL_DEPENDENCY_MAP.json through 21_PACKAGE_TO_RESOURCE_DEPENDENCY_MAP.json",
+    "visual_reference_alternative": {
+      "status": "ACCESSIBLE_CONSULTED",
+      "drive_id": "1pvlcOLa3xsO33NlCw0Jz3_3soh3jHkcb",
+      "url": "https://drive.google.com/file/d/1pvlcOLa3xsO33NlCw0Jz3_3soh3jHkcb/view?usp=drivesdk",
+      "name": "VITRINE-VIDEO-CAPTURES-STYLE-v1.7.zip",
+      "mime_type": "application/zip",
+      "size_bytes": 7639669,
+      "inventory": "74 PNG files: EN/01..37 and FR/01..37",
+      "consulted_entries": [
+        "FR/21-avant-tournage-parle-fort.png",
+        "FR/22-scenes-guide.png",
+        "FR/32-resultat-apercu.png",
+        "FR/33-resultat-apercu.png",
+        "FR/34-resultat-apercu.png"
+      ],
+      "visual_findings": [
+        "FR/21 shows the Parle fort screen with its own Commencer à filmer button.",
+        "FR/22 shows the scene guide with a separate Commencer à filmer button and an example-video label.",
+        "FR/32-34 show the result composition without a result-page back arrow; they show test/demo notices and the video, credits and output actions."
+      ],
+      "qualification": "Complementary visual reference only; it does not prove Android execution or production status."
+    }
   },
   "counts": {
     "routes": 29,
@@ -870,7 +894,12 @@
           "android-v17-bridge.js",
           "MainActivity.kt"
         ],
-        "runtime_qualification": "Static presence is not Android execution proof."
+        "runtime_qualification": "Static presence is not Android execution proof.",
+        "next_step": {
+          "control": "#guide-intro-next",
+          "event": "vitrine:avant-tournage-action {screen: guide-intro, action: next}",
+          "effect": "navigate to scenes/guide.html; this is the listen-before-scene-guide introduction, not a camera request."
+        }
       }
     },
     {
@@ -914,9 +943,9 @@
       "direct_access": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
       "missing_resources": [],
       "integration": {
-        "role": "Pre-camera Web route",
-        "event_boundary": "vitrine:avant-tournage-action back|start",
-        "native_call_or_none": "camera.open -> processHostCameraRequest -> openSceneCamera",
+        "role": "Parle fort boundary; the second filming button is the only Web button that requests camera.open",
+        "event_boundary": "vitrine:avant-tournage-action {screen:'parle-fort', action:'start'}",
+        "native_call_or_none": "bridge requestCapture -> emitHostRequest(camera.open) -> MainActivity.processHostCameraRequest -> openSceneCamera",
         "boundary": "ANDROID_CAMERA_ENTRY",
         "note": "Request boundary is source-visible; CameraX is not device-validated.",
         "source_evidence": [
@@ -924,7 +953,9 @@
           "android-v17-bridge.js",
           "MainActivity.kt"
         ],
-        "runtime_qualification": "Static presence is not Android execution proof."
+        "runtime_qualification": "Static presence is not Android execution proof.",
+        "canonical_camera_sequence": "Step 2 of the explicit s-capture -> s-film-intro -> camera.open -> CameraX sequence.",
+        "visual_reference": "FR/21-avant-tournage-parle-fort.png confirms a distinct Parle fort screen and button."
       }
     },
     {
@@ -980,9 +1011,12 @@
       "direct_access": "scenes/guide.html?format=t1&scene=1&lang=fr",
       "missing_resources": [],
       "integration": {
-        "role": "Web scene guide plus native camera/review",
-        "event_boundary": "vitrine:scene-action start-filming; vitrine:review-action retake|next-scene|editing",
-        "native_call_or_none": "CameraXSceneRecorder -> SessionLifecycleManager -> VitrineMediaPlayer",
+        "role": "Web scene guide; first filming button navigates to Parle fort, not directly to CameraX",
+        "event_boundary": "vitrine:scene-action {action: start-filming} -> proposed navigation to s-film-intro; no approved direct camera request from this button",
+        "native_call_or_none": {
+          "canonical": "none on the first button; native boundary begins after Parle fort second button",
+          "current_source": "android-v17-bridge.dispatchRoute currently calls requestCapture directly for start-filming; this is a documented source gap, not the approved A.1 flow"
+        },
         "boundary": "ANDROID_CAMERA_AND_REVIEW",
         "note": "Example guide media and the user take are separate sources.",
         "source_evidence": [
@@ -990,7 +1024,42 @@
           "android-v17-bridge.js",
           "MainActivity.kt"
         ],
-        "runtime_qualification": "Static presence is not Android execution proof."
+        "runtime_qualification": "Static presence is not Android execution proof.",
+        "canonical_camera_sequence": [
+          {
+            "step": 1,
+            "route": "s-capture",
+            "file": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html",
+            "control": "#flow-start",
+            "event": "vitrine:scene-action {action:'start-filming', scene, format, specialty, language}",
+            "expected": "navigate to avant-tournage/parle-fort.html only; no camera.open"
+          },
+          {
+            "step": 2,
+            "route": "s-film-intro",
+            "file": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html + avant-tournage.js",
+            "control": "#film-intro-start",
+            "event": "vitrine:avant-tournage-action {screen:'parle-fort', action:'start', language}",
+            "expected": "bridge requestCapture(scene) emits camera.open with a new requestId"
+          },
+          {
+            "step": 3,
+            "route": "native camera boundary",
+            "file": "MainActivity.kt",
+            "method": "processHostCameraRequest -> openSceneCamera(scene - 1)",
+            "event": "camera.open",
+            "expected": "show native CameraX surface; permission/bind checks occur here"
+          },
+          {
+            "step": 4,
+            "route": "native capture",
+            "file": "MainActivity.kt + CameraXSceneRecorder.kt",
+            "method": "onCameraActionClick -> beginCameraRecording -> startRecording",
+            "event": "native camera action after the surface is ready",
+            "expected": "real CameraX recording; completion returns receiveCapture and opens native review"
+          }
+        ],
+        "current_source_gap": "s-capture start-filming is currently a direct requestCapture branch; keep this visible as a contract divergence until the founder authorizes a future implementation correction."
       }
     },
     {
@@ -1091,9 +1160,9 @@
       "direct_access": "resultat/index.html?lang=fr",
       "missing_resources": [],
       "integration": {
-        "role": "Web final result surface",
-        "event_boundary": "vitrine:result-action share|save|restart|back",
-        "native_call_or_none": "showFinalPlayer -> showFinalResult -> resultat.js #video; output actions",
+        "role": "Web final result surface; approved v1.7 visual has no result back arrow",
+        "event_boundary": "vitrine:result-action share|save|restart; back is not an approved result action",
+        "native_call_or_none": "showFinalPlayer -> showFinalResult -> existing #video; explicit output actions only",
         "boundary": "ANDROID_RESULT_AND_OUTPUT",
         "note": "Existing WebView result DOM is the connected final path.",
         "source_evidence": [
@@ -1101,7 +1170,23 @@
           "android-v17-bridge.js",
           "MainActivity.kt"
         ],
-        "runtime_qualification": "Static presence is not Android execution proof."
+        "runtime_qualification": "Static presence is not Android execution proof.",
+        "official_v17_controls": [
+          "#video",
+          "share",
+          "save",
+          "restart"
+        ],
+        "unapproved_source_controls": [
+          "header .back[data-action=\"back\"] currently present in checkout"
+        ],
+        "result_back_policy": {
+          "visual_arrow": "NOT_APPROVED_BY_V17_REFERENCE",
+          "page_back_event": "NOT_IN_APPROVED_CONTRACT",
+          "source_divergence": "Current HTML/bridge contain a legacy back path; A.1 does not remove code and does not authorize it.",
+          "system_back": "Separate native/system contract; preserve current creationId/videoId and do not invent a destination."
+        },
+        "visual_reference": "FR/32-34 from accessible alternative archive show no result back arrow."
       }
     },
     {
@@ -1862,6 +1947,22 @@
         "symbol": "activatePass/beginOutput",
         "status": "CONTRACT_ONLY",
         "note": "Candidate/test simulation only."
+      },
+      {
+        "id": "web.scene_guide",
+        "kind": "scene_guide_page",
+        "source": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html + guide.js",
+        "symbol": "#flow-start / vitrine:scene-action",
+        "status": "CURRENT_SOURCE_PROOF_WITH_CONTRACT_GAP",
+        "note": "First button is expected to navigate to Parle fort before camera.open."
+      },
+      {
+        "id": "web.parle_fort",
+        "kind": "pre_camera_page",
+        "source": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html + avant-tournage.js",
+        "symbol": "#film-intro-start / vitrine:avant-tournage-action",
+        "status": "CURRENT_SOURCE_PROOF",
+        "note": "Second filming button is the explicit camera request boundary."
       }
     ],
     "edges": [
@@ -2007,6 +2108,39 @@
         "gate": "test ledger only",
         "status": "CONTRACT_ONLY",
         "note": "No real payment."
+      },
+      {
+        "from": "web.scene_guide",
+        "to": "web.parle_fort",
+        "event": "vitrine:scene-action start-filming",
+        "data": "scene, format, specialty, language",
+        "gate": "canonical v1.7 navigation; no camera.open on first button",
+        "status": "REQUIRES_DESIGN_DECISION",
+        "note": "Current bridge direct-request branch is recorded as a source gap, not accepted canonical behavior."
+      },
+      {
+        "from": "web.parle_fort",
+        "to": "web.bridge",
+        "event": "vitrine:avant-tournage-action start",
+        "data": "screen=parle-fort + scene context",
+        "gate": "new requestId then requestCapture(scene)",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "web.bridge",
+        "to": "native.js",
+        "event": "camera.open",
+        "data": "requestId, creationId proposal, scene, format, answers, language",
+        "gate": "native request validation and singleton",
+        "status": "CURRENT_SOURCE_PROOF"
+      },
+      {
+        "from": "native.js",
+        "to": "native.camera",
+        "event": "openSceneCamera -> beginCameraRecording",
+        "data": "scene index and session capture directory",
+        "gate": "permission/bind/recording checks",
+        "status": "ANDROID_DEVICE_UNPROVEN"
       }
     ],
     "refs": {
@@ -2087,7 +2221,10 @@
     "sequence": "render verified -> MainActivity.showFinalPlayer -> VitrineNativeCallback.showFinalResult -> bridge sessionStorage -> resultat.js.setRenderResult -> #video.src -> loadeddata -> intrinsic ratio.",
     "fit": "Existing object-fit:contain; preserve ratio, header, credits, actions, CameraX player and circular progress ring.",
     "native_final_overlay": "MainActivity constructs a TextureView overlay, but current showFinalPlayer path hands off to WebView; activation as second final player is NOT_VERIFIED/REQUIRES_DESIGN_DECISION.",
-    "design": "See 53_FINAL_VIDEO_VIEWPORT_DESIGN.json."
+    "design": "See 53_FINAL_VIDEO_VIEWPORT_DESIGN.json.",
+    "approved_player": "Existing WebView resultat/index.html #video-frame/#video; native TextureView final overlay is not activated.",
+    "container_rule": "Responsive CSS owns #video-frame geometry. Intrinsic MP4 ratio belongs to the media fitting calculation and must not mutate the approved container composition.",
+    "android_test_mandatory": "Before final approval, run an Android WebView test proving the private content URI is readable, loadeddata fires, intrinsic dimensions are available and the same creationId/videoId remain attached."
   },
   "known_gaps": [
     {
@@ -2098,7 +2235,7 @@
     {
       "id": "G-02",
       "status": "NOT_VERIFIED",
-      "finding": "Android content:// playback, loadeddata and intrinsic ratio."
+      "finding": "Mandatory Android WebView test for private content URI playback, loadeddata and intrinsic dimensions; no such run occurred in A.1."
     },
     {
       "id": "G-03",
@@ -2128,13 +2265,28 @@
     {
       "id": "G-08",
       "status": "UNKNOWN",
-      "finding": "Founder-approved geometry tolerance/device matrix and any native overlay need."
+      "finding": "System-back outcome and any native overlay geometry tolerance remain unapproved; no destination is invented for result."
     }
   ],
   "deliverables": [
     "52_V17_WEB_ANDROID_CONTRACT_PROPOSAL.json",
     "53_FINAL_VIDEO_VIEWPORT_DESIGN.json",
     "54_V17_INTEGRATION_ARCHITECTURE_REPORT.md",
-    "55_INTEGRATION_APPROVAL_MATRIX.csv"
-  ]
+    "55_INTEGRATION_APPROVAL_MATRIX.csv",
+    "56_MISSION_A_1_REVISION_SUMMARY.md"
+  ],
+  "revision": {
+    "mission": "MISSION A.1",
+    "parent_delivery_commit": "ed0c240",
+    "date": "2026-11-25",
+    "status": "DOCUMENTARY_ONLY_NOT_CONNECTED",
+    "corrections": [
+      "final HTML result player confirmed as preferred; native TextureView remains inactive",
+      "container geometry is owned by approved responsive CSS; video ratio must not mutate the container",
+      "result visual back arrow removed from the approved contract; system back is separate",
+      "explicit Guide de scène -> Parle fort -> camera.open -> CameraX sequence documented",
+      "creationId/videoId/requestId propagation expanded across all same-creation operations",
+      "alternative PNG archive verified and consulted as complementary visual reference"
+    ]
+  }
 }
