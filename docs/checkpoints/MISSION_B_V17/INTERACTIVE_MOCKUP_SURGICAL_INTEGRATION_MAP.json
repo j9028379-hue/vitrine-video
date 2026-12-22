@@ -1,0 +1,5408 @@
+{
+  "document_id": "MISSION_B_V17_INTERACTIVE_MOCKUP_SURGICAL_INTEGRATION_MAP",
+  "version": "1.0.0",
+  "date": "2026-11-25",
+  "language": "fr",
+  "authority": "FOUNDER_LOCKED",
+  "decision": {
+    "status": "INCOMPLETE",
+    "build_authorized": false,
+    "reason": "29 routes/selectors inventoried; loading/payment/return mismatches remain."
+  },
+  "catalogue_source": {
+    "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+    "route_count": 29,
+    "checkout": "de07663069d6a987ed9a4df7dfd45bf8c16c9f3e"
+  },
+  "all_29_routes_accounted_for": true,
+  "routes": [
+    {
+      "position": 1,
+      "id": "s-splash",
+      "title": "Splash / boot",
+      "path": "etapes/index.html?ecran=langue&lang=fr",
+      "qualification": "boot alias — V17 has no distinct splash",
+      "availability": "boot-alias",
+      "native_boundary": false,
+      "v17_bridge_id": "s-splash",
+      "exits": [
+        "s-lang"
+      ],
+      "direct_access": "etapes/index.html?ecran=langue&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 2,
+      "id": "s-lang",
+      "title": "Langue",
+      "path": "etapes/index.html?ecran=langue&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-lang",
+      "exits": [
+        "s-intro"
+      ],
+      "direct_access": "etapes/index.html?ecran=langue&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-lang",
+          "selector": ".lang-card[data-lang=fr]",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-lang",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-lang",
+          "selector": ".lang-card[data-lang=en]",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-lang",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-lang",
+          "selector": "#lang-next",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-lang",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 3,
+      "id": "s-intro",
+      "title": "Introduction",
+      "path": "etapes/index.html?ecran=accueil&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-intro",
+      "exits": [
+        "s-lang",
+        "s-sector"
+      ],
+      "direct_access": "etapes/index.html?ecran=accueil&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-intro",
+          "selector": "#intro-back",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-intro",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-hot-audio",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-back",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-intro",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#pres-fwd",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-intro",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-intro",
+          "selector": "#intro-next",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-intro",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 4,
+      "id": "s-sector",
+      "title": "Sélection du secteur",
+      "path": "parcours/index.html?ecran=secteurs&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-sector",
+      "exits": [
+        "s-intro",
+        "s-presentation-commerce",
+        "s-specialty",
+        "s-presentation-resto"
+      ],
+      "direct_access": "parcours/index.html?ecran=secteurs&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:parcours-action",
+      "controls": [
+        {
+          "route_id": "s-sector",
+          "selector": "#sector-back",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-sector",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-sector",
+          "selector": "[data-sec=commerce]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-sector",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-sector",
+          "selector": "[data-sec=beaute]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-sector",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-sector",
+          "selector": "[data-sec=resto]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-sector",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 5,
+      "id": "s-presentation-commerce",
+      "title": "Présentation Commerce",
+      "path": "presentations/index.html?ecran=commerce&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-commerce",
+      "exits": [
+        "s-sector",
+        "s-formats-commerce"
+      ],
+      "direct_access": "presentations/index.html?ecran=commerce&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:presentation-action",
+      "controls": [
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-back",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-commerce",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-pres-hot",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-back10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-fwd10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-commerce",
+          "selector": "#com-next",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-commerce",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 6,
+      "id": "s-formats-commerce",
+      "title": "Formats Commerce",
+      "path": "formats/index.html?secteur=commerce&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-commerce",
+      "exits": [
+        "s-presentation-commerce",
+        "s-montre"
+      ],
+      "direct_access": "formats/index.html?secteur=commerce&lang=fr",
+      "divergences": [
+        "A-COM-FMT reste la référence de provenance ; le mode B affiche les quatre crops approuvés et garde t1 à t4."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:formats-action",
+      "controls": [
+        {
+          "route_id": "s-formats-commerce",
+          "selector": "#com-formats-back",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-commerce",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-commerce",
+          "selector": "[data-format=t1]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-commerce",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-commerce",
+          "selector": "[data-format=t2]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-commerce",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-commerce",
+          "selector": "[data-format=t3]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-commerce",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-commerce",
+          "selector": "[data-format=t4]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-commerce",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 7,
+      "id": "s-presentation-resto",
+      "title": "Présentation Restauration",
+      "path": "presentations/index.html?ecran=restauration&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-resto",
+      "exits": [
+        "s-sector",
+        "s-formats-resto"
+      ],
+      "direct_access": "presentations/index.html?ecran=restauration&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:presentation-action",
+      "controls": [
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-back",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-resto",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-pres-hot",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-back10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-fwd10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-resto",
+          "selector": "#resto-next",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-resto",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 8,
+      "id": "s-formats-resto",
+      "title": "Formats Restauration",
+      "path": "formats/index.html?secteur=restauration&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-resto",
+      "exits": [
+        "s-presentation-resto",
+        "s-montre"
+      ],
+      "direct_access": "formats/index.html?secteur=restauration&lang=fr",
+      "divergences": [
+        "Les quatre actions r1 à r4 restent live ; r4 est conservé et résout nativement vers RESTAURATION-T5."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:formats-action",
+      "controls": [
+        {
+          "route_id": "s-formats-resto",
+          "selector": "#resto-formats-back",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-resto",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-resto",
+          "selector": "[data-format=r1]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-resto",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-resto",
+          "selector": "[data-format=r2]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-resto",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-resto",
+          "selector": "[data-format=r3]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-resto",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-resto",
+          "selector": "[data-format=r4]",
+          "event": "vitrine:formats-action",
+          "payload_schema": {
+            "screen": "s-formats-resto",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 9,
+      "id": "s-specialty",
+      "title": "Spécialité",
+      "path": "parcours/index.html?ecran=specialites&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-specialty",
+      "exits": [
+        "s-sector",
+        "s-presentation-beaute"
+      ],
+      "direct_access": "parcours/index.html?ecran=specialites&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:parcours-action",
+      "controls": [
+        {
+          "route_id": "s-specialty",
+          "selector": "#specialty-back",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-specialty",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-specialty",
+          "selector": "[data-specialty=coiffeur]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-specialty",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-specialty",
+          "selector": "[data-specialty=coiffeuse]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-specialty",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-specialty",
+          "selector": "[data-specialty=estheticienne]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-specialty",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 10,
+      "id": "s-presentation-beaute",
+      "title": "Présentation Beauté",
+      "path": "presentations/index.html?ecran=coiffeur&lang=fr",
+      "qualification": "paramétré — spécialité coiffeur par défaut",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-presentation-beaute",
+      "exits": [
+        "s-specialty",
+        "s-formats-beaute"
+      ],
+      "direct_access": "presentations/index.html?ecran=coiffeur&lang=fr",
+      "divergences": [
+        "Les posters de référence sélectionnés sont FR ; faute d’une référence EN sélectionnée correspondante, l’adaptive réutilise la composition choisie sans inventer d’asset."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:presentation-action",
+      "controls": [
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-pres-back",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-beaute",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-pres-hot",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-pres-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-back10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-fwd10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-presentation-beaute",
+          "selector": "#beaute-pres-next",
+          "event": "vitrine:presentation-action",
+          "payload_schema": {
+            "screen": "s-presentation-beaute",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 11,
+      "id": "s-formats-beaute",
+      "title": "Formats Beauté",
+      "path": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
+      "qualification": "paramétré — spécialité coiffeur par défaut",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-formats-beaute",
+      "exits": [
+        "s-presentation-beaute",
+        "s-montre"
+      ],
+      "direct_access": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
+      "divergences": [
+        "Les trois formats b1, b2 et b4 restent. Les banques guides manquantes coiffeuse/b2 et esthéticienne/b2 gardent les fallbacks déclarés ; aucune voix n’est inventée."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:parcours-action",
+      "controls": [
+        {
+          "route_id": "s-formats-beaute",
+          "selector": "#beaute-fmt-back",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-formats-beaute",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-beaute",
+          "selector": "[data-format=b1]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-formats-beaute",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-beaute",
+          "selector": "[data-format=b2]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-formats-beaute",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-beaute",
+          "selector": "[data-format=b4]",
+          "event": "vitrine:parcours-action",
+          "payload_schema": {
+            "screen": "s-formats-beaute",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-formats-beaute",
+          "selector": "[data-beauty-audio-format]",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 12,
+      "id": "s-montre",
+      "title": "Montre / aperçu modèle",
+      "path": "index.html?format=t1&specialite=coiffeur&lang=fr",
+      "qualification": "direct shell",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-montre",
+      "exits": [
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute",
+        "s-questions"
+      ],
+      "direct_access": "index.html?format=t1&specialite=coiffeur&lang=fr",
+      "divergences": [
+        "Montre est une seule composition proportionnelle 831×1893 ; les crops header/presenter restent des références techniques et ne sont pas composés en calques."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:montre-action",
+      "controls": [
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-back",
+          "event": "vitrine:montre-action",
+          "payload_schema": {
+            "screen": "s-montre",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-hot",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-back10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-fwd10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-montre",
+          "selector": "#montre-next",
+          "event": "vitrine:montre-action",
+          "payload_schema": {
+            "screen": "s-montre",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 13,
+      "id": "s-questions",
+      "title": "Questions",
+      "path": "suite/index.html?ecran=questions&format=t1&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-questions",
+      "exits": [
+        "s-montre",
+        "s-guide-intro"
+      ],
+      "direct_access": "suite/index.html?ecran=questions&format=t1&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:suite-action",
+      "controls": [
+        {
+          "route_id": "s-questions",
+          "selector": "#questions-back",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-nom",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-produit",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-prix",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-accroche",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-promo",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-fin",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-quartier",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#q-whatsapp",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "share",
+            "language": "fr|en"
+          },
+          "action": "share",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-questions",
+          "selector": "#questions-next",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-questions",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 14,
+      "id": "s-guide-intro",
+      "title": "Guide introductif",
+      "path": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
+      "qualification": "direct",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-guide-intro",
+      "exits": [
+        "s-questions",
+        "s-capture"
+      ],
+      "direct_access": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:avant-tournage-action",
+      "controls": [
+        {
+          "route_id": "s-guide-intro",
+          "selector": "#guide-intro-back",
+          "event": "vitrine:avant-tournage-action",
+          "payload_schema": {
+            "screen": "s-guide-intro",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-guide-intro",
+          "selector": "#guide-intro-next",
+          "event": "vitrine:avant-tournage-action",
+          "payload_schema": {
+            "screen": "s-guide-intro",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 15,
+      "id": "s-film-intro",
+      "title": "Introduction au tournage",
+      "path": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
+      "qualification": "direct / natif ensuite",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-film-intro",
+      "exits": [
+        "s-capture"
+      ],
+      "direct_access": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
+      "divergences": [
+        "Écran pré-caméra conservé et adaptive, mais la route normale validée est guide → s-capture → CameraX ; MainActivity le restaure comme s-capture."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:avant-tournage-action",
+      "controls": [
+        {
+          "route_id": "s-film-intro",
+          "selector": "#film-intro-back",
+          "event": "vitrine:avant-tournage-action",
+          "payload_schema": {
+            "screen": "s-film-intro",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-film-intro",
+          "selector": "#film-intro-start",
+          "event": "vitrine:avant-tournage-action",
+          "payload_schema": {
+            "screen": "s-film-intro",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest(camera.open) -> CameraXSceneRecorder",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 16,
+      "id": "s-capture",
+      "title": "Capture / guide de scène",
+      "path": "scenes/guide.html?format=t1&scene=1&lang=fr",
+      "qualification": "Web guide only — CameraX unavailable in browser",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-capture",
+      "exits": [
+        "s-guide-intro",
+        "s-film-intro",
+        "s-loading",
+        "s-result"
+      ],
+      "direct_access": "scenes/guide.html?format=t1&scene=1&lang=fr",
+      "divergences": [
+        "SCENE_VIDEO fournit uniquement un indice de guide navigateur ; l’enregistrement et la revue réels restent CameraX/contrats natifs."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:scene-action",
+      "controls": [
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-back",
+          "event": "vitrine:scene-action",
+          "payload_schema": {
+            "screen": "s-capture",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#guide-audio-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#guide-audio-back",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#guide-audio-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#guide-audio-forward",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-start",
+          "event": "vitrine:scene-action",
+          "payload_schema": {
+            "screen": "s-capture",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-recap-btn",
+          "event": "vitrine:scene-action",
+          "payload_schema": {
+            "screen": "s-capture",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-play",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-sound",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-pause",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-redo",
+          "event": "vitrine:scene-action",
+          "payload_schema": {
+            "screen": "s-capture",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-capture",
+          "selector": "#flow-next",
+          "event": "vitrine:scene-action",
+          "payload_schema": {
+            "screen": "s-capture",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 17,
+      "id": "s-loading",
+      "title": "Chargement",
+      "path": "suite/index.html?ecran=chargement&format=t1&lang=fr",
+      "qualification": "overlay contract — no native progress in browser",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-loading",
+      "exits": [
+        "s-result",
+        "s-no-network"
+      ],
+      "direct_access": "suite/index.html?ecran=chargement&format=t1&lang=fr",
+      "divergences": [
+        "La progression et la vérification sont natives ; aucun pourcentage JS ou faux rendu n’est utilisé."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": null,
+      "controls": [],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 18,
+      "id": "s-result",
+      "title": "Résultat",
+      "path": "resultat/index.html?lang=fr",
+      "qualification": "native MP4 required — browser surface only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "direct_access": "resultat/index.html?lang=fr",
+      "divergences": [
+        "Le crédit reste dynamique ; l’aperçu final réel appartient à l’overlay natif après rendu vérifié."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:result-action",
+      "controls": [
+        {
+          "route_id": "s-result",
+          "selector": "#result-play",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result",
+          "selector": "#credit-digit",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result",
+          "selector": "#result-whatsapp",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result",
+            "action": "share",
+            "language": "fr|en"
+          },
+          "action": "share",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result",
+          "selector": "#result-save",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result",
+            "action": "save",
+            "language": "fr|en"
+          },
+          "action": "save",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result",
+          "selector": "#result-restart",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 19,
+      "id": "s-abonnement",
+      "title": "Abonnement",
+      "path": "etapes/index.html?ecran=abonnement&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-abonnement",
+      "exits": [
+        "s-result",
+        "s-pays"
+      ],
+      "direct_access": "etapes/index.html?ecran=abonnement&lang=fr",
+      "divergences": [
+        "Pass et paiement restent des simulations locales de test ; aucune entitlement commerciale n’est revendiquée."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-back",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-abonnement",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-audio",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-track",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-toggle",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-back10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-seek",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-fwd10",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-next",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-abonnement",
+            "action": "next",
+            "language": "fr|en"
+          },
+          "action": "next",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abonnement",
+          "selector": "#abo-restart",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-abonnement",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 20,
+      "id": "s-pays",
+      "title": "Pays",
+      "path": "pays/index.html?lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-pays",
+      "exits": [
+        "s-abonnement",
+        "s-abo-choix"
+      ],
+      "direct_access": "pays/index.html?lang=fr",
+      "divergences": [
+        "Les prix sont des valeurs de test locales liées au pays choisi, pas une tarification commerciale."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:pays-action",
+      "controls": [
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-back",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-NG",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-GH",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-BJ",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-BF",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-CI",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-NE",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-SN",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-TG",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-ML",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-CM",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-KE",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-RW",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-ZA",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-UG",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-pays",
+          "selector": "#pays-TZ",
+          "event": "vitrine:pays-action",
+          "payload_schema": {
+            "screen": "s-pays",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 21,
+      "id": "s-abo-choix",
+      "title": "Choix de l’abonnement",
+      "path": "pass/index.html?country=BJ&lang=fr",
+      "qualification": "alias → s-pass",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-pass",
+      "exits": [
+        "s-pays",
+        "s-payer",
+        "s-active-express",
+        "s-active-pro"
+      ],
+      "direct_access": "pass/index.html?country=BJ&lang=fr",
+      "divergences": [
+        "Le choix de Pass reste une simulation locale ; il ne démarre jamais un checkout réel."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:pass-action",
+      "controls": [
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-back",
+          "event": "vitrine:pass-action",
+          "payload_schema": {
+            "screen": "s-abo-choix",
+            "action": "back",
+            "language": "fr|en"
+          },
+          "action": "back",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-audio-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-track-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-toggle-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-back10-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-seek-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-fwd10-express",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-choose-express",
+          "event": "vitrine:pass-action",
+          "payload_schema": {
+            "screen": "s-abo-choix",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest payment.request",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-audio-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-track-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-toggle-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-back10-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-seek-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-fwd10-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-abo-choix",
+          "selector": "#ac-choose-pro",
+          "event": "vitrine:pass-action",
+          "payload_schema": {
+            "screen": "s-abo-choix",
+            "action": "select/choose",
+            "language": "fr|en"
+          },
+          "action": "select/choose",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest payment.request",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 22,
+      "id": "s-payer",
+      "title": "Paiement",
+      "path": "pass/index.html?country=BJ&lang=fr",
+      "qualification": "alias → s-pass; no checkout",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-pass",
+      "exits": [
+        "s-abo-choix",
+        "s-active-express",
+        "s-active-pro",
+        "s-echec"
+      ],
+      "direct_access": "pass/index.html?country=BJ&lang=fr",
+      "divergences": [
+        "pay-now/pay-later restent les actions de la simulation et sont interceptées par le bridge Android."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:pass-action",
+      "controls": [
+        {
+          "route_id": "s-payer",
+          "selector": "#pay-now",
+          "event": "vitrine:pass-action",
+          "payload_schema": {
+            "screen": "s-payer",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-payer",
+          "selector": "#pay-later",
+          "event": "vitrine:pass-action",
+          "payload_schema": {
+            "screen": "s-payer",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 23,
+      "id": "s-active-express",
+      "title": "Activation Express",
+      "path": "etapes/index.html?ecran=actif-express&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-active-express",
+      "exits": [
+        "s-result-express"
+      ],
+      "direct_access": "etapes/index.html?ecran=actif-express&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-active-express",
+          "selector": "#active-mes-pubs",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-active-express",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 24,
+      "id": "s-active-pro",
+      "title": "Activation Pro",
+      "path": "etapes/index.html?ecran=actif-pro&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-active-pro",
+      "exits": [
+        "s-result-pro"
+      ],
+      "direct_access": "etapes/index.html?ecran=actif-pro&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-active-pro",
+          "selector": "#active-mes-pubs-pro",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-active-pro",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 25,
+      "id": "s-echec",
+      "title": "Échec",
+      "path": "suite/index.html?ecran=echec&format=t1&lang=fr",
+      "qualification": "direct / restore gap",
+      "availability": "available",
+      "native_boundary": false,
+      "v17_bridge_id": "s-echec",
+      "exits": [
+        "s-abonnement",
+        "s-result"
+      ],
+      "direct_access": "suite/index.html?ecran=echec&format=t1&lang=fr",
+      "divergences": [
+        "Échec non destructif : réponses, prises et session sont conservées."
+      ],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:suite-action",
+      "controls": [
+        {
+          "route_id": "s-echec",
+          "selector": "#echec-retry",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-echec",
+            "action": "retry",
+            "language": "fr|en"
+          },
+          "action": "retry",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-echec",
+          "selector": "#echec-video",
+          "event": "vitrine:suite-action",
+          "payload_schema": {
+            "screen": "s-echec",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 26,
+      "id": "s-result-express",
+      "title": "Résultat Express",
+      "path": "resultat/index.html?mode=express&lang=fr",
+      "qualification": "alias → s-result",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "direct_access": "resultat/index.html?mode=express&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:result-action",
+      "controls": [
+        {
+          "route_id": "s-result-express",
+          "selector": "#resx-play",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-express",
+          "selector": "#resx-whatsapp",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-express",
+            "action": "share",
+            "language": "fr|en"
+          },
+          "action": "share",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-express",
+          "selector": "#resx-restart",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-express",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-express",
+          "selector": "#vitrine-save-express",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-express",
+            "action": "save",
+            "language": "fr|en"
+          },
+          "action": "save",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 27,
+      "id": "s-result-pro",
+      "title": "Résultat Pro",
+      "path": "resultat/index.html?mode=pro&lang=fr",
+      "qualification": "alias → s-result",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-result",
+      "exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "direct_access": "resultat/index.html?mode=pro&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": "vitrine:result-action",
+      "controls": [
+        {
+          "route_id": "s-result-pro",
+          "selector": "#resx-play-pro",
+          "event": null,
+          "payload_schema": {},
+          "action": "local_media_control",
+          "local_only": true,
+          "bridge_dispatch": "page only",
+          "native_method": null,
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-pro",
+          "selector": "#resx-whatsapp-pro",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-pro",
+            "action": "share",
+            "language": "fr|en"
+          },
+          "action": "share",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-pro",
+          "selector": "#resx-restart-pro",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-pro",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        },
+        {
+          "route_id": "s-result-pro",
+          "selector": "#vitrine-save-pro",
+          "event": "vitrine:result-action",
+          "payload_schema": {
+            "screen": "s-result-pro",
+            "action": "save",
+            "language": "fr|en"
+          },
+          "action": "save",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 28,
+      "id": "s-fin-abo",
+      "title": "Fin d’abonnement",
+      "path": "etapes/index.html?ecran=expire&lang=fr",
+      "qualification": "adapted → s-expire",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-expire",
+      "exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "direct_access": "etapes/index.html?ecran=expire&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN",
+        "PRODUCTION_UNPROVEN"
+      ],
+      "event": null,
+      "controls": [
+        {
+          "route_id": "s-fin-abo",
+          "selector": "#finabo-whatsapp",
+          "event": null,
+          "payload_schema": {
+            "screen": "s-fin-abo",
+            "action": "share",
+            "language": "fr|en"
+          },
+          "action": "share",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": null,
+          "status": "HANDLER_NOT_FOUND"
+        },
+        {
+          "route_id": "s-fin-abo",
+          "selector": "#finabo-abo",
+          "event": null,
+          "payload_schema": {
+            "screen": "s-fin-abo",
+            "action": "unresolved_or_page_specific",
+            "language": "fr|en"
+          },
+          "action": "unresolved_or_page_specific",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": null,
+          "status": "HANDLER_NOT_FOUND"
+        },
+        {
+          "route_id": "s-fin-abo",
+          "selector": "#finabo-save",
+          "event": null,
+          "payload_schema": {
+            "screen": "s-fin-abo",
+            "action": "save",
+            "language": "fr|en"
+          },
+          "action": "save",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": null,
+          "status": "HANDLER_NOT_FOUND"
+        },
+        {
+          "route_id": "s-fin-abo",
+          "selector": "#finabo-restart",
+          "event": null,
+          "payload_schema": {
+            "screen": "s-fin-abo",
+            "action": "start",
+            "language": "fr|en"
+          },
+          "action": "start",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": null,
+          "status": "HANDLER_NOT_FOUND"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    },
+    {
+      "position": 29,
+      "id": "s-no-network",
+      "title": "Absence de réseau",
+      "path": "etapes/index.html?ecran=hors-ligne&lang=fr",
+      "qualification": "test-only",
+      "availability": "available",
+      "native_boundary": true,
+      "v17_bridge_id": "s-no-network",
+      "exits": [
+        "s-result",
+        "s-abonnement"
+      ],
+      "direct_access": "etapes/index.html?ecran=hors-ligne&lang=fr",
+      "divergences": [],
+      "proof_levels": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "event": "vitrine:etapes-action",
+      "controls": [
+        {
+          "route_id": "s-no-network",
+          "selector": "#nn-retry",
+          "event": "vitrine:etapes-action",
+          "payload_schema": {
+            "screen": "s-no-network",
+            "action": "retry",
+            "language": "fr|en"
+          },
+          "action": "retry",
+          "local_only": false,
+          "bridge_dispatch": "dispatchRoute(event)",
+          "native_method": "bridge route/navigation",
+          "status": "SOURCE_HANDLER_PRESENT"
+        }
+      ],
+      "back_behavior": "system back uses VitrineNativeCallback.handleAndroidBack; visual back per DOM",
+      "restore_behavior": "restoreSessionUi/routeForScreen source path; Android unproven"
+    }
+  ],
+  "controls": [
+    {
+      "route_id": "s-lang",
+      "selector": ".lang-card[data-lang=fr]",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-lang",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-lang",
+      "selector": ".lang-card[data-lang=en]",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-lang",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-lang",
+      "selector": "#lang-next",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-lang",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#intro-back",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-intro",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-hot-audio",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-back",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-intro",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#pres-fwd",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-intro",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-intro",
+      "selector": "#intro-next",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-intro",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-sector",
+      "selector": "#sector-back",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-sector",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-sector",
+      "selector": "[data-sec=commerce]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-sector",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-sector",
+      "selector": "[data-sec=beaute]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-sector",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-sector",
+      "selector": "[data-sec=resto]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-sector",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-back",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-commerce",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-pres-hot",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-back10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-fwd10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "selector": "#com-next",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-commerce",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "selector": "#com-formats-back",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-commerce",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "selector": "[data-format=t1]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-commerce",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "selector": "[data-format=t2]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-commerce",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "selector": "[data-format=t3]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-commerce",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "selector": "[data-format=t4]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-commerce",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-back",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-resto",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-pres-hot",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-back10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-fwd10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "selector": "#resto-next",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-resto",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "selector": "#resto-formats-back",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-resto",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "selector": "[data-format=r1]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-resto",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "selector": "[data-format=r2]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-resto",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "selector": "[data-format=r3]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-resto",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "selector": "[data-format=r4]",
+      "event": "vitrine:formats-action",
+      "payload_schema": {
+        "screen": "s-formats-resto",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-specialty",
+      "selector": "#specialty-back",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-specialty",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-specialty",
+      "selector": "[data-specialty=coiffeur]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-specialty",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-specialty",
+      "selector": "[data-specialty=coiffeuse]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-specialty",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-specialty",
+      "selector": "[data-specialty=estheticienne]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-specialty",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-pres-back",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-beaute",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-pres-hot",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-pres-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-back10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-fwd10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "selector": "#beaute-pres-next",
+      "event": "vitrine:presentation-action",
+      "payload_schema": {
+        "screen": "s-presentation-beaute",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "selector": "#beaute-fmt-back",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-formats-beaute",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "selector": "[data-format=b1]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-formats-beaute",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "selector": "[data-format=b2]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-formats-beaute",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "selector": "[data-format=b4]",
+      "event": "vitrine:parcours-action",
+      "payload_schema": {
+        "screen": "s-formats-beaute",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "selector": "[data-beauty-audio-format]",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-back",
+      "event": "vitrine:montre-action",
+      "payload_schema": {
+        "screen": "s-montre",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-hot",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-back10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-fwd10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-montre",
+      "selector": "#montre-next",
+      "event": "vitrine:montre-action",
+      "payload_schema": {
+        "screen": "s-montre",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#questions-back",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-nom",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-produit",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-prix",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-accroche",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-promo",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-fin",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-quartier",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#q-whatsapp",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "share",
+        "language": "fr|en"
+      },
+      "action": "share",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-questions",
+      "selector": "#questions-next",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-questions",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-guide-intro",
+      "selector": "#guide-intro-back",
+      "event": "vitrine:avant-tournage-action",
+      "payload_schema": {
+        "screen": "s-guide-intro",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-guide-intro",
+      "selector": "#guide-intro-next",
+      "event": "vitrine:avant-tournage-action",
+      "payload_schema": {
+        "screen": "s-guide-intro",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-film-intro",
+      "selector": "#film-intro-back",
+      "event": "vitrine:avant-tournage-action",
+      "payload_schema": {
+        "screen": "s-film-intro",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-film-intro",
+      "selector": "#film-intro-start",
+      "event": "vitrine:avant-tournage-action",
+      "payload_schema": {
+        "screen": "s-film-intro",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest(camera.open) -> CameraXSceneRecorder",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-back",
+      "event": "vitrine:scene-action",
+      "payload_schema": {
+        "screen": "s-capture",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#guide-audio-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#guide-audio-back",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#guide-audio-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#guide-audio-forward",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-start",
+      "event": "vitrine:scene-action",
+      "payload_schema": {
+        "screen": "s-capture",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-recap-btn",
+      "event": "vitrine:scene-action",
+      "payload_schema": {
+        "screen": "s-capture",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-play",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-sound",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-pause",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-redo",
+      "event": "vitrine:scene-action",
+      "payload_schema": {
+        "screen": "s-capture",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-capture",
+      "selector": "#flow-next",
+      "event": "vitrine:scene-action",
+      "payload_schema": {
+        "screen": "s-capture",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result",
+      "selector": "#result-play",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result",
+      "selector": "#credit-digit",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result",
+      "selector": "#result-whatsapp",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result",
+        "action": "share",
+        "language": "fr|en"
+      },
+      "action": "share",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result",
+      "selector": "#result-save",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result",
+        "action": "save",
+        "language": "fr|en"
+      },
+      "action": "save",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result",
+      "selector": "#result-restart",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-back",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-abonnement",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-audio",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-track",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-toggle",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-back10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-seek",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-fwd10",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-next",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-abonnement",
+        "action": "next",
+        "language": "fr|en"
+      },
+      "action": "next",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abonnement",
+      "selector": "#abo-restart",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-abonnement",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-back",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-NG",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-GH",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-BJ",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-BF",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-CI",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-NE",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-SN",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-TG",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-ML",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-CM",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-KE",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-RW",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-ZA",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-UG",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-pays",
+      "selector": "#pays-TZ",
+      "event": "vitrine:pays-action",
+      "payload_schema": {
+        "screen": "s-pays",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-back",
+      "event": "vitrine:pass-action",
+      "payload_schema": {
+        "screen": "s-abo-choix",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "action": "back",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-audio-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-track-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-toggle-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-back10-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-seek-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-fwd10-express",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-choose-express",
+      "event": "vitrine:pass-action",
+      "payload_schema": {
+        "screen": "s-abo-choix",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest payment.request",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-audio-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-track-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-toggle-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-back10-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-seek-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-fwd10-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "selector": "#ac-choose-pro",
+      "event": "vitrine:pass-action",
+      "payload_schema": {
+        "screen": "s-abo-choix",
+        "action": "select/choose",
+        "language": "fr|en"
+      },
+      "action": "select/choose",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest payment.request",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-payer",
+      "selector": "#pay-now",
+      "event": "vitrine:pass-action",
+      "payload_schema": {
+        "screen": "s-payer",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-payer",
+      "selector": "#pay-later",
+      "event": "vitrine:pass-action",
+      "payload_schema": {
+        "screen": "s-payer",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-active-express",
+      "selector": "#active-mes-pubs",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-active-express",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-active-pro",
+      "selector": "#active-mes-pubs-pro",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-active-pro",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-echec",
+      "selector": "#echec-retry",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-echec",
+        "action": "retry",
+        "language": "fr|en"
+      },
+      "action": "retry",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-echec",
+      "selector": "#echec-video",
+      "event": "vitrine:suite-action",
+      "payload_schema": {
+        "screen": "s-echec",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-express",
+      "selector": "#resx-play",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-express",
+      "selector": "#resx-whatsapp",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-express",
+        "action": "share",
+        "language": "fr|en"
+      },
+      "action": "share",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-express",
+      "selector": "#resx-restart",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-express",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-express",
+      "selector": "#vitrine-save-express",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-express",
+        "action": "save",
+        "language": "fr|en"
+      },
+      "action": "save",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-pro",
+      "selector": "#resx-play-pro",
+      "event": null,
+      "payload_schema": {},
+      "action": "local_media_control",
+      "local_only": true,
+      "bridge_dispatch": "page only",
+      "native_method": null,
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-pro",
+      "selector": "#resx-whatsapp-pro",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-pro",
+        "action": "share",
+        "language": "fr|en"
+      },
+      "action": "share",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-pro",
+      "selector": "#resx-restart-pro",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-pro",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-result-pro",
+      "selector": "#vitrine-save-pro",
+      "event": "vitrine:result-action",
+      "payload_schema": {
+        "screen": "s-result-pro",
+        "action": "save",
+        "language": "fr|en"
+      },
+      "action": "save",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "handleHostRequest share.whatsapp/export.save -> MainActivity action + ledger",
+      "status": "SOURCE_HANDLER_PRESENT"
+    },
+    {
+      "route_id": "s-fin-abo",
+      "selector": "#finabo-whatsapp",
+      "event": null,
+      "payload_schema": {
+        "screen": "s-fin-abo",
+        "action": "share",
+        "language": "fr|en"
+      },
+      "action": "share",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": null,
+      "status": "HANDLER_NOT_FOUND"
+    },
+    {
+      "route_id": "s-fin-abo",
+      "selector": "#finabo-abo",
+      "event": null,
+      "payload_schema": {
+        "screen": "s-fin-abo",
+        "action": "unresolved_or_page_specific",
+        "language": "fr|en"
+      },
+      "action": "unresolved_or_page_specific",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": null,
+      "status": "HANDLER_NOT_FOUND"
+    },
+    {
+      "route_id": "s-fin-abo",
+      "selector": "#finabo-save",
+      "event": null,
+      "payload_schema": {
+        "screen": "s-fin-abo",
+        "action": "save",
+        "language": "fr|en"
+      },
+      "action": "save",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": null,
+      "status": "HANDLER_NOT_FOUND"
+    },
+    {
+      "route_id": "s-fin-abo",
+      "selector": "#finabo-restart",
+      "event": null,
+      "payload_schema": {
+        "screen": "s-fin-abo",
+        "action": "start",
+        "language": "fr|en"
+      },
+      "action": "start",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": null,
+      "status": "HANDLER_NOT_FOUND"
+    },
+    {
+      "route_id": "s-no-network",
+      "selector": "#nn-retry",
+      "event": "vitrine:etapes-action",
+      "payload_schema": {
+        "screen": "s-no-network",
+        "action": "retry",
+        "language": "fr|en"
+      },
+      "action": "retry",
+      "local_only": false,
+      "bridge_dispatch": "dispatchRoute(event)",
+      "native_method": "bridge route/navigation",
+      "status": "SOURCE_HANDLER_PRESENT"
+    }
+  ],
+  "event_contracts": [
+    {
+      "event": "vitrine:etapes-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:parcours-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:presentation-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:formats-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:montre-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:suite-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:avant-tournage-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:scene-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:review-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:pays-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:pass-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    },
+    {
+      "event": "vitrine:result-action",
+      "bridge": "dispatchRoute",
+      "source": "android-v17-bridge.js"
+    }
+  ],
+  "bridge_public_contract": {
+    "functions": [
+      "requestCapture",
+      "requestCaptureRetry",
+      "requestRender",
+      "requestRenderRetry",
+      "invalidateCapture",
+      "receiveCapture",
+      "receiveRender",
+      "receiveAction",
+      "receivePayment",
+      "getState"
+    ],
+    "native_callbacks": [
+      "restoreResponses",
+      "restoreSessionUi",
+      "markNativeRestoreComplete",
+      "onEntitlementChanged",
+      "onOutputResult",
+      "showFinalResult",
+      "handleAndroidBack"
+    ],
+    "source_ref": {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "symbol": "window.vitrineParcours",
+      "lines": "1144-1218"
+    }
+  },
+  "back_navigation_matrix": [
+    {
+      "route_id": "s-splash",
+      "catalog_exits": [
+        "s-lang"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-lang",
+      "catalog_exits": [
+        "s-intro"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-intro",
+      "catalog_exits": [
+        "s-lang",
+        "s-sector"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-sector",
+      "catalog_exits": [
+        "s-intro",
+        "s-presentation-commerce",
+        "s-specialty",
+        "s-presentation-resto"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-presentation-commerce",
+      "catalog_exits": [
+        "s-sector",
+        "s-formats-commerce"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-formats-commerce",
+      "catalog_exits": [
+        "s-presentation-commerce",
+        "s-montre"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-presentation-resto",
+      "catalog_exits": [
+        "s-sector",
+        "s-formats-resto"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-formats-resto",
+      "catalog_exits": [
+        "s-presentation-resto",
+        "s-montre"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-specialty",
+      "catalog_exits": [
+        "s-sector",
+        "s-presentation-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-presentation-beaute",
+      "catalog_exits": [
+        "s-specialty",
+        "s-formats-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-formats-beaute",
+      "catalog_exits": [
+        "s-presentation-beaute",
+        "s-montre"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-montre",
+      "catalog_exits": [
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute",
+        "s-questions"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-questions",
+      "catalog_exits": [
+        "s-montre",
+        "s-guide-intro"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-guide-intro",
+      "catalog_exits": [
+        "s-questions",
+        "s-capture"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-film-intro",
+      "catalog_exits": [
+        "s-capture"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-capture",
+      "catalog_exits": [
+        "s-guide-intro",
+        "s-film-intro",
+        "s-loading",
+        "s-result"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-loading",
+      "catalog_exits": [
+        "s-result",
+        "s-no-network"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-result",
+      "catalog_exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-abonnement",
+      "catalog_exits": [
+        "s-result",
+        "s-pays"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-pays",
+      "catalog_exits": [
+        "s-abonnement",
+        "s-abo-choix"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-abo-choix",
+      "catalog_exits": [
+        "s-pays",
+        "s-payer",
+        "s-active-express",
+        "s-active-pro"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-payer",
+      "catalog_exits": [
+        "s-abo-choix",
+        "s-active-express",
+        "s-active-pro",
+        "s-echec"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-active-express",
+      "catalog_exits": [
+        "s-result-express"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-active-pro",
+      "catalog_exits": [
+        "s-result-pro"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-echec",
+      "catalog_exits": [
+        "s-abonnement",
+        "s-result"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-result-express",
+      "catalog_exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-result-pro",
+      "catalog_exits": [
+        "s-fin-abo",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-fin-abo",
+      "catalog_exits": [
+        "s-abonnement",
+        "s-formats-commerce",
+        "s-formats-resto",
+        "s-formats-beaute"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    },
+    {
+      "route_id": "s-no-network",
+      "catalog_exits": [
+        "s-result",
+        "s-abonnement"
+      ],
+      "system_back": "source mapping present/Android observation absent"
+    }
+  ],
+  "rotation_insertion_points": {
+    "montage": "review editing -> render request; current request does not navigate to s-loading",
+    "music": "behind coordinator; no UI selector",
+    "progress": "s-loading exposes vitrineLoading but active native render stays OverlayState.RENDERING",
+    "result": "showFinalResult after receiveRender ready; #video loadeddata gates actions"
+  },
+  "new_visual_elements_added": [],
+  "existing_visuals_preserved": [
+    "official HTML/CSS/assets",
+    "no style/music chooser",
+    "resultat #video final Web player"
+  ],
+  "divergences": [
+    "s-payer aliases pass/index with no distinct payer DOM state",
+    "s-loading not active render surface",
+    "render-retry emitted but not dispatched",
+    "commercial restart/continue/retry can lose completed result"
+  ],
+  "proof_levels": {
+    "catalog": "STATIC",
+    "browser": "NOT_RUN",
+    "Android": "NOT_PROVEN"
+  }
+}

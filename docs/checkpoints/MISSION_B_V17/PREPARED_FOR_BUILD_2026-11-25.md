@@ -1,8 +1,10 @@
-# Mission B V1.7 — PREPARED_FOR_BUILD
+# Mission B V1.7 — rapport historique supersédé
 
 **Branche :** `arena/dd66abee-vitrine-video`
 **Calibration :** 2026-11-25
-**État :** `PREPARED_FOR_BUILD` — compilation non autorisée tant que le fondateur n'a pas fourni `AUTORISATION_COMPILATION`.
+**État actuel :** `PREBUILD_GATE_INCOMPLETE` — le statut historique `PREPARED_FOR_BUILD` est refusé par la directive V1.7. Compilation non autorisée tant que le fondateur n'a pas fourni `AUTORISATION_COMPILATION`.
+
+Les sept rapports JSON de référence sont désormais sous `docs/checkpoints/MISSION_B_V17/`. Ce fichier est conservé comme trace historique et ne constitue plus le rapport d'acceptation.
 
 ## Ce qui a été réalisé sans build
 
@@ -38,6 +40,6 @@ La lecture des durées/codec sur appareil Android, le build, les tests Media3/Ca
 
 Ces commandes sont listées pour la procédure uniquement. Elles n'ont pas été lancées pendant cette phase.
 
-## Décision attendue
+## Statut de ce fichier
 
-Le prochain pas est une décision humaine explicite : `AUTORISATION_COMPILATION`. Sans cette phrase/autorisation, ne lancer ni compilation, ni génération APK/AAB, ni installation Android, ni workflow de build.
+Ce rapport historique ne demande plus l'autorisation de compilation. Le verdict courant, les blocages D-01 à D-39 et les questions fondatrices sont dans `PREBUILD_ACCEPTANCE_REPORT.json`. Le gate reste `PREBUILD_GATE_INCOMPLETE` et `build_authorized=false`; aucune compilation, génération APK/AAB, installation Android ou workflow compilant ne doit être lancée.

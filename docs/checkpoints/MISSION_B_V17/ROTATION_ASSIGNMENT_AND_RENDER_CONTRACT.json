@@ -1,0 +1,232 @@
+{
+  "document_id": "MISSION_B_V17_ROTATION_ASSIGNMENT_AND_RENDER_CONTRACT",
+  "version": "1.0.0",
+  "date": "2026-11-25",
+  "language": "fr",
+  "authority": "FOUNDER_LOCKED",
+  "decision": {
+    "status": "SOURCE_WIRED_BUT_NOT_RUNTIME_ACCEPTED",
+    "build_authorized": false,
+    "reason": "Identités/réservations dans les contrats; compilation, Media3, PostRender, process-death absents."
+  },
+  "required_render_job_fields": [
+    "targetTemplateId",
+    "targetPackageId",
+    "completedCreationId",
+    "creationId",
+    "fourValidatedTakeIds",
+    "targetFormSpecId",
+    "targetAnswers",
+    "semanticAnswerMap",
+    "sourceStyleTemplateId",
+    "montageProfileId",
+    "adapterId",
+    "montageSlot",
+    "montageFingerprint",
+    "musicTrackId",
+    "musicPoolVersion",
+    "musicIndex",
+    "rotationAssignmentId",
+    "targetOutputContract",
+    "renderRequestId"
+  ],
+  "actual_render_request_fields": [
+    "templateId",
+    "templateVersion",
+    "partitionJsonFile",
+    "audioProfileJsonFile",
+    "resourcesDir",
+    "responses",
+    "captures",
+    "visitedScreens",
+    "expectedScreenCount",
+    "outputDir",
+    "rotationDbFile",
+    "manifestJsonFile",
+    "jobJsonRaw",
+    "sessionId",
+    "rejectedPreviousSessionIds",
+    "rejectedPreviousCaptureSha256s",
+    "preparsedPlan",
+    "preparsedAudioProfile",
+    "layeredMontageSpec",
+    "targetTemplateId",
+    "sourceStyleTemplateId",
+    "montageProfileId",
+    "adapterId",
+    "rotationSlot",
+    "rotationCatalogueVersion",
+    "rotationReservationId",
+    "creationId",
+    "requestId",
+    "fourValidatedTakeIds",
+    "musicTrackId",
+    "musicAssetSha256",
+    "musicLicenceId",
+    "musicCatalogueVersion",
+    "musicRotationSlot",
+    "musicRotationReservationId",
+    "rotationMetadata"
+  ],
+  "field_coverage": {
+    "direct": [
+      "targetTemplateId",
+      "targetPackageId",
+      "completedCreationId",
+      "creationId",
+      "fourValidatedTakeIds",
+      "targetFormSpecId",
+      "targetAnswers",
+      "semanticAnswerMap",
+      "sourceStyleTemplateId",
+      "montageProfileId",
+      "adapterId",
+      "montageSlot",
+      "montageFingerprint",
+      "musicTrackId",
+      "musicPoolVersion",
+      "musicIndex",
+      "rotationAssignmentId",
+      "targetOutputContract",
+      "renderRequestId"
+    ],
+    "indirect_or_not_named": [
+      "targetPackageId",
+      "completedCreationId",
+      "targetFormSpecId",
+      "semanticAnswerMap",
+      "montageFingerprint",
+      "targetOutputContract"
+    ],
+    "source_note": "RenderRequest/RenderRotationMetadata portent les identités; aucun champ inventé n’est ajouté"
+  },
+  "lifecycle": [
+    {
+      "stage": "assemble",
+      "source": "TemplateJobAssembler.assemble",
+      "state": "responses/captures preserved"
+    },
+    {
+      "stage": "reserve",
+      "source": "RenderRotationCoordinator.reserve",
+      "state": "independent montage/music reservations"
+    },
+    {
+      "stage": "preflight",
+      "source": "PreFlightValidator.validate",
+      "state": "reject invalid captures/contract"
+    },
+    {
+      "stage": "render",
+      "source": "Media3RenderPipeline.execute",
+      "state": "not device proven"
+    },
+    {
+      "stage": "post_verify",
+      "source": "PostRenderVerifier.verifyAndBuildReport",
+      "state": "commit prerequisite"
+    },
+    {
+      "stage": "publish_private",
+      "source": "MainActivity latestPrivateVideoStore/FileProvider",
+      "state": "content URI loadeddata unproven"
+    },
+    {
+      "stage": "commit",
+      "source": "RotationStateStore.commit",
+      "state": "combined after verified MP4"
+    },
+    {
+      "stage": "retry",
+      "state": "same assignment intended; process death unproven"
+    }
+  ],
+  "preflight_rejection_matrix": [
+    {
+      "condition": "missing capture",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "incompatible donor",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "missing adapter",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "missing semantic required field",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "music outside pool",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "missing/unreadable audio",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "unknown license",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "unsupported effect",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "target output mismatch",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    },
+    {
+      "condition": "closed assignment",
+      "status": "SOURCE_GUARD_PRESENT_OR_DECLARED"
+    }
+  ],
+  "identities": {
+    "creationId": "business session",
+    "completedCreationId": "completed output",
+    "videoId": "final MP4",
+    "requestId": "attempt",
+    "operationId": "output/payment operation",
+    "rotationReservationId": "assignment"
+  },
+  "commercial_continuity": {
+    "initial_credits": 3,
+    "debit": "first accepted Share or Save per distinct videoId",
+    "source_status": "ledger source present; route/device proof incomplete",
+    "known_gaps": [
+      "D-07",
+      "D-08",
+      "D-10",
+      "D-13",
+      "D-14",
+      "D-15",
+      "D-16",
+      "D-26",
+      "D-30"
+    ]
+  },
+  "source_refs": [
+    {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/RenderRequest.kt",
+      "symbol": "RenderRequest",
+      "lines": "18-61"
+    },
+    {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+      "symbol": "RenderRotationCoordinator",
+      "lines": "54-177"
+    },
+    {
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "symbol": "render",
+      "lines": "207-516"
+    },
+    {
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "symbol": "launchRealMontageRender",
+      "lines": "1683-1855"
+    }
+  ]
+}

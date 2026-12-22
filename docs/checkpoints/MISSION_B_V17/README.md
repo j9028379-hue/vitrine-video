@@ -60,6 +60,20 @@ Le nombre réel du catalogue partagé est conservé dans `music_inventory.json`;
 
 Les comptes et clés par package sont dans `questionnaire_inventory.json`. Les alias Beauty restent séparés dans la matrice visible→package; aucune question donneuse n’est importée.
 
+## Livrables d’audit V1.7
+
+Les sept rapports structurés requis par la directive sont les suivants :
+
+- `ENGINEERING_INVENTORY.json`
+- `UNIVERSAL_MONTAGE_COMPATIBILITY.json`
+- `UNIVERSAL_MUSIC_CATALOGUE_AND_ROTATION.json`
+- `QUESTIONNAIRE_ADAPTER_MAP.json`
+- `INTERACTIVE_MOCKUP_SURGICAL_INTEGRATION_MAP.json`
+- `ROTATION_ASSIGNMENT_AND_RENDER_CONTRACT.json`
+- `PREBUILD_ACCEPTANCE_REPORT.json`
+
+Le verdict de référence est `PREBUILD_GATE_INCOMPLETE`, `implementation_ready=false` et `build_authorized=false`. Le statut historique `PREPARED_FOR_BUILD_2026-11-25.md` est conservé comme trace supersédée.
+
 ## Limites de preuve
 
 - Inventaire statique réalisé sans compilation, APK/AAB, installation Android ni workflow de build.
