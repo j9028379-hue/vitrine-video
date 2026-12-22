@@ -634,6 +634,49 @@
     }
   }
 
+  function applyNativeFormMetadata(raw) {
+    const contract = protocolObject(raw);
+    if (!contract || !Array.isArray(contract.questions)) return false;
+    const aliases = {
+      salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
+      commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
+      demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
+      localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
+    };
+    contract.questions.forEach(question => {
+      const inputId = aliases[question.key] || `q-${question.key}`;
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const field = input.closest('.field') || input.parentElement;
+      if (field) {
+        field.dataset.formGroupId = question.groupId || '';
+        field.dataset.formGroupOrder = String(question.groupOrder ?? '');
+        field.dataset.displayPhase = question.displayPhase || 'main';
+        field.dataset.late = question.late ? 'true' : 'false';
+        field.dataset.visibilityConditions = JSON.stringify(question.visibilityConditions || []);
+        if (question.groupLabel) field.dataset.formGroupLabel = question.groupLabel;
+      }
+      input.required = question.required === true;
+      if (question.example) input.dataset.contractExample = question.example;
+      input.dataset.contractKey = question.key;
+    });
+    // Keep the approved layout intact but make the source-authored late block explicit in
+    // the DOM. Commerce T4's `fin` therefore remains the final group without inventing text.
+    const lateFields = contract.questions
+      .filter(question => question.late || ['late', 'end', 'final', 'last'].includes(String(question.displayPhase).toLowerCase()))
+      .map(question => document.getElementById(aliases[question.key] || `q-${question.key}`)?.closest('.field'))
+      .filter(Boolean);
+    const wrapper = document.querySelector('#s-questions .fields, #form .fields');
+    if (wrapper && lateFields.length) lateFields.forEach(field => wrapper.appendChild(field));
+    document.documentElement.dataset.vitrineFormContract = 'native-preserved';
+    return true;
+  }
+
+  function requestNativeFormMetadata() {
+    if (!hasNative('getTemplateFormJson')) return;
+    window.setTimeout(() => applyNativeFormMetadata(callNative('getTemplateFormJson')), 0);
+  }
+
   function notifyScreen(next = screenForLocation()) {
     updateStateFromLocation();
     state.screenId = next;
@@ -641,6 +684,7 @@
     persistState();
     callNative('setLanguage', state.language);
     callNative('onScreenChanged', next);
+    requestNativeFormMetadata();
     reportLoadedResources();
     scheduleTestBadge();
   }

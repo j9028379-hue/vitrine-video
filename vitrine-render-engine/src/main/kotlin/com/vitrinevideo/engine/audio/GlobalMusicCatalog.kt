@@ -111,14 +111,32 @@ class GlobalMusicCatalog private constructor(
                 }
                 require(versions.isNotEmpty()) { "Morceau sans version audio exploitable: ${row.optString("track_id")}" }
                 require(row.optString("track_id").isNotBlank()) { "stableTrackId musical absent" }
+                require(row.optString("stable_track_id", row.optString("track_id")) == row.optString("track_id")) {
+                    "stableTrackId divergent du track_id pour ${row.optString("track_id")}"
+                }
+                require(row.optString("license").isNotBlank() &&
+                    (row.optString("license").startsWith("http") || row.optString("license").contains("Pixabay", ignoreCase = true)) &&
+                    row.optString("credit").isNotBlank()) {
+                    "Licence ou attribution absente pour ${row.optString("track_id")}"
+                }
+                require(versions.all { version ->
+                    version.sourceTemplate.isNotBlank() &&
+                        version.source.getString("kind") in setOf("package_asset", "vault") &&
+                        version.sha256.matches(Regex("[0-9a-f]{64}"))
+                }) {
+                    "Source musicale non intégrée ou SHA-256 invalide pour ${row.optString("track_id")}"
+                }
                 require(versions.map { it.sha256 }.distinct().size == versions.size) {
                     "Versions audio dupliquées pour le stableTrackId ${row.optString("track_id")}"
                 }
                 Track(row.getInt("rotation_number"), row.getString("track_id"), row.optString("title"),
                     row.optString("artist"), row.optString("credit"), row.optString("license"), versions)
             }
-            require(root.getInt("song_count") == tracks.size && tracks.map { it.stableId }.distinct().size == tracks.size) {
-                "Catalogue musical global incohérent ou dupliqué"
+            require(root.getInt("song_count") == tracks.size &&
+                tracks.map { it.stableId }.distinct().size == tracks.size &&
+                tracks.map { it.number }.distinct().size == tracks.size &&
+                tracks.all { it.number > 0 }) {
+                "Catalogue musical global incohérent, dupliqué ou sans numéro de rotation unique"
             }
             require(root.getInt("audio_version_count") == tracks.sumOf { it.versions.size }) {
                 "Nombre de versions audio du catalogue incorrect"
@@ -136,6 +154,43 @@ class GlobalMusicCatalog private constructor(
         val remainder = runId.hashCode() % track.versions.size
         val versionIndex = (remainder + track.versions.size) % track.versions.size
         return materialize(context, track, track.versions[versionIndex], workDir, requiredDurationSec, fallbackAssetRoot)
+    }
+
+    /**
+     * Tries the deterministic primary version and then the catalog-ordered alternatives of the
+     * same stableTrackId. Alternatives never allocate another rotation slot; the caller records
+     * the exact SHA that passed byte integrity. The selected file still goes through the shared
+     * PcmTrackDecoder gate before Media3 export.
+     */
+    fun materializeWithAlternatives(
+        context: Context,
+        track: Track,
+        versions: List<Version>,
+        workDir: File,
+        requiredDurationSec: Double,
+        fallbackAssetRoot: File? = null
+    ): Triple<Version, ApprovedTrack, File> {
+        require(versions.isNotEmpty()) { "Aucune version alternative pour ${track.stableId}" }
+        var lastFailure: Throwable? = null
+        for (version in versions.distinctBy { it.sha256 }.sortedBy { it.sha256 }) {
+            try {
+                val (approved, file) = materialize(
+                    context = context,
+                    track = track,
+                    version = version,
+                    workDir = File(workDir, version.sha256.take(12)),
+                    requiredDurationSec = requiredDurationSec,
+                    fallbackAssetRoot = fallbackAssetRoot
+                )
+                return Triple(version, approved, file)
+            } catch (failure: Throwable) {
+                lastFailure = failure
+            }
+        }
+        throw IllegalStateException(
+            "Aucune version intégrée de ${track.stableId} n'a passé intégrité/décodage",
+            lastFailure
+        )
     }
 
     /** Materializes the exact catalog version selected by MusicCatalogueRegistry. */

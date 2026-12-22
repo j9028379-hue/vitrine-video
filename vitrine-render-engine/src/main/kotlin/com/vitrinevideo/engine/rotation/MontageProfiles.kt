@@ -34,10 +34,166 @@ data class CompatibilityReport(
     val adapterId: String,
     val compatible: Boolean,
     val reasons: List<String>,
-    val omittedOptionalBlocks: List<String> = emptyList()
+    val omittedOptionalBlocks: List<String> = emptyList(),
+    /** Exact semantic answer mapping used by the adapted plan; donor values are never copied. */
+    val mappedFields: Map<String, String> = emptyMap(),
+    /** Wire capabilities declared by the donor plan and checked against the engine registry. */
+    val sourceCapabilities: List<String> = emptyList(),
+    /** Target output contract retained after timeline normalization. */
+    val targetContract: Map<String, Any> = emptyMap(),
+    /** Fingerprint of the effective IR consumed by Media3, when adaptation completed. */
+    val effectivePlanFingerprint: String? = null
 ) {
     val status: String get() = if (compatible) "COMPATIBLE" else "INCOMPATIBLE"
 }
+
+/**
+ * A founder-approved internal recipe is source-controlled and versioned, but is not a visible
+ * merchant format. It deliberately starts from a real target RenderPlan and applies authored
+ * timing, crop, motion and transition changes before adaptation. That makes it a real IR recipe
+ * rather than a package alias, metadata-only duplicate, or list-order trick.
+ */
+data class InternalMontageRecipe(
+    val recipeId: String,
+    val version: String,
+    val manifestPath: String,
+    val creativeDirection: String
+) {
+    companion object {
+        const val ID = "INTERNAL-V17-CREATIVE"
+        const val VERSION = "1.0.0"
+        const val MANIFEST_PATH = "rotation/internal-v17-creative-1.0.0.json"
+        /** SHA-256 of the checked-in source-controlled manifest at [MANIFEST_PATH]. */
+        const val MANIFEST_SHA256 = "f73ab9b061e8ab758850fb7a0b71a52272aba603e221265fb2dd745181806f31"
+        const val CREATIVE_DIRECTION = "four-scene diagonal rhythm with authored crop trajectory, staggered cuts and crossfade accents"
+        fun fromTarget(target: LoadedTemplatePackage): MontageProfileDraft {
+            val plan = buildPlan(target.renderPlan)
+            val canonical = "${ID}|${VERSION}|${plan.templateId}|${plan.totalFrames}|${plan.scenes}|${plan.transitions}|${plan.textOverlay}|${plan.visualEffects}"
+            val planHash = sha256(canonical.toByteArray())
+            val manifestHash = MANIFEST_SHA256
+            return MontageProfileDraft(
+                recipe = InternalMontageRecipe(ID, VERSION, MANIFEST_PATH, CREATIVE_DIRECTION),
+                plan = plan,
+                planHash = planHash,
+                manifestHash = manifestHash,
+                sourceForm = target.formSpec,
+                sourcePackageDir = target.packageDir
+            )
+        }
+
+        private fun buildPlan(native: RenderPlan): RenderPlan {
+            val sceneCount = native.scenes.size
+            require(sceneCount == 4) { "La recette interne exige exactement quatre scènes CameraX" }
+            val scenes = native.scenes.mapIndexed { index, scene ->
+                val duration = (scene.endFrameExcluded - scene.startFrame).coerceAtLeast(2)
+                val start = scene.startFrame
+                val first = scene.shots.firstOrNull()
+                val alteredShots = scene.shots.mapIndexed { shotIndex, shot ->
+                    val phase = (index + shotIndex) % 4
+                    val cx = listOf(0.42, 0.58, 0.47, 0.55)[phase]
+                    val cy = listOf(0.44, 0.36, 0.62, 0.50)[phase]
+                    val zoom = listOf(1.04, 1.12, 1.08, 1.16)[phase]
+                    val motion = when (phase) {
+                        0 -> com.vitrinevideo.engine.interpreter.MotionSpec("zoom_in", 1.0, zoom, 0.0, 0.015, 0.0, -0.01)
+                        1 -> com.vitrinevideo.engine.interpreter.MotionSpec("pan_h", zoom, zoom, -0.03, 0.03, 0.0, 0.0)
+                        2 -> com.vitrinevideo.engine.interpreter.MotionSpec("diagonale", 1.02, zoom, -0.02, 0.025, 0.02, -0.02)
+                        else -> com.vitrinevideo.engine.interpreter.MotionSpec("punch", 1.0, zoom, 0.0, 0.0, 0.0, 0.0)
+                    }
+                    val localStart = (duration * shotIndex / scene.shots.size.coerceAtLeast(1)).coerceIn(0, duration - 1)
+                    val localEnd = if (shotIndex == scene.shots.lastIndex) duration
+                    else (duration * (shotIndex + 1) / scene.shots.size.coerceAtLeast(1)).coerceIn(localStart + 1, duration)
+                    shot.copy(
+                        shotId = "${shot.shotId}__${ID.lowercase()}_s${index + 1}_p${shotIndex + 1}",
+                        outStartFrame = start + localStart,
+                        outEndFrameExcluded = start + localEnd,
+                        viewport = com.vitrinevideo.engine.interpreter.ViewportSpec(cx, cy, zoom),
+                        motion = motion,
+                        viewportKeyframes = listOf(
+                            com.vitrinevideo.engine.interpreter.ViewportKeyframe(0.0, cx, cy),
+                            com.vitrinevideo.engine.interpreter.ViewportKeyframe(0.55, (cx + 0.03).coerceIn(0.0, 1.0), (cy - 0.02).coerceIn(0.0, 1.0)),
+                            com.vitrinevideo.engine.interpreter.ViewportKeyframe(1.0, cx, cy)
+                        ),
+                        maxZoom = zoom
+                    )
+                }
+                // A plan without shots is not executable; keep the native shot only as an
+                // inspectable fallback and let package validation reject it before scheduling.
+                scene.copy(
+                    raccordMode = "${scene.raccordMode}|internal_diagonal_rhythm_v1",
+                    shots = if (alteredShots.isNotEmpty()) alteredShots else listOfNotNull(first)
+                )
+            }
+            val existing = native.transitions.mapIndexed { index, transition ->
+                transition.copy(
+                    startFrame = (transition.startFrame + ((index + 1) * 3)).coerceIn(0, native.totalFrames - 1),
+                    durationFrames = transition.durationFrames.coerceAtLeast(2),
+                    type = if (index % 4 == 0) com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE else transition.type,
+                    motifId = "${transition.motifId}__internal_diagonal_rhythm_${index + 1}",
+                    sourceProfile = ID,
+                    sourceVariant = VERSION,
+                    geometryParameters = transition.geometryParameters + listOf(0.33, 0.67)
+                )
+            }
+            val authored = if (existing.isNotEmpty()) existing else listOf(
+                com.vitrinevideo.engine.interpreter.TransitionSpec(
+                    startFrame = native.scenes[1].startFrame,
+                    durationFrames = 8,
+                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
+                    motifId = "${ID.lowercase()}_crossfade_s1_s2",
+                    sourceProfile = ID,
+                    sourceVariant = VERSION,
+                    sourceScene = "S1->S2",
+                    geometryParameters = listOf(0.25, 0.75)
+                ),
+                com.vitrinevideo.engine.interpreter.TransitionSpec(
+                    startFrame = native.scenes[2].startFrame,
+                    durationFrames = 8,
+                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
+                    motifId = "${ID.lowercase()}_crossfade_s2_s3",
+                    sourceProfile = ID,
+                    sourceVariant = VERSION,
+                    sourceScene = "S2->S3",
+                    geometryParameters = listOf(0.35, 0.65)
+                ),
+                com.vitrinevideo.engine.interpreter.TransitionSpec(
+                    startFrame = native.scenes[3].startFrame,
+                    durationFrames = 8,
+                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
+                    motifId = "${ID.lowercase()}_crossfade_s3_s4",
+                    sourceProfile = ID,
+                    sourceVariant = VERSION,
+                    sourceScene = "S3->S4",
+                    geometryParameters = listOf(0.45, 0.55)
+                )
+            )
+            return native.copy(
+                templateId = ID,
+                version = VERSION,
+                statusLabel = "source_controlled_internal_recipe",
+                scenes = scenes,
+                transitions = authored,
+                requiredCapabilities = native.requiredCapabilities + setOf(
+                    com.vitrinevideo.engine.capabilities.CapabilityId.VIDEO_MOTION_CURVE,
+                    com.vitrinevideo.engine.capabilities.CapabilityId.VIDEO_VIEWPORT_TRAJECTORY,
+                    com.vitrinevideo.engine.capabilities.CapabilityId.TRANSITION_CROSSFADE
+                ),
+                sourcePlanJson = "{\"recipe_id\":\"$ID\",\"version\":\"$VERSION\",\"manifest\":\"$MANIFEST_PATH\"}"
+            )
+        }
+
+        private fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+}
+
+data class MontageProfileDraft(
+    val recipe: InternalMontageRecipe,
+    val plan: RenderPlan,
+    val planHash: String,
+    val manifestHash: String,
+    val sourceForm: TemplateFormSpec,
+    val sourcePackageDir: File
+)
 
 data class AdaptedMontageProfile(
     val targetTemplateId: String,
@@ -103,7 +259,7 @@ data class MontageCoverageReport(
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("status", status)
-        put("code", "MONTAGE_ROTATION_12_COVERAGE_BLOCKED")
+        put("code", if (status == "READY") "MONTAGE_ROTATION_12_COVERAGE_READY" else "MONTAGE_ROTATION_12_COVERAGE_BLOCKED")
         put("targetTemplateId", targetTemplateId)
         put("requiredDistinctProfiles", requiredDistinctProfiles)
         put("validProfileCount", validProfileCount)
@@ -128,6 +284,10 @@ data class MontageCoverageReport(
                     put("compatible", row.compatible)
                     put("reasons", JSONArray(row.reasons))
                     put("omittedOptionalBlocks", JSONArray(row.omittedOptionalBlocks))
+                    put("mappedFields", JSONObject(row.mappedFields))
+                    put("sourceCapabilities", JSONArray(row.sourceCapabilities))
+                    put("targetContract", JSONObject(row.targetContract))
+                    row.effectivePlanFingerprint?.let { put("effectivePlanFingerprint", it) }
                 })
             }
         })
@@ -164,7 +324,8 @@ class MontageProfileRegistry private constructor(
     companion object {
         fun fromPackages(
             packages: Collection<LoadedTemplatePackage>,
-            catalogueVersion: String = "mission-b-v17-montage-1"
+            catalogueVersion: String = "mission-b-v17-montage-1",
+            internalRecipe: MontageProfileDraft? = null
         ): MontageProfileRegistry {
             val seenPlanHashes = linkedSetOf<String>()
             val result = packages
@@ -175,15 +336,7 @@ class MontageProfileRegistry private constructor(
                     else sha256(pkg.renderPlan.sourcePlanJson.toByteArray())
                     if (!seenPlanHashes.add(planHash)) return@mapNotNull null
                     val manifestHash = if (pkg.manifestFile.isFile) PreFlightValidator.sha256File(pkg.manifestFile) else ""
-                    val fieldKeys = linkedSetOf<String>().apply {
-                        pkg.renderPlan.textOverlay?.windows?.forEach { window ->
-                            add(window.fieldKey)
-                            window.templateLines.orEmpty().flatMap(::placeholderKeys).forEach(::add)
-                            window.whiteTextTemplate?.let { placeholderKeys(it).forEach(::add) }
-                            window.accentTextTemplate?.let { placeholderKeys(it).forEach(::add) }
-                        }
-                        pkg.renderPlan.textOverlay?.fieldBindings?.values?.flatten()?.forEach(::add)
-                    }
+                    val fieldKeys = referencedFieldKeys(pkg.renderPlan)
                     val fingerprint = sha256(
                         listOf(
                             pkg.templateId,
@@ -193,7 +346,6 @@ class MontageProfileRegistry private constructor(
                             pkg.renderPlan.requiredCapabilities.map { it.wireName }.sorted().joinToString(","),
                             fieldKeys.sorted().joinToString(",")
                         ).joinToString("\u001f").toByteArray()
-                    )
                     MontageProfile(
                         montageProfileId = "montage_${pkg.templateId}_${planHash.take(20)}",
                         sourceStyleTemplateId = pkg.templateId,
@@ -208,6 +360,37 @@ class MontageProfileRegistry private constructor(
                         fingerprint = fingerprint
                     )
                 }
+                .toMutableList()
+
+            internalRecipe?.let { draft ->
+                require(seenPlanHashes.add(draft.planHash)) {
+                    "La recette interne est une copie exacte d'un plan source; elle ne peut pas entrer dans le registre"
+                }
+                val fieldKeys = referencedFieldKeys(draft.plan)
+                val fingerprint = sha256(
+                    listOf(
+                        draft.recipe.recipeId,
+                        draft.recipe.version,
+                        draft.manifestHash,
+                        draft.planHash,
+                        draft.plan.requiredCapabilities.map { it.wireName }.sorted().joinToString(","),
+                        fieldKeys.sorted().joinToString(",")
+                    ).joinToString("\u001f").toByteArray()
+                )
+                result += MontageProfile(
+                    montageProfileId = "montage_${draft.recipe.recipeId.lowercase()}_${draft.planHash.take(20)}",
+                    sourceStyleTemplateId = draft.recipe.recipeId,
+                    sourcePackageVersion = draft.recipe.version,
+                    sourceManifestHash = draft.manifestHash,
+                    sourcePlanHash = draft.planHash,
+                    sourcePlan = draft.plan,
+                    sourceForm = draft.sourceForm,
+                    sourcePackageDir = draft.sourcePackageDir,
+                    requiredCapabilities = draft.plan.requiredCapabilities.map { it.wireName }.toSet() + draft.plan.unknownCapabilities,
+                    referencedFieldKeys = fieldKeys,
+                    fingerprint = fingerprint
+                )
+            }
             require(result.map { it.montageProfileId }.distinct().size == result.size) {
                 "MontageProfileRegistry contient des IDs dupliqués"
             }
@@ -215,6 +398,16 @@ class MontageProfileRegistry private constructor(
                 "MontageProfileRegistry contient des empreintes de recettes dupliquées"
             }
             return MontageProfileRegistry(catalogueVersion, result)
+        }
+
+        private fun referencedFieldKeys(plan: RenderPlan): Set<String> = linkedSetOf<String>().apply {
+            plan.textOverlay?.windows?.forEach { window ->
+                add(window.fieldKey)
+                window.templateLines.orEmpty().flatMap(::placeholderKeys).forEach(::add)
+                window.whiteTextTemplate?.let { placeholderKeys(it).forEach(::add) }
+                window.accentTextTemplate?.let { placeholderKeys(it).forEach(::add) }
+            }
+            plan.textOverlay?.fieldBindings?.values?.flatten()?.forEach(::add)
         }
 
         private fun placeholderKeys(text: String): List<String> =
@@ -252,17 +445,24 @@ object UniversalMontageAdapter {
             reasons += "unsupported capabilities: " +
                 (missingCapabilities.map { it.wireName } + source.sourcePlan.unknownCapabilities).sorted().joinToString(",")
         }
-        if (source.sourcePlan.fps != targetPackage.renderPlan.fps ||
+        // FPS, canvas dimensions, duration and scene bounds are normalized below. They are
+        // differences to report, never automatic incompatibility reasons. Rejecting them here
+        // would make every genuinely reusable donor unavailable to targets with another native
+        // timeline, which is precisely what the universal adapter is designed to solve.
+        val normalizationDiffers = source.sourcePlan.fps != targetPackage.renderPlan.fps ||
             source.sourcePlan.width != targetPackage.renderPlan.width ||
             source.sourcePlan.height != targetPackage.renderPlan.height ||
             source.sourcePlan.totalFrames != targetPackage.renderPlan.totalFrames
-        ) {
-            reasons += "source timeline dimensions/fps/frames do not match the target contract"
-        }
         val sourceSceneIds = source.sourcePlan.scenes.map { it.id }
         val targetSceneIds = targetPackage.renderPlan.scenes.map { it.id }
         if (source.sourcePlan.scenes.size != 4 || targetSceneIds.size != 4) {
             reasons += "the current CameraX contract requires exactly four scenes"
+        }
+        if (source.sourcePlan.scenes.any { it.shots.isEmpty() }) {
+            reasons += "source scene has no executable shots"
+        }
+        if (targetPackage.renderPlan.scenes.any { it.shots.isEmpty() }) {
+            reasons += "target scene has no executable shots"
         }
         // Scene identity belongs to the target capture session. A donor contributes its
         // timing/cut structure by ordinal, never its rushes or scene answers.
@@ -335,10 +535,14 @@ object UniversalMontageAdapter {
         val targetOverlay = adaptedOverlay?.let { overlay ->
             remapOverlayFonts(overlay, targetPackage)
                 ?: run {
+                    // A donor overlay is optional only when its target package can supply a
+                    // real font. No fallback font is synthesized by the adapter.
+                    reasons += "text overlay has no verified target font asset"
                     omitted += "text_overlay_no_target_font"
                     null
                 }
         }
+        if (normalizationDiffers) omitted += "source_timeline_normalized_to_target_contract"
         val adaptedPlan = rebindPlanToTarget(
             sourcePlan = source.sourcePlan,
             targetPlan = targetPackage.renderPlan,
@@ -346,6 +550,7 @@ object UniversalMontageAdapter {
             overlay = targetOverlay
         )
         val compatible = reasons.isEmpty()
+        val effectiveFingerprint = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId)
         val report = CompatibilityReport(
             targetTemplateId = targetTemplateId,
             sourceStyleTemplateId = source.sourceStyleTemplateId,
@@ -353,7 +558,18 @@ object UniversalMontageAdapter {
             adapterId = adapterId,
             compatible = compatible,
             reasons = reasons.distinct(),
-            omittedOptionalBlocks = omitted.distinct()
+            omittedOptionalBlocks = omitted.distinct(),
+            mappedFields = mappedFieldKeys.toSortedMap(),
+            sourceCapabilities = (source.sourcePlan.requiredCapabilities.map { it.wireName } + source.sourcePlan.unknownCapabilities).distinct().sorted(),
+            targetContract = mapOf(
+                "fps" to targetPackage.renderPlan.fps,
+                "width" to targetPackage.renderPlan.width,
+                "height" to targetPackage.renderPlan.height,
+                "totalFrames" to targetPackage.renderPlan.totalFrames,
+                "sceneIds" to targetSceneIds,
+                "sceneCount" to targetSceneIds.size
+            ),
+            effectivePlanFingerprint = effectiveFingerprint
         )
         return AdaptedMontageProfile(
             targetTemplateId = targetTemplateId,
@@ -361,7 +577,8 @@ object UniversalMontageAdapter {
             montageProfileId = source.montageProfileId,
             adapterId = adapterId,
             adaptedPlan = adaptedPlan,
-            compatibilityReport = report
+            compatibilityReport = report,
+            effectivePlanFingerprint = effectiveFingerprint
         )
     }
 
@@ -371,9 +588,8 @@ object UniversalMontageAdapter {
         targetTemplateId: String,
         overlay: com.vitrinevideo.engine.interpreter.TextOverlaySpec?
     ): RenderPlan {
-        // Keep an incompatible candidate inspectable without throwing while constructing the
-        // matrix. A donor with a different scene cardinality can never be scheduled, so its
-        // fallback plan is deliberately the target-native IR and is never added to validProfiles.
+        // A donor with another scene cardinality is inspectable in the pair matrix, but can
+        // never be scheduled. Four ordinal CameraX scenes are a hard boundary of the target.
         if (sourcePlan.scenes.size != targetPlan.scenes.size) {
             return targetPlan.copy(
                 templateId = targetTemplateId,
@@ -383,60 +599,216 @@ object UniversalMontageAdapter {
                 includeCaptureAudio = targetPlan.includeCaptureAudio
             )
         }
+
         val targetScenes = targetPlan.scenes
+        val sourceTotal = sourcePlan.totalFrames.coerceAtLeast(1)
+        val targetTotal = targetPlan.totalFrames.coerceAtLeast(1)
+        fun absoluteFrame(frame: Int): Int =
+            (frame.toDouble() * targetTotal.toDouble() / sourceTotal.toDouble())
+                .roundToInt().coerceIn(0, targetTotal - 1)
+        fun absoluteEnd(frame: Int): Int =
+            (frame.toDouble() * targetTotal.toDouble() / sourceTotal.toDouble())
+                .roundToInt().coerceIn(1, targetTotal)
+
         val scenes = sourcePlan.scenes.mapIndexed { index, sourceScene ->
             val targetScene = targetScenes[index]
-            val sourceShots = sourceScene.shots.sortedBy { it.outStartFrame }
-            val maxSource = sourceShots.maxOfOrNull { it.requiredSourceOutFrameExclusive() } ?: 1
-            val targetCaptureFrames = targetScene.minCaptureDurationUs?.let {
-                (it.toDouble() / 1_000_000.0 * targetPlan.fps).roundToInt()
-            }?.takeIf { it > 0 } ?: maxSource
-            val sourceScale = minOf(1.0, targetCaptureFrames.toDouble() / maxSource.toDouble())
             val sourceDuration = (sourceScene.endFrameExcluded - sourceScene.startFrame).coerceAtLeast(1)
             val targetDuration = (targetScene.endFrameExcluded - targetScene.startFrame).coerceAtLeast(1)
-            val outputScale = targetDuration.toDouble() / sourceDuration.toDouble()
-            val shots = sourceShots.map { shot ->
-                val relativeStart = shot.outStartFrame - sourceScene.startFrame
-                val relativeEnd = shot.outEndFrameExcluded - sourceScene.startFrame
-                val outStart = targetScene.startFrame + (relativeStart * outputScale).roundToInt().coerceIn(0, targetDuration - 1)
-                val outEnd = targetScene.startFrame + (relativeEnd * outputScale).roundToInt().coerceIn(outStart + 1, targetScene.endFrameExcluded)
-                val sourceIn = floor(shot.sourceInFrame * sourceScale).toInt().coerceAtLeast(0)
-                val sourceAvailableOut = maxOf(
-                    floor(shot.sourceOutFrame * sourceScale).toInt(),
-                    sourceIn + 1
-                )
+            val sourceCaptureLimit = sourceScene.shots
+                .maxOfOrNull { it.requiredSourceOutFrameExclusive() }
+                ?.coerceAtLeast(1) ?: sourceDuration
+            val targetCaptureLimit = targetScene.shots
+                .maxOfOrNull { it.requiredSourceOutFrameExclusive() }
+                ?.coerceAtLeast(1) ?: targetDuration
+            val shots = sourceScene.shots.sortedBy { it.outStartFrame }.mapIndexed { shotIndex, shot ->
+                val sourceLocalStart = (shot.outStartFrame - sourceScene.startFrame)
+                    .coerceIn(0, sourceDuration - 1)
+                val sourceLocalEnd = (shot.outEndFrameExcluded - sourceScene.startFrame)
+                    .coerceIn(sourceLocalStart + 1, sourceDuration)
+                val outStart = targetScene.startFrame +
+                    (sourceLocalStart.toDouble() * targetDuration / sourceDuration)
+                        .roundToInt().coerceIn(0, targetDuration - 1)
+                val outEnd = targetScene.startFrame +
+                    (sourceLocalEnd.toDouble() * targetDuration / sourceDuration)
+                        .roundToInt().coerceIn(outStart + 1, targetDuration)
+                val sourceIn = (shot.sourceInFrame.toDouble() * targetCaptureLimit / sourceCaptureLimit)
+                    .floorToInt().coerceAtLeast(0)
+                val sourceOut = (shot.sourceOutFrame.toDouble() * targetCaptureLimit / sourceCaptureLimit)
+                    .let { kotlin.math.ceil(it).toInt() }
+                    .coerceIn(sourceIn + 1, targetCaptureLimit)
                 val outputFrames = (outEnd - outStart).coerceAtLeast(1)
-                val maxPlaybackSpeed = if (outputFrames <= 1) shot.playbackSpeed else {
-                    (sourceAvailableOut - sourceIn - 1).toDouble() / (outputFrames - 1).toDouble()
-                }.coerceAtLeast(0.000001)
-                val playbackSpeed = minOf(shot.playbackSpeed, maxPlaybackSpeed)
-                val sourceOut = (sourceIn + floor((outputFrames - 1) * playbackSpeed).toInt() + 1)
-                    .coerceAtMost(sourceAvailableOut)
-                    .coerceAtLeast(sourceIn + 1)
+                val availableFrames = (sourceOut - sourceIn).coerceAtLeast(1)
+                val maxPlaybackSpeed = if (outputFrames <= 1) shot.playbackSpeed else
+                    ((availableFrames - 1).toDouble() / (outputFrames - 1).toDouble()).coerceAtLeast(0.000001)
+                val playbackSpeed = shot.playbackSpeed.coerceAtMost(maxPlaybackSpeed).coerceAtLeast(0.000001)
+                val requiredOut = sourceIn +
+                    kotlin.math.floor((outputFrames - 1) * playbackSpeed).toInt() + 1
+                val safeOut = requiredOut.coerceIn(sourceIn + 1, targetCaptureLimit)
+                val localGrid = shot.gridLayout?.let { grid ->
+                    grid.copy(cellCuts = grid.cellCuts.map { cut ->
+                        cut.copy(atFrame = absoluteFrame(cut.atFrame))
+                    })
+                }
                 shot.copy(
+                    shotId = "${shot.shotId}__normalized_${targetTemplateId.lowercase()}_s${index + 1}_p${shotIndex + 1}",
                     sceneId = targetScene.id,
                     sourceInFrame = sourceIn,
-                    sourceOutFrame = sourceOut,
+                    sourceOutFrame = safeOut,
                     outStartFrame = outStart,
                     outEndFrameExcluded = outEnd,
-                    playbackSpeed = playbackSpeed
+                    freezeTailFrames = (shot.freezeTailFrames.toDouble() * targetTotal / sourceTotal)
+                        .roundToInt().coerceAtLeast(0),
+                    playbackSpeed = playbackSpeed,
+                    gridLayout = localGrid
                 )
             }
-            targetScene.copy(shots = shots)
+            targetScene.copy(
+                // The target owns scene identity, role, duration and capture minimum. The donor
+                // supplies only the normalized rhythm and executable shot/effect structure.
+                shots = shots
+            )
         }
+
+        val transitions = sourcePlan.transitions.mapNotNull { transition ->
+            val start = absoluteFrame(transition.startFrame)
+            val end = absoluteEnd(transition.startFrame + transition.durationFrames)
+            val duration = (end - start).coerceIn(1, targetTotal - start)
+            transition.copy(
+                startFrame = start,
+                durationFrames = duration,
+                sourceDurationFrames = transition.sourceDurationFrames.takeIf { it > 0 }
+                    ?.let { (it.toDouble() * targetTotal / sourceTotal).roundToInt().coerceAtLeast(1) }
+                    ?: 0,
+                sourceFramesInclusive = transition.sourceFramesInclusive.map(::absoluteFrame)
+            )
+        }
+        val visualEffects = sourcePlan.visualEffects.mapNotNull { effect ->
+            val start = absoluteFrame(effect.startFrame)
+            val end = absoluteEnd(effect.endFrameExcluded).coerceAtLeast(start + 1)
+            if (start >= targetTotal || start >= end) null else effect.copy(
+                startFrame = start,
+                endFrameExcluded = end.coerceAtMost(targetTotal),
+                opacityKeyframes = effect.opacityKeyframes.map { it.copy(frame = absoluteFrame(it.frame)) },
+                alphaKeyframes = effect.alphaKeyframes.map { it.copy(frame = absoluteFrame(it.frame)) }
+            )
+        }
+        val frameStyleCuts = sourcePlan.frameStyleCuts.map { cut ->
+            cut.copy(atFrame = absoluteFrame(cut.atFrame))
+        }
+
         return sourcePlan.copy(
             templateId = targetTemplateId,
             version = targetPlan.version,
+            fps = targetPlan.fps,
+            width = targetPlan.width,
+            height = targetPlan.height,
+            totalFrames = targetPlan.totalFrames,
             scenes = scenes,
-            transitions = sourcePlan.transitions,
-            textOverlay = overlay,
-            sourcePlanJson = sourcePlan.sourcePlanJson,
+            transitions = transitions,
+            textOverlay = normalizeOverlay(overlay, sourcePlan, targetPlan),
             colorMode = targetPlan.colorMode,
             colorGrading = targetPlan.colorGrading,
             audioProfileId = targetPlan.audioProfileId,
-            includeCaptureAudio = targetPlan.includeCaptureAudio
+            requiredCapabilities = sourcePlan.requiredCapabilities,
+            unknownCapabilities = sourcePlan.unknownCapabilities,
+            frameStyleCuts = frameStyleCuts,
+            visualEffects = visualEffects,
+            includeCaptureAudio = targetPlan.includeCaptureAudio,
+            sourcePlanJson = sourcePlan.sourcePlanJson
         )
     }
+
+    private fun normalizeOverlay(
+        overlay: com.vitrinevideo.engine.interpreter.TextOverlaySpec?,
+        sourcePlan: RenderPlan,
+        targetPlan: RenderPlan
+    ): com.vitrinevideo.engine.interpreter.TextOverlaySpec? {
+        if (overlay == null) return null
+        val sx = targetPlan.width.toDouble() / sourcePlan.width.coerceAtLeast(1).toDouble()
+        val sy = targetPlan.height.toDouble() / sourcePlan.height.coerceAtLeast(1).toDouble()
+        val st = targetPlan.totalFrames.toDouble() / sourcePlan.totalFrames.coerceAtLeast(1).toDouble()
+        fun frame(value: Int): Int = (value * st).roundToInt().coerceIn(0, targetPlan.totalFrames)
+        fun style(style: com.vitrinevideo.engine.interpreter.TextStyleSpec): com.vitrinevideo.engine.interpreter.TextStyleSpec =
+            style.copy(
+                fontSizePx = style.fontSizePx * sy,
+                maxWidthPx = style.maxWidthPx * sx,
+                lineSpacingPx = style.lineSpacingPx * sy,
+                twoLineBaseY = style.twoLineBaseY * sy,
+                singleLineBaseY = style.singleLineBaseY * sy,
+                emRefPx = style.emRefPx * sy
+            )
+        fun window(window: com.vitrinevideo.engine.interpreter.TextWindowSpec): com.vitrinevideo.engine.interpreter.TextWindowSpec =
+            window.copy(
+                startFrame = frame(window.startFrame),
+                endFrameExcluded = frame(window.endFrameExcluded).coerceAtLeast(frame(window.startFrame) + 1),
+                customY = window.customY?.times(sy),
+                centerX = window.centerX?.times(sx),
+                maxHeightPx = window.maxHeightPx?.times(sy),
+                leftXPx = window.leftXPx?.times(sx),
+                overrideStyle = window.overrideStyle?.let(::style),
+                beforePriceFontPx = window.beforePriceFontPx?.times(sy),
+                afterPriceFontPx = window.afterPriceFontPx?.times(sy),
+                conditionFontPx = window.conditionFontPx?.times(sy),
+                priceCurrencySizePx = window.priceCurrencySizePx?.times(sy),
+                priceCurrencyGapPx = window.priceCurrencyGapPx * sx
+            )
+        val wave = overlay.wave?.let { waveSpec ->
+            waveSpec.copy(
+                keyframes = waveSpec.keyframes.map { key ->
+                    key.copy(ageRefFrames = key.ageRefFrames * st, dxPx = key.dxPx * sx, dyPx = key.dyPx * sy)
+                },
+                charIntervalRefFrames = waveSpec.charIntervalRefFrames * st,
+                linePauseRefFrames = waveSpec.linePauseRefFrames * st
+            )
+        }
+        val groups = overlay.motionGroups.map { group ->
+            group.copy(
+                startFrame = frame(group.startFrame),
+                revealEndFrame = frame(group.revealEndFrame),
+                endFrameExcluded = frame(group.endFrameExcluded).coerceAtLeast(frame(group.startFrame) + 1),
+                holdThroughFrame = group.holdThroughFrame?.let(::frame),
+                risePx = group.risePx * sy,
+                priceRisePx = group.priceRisePx * sy,
+                scrimTop = group.scrimTop * sy,
+                scrimBottom = group.scrimBottom * sy
+            )
+        }
+        val decorations = overlay.decorations.map { decoration ->
+            decoration.copy(
+                startFrame = frame(decoration.startFrame),
+                endFrameExcluded = frame(decoration.endFrameExcluded).coerceAtLeast(frame(decoration.startFrame) + 1),
+                xPx = decoration.xPx * sx,
+                yPx = decoration.yPx * sy,
+                widthPx = decoration.widthPx * sx,
+                heightPx = decoration.heightPx * sy,
+                cornerRadiusPx = decoration.cornerRadiusPx * sx,
+                colorSwitchFrame = decoration.colorSwitchFrame?.let(::frame)
+            )
+        }
+        return overlay.copy(
+            defaultStyle = style(overlay.defaultStyle),
+            endSectionStyle = overlay.endSectionStyle?.let(::style),
+            endSectionStartFrame = overlay.endSectionStartFrame?.let(::frame),
+            exportBand = overlay.exportBand.copy(
+                topPx = (overlay.exportBand.topPx * sy).roundToInt(),
+                heightPx = (overlay.exportBand.heightPx * sy).roundToInt()
+            ),
+            relief = overlay.relief.copy(
+                shadowDxPx = overlay.relief.shadowDxPx * sx,
+                shadowDyPx = overlay.relief.shadowDyPx * sy,
+                shadowBlurPx = overlay.relief.shadowBlurPx * sy,
+                strokeWidthPx = overlay.relief.strokeWidthPx * sx
+            ),
+            wave = wave,
+            windows = overlay.windows.map(::window),
+            motionGroups = groups,
+            decorations = decorations,
+            variantStartFrames = overlay.variantStartFrames.mapValues { (_, value) -> frame(value) },
+            variantEndFrames = overlay.variantEndFrames.mapValues { (_, value) -> frame(value) }
+        )
+    }
+
+    private fun Double.floorToInt(): Int = kotlin.math.floor(this).toInt()
 
     private fun remapOverlayFonts(
         overlay: com.vitrinevideo.engine.interpreter.TextOverlaySpec,
@@ -521,6 +893,7 @@ class TemplateMontageCompatibilityRegistry(
         responses: Map<String, String>
     ): MontageCoverageReport {
         val nativeSource = profileRegistry.forSourceTemplate(targetPackage.templateId).firstOrNull()
+        val targetSceneIds = targetPackage.renderPlan.scenes.map { it.id }
         val matrix = mutableListOf<CompatibilityReport>()
         val valid = mutableListOf<AdaptedMontageProfile>()
         if (nativeSource == null) {
@@ -536,8 +909,23 @@ class TemplateMontageCompatibilityRegistry(
             adapterId = "native_${targetPackage.templateId}_${targetPackage.version}",
             adaptedPlan = targetPackage.renderPlan,
             compatibilityReport = CompatibilityReport(
-                targetTemplateId, nativeSource.sourceStyleTemplateId, nativeSource.montageProfileId,
-                "native_${targetPackage.templateId}_${targetPackage.version}", true, emptyList()
+                targetTemplateId = targetTemplateId,
+                sourceStyleTemplateId = nativeSource.sourceStyleTemplateId,
+                montageProfileId = nativeSource.montageProfileId,
+                adapterId = "native_${targetPackage.templateId}_${targetPackage.version}",
+                compatible = true,
+                reasons = emptyList(),
+                mappedFields = targetPackage.formSpec.questions.associate { it.key to it.key },
+                sourceCapabilities = targetPackage.renderPlan.requiredCapabilities.map { it.wireName }.sorted(),
+                targetContract = mapOf(
+                    "fps" to targetPackage.renderPlan.fps,
+                    "width" to targetPackage.renderPlan.width,
+                    "height" to targetPackage.renderPlan.height,
+                    "totalFrames" to targetPackage.renderPlan.totalFrames,
+                    "sceneIds" to targetSceneIds,
+                    "sceneCount" to targetSceneIds.size
+                ),
+                effectivePlanFingerprint = EffectivePlanFingerprint.sha256(targetPackage.renderPlan, targetTemplateId)
             )
         )
         valid += native

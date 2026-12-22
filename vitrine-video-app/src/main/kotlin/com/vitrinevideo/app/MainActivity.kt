@@ -1726,8 +1726,9 @@ class MainActivity : AppCompatActivity() {
                     .apply { mkdirs() }
                 val rotationDb = File(activityFilesDir, "vitrine_music_rotation.db")
                 // The coordinator scans only verified real packages. This does not add a UI
-                // choice; it supplies the founder-locked source inventory and lets the engine
-                // return an explicit 12-profile coverage block when the inventory is short.
+                // choice; it supplies the founder-locked source inventory while the engine adds
+                // its separate source-controlled internal recipe and still fails closed if the
+                // effective 12-profile coverage cannot be proven.
                 val rotationPackages = TemplatePackageRepository.ensureAllRotationPackages(applicationContext)
 
                 val engine = VitrineRenderEngine(applicationContext).also { renderEngine = it }
@@ -2378,6 +2379,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestVideoSave() = requestVideoSaveForHost(null)
 
+    private fun rejectHostOutput(hostRequest: HostActionRequest?) {
+        hostRequest?.let { sendHostActionResponse(it, "error") }
+    }
+
+    private fun markAccepted(operationId: String) {
+        refreshFinalCreditLabel()
+        notifyWebEntitlements()
+        recordLocalEvent("output.accepted", operationId)
+    }
+
+    private fun finishOffline(operationId: String) {
+        localTestEntitlements.finishOperation(operationId, success = false)
+    }
+
     private fun requestVideoSaveForHost(hostRequest: HostActionRequest?) {
         if (pendingSaveOperationId != null) {
             hostRequest?.let { sendHostActionResponse(it, "error") }
@@ -2398,27 +2413,10 @@ class MainActivity : AppCompatActivity() {
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
         val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
-        if (reservation.status == "no_credit") {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("no_credit")
-            return
-        }
-        if (reservation.status != "accepted") {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-            return
-        }
-        // Acceptance is the debit boundary. Reflect the new balance before any chooser or
-        // destination is opened; later delivery callbacks are bookkeeping only.
-        refreshFinalCreditLabel()
-        notifyWebEntitlements()
-        recordLocalEvent("output.accepted", operationId)
-        if (!hasValidatedNetwork()) {
-            localTestEntitlements.finishOperation(operationId, success = false)
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("offline")
-            return
-        }
+        if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
+        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
+        markAccepted(operationId)
+        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         pendingSaveOperationId = operationId
         recordLocalEvent("video.save_requested", operationId)
@@ -2556,27 +2554,10 @@ class MainActivity : AppCompatActivity() {
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
         val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
-        if (reservation.status == "no_credit") {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("no_credit")
-            return
-        }
-        if (reservation.status != "accepted") {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-            return
-        }
-        // Acceptance is the debit boundary. Reflect the new balance before any chooser or
-        // destination is opened; later delivery callbacks are bookkeeping only.
-        refreshFinalCreditLabel()
-        notifyWebEntitlements()
-        recordLocalEvent("output.accepted", operationId)
-        if (!hasValidatedNetwork()) {
-            localTestEntitlements.finishOperation(operationId, success = false)
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("offline")
-            return
-        }
+        if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
+        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
+        markAccepted(operationId)
+        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         try {
             val uri = privateContentUri(file) ?: error("Could not create a private share URI")
@@ -2985,6 +2966,12 @@ class MainActivity : AppCompatActivity() {
                 return JSONObject(sessionManager.responses as Map<*, *>).toString()
             }
         }
+
+        /** Form structure only: group/order/late metadata, never merchant answers or donor fields. */
+        @JavascriptInterface
+        fun getTemplateFormJson(): String =
+            loadedPackage?.formSpec?.toDisplayJson()?.toString()
+                ?: JSONObject().put("status", "NOT_READY").toString()
 
         @JavascriptInterface
         fun hasValidatedScene(sceneIndex: Int): Boolean {

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "recipe_id": "INTERNAL-V17-CREATIVE",
+  "version": "1.0.0",
+  "visibility": "engine_internal_only",
+  "manifest": "rotation/internal-v17-creative-1.0.0.json",
+  "target_contract": {
+    "visible_format_unchanged": true,
+    "camera_scene_count": 4,
+    "scene_binding": "ordinal S1->S1, S2->S2, S3->S3, S4->S4",
+    "answers": "target_form_only",
+    "captures": "target_session_only"
+  },
+  "creative_direction": "four-scene diagonal rhythm with authored crop trajectory, staggered cuts and crossfade accents",
+  "authored_operations": [
+    "per-shot crop centre and zoom trajectory",
+    "scene-local rhythm recalculation",
+    "source-frame and output-frame normalization",
+    "crossfade accents at authored scene boundaries",
+    "target-package font and asset remapping"
+  ],
+  "required_capabilities": [
+    "video.motion_curve",
+    "video.viewport_trajectory",
+    "transition.crossfade"
+  ],
+  "anti_alias_contract": {
+    "not_a_visible_format": true,
+    "not_a_metadata_only_variant": true,
+    "not_a_list_order_variant": true,
+    "must_have_distinct_effective_fingerprint": true
+  }
+}

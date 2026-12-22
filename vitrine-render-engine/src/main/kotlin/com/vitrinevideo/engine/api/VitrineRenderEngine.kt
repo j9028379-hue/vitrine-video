@@ -25,6 +25,7 @@ import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageException
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.rotation.AndroidRotationStateStore
+import com.vitrinevideo.engine.rotation.InternalMontageRecipe
 import com.vitrinevideo.engine.rotation.MontageProfileRegistry
 import com.vitrinevideo.engine.rotation.MusicCatalogueRegistry
 import com.vitrinevideo.engine.rotation.RenderRotationCoordinator
@@ -247,15 +248,21 @@ class VitrineRenderEngine(
                 includeCaptureVoice = true
             )
 
-            // Package renders use the founder-locked combined coordinator. With the current
-            // inventory this intentionally returns MONTAGE_ROTATION_12_COVERAGE_BLOCKED instead
-            // of silently repeating the native plan.
+            // Package renders use the founder-locked combined coordinator. It fails closed if
+            // the source-controlled montage or global music coverage is not actually eligible;
+            // it never repeats a native plan or silently falls back to a package-local track.
             if (targetPackage != null && rotationPackages.isNotEmpty()) {
                 val globalCatalog = GlobalMusicCatalog.load(
                     context,
                     GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
                 )
-                val profileRegistry = MontageProfileRegistry.fromPackages(rotationPackages)
+                // The internal recipe is generated from this real target plan with its
+                // source-controlled manifest/version. It is not a visible format and never
+                // imports another merchant's captures or answers.
+                val profileRegistry = MontageProfileRegistry.fromPackages(
+                    packages = rotationPackages,
+                    internalRecipe = InternalMontageRecipe.fromTarget(targetPackage)
+                )
                 val compatibility = TemplateMontageCompatibilityRegistry(profileRegistry)
                 val musicRegistry = MusicCatalogueRegistry(globalCatalog)
                 val store = AndroidRotationStateStore(context, request.rotationDbFile)
@@ -263,7 +270,7 @@ class VitrineRenderEngine(
                 val targetTemplateId = request.targetTemplateId.ifBlank { targetPackage.templateId }
                 val requestId = request.requestId.ifBlank { UUID.randomUUID().toString() }
                 val creationId = request.creationId.ifBlank { request.sessionId }
-                val assignment = rotationCoordinator.reserve(
+                var assignment = rotationCoordinator.reserve(
                     targetTemplateId = targetTemplateId,
                     targetPackage = targetPackage,
                     creationId = creationId,
@@ -271,6 +278,8 @@ class VitrineRenderEngine(
                     responses = request.responses,
                     requiredDurationSec = nativePlan.durationSec
                 )
+                // Keep the pending assignment visible to the failure cleanup even if global
+                // music materialization rejects every alternative before a plan is built.
                 rotationAssignment = assignment
                 val takeIds = request.fourValidatedTakeIds.ifEmpty {
                     request.captures.map { it.sessionId + ":" + it.sceneId + ":" + it.expectedSha256.take(16) }
@@ -278,6 +287,30 @@ class VitrineRenderEngine(
                 require(takeIds.size == 4 && takeIds.distinct().size == 4) {
                     "Le RenderJob doit porter exactement quatre prises validées distinctes"
                 }
+                selectedTrackNumber = assignment.music.catalogueNumber
+                selectedTrackCredit = assignment.music.credit
+                selectedMusicTrackFile = File(workDir, "global_music")
+                val fallbackRoot = GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
+                val (usedVersion, _, materialized) = globalCatalog.materializeWithAlternatives(
+                    context = context,
+                    track = assignment.music.track,
+                    versions = assignment.music.eligibleVersions,
+                    workDir = selectedMusicTrackFile,
+                    requiredDurationSec = nativePlan.durationSec,
+                    fallbackAssetRoot = fallbackRoot
+                )
+                if (!usedVersion.sha256.equals(assignment.music.version.sha256, ignoreCase = true)) {
+                    // The stable song reservation remains unchanged; only the verified audio
+                    // version metadata is replaced by the successful alternative of that song.
+                    assignment = assignment.copy(
+                        music = assignment.music.copy(
+                            assetSha256 = usedVersion.sha256,
+                            sourceTemplateId = usedVersion.sourceTemplate,
+                            version = usedVersion
+                        )
+                    )
+                }
+                rotationAssignment = assignment
                 val metadata = assignment.toMetadata(takeIds, audioProfile?.id)
                 plan = assignment.effectivePlan.copy(rotationMetadata = metadata)
                 effectiveRequest = request.copy(
@@ -299,18 +332,6 @@ class VitrineRenderEngine(
                     musicRotationReservationId = metadata.musicRotationReservationId,
                     rotationMetadata = metadata,
                     preparsedPlan = plan
-                )
-                selectedTrackNumber = assignment.music.catalogueNumber
-                selectedTrackCredit = assignment.music.credit
-                selectedMusicTrackFile = File(workDir, "global_music")
-                val fallbackRoot = GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
-                val (_, materialized) = globalCatalog.materialize(
-                    context = context,
-                    track = assignment.music.track,
-                    version = assignment.music.version,
-                    workDir = selectedMusicTrackFile,
-                    requiredDurationSec = plan.durationSec,
-                    fallbackAssetRoot = fallbackRoot
                 )
                 selectedMusicTrackFile = materialized
             }

@@ -5,7 +5,7 @@ import com.vitrinevideo.engine.interpreter.AudioProfileSpec
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import java.security.MessageDigest
 
-/** One exact global-catalog version selected by a target package's approved audio profile. */
+/** One exact global-catalog version selected by the founder-approved universal pool. */
 data class MusicTrackSelection(
     /** One stable song identity; audio versions are alternatives below, never extra slots. */
     val musicTrackId: String,
@@ -43,9 +43,10 @@ class MusicPoolBlockedException(val report: MusicEligibilityReport) : IllegalSta
 }
 
 /**
- * Builds a target-specific pool by intersecting the real package approval profile with the
- * real global catalogue by content hash. A source-template label alone is never treated as
- * proof of compatibility; the package's approved track hash must match the catalog version.
+ * Builds the same founder-approved global pool for every target. Package-local four-track
+ * profiles remain useful for their package's native audio defaults, but they are not allowed to
+ * shrink the universal rotation pool: every declared global source is materialized and checked
+ * by GlobalMusicCatalog before the Media3 decode stage.
  */
 class MusicCatalogueRegistry(
     private val globalCatalog: GlobalMusicCatalog,
@@ -55,60 +56,68 @@ class MusicCatalogueRegistry(
         targetTemplateId: String,
         targetPackage: LoadedTemplatePackage,
         requiredDurationSec: Double
-    ): MusicEligibilityReport {
-        val profile = targetPackage.audioProfile
-        if (profile == null) {
-            return MusicEligibilityReport(
-                targetTemplateId, catalogueVersion, emptyList(),
-                mapOf("audio_profile" to "target package has no parsed approved audio profile")
-            )
-        }
-        return eligiblePool(targetTemplateId, targetPackage.templateId, profile, requiredDurationSec)
-    }
+    ): MusicEligibilityReport = eligiblePool(
+        targetTemplateId = targetTemplateId,
+        sourcePackageTemplateId = targetPackage.templateId,
+        profile = targetPackage.audioProfile,
+        requiredDurationSec = requiredDurationSec
+    )
 
+    /**
+     * `profile` is retained in the overload for callers that already have a parsed package,
+     * but it is intentionally not an intersection filter. The approved global catalogue is the
+     * policy boundary; package-local four-track declarations cannot make the other licensed,
+     * integrated songs disappear from a target's pool.
+     */
     fun eligiblePool(
         targetTemplateId: String,
         sourcePackageTemplateId: String,
-        profile: AudioProfileSpec,
+        profile: AudioProfileSpec?,
         requiredDurationSec: Double
     ): MusicEligibilityReport {
-        val approvedByHash = profile.tracks
-            .filter { it.number in profile.approvedNumbers && it.sha256.isNotBlank() }
-            .associateBy { it.sha256.lowercase() }
+        require(requiredDurationSec.isFinite() && requiredDurationSec > 0.0) {
+            "Durée vidéo requise invalide pour le pool musical: $requiredDurationSec"
+        }
         val excluded = linkedMapOf<String, String>()
         val candidates = mutableListOf<MusicTrackSelection>()
         for (track in globalCatalog.tracks.sortedBy { it.number }) {
-            val approvedVersions = track.versions.mapNotNull { version ->
-                approvedByHash[version.sha256.lowercase()]?.let { approved -> version to approved }
-            }
-            if (approvedVersions.isEmpty()) continue
-            if (track.license.isBlank()) {
-                excluded[track.stableId] = "licence absente pour toutes les versions approuvées"
+            if (track.license.isBlank() ||
+                (!track.license.startsWith("http") && !track.license.contains("Pixabay", ignoreCase = true))) {
+                excluded[track.stableId] = "licence globale absente ou non exploitable"
                 continue
             }
-            val playable = approvedVersions
-                .filter { (version, _) -> version.playableDurationSec + 0.001 >= requiredDurationSec }
-                .sortedBy { it.first.sha256 }
-            if (playable.isEmpty()) {
-                excluded[track.stableId] = "aucune version approuvée n'a la durée jouable requise"
+            if (track.credit.isBlank()) {
+                excluded[track.stableId] = "crédit/attribution global absent"
                 continue
             }
-            // One rotation row per stableTrackId. The first hash is the deterministic
-            // materialization choice; all other hashes remain explicit alternatives and are
-            // included in the pool fingerprint without becoming extra song slots.
-            val selected = playable.first()
+            val declaredVersions = track.versions
+                .filter { version ->
+                    version.sha256.matches(Regex("[0-9a-f]{64}")) &&
+                        version.sourceTemplate.isNotBlank() &&
+                        version.source.getString("kind") in setOf("package_asset", "vault") &&
+                        version.playableDurationSec + 0.001 >= requiredDurationSec
+                }
+                .sortedBy { it.sha256 }
+            if (declaredVersions.isEmpty()) {
+                excluded[track.stableId] = "aucune version globale déclarée, jouable et assez longue"
+                continue
+            }
+            // One rotation row per stableTrackId. The selected version is deterministic; all
+            // other eligible hashes remain alternatives for the same song and are tried by the
+            // materializer if the primary source fails integrity or decode.
+            val selected = declaredVersions.first()
             candidates += MusicTrackSelection(
                 musicTrackId = track.stableId,
                 catalogueNumber = track.number,
                 title = track.title,
                 credit = track.credit,
                 licenceId = track.license,
-                assetSha256 = selected.first.sha256,
-                sourceTemplateId = selected.first.sourceTemplate,
+                assetSha256 = selected.sha256,
+                sourceTemplateId = selected.sourceTemplate,
                 track = track,
-                version = selected.first,
-                approvedTrackNumber = selected.second.number,
-                eligibleVersions = playable.map { it.first },
+                version = selected,
+                approvedTrackNumber = track.number,
+                eligibleVersions = declaredVersions,
                 key = track.stableId
             )
         }
@@ -116,9 +125,9 @@ class MusicCatalogueRegistry(
         require(stableIds.size == stableIds.distinct().size) {
             "Le pool musical contient plusieurs slots pour le même stableTrackId"
         }
-        val ordered = candidates.sortedBy { it.catalogueNumber }
+        val ordered = candidates.sortedWith(compareBy<MusicTrackSelection> { it.catalogueNumber }.thenBy { it.stableTrackId })
         if (ordered.isEmpty() && excluded.isEmpty()) {
-            excluded["intersection"] = "aucune piste approuvée ne possède une version du catalogue global"
+            excluded["global_catalogue"] = "catalogue global vide après contrôles d'intégrité déclaratifs"
         }
         return MusicEligibilityReport(targetTemplateId, catalogueVersion, ordered, excluded)
     }

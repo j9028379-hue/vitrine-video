@@ -5,20 +5,103 @@ import org.json.JSONObject
 
 class TemplateFormValidationException(val code: String, message: String) : IllegalArgumentException(message)
 
+data class TemplateFormVisibilityCondition(
+    val key: String,
+    val operator: String,
+    val value: String? = null,
+    val values: Set<String> = emptySet()
+)
+
+data class TemplateFormGroup(
+    val id: String,
+    val label: String,
+    val order: Int,
+    val displayPhase: String = "main",
+    val late: Boolean = false,
+    val questionKeys: List<String> = emptyList(),
+    val visibilityConditions: List<TemplateFormVisibilityCondition> = emptyList()
+)
+
 data class TemplateFormQuestion(
     val key: String,
     val prompt: String,
     val example: String,
     val required: Boolean,
-    val valueType: String
+    val valueType: String,
+    val groupId: String? = null,
+    val groupLabel: String? = null,
+    val groupOrder: Int? = null,
+    val displayPhase: String = "main",
+    val late: Boolean = false,
+    val visibilityConditions: List<TemplateFormVisibilityCondition> = emptyList()
 )
 
 data class TemplateFormSpec(
     val title: String,
-    val questions: List<TemplateFormQuestion>
+    val questions: List<TemplateFormQuestion>,
+    /** Ordered groups retained from the source JSON; questions are not flattened semantically. */
+    val groups: List<TemplateFormGroup> = emptyList()
 ) {
     fun keys(): Set<String> = questions.map { it.key }.toSet()
     fun requiredKeys(): Set<String> = questions.filter { it.required }.map { it.key }.toSet()
+    fun orderedQuestionsForDisplay(): List<TemplateFormQuestion> = questions.sortedWith(
+        compareBy<TemplateFormQuestion> { it.groupOrder ?: Int.MAX_VALUE }
+            .thenBy { it.late || it.displayPhase.lowercase() in setOf("late", "end", "final", "last") }
+            .thenBy { questions.indexOf(it) }
+    )
+
+    /** Stable bridge payload for the WebView; it carries display metadata, never donor answers. */
+    fun toDisplayJson(): JSONObject = JSONObject().apply {
+        put("title", title)
+        put("questions", JSONArray().apply {
+            questions.forEach { question ->
+                put(JSONObject().apply {
+                    put("key", question.key)
+                    put("prompt", question.prompt)
+                    put("example", question.example)
+                    put("required", question.required)
+                    put("valueType", question.valueType)
+                    question.groupId?.let { put("groupId", it) }
+                    question.groupLabel?.let { put("groupLabel", it) }
+                    question.groupOrder?.let { put("groupOrder", it) }
+                    put("displayPhase", question.displayPhase)
+                    put("late", question.late)
+                    put("visibilityConditions", JSONArray().apply {
+                        question.visibilityConditions.forEach { condition ->
+                            put(JSONObject().apply {
+                                put("key", condition.key)
+                                put("operator", condition.operator)
+                                condition.value?.let { put("value", it) }
+                                put("values", JSONArray(condition.values.toList()))
+                            })
+                        }
+                    })
+                })
+            }
+        })
+        put("groups", JSONArray().apply {
+            groups.forEach { group ->
+                put(JSONObject().apply {
+                    put("id", group.id)
+                    put("label", group.label)
+                    put("order", group.order)
+                    put("displayPhase", group.displayPhase)
+                    put("late", group.late)
+                    put("questionKeys", JSONArray(group.questionKeys))
+                    put("visibilityConditions", JSONArray().apply {
+                        group.visibilityConditions.forEach { condition ->
+                            put(JSONObject().apply {
+                                put("key", condition.key)
+                                put("operator", condition.operator)
+                                condition.value?.let { put("value", it) }
+                                put("values", JSONArray(condition.values.toList()))
+                            })
+                        }
+                    })
+                })
+            }
+        })
+    }
 }
 
 /**
@@ -57,78 +140,231 @@ object TemplateFormParser {
 
     fun parseQuestions(rawJson: String): TemplateFormSpec {
         val trimmed = rawJson.trimStart()
-        if (trimmed.startsWith("[")) {
-            val groups = JSONArray(rawJson)
-            val questions = mutableListOf<TemplateFormQuestion>()
-            for (i in 0 until groups.length()) {
-                val group = groups.getJSONObject(i)
-                val prompt = group.optString("question", "")
-                val fields = group.optJSONArray("champs") ?: continue
-                for (j in 0 until fields.length()) {
-                    val field = fields.getJSONObject(j)
-                    val key = field.optString("cle", "").trim()
-                    if (key.isEmpty()) throw TemplateFormValidationException("FORM_INVALID_KEY", "Clé vide à l'index $i/$j de form/questions.json")
-                    questions += TemplateFormQuestion(
-                        key = key, prompt = prompt.ifBlank { field.optString("libelle", key) },
-                        example = field.optString("exemple", ""),
-                        required = field.optBoolean("obligatoire", true),
-                        valueType = field.optString("type", "texte")
+        val questionRows = mutableListOf<TemplateFormQuestion>()
+        val groups = linkedMapOf<String, MutableGroup>()
+
+        fun addGroup(group: MutableGroup) {
+            groups.putIfAbsent(group.id, group)
+        }
+        fun groupFor(id: String?, label: String?, order: Int, phase: String, late: Boolean, conditions: List<TemplateFormVisibilityCondition>): MutableGroup? {
+            val cleanId = id?.trim().takeIf { !it.isNullOrBlank() } ?: return null
+            val existing = groups[cleanId]
+            if (existing != null) {
+                if (existing.label.isBlank() && !label.isNullOrBlank()) existing.label = label
+                existing.order = minOf(existing.order, order)
+                existing.displayPhase = phase.ifBlank { existing.displayPhase }
+                existing.late = existing.late || late
+                if (conditions.isNotEmpty()) existing.visibilityConditions = conditions
+                return existing
+            }
+            return MutableGroup(cleanId, label.orEmpty(), order, phase.ifBlank { "main" }, late, conditions).also(::addGroup)
+        }
+        fun addQuestion(
+            field: JSONObject,
+            prompt: String,
+            defaultGroup: MutableGroup?,
+            index: Int,
+            keyName: String,
+            exampleName: String,
+            requiredName: String,
+            typeName: String
+        ) {
+            val key = field.optString(keyName,
+                field.optString("cle", field.optString("key", field.optString("name", "")))
+            ).trim()
+            if (key.isEmpty()) throw TemplateFormValidationException("FORM_INVALID_KEY", "Clé vide à l'index $index de form/questions.json")
+            val metadata = displayMetadata(field, defaultGroup, index)
+            val group = groupFor(
+                metadata.groupId,
+                metadata.groupLabel,
+                metadata.groupOrder,
+                metadata.displayPhase,
+                metadata.late,
+                metadata.visibilityConditions
+            ) ?: defaultGroup
+            val question = TemplateFormQuestion(
+                key = key,
+                prompt = prompt.ifBlank { field.optString("libelle", field.optString("label", key)) },
+                example = field.optString(exampleName, field.optString("exemple", field.optString("example", ""))),
+                required = field.optBoolean(requiredName, field.optBoolean("obligatoire", field.optBoolean("required", true))),
+                valueType = field.optString(typeName, field.optString("type", "texte")),
+                groupId = group?.id,
+                groupLabel = group?.label,
+                groupOrder = group?.order,
+                displayPhase = metadata.displayPhase,
+                late = metadata.late,
+                visibilityConditions = metadata.visibilityConditions
+            )
+            questionRows += question
+            group?.questionKeys?.add(key)
+        }
+
+        when {
+            trimmed.startsWith("[") -> {
+                val rows = JSONArray(rawJson)
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONObject(i)
+                    val order = row.optInt("numero", i + 1)
+                    val prompt = row.optString("question", row.optString("title", ""))
+                    val metadata = displayMetadata(row, null, order - 1)
+                    val group = groupFor(
+                        metadata.groupId ?: "group-$order",
+                        metadata.groupLabel ?: prompt,
+                        order,
+                        metadata.displayPhase,
+                        metadata.late || order == rows.length() || prompt.contains("termine", ignoreCase = true),
+                        metadata.visibilityConditions
                     )
+                    val fields = row.optJSONArray("champs") ?: row.optJSONArray("fields") ?: JSONArray()
+                    for (j in 0 until fields.length()) {
+                        addQuestion(fields.getJSONObject(j), prompt, group, j, "cle", "exemple", "obligatoire", "type")
+                    }
                 }
             }
-            if (questions.isEmpty()) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans form/questions.json")
-            return TemplateFormSpec("Formulaire gabarit", questions)
-        }
-        val root = JSONObject(rawJson)
-        val title = root.optString("titre", root.optString("title", "")).ifBlank { "Formulaire gabarit" }
-        root.optJSONArray("fields")?.let { fields ->
-            if (fields.length() == 0) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans fields")
-            val questions = (0 until fields.length()).map { index ->
-                val field = fields.getJSONObject(index)
-                val key = field.optString("id", "").trim()
-                if (key.isEmpty()) throw TemplateFormValidationException("FORM_INVALID_KEY", "Identifiant vide dans fields[$index]")
-                TemplateFormQuestion(
-                    key = key,
-                    prompt = field.optString("question", key),
-                    example = field.optString("example", ""),
-                    required = field.optBoolean("required", true),
-                    valueType = field.optString("type", "text")
-                )
+            else -> {
+                val root = JSONObject(rawJson)
+                val title = root.optString("titre", root.optString("title", "")).ifBlank { "Formulaire gabarit" }
+                val rootGroups = root.optJSONArray("groups") ?: root.optJSONArray("groupes")
+                if (rootGroups != null) {
+                    for (i in 0 until rootGroups.length()) {
+                        val groupJson = rootGroups.getJSONObject(i)
+                        val groupMeta = displayMetadata(groupJson, null, i)
+                        val group = groupFor(
+                            groupMeta.groupId ?: groupJson.optString("id", "group-${i + 1}"),
+                            groupMeta.groupLabel ?: groupJson.optString("label", groupJson.optString("titre", "")),
+                            groupJson.optInt("order", i + 1),
+                            groupMeta.displayPhase,
+                            groupMeta.late,
+                            groupMeta.visibilityConditions
+                        )
+                        val fields = groupJson.optJSONArray("fields") ?: groupJson.optJSONArray("champs") ?: groupJson.optJSONArray("questions") ?: JSONArray()
+                        for (j in 0 until fields.length()) {
+                            val field = fields.getJSONObject(j)
+                            addQuestion(field, field.optString("question", field.optString("label", "")), group, j, "id", "example", "required", "type")
+                        }
+                    }
+                }
+                root.optJSONArray("fields")?.let { fields ->
+                    if (fields.length() == 0) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans fields")
+                    for (i in 0 until fields.length()) {
+                        val field = fields.getJSONObject(i)
+                        addQuestion(field, field.optString("question", field.optString("label", "")), null, i, "id", "example", "required", "type")
+                    }
+                }
+                if (questionRows.isEmpty() && !root.has("champs") && !root.has("questions")) {
+                    val keys = root.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        val value = root.opt(key)
+                        if (value is String) {
+                            questionRows += TemplateFormQuestion(key, value, "", true, "texte")
+                        }
+                    }
+                }
+                if (questionRows.isEmpty()) {
+                    val arr = root.optJSONArray("champs") ?: root.optJSONArray("questions")
+                        ?: throw TemplateFormValidationException("FORM_MISSING_QUESTIONS", "Tableau 'champs'/'questions' absent de form/questions.json")
+                    if (arr.length() == 0) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans form/questions.json")
+                    for (i in 0 until arr.length()) {
+                        val q = arr.getJSONObject(i)
+                        addQuestion(q, q.optString("question", q.optString("label", "")), null, i, "cle", "exemple", "obligatoire", "type")
+                    }
+                }
+                return TemplateFormSpec(title, questionRows, finalizeGroups(groups))
             }
-            return TemplateFormSpec(title, questions)
         }
-        if (!root.has("champs") && !root.has("questions")) {
-            val questions = mutableListOf<TemplateFormQuestion>()
-            val keys = root.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                val value = root.opt(key)
-                if (value is String) questions += TemplateFormQuestion(key, value, "", true, "texte")
-            }
-            if (questions.isEmpty()) throw TemplateFormValidationException("FORM_MISSING_QUESTIONS", "Aucune question valide dans form/questions.json")
-            return TemplateFormSpec(title, questions)
-        }
-        val arr = root.optJSONArray("champs") ?: root.optJSONArray("questions")
-            ?: throw TemplateFormValidationException("FORM_MISSING_QUESTIONS", "Tableau 'champs'/'questions' absent de form/questions.json")
-        if (arr.length() == 0) {
-            throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans form/questions.json")
-        }
-        val questions = (0 until arr.length()).map { idx ->
-            val q = arr.getJSONObject(idx)
-            val key = q.optString("cle", "").trim()
-            if (key.isEmpty()) {
-                throw TemplateFormValidationException("FORM_INVALID_KEY", "Clé vide à l'index $idx de form/questions.json")
-            }
-            TemplateFormQuestion(
+        if (questionRows.isEmpty()) throw TemplateFormValidationException("FORM_EMPTY_QUESTIONS", "Aucune question définie dans form/questions.json")
+        return TemplateFormSpec(
+            title = "Formulaire gabarit",
+            questions = questionRows,
+            groups = finalizeGroups(groups)
+        )
+    }
+
+    private data class MutableGroup(
+        val id: String,
+        var label: String,
+        var order: Int,
+        var displayPhase: String,
+        var late: Boolean,
+        var visibilityConditions: List<TemplateFormVisibilityCondition>,
+        val questionKeys: MutableList<String> = mutableListOf()
+    )
+
+    private data class DisplayMetadata(
+        val groupId: String?,
+        val groupLabel: String?,
+        val groupOrder: Int,
+        val displayPhase: String,
+        val late: Boolean,
+        val visibilityConditions: List<TemplateFormVisibilityCondition>
+    )
+
+    private fun displayMetadata(field: JSONObject, inherited: MutableGroup?, index: Int): DisplayMetadata {
+        val groupObj = field.optJSONObject("group") ?: field.optJSONObject("groupe")
+        val groupId = field.optString("group_id", field.optString("groupe_id", ""))
+            .ifBlank { groupObj?.optString("id", "") }
+            .ifBlank { inherited?.id }
+        val groupLabel = field.optString("group_label", field.optString("groupe_label", ""))
+            .ifBlank { groupObj?.optString("label", "") }
+            .ifBlank { inherited?.label.orEmpty() }
+        val groupOrder = field.optInt("group_order", field.optInt("groupe_order", inherited?.order ?: index + 1))
+        val phase = field.optString("display_phase", field.optString("phase", ""))
+            .ifBlank { field.optString("affichage", "") }
+            .ifBlank { groupObj?.optString("display_phase", "") }
+            .ifBlank { inherited?.displayPhase ?: "main" }
+        val late = field.optBoolean("late", field.optBoolean("tardif", false)) ||
+            field.optBoolean("late_display", false) ||
+            field.optString("position", "").lowercase() in setOf("late", "end", "final", "last") ||
+            phase.lowercase() in setOf("late", "end", "final", "last") || inherited?.late == true
+        return DisplayMetadata(
+            groupId = groupId.ifBlank { null },
+            groupLabel = groupLabel.ifBlank { null },
+            groupOrder = groupOrder,
+            displayPhase = phase.ifBlank { if (late) "late" else "main" },
+            late = late,
+            visibilityConditions = parseVisibilityConditions(field)
+                .ifEmpty { inherited?.visibilityConditions.orEmpty() }
+        )
+    }
+
+    private fun parseVisibilityConditions(field: JSONObject): List<TemplateFormVisibilityCondition> {
+        val raw: Any? = field.opt("visibility")
+            .takeUnless { it == JSONObject.NULL }
+            ?: field.opt("conditions").takeUnless { it == JSONObject.NULL }
+            ?: field.opt("visible_if").takeUnless { it == JSONObject.NULL }
+        if (raw == null) return emptyList()
+        fun one(obj: JSONObject): TemplateFormVisibilityCondition? {
+            val key = obj.optString("key", obj.optString("field", obj.optString("cle", ""))).trim()
+            if (key.isBlank()) return null
+            val values = obj.optJSONArray("one_of")?.let { arr -> (0 until arr.length()).map { arr.getString(it) }.toSet() }.orEmpty()
+            return TemplateFormVisibilityCondition(
                 key = key,
-                prompt = q.optString("question", key),
-                example = q.optString("exemple", ""),
-                required = q.optBoolean("obligatoire", true),
-                valueType = q.optString("type", "texte")
+                operator = obj.optString("operator", obj.optString("op", if (values.isNotEmpty()) "one_of" else "non_blank")),
+                value = obj.optString("value", "").ifBlank { null },
+                values = values
             )
         }
-        return TemplateFormSpec(title = title, questions = questions)
+        return when (raw) {
+            is JSONObject -> listOfNotNull(one(raw))
+            is JSONArray -> (0 until raw.length()).mapNotNull { raw.optJSONObject(it)?.let(::one) }
+            is String -> listOf(TemplateFormVisibilityCondition(raw, "non_blank"))
+            else -> emptyList()
+        }
     }
+
+    private fun finalizeGroups(groups: Map<String, MutableGroup>): List<TemplateFormGroup> =
+        groups.values.sortedBy { it.order }.map {
+            TemplateFormGroup(
+                id = it.id,
+                label = it.label,
+                order = it.order,
+                displayPhase = it.displayPhase,
+                late = it.late,
+                questionKeys = it.questionKeys.toList(),
+                visibilityConditions = it.visibilityConditions
+            )
+        }
 
     fun parseRenderJobSchema(rawJson: String): RenderJobSchemaConstraints {
         val root = JSONObject(rawJson)
