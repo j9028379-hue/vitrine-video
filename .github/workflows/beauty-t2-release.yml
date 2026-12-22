@@ -73,7 +73,23 @@ jobs:
         run: ./gradlew :vitrine-video-app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Assemble Release APK
-        run: ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          mkdir -p ci-final
+          ./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace --info 2>&1 | tee ci-final/gradle-release.log
+
+      - name: Report Release build failure details
+        if: failure()
+        run: |
+          set -euo pipefail
+          if [ -f ci-final/gradle-release.log ]; then
+            echo '### Gradle Release build failure details' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 160 ci-final/gradle-release.log >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(FAILURE:|\\* What went wrong:|Execution failed for task|Could not |e: |.*: error:|Caused by:|\\* Exception is:)' ci-final/gradle-release.log | tail -n 50 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\\r//g')
+              echo "::error title=Gradle Release failure::$safe"
+            done
+          fi
 
       - name: Sign, verify and audit the APK
         run: |
@@ -153,6 +169,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the standalone Beauté T4 Release candidate and audits
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-video-beaute-t4-release-candidate
