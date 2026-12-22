@@ -25,7 +25,7 @@
     "static_source_inspection_allowed": true,
     "non_build_static_checks_allowed": true,
     "status": "SOURCE_REMEDIATION_APPLIED_WITHOUT_RUNTIME_OR_BUILD_PROOF",
-    "reason": "Les transitions, contrats de formulaire et surfaces de chargement sont raccordés statiquement; couverture montage, validation runtime/device et build restent ouverts."
+    "reason": "La remédiation source ferme maintenant la preuve statique 12 positions, la cardinalité stricte 30/31 et l’évaluation runtime des conditions dans le flux WebView/native; la compilation, Media3/device et process death restent volontairement non exécutés."
   },
   "completed_work": [
     {
@@ -209,21 +209,21 @@
   "blockers": [
     {
       "id": "B-MONTAGE-12",
-      "status": "BLOCKED_WITH_EVIDENCE",
-      "description": "L’inventaire réel contient onze plans distincts; la directive exige douze profils compatibles par cible et interdit la duplication artificielle.",
-      "evidence": "11 distinct raw profiles and 0 target with 12 proven."
+      "status": "STATIC_SOURCE_CLOSED_RUNTIME_PENDING",
+      "description": "La recette engine-only part du target RenderPlan réel et fournit 11 positions distinctes à côté du slot natif pour chacune des 20 cibles.",
+      "evidence": "coverage_matrix.json + ROTATION_12_POSITION_STATIC_EVIDENCE.json; no Android execution."
     },
     {
       "id": "B-MUSIC-RUNTIME",
-      "status": "INCOMPLETE",
-      "description": "Le catalogue 30/31 est présent et le code de pool existe, mais décodage Media3, durée/licence effective, mix et reprise process death ne sont pas exécutés.",
-      "evidence": "Static inventory only."
+      "status": "STATIC_CONTRACT_CLOSED_RUNTIME_PENDING",
+      "description": "Le pool global impose désormais exactement 30 stableTrackId et 31 versions; le décodage PCM, mix Media3 et reprise Android restent à exécuter.",
+      "evidence": "global-catalog.json + MusicCatalogueRegistry.kt + static evidence."
     },
     {
       "id": "B-QUESTION-CONTRACT",
-      "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
-      "description": "Commerce T4 fin est optionnel et Beauty T1 porte exactement quatre clés; les changements source/package sont appliqués, sans preuve Android/runtime.",
-      "evidence": "package_inventory.json, questionnaire_inventory.json, QUESTIONNAIRE_ADAPTER_MAP.json et vérifications statiques; aucun build/test Android."
+      "status": "STATIC_REMEDIATED_BROWSER_PROVEN_NATIVE_GATE_ADDED",
+      "description": "Beauty B1 reste à quatre réponses et les conditions sont évaluées dans le parser/job gate et le bridge WebView.",
+      "evidence": "QUESTIONNAIRE_ADAPTER_MAP.json + tools/test_v17_visibility_contract.js PASS; Android pending."
     },
     {
       "id": "B-ANDROID-PROOF",
@@ -278,5 +278,6 @@
       "action": "Maintenir le workflow Android et Gradle non exécutés jusqu’à AUTORISATION_COMPILATION explicite."
     }
   ],
-  "status": "PREBUILD_GATE_INCOMPLETE"
+  "status": "PREBUILD_GATE_INCOMPLETE_PENDING_FINAL_EVIDENCE",
+  "latest_static_evidence": "docs/checkpoints/MISSION_B_V17/ROTATION_12_POSITION_STATIC_EVIDENCE.json"
 }

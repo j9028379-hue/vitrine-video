@@ -6,10 +6,11 @@
   "authority": "ENGINEERING_WORKING_TREE",
   "repository": {
     "branch": "arena/dd66abee-vitrine-video",
-    "base_commit": "a60fac29629f40a9685f1bb3cfe02597462c15d3",
+    "base_commit": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
     "working_tree_status": "IMPLEMENTED_NOT_COMPILED",
     "build_authorized": false,
-    "implementation_ready": false
+    "implementation_ready": false,
+    "audited_commit": "6c52869911666f926cbda88153b5e90f7d166292"
   },
   "montage": {
     "required_distinct_profiles": 12,
@@ -18,23 +19,33 @@
       "recipe_id": "INTERNAL-V17-CREATIVE",
       "version": "1.0.0",
       "manifest": "vitrine-render-engine/src/main/assets/rotation/internal-v17-creative-1.0.0.json",
-      "manifest_sha256": "f73ab9b061e8ab758850fb7a0b71a52272aba603e221265fb2dd745181806f31",
+      "manifest_sha256": "a020f15d11dfa37275a654c59cb5c41c1966d7a0dac5749a9724d5f7a601f027",
       "visibility": "engine_internal_only",
       "effective_ir_operations": [
-        "per-shot crop centre and zoom trajectory",
-        "scene-local rhythm recalculation",
-        "source-frame and output-frame normalization",
-        "crossfade accents",
-        "target-package font and asset remapping"
+        "position-specific shotId marker",
+        "position-specific crop centre and zoom trajectory",
+        "position-specific motion family",
+        "position-specific viewport keyframes",
+        "target-owned scene bounds, shot source ranges, transitions, effects and overlays"
       ],
-      "runtime_coverage_status": "NOT_PROVEN_WITHOUT_COMPILATION_OR_EXECUTION"
+      "runtime_coverage_status": "NOT_PROVEN_WITHOUT_COMPILATION_OR_EXECUTION",
+      "static_coverage_status": "20 targets x 12 distinct inspectable positions"
     },
     "reports": [
       "mappedFields",
       "sourceCapabilities",
       "targetContract",
       "effectivePlanFingerprint"
-    ]
+    ],
+    "coverage_proof": {
+      "status": "READY_STATIC_SOURCE_CONTRACT",
+      "targets": 20,
+      "positions_per_target": 12,
+      "native_slot": 1,
+      "internal_positions": 11,
+      "evidence": "docs/checkpoints/MISSION_B_V17/ROTATION_12_POSITION_STATIC_EVIDENCE.json",
+      "matrix": "docs/checkpoints/MISSION_B_V17/coverage_matrix.json"
+    }
   },
   "music": {
     "catalog": "vitrine-video-app/src/main/assets/music/global-catalog.json",
@@ -56,7 +67,12 @@
   "form_contract": {
     "parser": "groups, question order, display phase, late flag and visibility conditions retained",
     "bridge": "getTemplateFormJson exposes structure-only metadata; merchant answers and donor values are excluded",
-    "runtime_status": "NOT_PROVEN_WITHOUT_COMPILATION_OR_EXECUTION"
+    "runtime_status": "NATIVE_JOB_AND_BROWSER_EVALUATORS_SOURCE_REMEDIATED",
+    "visibility_evaluation": {
+      "native": "TemplateFormSpec.evaluateVisibility + TemplateJobAssembler.validateResponses",
+      "bridge": "evaluateNativeFormVisibility + validateNativeFormAnswers",
+      "browser_test": "tools/test_v17_visibility_contract.js"
+    }
   },
   "static_evidence": {
     "package_zip_count": 11,
@@ -64,13 +80,17 @@
     "javascript_syntax_check": "PASS",
     "source_contract_audit": "PASS",
     "gradle_or_android_build": "NOT_RUN_BY_POLICY",
-    "apk_or_device_runtime": "NOT_AVAILABLE"
+    "apk_or_device_runtime": "NOT_AVAILABLE",
+    "coverage_matrix": "READY_STATIC_SOURCE_CONTRACT",
+    "rotation_evidence": "PASS",
+    "visibility_browser_test": "PASS",
+    "strict_music_cardinality": "PASS (30 songs / 31 versions)"
   },
   "gate": {
     "state": "PREBUILD_GATE_INCOMPLETE",
     "next_authorization": "AUTORISATION_COMPILATION=true and run_android_build=true",
     "do_not_claim": [
-      "12 runtime-compatible profiles",
+      "12 Android-runtime-compatible profiles before build/runtime execution",
       "Android compilation",
       "APK installation",
       "Media3/CameraX device success"

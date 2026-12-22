@@ -1,0 +1,32 @@
+{
+  "document_id": "MISSION_B_V17_STATIC_EVIDENCE",
+  "version": "1.0.0",
+  "calibration_date": "2026-11-25",
+  "status": "STATIC_SOURCE_CONTRACT_READY",
+  "coverage_matrix": "docs/checkpoints/MISSION_B_V17/coverage_matrix.json",
+  "montage_profile_inventory": "docs/checkpoints/MISSION_B_V17/montage_profile_inventory.json",
+  "music": {
+    "catalogue": "vitrine-video-app/src/main/assets/music/global-catalog.json",
+    "catalogue_sha256": "68e059fae3512a9e68ab20e74b45a076c0642551bae0e6dba97669981c086953",
+    "songs": 30,
+    "audio_versions": 31,
+    "all_declared_versions_have_source_license_credit_sha_duration": true,
+    "pcm_decode_runtime": "PENDING_ANDROID_BUILD_AND_RUNTIME_EVIDENCE"
+  },
+  "form_visibility": {
+    "native_evaluator": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormSpec.evaluateVisibility",
+    "native_job_gate": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.validateResponses",
+    "bridge_evaluator": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js:evaluateNativeFormVisibility",
+    "browser_proof": "tools/test_v17_visibility_contract.js",
+    "conditions_are_runtime_evaluated": true
+  },
+  "protected_assets": {
+    "package_zip_count": 11,
+    "zip_bytes_verified_against_committed_inventory": true,
+    "package_zips_modified_by_generator": false
+  },
+  "remaining_non_static_proof": [
+    "Gradle/JVM/Android build is intentionally not executed before AUTORISATION_COMPILATION=true and run_android_build=true.",
+    "Media3 PCM decode, APK installation, device rendering and process-death recovery remain unclaimed."
+  ]
+}

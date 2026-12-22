@@ -24,7 +24,9 @@ data class MontageProfile(
     val sourcePackageDir: File,
     val requiredCapabilities: Set<String>,
     val referencedFieldKeys: Set<String>,
-    val fingerprint: String
+    val fingerprint: String,
+    /** Engine-only recipe position; null for a verified package-native profile. */
+    val recipePosition: Int? = null
 )
 
 data class CompatibilityReport(
@@ -42,7 +44,9 @@ data class CompatibilityReport(
     /** Target output contract retained after timeline normalization. */
     val targetContract: Map<String, Any> = emptyMap(),
     /** Fingerprint of the effective IR consumed by Media3, when adaptation completed. */
-    val effectivePlanFingerprint: String? = null
+    val effectivePlanFingerprint: String? = null,
+    /** Engine-only authored position; null for package-native and donor rows. */
+    val recipePosition: Int? = null
 ) {
     val status: String get() = if (compatible) "COMPATIBLE" else "INCOMPATIBLE"
 }
@@ -50,134 +54,115 @@ data class CompatibilityReport(
 /**
  * A founder-approved internal recipe is source-controlled and versioned, but is not a visible
  * merchant format. It deliberately starts from a real target RenderPlan and applies authored
- * timing, crop, motion and transition changes before adaptation. That makes it a real IR recipe
- * rather than a package alias, metadata-only duplicate, or list-order trick.
+ * crop, motion and viewport trajectory changes while retaining target-owned structural timing,
+ * transitions, effects and overlays. That makes it a real IR recipe rather than a package alias,
+ * metadata-only duplicate, or list-order trick.
  */
 data class InternalMontageRecipe(
     val recipeId: String,
     val version: String,
     val manifestPath: String,
-    val creativeDirection: String
+    val creativeDirection: String,
+    /** One of the authored engine-only positions; package-native slot 1 stays separate. */
+    val position: Int
 ) {
     companion object {
         const val ID = "INTERNAL-V17-CREATIVE"
         const val VERSION = "1.0.0"
         const val MANIFEST_PATH = "rotation/internal-v17-creative-1.0.0.json"
         /** SHA-256 of the checked-in source-controlled manifest at [MANIFEST_PATH]. */
-        const val MANIFEST_SHA256 = "f73ab9b061e8ab758850fb7a0b71a52272aba603e221265fb2dd745181806f31"
-        const val CREATIVE_DIRECTION = "four-scene diagonal rhythm with authored crop trajectory, staggered cuts and crossfade accents"
-        fun fromTarget(target: LoadedTemplatePackage): MontageProfileDraft {
-            val plan = buildPlan(target.renderPlan)
-            val canonical = "${ID}|${VERSION}|${plan.templateId}|${plan.totalFrames}|${plan.scenes}|${plan.transitions}|${plan.textOverlay}|${plan.visualEffects}"
-            val planHash = sha256(canonical.toByteArray())
-            val manifestHash = MANIFEST_SHA256
-            return MontageProfileDraft(
-                recipe = InternalMontageRecipe(ID, VERSION, MANIFEST_PATH, CREATIVE_DIRECTION),
-                plan = plan,
-                planHash = planHash,
-                manifestHash = manifestHash,
-                sourceForm = target.formSpec,
-                sourcePackageDir = target.packageDir
-            )
+        const val MANIFEST_SHA256 = "a020f15d11dfa37275a654c59cb5c41c1966d7a0dac5749a9724d5f7a601f027"
+        const val TOTAL_POSITION_COUNT = 12
+        /** Slot 1 is the verified target-native RenderPlan; these are slots 2..12. */
+        const val INTERNAL_POSITION_COUNT = TOTAL_POSITION_COUNT - 1
+        const val INTERNAL_FIRST_POSITION = 2
+        const val INTERNAL_LAST_POSITION = TOTAL_POSITION_COUNT
+        const val CREATIVE_DIRECTION = "four-scene diagonal rhythm with authored crop trajectories and target-owned cuts"
+
+        fun fromTarget(target: LoadedTemplatePackage): MontageProfileDraft =
+            fromTargetVariants(target).first()
+
+        /**
+         * Builds the eleven engine-only positions needed beside the target-native slot. Every
+         * position starts from the same verified target RenderPlan and changes only authored
+         * shot viewport/motion parameters; scene bounds, source ranges, transitions, effects,
+         * overlays, captures and merchant answers remain target-owned.
+         */
+        fun fromTargetVariants(target: LoadedTemplatePackage): List<MontageProfileDraft> {
+            require(target.renderPlan.scenes.size == 4) {
+                "La recette interne exige exactement quatre scènes CameraX"
+            }
+            require(target.renderPlan.scenes.all { it.shots.isNotEmpty() }) {
+                "La recette interne refuse une scène cible sans shot exécutable"
+            }
+            return (INTERNAL_FIRST_POSITION..INTERNAL_LAST_POSITION).map { position ->
+                val plan = buildPlan(target.renderPlan, position)
+                val canonical = "${ID}|${VERSION}|$position|${plan.templateId}|${plan.fps}|${plan.width}|${plan.height}|" +
+                    "${plan.totalFrames}|${plan.scenes}|${plan.transitions}|${plan.textOverlay}|${plan.visualEffects}"
+                MontageProfileDraft(
+                    recipe = InternalMontageRecipe(ID, VERSION, MANIFEST_PATH, CREATIVE_DIRECTION, position),
+                    plan = plan,
+                    planHash = sha256(canonical.toByteArray()),
+                    manifestHash = MANIFEST_SHA256,
+                    sourceForm = target.formSpec,
+                    sourcePackageDir = target.packageDir
+                )
+            }
         }
 
-        private fun buildPlan(native: RenderPlan): RenderPlan {
-            val sceneCount = native.scenes.size
-            require(sceneCount == 4) { "La recette interne exige exactement quatre scènes CameraX" }
-            val scenes = native.scenes.mapIndexed { index, scene ->
-                val duration = (scene.endFrameExcluded - scene.startFrame).coerceAtLeast(2)
-                val start = scene.startFrame
-                val first = scene.shots.firstOrNull()
+        private fun buildPlan(native: RenderPlan, position: Int): RenderPlan {
+            require(position in INTERNAL_FIRST_POSITION..INTERNAL_LAST_POSITION)
+            val variantIndex = position - INTERNAL_FIRST_POSITION
+            val phaseOffset = variantIndex % 4
+            val trajectoryFamily = variantIndex / 4
+            val xDrift = listOf(-0.025, 0.0, 0.025)[trajectoryFamily]
+            val yDrift = listOf(0.02, -0.015, 0.0)[trajectoryFamily]
+            val centreXs = listOf(0.42, 0.58, 0.47, 0.55)
+            val centreYs = listOf(0.44, 0.36, 0.62, 0.50)
+            val zooms = listOf(1.04, 1.12, 1.08, 1.16)
+            val scenes = native.scenes.mapIndexed { sceneIndex, scene ->
                 val alteredShots = scene.shots.mapIndexed { shotIndex, shot ->
-                    val phase = (index + shotIndex) % 4
-                    val cx = listOf(0.42, 0.58, 0.47, 0.55)[phase]
-                    val cy = listOf(0.44, 0.36, 0.62, 0.50)[phase]
-                    val zoom = listOf(1.04, 1.12, 1.08, 1.16)[phase]
+                    val phase = (sceneIndex + shotIndex + phaseOffset) % 4
+                    val cx = (centreXs[phase] + xDrift * (if (shotIndex % 2 == 0) 1 else -1)).coerceIn(0.18, 0.82)
+                    val cy = (centreYs[phase] + yDrift * (if (sceneIndex % 2 == 0) 1 else -1)).coerceIn(0.18, 0.82)
+                    val zoom = (zooms[phase] + trajectoryFamily * 0.01).coerceAtMost(1.20)
                     val motion = when (phase) {
                         0 -> com.vitrinevideo.engine.interpreter.MotionSpec("zoom_in", 1.0, zoom, 0.0, 0.015, 0.0, -0.01)
                         1 -> com.vitrinevideo.engine.interpreter.MotionSpec("pan_h", zoom, zoom, -0.03, 0.03, 0.0, 0.0)
                         2 -> com.vitrinevideo.engine.interpreter.MotionSpec("diagonale", 1.02, zoom, -0.02, 0.025, 0.02, -0.02)
                         else -> com.vitrinevideo.engine.interpreter.MotionSpec("punch", 1.0, zoom, 0.0, 0.0, 0.0, 0.0)
                     }
-                    val localStart = (duration * shotIndex / scene.shots.size.coerceAtLeast(1)).coerceIn(0, duration - 1)
-                    val localEnd = if (shotIndex == scene.shots.lastIndex) duration
-                    else (duration * (shotIndex + 1) / scene.shots.size.coerceAtLeast(1)).coerceIn(localStart + 1, duration)
                     shot.copy(
-                        shotId = "${shot.shotId}__${ID.lowercase()}_s${index + 1}_p${shotIndex + 1}",
-                        outStartFrame = start + localStart,
-                        outEndFrameExcluded = start + localEnd,
+                        shotId = "${shot.shotId}__${ID.lowercase()}_v${position}_s${sceneIndex + 1}_p${shotIndex + 1}",
                         viewport = com.vitrinevideo.engine.interpreter.ViewportSpec(cx, cy, zoom),
                         motion = motion,
                         viewportKeyframes = listOf(
                             com.vitrinevideo.engine.interpreter.ViewportKeyframe(0.0, cx, cy),
-                            com.vitrinevideo.engine.interpreter.ViewportKeyframe(0.55, (cx + 0.03).coerceIn(0.0, 1.0), (cy - 0.02).coerceIn(0.0, 1.0)),
+                            com.vitrinevideo.engine.interpreter.ViewportKeyframe(
+                                0.5 + trajectoryFamily * 0.04,
+                                (cx + if (phase % 2 == 0) 0.03 else -0.03).coerceIn(0.0, 1.0),
+                                (cy + if (phase % 2 == 0) -0.02 else 0.02).coerceIn(0.0, 1.0)
+                            ),
                             com.vitrinevideo.engine.interpreter.ViewportKeyframe(1.0, cx, cy)
                         ),
                         maxZoom = zoom
                     )
                 }
-                // A plan without shots is not executable; keep the native shot only as an
-                // inspectable fallback and let package validation reject it before scheduling.
-                scene.copy(
-                    raccordMode = "${scene.raccordMode}|internal_diagonal_rhythm_v1",
-                    shots = if (alteredShots.isNotEmpty()) alteredShots else listOfNotNull(first)
-                )
+                // Do not invent a shot, move a target boundary, or create a transition. The
+                // target RenderPlan owns all structural timing and the recipe only authors crop.
+                scene.copy(shots = alteredShots)
             }
-            val existing = native.transitions.mapIndexed { index, transition ->
-                transition.copy(
-                    startFrame = (transition.startFrame + ((index + 1) * 3)).coerceIn(0, native.totalFrames - 1),
-                    durationFrames = transition.durationFrames.coerceAtLeast(2),
-                    type = if (index % 4 == 0) com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE else transition.type,
-                    motifId = "${transition.motifId}__internal_diagonal_rhythm_${index + 1}",
-                    sourceProfile = ID,
-                    sourceVariant = VERSION,
-                    geometryParameters = transition.geometryParameters + listOf(0.33, 0.67)
-                )
-            }
-            val authored = if (existing.isNotEmpty()) existing else listOf(
-                com.vitrinevideo.engine.interpreter.TransitionSpec(
-                    startFrame = native.scenes[1].startFrame,
-                    durationFrames = 8,
-                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
-                    motifId = "${ID.lowercase()}_crossfade_s1_s2",
-                    sourceProfile = ID,
-                    sourceVariant = VERSION,
-                    sourceScene = "S1->S2",
-                    geometryParameters = listOf(0.25, 0.75)
-                ),
-                com.vitrinevideo.engine.interpreter.TransitionSpec(
-                    startFrame = native.scenes[2].startFrame,
-                    durationFrames = 8,
-                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
-                    motifId = "${ID.lowercase()}_crossfade_s2_s3",
-                    sourceProfile = ID,
-                    sourceVariant = VERSION,
-                    sourceScene = "S2->S3",
-                    geometryParameters = listOf(0.35, 0.65)
-                ),
-                com.vitrinevideo.engine.interpreter.TransitionSpec(
-                    startFrame = native.scenes[3].startFrame,
-                    durationFrames = 8,
-                    type = com.vitrinevideo.engine.interpreter.TransitionType.CROSSFADE,
-                    motifId = "${ID.lowercase()}_crossfade_s3_s4",
-                    sourceProfile = ID,
-                    sourceVariant = VERSION,
-                    sourceScene = "S3->S4",
-                    geometryParameters = listOf(0.45, 0.55)
-                )
-            )
             return native.copy(
                 templateId = ID,
                 version = VERSION,
-                statusLabel = "source_controlled_internal_recipe",
+                statusLabel = "source_controlled_internal_recipe_position_$position",
                 scenes = scenes,
-                transitions = authored,
+                transitions = native.transitions,
                 requiredCapabilities = native.requiredCapabilities + setOf(
                     com.vitrinevideo.engine.capabilities.CapabilityId.VIDEO_MOTION_CURVE,
-                    com.vitrinevideo.engine.capabilities.CapabilityId.VIDEO_VIEWPORT_TRAJECTORY,
-                    com.vitrinevideo.engine.capabilities.CapabilityId.TRANSITION_CROSSFADE
+                    com.vitrinevideo.engine.capabilities.CapabilityId.VIDEO_VIEWPORT_TRAJECTORY
                 ),
-                sourcePlanJson = "{\"recipe_id\":\"$ID\",\"version\":\"$VERSION\",\"manifest\":\"$MANIFEST_PATH\"}"
+                sourcePlanJson = "{\"recipe_id\":\"$ID\",\"version\":\"$VERSION\",\"position\":$position,\"manifest\":\"$MANIFEST_PATH\"}"
             )
         }
 
@@ -203,7 +188,9 @@ data class AdaptedMontageProfile(
     val adaptedPlan: RenderPlan,
     val compatibilityReport: CompatibilityReport,
     /** Hash of the effective target plan, not merely the donor package identity. */
-    val effectivePlanFingerprint: String = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId)
+    val effectivePlanFingerprint: String = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId),
+    /** Non-null only for an engine-only authored recipe position. */
+    val recipePosition: Int? = null
 )
 
 /** Deterministic fingerprint of the effective IR consumed by Media3. */
@@ -269,6 +256,10 @@ data class MontageCoverageReport(
                     put("montageProfileId", profile.montageProfileId)
                     put("sourceStyleTemplateId", profile.sourceStyleTemplateId)
                     put("adapterId", profile.adapterId)
+                    profile.recipePosition?.let {
+                        put("engineOnlyRecipeId", InternalMontageRecipe.ID)
+                        put("recipePosition", it)
+                    }
                     put("effectivePlanFingerprint", profile.effectivePlanFingerprint)
                 })
             }
@@ -287,6 +278,10 @@ data class MontageCoverageReport(
                     put("mappedFields", JSONObject(row.mappedFields))
                     put("sourceCapabilities", JSONArray(row.sourceCapabilities))
                     put("targetContract", JSONObject(row.targetContract))
+                    row.recipePosition?.let {
+                        put("engineOnlyRecipeId", InternalMontageRecipe.ID)
+                        put("recipePosition", it)
+                    }
                     row.effectivePlanFingerprint?.let { put("effectivePlanFingerprint", it) }
                 })
             }
@@ -325,7 +320,8 @@ class MontageProfileRegistry private constructor(
         fun fromPackages(
             packages: Collection<LoadedTemplatePackage>,
             catalogueVersion: String = "mission-b-v17-montage-1",
-            internalRecipe: MontageProfileDraft? = null
+            internalRecipe: MontageProfileDraft? = null,
+            internalRecipes: Collection<MontageProfileDraft> = emptyList()
         ): MontageProfileRegistry {
             val seenPlanHashes = linkedSetOf<String>()
             val result = packages
@@ -362,15 +358,20 @@ class MontageProfileRegistry private constructor(
                 }
                 .toMutableList()
 
-            internalRecipe?.let { draft ->
+            val internalDrafts = buildList {
+                internalRecipe?.let(::add)
+                addAll(internalRecipes)
+            }
+            internalDrafts.forEach { draft ->
                 require(seenPlanHashes.add(draft.planHash)) {
-                    "La recette interne est une copie exacte d'un plan source; elle ne peut pas entrer dans le registre"
+                    "La recette interne est une copie exacte d'un plan source ou un doublon de position"
                 }
                 val fieldKeys = referencedFieldKeys(draft.plan)
                 val fingerprint = sha256(
                     listOf(
                         draft.recipe.recipeId,
                         draft.recipe.version,
+                        draft.recipe.position.toString(),
                         draft.manifestHash,
                         draft.planHash,
                         draft.plan.requiredCapabilities.map { it.wireName }.sorted().joinToString(","),
@@ -378,7 +379,7 @@ class MontageProfileRegistry private constructor(
                     ).joinToString("\u001f").toByteArray()
                 )
                 result += MontageProfile(
-                    montageProfileId = "montage_${draft.recipe.recipeId.lowercase()}_${draft.planHash.take(20)}",
+                    montageProfileId = "montage_${draft.recipe.recipeId.lowercase()}_v${draft.recipe.position}_${draft.planHash.take(20)}",
                     sourceStyleTemplateId = draft.recipe.recipeId,
                     sourcePackageVersion = draft.recipe.version,
                     sourceManifestHash = draft.manifestHash,
@@ -388,7 +389,8 @@ class MontageProfileRegistry private constructor(
                     sourcePackageDir = draft.sourcePackageDir,
                     requiredCapabilities = draft.plan.requiredCapabilities.map { it.wireName }.toSet() + draft.plan.unknownCapabilities,
                     referencedFieldKeys = fieldKeys,
-                    fingerprint = fingerprint
+                    fingerprint = fingerprint,
+                    recipePosition = draft.recipe.position
                 )
             }
             require(result.map { it.montageProfileId }.distinct().size == result.size) {
@@ -569,7 +571,8 @@ object UniversalMontageAdapter {
                 "sceneIds" to targetSceneIds,
                 "sceneCount" to targetSceneIds.size
             ),
-            effectivePlanFingerprint = effectiveFingerprint
+            effectivePlanFingerprint = effectiveFingerprint,
+            recipePosition = source.recipePosition
         )
         return AdaptedMontageProfile(
             targetTemplateId = targetTemplateId,
@@ -578,7 +581,8 @@ object UniversalMontageAdapter {
             adapterId = adapterId,
             adaptedPlan = adaptedPlan,
             compatibilityReport = report,
-            effectivePlanFingerprint = effectiveFingerprint
+            effectivePlanFingerprint = effectiveFingerprint,
+            recipePosition = source.recipePosition
         )
     }
 
@@ -930,7 +934,15 @@ class TemplateMontageCompatibilityRegistry(
         )
         valid += native
         matrix += native.compatibilityReport
-        for (source in profileRegistry.profiles) {
+        // Reserve the eleven authored engine-only positions before optional donor proofs. This
+        // keeps the scheduled twelve slots exactly native + INTERNAL-V17-CREATIVE positions;
+        // donor rows remain inspectable in the matrix and can never displace the founder recipe.
+        val candidateSources = profileRegistry.profiles.sortedWith(
+            compareBy<MontageProfile> { it.recipePosition == null }
+                .thenBy { it.recipePosition ?: Int.MAX_VALUE }
+                .thenBy { it.montageProfileId }
+        )
+        for (source in candidateSources) {
             if (source.montageProfileId == nativeSource.montageProfileId) continue
             val adapted = UniversalMontageAdapter.adapt(targetTemplateId, targetPackage, responses, source)
             matrix += adapted.compatibilityReport
@@ -939,10 +951,13 @@ class TemplateMontageCompatibilityRegistry(
             }
         }
         val distinctValid = valid.distinctBy { it.effectivePlanFingerprint }
+        // The durable rotation has exactly the founder-required number of positions. Extra
+        // compatible donor proofs remain in the matrix for inspection but never create slots.
+        val selected = distinctValid.take(requiredDistinctProfiles)
         return MontageCoverageReport(
             targetTemplateId = targetTemplateId,
             requiredDistinctProfiles = requiredDistinctProfiles,
-            validProfiles = distinctValid,
+            validProfiles = selected,
             matrix = matrix,
             status = if (distinctValid.size >= requiredDistinctProfiles) "READY" else "MONTAGE_ROTATION_12_COVERAGE_BLOCKED"
         )

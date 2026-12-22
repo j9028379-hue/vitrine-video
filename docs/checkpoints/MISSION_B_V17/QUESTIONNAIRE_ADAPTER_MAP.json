@@ -1,13 +1,13 @@
 {
   "document_id": "MISSION_B_V17_QUESTIONNAIRE_ADAPTER_MAP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "date": "2026-11-25",
   "language": "fr",
   "authority": "FOUNDER_LOCKED",
   "decision": {
-    "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
+    "status": "STATIC_REMEDIATED_BROWSER_PROVEN_NATIVE_GATE_ADDED",
     "build_authorized": false,
-    "reason": "Mapper conservateur; Beauty T1 est aligné sur les quatre clés du package et Commerce T4 conserve fin optionnel. La preuve Android/runtime reste absente."
+    "reason": "Le contrat Beauty B1 reste exactement salon, ville, contact, prix (3 obligatoires + prix optionnel); groupes, ordre, phases tardives et conditions sont évalués dans le moteur natif et le bridge."
   },
   "forms_by_package": [
     {
@@ -2352,7 +2352,7 @@
     "required_missing": "incompatible; no fake value",
     "donor_questions": "never imported",
     "target_output": "preserved",
-    "groups_conditions": "parser retains key/prompt/example/required/type only"
+    "groups_conditions": "preserved_and_evaluated_by_TemplateFormSpec_evaluateVisibility_and_bridge_evaluateNativeFormVisibility"
   },
   "known_divergences": [],
   "resolved_contract_decisions": [
@@ -2366,5 +2366,30 @@
       "status": "STATIC_REMEDIATED",
       "detail": "Beauty T1 expose exactement salon, ville, contact, prix; service/produit/demonstration ne sont pas générés."
     }
-  ]
+  ],
+  "visibility_evaluation": {
+    "native_parser": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+    "native_job_gate": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+    "bridge": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+    "browser_test": "tools/test_v17_visibility_contract.js",
+    "status": "PASS_NON_ANDROID_BROWSER_SOURCE_PROOF"
+  },
+  "beauty_b1_locked_contract": {
+    "keys": [
+      "salon",
+      "ville",
+      "contact",
+      "prix"
+    ],
+    "required": [
+      "salon",
+      "ville",
+      "contact"
+    ],
+    "optional": [
+      "prix"
+    ],
+    "specialty_is_context_only": true,
+    "additional_question_allowed": false
+  }
 }

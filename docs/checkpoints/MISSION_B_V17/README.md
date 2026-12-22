@@ -27,38 +27,28 @@
 
 ## Couverture montage
 
-Le seul profil actuellement prouvé par package est le plan natif extrait et hashé. Aucun profil donneur n’est marqué compatible tant qu’un adaptateur n’a pas validé scènes, réponses, assets, fenêtres, transitions, effets et capacités. Le résultat mesuré est donc `MONTAGE_ROTATION_12_COVERAGE_BLOCKED`, avec la matrice complète dans `coverage_matrix.json`; aucun doublon n’est utilisé pour atteindre 12.
+La matrice est maintenant régénérée dans `coverage_matrix.json` et `ROTATION_12_POSITION_STATIC_EVIDENCE.json` : **20 cibles × 12 positions** au niveau du contrat source statique. La position 1 est le `RenderPlan` natif du package cible; les positions 2 à 12 sont les onze positions de la recette engine-only versionnée `INTERNAL-V17-CREATIVE@1.0.0`.
 
-| targetTemplateId | package natif | profils valides prouvés | statut |
-|---|---|---:|---|
-| `COMMERCE-T1` | `COMMERCE-T1` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `COMMERCE-T2` | `COMMERCE-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `COMMERCE-T3` | `COMMERCE-T3` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `COMMERCE-T4` | `COMMERCE-T4` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `RESTAURATION-T1` | `RESTAURATION-T1` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `RESTAURATION-T2` | `RESTAURATION-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `RESTAURATION-T3` | `RESTAURATION-T3` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `RESTAURATION-T5` | `RESTAURATION-T5` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-T1-ADAPTE` | `BEAUTE-T1-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-T2` | `BEAUTE-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-T4-ADAPTE` | `BEAUTE-T4-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUR-T1` | `BEAUTE-T1-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUSE-T1` | `BEAUTE-T1-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-ESTHETICIENNE-T1` | `BEAUTE-T1-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUR-T2` | `BEAUTE-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUSE-T2` | `BEAUTE-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-ESTHETICIENNE-T2` | `BEAUTE-T2` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUR-T4` | `BEAUTE-T4-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-COIFFEUSE-T4` | `BEAUTE-T4-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
-| `BEAUTE-ESTHETICIENNE-T4` | `BEAUTE-T4-ADAPTE` | 1 | `MONTAGE_ROTATION_12_COVERAGE_BLOCKED` |
+Chaque position interne part du vrai `targetPackage.renderPlan`, modifie uniquement `shotId`, viewport, motion et `viewportKeyframes`, puis conserve les bornes de scènes, fenêtres source/sortie, transitions, effets, overlays, captures et réponses de la cible. Aucun ZIP marchand n’est réécrit, aucune réponse/capture donneuse n’est importée et l’identifiant interne n’est pas un format visible.
+
+| couverture | valeur |
+|---|---:|
+| cibles visibles | 20 |
+| positions planifiées par cible | 12 |
+| position native | 1 |
+| positions `INTERNAL-V17-CREATIVE` | 11 |
+| plans package réels hashés | 11 |
+| statut source | `READY` / `STATIC_SOURCE_CONTRACT` |
+
+Le statut `READY` ci-dessus ne vaut pas preuve Android : compilation, tests JVM/Android, décodage PCM réel par Media3, APK, installation et device restent explicitement non exécutés jusqu’au double verrou d’autorisation.
 
 ## Musique
 
-Le nombre réel du catalogue partagé est conservé dans `music_inventory.json`; il n’est pas hardcodé par le moteur. Les licences déclarées, versions, hashes et sources sont conservés. L’éligibilité par `targetTemplateId` reste déterminée par le registre runtime (licence explicite + compatibilité + fichier vérifié), et un pool vide ou non démontré doit bloquer clairement.
+Le catalogue partagé est contrôlé en échec fermé à **30 chansons et 31 versions** (`GlobalMusicCatalog.EXPECTED_TRACK_COUNT` / `EXPECTED_AUDIO_VERSION_COUNT`). Les licences, attributions, sources intégrées, hashes et durées jouables sont conservés. Le registre runtime refuse tout pool qui ne contient pas exactement ces 30 identités et 31 versions éligibles; la matérialisation impose ensuite l’intégrité fichier et le gate PCM avant le commit durable.
 
 ## Questionnaires
 
-Les comptes et clés par package sont dans `questionnaire_inventory.json`. Les alias Beauty restent séparés dans la matrice visible→package; aucune question donneuse n’est importée.
+Les comptes et clés par package sont dans `questionnaire_inventory.json`. Les alias Beauty restent séparés dans la matrice visible→package; aucune question donneuse n’est importée. Les conditions sont maintenant évaluées dans `TemplateFormSpec.evaluateVisibility`, dans `TemplateJobAssembler.validateResponses` et dans le bridge WebView (`evaluateNativeFormVisibility`), avec une preuve browser dédiée `tools/test_v17_visibility_contract.js`.
 
 ## Livrables d’audit V1.7
 
@@ -79,4 +69,4 @@ Le verdict de référence est `PREBUILD_GATE_INCOMPLETE`, `implementation_ready=
 
 - Inventaire statique réalisé sans compilation, APK/AAB, installation Android ni workflow de build.
 - Les durées décodées/codec réel des fichiers scellés ne sont pas déclarés comme mesurés ici; ils restent à vérifier par le pré-vol/Media3.
-- La couverture 12 est bloquée jusqu’à validation d’adaptateurs réels; le code doit refuser de masquer ce manque.
+- La couverture 12 est prouvée au niveau source statique par la recette engine-only; sa matérialisation Android/Media3 reste à exécuter après autorisation et ne doit pas être confondue avec cette preuve.

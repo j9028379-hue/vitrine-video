@@ -55,6 +55,8 @@
     errorMessage: null
   };
   let nativeProtocolRestored = false;
+  let nativeFormContract = null;
+  let lastFormVisibilityAudit = null;
 
   const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
   const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
@@ -634,18 +636,129 @@
     }
   }
 
+  const FORM_INPUT_ALIASES = Object.freeze({
+    salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
+    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
+    demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
+    localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
+  });
+
+  function inputForContractKey(key) {
+    const expectedId = FORM_INPUT_ALIASES[key] || `q-${key}`;
+    const direct = document.getElementById(expectedId);
+    if (direct) return direct;
+    return Array.from(document.querySelectorAll('input, textarea, select')).find(input =>
+      input.dataset.contractKey === key || input.name === key || input.name === expectedId
+    ) || null;
+  }
+
+  function answerSnapshot(explicit) {
+    const answers = explicit && typeof explicit === 'object' ? { ...explicit } : {};
+    if (nativeFormContract && Array.isArray(nativeFormContract.questions)) {
+      nativeFormContract.questions.forEach(question => {
+        const input = inputForContractKey(question.key);
+        if (input && (Object.prototype.hasOwnProperty.call(answers, question.key) || explicit == null)) {
+          answers[question.key] = String(input.value || '').trim();
+        }
+      });
+    }
+    return answers;
+  }
+
+  function conditionMatches(condition, answers) {
+    const actual = String(answers[condition.key] == null ? '' : answers[condition.key]).trim();
+    const operator = String(condition.operator || 'non_blank').trim().toLowerCase().replace(/[ -]/g, '_');
+    const value = condition.value == null ? null : String(condition.value);
+    const values = Array.isArray(condition.values) && condition.values.length
+      ? condition.values.map(String)
+      : value == null ? [] : [value];
+    switch (operator) {
+      case 'non_blank': case 'not_blank': case 'present': case 'exists': case 'truthy': return actual.length > 0;
+      case 'blank': case 'is_blank': case 'empty': case 'falsy': case 'missing': return actual.length === 0;
+      case 'equals': case 'equal': case 'eq': case 'is': case '==': return value != null && actual === value;
+      case 'not_equals': case 'not_equal': case 'neq': case 'is_not': case '!=': return value != null && actual !== value;
+      case 'one_of': case 'in': case 'any_of': case 'contains_any': return values.length > 0 && values.includes(actual);
+      case 'not_one_of': case 'not_in': case 'none_of': return values.length > 0 && !values.includes(actual);
+      case 'contains': return value != null && actual.includes(value);
+      case 'not_contains': return value != null && !actual.includes(value);
+      default: return false;
+    }
+  }
+
+  function evaluateNativeFormVisibility(explicitAnswers) {
+    const contract = nativeFormContract;
+    if (!contract || !Array.isArray(contract.questions)) {
+      return { evaluated: false, questionVisibility: {}, groupVisibility: {}, requiredVisibleKeys: [] };
+    }
+    const answers = answerSnapshot(explicitAnswers == null ? null : explicitAnswers);
+    const groups = Array.isArray(contract.groups) ? contract.groups : [];
+    const groupVisibility = {};
+    groups.forEach(group => {
+      const conditions = Array.isArray(group.visibilityConditions) ? group.visibilityConditions : [];
+      groupVisibility[group.id] = conditions.every(condition => conditionMatches(condition, answers));
+    });
+    const questionVisibility = {};
+    const requiredVisibleKeys = [];
+    contract.questions.forEach(question => {
+      const groupVisible = question.groupId == null || groupVisibility[question.groupId] !== false;
+      const conditions = Array.isArray(question.visibilityConditions) ? question.visibilityConditions : [];
+      const visible = groupVisible && conditions.every(condition => conditionMatches(condition, answers));
+      questionVisibility[question.key] = visible;
+      const input = inputForContractKey(question.key);
+      const field = input && (input.closest('.field') || input.parentElement);
+      if (field) {
+        field.hidden = !visible;
+        field.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        field.dataset.visibilityEvaluated = visible ? 'visible' : 'hidden';
+      }
+      if (input) {
+        input.required = visible && question.required === true;
+        input.disabled = !visible;
+        input.dataset.contractRequired = question.required === true ? 'true' : 'false';
+      }
+      if (visible && question.required === true) requiredVisibleKeys.push(question.key);
+    });
+    const visibleQuestionKeys = Object.keys(questionVisibility).filter(key => questionVisibility[key]);
+    const visibleGroupIds = Object.keys(groupVisibility).filter(key => groupVisibility[key]);
+    lastFormVisibilityAudit = {
+      evaluated: true,
+      questionVisibility: { ...questionVisibility },
+      groupVisibility: { ...groupVisibility },
+      visibleQuestionKeys,
+      visibleGroupIds,
+      requiredVisibleKeys,
+      conditionCount: contract.questions.reduce((count, question) => count + (question.visibilityConditions || []).length, 0) +
+        groups.reduce((count, group) => count + (group.visibilityConditions || []).length, 0)
+    };
+    document.documentElement.dataset.vitrineFormVisibility = 'evaluated';
+    window.__vitrineFormVisibilityAudit = { ...lastFormVisibilityAudit };
+    return lastFormVisibilityAudit;
+  }
+
+  function validateNativeFormAnswers(explicitAnswers) {
+    const audit = evaluateNativeFormVisibility(explicitAnswers);
+    if (!audit.evaluated) return { ok: true, missing: [], audit };
+    const answers = answerSnapshot(explicitAnswers);
+    const missing = (nativeFormContract.questions || [])
+      .filter(question => audit.questionVisibility[question.key] && question.required === true &&
+        !String(answers[question.key] == null ? '' : answers[question.key]).trim())
+      .map(question => question.key);
+    if (missing.length) {
+      const input = inputForContractKey(missing[0]);
+      if (input) {
+        input.setCustomValidity(state.language === 'en' ? 'Please fill in this field.' : 'Ce champ est à remplir.');
+        input.reportValidity?.();
+      }
+    }
+    return { ok: missing.length === 0, missing, audit };
+  }
+
   function applyNativeFormMetadata(raw) {
     const contract = protocolObject(raw);
     if (!contract || !Array.isArray(contract.questions)) return false;
-    const aliases = {
-      salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
-      commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
-      demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
-      localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
-    };
+    nativeFormContract = contract;
     contract.questions.forEach(question => {
-      const inputId = aliases[question.key] || `q-${question.key}`;
-      const input = document.getElementById(inputId);
+      const input = inputForContractKey(question.key);
       if (!input) return;
       const field = input.closest('.field') || input.parentElement;
       if (field) {
@@ -664,11 +777,12 @@
     // the DOM. Commerce T4's `fin` therefore remains the final group without inventing text.
     const lateFields = contract.questions
       .filter(question => question.late || ['late', 'end', 'final', 'last'].includes(String(question.displayPhase).toLowerCase()))
-      .map(question => document.getElementById(aliases[question.key] || `q-${question.key}`)?.closest('.field'))
+      .map(question => inputForContractKey(question.key)?.closest('.field'))
       .filter(Boolean);
     const wrapper = document.querySelector('#s-questions .fields, #form .fields');
     if (wrapper && lateFields.length) lateFields.forEach(field => wrapper.appendChild(field));
     document.documentElement.dataset.vitrineFormContract = 'native-preserved';
+    evaluateNativeFormVisibility();
     return true;
   }
 
@@ -679,6 +793,10 @@
 
   function notifyScreen(next = screenForLocation()) {
     updateStateFromLocation();
+    if (next === 's-questions') {
+      nativeFormContract = null;
+      lastFormVisibilityAudit = null;
+    }
     state.screenId = next;
     document.documentElement.dataset.vitrineScreen = next;
     persistState();
@@ -709,6 +827,7 @@
 
   function persistQuestions() {
     const raw = collectRawAnswers();
+    evaluateNativeFormVisibility(raw);
     state.answers = raw;
     const serialized = JSON.stringify(raw);
     if (serialized !== state.__lastAnswers) {
@@ -906,7 +1025,15 @@
         ? navigate('pass/index.html', { country: state.country || undefined })
         : navigate('pays/index.html');
       if (action === 'next' && detail.screen === 'questions') {
-        state.answers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
+        const submittedAnswers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
+        const validation = validateNativeFormAnswers(submittedAnswers);
+        if (!validation.ok) {
+          showStatus(state.language === 'en'
+            ? `Complete the required fields: ${validation.missing.join(', ')}`
+            : `Complète les champs obligatoires : ${validation.missing.join(', ')}`);
+          return false;
+        }
+        state.answers = submittedAnswers;
         state.__lastAnswers = '';
         persistQuestions();
         state.scene = 0;
@@ -1310,6 +1437,8 @@
     requestRender,
     requestRenderRetry,
     invalidateCapture,
+    evaluateFormVisibility: answers => evaluateNativeFormVisibility(answers),
+    getFormVisibilityAudit: () => lastFormVisibilityAudit ? { ...lastFormVisibilityAudit } : null,
     getState: parcoursState
   };
 
@@ -1391,11 +1520,15 @@
 
   document.addEventListener('input', event => {
     if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      evaluateNativeFormVisibility();
       window.setTimeout(persistQuestions, 100);
     }
   }, true);
   document.addEventListener('change', event => {
-    if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) persistQuestions();
+    if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      evaluateNativeFormVisibility();
+      persistQuestions();
+    }
   }, true);
 
   updateStateFromLocation();

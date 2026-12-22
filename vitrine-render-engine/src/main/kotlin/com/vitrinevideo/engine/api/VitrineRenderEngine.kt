@@ -261,7 +261,7 @@ class VitrineRenderEngine(
                 // imports another merchant's captures or answers.
                 val profileRegistry = MontageProfileRegistry.fromPackages(
                     packages = rotationPackages,
-                    internalRecipe = InternalMontageRecipe.fromTarget(targetPackage)
+                    internalRecipes = InternalMontageRecipe.fromTargetVariants(targetPackage)
                 )
                 val compatibility = TemplateMontageCompatibilityRegistry(profileRegistry)
                 val musicRegistry = MusicCatalogueRegistry(globalCatalog)

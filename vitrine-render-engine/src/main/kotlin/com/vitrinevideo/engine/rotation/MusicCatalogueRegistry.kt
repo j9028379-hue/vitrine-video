@@ -3,6 +3,8 @@ package com.vitrinevideo.engine.rotation
 import com.vitrinevideo.engine.audio.GlobalMusicCatalog
 import com.vitrinevideo.engine.interpreter.AudioProfileSpec
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
+import org.json.JSONArray
+import org.json.JSONObject
 import java.security.MessageDigest
 
 /** One exact global-catalog version selected by the founder-approved universal pool. */
@@ -33,11 +35,30 @@ data class MusicEligibilityReport(
     val eligible: List<MusicTrackSelection>,
     val excludedReasons: Map<String, String>,
     val eligibleStableTrackIds: Set<String> = eligible.map { it.stableTrackId }.toSet(),
-    val eligibleVersionCount: Int = eligible.sumOf { it.eligibleVersions.size }
-)
+    val eligibleVersionCount: Int = eligible.sumOf { it.eligibleVersions.size },
+    val expectedSongCount: Int = GlobalMusicCatalog.EXPECTED_TRACK_COUNT,
+    val expectedVersionCount: Int = GlobalMusicCatalog.EXPECTED_AUDIO_VERSION_COUNT
+) {
+    val isComplete: Boolean
+        get() = eligible.size == expectedSongCount &&
+            eligibleStableTrackIds.size == expectedSongCount &&
+            eligibleVersionCount == expectedVersionCount
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("targetTemplateId", targetTemplateId)
+        put("catalogueVersion", catalogueVersion)
+        put("expectedSongCount", expectedSongCount)
+        put("expectedVersionCount", expectedVersionCount)
+        put("eligibleSongCount", eligible.size)
+        put("eligibleVersionCount", eligibleVersionCount)
+        put("complete", isComplete)
+        put("eligibleStableTrackIds", JSONArray(eligibleStableTrackIds.sorted()))
+        put("excludedReasons", JSONObject(excludedReasons))
+    }
+}
 
 class MusicPoolBlockedException(val report: MusicEligibilityReport) : IllegalStateException(
-    "MUSIC_ROTATION_POOL_BLOCKED: ${report.targetTemplateId} ne possède aucune piste globale explicitement éligible"
+    "MUSIC_ROTATION_POOL_BLOCKED: ${report.targetTemplateId} possède ${report.eligible.size}/${report.expectedSongCount} chansons et ${report.eligibleVersionCount}/${report.expectedVersionCount} versions globales éligibles"
 ) {
     val code: String = "MUSIC_ROTATION_POOL_BLOCKED"
 }
@@ -52,6 +73,15 @@ class MusicCatalogueRegistry(
     private val globalCatalog: GlobalMusicCatalog,
     val catalogueVersion: String = "global-${globalCatalog.catalogHash.take(20)}"
 ) {
+    init {
+        require(globalCatalog.tracks.size == GlobalMusicCatalog.EXPECTED_TRACK_COUNT) {
+            "Le catalogue global doit contenir exactement ${GlobalMusicCatalog.EXPECTED_TRACK_COUNT} chansons"
+        }
+        require(globalCatalog.tracks.sumOf { it.versions.size } == GlobalMusicCatalog.EXPECTED_AUDIO_VERSION_COUNT) {
+            "Le catalogue global doit contenir exactement ${GlobalMusicCatalog.EXPECTED_AUDIO_VERSION_COUNT} versions audio"
+        }
+    }
+
     fun eligiblePool(
         targetTemplateId: String,
         targetPackage: LoadedTemplatePackage,
@@ -129,7 +159,11 @@ class MusicCatalogueRegistry(
         if (ordered.isEmpty() && excluded.isEmpty()) {
             excluded["global_catalogue"] = "catalogue global vide après contrôles d'intégrité déclaratifs"
         }
-        return MusicEligibilityReport(targetTemplateId, catalogueVersion, ordered, excluded)
+        val report = MusicEligibilityReport(targetTemplateId, catalogueVersion, ordered, excluded)
+        if (!report.isComplete) {
+            throw MusicPoolBlockedException(report)
+        }
+        return report
     }
 
     fun fingerprint(pool: List<MusicTrackSelection>): String = sha256(

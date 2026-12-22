@@ -17,7 +17,7 @@
     "prebuild_gate": "INCOMPLETE",
     "build_authorized": false,
     "required_ui_choice": "PAS_ENCORE",
-    "reason": "Le gate reste incomplet: couverture montage 12, runtime/device et build non prouvés; les divergences de contrat Beauty/T4 sont statiquement remédiées."
+    "reason": "Le gate reste incomplet pour le runtime/build, mais les écarts statiques de couverture 12, cardinalité musicale 30/31 et évaluation des conditions de formulaire sont maintenant fermés avec preuves source/browser; APK, Media3/device et compilation restent non prouvés."
   },
   "source_audit": {
     "sources": [
@@ -14432,8 +14432,8 @@
       "gaps": [
         "D-36"
       ],
-      "status": "BLOCKED_WITH_EVIDENCE",
-      "evidence": "11 distinct profiles; 20 targets with one valid native"
+      "status": "STATIC_SOURCE_CLOSED_RUNTIME_PENDING",
+      "evidence": "20 targets × 12 positions in coverage_matrix.json; engine-only recipe manifest and source proof; no Android execution."
     },
     {
       "id": "B-MUSIC-RUNTIME",
@@ -14441,8 +14441,8 @@
         "D-32",
         "D-37"
       ],
-      "status": "INCOMPLETE",
-      "evidence": "30/31 static; runtime pool/decode/mix absent"
+      "status": "STATIC_CONTRACT_CLOSED_RUNTIME_PENDING",
+      "evidence": "30 songs / 31 versions; strict engine cardinality, source/license/SHA/duration shape; PCM/Media3/device pending."
     },
     {
       "id": "B-QUESTION-CONTRACT",
@@ -14450,8 +14450,8 @@
         "D-06",
         "D-38"
       ],
-      "status": "STATIC_REMEDIATED_NOT_RUNTIME_PROVEN",
-      "evidence": "Beauty T1 package/UI/bridges expose salon, ville, contact, prix; Commerce T4 fin remains optional and is omitted when absent. Android/runtime validation is not executed."
+      "status": "STATIC_REMEDIATED_BROWSER_PROVEN_NATIVE_GATE_ADDED",
+      "evidence": "Native visibility evaluator, TemplateJobAssembler gate, and tools/test_v17_visibility_contract.js PASS; Android build pending."
     },
     {
       "id": "B-MOCKUP-COMMERCIAL",
@@ -14516,7 +14516,7 @@
       "required_action": "ajouter/valider donneurs ou accepter blocage"
     }
   ],
-  "status": "PREBUILD_GATE_INCOMPLETE",
+  "status": "PREBUILD_GATE_INCOMPLETE_PENDING_FINAL_EVIDENCE",
   "source_remediation": {
     "baseline_commit": "7c965acb3cbabaca60e83d3b4ea446a61d6f4395",
     "status": "APPLIED_NOT_RUNTIME_PROVEN",
@@ -14539,5 +14539,6 @@
     ],
     "build_executed": false,
     "source_remediation_commit": "fabcbed"
-  }
+  },
+  "latest_static_evidence": "docs/checkpoints/MISSION_B_V17/ROTATION_12_POSITION_STATIC_EVIDENCE.json"
 }

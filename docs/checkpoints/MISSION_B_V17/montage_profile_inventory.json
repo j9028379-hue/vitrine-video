@@ -2,6 +2,31 @@
   "calibration_date": "2026-11-25",
   "distinct_raw_profile_count": 11,
   "distinct_plan_hash_count": 11,
+  "engine_only_recipe": {
+    "recipe_id": "INTERNAL-V17-CREATIVE",
+    "version": "1.0.0",
+    "manifest_sha256": "a020f15d11dfa37275a654c59cb5c41c1966d7a0dac5749a9724d5f7a601f027",
+    "internal_position_count": 11,
+    "scheduled_total_with_native": 12,
+    "source": "target RenderPlan per render target",
+    "effective_ir_changes": [
+      "shotId",
+      "viewport",
+      "motion",
+      "viewportKeyframes",
+      "maxZoom"
+    ],
+    "preserved": [
+      "fps",
+      "canvas",
+      "duration",
+      "scene bounds",
+      "shot source ranges and timing",
+      "transitions",
+      "effects",
+      "overlays"
+    ]
+  },
   "profiles": [
     {
       "montage_profile_id": "montage:967324c749d8f448f098",
@@ -12,7 +37,7 @@
       "source_plan_sha256": "967324c749d8f448f09856554cce3f6b6a0eafc8c3c25e9a6aa131f76dd36860",
       "deduplicated_profile_id": "montage:967324c749d8f448f098",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:6fddbf696f054ea4857dde1b",
@@ -23,7 +48,7 @@
       "source_plan_sha256": "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8",
       "deduplicated_profile_id": "montage:6fddbf696f054ea4857dde1b",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:d44c1b9bf207a56b715289ac",
@@ -34,7 +59,7 @@
       "source_plan_sha256": "d44c1b9bf207a56b715289ac65aab23b2c6fee2a5aee3fe5ee9670f3a8405df4",
       "deduplicated_profile_id": "montage:d44c1b9bf207a56b715289ac",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:57b1a85a11a4541501f76528",
@@ -45,7 +70,7 @@
       "source_plan_sha256": "57b1a85a11a4541501f765287f41c2bec054df2c754cf7f02c7249ef1ec8ac9d",
       "deduplicated_profile_id": "montage:57b1a85a11a4541501f76528",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:676a237374e425e8ea3af61e",
@@ -56,7 +81,7 @@
       "source_plan_sha256": "676a237374e425e8ea3af61ea9601052c6810f98a1f909cbf3cc45b58d8b0316",
       "deduplicated_profile_id": "montage:676a237374e425e8ea3af61e",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:7bb5cf1d82d513eb535959a0",
@@ -67,7 +92,7 @@
       "source_plan_sha256": "7bb5cf1d82d513eb535959a0aca2db77e80f582f47e19c6543d1e8f612c2503e",
       "deduplicated_profile_id": "montage:7bb5cf1d82d513eb535959a0",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:70dde8a1e0bd73d935070bd6",
@@ -78,7 +103,7 @@
       "source_plan_sha256": "70dde8a1e0bd73d935070bd665fac0d75b549fb537ea2eedeaa741b0be5ee1ea",
       "deduplicated_profile_id": "montage:70dde8a1e0bd73d935070bd6",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:3dc206d8ece179624e756642",
@@ -89,7 +114,7 @@
       "source_plan_sha256": "3dc206d8ece179624e7566422cd99663c4939d57455b5fcd6572b64476570c5e",
       "deduplicated_profile_id": "montage:3dc206d8ece179624e756642",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:3941a03e4b037f9279b97e1f",
@@ -100,7 +125,7 @@
       "source_plan_sha256": "3941a03e4b037f9279b97e1ff378442ae45d25df3c5bf5838dfa921fa364946a",
       "deduplicated_profile_id": "montage:3941a03e4b037f9279b97e1f",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:f59dd7a537e05cb3c4679129",
@@ -111,7 +136,7 @@
       "source_plan_sha256": "f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405",
       "deduplicated_profile_id": "montage:f59dd7a537e05cb3c4679129",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     },
     {
       "montage_profile_id": "montage:241269da2be0c0e34a707eb3",
@@ -122,7 +147,7 @@
       "source_plan_sha256": "241269da2be0c0e34a707eb3f7e98e8e9f18fba31e309501ca315a7b7665b51b",
       "deduplicated_profile_id": "montage:241269da2be0c0e34a707eb3",
       "native_only": true,
-      "adapter_status": "NOT_PROVEN"
+      "adapter_status": "PACKAGE_NATIVE_SOURCE"
     }
   ]
 }

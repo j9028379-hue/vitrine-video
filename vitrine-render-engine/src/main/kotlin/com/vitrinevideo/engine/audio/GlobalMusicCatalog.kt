@@ -60,6 +60,10 @@ class GlobalMusicCatalog private constructor(
     }
 
     companion object {
+        /** Founder-locked global rotation cardinality; a partial catalogue must fail closed. */
+        const val EXPECTED_TRACK_COUNT = 30
+        const val EXPECTED_AUDIO_VERSION_COUNT = 31
+
         private fun openAsset(context: Context, assetPath: String, fallbackAssetRoot: File?): java.io.InputStream {
             try {
                 return context.assets.open(assetPath)
@@ -132,14 +136,19 @@ class GlobalMusicCatalog private constructor(
                 Track(row.getInt("rotation_number"), row.getString("track_id"), row.optString("title"),
                     row.optString("artist"), row.optString("credit"), row.optString("license"), versions)
             }
-            require(root.getInt("song_count") == tracks.size &&
+            val allVersionHashes = tracks.flatMap { it.versions }.map { it.sha256 }
+            require(root.getInt("song_count") == EXPECTED_TRACK_COUNT &&
+                root.getInt("song_count") == tracks.size &&
                 tracks.map { it.stableId }.distinct().size == tracks.size &&
                 tracks.map { it.number }.distinct().size == tracks.size &&
+                tracks.map { it.number }.toSet() == (1..EXPECTED_TRACK_COUNT).toSet() &&
+                allVersionHashes.distinct().size == allVersionHashes.size &&
                 tracks.all { it.number > 0 }) {
-                "Catalogue musical global incohérent, dupliqué ou sans numéro de rotation unique"
+                "Catalogue musical global incomplet, dupliqué, mal numéroté ou avec SHA de version dupliqué: attendu $EXPECTED_TRACK_COUNT chansons, reçu ${tracks.size}"
             }
-            require(root.getInt("audio_version_count") == tracks.sumOf { it.versions.size }) {
-                "Nombre de versions audio du catalogue incorrect"
+            require(root.getInt("audio_version_count") == EXPECTED_AUDIO_VERSION_COUNT &&
+                root.getInt("audio_version_count") == tracks.sumOf { it.versions.size }) {
+                "Nombre de versions audio du catalogue incorrect: attendu $EXPECTED_AUDIO_VERSION_COUNT, reçu ${tracks.sumOf { it.versions.size }}"
             }
             require(tracks.all { song -> song.versions.all { it.durationSec.isFinite() && it.startSec.isFinite() && it.playableDurationSec.isFinite() && it.startSec >= 0.0 && it.playableDurationSec > 0.0 } }) {
                 "Le catalogue contient une durée ou un point de lecture audio invalide"

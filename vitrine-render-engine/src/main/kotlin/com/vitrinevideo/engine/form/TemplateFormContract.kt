@@ -10,7 +10,23 @@ data class TemplateFormVisibilityCondition(
     val operator: String,
     val value: String? = null,
     val values: Set<String> = emptySet()
-)
+) {
+    fun matches(responses: Map<String, String>): Boolean {
+        val actual = responses[key].orEmpty()
+        val expectedValues = if (values.isNotEmpty()) values else value?.let { setOf(it) }.orEmpty()
+        return when (operator.trim().lowercase().replace('-', '_').replace(' ', '_')) {
+            "non_blank", "not_blank", "present", "exists", "truthy" -> actual.isNotBlank()
+            "blank", "is_blank", "empty", "falsy", "missing" -> actual.isBlank()
+            "equals", "equal", "eq", "is", "==" -> value != null && actual == value
+            "not_equals", "not_equal", "neq", "is_not", "!=" -> value != null && actual != value
+            "one_of", "in", "any_of", "contains_any" -> expectedValues.isNotEmpty() && actual in expectedValues
+            "not_one_of", "not_in", "none_of" -> expectedValues.isNotEmpty() && actual !in expectedValues
+            "contains" -> value != null && actual.contains(value)
+            "not_contains" -> value != null && !actual.contains(value)
+            else -> false
+        }
+    }
+}
 
 data class TemplateFormGroup(
     val id: String,
@@ -36,6 +52,15 @@ data class TemplateFormQuestion(
     val visibilityConditions: List<TemplateFormVisibilityCondition> = emptyList()
 )
 
+data class TemplateFormVisibilityEvaluation(
+    val visibleQuestionKeys: Set<String>,
+    val visibleGroupIds: Set<String>,
+    val requiredVisibleKeys: Set<String>,
+    val questionVisibility: Map<String, Boolean>,
+    val groupVisibility: Map<String, Boolean>,
+    val unknownConditionKeys: Set<String> = emptySet()
+)
+
 data class TemplateFormSpec(
     val title: String,
     val questions: List<TemplateFormQuestion>,
@@ -44,6 +69,40 @@ data class TemplateFormSpec(
 ) {
     fun keys(): Set<String> = questions.map { it.key }.toSet()
     fun requiredKeys(): Set<String> = questions.filter { it.required }.map { it.key }.toSet()
+
+    /**
+     * Evaluates source-authored visibility against the exact merchant response map. Conditions
+     * are executable contract, not presentation metadata: unknown references fail closed and
+     * callers receive the visible required set used by the native job validator.
+     */
+    fun evaluateVisibility(responses: Map<String, String>): TemplateFormVisibilityEvaluation {
+        val knownKeys = keys()
+        val conditions = groups.flatMap { it.visibilityConditions } + questions.flatMap { it.visibilityConditions }
+        val unknown = conditions.map { it.key }.filterNot { it in knownKeys }.toSet()
+        if (unknown.isNotEmpty()) {
+            throw TemplateFormValidationException(
+                "FORM_VISIBILITY_UNKNOWN_KEY",
+                "Condition de visibilité référence des champs inconnus: ${unknown.sorted().joinToString(", ")}"
+            )
+        }
+        val groupVisibility = groups.associate { group ->
+            group.id to group.visibilityConditions.all { it.matches(responses) }
+        }
+        val questionVisibility = questions.associate { question ->
+            val groupVisible = question.groupId?.let { groupVisibility[it] } ?: true
+            question.key to (groupVisible == true && question.visibilityConditions.all { it.matches(responses) })
+        }
+        val visibleQuestions = questionVisibility.filterValues { it }.keys
+        val visibleGroups = groupVisibility.filterValues { it }.keys
+        return TemplateFormVisibilityEvaluation(
+            visibleQuestionKeys = visibleQuestions,
+            visibleGroupIds = visibleGroups,
+            requiredVisibleKeys = questions.filter { it.required && it.key in visibleQuestions }.map { it.key }.toSet(),
+            questionVisibility = questionVisibility,
+            groupVisibility = groupVisibility
+        )
+    }
+
     fun orderedQuestionsForDisplay(): List<TemplateFormQuestion> = questions.sortedWith(
         compareBy<TemplateFormQuestion> { it.groupOrder ?: Int.MAX_VALUE }
             .thenBy { it.late || it.displayPhase.lowercase() in setOf("late", "end", "final", "last") }
@@ -337,11 +396,21 @@ object TemplateFormParser {
         fun one(obj: JSONObject): TemplateFormVisibilityCondition? {
             val key = obj.optString("key", obj.optString("field", obj.optString("cle", ""))).trim()
             if (key.isBlank()) return null
-            val values = obj.optJSONArray("one_of")?.let { arr -> (0 until arr.length()).map { arr.getString(it) }.toSet() }.orEmpty()
+            val values = (obj.optJSONArray("one_of") ?: obj.optJSONArray("values"))
+                ?.let { arr -> (0 until arr.length()).map { arr.getString(it) }.toSet() }
+                .orEmpty()
+            val value = obj.optString("value", obj.optString("equals", "")).ifBlank { null }
             return TemplateFormVisibilityCondition(
                 key = key,
-                operator = obj.optString("operator", obj.optString("op", if (values.isNotEmpty()) "one_of" else "non_blank")),
-                value = obj.optString("value", "").ifBlank { null },
+                operator = obj.optString(
+                    "operator",
+                    obj.optString("op", when {
+                        values.isNotEmpty() -> "one_of"
+                        value != null -> "equals"
+                        else -> "non_blank"
+                    })
+                ),
+                value = value,
                 values = values
             )
         }

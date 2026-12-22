@@ -185,14 +185,21 @@ object TemplateJobAssembler {
             }
         }
 
+        val visibility = pkg.formSpec.evaluateVisibility(rawResponses)
         val requiredKeys = buildSet {
-            addAll(pkg.formSpec.requiredKeys())
+            addAll(visibility.requiredVisibleKeys)
             schema?.requiredResponses?.let { addAll(it) }
         }
 
         val normalized = linkedMapOf<String, String>()
         val orderedKeys = (pkg.formSpec.questions.map { it.key } + allowedKeys).distinct()
         for (key in orderedKeys) {
+            // A conditionally hidden form field is not a response slot for this submission.
+            // Schema-level required responses remain hard requirements even if a legacy form
+            // annotation tried to hide them.
+            if (key in formKeys && key !in visibility.visibleQuestionKeys && key !in (schema?.requiredResponses.orEmpty())) {
+                continue
+            }
             val rawVal = rawResponses[key]
             if (key in requiredKeys && (rawVal == null || rawVal.isBlank())) {
                 throw TemplateFormValidationException(
