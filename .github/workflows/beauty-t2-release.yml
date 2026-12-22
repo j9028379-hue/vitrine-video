@@ -23,6 +23,11 @@ permissions:
   actions: write
   contents: read
 
+env:
+  # The standalone Release build runs R8 over the full Android dependency graph;
+  # match the memory budget used by the passing Lot 17 candidate pipeline.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
+
 jobs:
   beaute-t4-release:
     name: Beauté T4 package checks, full JVM tests and signed CI APK
