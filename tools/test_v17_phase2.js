@@ -1,0 +1,96 @@
+'use strict';
+
+/* Mission B phase-2 source contract: native-boundary and final-result invariants. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+const root = path.resolve(__dirname, '..');
+const v17 = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
+const bridge = fs.readFileSync(path.join(v17, 'android-v17-bridge.js'), 'utf8');
+const resultHtml = fs.readFileSync(path.join(v17, 'resultat/index.html'), 'utf8');
+const resultJs = fs.readFileSync(path.join(v17, 'resultat/resultat.js'), 'utf8');
+const resultCss = fs.readFileSync(path.join(v17, 'resultat/resultat.css'), 'utf8');
+const suiteJs = fs.readFileSync(path.join(v17, 'suite/suite.js'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt'), 'utf8');
+const contract = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt'), 'utf8');
+const player = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt'), 'utf8');
+
+assert.match(bridge, /action === 'start-filming'[\s\S]{0,260}navigate\('avant-tournage\/parle-fort\.html'/,
+  'scene-guide start is navigation only');
+const startBlock = bridge.match(/if \(action === 'start-filming'\) \{([\s\S]{0,360})\n      \}/);
+assert.ok(startBlock && !/requestCapture\(/.test(startBlock[1]), 'scene-guide first button never requests the camera');
+assert.match(bridge, /screen === 'parle-fort'[\s\S]{0,260}action === 'start'[\s\S]{0,120}requestCapture/,
+  'the parle-fort start action is the camera boundary');
+
+assert.doesNotMatch(resultHtml, /class=["']back["']|data-action=["']back["']|aria-label=["'](?:Retour|Back)["']/i,
+  'result page has no visual back action');
+assert.doesNotMatch(resultCss, /(?:^|[,{\s])(?:header\s+)?\.back(?:[\s:{]|$)/,
+  'result CSS has no visual back control');
+assert.doesNotMatch(resultJs, /video-frame['"]\)\.style\.aspectRatio|style\.aspectRatio/,
+  'result JavaScript never rewrites the responsive frame ratio from MP4 metadata');
+assert.match(resultCss, /\.video-frame\{[^}]*aspect-ratio:9\/16/,
+  'result frame keeps its responsive 9:16 geometry');
+assert.match(resultCss, /\.video-frame video\{[^}]*object-fit:contain/,
+  'result video uses contain inside the stable frame');
+assert.match(resultJs, /loadeddata/, 'HTML result verifies the real media through loadeddata');
+
+assert.doesNotMatch(main, /FINAL_PLAYER|finalOverlay|finTextureView|buildFinalOverlay/,
+  'native final player surface is removed');
+assert.match(main, /private lateinit var revTextureView: TextureView/,
+  'the review overlay retains its native TextureView');
+assert.doesNotMatch(main, /finTextureView|private lateinit var finalOverlay/,
+  'the final overlay has no native TextureView');
+assert.match(main, /private fun showFinalResult[\s\S]{0,1500}privateContentUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
+  'verified render hands its private URI to the WebView result callback');
+assert.match(main, /creationId[\s\S]{0,300}videoId[\s\S]{0,300}operationId/,
+  'native output callbacks carry creation, video, and operation identity');
+assert.match(main, /sendHostActionPending[\s\S]{0,500}operationId/,
+  'save/share pending callbacks retain operation identity');
+assert.match(player, /official WebView result page/,
+  'native Media3 player is documented as review-only');
+
+assert.match(suiteJs, /input\.required=item\.required!==false/,
+  'form requiredness comes from the package-facing question metadata');
+assert.match(suiteJs, /input\.required&&\!input\.value\.trim\(\)/,
+  'optional package fields remain submit-able when blank');
+assert.doesNotMatch(contract, /out\["fin"\] = ""/,
+  'Commerce T4 fin is never synthesized when the package schema requires it');
+
+const errors = [];
+const virtualConsole = new VirtualConsole();
+virtualConsole.on('jsdomError', error => errors.push(error.message));
+const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
+  url: 'https://appassets.vitrinevideo.local/mockup/v17/avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr',
+  runScripts: 'outside-only',
+  pretendToBeVisual: true,
+  virtualConsole,
+});
+try {
+  const requests = [];
+  dom.window.addEventListener('vitrine:host-request', event => requests.push(event.detail));
+  dom.window.eval(bridge);
+  const requestId = dom.window.vitrineParcours.requestCapture(1);
+  assert.equal(requests.at(-1).action, 'camera.open');
+  assert.equal(requests.at(-1).payload.requestId, requestId);
+  const creationId = '11111111-1111-4111-8111-111111111111';
+  assert.equal(dom.window.vitrineParcours.receiveCapture({
+    requestId,
+    creationId,
+    scene: 1,
+    status: 'success',
+    videoId: 'capture-1',
+    videoUri: 'content://com.vitrinevideo.app/captures/1.mp4',
+  }), true);
+  assert.equal(dom.window.vitrineParcours.getState().creationId, creationId);
+  assert.equal(dom.window.vitrineParcours.receiveCapture({
+    requestId: 'wrong-creation', creationId: '22222222-2222-4222-8222-222222222222', scene: 1,
+    status: 'success', videoId: 'capture-x', videoUri: 'content://x/capture-x.mp4',
+  }), false, 'a response from another creation is rejected');
+  assert.deepEqual(errors, []);
+} finally {
+  dom.window.close();
+}
+
+console.log('PASS Mission B phase-2 source contract: navigation gate, package form optionality, identity propagation, WebView final-only playback, and review-only native TextureView.');

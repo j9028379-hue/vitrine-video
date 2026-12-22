@@ -13,8 +13,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import java.io.File
 
 /**
- * Clean ExoPlayer wrapper bound to a TextureView for 9:16 rounded video preview
- * in both Scene Review and Final Film playback. Released explicitly before Media3 Transformer export.
+ * Clean ExoPlayer wrapper bound to a TextureView for native scene-review playback.
+ * The final film is intentionally owned by the official WebView result page; this player
+ * is released explicitly before Media3 Transformer export.
  */
 class VitrineMediaPlayer(private val context: Context) {
 

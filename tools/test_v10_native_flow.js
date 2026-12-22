@@ -524,11 +524,11 @@ async function verifyCaptureFailSafe(nativeBridge) {
     assert.ok(window.__vitrineOfficial, "the official UI state must be exported from its declaring scope");
     assert.ok(window.VitrineNativeCallback, "the Android bridge must register its callbacks");
     assert.equal(window.__nativeWebReady, true, "the bridge must signal WebView readiness");
-    assert.match(nativeMainSource, /sessionManager\.onRenderSucceededAndVerified\(mp4File, privateLocation\)[\s\S]{0,500}showFinalPlayer\(result, mp4File\)/, "a verified Android render must bring the native FINAL_PLAYER over the reset WebView");
-    assert.match(nativeMainSource, /OverlayState\.FINAL_PLAYER/, "post-render playback must remain a distinct native overlay, not the Web result page");
-    assert.match(nativeMainSource, /Test credits remaining|Crédits test restants/, "the native result must disclose the local test credit balance");
-    assert.match(nativeMainSource, /status == "no_credit" \|\| status == "offline"[\s\S]{0,400}showOverlay\(OverlayState\.NONE\)/, "no-credit/offline results must uncover the Web Pass/network screen below FINAL_PLAYER");
-    assert.match(nativeMainSource, /finOutputStatusText[\s\S]{0,600}val playerFrame/, "native save/share feedback must be positioned above the video player");
+    assert.match(nativeMainSource, /sessionManager\.onRenderSucceededAndVerified\(mp4File, privateLocation\)[\s\S]{0,700}showFinalResult\(result, mp4File/, "a verified Android render must hand the private MP4 to the official WebView result page");
+    assert.doesNotMatch(nativeMainSource, /OverlayState\.FINAL_PLAYER|finalOverlay|finTextureView/, "the final result must not create a second native video surface");
+    assert.match(nativeMainSource, /privateContentUri\(mp4File\)[\s\S]{0,1200}VitrineNativeCallback\.showFinalResult/, "the WebView must receive the FileProvider URI after native verification");
+    assert.match(nativeMainSource, /notifyWebOutputResult\(\"no_credit\"\)[\s\S]{0,300}notifyWebOutputResult\(\"offline\"\)/, "no-credit/offline results must remain WebView-owned");
+    assert.doesNotMatch(nativeMainSource, /finOutputStatusText[\s\S]{0,600}val playerFrame/, "native save/share feedback must not be positioned on a removed final player");
     for (const method of ["requestVideoSave", "requestVideoShare"]) {
       const body = nativeMainSource.slice(nativeMainSource.indexOf(`private fun ${method}()`));
       assert.ok(body.indexOf('reservation.status == "no_credit"') < body.indexOf("hasValidatedNetwork()"), `${method} must prioritize no-credit/paywall feedback before the network check`);

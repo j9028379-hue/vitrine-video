@@ -43,6 +43,7 @@
   let captureRecords = Object.create(null);
   let renderState = {
     requestId: null,
+    creationId: null,
     renderStatus: 'pending',
     progress: null,
     videoId: null,
@@ -56,12 +57,23 @@
 
   const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
   const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
+  const safeCreationId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(value);
   const absoluteMediaUri = value => {
     try {
       return typeof value === 'string' && ['http:', 'https:', 'blob:', 'content:'].includes(new URL(value).protocol);
     } catch (_) {
       return false;
     }
+  };
+  const creationMatches = value => {
+    if (value == null || value === '') return true;
+    return safeCreationId(value) && (!state.creationId || state.creationId === value);
+  };
+  const adoptCreationId = value => {
+    if (value == null || value === '') return true;
+    if (!safeCreationId(value) || (state.creationId && state.creationId !== value)) return false;
+    state.creationId = value;
+    return true;
   };
   const nextRequestId = kind => `lot17-${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   const protocolObject = value => {
@@ -91,6 +103,7 @@
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     return {
       requestId: nextRequestId('capture'),
+      creationId: state.creationId,
       sector: state.sector,
       format: state.format,
       specialty: state.specialty,
@@ -147,6 +160,7 @@
     hostPending.render = { requestId };
     renderState = {
       requestId,
+      creationId: state.creationId,
       renderStatus: 'pending',
       progress: null,
       videoId: null,
@@ -158,6 +172,7 @@
     };
     return emitHostRequest('render.prepare', {
       requestId,
+      creationId: state.creationId,
       format: state.format,
       sector: state.sector,
       specialty: state.specialty,
@@ -179,7 +194,7 @@
     if (existing) return existing.requestId;
     const requestId = nextRequestId(action === 'share' ? 'share' : 'save');
     hostPending.actions[actionName] = { requestId, videoId, action };
-    return emitHostRequest(actionName, { requestId, videoId, language: state.language });
+    return emitHostRequest(actionName, { requestId, creationId: state.creationId, videoId, language: state.language });
   }
 
   function requestPayment(pass) {
@@ -189,6 +204,8 @@
     hostPending.payment = { requestId, pass };
     return emitHostRequest('payment.request', {
       requestId,
+      creationId: state.creationId,
+      videoId: renderState.videoId,
       pass,
       country: state.country,
       language: state.language
@@ -214,7 +231,8 @@
   function receiveCapture(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !Number.isInteger(Number(input.scene)) ||
-        Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+        Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status) ||
+        !creationMatches(input.creationId)) return false;
     const scene = Number(input.scene);
     const pending = hostPending.capture;
     if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
@@ -225,8 +243,10 @@
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
     hostPending.capture = null;
     if (input.status === 'success') {
+      if (!adoptCreationId(input.creationId)) return false;
       captureRecords[String(scene)] = {
         requestId: input.requestId,
+        creationId: input.creationId || state.creationId,
         scene,
         videoId: input.videoId,
         videoUri: input.videoUri,
@@ -246,7 +266,8 @@
 
   function receiveRender(raw) {
     const input = protocolObject(raw);
-    if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus)) return false;
+    if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus) ||
+        !creationMatches(input.creationId)) return false;
     if (renderResponseIsDuplicate(input)) return true;
     const pending = hostPending.render;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'render', input);
@@ -258,8 +279,10 @@
     if (input.renderStatus === 'ready' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     renderState = {
       requestId: input.requestId,
+      creationId: input.creationId || state.creationId,
       renderStatus: input.renderStatus,
       progress: input.progress == null ? currentProgress : Number(input.progress),
       videoId: input.videoId || null,
@@ -276,6 +299,7 @@
     if (input.renderStatus === 'ready') {
       showFinalResult({
         requestId: input.requestId,
+        creationId: input.creationId || state.creationId,
         videoId: input.videoId,
         videoUrl: input.videoUri,
         posterUri: input.posterUri,
@@ -291,7 +315,7 @@
   function receiveAction(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
-        !['pending', 'success', 'error'].includes(input.status)) return false;
+        !['pending', 'success', 'error'].includes(input.status) || !creationMatches(input.creationId)) return false;
     const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
     if (!actionName) return false;
     const pending = hostPending.actions[actionName];
@@ -300,24 +324,26 @@
     }
     if (input.status === 'pending') {
       if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-        try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: 'pending' }); } catch (_) {}
+        try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: 'pending' }); } catch (_) {}
       }
       return true;
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
     if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-      try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: input.status }); } catch (_) {}
+      try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
     }
     return true;
   }
 
   function receivePayment(raw) {
     const input = protocolObject(raw);
-    if (!input || !safeRequestId(input.requestId) || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+    if (!input || !safeRequestId(input.requestId) || !['success', 'error', 'cancelled'].includes(input.status) ||
+        !creationMatches(input.creationId)) return false;
     const pending = hostPending.payment;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
     if (input.status === 'success') {
+      if (!adoptCreationId(input.creationId)) return false;
       hostPending.payment = null;
       rememberTerminal(input.requestId, 'payment', input);
       return navigate('etapes/index.html', { ecran: pending.pass === 'pro' ? 'actif-pro' : 'actif-express' });
@@ -363,6 +389,7 @@
     format: params.get('format') || stored.format || 't1',
     country: params.get('country') || stored.country || null,
     scene: Math.max(0, (Number(params.get('scene')) || Number(stored.scene) || 1) - 1),
+    creationId: stored.creationId || null,
     answers: stored.answers && typeof stored.answers === 'object' ? stored.answers : {},
     screenId: ''
   };
@@ -462,6 +489,7 @@
   function persistState() {
     writeJson(STATE_KEY, {
       language: state.language,
+      creationId: state.creationId,
       sector: state.sector,
       specialty: state.specialty,
       format: state.format,
@@ -536,6 +564,7 @@
     });
     return {
       screenId: state.screenId || screenForLocation(),
+      creationId: state.creationId,
       lang: state.language,
       language: state.language,
       sector: state.sector,
@@ -766,7 +795,10 @@
         if (state.scene === 0) return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.specialty, scene: 1 });
         return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene });
       }
-      if (action === 'start-filming') return requestCapture(state.scene + 1);
+      if (action === 'start-filming') {
+        persistUiCheckpoint();
+        return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      }
       return;
     }
 
@@ -784,7 +816,6 @@
       if (action === 'share') return requestOutputAction('share', detail.videoId);
       if (action === 'save') return requestOutputAction('save', detail.videoId);
       if (action === 'restart') return callNative('startNewSessionFromUi');
-      if (action === 'back') return callNative('navigationBack');
     }
   }
 
@@ -821,6 +852,7 @@
     const next = { language: state.language };
     if (result.videoUrl && safeVideoId(result.videoId)) {
       next.renderStatus = 'ready';
+      next.creationId = result.creationId || state.creationId;
       next.requestId = safeRequestId(result.requestId) ? result.requestId : undefined;
       next.videoId = result.videoId;
       next.videoUri = result.videoUrl;
@@ -887,8 +919,10 @@
   function restoreSessionUi(raw) {
     const saved = parseJson(raw, {});
     if (Number(saved.protocolVersion) !== HOST_PROTOCOL_VERSION) throw Error('Version de restauration native inconnue');
+    if (saved.creationId != null && !safeCreationId(saved.creationId)) throw Error('Identifiant de création natif invalide');
     const candidateUi = parseJson(saved.uiStateJson, {});
     const fromUi = candidateUi && typeof candidateUi === 'object' ? candidateUi : {};
+    if (fromUi.creationId != null && !safeCreationId(fromUi.creationId)) throw Error('Identifiant de création UI invalide');
     const fromTemplate = selectionFromTemplate(saved.templateId || fromUi.templateId);
     const candidateScreen = String(saved.screenId || fromUi.screenId || 's-lang');
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
@@ -918,8 +952,11 @@
       throw Error('Résultat natif incomplet');
     }
     const candidateResult = wantsLatestResult
-      ? { videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
+      ? { creationId: saved.creationId || fromUi.creationId || state.creationId || null, videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
       : null;
+    if (candidateResult && candidateResult.creationId != null && !safeCreationId(candidateResult.creationId)) {
+      throw Error('Identifiant de création du résultat invalide');
+    }
     if (candidateResult && !absoluteMediaUri(candidateResult.videoUrl)) throw Error('URI du résultat natif invalide');
     if (candidateResult && candidateResult.posterUri != null && !absoluteMediaUri(candidateResult.posterUri)) {
       throw Error('URI poster du résultat natif invalide');
@@ -935,7 +972,8 @@
       specialty: fromUi.specialty || saved.specialty || fromTemplate.specialty || state.specialty,
       format: fromUi.format || saved.format || fromTemplate.format || state.format,
       country: fromUi.country || saved.country || state.country,
-      scene: candidateScene
+      scene: candidateScene,
+      creationId: saved.creationId || fromUi.creationId || state.creationId || null
     });
     captureRecords = candidateCaptures;
     nativeProtocolRestored = true;
@@ -960,13 +998,15 @@
   function showFinalResult(raw) {
     const data = parseJson(raw, {});
     const videoUrl = data.videoUri || data.videoUrl || data.url || '';
+    const creationId = data.creationId || state.creationId || null;
     const duration = data.duration == null ? null : Number(data.duration);
-    if (!safeVideoId(data.videoId) || !absoluteMediaUri(videoUrl) ||
+    if ((creationId != null && !safeCreationId(creationId)) || !safeVideoId(data.videoId) || !absoluteMediaUri(videoUrl) ||
         (data.posterUri != null && !absoluteMediaUri(data.posterUri)) ||
         (duration != null && (!Number.isFinite(duration) || duration < 0))) {
       showStatus(state.language === 'en' ? 'The verified video is not available.' : 'La vidéo vérifiée n’est pas disponible.');
       return false;
     }
+    if (creationId != null && !adoptCreationId(creationId)) return false;
     const storedResult = readJson(RESULT_KEY, {});
     const sameStoredVideo = storedResult.videoId === data.videoId && storedResult.videoUrl === videoUrl;
     const resolvedRequestId = safeRequestId(data.requestId)
@@ -974,6 +1014,7 @@
       : (sameStoredVideo && safeRequestId(storedResult.requestId) ? storedResult.requestId : undefined);
     const result = {
       requestId: resolvedRequestId,
+      creationId,
       videoUrl,
       videoId: data.videoId,
       posterUri: data.posterUri || null,
@@ -984,6 +1025,7 @@
     writeJson(RESULT_KEY, result);
     renderState = {
       requestId: resolvedRequestId || renderState.requestId,
+      creationId,
       renderStatus: 'ready',
       progress: 100,
       videoId: result.videoId,
@@ -1031,6 +1073,7 @@
     const captures = Object.values(captureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
     return {
       version: HOST_PROTOCOL_VERSION,
+      creationId: state.creationId,
       screenId: state.screenId || screenForLocation(),
       currentScene: state.scene + 1,
       language: state.language,
@@ -1106,18 +1149,20 @@
     setBeautyCaptureComplete: () => navigate('resultat/index.html'),
     resetSessionToBlank: screen => {
       state.answers = {};
+      state.creationId = null;
       state.scene = 0;
       captureRecords = Object.create(null);
       hostPending.capture = null;
       hostPending.render = null;
       hostPending.payment = null;
       hostPending.actions = Object.create(null);
-      renderState = { requestId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+      renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
       try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
     handleAndroidBack: () => {
       const current = state.screenId || screenForLocation();
+      if (current === 's-result') return 'EXIT_APP';
       const back = {
         's-intro': ['etapes/index.html', { ecran: 'langue' }],
         's-sector': ['etapes/index.html', { ecran: 'accueil' }],
@@ -1131,6 +1176,7 @@
         's-montre': ['formats/index.html', { secteur: state.sector || 'commerce' }],
         's-questions': ['index.html', { format: state.format }],
         's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
+        's-film-intro': ['scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 }],
         's-capture': ['avant-tournage/guide-intro.html', { format: state.format, scene: state.scene + 1 }],
         's-result': ['parcours/index.html', { ecran: 'secteurs' }]
       }[current];

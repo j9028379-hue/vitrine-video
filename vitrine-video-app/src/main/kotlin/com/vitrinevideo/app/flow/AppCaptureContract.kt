@@ -97,9 +97,9 @@ object MockupResponseMapper {
         val out = LinkedHashMap(raw)
         when (templateId) {
             "COMMERCE-T4" -> {
-                // `fin` is optional in the founder's form, while its v1 render-job schema
-                // includes the key in `required`; preserve omission as an empty optional value.
-                if (!out.containsKey("fin")) out["fin"] = ""
+                // Do not synthesize `fin`. The package schema is the authority: if it
+                // requires the answer, validation blocks T4 explicitly rather than
+                // manufacturing a merchant value. Other packages remain independent.
             }
             "COMMERCE-T1", "COMMERCE-T2" -> {
                 // T1/T2 render-job contracts both require `accroche`. The shared mockup

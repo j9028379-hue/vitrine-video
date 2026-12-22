@@ -84,14 +84,14 @@ class MainActivity : AppCompatActivity() {
         private const val EXTRA_SHARE_OPERATION_ID = "share_operation_id"
         const val EXTRA_TEST_STORAGE_SLOT = "com.vitrinevideo.app.TEST_STORAGE_SLOT"
         private val TEST_STORAGE_SLOT_PATTERN = Regex("[A-Za-z0-9_-]{8,80}")
+        private val CREATION_ID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     }
 
     private enum class OverlayState {
         NONE,
         CAMERA,
         REVIEW,
-        RENDERING,
-        FINAL_PLAYER
+        RENDERING
     }
 
     private val ioExec = Executors.newSingleThreadExecutor()
@@ -106,9 +106,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revHeaderContainer: LinearLayout
     private lateinit var revFooterContainer: LinearLayout
     private lateinit var renderOverlay: LinearLayout
-    private lateinit var finalOverlay: LinearLayout
-    private lateinit var finBodyContainer: LinearLayout
-    private lateinit var finFooterContainer: LinearLayout
 
     // Camera overlay views
     private lateinit var camPreviewView: PreviewView
@@ -150,21 +147,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rndRetryBtn: Button
     private lateinit var rndBackScenesBtn: Button
 
-    // Final player overlay views
-    private lateinit var finTitle: TextView
-    private lateinit var finSubtitle: TextView
-    private lateinit var finOutputStatusText: TextView
-    private lateinit var finTextureView: TextureView
-    private lateinit var finPlayPauseBtn: Button
-    private lateinit var finSeekBar: SeekBar
-    private lateinit var finTimeText: TextView
-    private lateinit var finReplaySoundBtn: Button
-    private lateinit var finCreditText: TextView
-    private lateinit var finStatsText: TextView
-    private lateinit var finShareBtn: Button
-    private lateinit var finSaveBtn: Button
-    private lateinit var finNewVideoBtn: Button
-
     private lateinit var cameraRecorder: CameraXSceneRecorder
     private lateinit var recordingCountdown: RecordingCountdown
     private lateinit var mediaPlayer: VitrineMediaPlayer
@@ -188,6 +170,8 @@ class MainActivity : AppCompatActivity() {
     private var overlayState: OverlayState = OverlayState.NONE
     private var isRecordingNow: Boolean = false
     private var lastRenderedMp4: File? = null
+    private var lastRenderedCreationId: String? = null
+    private var lastOutputOperationId: String? = null
     private var pendingShareOperationId: String? = null
     @Volatile private var pendingSaveOperationId: String? = null
     private var shareChooserReceiver: BroadcastReceiver? = null
@@ -210,9 +194,11 @@ class MainActivity : AppCompatActivity() {
     private var hostRenderRequestId: String? = null
     private var hostRenderProgress: Int = -1
     private var hostPaymentRequestId: String? = null
+    private var hostPaymentCreationId: String? = null
     private var hostPaymentPass: String? = null
     private var hostShareRequest: HostActionRequest? = null
     private var hostSaveRequest: HostActionRequest? = null
+    private val hostOperationIds = mutableMapOf<String, String>()
     private val hostTerminalResponses = linkedMapOf<String, HostTerminalResponse>()
 
     private var pendingLegacySaveOperationId: String? = null
@@ -279,6 +265,7 @@ class MainActivity : AppCompatActivity() {
         // checkpoint. Startup screen notifications must never be allowed to replace it.
         latestPrivateVideoStore.latest()?.let { result ->
             lastRenderedMp4 = result.file
+            lastRenderedCreationId = result.sessionId.takeIf { CREATION_ID_PATTERN.matches(it) }
         }
         if (sessionInitializationFailure == null && !restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
             v10UiCheckpointStore.clear()
@@ -429,12 +416,9 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay = buildCameraOverlay().apply { visibility = View.GONE }
         reviewOverlay = buildReviewOverlay().apply { visibility = View.GONE }
         renderOverlay = buildRenderOverlay().apply { visibility = View.GONE }
-        finalOverlay = buildFinalOverlay().apply { visibility = View.GONE }
-
         rootContainer.addView(cameraOverlay)
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
-        rootContainer.addView(finalOverlay)
 
         setContentView(rootContainer)
     }
@@ -478,19 +462,6 @@ class MainActivity : AppCompatActivity() {
                 dp(24) + sys.right,
                 dp(24) + sys.bottom
             )
-            finBodyContainer.setPadding(
-                dp(18) + sys.left,
-                dp(12) + sys.top,
-                dp(18) + sys.right,
-                dp(12)
-            )
-            finFooterContainer.setPadding(
-                dp(18) + sys.left,
-                dp(10),
-                dp(18) + sys.right,
-                dp(16) + sys.bottom
-            )
-
             pushSystemInsetsToWeb()
             insets
         }
@@ -1022,186 +993,6 @@ class MainActivity : AppCompatActivity() {
         return root
     }
 
-    private fun buildFinalOverlay(): LinearLayout {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#FFF9F6"))
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-            isClickable = true
-        }
-
-        val scroll = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-        }
-        finBodyContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-        }
-        scroll.addView(finBodyContainer)
-
-        finTitle = TextView(this).apply {
-            textSize = 22f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
-            gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, dp(10))
-        }
-        finBodyContainer.addView(finTitle)
-        finSubtitle = TextView(this).apply {
-            textSize = 15f
-            setTextColor(Color.parseColor("#111E52"))
-            gravity = Gravity.CENTER
-            setPadding(dp(8), 0, dp(8), dp(12))
-        }
-        finBodyContainer.addView(finSubtitle)
-        finOutputStatusText = TextView(this).apply {
-            visibility = View.GONE
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#14265D"))
-            gravity = Gravity.CENTER
-            background = pillDrawable("#FFF0D8", "#F3C690", radiusDp = 16)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-        }
-        finBodyContainer.addView(finOutputStatusText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) })
-
-        val playerFrame = FrameLayout(this).apply {
-            background = pillDrawable("#FFF9F6", "#220A1550", radiusDp = 22)
-            clipToOutline = true
-        }
-        finTextureView = TextureView(this)
-        playerFrame.addView(
-            finTextureView,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        )
-        finPlayPauseBtn = Button(this).apply {
-            text = "⏸"
-            textSize = 20f
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#66000000", "#FFFFFF")
-            setOnClickListener {
-                val playing = mediaPlayer.togglePlayPause()
-                text = if (playing) "⏸" else "▶"
-            }
-        }
-        playerFrame.addView(
-            finPlayPauseBtn,
-            FrameLayout.LayoutParams(dp(58), dp(58), Gravity.CENTER)
-        )
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#88000000"))
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-        }
-        finSeekBar = SeekBar(this).apply {
-            max = 1000
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) mediaPlayer.seekToFraction(progress / 1000f)
-                }
-                override fun onStartTrackingTouch(sb: SeekBar?) = Unit
-                override fun onStopTrackingTouch(sb: SeekBar?) = Unit
-            })
-        }
-        finTimeText = TextView(this).apply {
-            textSize = 12f
-            setTextColor(Color.WHITE)
-            setTypeface(null, Typeface.BOLD)
-        }
-        bar.addView(finSeekBar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(finTimeText)
-        playerFrame.addView(
-            bar,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        )
-
-        val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
-        finBodyContainer.addView(
-            playerFrame,
-            LinearLayout.LayoutParams(finW, finH).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        )
-        finCreditText = TextView(this).apply {
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#B53600"))
-            gravity = Gravity.CENTER
-            background = pillDrawable("#FDE854", radiusDp = 22)
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-        }
-        finBodyContainer.addView(
-            finCreditText,
-            3,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
-        )
-
-        finReplaySoundBtn = Button(this).apply {
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#111E52"))
-            background = pillDrawable("#FFFFFF", "#F0E6E1")
-            isAllCaps = false
-            setOnClickListener { mediaPlayer.replayWithSound() }
-        }
-        finStatsText = TextView(this).apply {
-            textSize = 13f
-            setTextColor(Color.parseColor("#1B2657"))
-            gravity = Gravity.CENTER
-            background = pillDrawable("#FFFFFF", "#F0DBCF", radiusDp = 22)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-        }
-        finBodyContainer.addView(
-            finStatsText,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
-        )
-        finBodyContainer.addView(
-            finReplaySoundBtn,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
-        )
-
-        root.addView(scroll)
-
-        finFooterContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(10), dp(18), dp(16))
-        }
-        finShareBtn = Button(this).apply {
-            textSize = 16f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#00B52A")
-            isAllCaps = false
-            setOnClickListener { requestVideoShare() }
-        }
-        finSaveBtn = Button(this).apply {
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#F15A00")
-            isAllCaps = false
-            setOnClickListener { requestVideoSave() }
-        }
-        finNewVideoBtn = Button(this).apply {
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF", "#14265D")
-            isAllCaps = false
-            setOnClickListener { startFreshSession() }
-        }
-        finFooterContainer.addView(finShareBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
-        finFooterContainer.addView(finSaveBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(8) })
-        finFooterContainer.addView(finNewVideoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(8) })
-        root.addView(finFooterContainer)
-
-        return root
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView.settings.apply {
@@ -1290,8 +1081,10 @@ class MainActivity : AppCompatActivity() {
                 evaluateUiCheckpoint("window.VitrineNativeCallback && window.VitrineNativeCallback.getUiCheckpointJson()")
                 return
             }
+            val resultCreationId = latestVideo?.let { outputVideoId(it) }
             val state = JSONObject().apply {
                 put("screenId", savedScreen)
+                put("creationId", if (!hasDraft && resultCreationId != null) resultCreationId else sessionManager.creationId)
                 put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
                 put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
                     ?: latestResult?.templateId ?: sessionManager.templateId)
@@ -1309,6 +1102,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         put(JSONObject().apply {
                             put("requestId", "restored-${take.sceneId}")
+                            put("creationId", sessionManager.creationId)
                             put("scene", take.sceneIndex + 1)
                             put("videoId", captureVideoId(take))
                             put("videoUri", uri.toString())
@@ -1436,7 +1230,6 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
         renderOverlay.visibility = if (target == OverlayState.RENDERING) View.VISIBLE else View.GONE
-        finalOverlay.visibility = if (target == OverlayState.FINAL_PLAYER) View.VISIBLE else View.GONE
         updateSystemBarsAppearance()
     }
 
@@ -1951,15 +1744,16 @@ class MainActivity : AppCompatActivity() {
                             runCatching { latestPrivateVideoStore.record(mp4File, renderSessionId, sessionManager.templateId) }
                                 .onFailure { android.util.Log.e("VitrineResult", "Could not persist latest-result pointer; MP4 remains in private session storage", it) }
                             lastRenderedMp4 = mp4File
+                            lastRenderedCreationId = renderSessionId
                             // Confirmed Media3 success + verified MP4 + durable app-private file:
                             // close the capture session but retain the final video for offline use.
-                            sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
+                            val completedCreationId = sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
                             val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File) }
                             runOnUiThread {
                                 if (hostRequestId != null && completedVideoId != null) {
-                                    showFinalPlayer(result, mp4File, hostRequestId, completedVideoId)
+                                    showFinalResult(result, mp4File, hostRequestId, completedVideoId, completedCreationId)
                                 } else {
-                                    showFinalPlayer(result, mp4File)
+                                    showFinalResult(result, mp4File, creationId = completedCreationId)
                                 }
                             }
                         }
@@ -2025,8 +1819,8 @@ class MainActivity : AppCompatActivity() {
         if (fr()) "Musique de ta publicité" else "Music in your ad"
 
     private fun refreshFinalCreditLabel() {
-        val remaining = localTestEntitlements.snapshot().creditsRemaining
-        finCreditText.text = if (fr()) "Crédits test restants · $remaining" else "Test credits remaining · $remaining"
+        // The official result page owns the visible credit label.
+        notifyWebEntitlements()
     }
 
     private fun onRenderRetryClick() {
@@ -2051,17 +1845,21 @@ class MainActivity : AppCompatActivity() {
      * success. The page remains the only visible result UI; the private MP4 is
      * exposed to that page through the app-owned FileProvider URI.
      */
-    private fun showFinalPlayer(
+    private fun showFinalResult(
         success: RenderOutcome.Success,
         mp4File: File,
         hostRequestId: String? = null,
-        hostVideoId: String? = null
+        hostVideoId: String? = null,
+        creationId: String? = null
     ) {
         try {
             val videoUri = privateContentUri(mp4File) ?: error("Could not create a private preview URI")
+            val videoId = hostVideoId ?: outputVideoId(mp4File)
+            val resultCreationId = creationId ?: outputVideoId(mp4File)
             val payload = JSONObject().apply {
                 put("requestId", hostRequestId ?: JSONObject.NULL)
-                put("videoId", hostVideoId ?: outputVideoId(mp4File))
+                put("creationId", resultCreationId)
+                put("videoId", videoId)
                 put("videoUri", videoUri.toString())
                 put("videoUrl", videoUri.toString())
                 put("duration", success.report.durationSec)
@@ -2099,13 +1897,21 @@ class MainActivity : AppCompatActivity() {
 
     /** Stable private identity for the rendered result; output destination is not part of identity. */
     private fun outputVideoId(source: File): String {
+        val sameLastRender = lastRenderedMp4 != null &&
+            runCatching { lastRenderedMp4!!.canonicalFile == source.canonicalFile }.getOrDefault(false)
+        if (sameLastRender && lastRenderedCreationId?.let(CREATION_ID_PATTERN::matches) == true) {
+            return lastRenderedCreationId!!
+        }
         val indexed = runCatching { latestPrivateVideoStore.latest() }.getOrNull()
         if (indexed != null && runCatching { indexed.file.canonicalFile == source.canonicalFile }.getOrDefault(false) &&
-            indexed.sessionId != "legacy-session" && indexed.sessionId.matches(Regex("[A-Za-z0-9_-]{8,80}"))) {
+            indexed.sessionId != "legacy-session" && indexed.sessionId.matches(CREATION_ID_PATTERN)) {
             return indexed.sessionId
         }
-        // Older external results may not carry a trustworthy session ID. Hashing their
-        // canonical private/app-owned path gives a stable local key without exposing it to UI.
+        // A valid app-private export path still carries the completed creation UUID even if
+        // an older pointer file is unavailable. Legacy external results fall back to a stable
+        // local key without exposing their canonical path to the UI.
+        val parentName = source.parentFile?.name.orEmpty()
+        if (CREATION_ID_PATTERN.matches(parentName)) return parentName
         return UUID.nameUUIDFromBytes(source.canonicalPath.toByteArray(Charsets.UTF_8)).toString()
     }
 
@@ -2144,36 +1950,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setFinalOutputStatus(status: String, extra: JSONObject = JSONObject()) {
-        if (!::finOutputStatusText.isInitialized) return
-        val english = !fr()
-        val app = extra.optString("appLabel").takeIf { it.isNotBlank() }
-        val message = when (status) {
-            "share_opening" -> if (english) "Share sheet opened. Delivery is not confirmed." else "Fenêtre de partage ouverte. La livraison n’est pas confirmée."
-            "share_selected" -> if (english) "Selected app: ${app ?: "the selected app"}. Delivery is not confirmed." else "Application sélectionnée : ${app ?: "l’application choisie"}. La livraison n’est pas confirmée."
-            "share_unknown" -> if (english) "Share outcome unknown. No delivery is claimed; no credit was used." else "Résultat du partage inconnu. Aucune livraison n’est affirmée ; aucun crédit n’a été débité."
-            "saved" -> if (english) "Saved to your phone. The private in-app video is kept." else "Vidéo enregistrée sur ton téléphone. La copie privée dans l’application est conservée."
-            "failed" -> if (english) "The operation failed. No credit was used." else "L’opération a échoué. Aucun crédit n’a été débité."
-            else -> null
-        }
-        finOutputStatusText.text = message.orEmpty()
-        finOutputStatusText.visibility = if (message == null) View.GONE else View.VISIBLE
-    }
-
     private fun notifyWebOutputResult(status: String, extra: JSONObject = JSONObject()) {
-        if (overlayState == OverlayState.FINAL_PLAYER) {
-            if (status == "no_credit" || status == "offline") {
-                // Reveal the real web Pass/network screens, which are beneath the
-                // native player layer. The rendered MP4 remains in private storage.
-                finOutputStatusText.visibility = View.GONE
-                mediaPlayer.pause()
-                showOverlay(OverlayState.NONE)
-            } else {
-                setFinalOutputStatus(status, extra)
-            }
-        }
         val result = JSONObject(extra.toString()).apply {
             put("status", status)
+            val output = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
+            val identity = output?.let { outputVideoId(it) }
+            put("creationId", identity ?: JSONObject.NULL)
+            put("videoId", identity ?: JSONObject.NULL)
+            put("operationId", lastOutputOperationId ?: JSONObject.NULL)
             put("entitlement", entitlementJson())
             put("returnScreen", currentWebScreenId)
         }
@@ -2255,6 +2039,7 @@ class MainActivity : AppCompatActivity() {
         if (status !in setOf("success", "error", "cancelled")) return
         val payload = JSONObject().apply {
             put("requestId", request.requestId)
+            put("creationId", sessionManager.creationId)
             put("scene", request.scene)
             put("status", status)
             if (take != null) {
@@ -2294,8 +2079,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun processHostCameraRequest(payload: JSONObject) {
         val requestId = payload.optString("requestId", "")
+        val requestedCreationId = payload.optString("creationId", "")
         val scene = payload.optInt("scene", 0)
-        if (!validHostRequestId(requestId) || scene !in 1..4) return
+        if (!validHostRequestId(requestId) || scene !in 1..4 ||
+            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
         if (replayHostTerminal(requestId, "receiveCapture", scene = scene)) return
         val active = hostCaptureRequest
         if (active != null) {
@@ -2331,7 +2118,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun processHostRenderRequest(payload: JSONObject) {
         val requestId = payload.optString("requestId", "")
-        if (!validHostRequestId(requestId)) return
+        val requestedCreationId = payload.optString("creationId", "")
+        if (!validHostRequestId(requestId) ||
+            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
         if (replayHostTerminal(requestId, "receiveRender")) return
         val active = hostRenderRequestId
         if (active != null) {
@@ -2368,6 +2157,7 @@ class MainActivity : AppCompatActivity() {
                 hostRenderProgress = visibleProgress
                 sendHostCallback("receiveRender", JSONObject().apply {
                     put("requestId", requestId)
+                    put("creationId", sessionManager.creationId)
                     put("renderStatus", "rendering")
                     put("progress", hostRenderProgress)
                 })
@@ -2381,6 +2171,7 @@ class MainActivity : AppCompatActivity() {
         val deliver = {
             val payload = JSONObject().apply {
                 put("requestId", requestId)
+                put("creationId", sessionManager.creationId)
                 put("renderStatus", "error")
                 put("errorMessage", message.take(300))
             }
@@ -2406,6 +2197,7 @@ class MainActivity : AppCompatActivity() {
         }
         val payload = JSONObject().apply {
             put("requestId", requestId)
+            put("creationId", videoId)
             put("renderStatus", "ready")
             put("videoId", videoId)
             put("videoUri", uri.toString())
@@ -2426,23 +2218,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun sendHostActionResponse(request: HostActionRequest, status: String) {
         if (status !in setOf("success", "error")) return
+        val operationId = hostOperationIds[request.requestId]
         val payload = JSONObject().apply {
             put("requestId", request.requestId)
+            put("creationId", request.videoId)
             put("action", if (request.action == "share.whatsapp") "share" else "save")
             put("videoId", request.videoId)
+            put("operationId", operationId ?: JSONObject.NULL)
             put("status", status)
         }
         rememberHostTerminal(request.requestId, "receiveAction", payload)
         sendHostCallback("receiveAction", payload)
         if (hostShareRequest?.requestId == request.requestId) hostShareRequest = null
         if (hostSaveRequest?.requestId == request.requestId) hostSaveRequest = null
+        hostOperationIds.remove(request.requestId)
     }
 
     private fun sendHostActionPending(request: HostActionRequest) {
         sendHostCallback("receiveAction", JSONObject().apply {
             put("requestId", request.requestId)
+            put("creationId", request.videoId)
             put("action", if (request.action == "share.whatsapp") "share" else "save")
             put("videoId", request.videoId)
+            put("operationId", hostOperationIds[request.requestId] ?: JSONObject.NULL)
             put("status", "pending")
         })
     }
@@ -2450,7 +2248,9 @@ class MainActivity : AppCompatActivity() {
     private fun processHostActionRequest(action: String, payload: JSONObject) {
         val requestId = payload.optString("requestId", "")
         val videoId = payload.optString("videoId", "")
-        if (!validHostRequestId(requestId) || !validHostVideoId(videoId)) return
+        val requestedCreationId = payload.optString("creationId", "")
+        if (!validHostRequestId(requestId) || !validHostVideoId(videoId) ||
+            (requestedCreationId.isNotBlank() && requestedCreationId != videoId)) return
         val callbackAction = if (action == "share.whatsapp") "share" else "save"
         if (replayHostTerminal(requestId, "receiveAction", callbackAction, videoId = videoId)) return
         val request = HostActionRequest(requestId, action, videoId)
@@ -2476,19 +2276,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun sendHostPaymentResponse(requestId: String, status: String) {
         if (status !in setOf("success", "error", "cancelled")) return
-        val payload = JSONObject().apply { put("requestId", requestId); put("status", status) }
+        val payload = JSONObject().apply {
+            put("requestId", requestId)
+            put("creationId", hostPaymentCreationId ?: sessionManager.creationId)
+            put("testOnly", true)
+            put("status", status)
+        }
         rememberHostTerminal(requestId, "receivePayment", payload)
         sendHostCallback("receivePayment", payload)
         if (hostPaymentRequestId == requestId) {
             hostPaymentRequestId = null
+            hostPaymentCreationId = null
             hostPaymentPass = null
         }
     }
 
     private fun processHostPaymentRequest(payload: JSONObject) {
         val requestId = payload.optString("requestId", "")
+        val requestedCreationId = payload.optString("creationId", "")
         val pass = payload.optString("pass", "")
-        if (!validHostRequestId(requestId) || pass !in setOf("express", "pro")) return
+        if (!validHostRequestId(requestId) || pass !in setOf("express", "pro") ||
+            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
+        if (!isCandidateTestBuild()) {
+            sendHostPaymentResponse(requestId, "error")
+            return
+        }
         if (replayHostTerminal(requestId, "receivePayment")) return
         if (hostPaymentRequestId != null) {
             if (hostPaymentRequestId == requestId) return
@@ -2496,6 +2308,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         hostPaymentRequestId = requestId
+        hostPaymentCreationId = requestedCreationId.takeIf { it.isNotBlank() } ?: sessionManager.creationId
         hostPaymentPass = pass
         runCatching {
             localTestEntitlements.activatePass(pass)
@@ -2540,6 +2353,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val operationId = UUID.randomUUID().toString()
+        lastOutputOperationId = operationId
+        if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
         val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
             hostRequest?.let { sendHostActionResponse(it, "error") }
@@ -2686,6 +2501,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val operationId = UUID.randomUUID().toString()
+        lastOutputOperationId = operationId
+        if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
         val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") {
             hostRequest?.let { sendHostActionResponse(it, "error") }
@@ -2781,8 +2598,10 @@ class MainActivity : AppCompatActivity() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         runCatching {
             val uri = privateContentUri(file) ?: error("Could not create a private preview URI")
+            val identity = outputVideoId(file)
             val payload = JSONObject().apply {
-                put("videoId", outputVideoId(file))
+                put("creationId", identity)
+                put("videoId", identity)
                 put("videoUri", uri.toString())
                 put("videoUrl", uri.toString())
             }
@@ -2808,6 +2627,9 @@ class MainActivity : AppCompatActivity() {
         // keep its private bytes but do not restore that result on the next launch.
         latestPrivateVideoStore.clearLatestPointer()
         lastRenderedMp4 = null
+        lastRenderedCreationId = null
+        lastOutputOperationId = null
+        hostOperationIds.clear()
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
@@ -2825,10 +2647,6 @@ class MainActivity : AppCompatActivity() {
                         if (rndErrorBox.visibility == View.VISIBLE) {
                             returnToSceneGuide(3)
                         }
-                    }
-                    OverlayState.FINAL_PLAYER -> {
-                        mediaPlayer.pause()
-                        showOverlay(OverlayState.NONE)
                     }
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
@@ -3024,7 +2842,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun activateTestPass(pass: String) {
             mainHandler.post {
-                if (pass !in setOf("express", "pro")) return@post
+                if (!this@MainActivity.isCandidateTestBuild() || pass !in setOf("express", "pro")) return@post
                 localTestEntitlements.activatePass(pass)
                 recordLocalEvent("test.pass_activated")
                 notifyWebEntitlements()
