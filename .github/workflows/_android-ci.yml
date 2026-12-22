@@ -206,19 +206,19 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p ci-logs
-          ./gradlew :vitrine-video-app:assembleDebug :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log
+          ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log
 
       - name: Stage app instrumentation APK payload
         run: |
           set -euo pipefail
           find vitrine-video-app/build/outputs/apk -type f -name '*.apk' -print
-          app_apk=$(find vitrine-video-app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)
-          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/debug -type f -name '*.apk' -print -quit)
+          app_apk=$(find vitrine-video-app/build/outputs/apk/candidate -type f -name '*.apk' -print -quit)
+          test_apk=$(find vitrine-video-app/build/outputs/apk/androidTest/candidate -type f -name '*.apk' -print -quit)
           test -n "$app_apk" && test -s "$app_apk"
           test -n "$test_apk" && test -s "$test_apk"
           mkdir -p ci-test-artifacts/app
-          cp "$app_apk" ci-test-artifacts/app/vitrine-video-app-debug.apk
-          cp "$test_apk" ci-test-artifacts/app/vitrine-video-app-debug-androidTest.apk
+          cp "$app_apk" ci-test-artifacts/app/vitrine-video-app-candidate.apk
+          cp "$test_apk" ci-test-artifacts/app/vitrine-video-app-candidate-androidTest.apk
           sha256sum ci-test-artifacts/app/*.apk
 
       - name: Upload app instrumentation APK payload
@@ -327,7 +327,7 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
+          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
 
       - name: Report Gradle build failure details
         if: failure()
@@ -722,12 +722,12 @@ jobs:
           # exhaust or disconnect the emulator. This publishes voice results separately
           # from the protected Beauté T1 renderer test.
           VOICE_TEST_STATUS=0
-          APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk
-          APP_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug-androidTest.apk
-          test -s "$APP_DEBUG_APK" && test -s "$APP_TEST_APK"
+          APP_CANDIDATE_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate.apk
+          APP_CANDIDATE_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate-androidTest.apk
+          test -s "$APP_CANDIDATE_APK" && test -s "$APP_CANDIDATE_TEST_APK"
           STEP_NAME=install_app_for_voice_instrumentation
-          run_logged_android_command install-app-debug-for-voice adb -s "$ANDROID_SERIAL" install -r "$APP_DEBUG_APK"
-          run_logged_android_command install-app-test-for-voice adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_TEST_APK"
+          run_logged_android_command install-app-candidate-for-voice adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
+          run_logged_android_command install-app-candidate-test-for-voice adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
           VOICE_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
           VOICE_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
           VOICE_TEST_TARGET=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
@@ -989,11 +989,11 @@ jobs:
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
           fi
           STEP_NAME=install_beauty_app_and_instrumentation
-          APP_DEBUG_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug.apk
-          APP_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-debug-androidTest.apk
-          test -s "$APP_DEBUG_APK" && test -s "$APP_TEST_APK"
-          run_logged_android_command install-beauty-app adb -s "$ANDROID_SERIAL" install -r "$APP_DEBUG_APK"
-          run_logged_android_command install-beauty-app-test adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_TEST_APK"
+          APP_CANDIDATE_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate.apk
+          APP_CANDIDATE_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate-androidTest.apk
+          test -s "$APP_CANDIDATE_APK" && test -s "$APP_CANDIDATE_TEST_APK"
+          run_logged_android_command install-beauty-app-candidate adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
+          run_logged_android_command install-beauty-app-candidate-test adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
           APP_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
           APP_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
           APP_TEST_TARGET=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
