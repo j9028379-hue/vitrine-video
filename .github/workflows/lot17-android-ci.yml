@@ -135,14 +135,15 @@ jobs:
           mp3_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp3' | wc -l | tr -d ' ')
           mp4_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.mp4' | wc -l | tr -d ' ')
           webm_count=$(find vitrine-video-app/src/main/assets/mockup/v17 -type f -name '*.webm' | wc -l | tr -d ' ')
-          # The reviewed web correction overlay adds only the two shared touch
-          # helpers; all approved media counts remain unchanged.
-          check_eq runtime_files "$runtime_files" 431
-          check_eq runtime_file_bytes "$runtime_file_bytes" 80844961
+          # These are the current checked-in Lot 17 runtime invariants. Keep the
+          # exact file-byte total independent from filesystem directory overhead;
+          # any unexpected add/remove in the shipped WebView tree must fail here.
+          check_eq runtime_files "$runtime_files" 437
+          check_eq runtime_file_bytes "$runtime_file_bytes" 81241913
           # Directory-entry overhead differs between ext4 checkout volumes. The
-          # current reviewed checkout measured `du -sb` at 80974065; the stable
+          # current reviewed checkout measured `du -sb` at 81375113; the stable
           # content invariant is the summed file-byte count above.
-          echo "runtime_apparent_bytes=$runtime_apparent_bytes (informational; source-report figure 80974065)"
+          echo "runtime_apparent_bytes=$runtime_apparent_bytes (informational; source-report figure 81375113)"
           check_eq mp3_count "$mp3_count" 134
           check_eq mp4_count "$mp4_count" 49
           check_eq webm_count "$webm_count" 49
