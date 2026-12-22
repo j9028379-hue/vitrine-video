@@ -129,4 +129,8 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    // AndroidX Test's Kotlin implementation uses kotlin.LazyKt at runner startup.
+    // Keep the stdlib in the instrumentation APK as well as the candidate app;
+    // the test APK is loaded by a separate classloader on the emulator.
+    androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
 }
