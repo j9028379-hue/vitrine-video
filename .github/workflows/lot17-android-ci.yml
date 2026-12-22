@@ -605,6 +605,64 @@ jobs:
           emulator-boot-timeout: 600
           script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
+      - name: Publish instrumentation diagnostics
+        if: always()
+        shell: bash
+        env:
+          EMULATOR_SMOKE_OUTCOME: ${{ steps.emulator_smoke.outcome }}
+        run: |
+          set +e
+          mkdir -p ci-artifacts/instrumented
+          diagnostic_file=ci-artifacts/instrumented/TEST_DIAGNOSTICS.txt
+          {
+            echo "emulator_smoke_outcome=${EMULATOR_SMOKE_OUTCOME}"
+            echo "--- connected test result files ---"
+            found_xml=0
+            while IFS= read -r xml; do
+              found_xml=1
+              python3 - "$xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          path = sys.argv[1]
+          print(f"file={path}")
+          try:
+              root = ET.parse(path).getroot()
+          except Exception as error:
+              print(f"xml_parse_error={error}")
+              raise SystemExit
+          for node in root.iter():
+              if node.tag not in {"failure", "error"}:
+                  continue
+              name = node.attrib.get("message") or node.attrib.get("type") or "test failure"
+              detail = " ".join("".join(node.itertext()).split())
+              print(f"{node.tag}={name}: {detail[:4000]}")
+          PY
+            done < <(find vitrine-video-app/build -type f -name 'TEST-*.xml' -print 2>/dev/null)
+            if [ "$found_xml" -eq 0 ]; then echo "No TEST-*.xml result file found"; fi
+            echo "--- additional output and failure files ---"
+            find vitrine-video-app/build -type f \( -name 'failure.txt' -o -name 'progress.log' -o -name '*logcat*' -o -name '*instrumentation*.log' \) -print 2>/dev/null | while IFS= read -r file; do
+              echo "file=$file"
+              tail -n 120 "$file" 2>/dev/null
+            done
+          } | tee "$diagnostic_file"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "## Android instrumentation diagnostics"
+              echo
+              echo '```text'
+              cat "$diagnostic_file"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          first_failure=$(grep -m1 -E '^(failure|error)=' "$diagnostic_file" | cut -c1-4000)
+          if [ -n "$first_failure" ]; then
+            safe_failure=${first_failure//'%'/'%25'}
+            safe_failure=${safe_failure//$'\r'/'%0D'}
+            safe_failure=${safe_failure//$'\n'/'%0A'}
+            echo "::error title=Instrumented test failure::$safe_failure"
+          fi
+
       - name: Record emulator smoke outcome
         if: always()
         shell: bash
