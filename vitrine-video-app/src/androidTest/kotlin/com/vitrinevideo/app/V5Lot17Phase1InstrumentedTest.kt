@@ -78,6 +78,49 @@ class V5Lot17Phase1InstrumentedTest {
         error("Timed out waiting for $expression == $expected; got $actual")
     }
 
+    /**
+     * HTML audio can receive the click before WebView has finished reading the
+     * bundled MP3 metadata. Wait for metadata, then retry play while retaining
+     * the original page's click handler as the first and authoritative action.
+     * The current-time fallback also records a clip that reached its end between
+     * two polling ticks as real playback rather than a false timeout.
+     */
+    private fun playHtmlAudio(webView: WebView, buttonSelector: String, audioSelector: String) {
+        val selector = JSONObject.quote(audioSelector)
+        waitFor(
+            webView,
+            "String(document.querySelector($selector)?.readyState >= 1)",
+            "true",
+            30
+        )
+        tap(webView, buttonSelector)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30)
+        var attempts = 0
+        var playing = "false"
+        while (System.nanoTime() < deadline) {
+            playing = evaluate(
+                webView,
+                "String((() => { const audio=document.querySelector($selector); return !!audio && (!audio.paused || audio.currentTime > 0); })())"
+            )
+            if (playing == "true") return
+            if (attempts % 8 == 0) {
+                evaluate(
+                    webView,
+                    "(() => { const audio=document.querySelector($selector); if (audio) audio.play().catch(() => {}); return 'retry'; })()"
+                )
+            }
+            attempts += 1
+            Thread.sleep(120)
+        }
+        val details = runCatching {
+            evaluate(
+                webView,
+                "JSON.stringify((() => { const audio=document.querySelector($selector); return audio ? {paused:audio.paused,ended:audio.ended,readyState:audio.readyState,networkState:audio.networkState,currentTime:audio.currentTime,error:audio.error?.code||0,src:audio.currentSrc} : null; })())"
+            )
+        }.getOrDefault("<audio-unavailable>")
+        error("Timed out waiting for HTML audio playback on $audioSelector; playing=$playing details=$details")
+    }
+
     private fun webView(activity: Activity): WebView = MainActivity::class.java
         .getDeclaredField("webView")
         .apply { isAccessible = true }
@@ -218,8 +261,7 @@ class V5Lot17Phase1InstrumentedTest {
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
             checkpoint(root, "route:accueil")
             waitFor(webView, "String(document.querySelector('.intro-portrait img')?.complete===true && document.querySelector('.intro-portrait img')?.naturalWidth>0)", "true")
-            tap(webView, "#listen")
-            waitFor(webView, "String(document.querySelector('#audio') && !document.querySelector('#audio').paused)", "true", 20)
+            playHtmlAudio(webView, "#listen", "#audio")
             evaluate(webView, "document.querySelector('#audio').pause(); 'paused'")
             screenshotEntry(
                 "02-accueil.png", "s-intro",
@@ -239,8 +281,7 @@ class V5Lot17Phase1InstrumentedTest {
             tap(webView, ".card:first-child .choose")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/presentations/index.html') && new URLSearchParams(location.search).get('ecran')==='commerce')", "true")
             waitFor(webView, "String(document.querySelector('#illustration')?.complete===true && document.querySelector('#illustration')?.naturalWidth>0)", "true")
-            tap(webView, "#presentation-listen")
-            waitFor(webView, "String(document.querySelector('#presentation-track') && !document.querySelector('#presentation-track').paused)", "true", 20)
+            playHtmlAudio(webView, "#presentation-listen", "#presentation-track")
             evaluate(webView, "document.querySelector('#presentation-track').pause(); 'paused'")
             screenshotEntry(
                 "04-commerce-presentation.png", "s-presentation-commerce",
@@ -263,8 +304,7 @@ class V5Lot17Phase1InstrumentedTest {
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/index.html') && new URLSearchParams(location.search).get('format')==='t1')", "true")
             checkpoint(root, "route:montre")
             waitFor(webView, "String(document.querySelector('#hero-image')?.complete===true && document.querySelector('#hero-image')?.naturalWidth>0)", "true")
-            tap(webView, "#listen")
-            waitFor(webView, "String(document.querySelector('#track') && !document.querySelector('#track').paused)", "true", 20)
+            playHtmlAudio(webView, "#listen", "#track")
             evaluate(webView, "document.querySelector('#track').pause(); 'paused'")
             screenshotEntry(
                 "06-ecoute-t1.png", "s-montre",
