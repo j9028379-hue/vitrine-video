@@ -1,0 +1,210 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_UPDATED_MOCKUP_GITHUB_TRANSFER",
+  "version": "2.0",
+  "mission": "Transférer intégralement sur GitHub la maquette VITRINE VIDÉO V1.7 actualisée avec les voix FR/EN validées et le nouveau parcours d'expiration du Pass payé, pour rendre le dossier autonome au prochain agent sans accès Google Drive.",
+  "priority": "P0",
+  "source_of_truth": {
+    "drive_folder": "https://drive.google.com/drive/folders/1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_",
+    "updated_mockup_zip": {
+      "name": "VITRINE-V17-MAQUETTE-BILINGUE-VOIX-VALIDEES.zip",
+      "url": "https://drive.google.com/file/d/1TWe9FLhUTGapE3NEkc1r8eKty7cnIqpr/view",
+      "size_bytes": 93562905,
+      "md5": "c51ba09d539c9d096099035e39a88b2f",
+      "sha256": "f7f6bd92d5e253210c1537ac6deffb172adf7869f78e3c8e54ed2e183992636f"
+    },
+    "architecture_map": {
+      "url": "https://drive.google.com/file/d/1b4L-ekJnfvJn1mJ8S81MFKL46DH-TF77/view",
+      "filename": "CARTOGRAPHIE-COMPLETE-V17-VOIX-FR-EN-VALIDEES.json"
+    },
+    "handoff_report": "https://drive.google.com/file/d/1iw6CZFLTOqxFNidtAqHwMwAQ2RQy-ewd/view",
+    "operating_plan": "https://docs.google.com/document/d/15xPDBANhY72SpXL0k0EODLJ3BWMQENAQtyc1G-hxe5w/edit",
+    "proofs_archive": "https://drive.google.com/file/d/1ozEja0hhxvUEztdyHOgsvnT2Xq_e02co/view",
+    "temporary_preview": "https://4281-ikvarz2kt8luero3tr7a9.e2b.app/sommaire?lang=fr&miseajour=pass"
+  },
+  "github": {
+    "repository": "j9028379-hue/vitrine-video",
+    "branch_context": "arena/dd66abee-vitrine-video",
+    "destination": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/",
+    "rule": "Respecter la branche/session autorisée. Ne pas contourner un verrou de branche et ne modifier aucun fichier produit sans rapport avec le transfert."
+  },
+  "versioning": {
+    "updated_zip_is_primary_source": true,
+    "preserve_original_archive_separately": true,
+    "preserve_previous_corrected_copy_and_audit_separately": true,
+    "never_overwrite_or_delete_historical_versions": true,
+    "expected_updated_archive_file_count": 509,
+    "expected_updated_archive_size_bytes": 93562905,
+    "expected_zip_sha256": "f7f6bd92d5e253210c1537ac6deffb172adf7869f78e3c8e54ed2e183992636f",
+    "historical_json_inside_zip": "Conserver comme instantané historique ; la cartographie JSON séparée et actualisée fait autorité."
+  },
+  "suggested_tree": {
+    "00_MANIFESTE/": [
+      "README_TRANSFER.md",
+      "TRANSFER_MANIFEST.json",
+      "SHA256SUMS.txt"
+    ],
+    "01_MAQUETTE_BILINGUE_ACTUALISEE/": "Extraction intégrale du ZIP actualisé, chemins internes préservés.",
+    "02_ARCHIVE_ORIGINALE_VALIDEE/": "Archive originale préservée séparément.",
+    "03_ANCIENNE_COPIE_ET_AUDITS/": "Ancienne copie corrigée, rapport et journal, étiquetés historiques.",
+    "04_CARTOGRAPHIE_ET_PLAN/": [
+      "CARTOGRAPHIE-COMPLETE-V17-VOIX-FR-EN-VALIDEES.json",
+      "PLAN-FONCTIONNEMENT-V17"
+    ],
+    "05_RAPPORTS_ACTUELS/": [
+      "Rapport de reprise agent fonctionnalité",
+      "Rapport d'audit antérieur clairement daté"
+    ],
+    "06_PREUVES/": "Archive de preuves et captures avant/après.",
+    "07_PREVISUALISATION/": "Instructions de démarrage, serveur-apercu.cjs et dépendances."
+  },
+  "business_logic_mandatory": {
+    "free_credits_exhausted": "Conserver l'ancien écran de fin des 3 crédits gratuits et son ancienne voix.",
+    "paid_pass_expired": {
+      "rule": "Expiration d'un Pass payé 24 h ou mensuel : afficher directement le nouvel écran dédié, sans afficher ni jouer l'ancien écran des 3 vidéos gratuites.",
+      "fr": {
+        "title": "Bravo ! Tu as terminé ton pass.",
+        "body": "Ne laisse pas les clients t'oublier. Garde ta place chaque jour.",
+        "primary": "Suivant",
+        "secondary": "Recommencer une vidéo gratuitement"
+      },
+      "primary_flow": [
+        "Choix du pays",
+        "Choix de l'offre",
+        "Confirmation d'activation simulée",
+        "Retour à la même prévisualisation"
+      ],
+      "secondary_flow": [
+        "Retour d'abord à cette même prévisualisation",
+        "Ne pas renvoyer directement vers les secteurs",
+        "Ne pas effacer réponses, prises, identifiants ou référence vidéo"
+      ],
+      "localization": "FR utilise la voix FR approuvée ; EN utilise la voix EN approuvée. Ne jamais substituer une langue à l'autre."
+    },
+    "session_continuity": [
+      "creationId",
+      "videoId et référence de la vidéo",
+      "quatre prises de scènes",
+      "réponses du questionnaire",
+      "langue sélectionnée",
+      "contexte de retour"
+    ],
+    "missing_video_reference": "Afficher une erreur récupérable sans effacer les données ni créer silencieusement une nouvelle vidéo.",
+    "navigation_must_not_debit_or_activate": true,
+    "web_event": {
+      "name": "vitrine:renouvellement-action",
+      "screen": "pass-termine",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "actions": [
+        "next",
+        "restart",
+        "back"
+      ],
+      "warning": "Contrat de maquette uniquement, pas le protocole Android final."
+    },
+    "native_cause": "Le no_credit actuel ne distingue pas crédits gratuits épuisés et expiration d'un Pass payé. L'intégration native future doit fournir une cause fiable ; no_credit seul est insuffisant."
+  },
+  "voice_assets": {
+    "fr": {
+      "path": "MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-plus-forte.wav",
+      "preserve": true
+    },
+    "en": {
+      "path": "MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-en-validee.wav",
+      "sha256": "69aeed91421484f1ecfaca747ec040e71b0c761bdc3031b3425ef87ad746bcfb",
+      "source": "https://drive.google.com/file/d/1NvOZCOkUkZeyKEH7vLTo6dpTYG3L-Uyh/view",
+      "approved_copy": "https://drive.google.com/file/d/1gCy8n_f0JNNLnjwMMFVbRLph8p5N_U5i/view",
+      "preserve": true
+    },
+    "player_requirements": [
+      "Lecture/pause",
+      "Déplacement libre",
+      "Retour au bouton à la fin",
+      "Erreur localisée et réessai",
+      "Pause lors d'un changement d'écran"
+    ],
+    "limitation": "La voix anglaise a été approuvée par l'utilisateur ; cela ne valide pas automatiquement tous les textes anglais ni tous les autres audios."
+  },
+  "inventory_reported": {
+    "files": 509,
+    "mp3": 142,
+    "wav": 2,
+    "webm": 49,
+    "mp4": 49,
+    "scene_guide_combinations": 136,
+    "routes_or_states": 38,
+    "languages": [
+      "fr",
+      "en"
+    ]
+  },
+  "transfer_scope": [
+    "Tous HTML/CSS/JS/JSON",
+    "Images, icônes, polices et illustrations",
+    "Tous audios et voix off",
+    "Tous MP4 et WebM",
+    "Guides S1-S4 et manifestes de scènes",
+    "Questionnaires et données de gabarits",
+    "Contenus FR/EN",
+    "Serveur d'aperçu et dépendances",
+    "Cartographie, plan, audits, corrections et preuves"
+  ],
+  "mandatory_integrity_checks": [
+    "Télécharger le ZIP actualisé et vérifier son SHA-256 avant extraction.",
+    "Extraire sans modifier les chemins relatifs.",
+    "Transférer tous les fichiers, y compris binaires.",
+    "Comparer nombre, taille et SHA-256 des fichiers extraits avec ceux de GitHub.",
+    "Générer un manifeste SHA-256 complet.",
+    "Vérifier les deux WAV de renouvellement et leur association FR/EN.",
+    "Vérifier que l'écran d'expiration payée est distinct de l'écran des crédits gratuits.",
+    "Vérifier les 136 combinaisons de guides et les 49 MP4 ainsi que les 49 WebM.",
+    "Vérifier le démarrage de la prévisualisation après extraction.",
+    "Vérifier les limites de taille GitHub ; utiliser Git LFS seulement si nécessaire et disponible, sans omission silencieuse.",
+    "Vérifier l'absence de secrets avant commit."
+  ],
+  "strict_exclusions": [
+    "Aucune refonte ou modification de design pendant le transfert.",
+    "Ne modifier ni tarifs, ni quotas, ni règles métier.",
+    "Ne pas implémenter serveur, API distante, Kkiapay ou paiement réel.",
+    "Ne pas implémenter CameraX ou le pont Android dans cette mission.",
+    "Ne pas corriger les défauts non résolus par supposition.",
+    "Ne supprimer aucune version historique."
+  ],
+  "audit_limitations_to_preserve": [
+    "Pas de preuve CameraX/appareil Android/permissions/insets/stockage natif.",
+    "Pas de validation exhaustive humaine des audios ou licences.",
+    "Les textes anglais B4 et traductions doivent être relus humainement.",
+    "Les 49 MP4 n'ont pas été décodés par Chromium ; cela ne prouve pas un défaut Android.",
+    "Le responsive de tous les CTA et les insets Android restent à qualifier.",
+    "Les paiements réels et la persistance native ne sont pas validés."
+  ],
+  "deliverables": [
+    "URL exacte du dossier GitHub",
+    "Branche et SHA du commit",
+    "Arborescence finale",
+    "Nombre de fichiers transférés",
+    "Vérification du SHA-256 du ZIP source",
+    "Manifeste SHA-256 fichier par fichier",
+    "Comparaison Drive/GitHub des nombres, tailles et empreintes",
+    "Liste des fichiers manquants ou non transférés",
+    "Confirmation que l'original, l'ancienne copie et la nouvelle copie bilingue sont séparés",
+    "Liste explicite des limites non résolues"
+  ],
+  "completion_gate": {
+    "allowed_status": [
+      "TRANSFERRED_AND_VERIFIED",
+      "BLOCKED"
+    ],
+    "never_claim_success_if": [
+      "Fichier requis manquant",
+      "SHA-256 du ZIP incorrect",
+      "Nouvel écran d'expiration ou une des voix manquante",
+      "Ancien écran de crédits gratuits écrasé ou fusionné",
+      "Fichiers GitHub non accessibles",
+      "Manifeste final absent"
+    ],
+    "after_transfer": "Arrêter après le transfert. La mission suivante, séparée, sera la cartographie de câblage entre chaque fonctionnalité et chaque écran de la maquette."
+  }
+}

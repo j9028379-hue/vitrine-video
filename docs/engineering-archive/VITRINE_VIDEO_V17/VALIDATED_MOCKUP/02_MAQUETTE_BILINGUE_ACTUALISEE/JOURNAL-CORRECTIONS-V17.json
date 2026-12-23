@@ -1,0 +1,26 @@
+{
+  "changes": [
+    {
+      "id": "A01",
+      "severity": "moderate",
+      "status": "CORRECTED",
+      "finding": "La largeur réelle du bouton plein écran mesurée à 23 px en portrait 390×844 ; pseudo-élément initial plus large mais cible réelle petite et risque de recouvrement.",
+      "evidence": "audit/observations-navigateur.json, entrées 23–26 FR/EN",
+      "fix": "vue.css : grille portrait, cible 44×44 et barre séparée",
+      "test": "audit/test-revue-tactile.json : 24 essais",
+      "before": "audit/avant-revue.png",
+      "after": "audit/apres-revue.png"
+    },
+    {
+      "id": "A02",
+      "severity": "documentation",
+      "status": "CORRECTED",
+      "finding": "LISEZ-MOI-BILINGUE.md décrit encore cercle bleu et orange ; v1.7 validée = cercle orange sur blanc.",
+      "fix": "Libellé corrigé sans modifier interface",
+      "test": "relecture du fichier"
+    }
+  ],
+  "original_modified": false,
+  "scope": "copie extraite v1.7",
+  "evidence": "captures et tests dans audit/"
+}

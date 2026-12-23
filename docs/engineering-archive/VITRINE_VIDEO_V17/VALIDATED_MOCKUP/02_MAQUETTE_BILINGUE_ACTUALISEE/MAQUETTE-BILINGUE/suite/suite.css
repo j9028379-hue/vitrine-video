@@ -1,0 +1,68 @@
+.content{text-align:center}.hero-icon{display:grid;place-items:center;margin:12px auto;width:85px;height:85px;border-radius:28px;background:linear-gradient(145deg,#FFF4E6,#FFD9AB);font-size:42px}.intro{color:#3F5175;font-size:16px;line-height:1.4}.fields{text-align:left;display:grid;gap:15px;margin:20px 0}.field{display:grid;gap:6px}.field label{font-weight:750;color:#071558;font-size:15px;line-height:1.3}.field input{border:1.5px solid #BDCCE3;border-radius:12px;padding:13px;font:16px Arial;color:#071558;min-width:0}.field input:focus{outline:3px solid #FF9200;border-color:#F14700}.advice{background:#FFFAF3;border:1.5px solid #FFD9AB;border-radius:20px;padding:16px;margin:20px 0;text-align:left;line-height:1.5;color:#A83200}.advice strong{color:#A83200}.camera-box{margin:18px 0;border-radius:22px;background:linear-gradient(145deg,#071558,#071558);min-height:240px;display:grid;place-items:center;color:white;padding:20px}.camera-inner{display:grid;justify-items:center;gap:10px}.camera-icon{font-size:50px}.capture-status{font-size:14px;color:#BDCCE3}.record{border:6px solid #FFFFFF;background:#A62A20;width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 3px #FF9200}.state-actions{display:grid;gap:10px;margin-top:20px}.state-actions .btn{width:100%}.steps{display:flex;justify-content:center;gap:6px;margin:15px 0}.steps span{width:34px;height:4px;background:#BDCCE3;border-radius:6px}.steps span.on{background:#FF9200}.progress{height:12px;background:#F2F6FC;border-radius:20px;margin:25px 10px;overflow:hidden}.progress span{display:block;height:100%;width:32%;background:linear-gradient(90deg,#FF9200,#F14700)}.progress.indeterminate span{animation:progress 1.8s ease-in-out infinite alternate}@keyframes progress{from{transform:translateX(-100%)}to{transform:translateX(300%)}}@media(prefers-reduced-motion:reduce){.progress.indeterminate span{animation:none}}
+
+.hero-icon svg{width:47px;height:47px;fill:none;stroke:#F14700;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+/* Les exemples sont visibles sans devenir des réponses enregistrées. */
+.field input::placeholder{color:#3F5175;opacity:1}
+.field input{min-height:50px;line-height:1.35}
+
+/* Chargement : reconstitution en code de l’indicateur circulaire de la V10. */
+.screen[data-view="chargement"]{min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 52%,#071558 0,#071558 42%,#071558 100%);padding-bottom:max(18px,env(safe-area-inset-bottom));overflow:hidden}
+.screen[data-view="chargement"] .header{height:clamp(80px,24vw,112px);background:#FFFFFF;border-radius:0 0 50% 50%;box-shadow:0 7px 22px #2F5DA380}
+.screen[data-view="chargement"] .header::after{top:-100px;right:-55px;width:160px;height:160px}
+.screen[data-view="chargement"] .brand{height:80%;top:4%;width:52%}
+.screen[data-view="chargement"] .back{display:none}
+.screen[data-view="chargement"] .content{min-height:calc(100vh - 112px);min-height:calc(100svh - 112px);display:grid;align-content:center;justify-items:center;padding:25px 18px max(65px,env(safe-area-inset-bottom));color:#FFFFFF}
+.loading-stage{position:relative;width:min(100%,370px);display:grid;justify-items:center;isolation:isolate}
+.loading-ring{position:relative;width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#071558 60%,#071558 70%,transparent 72%);box-shadow:0 0 20px #2F5DA355}
+.ring-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.ring-svg circle{fill:none}.ring-halo{stroke:#BDCCE3;stroke-width:1.6;filter:drop-shadow(0 0 6px #2F5DA3)}
+.ring-track{stroke:#123575;stroke-width:11;filter:drop-shadow(0 0 6px #2F5DA3)}
+.ring-progress{stroke:url(#ring-orange);stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 0 7px #FF9200);transition:stroke-dasharray .2s linear;transform-origin:center}
+.is-indeterminate .ring-progress{animation:loading-spin 1.6s linear infinite}@keyframes loading-spin{to{transform:rotate(360deg)}}
+.ring-center{position:relative;z-index:1;max-width:70%;text-align:center;display:grid;justify-items:center;align-content:center}
+.loading-film{width:clamp(34px,10vw,50px);height:clamp(34px,10vw,50px);fill:none;stroke:white;stroke-width:2.4;stroke-linejoin:round;margin-bottom:6px}
+.screen[data-view="chargement"] h1{color:#FFFFFF;font-size:clamp(19px,5.8vw,27px);line-height:1.13;margin:0;font-style:italic;letter-spacing:0}
+.screen[data-view="chargement"] h1 strong{display:block;color:#A83200;font-size:1.08em}
+.ring-value{font-size:clamp(28px,8vw,43px);font-weight:900;font-style:italic;line-height:1.2;margin-top:4px}
+.loading-base{width:90%;height:22px;border:3px solid #2F5DA3;border-radius:50%;margin-top:-12px;box-shadow:0 0 9px #2F5DA3,0 8px 13px #FF92007A;z-index:-1}
+@media(prefers-reduced-motion:reduce){.is-indeterminate .ring-progress{animation:none}}
+/* V17 : les libellés longs ne contraignent pas la largeur des formulaires. */
+.fields,.field{grid-template-columns:minmax(0,1fr)}
+.field label{min-width:0;overflow-wrap:anywhere}
+.fields,.field,.field label,.field input{max-width:100%}
+/* Échec : actions et message visibles en paysage sans raccourcir les textes. */
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+ .screen[data-view="echec"]{max-width:none;min-height:100svh;padding-bottom:4px}
+ .screen[data-view="echec"] .header{height:60px}.screen[data-view="echec"] .brand{height:54px}.screen[data-view="echec"] .back{top:8px}
+ .screen[data-view="echec"] .content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px;align-items:center;padding:10px 20px}
+ .screen[data-view="echec"] .hero-icon{grid-column:1;grid-row:1;width:70px;height:70px;margin:0 auto}.screen[data-view="echec"] h1{grid-column:1;grid-row:2;font-size:26px;margin:4px}.screen[data-view="echec"] .intro{grid-column:1;grid-row:3;font-size:15px;margin:4px}.screen[data-view="echec"] .state-actions{grid-column:2;grid-row:1/4;gap:10px;margin:0}.screen[data-view="echec"] .btn{min-height:48px;font-size:16px}
+}
+
+/* Questions : présentation validée, limitée aux formulaires du parcours. */
+.screen[data-view="questions"] .fields{gap:17px}
+.screen[data-view="questions"] .field{gap:6px}
+.screen[data-view="questions"] .field label{
+ position:relative;display:block;padding:9px 12px 9px 15px;border-radius:10px;
+ color:#071558;background:#FFFAF3;font-size:15px;line-height:1.4;overflow-wrap:anywhere
+}
+.screen[data-view="questions"] .field label::before{
+ content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;min-height:16px;
+ border-radius:0 3px 3px 0;background:#F14700
+}
+@media(forced-colors:active){
+ .screen[data-view="questions"] .field label{border:1px solid CanvasText}
+ .screen[data-view="questions"] .field label::before{background:CanvasText}
+}
+
+/* Chargement : réserver les zones d'en-tête et de sécurité sans créer 18 px de défilement. */
+.screen[data-view="chargement"] .content{
+ min-height:calc(100svh - clamp(80px,24vw,112px) - max(18px,env(safe-area-inset-bottom)))
+}
+/* Paysage très court : redimensionner uniquement le cercle, pas toute l'interface. */
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+ .screen[data-view="chargement"] .header{height:64px}
+ .screen[data-view="chargement"] .content{min-height:calc(100svh - 64px - max(18px,env(safe-area-inset-bottom)));padding:6px 18px 20px}
+ .screen[data-view="chargement"] .loading-ring{width:min(100%,340px,calc(100svh - 140px))}
+}
+
+.loading-sample-note{color:#FFFFFF;background:#071558;border:1px solid #2F5DA3;border-radius:10px;padding:7px 10px;margin:0 0 12px;font:700 12px/1.3 system-ui;text-align:center}

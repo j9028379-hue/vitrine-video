@@ -1,0 +1,22 @@
+{
+  "status": "TRANSFERRED_AND_VERIFIED",
+  "languages_declared_by_source": [
+    "fr",
+    "en"
+  ],
+  "canonical_asset_counts_by_language_path": {
+    "fr_named_or_default": 72,
+    "en": 72
+  },
+  "audio_language_entries": {
+    "fr": 72,
+    "en": 72
+  },
+  "screen_language_sources": [
+    "02_MAQUETTE_BILINGUE_ACTUALISEE/sommaire-bilingue.html",
+    "02_MAQUETTE_BILINGUE_ACTUALISEE/sommaire-en.html",
+    "02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/"
+  ],
+  "separation_rule": "FR and EN references are retained as distinct assets; the English renewal WAV is never substituted for the French renewal WAV.",
+  "human_review_limit": "User-approved English renewal voice does not validate all English interface texts or all other audio."
+}

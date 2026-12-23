@@ -1,0 +1,136 @@
+{
+  "status": "BLOCKED",
+  "validated_source_found": true,
+  "drive_folder_path": "VITRINE-VIDEO-LOT17 / REFERENCE OFFICIELLE CORRIGÉE — EN COURS",
+  "drive_folder_url": "https://drive.google.com/drive/folders/1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_",
+  "original_zip": "https://drive.google.com/file/d/1_wcKYSqAT_R5bapdd8ehQiVvlZKbA2zx/view?usp=drivesdk",
+  "main_entry_file": "serveur-apercu.cjs → /sommaire (sommaire-bilingue.html) après extraction ; les HTML ne sont pas individuellement déposés dans Drive",
+  "corrected_copy_path": "/home/user/V17-AUDIT-TRAVAIL",
+  "corrected_copy_url": "https://drive.google.com/file/d/1-7ZysVqAX6CkXFkC-iYOScATvuHSijPn/view?usp=drivesdk",
+  "screen_count": 36,
+  "screen_count_scope": "36 routes/états du catalogue × 2 langues ; ne prétend pas compter toutes les variantes",
+  "asset_count": 449,
+  "asset_count_scope": "Tous les fichiers sous MAQUETTE-BILINGUE y compris code/docs",
+  "audio_count": 142,
+  "scene_explanation_count": 136,
+  "scene_explanation_count_scope": "136 combinaisons de guide (17 configurations × 4 scènes × 2 langues), pas 136 vidéos distinctes",
+  "languages_verified": [
+    "fr",
+    "en"
+  ],
+  "language_scope": "rendu automatique uniquement, traduction et contenu audio non validés humainement",
+  "responsive_test_devices_or_viewports": [
+    "Chromium 320×568 DPR1",
+    "Chromium 390×844 DPR1",
+    "Chromium 844×390 DPR1"
+  ],
+  "navigation_transitions_tested": 8,
+  "navigation_transitions_tested_scope": "8 séquences guide→Parle fort→demande camera.open avec faux hôte ; autres scénarios dans logs non comptabilisés ici",
+  "defects_found": [
+    {
+      "id": "A01",
+      "severity": "moderate",
+      "status": "CORRECTED",
+      "finding": "La largeur réelle du bouton plein écran mesurée à 23 px en portrait 390×844 ; pseudo-élément initial plus large mais cible réelle petite et risque de recouvrement.",
+      "evidence": "audit/observations-navigateur.json, entrées 23–26 FR/EN",
+      "fix": "vue.css : grille portrait, cible 44×44 et barre séparée",
+      "test": "audit/test-revue-tactile.json : 24 essais",
+      "before": "audit/avant-revue.png",
+      "after": "audit/apres-revue.png"
+    },
+    {
+      "id": "A02",
+      "severity": "documentation",
+      "status": "CORRECTED",
+      "finding": "LISEZ-MOI-BILINGUE.md décrit encore cercle bleu et orange ; v1.7 validée = cercle orange sur blanc.",
+      "fix": "Libellé corrigé sans modifier interface",
+      "test": "relecture du fichier"
+    },
+    {
+      "id": "A03",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "Contrat v1.7 : texte blanc/orange 3,20:1 insuffisant pour texte normal WCAG ; modification couleur interdite sans accord et décision alternative.",
+      "evidence": "PLAN-OFFICIEL-VITRINE-VIDEO-v1.7.md"
+    },
+    {
+      "id": "A04",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "Textes de données B4 anglais partiellement français selon source LISEZ-MOI-SCENES ; guide visuel et audio doivent être évalués humainement.",
+      "evidence": "MAQUETTE-BILINGUE/scenes/LISEZ-MOI-SCENES.md"
+    },
+    {
+      "id": "A05",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "Manifestes vidéo réemploient certaines scènes S1 et inversent B4 ; code source les qualifie d’alias V10. Aucune preuve de vidéo alternative validée ; ne pas remplacer par supposition.",
+      "evidence": "MAQUETTE-BILINGUE/scenes/donnees-scenes.js et scenes/LISEZ-MOI-SCENES.md"
+    },
+    {
+      "id": "A06",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "Le navigateur de test ne décode pas les 49 MP4 (erreur MEDIA_ERR_SRC_NOT_SUPPORTED 4) ; 49 WebM de repli chargent les métadonnées. Le format MP4 en Android réel et la fidélité des dérivés restent à vérifier.",
+      "evidence": "audit/media-metadata.json"
+    },
+    {
+      "id": "A07",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "Trois crédits, Pass Boutique et moment de débit ne sont pas tous confirmés dans la maquette : archive Android TEST_ONLY ≠ règle commerciale approuvée ; Pass Boutique non observé dans la page Pass.",
+      "evidence": "PLAN-OFFICIEL-VITRINE-VIDEO-v1.7.md ; archive engineering 14_CREDITS_PASS_TEST_ONLY.json ; pass/pass.js"
+    },
+    {
+      "id": "A08",
+      "severity": "high",
+      "status": "UNVERIFIED",
+      "finding": "CameraX, permissions, retour système natif, sauvegarde durable, export et paiement réels non testés dans cette mission web."
+    },
+    {
+      "id": "A09",
+      "severity": "medium",
+      "status": "UNVERIFIED",
+      "finding": "Les mesures de CTA signalent 51 boutons au-delà du bas de viewport parmi 72 CTA identifiés dans les 216 vues ; le bandeau d’aperçu ajoute de la hauteur. Certaines pages défilent volontairement : chaque cas et les insets Android restent à qualifier avant correction.",
+      "evidence": "audit/geometrie-layout.json"
+    }
+  ],
+  "defects_fixed": [
+    "A01",
+    "A02"
+  ],
+  "tests_passed": [
+    "216 chargements sans débordement horizontal ni erreur HTTP/JS captée",
+    "136 combinaisons guides sans erreur HTTP captée",
+    "24 tailles de cible plein écran et barre de lecture",
+    "8 séquences guide→Parle fort→demande caméra avec faux hôte",
+    "Retours offres FR/EN × 3 tailles avec vidéo simulée",
+    "Recommencer FR/EN × 3 tailles avec rappel simulé",
+    "Progression avec pont simulé",
+    "Paiement fictif et retour même vidéo FR/EN × 3 tailles",
+    "Clics cartes secteurs/formats FR/EN × 3 tailles",
+    "142 métadonnées audio non nulles et 49 métadonnées WebM"
+  ],
+  "tests_failed": [
+    "49 métadonnées MP4 non décodées par Chromium de test : non concluantes pour Android"
+  ],
+  "unverified_items": [
+    "Appareil Android/CameraX/permissions/retour système/insets/clavier",
+    "Écoute humaine, sens, absence de silence et licences des 142 audios",
+    "Fidélité vidéo et association sémantique des alias V10",
+    "Correction linguistique humaine de tous les textes FR/EN",
+    "Consommation de crédit et Pass Boutique comme règles métier approuvées",
+    "Parcours commerciaux et paiements réels, conservation durable",
+    "Dates de validation et accès d’une autre identité que le compte connecté",
+    "Géométrie de tous les CTA et chevauchements"
+  ],
+  "blockers": [
+    "Pas d’appareil Android ni d’émulateur testé ; le navigateur et le faux hôte ne prouvent pas CameraX",
+    "Source ne fournit pas d’alternative validée aux alias vidéo et données anglaises B4",
+    "Le lien est privé : l’accès pour d’autres comptes/agents n’a pas été attribué ni vérifié"
+  ],
+  "architecture_map_path": "/home/user/V17-AUDIT-TRAVAIL/VITRINE_VIDEO_V17_VALIDATED_MOCKUP_COMPLETE_MAP.json",
+  "audit_report_path": "/home/user/V17-AUDIT-TRAVAIL/RAPPORT-AUDIT-V17.json",
+  "correction_log_path": "/home/user/V17-AUDIT-TRAVAIL/JOURNAL-CORRECTIONS-V17.json",
+  "drive_reports_authority": "Les rapports JSON séparés sont la version finale ; ceux à l’intérieur du ZIP ont été préparés avant l’envoi et leur corrected_copy_url peut être null."
+}

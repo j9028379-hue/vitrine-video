@@ -1,0 +1,416 @@
+/* ============================================================
+   Vitrine Vidéo — écrans d'étapes (langue, accueil, abonnement,
+   activations, réseau) — design system commun
+   ============================================================ */
+:root{
+  --navy:#071558;
+  --navy-deep:#071558;
+  --ink:#071558;
+  --orange:#FF9200;
+  --orange-deep:#F14700;
+  --amber:#FF9200;
+  --amber-soft:#FFFAF3;
+  --card-warm:#FFFAF3;
+  --line:#F2F6FC;
+  --grad-brand:linear-gradient(135deg,#FF9200 0%,#FF9200 52%,#F14700 100%);
+  --grad-btn:linear-gradient(180deg,#FF9200 0%,#F14700 100%);
+  --grad-pro:linear-gradient(150deg,#123575 0%,#071558 78%);
+  --grad-ok:linear-gradient(180deg,#32805B 0%,#18613F 100%);
+  --shadow-lg:0 16px 38px rgba(7,21,88,.16);
+  --shadow-md:0 8px 22px rgba(7,21,88,.10);
+  --shadow-btn:0 10px 22px rgba(241,71,0,.32);
+  --radius:24px;
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:#F2F6FC;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+.screen{max-width:480px;min-height:100vh;min-height:100svh;background:#FFFFFF;margin:auto;
+  padding-bottom:max(22px,env(safe-area-inset-bottom))}
+
+/* ---------- En-tête commun ---------- */
+.header{height:76px;position:relative;overflow:hidden}
+.header::after{content:"";position:absolute;right:-46px;top:-104px;width:150px;height:150px;
+  border-radius:50%;background:var(--grad-brand)}
+.brand{display:block;position:absolute;left:50%;top:4px;transform:translateX(-50%);
+  height:68px;width:44%;object-fit:contain}
+.back{position:absolute;z-index:1;left:10px;top:16px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:#FFFFFF;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 2px 8px rgba(7,21,88,.08)}
+.back svg{width:24px;height:24px;fill:none;stroke:var(--navy-deep);stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Rythme général ---------- */
+.content{padding:8px 18px 26px;text-align:center}
+.content>*{animation:rise .45s ease both}
+.content>*:nth-child(2){animation-delay:.05s}
+.content>*:nth-child(3){animation-delay:.1s}
+.content>*:nth-child(4){animation-delay:.15s}
+.content>*:nth-child(5){animation-delay:.2s}
+.content>*:nth-child(6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(26px,7.6vw,36px);line-height:1.12;letter-spacing:-.02em;
+  margin:14px 6px 12px;font-weight:900;color:var(--navy);text-wrap:balance}
+p{font-size:clamp(15px,4.3vw,18px);line-height:1.4;margin:8px 0 14px}
+.grad-text{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;
+  color:transparent}
+.hero{display:block;width:calc(100% + 36px);margin:-8px -18px 6px;height:auto}
+
+/* ---------- Boutons ---------- */
+.btn{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--grad-btn);
+  font-size:clamp(17px,5vw,21px);font-weight:800;color:#FFFFFF;cursor:pointer;padding:10px 18px;
+  box-shadow:var(--shadow-btn);transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:scale(.97);box-shadow:0 5px 12px rgba(241,71,0,.3)}
+.btn.ghost{background:#FFFFFF;color:var(--navy);border:2px solid #BDCCE3;box-shadow:none}
+.btn.ghost:active{transform:scale(.97);background:#F2F6FC}
+.actions{display:grid;gap:11px;margin-top:16px}
+
+/* ---------- Carte audio (identique à l'esprit Pass) ---------- */
+.audio-card{background:#FFFFFF;border:1.5px solid var(--line);border-radius:22px;
+  padding:10px;margin:14px 0 6px;box-shadow:var(--shadow-md)}
+.listen{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px 6px 8px;
+  border:0;border-radius:16px;background:var(--amber-soft);cursor:pointer;
+  font:inherit;color:var(--ink)}
+.listen:active{background:#FFF4E6}
+.listen-disc{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:var(--grad-btn);box-shadow:0 4px 10px rgba(241,71,0,.35)}
+.listen-disc svg{width:22px;height:22px;fill:#FFFFFF}
+.listen-label{flex:1;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:800}
+.listen-wave{width:30px;height:24px;flex:none;fill:none;stroke:#F14700;stroke-width:2.6;
+  stroke-linecap:round}
+.audio-card audio{display:block;width:100%;height:56px}
+.audio-error{color:#A83200;font-size:14px;margin:6px 0 0}
+
+/* ---------- Écran langue ---------- */
+.language-icon{margin:20px auto 14px;width:98px;height:98px;display:grid;place-items:center;
+  font-size:44px;font-weight:900;color:#FFFFFF;border-radius:30px;background:var(--grad-brand);
+  box-shadow:0 10px 24px rgba(255,146,0,.35)}
+.languages{display:grid;gap:12px;margin:22px 0}
+.language{display:flex;align-items:center;gap:14px;text-align:left;min-height:74px;
+  border:2px solid var(--line);border-radius:18px;background:#FFFFFF;padding:10px 16px;
+  color:var(--ink);font-size:19px;font-weight:800;cursor:pointer;transition:border-color .15s,background .15s}
+.language[aria-pressed="true"]{border-color:var(--orange);background:var(--amber-soft);
+  box-shadow:0 6px 16px rgba(255,146,0,.16)}
+.flag{display:block;flex:0 0 34px;width:34px;height:34px;border-radius:50%;overflow:hidden;
+  border:1px solid #BDCCE3}
+.flag svg{display:block;width:100%;height:100%}
+.language .tick{margin-left:auto;color:var(--orange);font-size:22px}
+
+/* ---------- Écran accueil (présentation) ---------- */
+.intro-chip{display:inline-flex;align-items:center;gap:8px;margin:0 auto 2px;
+  padding:7px 15px;border-radius:999px;background:var(--amber-soft);border:1.5px solid #FFD9AB;
+  font-size:clamp(13px,3.6vw,15px);font-weight:800;color:#A83200}
+.intro-chip svg{width:16px;height:16px;fill:none;stroke:#F14700;stroke-width:2.4;
+  stroke-linecap:round}
+
+/* ---------- Cartes Pass (offre et ticket activé) ---------- */
+.passes{display:grid;gap:16px;margin:16px 0 4px}
+.pass-card{position:relative;border-radius:var(--radius);background:var(--card-warm);
+  border:2px solid #FFD9AB;box-shadow:var(--shadow-md);overflow:hidden;text-align:center}
+.pass-card.pro{background:var(--grad-pro);border-color:#FF9200;box-shadow:0 14px 34px rgba(7,21,88,.35)}
+.pass-band{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 12px;
+  background:var(--grad-brand);color:#FFFFFF;font-size:clamp(19px,5.6vw,25px);font-weight:900;
+  letter-spacing:.04em}
+.pass-card.pro .pass-band{background:linear-gradient(180deg,#FF9200,#FF9200);color:var(--navy-deep);padding-top:31px}
+.pass-band svg{width:26px;height:26px;flex:none;fill:currentColor}
+.pass-flag{position:absolute;top:-1px;left:50%;transform:translateX(-50%);z-index:1;
+  padding:6px 16px 7px;border-radius:0 0 14px 14px;background:#FF9200;color:var(--navy-deep);
+  font-size:clamp(11.5px,3.2vw,13px);font-weight:900;letter-spacing:.06em;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(7,21,88,.25)}
+.perf{position:relative;margin:0 16px;border-top:2.5px dashed rgba(168,50,0,.3)}
+.pass-card.pro .perf{border-top-color:rgba(255,255,255,.35)}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;
+  border-radius:50%;background:#FFFFFF;border:1px solid rgba(168,50,0,.18)}
+.perf::before{left:-27px}
+.perf::after{right:-27px}
+.pass-card.pro .perf::before,.pass-card.pro .perf::after{border-color:rgba(255,255,255,.4)}
+.pass-body{padding:16px 14px 18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;
+  font-size:clamp(14px,3.9vw,17px);font-weight:900;line-height:1.15;white-space:nowrap}
+.chip svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.chip svg.fill{fill:currentColor;stroke:none}
+.chip .chip-inf{font-size:1.05em;line-height:1}
+.chip.ok{background:var(--grad-ok);color:#FFFFFF;box-shadow:0 5px 12px rgba(24,97,63,.3)}
+.chip.time{background:#FF9200;color:var(--navy-deep);box-shadow:0 4px 10px rgba(168,50,0,.25)}
+.chip.count{background:#FFFFFF;color:var(--navy);border:2px solid #BDCCE3}
+.pass-card.pro .chip.count{background:rgba(255,255,255,.1);color:#FFFFFF;border-color:rgba(255,255,255,.45)}
+.pass-line{margin:0;font-size:clamp(15px,4.3vw,18px);font-weight:800;line-height:1.35}
+.pass-card.pro .pass-line{color:#FFFFFF}
+.pass-note{margin:2px 0 0;font-size:clamp(12.5px,3.4vw,14px);font-weight:700;color:#A83200}
+.pass-card.pro .pass-note{color:#FFD9AB}
+
+/* ---------- Écran activation (badge succès + confettis) ---------- */
+.success{position:relative;margin:16px auto 6px;width:112px;height:112px}
+.badge-check{position:relative;z-index:1;width:112px;height:112px;border-radius:50%;
+  display:grid;place-items:center;background:var(--grad-ok);
+  box-shadow:0 0 0 11px rgba(50,128,91,.16),0 16px 34px rgba(24,97,63,.35)}
+.badge-check svg{width:58px;height:58px;fill:none;stroke:#FFFFFF;stroke-width:6.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.success::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:3px solid rgba(50,128,91,.45);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.9);opacity:.9}70%,100%{transform:scale(1.22);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;border-radius:3px;opacity:.9}
+.confetti i:nth-child(1){left:4%;top:18%;width:9px;height:14px;background:#FF9200;transform:rotate(24deg)}
+.confetti i:nth-child(2){left:14%;top:-6%;width:8px;height:12px;background:#FF9200;transform:rotate(-18deg)}
+.confetti i:nth-child(3){left:88%;top:16%;width:9px;height:14px;background:#123575;transform:rotate(32deg)}
+.confetti i:nth-child(4){left:78%;top:-8%;width:8px;height:12px;background:#32805B;transform:rotate(-30deg)}
+.confetti i:nth-child(5){left:26%;top:-14%;width:7px;height:11px;background:#FF9200;transform:rotate(14deg)}
+.confetti i:nth-child(6){left:70%;top:-16%;width:7px;height:11px;background:#FF9200;transform:rotate(-12deg)}
+.state-copy{font-weight:700;margin:6px 4px 4px}
+
+/* ---------- Écran réseau ---------- */
+.net-hero{margin:20px auto 8px;width:150px;height:132px;display:grid;place-items:center;
+  border-radius:32px;background:#F2F6FC}
+.net-hero svg{width:112px;height:96px}
+.net-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:4px 0 2px}
+.net-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+  background:#FFFFFF;border:2px solid #BDCCE3;font-size:clamp(14px,3.9vw,16px);font-weight:800;color:var(--navy)}
+.net-chip svg{width:17px;height:17px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round}
+.net-chip svg.fill{fill:var(--orange);stroke:none}
+.info-card{background:var(--amber-soft);border:1.5px solid #FFD9AB;border-radius:20px;
+  padding:15px 16px;margin:16px 0;text-align:left}
+.info-card strong{display:block;color:var(--navy);margin-bottom:6px;
+  font-size:clamp(15.5px,4.4vw,18px)}
+.info-card p{font-size:clamp(14px,3.9vw,16px);margin:6px 0;font-weight:600}
+
+/* ---------- Icônes génériques ---------- */
+.icon-plate{margin:18px auto 10px;width:96px;height:96px;display:grid;place-items:center;
+  border-radius:28px;background:var(--amber-soft);border:1.5px solid #FFD9AB}
+.icon-plate svg{width:52px;height:52px}
+.tag-line{display:inline-flex;align-items:center;gap:8px;margin:12px auto 0;
+  padding:7px 16px;border-radius:999px;background:#F2F6FC;border:1.5px solid #BDCCE3;
+  font-size:clamp(13px,3.6vw,15px);font-weight:800;color:#071558}
+
+/* ---------- Accessibilité & desktop ---------- */
+.btn:focus-visible,.back:focus-visible,.language:focus-visible,.listen:focus-visible{
+  outline:3px solid #2F5DA3;outline-offset:2px}
+@media (min-width:481px){.screen{box-shadow:0 6px 30px rgba(7,21,88,.16)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* L’image est un décor ; le médaillon est un vrai élément SVG indépendant. */
+.intro-art{position:relative;display:grid;grid-template-columns:58% 42%;gap:10px;margin:-8px -18px 30px;padding:13px 18px 14px;line-height:0;background:linear-gradient(140deg,#F2F6FC,#F2F6FC 56%,#BDCCE3);overflow:visible}
+.intro-portrait{height:clamp(190px,60vw,250px);overflow:hidden;border-radius:22px;border:3px solid white;box-shadow:0 7px 20px #07155825}
+.intro-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.intro-examples{display:grid;grid-template-rows:repeat(3,1fr);min-height:0;gap:8px;padding-right:10px}
+.intro-examples img{display:block;width:100%;height:100%;max-height:78px;min-height:0;object-fit:cover;border-radius:14px;border:3px solid white;box-shadow:0 5px 12px #07155825}
+.intro-headphones{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);width:74px;height:74px;display:grid;place-items:center;border:5px solid white;border-radius:50%;background:var(--grad-btn);box-shadow:0 5px 17px rgba(241,71,0,.30)}
+.intro-headphones svg{width:40px;height:40px;fill:none;stroke:white;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+/* Garder Suivant fixe, y compris pendant le démarrage et la fin de l’audio. */
+.content>*{animation:none}
+/* Présentation des offres : cartes condensées pour garder Suivant à portée. */
+.screen[data-view="abonnement"] .content{padding-top:2px}
+.screen[data-view="abonnement"] h1{font-size:clamp(23px,6.6vw,30px);margin:6px 3px 9px}
+.screen[data-view="abonnement"] .audio-card{margin:8px 0}
+.screen[data-view="abonnement"] .passes{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.screen[data-view="abonnement"] .pass-card{border-radius:18px}
+.screen[data-view="abonnement"] .pass-band{font-size:clamp(12px,3.7vw,17px);padding:9px 3px;gap:4px;letter-spacing:0}
+.screen[data-view="abonnement"] .pass-card.pro .pass-band{padding-top:25px}
+.screen[data-view="abonnement"] .pass-band svg{width:16px;height:16px}
+.screen[data-view="abonnement"] .pass-flag{font-size:9px;padding:5px 8px}
+.screen[data-view="abonnement"] .pass-body{padding:10px 5px 12px;gap:8px}
+.screen[data-view="abonnement"] .chips{gap:5px}
+.screen[data-view="abonnement"] .chip{font-size:12px;gap:4px;padding:5px 7px}
+.screen[data-view="abonnement"] .chip svg{width:13px;height:13px}
+.screen[data-view="abonnement"] .pass-line{font-size:12px;line-height:1.25}
+.screen[data-view="abonnement"] .free-note{font-size:13px;font-weight:700;margin:8px 4px;line-height:1.25}
+.screen[data-view="abonnement"] .actions{margin-top:10px;gap:8px}
+.screen[data-view="abonnement"] .btn{min-height:48px;font-size:16px;padding:7px 12px}
+
+/* Confirmation PRO : bleu profond, fond clair et accents discrets. */
+.screen[data-view="actif-pro"] .pass-card.pro{background:#FFFFFF;border-color:#BDCCE3;box-shadow:0 12px 30px rgba(7,21,88,.12)}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-band{background:linear-gradient(120deg,#123575,#123575);color:#FFFFFF;padding:16px 12px}
+.screen[data-view="actif-pro"] .pass-card.pro .perf{border-top-color:#BDCCE3}
+.screen[data-view="actif-pro"] .pass-card.pro .perf::before,.screen[data-view="actif-pro"] .pass-card.pro .perf::after{border-color:#BDCCE3}
+.screen[data-view="actif-pro"] .pass-card.pro .chip.time{background:#F2F6FC;color:#071558;box-shadow:none;border:1px solid #BDCCE3}
+.screen[data-view="actif-pro"] .pass-card.pro .chip.ok{background:#EDF7F1;color:#18613F;border:1px solid #C3E3D1;box-shadow:none}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-line{color:#071558}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-note{color:#3F5175}
+
+/* Présentation générale V10 : aucune offre détaillée avant le choix du pays. */
+.screen[data-view="abonnement"] .abo-symbols{height:48px;display:grid;place-items:center;margin:0 auto 3px}
+.screen[data-view="abonnement"] .abo-symbols svg{width:84px;height:50px}
+.screen[data-view="abonnement"] h1 .grad-text{display:block;font-size:inherit}
+.screen[data-view="abonnement"] .abo-message{margin:12px 0 0;border:1.5px solid #FFD9AB;border-radius:22px;background:linear-gradient(145deg,#FFFAF3,#FFFFFF);padding:12px;text-align:left;box-shadow:0 8px 24px rgba(7,21,88,.07)}
+.abo-message-head{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.abo-portrait{width:72px;height:72px;flex:none;object-fit:cover;object-position:center 18%;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 0 0 2px #FFF4E6}
+.abo-kicker{font-size:10px;color:#A83200;font-weight:900;letter-spacing:.1em}
+.abo-message h2{font-size:clamp(17px,5vw,21px);color:#071558;line-height:1.12;margin:3px 0;text-wrap:balance}
+.abo-benefits{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.abo-benefits li{display:flex;align-items:center;gap:10px;border-top:1px solid #FFF4E6;padding:7px 0}
+.abo-benefits li>span{display:grid;place-items:center;flex:none;width:27px;height:27px;background:#FFF4E6;border-radius:9px;color:#A83200;font-weight:900;font-size:15px}
+.abo-benefits p{margin:0;font-size:clamp(13px,3.7vw,15px);line-height:1.23;font-weight:700;color:#071558}
+
+/* V17 : laisser les libellés et commandes se réorganiser si l'espace diminue,
+   notamment en fenêtre réduite ou lorsque l'utilisateur agrandit le texte. */
+.languages{grid-template-columns:minmax(0,1fr)}
+.language{min-width:0;max-width:100%;gap:clamp(4px,2vw,14px);padding-inline:clamp(6px,3vw,16px)}
+.language>span:not(.flag):not(.tick){min-width:0;overflow-wrap:anywhere}
+.actions{grid-template-columns:minmax(0,1fr)}
+.btn{min-width:0;max-width:100%;overflow-wrap:anywhere}
+h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
+.listen{min-width:0;flex-wrap:wrap}
+.listen-label{min-width:0;overflow-wrap:anywhere}
+.abo-message-head{flex-wrap:wrap}
+.abo-message-head>div{min-width:0;flex:1 1 6rem}
+.net-hero{max-width:100%}
+.net-hero svg{max-width:100%;height:auto}
+.pass-body{min-width:0;grid-template-columns:minmax(0,1fr)}
+.chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.pass-line,.pass-note{overflow-wrap:anywhere}
+
+/* Mission 02 : accueil compact uniquement lorsque la hauteur disponible est courte.
+   Les photos restent cadrées avec object-fit:cover ; aucune réduction globale. */
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="accueil"] .intro-art{margin-bottom:20px;padding-top:8px;padding-bottom:8px}
+ .screen[data-view="accueil"] .intro-portrait,.screen[data-view="accueil"] .intro-examples{height:clamp(145px,23vh,165px)}
+ .screen[data-view="accueil"] .intro-examples{grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+ .screen[data-view="accueil"] .content{padding-bottom:16px}
+ .screen[data-view="accueil"] h1{margin-top:8px;margin-bottom:7px}
+ .screen[data-view="accueil"] p{margin-top:5px;margin-bottom:8px}
+ .screen[data-view="accueil"] .actions{margin-top:10px}
+}
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="actif-express"] .success,.screen[data-view="actif-pro"] .success{width:88px;height:88px;margin-top:12px}
+ .screen[data-view="actif-express"] .badge-check,.screen[data-view="actif-pro"] .badge-check{width:88px;height:88px}
+ .screen[data-view="actif-express"] h1,.screen[data-view="actif-pro"] h1{margin-top:10px;margin-bottom:8px}
+ .screen[data-view="actif-express"] .actions,.screen[data-view="actif-pro"] .actions{margin-top:10px}
+}
+@media (max-height:700px) and (orientation:portrait){
+ .screen[data-view="actif-express"],.screen[data-view="actif-pro"]{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .screen[data-view="actif-express"] .content,.screen[data-view="actif-pro"] .content{padding-bottom:4px}
+}
+/* Mission 03 : présentation d'abonnement courte, texte et commandes conservés. */
+@media(max-height:700px) and (orientation:portrait){
+ .screen[data-view="abonnement"]{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .screen[data-view="abonnement"] .header{height:62px}
+ .screen[data-view="abonnement"] .brand{height:56px}
+ .screen[data-view="abonnement"] .back{top:9px}
+ .screen[data-view="abonnement"] .content{padding-bottom:4px}
+ .screen[data-view="abonnement"] .abo-symbols{height:32px;margin-bottom:2px}
+ .screen[data-view="abonnement"] .abo-symbols svg{width:64px;height:32px}
+ .screen[data-view="abonnement"] h1{margin:3px 3px 6px}
+ .screen[data-view="abonnement"] .audio-card{margin:5px 0;padding:5px}
+ .screen[data-view="abonnement"] .listen{min-height:48px}
+ .screen[data-view="abonnement"] .abo-message{margin-top:7px;padding:9px}
+ .screen[data-view="abonnement"] .abo-portrait{width:56px;height:56px}
+ .screen[data-view="abonnement"] .abo-message-head{margin-bottom:4px}
+ .screen[data-view="abonnement"] .abo-benefits li{padding:4px 0}
+ .screen[data-view="abonnement"] .actions{margin-top:6px;gap:4px}
+}
+/* Écrans courts en paysage : contenus complémentaires côte à côte sans perte d'information. */
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+ .screen[data-view="langue"],.screen[data-view="accueil"],.screen[data-view="abonnement"],.screen[data-view="actif-express"],.screen[data-view="actif-pro"],.screen[data-view="hors-ligne"],.screen[data-view="expire"]{max-width:none;min-height:100svh;padding-bottom:4px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .header{height:60px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .brand{height:54px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .back{top:8px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-content:center;align-items:center;padding:4px 20px 8px}
+ .screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) h1{font-size:clamp(23px,3.4vw,30px);line-height:1.12;margin:4px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) p{font-size:15px;line-height:1.28;margin:4px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .actions{margin:4px 0;gap:5px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .btn{min-height:48px;font-size:16px;padding:8px 14px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .audio-card{padding:5px;margin:4px 0}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .listen{min-height:48px}.screen:is([data-view="langue"],[data-view="accueil"],[data-view="abonnement"],[data-view="actif-express"],[data-view="actif-pro"],[data-view="hors-ligne"],[data-view="expire"]) .listen-label{font-size:16px}
+ .screen[data-view="langue"] .language-icon{grid-column:1;grid-row:1;width:70px;height:70px;margin:0 auto;font-size:34px;border-radius:22px}
+ .screen[data-view="langue"] h1{grid-column:1;grid-row:2}.screen[data-view="langue"] .content>p{grid-column:1;grid-row:3}.screen[data-view="langue"] .languages{grid-column:2;grid-row:1/3;gap:6px;margin:0}.screen[data-view="langue"] .language{min-height:58px}.screen[data-view="langue"] .actions{grid-column:2;grid-row:3}
+ .screen[data-view="accueil"] .intro-art{grid-column:1;grid-row:1/6;align-self:center;margin:0;padding:8px;background:linear-gradient(140deg,#F2F6FC,#F2F6FC 56%,#BDCCE3);border-radius:18px}.screen[data-view="accueil"] .intro-portrait,.screen[data-view="accueil"] .intro-examples{height:min(53svh,215px)}.screen[data-view="accueil"] .intro-headphones{bottom:-10px;width:54px;height:54px}.screen[data-view="accueil"] .intro-headphones svg{width:28px;height:28px}
+ .screen[data-view="accueil"] .intro-chip,.screen[data-view="accueil"] h1,.screen[data-view="accueil"] .content>p,.screen[data-view="accueil"] .audio-card,.screen[data-view="accueil"] .actions{grid-column:2}.screen[data-view="accueil"] .intro-chip{grid-row:1}.screen[data-view="accueil"] h1{grid-row:2}.screen[data-view="accueil"] .content>p{grid-row:3}.screen[data-view="accueil"] .audio-card{grid-row:4}.screen[data-view="accueil"] .actions{grid-row:5}
+ .screen[data-view="abonnement"] .abo-symbols{grid-column:1;grid-row:1;margin:0;height:32px}.screen[data-view="abonnement"] h1{grid-column:1;grid-row:2}.screen[data-view="abonnement"] .audio-card{grid-column:1;grid-row:3}.screen[data-view="abonnement"] .abo-message{grid-column:2;grid-row:1/4;margin:0;padding:7px}.screen[data-view="abonnement"] .abo-message-head{margin:0}.screen[data-view="abonnement"] .abo-portrait{width:46px;height:46px}.screen[data-view="abonnement"] .abo-benefits li{padding:3px 0}.screen[data-view="abonnement"] .abo-benefits p{font-size:13px;line-height:1.2}.screen[data-view="abonnement"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="actif-express"] .success,.screen[data-view="actif-pro"] .success{grid-column:1;grid-row:1;width:70px;height:70px;margin:0 auto}.screen[data-view="actif-express"] .badge-check,.screen[data-view="actif-pro"] .badge-check{width:70px;height:70px}.screen[data-view="actif-express"] h1,.screen[data-view="actif-pro"] h1{grid-column:1;grid-row:2}.screen[data-view="actif-express"] .state-copy,.screen[data-view="actif-pro"] .state-copy{grid-column:1;grid-row:3}.screen[data-view="actif-express"] .pass-card,.screen[data-view="actif-pro"] .pass-card{grid-column:2;grid-row:1/4;margin:0!important}.screen[data-view="actif-express"] .pass-body,.screen[data-view="actif-pro"] .pass-body{padding:8px;gap:5px}.screen[data-view="actif-express"] .pass-band,.screen[data-view="actif-pro"] .pass-band{padding:7px}.screen[data-view="actif-express"] .actions,.screen[data-view="actif-pro"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="hors-ligne"] .net-hero{grid-column:1;grid-row:1;width:110px;height:90px;margin:0 auto}.screen[data-view="hors-ligne"] .net-hero svg{width:80px;height:70px}.screen[data-view="hors-ligne"] h1{grid-column:1;grid-row:2/4}.screen[data-view="hors-ligne"] .content>p:not(.state-copy){grid-column:2;grid-row:1}.screen[data-view="hors-ligne"] .net-ways{grid-column:2;grid-row:2;margin:0}.screen[data-view="hors-ligne"] .state-copy{grid-column:2;grid-row:3}.screen[data-view="hors-ligne"] .actions{grid-column:2;grid-row:4}
+ .screen[data-view="expire"] .icon-plate{grid-column:1;grid-row:1;margin:0 auto}.screen[data-view="expire"] h1{grid-column:1;grid-row:2}.screen[data-view="expire"] .content>p{grid-column:1;grid-row:3}.screen[data-view="expire"] .info-card{grid-column:2;grid-row:1/3;margin:0}.screen[data-view="expire"] .actions{grid-column:2;grid-row:3/5}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/3){.screen[data-view="abonnement"] .abo-message{grid-column:2;grid-row:1/5}.screen[data-view="abonnement"] .actions{grid-column:1;grid-row:4}}
+
+/* Accueil : composition vectorielle sans photographie ni personnage. */
+.screen[data-view="accueil"] .intro-art-new{position:relative;display:block;height:clamp(190px,52vw,236px);margin:-8px -18px 30px;padding:0;overflow:visible;background:radial-gradient(circle at 50% 60%,#123575 0,#123575 32%,#071558 72%)}
+.intro-orbit{position:absolute;border:1px solid #FFFFFF33;border-radius:50%;left:50%;top:45%;transform:translate(-50%,-50%)}.orbit-one{width:190px;height:190px}.orbit-two{width:260px;height:260px}
+.intro-film-card{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%) rotate(-5deg);width:142px;height:156px;padding:13px 12px;border:2px solid #FFFFFFA8;border-radius:19px;background:linear-gradient(145deg,#FFFFFFEE,#F2F6FC);box-shadow:0 15px 35px #0715586B;text-align:left}
+.intro-film-dot{display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;background:#FF9200}.intro-play{display:grid;place-items:center;width:64px;height:64px;margin:8px auto;border-radius:50%;background:linear-gradient(145deg,#FF9200,#F14700);box-shadow:0 7px 18px #FF920061}.intro-play svg{width:34px;height:34px;fill:white}.intro-film-lines{display:grid;gap:5px}.intro-film-lines i{height:5px;border-radius:10px;background:#BDCCE3}.intro-film-lines i:last-child{width:60%;background:#F2F6FC}.intro-spark{position:absolute;color:#A83200;font-size:28px}.intro-spark-one{left:18%;top:24%}.intro-spark-two{right:20%;top:46%;font-size:17px}
+.screen[data-view="accueil"] .intro-art-new .intro-headphones{z-index:1;bottom:-24px}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .intro-art-new{height:min(53svh,230px);min-height:150px;margin:0;background:radial-gradient(circle at 50% 60%,#123575,#071558 72%);overflow:hidden}.screen[data-view="accueil"] .intro-art-new .intro-headphones{bottom:2px}}
+
+/* Accueil : aucune illustration, ni personnage ni pictogramme. */
+.screen[data-view="accueil"] .intro-space{height:clamp(38px,10vh,86px)}
+.screen[data-view="accueil"] .intro-chip{margin-top:6px}.screen[data-view="accueil"] h1{margin-top:20px}
+.screen[data-view="accueil"] .content>p{max-width:310px;margin:12px auto 24px}
+.screen[data-view="accueil"] .audio-card{margin-top:24px}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .intro-space{display:none}.screen[data-view="accueil"] .intro-chip{grid-column:1;grid-row:1}.screen[data-view="accueil"] h1{grid-column:1;grid-row:2;margin:5px}.screen[data-view="accueil"] .content>p{grid-column:1;grid-row:3;margin:5px auto}.screen[data-view="accueil"] .audio-card{grid-column:2;grid-row:2;margin:4px}.screen[data-view="accueil"] .actions{grid-column:2;grid-row:3}}
+/* Confirmation du Pass : sobre, sans effet ticket ni confettis. */
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:70px;height:70px;margin:26px auto 12px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:70px;height:70px;background:#EDF7F1;border:1px solid #C3E3D1;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:34px;height:34px;stroke:#18613F;stroke-width:4.5}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti{display:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1{font-size:clamp(26px,7vw,33px);margin:12px 12px 22px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card{background:#FFFFFF;border:1px solid #BDCCE3;border-radius:20px;box-shadow:0 8px 28px #07155810;overflow:hidden}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-band{background:#F2F6FC;color:#071558;padding:16px;border-bottom:1px solid #F2F6FC;font-size:20px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .perf{display:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-body{padding:22px 18px;gap:12px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-line{color:#071558}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-note{color:#3F5175}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .chip.time{background:#F2F6FC;color:#071558;border:1px solid #BDCCE3;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .chip.ok{background:#EDF7F1;color:#18613F;border:1px solid #C3E3D1;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{margin:20px auto;max-width:360px;font-weight:600}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:55px;height:55px;margin:auto}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:55px;height:55px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-body{padding:10px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-band{padding:8px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{margin:4px auto}}
+
+/* Confirmation Express et Pro : palette Vitrine Vidéo exclusivement. */
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{background:#123575;border:1px solid #123575;box-shadow:0 8px 20px #12357526}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{stroke:#FFFFFF}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success::after{border:2px solid #FF9200;opacity:.65;animation:none;inset:-6px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.ok{background:#F2F6FC;color:#071558;border:1px solid #BDCCE3;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.time{background:#FFFAF3;color:#A83200;border:1px solid #FFD9AB;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .pass-band{background:#123575;color:#FFFFFF}
+/* Priorité à la palette de marque sur les anciennes règles spécifiques PRO. */
+.screen[data-view="actif-pro"] .pass-card.pro .chip.ok{background:#F2F6FC;color:#071558;border:1px solid #BDCCE3;box-shadow:none}
+.screen[data-view="actif-pro"] .pass-card.pro .chip.time{background:#FFFAF3;color:#A83200;border:1px solid #FFD9AB;box-shadow:none}
+.screen[data-view="actif-pro"] .pass-card.pro .pass-band{background:#123575;color:#FFFFFF}
+
+/* La marque est réservée à Langue et à la présentation générale (accueil). */
+.screen:not([data-view="langue"]):not([data-view="accueil"])>.header>.brand{display:none!important}
+
+/* Confirmations : bleu et orange, dans l'esprit clair de « Parle fort ». */
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:linear-gradient(180deg,#F2F6FC 0%,#FFFFFF 42%);border-top:5px solid #123575}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .header{height:64px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .header::after{display:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{padding-top:4px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:88px;height:88px;margin:12px auto 16px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:88px;height:88px;border:1px solid #F2F6FC;background:radial-gradient(circle at 36% 28%,#FFFFFF 0%,#F2F6FC 52%,#F2F6FC 100%);box-shadow:inset 0 0 0 9px #FFFFFFB8,0 9px 24px #2F5DA31C}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:40px;height:40px;stroke:#FF9200}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success::after{inset:-6px;border:2px solid #FFD9AB;opacity:.7;animation:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1{color:#071558;letter-spacing:-.035em;margin:12px 12px 20px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card{border:1px solid #F2F6FC;background:#FFFFFF;border-radius:20px;box-shadow:0 10px 30px #12357517}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .pass-band,
+.screen[data-view="actif-pro"] .pass-card.pro .pass-band{background:#123575;color:#FFFFFF;border:0;border-bottom:4px solid #FF9200;padding:15px;font-size:20px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.ok,
+.screen[data-view="actif-pro"] .pass-card.pro .chip.ok{background:#F2F6FC;color:#071558;border:1px solid #BDCCE3;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.time,
+.screen[data-view="actif-pro"] .pass-card.pro .chip.time{background:#FFFAF3;color:#A83200;border:1px solid #FFF4E6;box-shadow:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-line{color:#071558}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{color:#071558;font-weight:600;line-height:1.45}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .btn:not(.secondary){border-radius:18px;background:linear-gradient(110deg,#FF9200,#FF9200);box-shadow:0 9px 20px #FF920035}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success,.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:55px;height:55px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{margin:4px auto}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1{margin:4px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .pass-band{padding:8px}}
+
+/* Confirmation : pastille orange, couronnes et rayons en pur CSS. */
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:radial-gradient(ellipse at 50% 4%,#FFFAF3 0,#F2F6FC 36%,#FFFFFF 75%)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:100px;height:100px;margin:14px auto 19px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:100px;height:100px;background:#FF9200;border:8px solid #FF9200;box-shadow:inset 0 0 0 2px #FF9200,0 0 0 2px #FF9200,0 0 0 9px #FFF4E6,0 0 0 11px #FFF4E6}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:42px;height:42px;stroke:#FFFFFF;stroke-width:5}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success::after{inset:-18px;border:2px solid #FFD9AB;opacity:.8}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti{display:block;inset:-34px}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i{width:16px;height:4px;border-radius:99px;background:#FFD9AB;opacity:1;z-index:2}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(1){left:0;top:35%;transform:rotate(28deg)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(2){left:0;top:50%;transform:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(3){left:2%;top:65%;transform:rotate(-28deg)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(4){left:auto;right:0;top:35%;transform:rotate(-28deg)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(5){left:auto;right:0;top:50%;transform:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti i:nth-child(6){left:auto;right:2%;top:65%;transform:rotate(28deg)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-band svg,.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-symbol{color:#A83200;fill:currentColor;font-size:29px;line-height:1}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-emphasis{color:#A83200}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{color:#071558}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success,.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:55px;height:55px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{border-width:5px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:27px;height:27px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{margin:4px auto}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti{display:none}}
+
+/* Activation : structure extensible sans masquer les actions sur petits écrans. */
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .header{height:clamp(12px,4dvh,38px);flex:none}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{flex:1;display:flex;flex-direction:column;align-items:stretch;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:auto;padding-top:18px}
+@media(max-height:620px){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:10px}}

@@ -1,0 +1,9 @@
+COPIE DE TRAVAIL — ÉCRAN PASS TERMINÉ VALIDÉ / DÉMONSTRATION UNIQUEMENT
+
+Le plan actualisé est PLAN-FONCTIONNEMENT-V17-AVEC-RENOUVELLEMENT.docx ; la cartographie actualisée est CARTOGRAPHIE-V17-AVEC-RENOUVELLEMENT.json. Leur addendum prévaut sur les passages historiques relatifs à la présentation après fin d'un pass. Le rapport et la cartographie d'audit historiques ne sont pas modifiés : leur verdict reste BLOCKED.
+
+Lancement : PORT=4280 node serveur-apercu.cjs
+Démonstration FR : http://localhost:4280/sommaire?lang=fr
+Appuyer sur Partager pour ouvrir l'écran validé puis Suivant vers pays/offres. Vidéo d'exemple, aucune opération réelle.
+
+Le bouton Recommencer du nouvel écran revient d’abord au même résultat dans la démonstration, conformément à la précision de l’utilisateur. L'anglais est provisoire et n'a pas de voix. Le pont Android existant ne différencie pas une expiration de pass et un épuisement des crédits gratuits : l'agent Fonctionnalité doit établir le contrat et tester réellement. L'enregistrement après expiration n'est pas arbitré. La navigation, les droits, le paiement, la conservation durable et l'audio sur appareil Android ne sont pas prouvés par cette démonstration.

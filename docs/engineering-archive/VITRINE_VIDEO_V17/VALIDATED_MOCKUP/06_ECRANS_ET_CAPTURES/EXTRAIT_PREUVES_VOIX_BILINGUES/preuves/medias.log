@@ -1,0 +1,394 @@
+medias 242 metadata ok 193 problems [
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T1/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T1/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T1/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T2/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T2/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T2/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T3/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T3/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T3/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T4/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T4/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/commerce_general/T4/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T1/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T1/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T1/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T2/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T2/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T2/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T2/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T3/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T3/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T3/S3.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T3/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T4/S1.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T4/S2.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  },
+  {
+    path: 'scenes/assets/video/scenes/restauration/T4/S4.mp4',
+    status: 'ERROR',
+    duration: null,
+    width: null,
+    height: null,
+    error: 4
+  }
+]

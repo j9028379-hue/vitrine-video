@@ -1,0 +1,38 @@
+(() => {
+  'use strict';
+  // L’hôte sélectionne explicitement la présentation. Aucune action métier n’est simulée.
+  const modes = Object.freeze({commerce:'Commerce général',restauration:'Restauration',coiffeur:'Coiffeur',coiffeuse:'Coiffeuse',estheticienne:'Esthéticienne'});
+  const query = new URLSearchParams(location.search), requested=query.get('ecran') || 'commerce', lang=query.get('lang')==='en'?'en':'fr', en=lang==='en';
+  document.documentElement.lang=lang;
+  if (!Object.prototype.hasOwnProperty.call(modes, requested)) { document.body.textContent = en?'Unknown presentation.':'Présentation inconnue.'; return; }
+  const root=document.querySelector('.vv-presentation');
+  const title=document.querySelector('#screen-title'), listen=document.querySelector('#presentation-listen'), track=document.querySelector('#presentation-track'), status=document.querySelector('#presentation-status');
+  const defs={
+    commerce:{fr:'Commerce général',en:'General retail',headline:['Fais connaître tes produits et augmente tes ventes !','Showcase your products and grow your sales!'],icon:'<path d="M6 12h36l-3 27H9L6 12Zm10 0a8 8 0 0 1 16 0"/>'},
+    restauration:{fr:'Restauration',en:'Restaurant',headline:['Fais connaître tes plats et attire plus de clients !','Showcase your dishes and attract more customers!'],icon:'<path d="M6 32h36M9 30a15 15 0 0 1 30 0M24 12v3M5 37h38"/>'},
+    coiffeur:{fr:'Coiffeur',en:'Barber',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<circle cx="12" cy="35" r="5"/><circle cx="36" cy="35" r="5"/><path d="M16 31 37 9M32 31 11 9"/>'},
+    coiffeuse:{fr:'Coiffeuse',en:'Hairdresser',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<circle cx="12" cy="35" r="5"/><circle cx="36" cy="35" r="5"/><path d="M16 31 37 9M32 31 11 9"/>'},
+    estheticienne:{fr:'Esthéticienne',en:'Beautician',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<path d="M24 5l3.7 11.3L39 20l-11.3 3.7L24 35l-3.7-11.3L9 20l11.3-3.7L24 5Z"/>'}
+  };
+  const info=defs[requested];root.dataset.screen=requested;title.textContent=en?`${info.en} presentation`:`Présentation ${modes[requested]}`;
+  document.querySelector('#category-name').textContent=en?info.en:info.fr;
+  document.querySelector('#presentation-heading').textContent=info.headline[en?1:0];
+  document.querySelector('#presentation-copy').textContent=en?'Listen to the presentation to learn more.':'Écoute la présentation pour en savoir plus.';
+  document.querySelector('#category-icon').innerHTML=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${info.icon}</svg>`;
+  // T23 V10 originale Drive, vérifiée dans les archives des 13 et 14 décembre :
+  // présentation Beauté commune ; les trois pistes B1/B2/B4 servent aux modèles.
+  const beauty=['coiffeur','coiffeuse','estheticienne'].includes(requested);
+  const voiceEN={commerce:'vo-secteur-commerce',restauration:'vo-secteur-resto'};
+  track.src=beauty?`../assets/audio/v10-reference/${lang}/vo-presentation-beaute.mp3`:en?`assets/v10-original/en/${voiceEN[requested]}.mp3`:`assets/${requested}.mp3`;
+  if(en){listen.querySelector('span').innerHTML='Listen to the<br>explanation';document.querySelector('#presentation-back').setAttribute('aria-label','Back');track.setAttribute('aria-label','Presentation audio player');document.querySelector('#presentation-next').firstChild.textContent='Next ';document.querySelector('.vv-controls').setAttribute('aria-label','Voice presentation');}
+
+  let aborted=false;
+  function reset(){track.hidden=true;listen.hidden=false;}
+  listen.addEventListener('click',async()=>{status.hidden=true;listen.hidden=true;track.hidden=false;try{await track.play();}catch(e){reset();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
+  track.addEventListener('ended',reset);
+  track.addEventListener('error',()=>{reset();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
+  function emit(action){const event=new CustomEvent('vitrine:presentation-action',{bubbles:true,cancelable:true,detail:{action,screen:requested}});root.dispatchEvent(event);}
+  document.querySelector('#presentation-back').addEventListener('click',()=>emit('back'));
+  document.querySelector('#presentation-next').addEventListener('click',()=>emit('next'));
+  window.addEventListener('pagehide',()=>{track.pause();});
+})();

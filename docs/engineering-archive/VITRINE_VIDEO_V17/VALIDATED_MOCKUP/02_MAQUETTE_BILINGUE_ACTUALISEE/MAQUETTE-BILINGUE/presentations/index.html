@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Présentations — Vitrine Vidéo</title><script>if(new URLSearchParams(location.search).get("lang")==="en")document.title='Presentations — Vitrine Vidéo';</script><link rel="stylesheet" href="presentation.css?v=reprise2">
+<link rel="stylesheet" href="../assets/touch.css?v=1"><script src="../assets/touch.js?v=10" defer></script><link rel="stylesheet" href="../assets/palette-vitrine.css?v=1"><link rel="stylesheet" href="../assets/style-global-vitrine.css?v=1"></head>
+<body>
+<!-- Les boutons émettent des événements ; aucun moteur ni navigation n’est simulé. -->
+<main class="vv-presentation" aria-labelledby="screen-title" data-screen="">
+  <h1 class="sr-only" id="screen-title">Présentation</h1>
+  <header class="vv-header">
+    <div class="vv-header-accent" aria-hidden="true"></div>
+    <button class="vv-back" id="presentation-back" aria-label="Retour" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 10 16l10 10M11 16h15"/></svg></button>
+  </header>
+  <section class="vv-art" aria-labelledby="presentation-heading"><div class="vv-art-orbit" aria-hidden="true"></div><div class="vv-category-icon" id="category-icon" aria-hidden="true"></div><p class="vv-eyebrow" id="category-name"></p><h2 id="presentation-heading"></h2><p class="vv-art-copy" id="presentation-copy"></p><div class="vv-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="vv-spark one" aria-hidden="true">✦</span><span class="vv-spark two" aria-hidden="true">✦</span></section>
+  <section class="vv-controls" aria-label="Présentation vocale">
+    <div class="vv-audio-slot">
+      <button id="presentation-listen" class="vv-listen" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 18v12h10l12 9V9l-12 9z"/><path d="M29 16c4 3 4 13 0 16M35 11c8 6 8 20 0 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <span>Écouter les<br>explications</span>
+      </button>
+      <audio id="presentation-track" controls preload="metadata" aria-label="Lecteur de la présentation" hidden></audio>
+    </div>
+    <button id="presentation-next" class="vv-next" type="button">Suivant <span aria-hidden="true">➜</span></button>
+    <p id="presentation-status" class="vv-status" role="status" hidden></p>
+  </section>
+  <div class="vv-wave" aria-hidden="true"><svg viewBox="0 0 400 50" preserveAspectRatio="none"><rect width="400" height="50" fill="#071558"/><path fill="#FF9200" d="M0 4C60-7 85 45 180 20S310 6 400 11v17c-90-6-120-17-220 8S60 9 0 21z"/><path fill="#FF9200" d="M0 15c60-10 85 38 180 13S310 17 400 22v13c-90-6-120-16-220 8S60 20 0 32z"/><path fill="#F14700" d="M0 26c60-10 85 38 180 13s130-13 220-8v12c-90-6-120-15-220 8S60 32 0 43z"/></svg></div>
+</main>
+<script src="presentation.js?v=lang-en2"></script>
+</body></html>

@@ -1,0 +1,746 @@
+[
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "fr",
+    "scene": 1,
+    "btn": {
+      "left": 184.75,
+      "top": 580.75,
+      "right": 228.75,
+      "bottom": 624.75,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 554.75,
+      "right": 228.75,
+      "bottom": 578.75,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 355.75,
+      "right": 238.75,
+      "bottom": 635.75,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "fr",
+    "scene": 2,
+    "btn": {
+      "left": 184.75,
+      "top": 461.96875,
+      "right": 228.75,
+      "bottom": 505.96875,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 435.96875,
+      "right": 228.75,
+      "bottom": 459.96875,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 236.96875,
+      "right": 238.75,
+      "bottom": 516.96875,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "fr",
+    "scene": 3,
+    "btn": {
+      "left": 184.75,
+      "top": 461.96875,
+      "right": 228.75,
+      "bottom": 505.96875,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 435.96875,
+      "right": 228.75,
+      "bottom": 459.96875,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 236.96875,
+      "right": 238.75,
+      "bottom": 516.96875,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "fr",
+    "scene": 4,
+    "btn": {
+      "left": 184.75,
+      "top": 486.15625,
+      "right": 228.75,
+      "bottom": 530.15625,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 460.15625,
+      "right": 228.75,
+      "bottom": 484.15625,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 261.15625,
+      "right": 238.75,
+      "bottom": 541.15625,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "en",
+    "scene": 1,
+    "btn": {
+      "left": 184.75,
+      "top": 556.15625,
+      "right": 228.75,
+      "bottom": 600.15625,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 530.15625,
+      "right": 228.75,
+      "bottom": 554.15625,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 331.15625,
+      "right": 238.75,
+      "bottom": 611.15625,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "en",
+    "scene": 2,
+    "btn": {
+      "left": 184.75,
+      "top": 461.5625,
+      "right": 228.75,
+      "bottom": 505.5625,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 435.5625,
+      "right": 228.75,
+      "bottom": 459.5625,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 236.5625,
+      "right": 238.75,
+      "bottom": 516.5625,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "en",
+    "scene": 3,
+    "btn": {
+      "left": 184.75,
+      "top": 461.5625,
+      "right": 228.75,
+      "bottom": 505.5625,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 435.5625,
+      "right": 228.75,
+      "bottom": 459.5625,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 236.5625,
+      "right": 238.75,
+      "bottom": 516.5625,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "en",
+    "scene": 4,
+    "btn": {
+      "left": 184.75,
+      "top": 437.375,
+      "right": 228.75,
+      "bottom": 481.375,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 91.25,
+      "top": 411.375,
+      "right": 228.75,
+      "bottom": 435.375,
+      "width": 137.5,
+      "height": 24
+    },
+    "player": {
+      "left": 81.25,
+      "top": 212.375,
+      "right": 238.75,
+      "bottom": 492.375,
+      "width": 157.5,
+      "height": 280
+    },
+    "doc": 320
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "fr",
+    "scene": 1,
+    "btn": {
+      "left": 231.1875,
+      "top": 648.28125,
+      "right": 275.1875,
+      "bottom": 692.28125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 622.28125,
+      "right": 275.1875,
+      "bottom": 646.28125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 382.5625,
+      "right": 285.1875,
+      "bottom": 703.28125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "fr",
+    "scene": 2,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "fr",
+    "scene": 3,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "fr",
+    "scene": 4,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "en",
+    "scene": 1,
+    "btn": {
+      "left": 231.1875,
+      "top": 624.09375,
+      "right": 275.1875,
+      "bottom": 668.09375,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 598.09375,
+      "right": 275.1875,
+      "bottom": 622.09375,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 358.375,
+      "right": 285.1875,
+      "bottom": 679.09375,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "en",
+    "scene": 2,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "en",
+    "scene": 3,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "lang": "en",
+    "scene": 4,
+    "btn": {
+      "left": 231.1875,
+      "top": 501.3125,
+      "right": 275.1875,
+      "bottom": 545.3125,
+      "width": 44,
+      "height": 44
+    },
+    "seek": {
+      "left": 114.796875,
+      "top": 475.3125,
+      "right": 275.1875,
+      "bottom": 499.3125,
+      "width": 160.390625,
+      "height": 24
+    },
+    "player": {
+      "left": 104.796875,
+      "top": 235.59375,
+      "right": 285.1875,
+      "bottom": 556.3125,
+      "width": 180.390625,
+      "height": 320.71875
+    },
+    "doc": 390
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "fr",
+    "scene": 1,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "fr",
+    "scene": 2,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "fr",
+    "scene": 3,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "fr",
+    "scene": 4,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scene": 1,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scene": 2,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scene": 3,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scene": 4,
+    "btn": {
+      "left": 646,
+      "top": 276.796875,
+      "right": 690,
+      "bottom": 324.796875,
+      "width": 44,
+      "height": 48
+    },
+    "seek": {
+      "left": 567,
+      "top": 250.796875,
+      "right": 690,
+      "bottom": 274.796875,
+      "width": 123,
+      "height": 24
+    },
+    "player": {
+      "left": 561,
+      "top": 95.796875,
+      "right": 696,
+      "bottom": 335.796875,
+      "width": 135,
+      "height": 240
+    },
+    "doc": 844
+  }
+]

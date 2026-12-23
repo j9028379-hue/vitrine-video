@@ -1,0 +1,6 @@
+PASS fr express free→old screen→country→simulated pass→preview→simulate expiry→new screen→country→simulated pass→same sample preview
+PASS fr pro free→old screen→country→simulated pass→preview→simulate expiry→new screen→country→simulated pass→same sample preview
+PASS en express free→old screen→country→simulated pass→preview→simulate expiry→new screen→country→simulated pass→same sample preview
+PASS en pro free→old screen→country→simulated pass→preview→simulate expiry→new screen→country→simulated pass→same sample preview
+PASS fr historical explicit expiry route directly opens new screen
+PASS en historical explicit expiry route directly opens new screen

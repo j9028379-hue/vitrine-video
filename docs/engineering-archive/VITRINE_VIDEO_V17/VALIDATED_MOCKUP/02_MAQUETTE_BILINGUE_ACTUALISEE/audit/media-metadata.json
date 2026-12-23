@@ -1,0 +1,1922 @@
+[
+  {
+    "path": "assets/audio/en/vo-montre-r1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.672,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-r2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.432,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-r3.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.072,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-r4.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.816,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-t1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.432,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-t2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.488,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-t3.mp3",
+    "status": "PASS_METADATA",
+    "duration": 9.936,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-r1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.864,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/en/vo-montre-t4.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.488,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-r2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.864,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-t3.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.632,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-r3.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.6,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-r4.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.864,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-t1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 13.104,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-t2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.68,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/fr/vo-montre-t4.mp3",
+    "status": "PASS_METADATA",
+    "duration": 11.904,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/en/vo-presentation-coiffeur.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.762449,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/en/vo-presentation-esth.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.90449,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/en/vo-presentation-beaute.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.248163,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/en/vo-presentation-coiffeuse.mp3",
+    "status": "PASS_METADATA",
+    "duration": 11.441633,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/fr/vo-presentation-beaute.mp3",
+    "status": "PASS_METADATA",
+    "duration": 47.386122,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/fr/vo-presentation-coiffeur.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.460408,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/fr/vo-presentation-coiffeuse.mp3",
+    "status": "PASS_METADATA",
+    "duration": 11.650612,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "assets/audio/v10-reference/fr/vo-presentation-esth.mp3",
+    "status": "PASS_METADATA",
+    "duration": 13.061224,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "etapes/assets/vo-accueil-presentation-en.mp3",
+    "status": "PASS_METADATA",
+    "duration": 45.432,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "etapes/assets/vo-abonnement.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.808,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "etapes/assets/vo-abonnement-en.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.52,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "etapes/assets/vo-accueil-presentation.mp3",
+    "status": "PASS_METADATA",
+    "duration": 45.936,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "pass/assets/en/vo-pass-express.mp3",
+    "status": "PASS_METADATA",
+    "duration": 21.744,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "pass/assets/en/vo-pass-pro.mp3",
+    "status": "PASS_METADATA",
+    "duration": 27.744,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "pass/assets/vo-pass-pro.mp3",
+    "status": "PASS_METADATA",
+    "duration": 23.64,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/coiffeur.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.504,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "pass/assets/vo-pass-express.mp3",
+    "status": "PASS_METADATA",
+    "duration": 21.768,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/coiffeuse.mp3",
+    "status": "PASS_METADATA",
+    "duration": 11.688,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/commerce.mp3",
+    "status": "PASS_METADATA",
+    "duration": 41.64,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/estheticienne.mp3",
+    "status": "PASS_METADATA",
+    "duration": 13.104,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/restauration.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.056,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-presentation-beaute.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.288,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-presentation-coiffeur.mp3",
+    "status": "PASS_METADATA",
+    "duration": 10.8,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-presentation-coiffeuse.mp3",
+    "status": "PASS_METADATA",
+    "duration": 11.472,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-presentation-esth.mp3",
+    "status": "PASS_METADATA",
+    "duration": 12.936,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-secteur-commerce.mp3",
+    "status": "PASS_METADATA",
+    "duration": 45.096,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/en/vo-secteur-resto.mp3",
+    "status": "PASS_METADATA",
+    "duration": 45.408,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "presentations/assets/v10-original/vo-presentation-beaute.mp3",
+    "status": "PASS_METADATA",
+    "duration": 47.424,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "previsualisation/audio/en/vo-recap-scene1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 21.888,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "previsualisation/audio/vo-recap-scene1.mp3",
+    "status": "PASS_METADATA",
+    "duration": 20.688,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-coiffeur-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 37.896,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-coiffeur-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.432,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-coiffeur-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 36.456,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-coiffeur-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.704,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-estheticienne-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 47.976,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-estheticienne-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.152,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-estheticienne-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 37.32,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b2-coiffeur-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 32.904,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b2-coiffeur-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 30.552,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b4-commun-scene1-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.248,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b1-estheticienne-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.8,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b2-coiffeur-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 32.232,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b2-coiffeur-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 27.624,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-coiffeur-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.28,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-coiffeur-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.904,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b4-commun-scene2-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 31.224,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b4-commun-scene3-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 28.152,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/b4-commun-scene4-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 31.992,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-coiffeur-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.688,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-coiffeur-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.92,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-estheticienne-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.328,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-estheticienne-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.488,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-estheticienne-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.28,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b1-estheticienne-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.88,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b2-coiffeur-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 32.424,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b2-coiffeur-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 29.88,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b2-coiffeur-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.296,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b2-coiffeur-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 29.784,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b4-commun-scene2-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 26.928,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b4-commun-scene1-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 29.04,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b4-commun-scene3-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 27.264,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r1-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 38.616,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r1-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.68,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/b4-commun-scene4-guide-v2.mp3",
+    "status": "PASS_METADATA",
+    "duration": 32.088,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r1-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.024,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r1-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.008,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r2-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 41.784,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r2-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.848,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r2-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.2,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r2-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.2,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r3-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 41.76,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r3-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.824,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r3-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.8,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r3-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.32,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r4-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.216,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r4-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 47.496,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r4-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 30.528,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/r4-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.376,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.12,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.416,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t2-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.744,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.44,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.336,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t2-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.496,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t2-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.744,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t2-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 41.856,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t3-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.456,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t3-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.92,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t3-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.336,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t3-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.528,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t4-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 38.592,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t4-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.392,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t4-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 33.6,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/en/t4-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.984,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r1-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.24,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r1-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.896,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r1-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 37.08,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r1-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 36.552,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r2-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.096,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r2-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.744,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r3-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 30.024,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r2-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.84,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r3-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 33.672,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r2-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.248,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r3-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 31.272,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r3-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 39.96,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r4-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 28.296,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r4-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 37.224,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r4-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 32.28,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/r4-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 34.584,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.856,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.264,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.376,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 35.832,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t2-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.84,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t2-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 44.616,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t2-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 47.352,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t2-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 43.608,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t3-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 46.92,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t3-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 41.64,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t3-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 42.84,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t3-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 48.456,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t4-scene1-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 45.48,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t4-scene2-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 38.76,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t4-scene3-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 36.504,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/audio/t4-scene4-guide.mp3",
+    "status": "PASS_METADATA",
+    "duration": 40.728,
+    "width": null,
+    "height": null,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 7,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T1/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 6.292,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 4.625,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 6,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 6,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 7.292,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T1/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 7,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 6,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 6.667,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 7,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T1/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T2/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T3/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/commerce_general/T4/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 10,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 7,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T1/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 7,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T2/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S3.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S3.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T3/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 4.834,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S1.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S1.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S2.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S2.webm",
+    "status": "PASS_METADATA",
+    "duration": 4.917,
+    "width": 360,
+    "height": 640,
+    "error": null
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S4.mp4",
+    "status": "ERROR",
+    "duration": null,
+    "width": null,
+    "height": null,
+    "error": 4
+  },
+  {
+    "path": "scenes/assets/video/scenes/restauration/T4/S4.webm",
+    "status": "PASS_METADATA",
+    "duration": 8,
+    "width": 360,
+    "height": 640,
+    "error": null
+  }
+]

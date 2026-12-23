@@ -1,0 +1,14 @@
+PASS fr {"source":"http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.wav?v=3","duration":42.919184,"seek":"30→5→38→15","pause":true,"endedRestoresButton":true,"requests":["http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.wav?v=3","http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.wav?v=3","http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.wav?v=3"]}
+PASS fr media failure offers retry: Impossible de lire cet audio.
+PASS en {"source":"http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.wav?v=1","duration":43.72898,"seek":"30→5→38→15","pause":true,"endedRestoresButton":true,"requests":["http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.wav?v=1","http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.wav?v=1","http://127.0.0.1:4281/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.wav?v=1"]}
+PASS en media failure offers retry: Unable to play this audio.
+PASS layout fr 320 568 {"width":320,"height":655,"cta":[{"w":280,"h":51,"bottom":552.046875},{"w":280,"h":69.1875,"bottom":633.234375}]}
+PASS layout fr 360 640 {"width":360,"height":640,"cta":[{"w":320,"h":51,"bottom":536.8125},{"w":320,"h":69.1875,"bottom":618}]}
+PASS layout fr 390 844 {"width":390,"height":844,"cta":[{"w":350,"h":56,"bottom":740.8125},{"w":350,"h":69.1875,"bottom":822}]}
+PASS layout fr 412 915 {"width":412,"height":915,"cta":[{"w":372,"h":56,"bottom":825},{"w":372,"h":56,"bottom":893}]}
+PASS layout fr 844 390 {"width":844,"height":390,"cta":[{"w":382,"h":51,"bottom":240.734375},{"w":382,"h":48,"bottom":300.734375}]}
+PASS layout en 320 568 {"width":320,"height":622,"cta":[{"w":280,"h":51,"bottom":537.75},{"w":280,"h":50,"bottom":599.75}]}
+PASS layout en 360 640 {"width":360,"height":640,"cta":[{"w":320,"h":51,"bottom":556},{"w":320,"h":50,"bottom":618}]}
+PASS layout en 390 844 {"width":390,"height":844,"cta":[{"w":350,"h":56,"bottom":754},{"w":350,"h":56,"bottom":822}]}
+PASS layout en 412 915 {"width":412,"height":915,"cta":[{"w":372,"h":56,"bottom":825},{"w":372,"h":56,"bottom":893}]}
+PASS layout en 844 390 {"width":844,"height":390,"cta":[{"w":382,"h":51,"bottom":240.734375},{"w":382,"h":48,"bottom":300.734375}]}

@@ -1,0 +1,9 @@
+HTTP/1.1 206 Partial Content
+Content-Type: audio/wav
+Accept-Ranges: bytes
+Content-Range: bytes 0-1023/5785388
+Content-Length: 1024
+Date: Wed, 23 Dec 2026 09:32:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

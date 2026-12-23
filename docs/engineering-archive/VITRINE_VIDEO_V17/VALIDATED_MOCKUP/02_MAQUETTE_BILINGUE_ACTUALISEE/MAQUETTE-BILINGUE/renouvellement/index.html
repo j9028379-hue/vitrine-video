@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><title>Vitrine Vidéo — proposition de renouvellement</title><script>if(new URLSearchParams(location.search).get("lang")==="en")document.title='Pass ended — Vitrine Vidéo';</script><link rel="stylesheet" href="style.css?v=3"><script src="../assets/parcours-demo.js?v=7"></script></head>
+<body>
+
+<main class="screen" aria-labelledby="title">
+ <header class="header"><button class="back" type="button" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg></button><div class="corner" aria-hidden="true"></div></header>
+ <section class="content">
+  <div class="message">
+   <div class="symbol" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="37" fill="#FFF3EB"/><path d="M24 29h32v26H24z" fill="white" stroke="#042459" stroke-width="2.3" stroke-linejoin="round"/><path d="M24 29l-2-7 31-6 3 7z" fill="white" stroke="#042459" stroke-width="2.3" stroke-linejoin="round"/><path d="m28 20 4 6m8-8 4 6M36 36l10 6-10 6z" stroke="#F95C0F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m57 16 2-4m5 9 4-1m-3 10 4 2" stroke="#F95C0F" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+   <h1 id="title">Bravo ! Tu as terminé ton pass.</h1>
+   <p class="subtitle">Ne laisse pas les clients t'oublier. Garde ta place chaque jour.</p>
+   <div class="audio-card"><button type="button" class="listen" id="listen" aria-label="Écouter la présentation">
+    <span class="listen-disc" aria-hidden="true"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span>
+    <span class="listen-label">Écouter l’audio</span>
+    <svg class="listen-wave" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 10v4M8 7v10M13 3v18M18 6v12M23 9v6M28 11v2"/></svg></button>
+    <audio id="audio" controls preload="metadata" hidden></audio>
+    <p id="audio-error" class="audio-error" role="status" hidden></p></div>
+  </div>
+  <div class="actions"><button type="button" class="btn primary" id="next">Suivant <span aria-hidden="true">→</span></button><button type="button" class="btn secondary" id="restart">Recommencer une vidéo gratuitement</button></div>
+ </section>
+</main>
+<script src="app.js?v=9"></script>
+</body></html>

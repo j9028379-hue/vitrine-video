@@ -1,0 +1,11 @@
+{
+  "status": "TRANSFERRED_AND_VERIFIED",
+  "canonical_search_scope": "All 509 primary ZIP members and their paths/extensions.",
+  "dedicated_music_or_effect_files_found": [],
+  "audio_files_found_in_primary_archive": {
+    "mp3": 142,
+    "wav": 2
+  },
+  "classification": "Les 144 fichiers audio de la source sont des voix, consignes, présentations ou renouvellement; aucun fichier distinct de musique/effet n’a été trouvé par extension ou chemin. Aucun fichier n’a été inventé, déplacé ou supprimé.",
+  "historical_music_reference": "Les éventuelles musiques du dépôt Android historique restent hors de cette maquette Drive et ne sont pas substituées à la source officielle."
+}

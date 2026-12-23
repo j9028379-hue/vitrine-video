@@ -1,0 +1,66 @@
+[
+  {
+    "lang": "fr",
+    "scene": 1,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 1,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "fr",
+    "scene": 2,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 2,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "fr",
+    "scene": 3,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 3,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "fr",
+    "scene": 4,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 4,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "en",
+    "scene": 1,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 1,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "en",
+    "scene": 2,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 2,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "en",
+    "scene": 3,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 3,
+    "status": "PASS_FAUX_HOTE"
+  },
+  {
+    "lang": "en",
+    "scene": 4,
+    "before": 0,
+    "after": "camera.open",
+    "payload_scene": 4,
+    "status": "PASS_FAUX_HOTE"
+  }
+]

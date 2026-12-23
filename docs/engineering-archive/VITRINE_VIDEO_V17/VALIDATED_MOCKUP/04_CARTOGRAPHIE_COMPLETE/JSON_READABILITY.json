@@ -1,0 +1,98 @@
+{
+  "status": "TRANSFERRED_AND_VERIFIED",
+  "json_count_in_primary_extraction": 13,
+  "readable_count": 13,
+  "entries": [
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/CARTOGRAPHIE-V17-AVEC-RENOUVELLEMENT.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 1681909,
+      "sha256": "fd5e91c8e25c1c771e626527e6d01f5da6cdefb426a6cb7fa5a24486e3be6c60"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/JOURNAL-CORRECTIONS-V17.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 1023,
+      "sha256": "ace7cdd8571558e54f2a01a0eb4a219487f823c5b24fe40960ed14eefd7e8834"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/mesures-voix-en.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 1191,
+      "sha256": "fe7ac08132f3c2c80f424f9ad25d768ec1310afb0f67d0af1e140e90cd6adda1"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/RAPPORT-AUDIT-V17.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 7247,
+      "sha256": "71b954facfbd80fded716a7bbf4f62ea5bb8a43fc5ee57102857dc6707c274d4"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/VITRINE_VIDEO_V17_VALIDATED_MOCKUP_COMPLETE_MAP.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 1679353,
+      "sha256": "ef3eb9c684c1588790fd43003570673f6270e80a5e625f0bd5dca542b25839f0"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/donnees-scenes.json",
+      "readable": true,
+      "top_level_type": "dict",
+      "size_bytes": 43263,
+      "sha256": "9f78cb31ab8586499d23e3a1d61305157a9e81ab83d3ec24e00ce78981ebaa54"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/geometrie-layout.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 86449,
+      "sha256": "1b0b328964fd0dca2b48dda918eb41fbbc9005cf8c4a2d2d81b5ff335d0f480c"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/guides-scenes.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 67522,
+      "sha256": "2fc1ff7f91fe5ff99eb031d4eb749c14d3092f8276ce6aae49e0d87384271c14"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/media-metadata.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 43645,
+      "sha256": "4fdc9fe577250cf038426f85bed45019f016258662d7cc2cc9c99aac4a274279"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/observations-navigateur.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 446716,
+      "sha256": "5222bc94183a33f14113e79bb38603a63f75bfc7e686557a41f5c486de041692"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/source-vues.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 640607,
+      "sha256": "2c330c42bb2d28ee925b0bbacd58d4d250cc675f711d51f56336986a17e48609"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/test-filmer.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 1146,
+      "sha256": "045dcae36836f44b7e33fea64f728de82822309beeb555d6a037d16a774471a4"
+    },
+    {
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/audit/test-revue-tactile.json",
+      "readable": true,
+      "top_level_type": "list",
+      "size_bytes": 13447,
+      "sha256": "9ed8bab38395542d0824dccd461992ff4c7cca8612463f6e6bb2277d9c50a84f"
+    }
+  ]
+}

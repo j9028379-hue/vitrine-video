@@ -1,0 +1,11 @@
+# Référence de reprise : maquette bilingue et fin du pass
+
+Ce ZIP est une copie de travail pour intégration, pas une application Android prête à distribuer. Le dossier Drive de référence est : https://drive.google.com/drive/folders/1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_. Les livrables de cartographie et le rapport complémentaires sont au même endroit ; choisir la cartographie détaillée FR/EN la plus récente. Les JSON et rapports d'audit antérieurs inclus sont des photographies HISTORIQUES, leurs inventaires et défauts ne reflètent pas nécessairement les retouches ultérieures.
+
+Après extraction, lancer `node serveur-apercu.cjs` et ouvrir http://localhost:4262/sommaire?lang=fr (ou `lang=en`). Depuis le bloc « Nouveau parcours validé : fin d’un pass », utiliser une offre, simuler sa fin et suivre le renouvellement. Aucun paiement n'est effectué. Pour les chemins de source, consulter la cartographie complète déposée séparément dans le même dossier Drive.
+
+Priorité fonctionnelle : expiration d'un pass payé → `MAQUETTE-BILINGUE/renouvellement/index.html` directement, sans écran de premier épuisement gratuit → pays → offre → activation simulée → même prévisualisation. La première fin des crédits gratuits reste sur l'ancien écran. Le second bouton revient d'abord à la même vidéo. La démo n'utilise qu'une vidéo d'exemple et `sessionStorage`, pas une preuve de conservation réelle.
+
+L'écran du pass terminé possède une voix française amplifiée par compression/limitation, sans modification de durée ou hauteur ; la dynamique a changé. La voix anglaise Mike fournie et validée à l’écoute par l’utilisateur est incluse et traitée avec la même méthode ; le lecteur utilise la piste de la langue choisie. L'interface EN reste à relire humainement. Les données textuelles EN des guides Beauté B1/B2/B4 ont été traduites ; relecture humaine indispensable. Les enregistrements existants n'ont pas été remplacés.
+
+Verdict global : BLOCKED pour livraison fonctionnelle réelle. Le pont natif `no_credit` doit distinguer la cause de l'épuisement, et CameraX, permissions, stockage, insets, montage, partage, export et transactions réels ne sont pas testés ici. Contrat TEST_ONLY à confirmer avant transposition de toute règle commerciale ; ne pas inventer Pass Boutique, prix, quota, audio ou validation.

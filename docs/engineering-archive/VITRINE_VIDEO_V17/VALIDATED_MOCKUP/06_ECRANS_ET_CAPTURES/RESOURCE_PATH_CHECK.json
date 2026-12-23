@@ -1,0 +1,31 @@
+{
+  "status": "BLOCKED",
+  "method": "Static HTML/CSS reference sweep plus map-backed guide resource resolution; JavaScript route construction is handled by the dedicated guide inventory and runtime checks.",
+  "unique_references_checked": 174,
+  "resolved_static_references": 169,
+  "server_route_references": [
+    {
+      "reference": "/sommaire",
+      "sources": [
+        "02_MAQUETTE_BILINGUE_ACTUALISEE/sommaire-bilingue.html",
+        "02_MAQUETTE_BILINGUE_ACTUALISEE/sommaire-en.html",
+        "02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/index.html",
+        "02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/apercu.html"
+      ],
+      "status": "RESOLVED_BY_SERVEUR_APERCU_ROUTE"
+    }
+  ],
+  "missing_references": [
+    {
+      "source": "02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/index.html",
+      "reference": "../sommaire.html",
+      "resolved_url_from_document": "/mockup/v17/sommaire.html",
+      "status": "BROKEN_SOURCE_REFERENCE",
+      "recommended_runtime_route": "/sommaire"
+    }
+  ],
+  "all_guide_resources_resolved": true,
+  "guide_resource_evidence": "10_GUIDES_DES_QUATRE_SCENES/GUIDES_INVENTORY.json",
+  "source_preserved_without_rewrite": true,
+  "note": "The source package is preserved byte-for-byte. The one broken relative link is reported rather than silently corrected; the preview server's canonical contents route is /sommaire."
+}

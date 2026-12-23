@@ -1,0 +1,204 @@
+{
+  "drive_folder": {
+    "id": "1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_",
+    "url": "https://drive.google.com/drive/folders/1DHnScAdsmPoJHd3hDXHQvPlams6CA1Y_"
+  },
+  "archives": [
+    {
+      "role": "updated_primary",
+      "name": "VITRINE-V17-MAQUETTE-BILINGUE-VOIX-VALIDEES.zip",
+      "path": "02_MAQUETTE_BILINGUE_ACTUALISEE/VITRINE-V17-MAQUETTE-BILINGUE-VOIX-VALIDEES.zip",
+      "drive_id": "1TWe9FLhUTGapE3NEkc1r8eKty7cnIqpr",
+      "drive_url": "https://drive.google.com/file/d/1TWe9FLhUTGapE3NEkc1r8eKty7cnIqpr/view",
+      "drive_size_bytes": 93562905,
+      "drive_md5": "c51ba09d539c9d096099035e39a88b2f",
+      "github_worktree_size_bytes": 93562905,
+      "github_worktree_sha256": "f7f6bd92d5e253210c1537ac6deffb172adf7869f78e3c8e54ed2e183992636f",
+      "github_worktree_md5": "c51ba09d539c9d096099035e39a88b2f",
+      "byte_identical_to_download": true,
+      "description": "ZIP actualisé prioritaire; extraction canonique dans le même dossier, chemins internes conservés.",
+      "zip": {
+        "size_bytes": 93562905,
+        "sha256": "f7f6bd92d5e253210c1537ac6deffb172adf7869f78e3c8e54ed2e183992636f",
+        "md5": "c51ba09d539c9d096099035e39a88b2f",
+        "zip_entries": 509,
+        "file_entries": 509,
+        "directory_entries": 0,
+        "uncompressed_bytes": 99480234
+      }
+    },
+    {
+      "role": "original_validated",
+      "name": "LOT17-VITRINE-MONTAGE-v1.7.zip",
+      "path": "01_MAQUETTE_ORIGINALE_VALIDEE/LOT17-VITRINE-MONTAGE-v1.7.zip",
+      "drive_id": "1_wcKYSqAT_R5bapdd8ehQiVvlZKbA2zx",
+      "drive_url": "https://drive.google.com/file/d/1_wcKYSqAT_R5bapdd8ehQiVvlZKbA2zx/view",
+      "drive_size_bytes": 81592039,
+      "drive_md5": "311c202a878c823fb3843d119f24ee71",
+      "github_worktree_size_bytes": 81592039,
+      "github_worktree_sha256": "3f975322d1ddecc89ac9a1590874dca658393e16d503ef2bff877f8bf9f51041",
+      "github_worktree_md5": "311c202a878c823fb3843d119f24ee71",
+      "byte_identical_to_download": true,
+      "description": "Maquette v1.7 originale validée; conservée comme archive historique séparée, non fusionnée.",
+      "zip": {
+        "size_bytes": 81592039,
+        "sha256": "3f975322d1ddecc89ac9a1590874dca658393e16d503ef2bff877f8bf9f51041",
+        "md5": "311c202a878c823fb3843d119f24ee71",
+        "zip_entries": 460,
+        "file_entries": 460,
+        "directory_entries": 0,
+        "uncompressed_bytes": 82563664
+      }
+    },
+    {
+      "role": "historical_corrected_copy",
+      "name": "VITRINE-V17-COPIE-AUDIT-CORRIGEE.zip",
+      "path": "03_ANCIENNE_COPIE_CORRIGEE/VITRINE-V17-COPIE-AUDIT-CORRIGEE.zip",
+      "drive_id": "1-7ZysVqAX6CkXFkC-iYOScATvuHSijPn",
+      "drive_url": "https://drive.google.com/file/d/1-7ZysVqAX6CkXFkC-iYOScATvuHSijPn/view",
+      "drive_size_bytes": 82196010,
+      "drive_md5": "7f303e891cc5642294d55dc0e268038a",
+      "github_worktree_size_bytes": 82196010,
+      "github_worktree_sha256": "7faab634e0a12ade992235f6c877cb302cf11d0f2829362c4287b27a36fb5622",
+      "github_worktree_md5": "7f303e891cc5642294d55dc0e268038a",
+      "byte_identical_to_download": true,
+      "description": "Ancienne copie corrigée/auditée; conservée séparément, non fusionnée avec la source originale ou actualisée.",
+      "zip": {
+        "size_bytes": 82196010,
+        "sha256": "7faab634e0a12ade992235f6c877cb302cf11d0f2829362c4287b27a36fb5622",
+        "md5": "7f303e891cc5642294d55dc0e268038a",
+        "zip_entries": 485,
+        "file_entries": 485,
+        "directory_entries": 0,
+        "uncompressed_bytes": 85957941
+      }
+    },
+    {
+      "role": "proofs_archive",
+      "name": "PREUVES-V17-VOIX-BILINGUES-VALIDEES.zip",
+      "path": "14_PREUVES_ET_TESTS/PREUVES-V17-VOIX-BILINGUES-VALIDEES.zip",
+      "drive_id": "1ozEja0hhxvUEztdyHOgsvnT2Xq_e02co",
+      "drive_url": "https://drive.google.com/file/d/1ozEja0hhxvUEztdyHOgsvnT2Xq_e02co/view",
+      "drive_size_bytes": 7747292,
+      "drive_md5": "07e1ce01d5581343c3195b91a84fb344",
+      "github_worktree_size_bytes": 7747292,
+      "github_worktree_sha256": "32fe3ca0332963ee101b5d8f393a2081427628f11835acce1779b0d34cd20436",
+      "github_worktree_md5": "07e1ce01d5581343c3195b91a84fb344",
+      "byte_identical_to_download": true,
+      "description": "Archive de preuves FR/EN et tests navigateur; extraction de ses captures dans 06_ECRANS_ET_CAPTURES.",
+      "zip": {
+        "size_bytes": 7747292,
+        "sha256": "32fe3ca0332963ee101b5d8f393a2081427628f11835acce1779b0d34cd20436",
+        "md5": "07e1ce01d5581343c3195b91a84fb344",
+        "zip_entries": 102,
+        "file_entries": 102,
+        "directory_entries": 0,
+        "uncompressed_bytes": 8529786
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "CARTOGRAPHIE-COMPLETE-V17-VOIX-FR-EN-VALIDEES.json",
+      "path": "04_CARTOGRAPHIE_COMPLETE/CARTOGRAPHIE-COMPLETE-V17-VOIX-FR-EN-VALIDEES.json",
+      "drive_id": "1b4L-ekJnfvJn1mJ8S81MFKL46DH-TF77",
+      "drive_url": "https://drive.google.com/file/d/1b4L-ekJnfvJn1mJ8S81MFKL46DH-TF77/view",
+      "drive_size_bytes": 2992692,
+      "drive_md5": "451df05c47dbf866146c6c29c12c0bdd",
+      "github_worktree_size_bytes": 2992692,
+      "github_worktree_sha256": "1484154156ef55d2cd5a3d150c901692a434d780f690076e917f7bb29c41bd7b",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "RAPPORT-AGENT-V17-VOIX-FR-EN-VALIDEES.docx",
+      "path": "05_DOCUMENTATION_FONCTIONNELLE/RAPPORT-AGENT-V17-VOIX-FR-EN-VALIDEES.docx",
+      "drive_id": "1iw6CZFLTOqxFNidtAqHwMwAQ2RQy-ewd",
+      "drive_url": "https://drive.google.com/file/d/1iw6CZFLTOqxFNidtAqHwMwAQ2RQy-ewd/view",
+      "drive_size_bytes": 123529,
+      "drive_md5": "ca19373657e0a4a81fcb3ad0757a6c56",
+      "github_worktree_size_bytes": 123529,
+      "github_worktree_sha256": "2b3d7caf0361e34aaadaa1ab9f50eb1f001be0874bef9da552f099084b640b82",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "RAPPORT-AGENT-V17-VOIX-FR-EN-VALIDEES.md",
+      "path": "05_DOCUMENTATION_FONCTIONNELLE/RAPPORT-AGENT-V17-VOIX-FR-EN-VALIDEES.md",
+      "drive_id": "1_vDOev6wEbMuBxUaOmA1rT3ma6fcczAb",
+      "drive_url": "https://drive.google.com/file/d/1_vDOev6wEbMuBxUaOmA1rT3ma6fcczAb/view",
+      "drive_size_bytes": 11542,
+      "drive_md5": "b0ac68e044872798112b5cc6b6099541",
+      "github_worktree_size_bytes": 11542,
+      "github_worktree_sha256": "2b39f69af2aebd4a464ae75f7cc4019b4e1ea75c914682ced4be0d75f142b9f6",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "PLAN-FONCTIONNEMENT-V17-PASS-TERMINE-VOIX-FR-EN-VALIDEES",
+      "path": "05_DOCUMENTATION_FONCTIONNELLE/PLAN-FONCTIONNEMENT-V17-PASS-TERMINE-VOIX-FR-EN-VALIDEES.txt",
+      "drive_id": "15xPDBANhY72SpXL0k0EODLJ3BWMQENAQtyc1G-hxe5w",
+      "drive_url": "https://docs.google.com/document/d/15xPDBANhY72SpXL0k0EODLJ3BWMQENAQtyc1G-hxe5w/edit",
+      "drive_size_bytes": 43827,
+      "drive_md5": null,
+      "github_worktree_size_bytes": 43827,
+      "github_worktree_sha256": "cc610728f97047aa3ed3111bacb6d911a446398785b545e68b56942450d2bf58",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "RAPPORT-AUDIT-V17.json",
+      "path": "13_RAPPORTS_D_AUDIT/RAPPORT-AUDIT-V17.json",
+      "drive_id": "1vLKfd5bcPidkunb6E7Nbdh29KDuWrUIw",
+      "drive_url": "https://drive.google.com/file/d/1vLKfd5bcPidkunb6E7Nbdh29KDuWrUIw/view",
+      "drive_size_bytes": 7247,
+      "drive_md5": "0873b7d9c17799c37ed7cb53d3382394",
+      "github_worktree_size_bytes": 7247,
+      "github_worktree_sha256": "71b954facfbd80fded716a7bbf4f62ea5bb8a43fc5ee57102857dc6707c274d4",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "JOURNAL-CORRECTIONS-V17.json",
+      "path": "15_JOURNAL_DES_CORRECTIONS/JOURNAL-CORRECTIONS-V17.json",
+      "drive_id": "1btyT2cYacFrPjYhXOf_UUnzRg0hUqVA-",
+      "drive_url": "https://drive.google.com/file/d/1btyT2cYacFrPjYhXOf_UUnzRg0hUqVA-/view",
+      "drive_size_bytes": 1023,
+      "drive_md5": "1a6d6aa656b9d5a6e5501d5938d15cd2",
+      "github_worktree_size_bytes": 1023,
+      "github_worktree_sha256": "ace7cdd8571558e54f2a01a0eb4a219487f823c5b24fe40960ed14eefd7e8834",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "VOIX-ANGLAISE-PASS-TERMINE-VALIDEE.wav",
+      "path": "07_AUDIO_ET_VOIX_OFF/SOURCES_DRIVE/VOIX-ANGLAISE-PASS-TERMINE-VALIDEE.wav",
+      "drive_id": "1gCy8n_f0JNNLnjwMMFVbRLph8p5N_U5i",
+      "drive_url": "https://drive.google.com/file/d/1gCy8n_f0JNNLnjwMMFVbRLph8p5N_U5i/view",
+      "drive_size_bytes": 5785388,
+      "drive_md5": "e5941ef26d2bcc484e288146beb254f5",
+      "github_worktree_size_bytes": 5785388,
+      "github_worktree_sha256": "69aeed91421484f1ecfaca747ec040e71b0c761bdc3031b3425ef87ad746bcfb",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    },
+    {
+      "name": "ElevenLabs_2026-12-23T09_27_12_Mike - Animation, Explainers & Gaming_pvc_s100_sim75_v4.mp3",
+      "path": "07_AUDIO_ET_VOIX_OFF/SOURCES_DRIVE/ElevenLabs_2026-12-23T09_27_12_Mike - Animation, Explainers & Gaming_pvc_s100_sim75_v4.mp3",
+      "drive_id": "1NvOZCOkUkZeyKEH7vLTo6dpTYG3L-Uyh",
+      "drive_url": "https://drive.google.com/file/d/1NvOZCOkUkZeyKEH7vLTo6dpTYG3L-Uyh/view",
+      "drive_size_bytes": 716600,
+      "drive_md5": "9a194af2a0c61fc6b767c205167ab9e0",
+      "github_worktree_size_bytes": 716600,
+      "github_worktree_sha256": "89e9174e334d1026d17e22823b5adb0217586eb2c5ba7b2a972ab40e6dde1b8a",
+      "byte_identical_to_download": true,
+      "transfer_status": "TRANSFERRED_AND_VERIFIED"
+    }
+  ],
+  "historical_separation": {
+    "original_validated": "01_MAQUETTE_ORIGINALE_VALIDEE/LOT17-VITRINE-MONTAGE-v1.7.zip",
+    "updated_bilingual": "02_MAQUETTE_BILINGUE_ACTUALISEE/VITRINE-V17-MAQUETTE-BILINGUE-VOIX-VALIDEES.zip + extracted members",
+    "historical_corrected": "03_ANCIENNE_COPIE_CORRIGEE/VITRINE-V17-COPIE-AUDIT-CORRIGEE.zip",
+    "fusion_performed": false
+  }
+}

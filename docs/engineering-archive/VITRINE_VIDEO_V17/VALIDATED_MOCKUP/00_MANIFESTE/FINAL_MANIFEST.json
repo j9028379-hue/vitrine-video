@@ -1,0 +1,66 @@
+{
+  "manifest_version": "1.0",
+  "generated_for_date": "2026-11-25",
+  "archive_name": "VITRINE_VIDEO_V17/VALIDATED_MOCKUP",
+  "status": "TRANSFERRED_AND_VERIFIED",
+  "product_validation_status": "BLOCKED",
+  "purpose": "Autonomous GitHub transfer of the official updated bilingual Vitrine Video V1.7 mockup with preserved historical versions, proofs, media and verification indexes.",
+  "required_directories": [
+    "00_MANIFESTE",
+    "01_MAQUETTE_ORIGINALE_VALIDEE",
+    "02_MAQUETTE_BILINGUE_ACTUALISEE",
+    "03_ANCIENNE_COPIE_CORRIGEE",
+    "04_CARTOGRAPHIE_COMPLETE",
+    "05_DOCUMENTATION_FONCTIONNELLE",
+    "06_ECRANS_ET_CAPTURES",
+    "07_AUDIO_ET_VOIX_OFF",
+    "08_MUSIQUES_ET_EFFETS_SONORES",
+    "09_VIDEOS_ET_ANIMATIONS",
+    "10_GUIDES_DES_QUATRE_SCENES",
+    "11_GABARITS_ET_QUESTIONNAIRES",
+    "12_FRANCAIS_ET_ANGLAIS",
+    "13_RAPPORTS_D_AUDIT",
+    "14_PREUVES_ET_TESTS",
+    "15_JOURNAL_DES_CORRECTIONS",
+    "16_PREVISUALISATION_ET_DEPENDANCES"
+  ],
+  "file_counts": {
+    "filesystem_files_under_archive": 655,
+    "primary_zip_file_members": 509,
+    "primary_extracted_members": 509,
+    "primary_extracted_under_MAQUETTE_BILINGUE": 458,
+    "primary_extracted_at_package_root": 51,
+    "proof_zip_file_members": 102,
+    "proof_extracted_files": 102,
+    "audio_in_primary": 144,
+    "video_in_primary": 98,
+    "guide_combinations": 136,
+    "sha256_manifest_entries": 654
+  },
+  "source_archives": {
+    "updated_primary_zip": "02_MAQUETTE_BILINGUE_ACTUALISEE/VITRINE-V17-MAQUETTE-BILINGUE-VOIX-VALIDEES.zip",
+    "original_validated_zip": "01_MAQUETTE_ORIGINALE_VALIDEE/LOT17-VITRINE-MONTAGE-v1.7.zip",
+    "historical_corrected_zip": "03_ANCIENNE_COPIE_CORRIGEE/VITRINE-V17-COPIE-AUDIT-CORRIGEE.zip",
+    "proofs_zip": "14_PREUVES_ET_TESTS/PREUVES-V17-VOIX-BILINGUES-VALIDEES.zip"
+  },
+  "verification_artifacts": {
+    "drive_sources": "00_MANIFESTE/DRIVE_SOURCES.json",
+    "extraction_verification": "00_MANIFESTE/EXTRACTION_VERIFICATION.json",
+    "transfer_verifier": "00_MANIFESTE/verify_transfer.py",
+    "sha256_manifest": "00_MANIFESTE/SHA256SUMS.txt",
+    "resource_path_check": "06_ECRANS_ET_CAPTURES/RESOURCE_PATH_CHECK.json",
+    "local_verification": "14_PREUVES_ET_TESTS/LOCAL_VERIFICATION_2026-11-25.md"
+  },
+  "separation_contract": {
+    "original_updated_and_historical_copies_are_separate": true,
+    "source_zip_members_rewritten": false,
+    "source_package_files_rewritten": false,
+    "historical_proofs_merged_into_source_package": false
+  },
+  "limitations": [
+    "No Android/WebView, CameraX, Media3, native permission, durable storage, payment, sharing or export validation is claimed.",
+    "The browser preview simulates or exposes unavailable native operations.",
+    "The source package contains one broken relative link from scenes/index.html to ../sommaire.html; it is reported, not silently rewritten.",
+    "A successful transfer and local preview do not change the BLOCKED product verdict in the official cartography."
+  ]
+}

@@ -1,0 +1,49 @@
+(() => {
+  'use strict';
+  const listen = document.getElementById('listen');
+  const track = document.getElementById('track');
+  const notice = document.getElementById('notice');
+  const validFormats = ['t1','t2','t3','t4','r1','r2','r3','r4','b1','b2','b4'];
+  let format = 't1', language = 'fr', specialty = null;
+  const beautyVoices={coiffeur:'coiffeur',coiffeuse:'coiffeuse',estheticienne:'estheticienne'};
+  function configure(next) {
+    const f=next.format, l=next.language;
+    if (!validFormats.includes(f) || !['fr','en'].includes(l)) throw new Error('Format ou langue non disponible pour Écoute bien.');
+    track.pause(); track.hidden=true; listen.hidden=false; notice.hidden=true;
+    format=f; language=l; document.documentElement.lang=l;
+    specialty=Object.prototype.hasOwnProperty.call(next,'specialty')?next.specialty:specialty;
+    const beauty=f.startsWith('b'), validSpecialty=Object.prototype.hasOwnProperty.call(beautyVoices,specialty);
+    // Dans la V10 Drive, ces trois fichiers correspondent aux modèles B1, B2, B4.
+    const available=!beauty||validSpecialty;
+    if(!beauty) track.src=`assets/audio/${l}/vo-montre-${f}.mp3`;
+    else if(validSpecialty){const modelFile={b1:'vo-presentation-coiffeur',b2:'vo-presentation-coiffeuse',b4:'vo-presentation-esth'};track.src=`assets/audio/v10-reference/${l}/${modelFile[f]}.mp3`;}
+    else {track.removeAttribute('src');track.load()}
+    document.querySelector('#hero-eyebrow').textContent=l==='en'?'YOUR CHOSEN TEMPLATE':'TON MODÈLE';
+    document.querySelector('#hero-title').textContent=l==='en'?'Listen carefully':'Écoute bien';
+    document.querySelector('#hero-description').textContent=l==='en'?'Listen to the explanation of your chosen template.':'Écoute les explications sur le modèle choisi.';
+    listen.disabled=!available;
+    if(!available){notice.textContent=l==='en'?'Choose a beauty specialty to hear its original presentation.':'Choisis une spécialité Beauté pour écouter sa présentation d’origine.';notice.hidden=false;}
+
+    track.setAttribute('aria-label',l==='en'?'Model voice player':'Lecteur de la voix du modèle');
+    document.querySelector('#screen-title').textContent=l==='en'?'Listen carefully':'Écoute bien';
+    listen.querySelector('span').textContent=available?(l==='en'?'Listen':'Écouter'):(l==='en'?'Choose a specialty':'Choisir une spécialité');
+    document.querySelector('.next').firstChild.textContent=l==='en'?'Next ':'Suivant ';
+    document.querySelector('.next').disabled=false;
+    document.querySelector('.back').setAttribute('aria-label',l==='en'?'Back':'Retour');
+  }
+  function reset(){track.hidden=true;listen.hidden=false;}
+  listen.addEventListener('click',async()=>{notice.hidden=true;listen.hidden=true;track.hidden=false;try{await track.play();}catch(error){reset();notice.textContent=language==='en'?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";notice.hidden=false;}});
+  track.addEventListener('ended',reset);
+  track.addEventListener('error',()=>{if(!track.getAttribute('src'))return;reset();notice.textContent=language==='en'?"The audio file could not be loaded.":"Le fichier audio n’a pas pu être chargé.";notice.hidden=false;});
+  document.querySelectorAll('[data-preview-action]').forEach(button=>button.addEventListener('click',()=>{
+    const action=button.dataset.previewAction==='Retour'?'back':'next';
+    const event=new CustomEvent('vitrine:montre-action',{bubbles:true,cancelable:true,detail:{action,format,language}});
+    button.dispatchEvent(event);
+  }));
+  window.addEventListener('pagehide',()=>track.pause());
+  // API de travail pour l’hôte : synchroniser sa sélection de modèle et sa langue.
+  window.vitrineMontrePreview={configure};
+  const params=new URLSearchParams(location.search);
+  try {configure({format:params.get('format')||'t1',language:params.get('lang')||'fr',specialty:params.get('specialite')});}
+  catch(e){listen.disabled=true;notice.textContent=e.message;notice.hidden=false;}
+})();
