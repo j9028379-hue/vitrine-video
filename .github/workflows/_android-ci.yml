@@ -642,7 +642,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/lot17-phase1-instrumentation.log ci-artifacts/android-t3/lot17-evidence/failure.txt ci-artifacts/android-t3/lot17-evidence/progress.log ci-artifacts/android-t3/connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/lot17-phase1-instrumentation.log ci-artifacts/android-t3/lot17-logcat.log ci-artifacts/android-t3/lot17-evidence/failure.txt ci-artifacts/android-t3/lot17-evidence/progress.log ci-artifacts/android-t3/connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -722,10 +722,18 @@ jobs:
           fi
           run_logged_android_command verify-lot17-test-target adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" id
           STEP_NAME=run_lot17_original_source_android_smoke
+          adb -s "$ANDROID_SERIAL" logcat -c || true
           set +e
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest' "$APP_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/lot17-phase1-instrumentation.log
           LOT17_TEST_STATUS=${PIPESTATUS[0]}
           set -e
+          adb -s "$ANDROID_SERIAL" logcat -d -v threadtime > ci-artifacts/android-t3/lot17-logcat.log 2>&1 || true
+          if [ "$LOT17_TEST_STATUS" -ne 0 ]; then
+            grep -E 'FATAL EXCEPTION|AndroidRuntime|VitrineAssetWeb|VitrineUiCheckpoint|chromium|SIG(SEGV|ABRT)|WebView' ci-artifacts/android-t3/lot17-logcat.log | tail -n 120 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::notice title=Lot 17 logcat::$safe"
+            done
+          fi
           LOT17_LOG=ci-artifacts/android-t3/lot17-phase1-instrumentation.log
           if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$LOT17_LOG" || grep -Fq 'FAILURES!!!' "$LOT17_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$LOT17_LOG"; then LOT17_TEST_STATUS=1; fi
           LOT17_EVIDENCE_ARCHIVE="$RUNNER_TEMP/lot17-evidence.tar"

@@ -39,9 +39,13 @@ class VitrineRestaurationT3InstrumentedTest {
         assertTrue("CI T3 package missing", zip.isFile && zip.length() > 0)
         assertTrue("CI T3 vault missing", File(musicRoot, "RESTAURATION-T3/1.0.0/library.json").isFile)
 
+        // Keep the package store below the same fixture root as the sealed music
+        // vault. The engine resolves the global catalogue from the verified
+        // package-resource ancestry, so this mirrors the app-private fixture
+        // layout used by the other Android render tests.
         val pkg = TemplatePackageLoader.importZip(
             zip,
-            File(context.cacheDir, "t3-package-store"),
+            File(root, "package-store"),
             musicRoot
         )
         assertEquals("RESTAURATION-T3", pkg.templateId)
