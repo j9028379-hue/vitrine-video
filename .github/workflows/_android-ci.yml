@@ -712,7 +712,7 @@ jobs:
           test -s "$APP_CANDIDATE_APK" && test -s "$APP_CANDIDATE_TEST_APK"
           STEP_NAME=install_app_for_lot17_instrumentation
           run_logged_android_command install-app-candidate-for-lot17 adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
-          run_logged_android_command install-app-candidate-test-for-lot17 adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
+          run_logged_android_command install-app-candidate-test-for-lot17 adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_TEST_APK"
           APP_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
           APP_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
           APP_TEST_TARGET=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
@@ -759,7 +759,7 @@ jobs:
           STEP_NAME=install_engine_android_test_apk
           ENGINE_TEST_APK=ci-artifacts/android-engine-apk/engine-debug-androidTest.apk
           test -s "$ENGINE_TEST_APK"
-          run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$ENGINE_TEST_APK"
+          run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install -r "$ENGINE_TEST_APK"
           STEP_NAME=stage_engine_test_fixtures
           INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.engine')
           INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
