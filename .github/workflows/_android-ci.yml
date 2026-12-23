@@ -964,14 +964,15 @@ jobs:
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
-      - name: Run Lot 17 and Android render instrumentation on API 33 emulator
+      - name: Run Lot 17 and Android render instrumentation on API 35 emulator
         env:
           ANDROID_VOICE_ONLY: ${{ inputs.android_voice_only }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # Match the dedicated passing Lot 17 smoke: API 33 is lighter and
-          # avoids treating an API 35 hosted-image boot problem as app evidence.
-          api-level: 33
+          # Keep the global render comparisons on the same API 35 media stack
+          # that previously passed the Media3 engine checks; the runner action
+          # owns emulator boot while the script still installs JVM APK artifacts.
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
