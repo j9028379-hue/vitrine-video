@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Travail documentaire et visuel uniquement.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 8217056 octets.
-- SHA-256 : `2230cf2f3f7425cd47116ff4ef1073482cc655f1fee680cf81900c818a063a98`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 8250354 octets.
+- SHA-256 : `751a3e9531bfa1aa5126c02aa8438f087934da16bf258be30ade4116a7d3a1ac`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Code Android, assets, moteurs, workflows, maquette et sept livrables sources : **non modifiés**.
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -32,6 +32,8 @@ Date : 2026-12-23. Travail documentaire et visuel uniquement.
 
 Également complets :
 
+- Page d'accueil « Voir les câbles » : 17 blocs, 20 câbles et le câble du bouton touché, 25 étapes au plus par vidéo. Elle résume le schéma détaillé et ne le remplace pas. « Vision finale » montre la cible, « Aujourd'hui » montre le statut de chaque câble.
+- Arbre « Les branches » : les 17 vidéos que le commerçant peut choisir, trois secteurs, un seul moteur.
 - Schéma général : 45 blocs et 56 liaisons, chacun rattaché à une source.
 - Parcours français et anglais séparés, avec leur propre état.
 - Crédits et Pass : 3 crédits, Express à 500 FCFA, Pro à 3 000 FCFA, et les deux causes `FREE_CREDITS_EXHAUSTED` et `PAID_PASS_EXPIRED`.
@@ -97,9 +99,10 @@ Navigateur Chromium, hors ligne, tailles 1440 × 900 et 390 × 844 avec écran t
 
 | Contrôle | Résultat |
 |---|---|
-| Ouverture des dix sections sur les deux tailles | Aucune erreur, aucune requête réseau, aucun débordement de page |
-| Contrôles automatiques d'interaction, en taille ordinateur | 134 sur 134 |
+| Ouverture des onze sections sur les deux tailles | Aucune erreur, aucune requête réseau, aucun débordement de page |
+| Contrôles automatiques d'interaction, en taille ordinateur | 136 sur 136 |
 | Parcours complets jusqu'au premier enregistrement | 34 sur 34 : 17 choix de vidéo en français, 17 en anglais |
+| Vue des câbles | 25 étapes suivies en touchant le téléphone, 37 détails de blocs et câbles ouverts, 17 branches allumées |
 | Passage par « Parle fort » | 4 fois par parcours |
 | Pannes dans le parcours | 8 sur 8 : même création poursuivie, un seul débit |
 | Épuisement, Pass, expiration, renouvellement | Même `videoId` conservé |
