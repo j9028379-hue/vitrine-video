@@ -642,7 +642,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/lot17-phase1-instrumentation.log ci-artifacts/android-t3/connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/lot17-phase1-instrumentation.log ci-artifacts/android-t3/lot17-evidence/failure.txt ci-artifacts/android-t3/lot17-evidence/progress.log ci-artifacts/android-t3/connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -791,6 +791,7 @@ jobs:
           run_logged_android_command fixture-transfer-t1 adb -s "$ANDROID_SERIAL" push ci-artifacts/android-t1/t1_render_fixture/. "$REMOTE_FIXTURE_ROOT/t1/"
           run_logged_android_command fixture-transfer-t3-package adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip "$REMOTE_FIXTURE_ROOT/t3/RESTAURATION-T3-1.0.0.zip"
           run_logged_android_command fixture-transfer-t3-captures adb -s "$ANDROID_SERIAL" push test-fixtures/t3_fixture/captures/. "$REMOTE_FIXTURE_ROOT/t3/captures/"
+          run_logged_android_command fixture-transfer-t3-global-catalog adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/global-catalog.json "$REMOTE_FIXTURE_ROOT/t3/music/global-catalog.json"
           run_logged_android_command fixture-transfer-t3-music adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0/"
           run_logged_android_command fixture-readable-by-test-app adb -s "$ANDROID_SERIAL" shell chmod -R a+rX "$REMOTE_FIXTURE_ROOT"
           run_logged_android_command fixture-target-t1-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t1_render_fixture
@@ -798,6 +799,7 @@ jobs:
           run_logged_android_command fixture-target-t3-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t3_fixture
           run_logged_android_command fixture-copy-t3 adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" cp -R "$REMOTE_FIXTURE_ROOT/t3/." files/t3_fixture/
           run_logged_android_command fixture-target-list adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" ls -l files/t1_render_fixture/packages
+          run_logged_android_command fixture-target-t3-catalog adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" ls -l files/t3_fixture/music/global-catalog.json
           STEP_NAME=run_beauty_t2_standalone_android_test
           set +e
           adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.engine.VitrineT1PipelineComparisonInstrumentedTest#rendersBeautyT2WithDedicatedMedia3AudioSequence' "$INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t1/beauty-t2-focused-tests.log
