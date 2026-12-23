@@ -1,0 +1,89 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_SESSION_RESTORE",
+  "schema_version": "1.0.0",
+  "title": "Sessions, création, reprise et persistance UI",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Isolation creationId, captures, réponses, checkpoint WebView et résultat privé.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LatestPrivateVideoStore.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+    ],
+    "symbols": [
+      "SessionLifecycleManager",
+      "CreationSessionStatus",
+      "buildVerifiedRenderInputs",
+      "V10UiCheckpointStore",
+      "restoreSessionUi",
+      "RESTORABLE_SCREENS",
+      "LatestPrivateVideoStore"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "identity": {
+      "creation_id": "UUID v4; isolation principale",
+      "request_id": "corrélation d’une action",
+      "operation_id": "débit/save/share; distinct de requestId",
+      "video_id": "identité stable de la capture/sortie"
+    },
+    "lifecycle_states": [
+      "DRAFT",
+      "RECORDING",
+      "READY_FOR_RENDER",
+      "RENDERING",
+      "FAILED_PRESERVED",
+      "COMPLETED_CLEANED"
+    ],
+    "directories": {
+      "session_temp": "filesDir/sessions_tmp/<creation_id>/captures/",
+      "checkpoints": "filesDir/checkpoints/",
+      "private_exports": "filesDir/vitrine_exports/<creation_id>/",
+      "mediastore_output": "Movies/VitrineVideo/"
+    },
+    "restore_rules": [
+      "version protocol = 1",
+      "creationId UUID valide",
+      "captures natifs dans l’ordre 1..4",
+      "videoId et videoUri validés",
+      "URI content/http/blob uniquement selon absoluteMediaUri",
+      "écran dans RESTORABLE_SCREENS",
+      "résultat prêt seulement avec renderStatus=ready + videoId + videoUrl",
+      "review revient au guide/capture plutôt qu’à un lecteur actif"
+    ],
+    "preservation": {
+      "failed_render": "réponses, creationId et prises conservés pour retry",
+      "completed_session": "les captures temporaires de la session clôturée sont nettoyées; MP4 permanent conservé",
+      "start_over": "efface le pointeur de dernier résultat mais ne promet pas la suppression du MP4 privé"
+    },
+    "ui_checkpoint": {
+      "file": "v10_ui_checkpoint.properties",
+      "max_state_json_chars": 32768,
+      "allowed_screen_pattern": "s-[a-z0-9-]{1,56}",
+      "writes_enabled_after_restore": true
+    },
+    "proof": {
+      "source_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "process_death": "UNVERIFIED",
+      "cold_start_device": "UNVERIFIED",
+      "Android_restore_runtime": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "Les invariants de sécurité de reprise sont décrits à partir du code; aucune mort de processus ou restauration sur appareil n’est lancée ici."
+  ]
+}

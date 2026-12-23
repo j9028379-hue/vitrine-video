@@ -1,0 +1,221 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_TESTS_AND_EVIDENCE",
+  "schema_version": "1.0.0",
+  "title": "Tests, rapports historiques, APK candidates et absence de preuve appareil",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Index des tests présents et des preuves existantes; aucune nouvelle compilation ou campagne longue.",
+  "evidence": {
+    "status": "UNVERIFIED",
+    "source_paths": [
+      "docs/checkpoints/MISSION_B_V17/PREBUILD_ACCEPTANCE_REPORT.json",
+      "docs/checkpoints/MISSION_B_V17/REMEDIATION_REPORT_AFTER_PREBUILD_AUDIT.json",
+      "ci-artifacts/V17_PHASE1_FOUNDER_REVIEW.txt",
+      "delivery/50554863555/DELIVERY_MANIFEST.txt"
+    ],
+    "symbols": [],
+    "test_names": [
+      "tools/test_v17_phase1.js",
+      "tools/test_v17_phase2.js",
+      "tools/test_v17_remediation_contract.js",
+      "tools/test_v17_visibility_contract.js"
+    ],
+    "workflow_run_ids": [
+      "50645181737",
+      "50646008763",
+      "50646156774",
+      "50554863555"
+    ],
+    "artifact_ids": [
+      "delivery/50554863555/VitrineVideo-release-ci-signed.apk"
+    ],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "Les statuts historiques sont explicitement séparés du runtime courant.",
+    "limitations": ""
+  },
+  "body": {
+    "current_archive_execution": {
+      "json_parse": "RUN_SHORT_CONTROL",
+      "archive_counts": "RUN_SHORT_CONTROL",
+      "hash_reconciliation": "RUN_SHORT_CONTROL",
+      "product_build": "NOT_RUN_BY_CONSTRAINT",
+      "jvm_tests": "NOT_RUN_BY_CONSTRAINT",
+      "instrumentation_tests": "NOT_RUN_BY_CONSTRAINT",
+      "emulator": "NOT_RUN_BY_CONSTRAINT",
+      "device": "NOT_RUN_BY_CONSTRAINT"
+    },
+    "source_test_inventory": {
+      "static_contract_scripts": [
+        "tools/test_v17_phase1.js",
+        "tools/test_v17_phase2.js",
+        "tools/test_v17_remediation_contract.js",
+        "tools/test_v17_visibility_contract.js"
+      ],
+      "jvm_test_files": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationMetadataAndSemanticMapperTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt",
+        "vitrine-render-engine/src/test/resources/beauty-t2/official-plan.json",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT2AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT3AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT5AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T2AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T4ResponseContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt"
+      ],
+      "instrumentation_test_files": [
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineRestaurationT3InstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/BeautyScreensInstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/IntegratedAppInstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/ShippedTemplatesInstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10CheckpointStartupOrderInstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10SpokenAudioPlaybackInstrumentedTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt"
+      ],
+      "present_not_run": true
+    },
+    "historical_reports": [
+      {
+        "path": "ci-artifacts/V17_PHASE1_FOUNDER_REVIEW.txt",
+        "status": "OBSERVED_BY_FOUNDER_AND_SUPERSEDED",
+        "source_commit": "eb1c32cfbbfd1db19825a43d66b63751b314fb83",
+        "workflow_run": "50645181737",
+        "stop_condition": "STOPPED_BEFORE_SCENES",
+        "coverage": [
+          "s-lang",
+          "s-intro",
+          "s-sector",
+          "s-presentation-commerce",
+          "s-formats-commerce",
+          "s-montre"
+        ],
+        "not_covered": [
+          "questions",
+          "guides",
+          "CameraX",
+          "captures",
+          "review",
+          "montage",
+          "result",
+          "Pass",
+          "payment",
+          "credits"
+        ],
+        "candidate_apk_bytes_reported": 85906057,
+        "candidate_apk_sha256_reported": "ef5b295d6df108589a524b893bcb6e74fda33fc9d37d47d1f92e239eddd303b6",
+        "device_claim": "founder Android UiAutomation evidence for phase 1 only; not full V1.7"
+      },
+      {
+        "path": "delivery/50554863555/DELIVERY_MANIFEST.txt",
+        "status": "SUPERSEDED",
+        "source_commit": "10e0f0ac468d88f8d13d7181b81eb9bacb7ca291",
+        "workflow_run": "50554863555",
+        "apk_bytes_reported": 95941451,
+        "apk_sha256_reported": "ea4876bb315af253a5246b5e981c4a8b14601de0628811ca10b1e68e6b05cc76",
+        "emulator_claim": "not validated; emulator-5554 offline",
+        "open_limits": [
+          "spoken audio",
+          "four scene captures",
+          "complete Beauty/Restauration runtime",
+          "existing-phone compatibility",
+          "real Express/Pro simulation"
+        ]
+      }
+    ],
+    "historical_apk_file_present_now": {
+      "path": "delivery/50554863555/VitrineVideo-release-ci-signed.apk",
+      "exists": true,
+      "bytes": 95941451,
+      "sha256": "ea4876bb315af253a5246b5e981c4a8b14601de0628811ca10b1e68e6b05cc76"
+    },
+    "checkpoint_verification_fields": {
+      "static_inventory": "PRESENT",
+      "json_parse": "PRIOR_STATIC_EVIDENCE",
+      "browser": "NOT_RUN",
+      "jvm": "NOT_RUN",
+      "gradle": "NOT_RUN",
+      "android_sdk": "ABSENT",
+      "adb": "ABSENT",
+      "device": "ABSENT",
+      "apk_generated": false,
+      "aab_generated": false,
+      "content_uri_loadeddata": "NOT_PROVEN",
+      "media3_decode": "NOT_PROVEN",
+      "post_render": "NOT_PROVEN",
+      "apk_size_bytes": null,
+      "apk_sha256": null
+    },
+    "negative_assertions": [
+      "No current HEAD APK is claimed.",
+      "No current Android device proof is claimed.",
+      "No screenshot/private Drive link is reproduced.",
+      "No test pass is retroactively attributed to this archive unless marked historical."
+    ]
+  },
+  "caveats": [
+    "An APK file existing in the checkout is an artifact, not an execution request and not proof of the live HEAD."
+  ]
+}

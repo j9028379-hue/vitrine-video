@@ -1,0 +1,92 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_OUTPUT_SAVE_SHARE",
+  "schema_version": "1.0.0",
+  "title": "Sortie privée, sauvegarde MediaStore et partage chooser",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "URI, validation, réseau validé, débit TEST_ONLY et distinction hand-off/confirmation.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LatestPrivateVideoStore.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+    ],
+    "symbols": [
+      "requestVideoSaveForHost",
+      "saveVideoToMediaStore",
+      "requestVideoShareForHost",
+      "registerShareChooserReceiver",
+      "openFinalPreviewFromWeb",
+      "privateContentUri",
+      "outputVideoId",
+      "outputCreationId"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "result_contract": {
+      "render_result": "private content URI + videoId + creationId",
+      "final_surface": "official WebView s-result",
+      "native_review": "TextureView only for scene review",
+      "output_mime": "video/mp4"
+    },
+    "save_path": [
+      "validate source lastRenderedMp4",
+      "validate host videoId/creationId",
+      "acceptOutput operation/video",
+      "require validated network",
+      "Android Q+: MediaStore Movies/VitrineVideo with IS_PENDING",
+      "copy exact source bytes",
+      "read-back byte count",
+      "finishOperation(success)",
+      "callback success"
+    ],
+    "legacy_save_path": "CreateDocument(video/mp4) for pre-Q; copy and read-back are still checked.",
+    "share_path": [
+      "validate source and IDs",
+      "acceptOutput operation/video",
+      "require validated network",
+      "private content URI + ClipData + grant read permission",
+      "ACTION_SEND chooser",
+      "PendingIntent callback records chosen component",
+      "finishOperation on selected target",
+      "report hand-off only, not downstream delivery"
+    ],
+    "private_storage": {
+      "latest_pointer": "vitrine_exports/latest_result.properties",
+      "permanent_render": "vitrine_exports/<creationId>/Film.mp4",
+      "legacy_external_read": "read-only fallback in LatestPrivateVideoStore; no move/delete"
+    },
+    "output_statuses": [
+      "pending",
+      "saved",
+      "failed",
+      "offline",
+      "no_credit",
+      "share_opening",
+      "share_selected",
+      "share_unknown"
+    ],
+    "double_debit_rule": "Save et Share d’un même videoId partagent l’unlock; le ledger est idempotent par videoId/operationId.",
+    "proof": {
+      "source_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "MediaStore_on_device": "UNVERIFIED",
+      "chooser_on_device": "UNVERIFIED",
+      "WhatsApp_delivery": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "La sélection d’une application dans le chooser n’est pas une preuve que cette application a livré la vidéo."
+  ]
+}

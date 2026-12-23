@@ -1,0 +1,1652 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_MUSIC_PCM_MIX",
+  "schema_version": "1.0.0",
+  "title": "Catalogue musical, PCM, ducking et mixage Media3",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Décrire les 30 chansons/31 versions, la sélection par stableTrackId et le DSP déclaré.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/assets/music/global-catalog.json",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/VitrineAudioProcessor.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/StreamingStereoResampler.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt"
+    ],
+    "symbols": [
+      "GlobalMusicCatalog",
+      "MusicCatalogueParser",
+      "TrackRotationStore",
+      "PcmTrackDecoder",
+      "StreamingStereoResampler",
+      "AudioDuckingEngine",
+      "VitrineAudioProcessor",
+      "AudioMixConfig"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "catalogue": {
+      "schema_version": "1.1.0",
+      "catalog_id": "vitrine_global_music_v1",
+      "rotation_unit": "stableTrackId",
+      "rotation_policy": "stable sequential order 1..N; one successful render consumes one song; audio versions are alternatives of the song and never extra slots; no repeats within a cycle or at cycle boundaries",
+      "song_count": 30,
+      "audio_version_count": 31,
+      "required_montage_duration_sec": 30.0,
+      "unconnected_existing": [
+        {
+          "track_id": "pixabay:328624",
+          "declared_by": "COMMERCE-T4",
+          "reason": "Commerce T4 package declares no audio member; uses the already-shipped Restauration T2 version of the same Pixabay ID."
+        }
+      ]
+    },
+    "tracks": [
+      {
+        "rotation_number": 1,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-emotional-piano-vol-1-amapiano-beats-with-log-drum-groove",
+        "track_id": "fma:https-freemusicarchive-org-music-alex-morgan-emotional-piano-vol-1-amapiano-beats-with-log-drum-groove",
+        "title": "Amapiano Beats With Log Drum Groove",
+        "artist": "Alex Morgan",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "credit": "Amapiano Beats With Log Drum Groove — Alex Morgan. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://freemusicarchive.org/music/alex-morgan/emotional-piano-vol-1/amapiano-beats-with-log-drum-groove/. Extrait de 30 s, point d’entrée adapté, niveau ajusté, fondu de fin.",
+        "page": "https://freemusicarchive.org/music/alex-morgan/emotional-piano-vol-1/amapiano-beats-with-log-drum-groove/",
+        "source_references": [
+          "COMMERCE-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T3",
+            "source_version": "COMMERCE-T3-1.0.0",
+            "sha256": "260fbc073d0075c17520775331f8d1106a75c12055ae8a14cfcf05aab306fbf7",
+            "bytes": 601768,
+            "start_sec": 0.0,
+            "original_start_sec": 2.39,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "8b65e6c96da8e901b6565156b84b41b645909cf1b4cb77e43b07d9eb7fb14176",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T3-1.0.0.zip",
+              "member": "audio/pistes/04-Amapiano-Beats-With-Log-Drum-Groove.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 2,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-moods-atmospheres-vol-5-jungle-frequency-with-heavy-tribal-percussion",
+        "track_id": "fma:https-freemusicarchive-org-music-alex-morgan-moods-atmospheres-vol-5-jungle-frequency-with-heavy-tribal-percussion",
+        "title": "Jungle Frequency With Heavy Tribal Percussion",
+        "artist": "Alex Morgan",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "credit": "Jungle Frequency With Heavy Tribal Percussion — Alex Morgan. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-5/jungle-frequency-with-heavy-tribal-percussion/. Extrait de 30 s, point d’entrée adapté, niveau ajusté, fondu de fin.",
+        "page": "https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-5/jungle-frequency-with-heavy-tribal-percussion/",
+        "source_references": [
+          "COMMERCE-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T3",
+            "source_version": "COMMERCE-T3-1.0.0",
+            "sha256": "e12cae52b1a43ae120a70e290c89bb39327d4cadecde99411efa730541aa32f6",
+            "bytes": 601800,
+            "start_sec": 0.0,
+            "original_start_sec": 18.47,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "779d95417beea8477dcbfe6f1c6d9d5ffeb6e556a56b1eba904c133f37e3b1b9",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T3-1.0.0.zip",
+              "member": "audio/pistes/03-Jungle-Frequency-With-Heavy-Tribal-Percussion.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 3,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-alex-morgan-pop-afro-party-instrumentals-afrobeat-1",
+        "track_id": "fma:https-freemusicarchive-org-music-alex-morgan-pop-afro-party-instrumentals-afrobeat-1",
+        "title": "Afrobeat",
+        "artist": "Alex Morgan",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "credit": "Afrobeat — Alex Morgan. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afrobeat-1/. Extrait de 30 s, point d’entrée adapté, niveau ajusté, fondu de fin.",
+        "page": "https://freemusicarchive.org/music/alex-morgan/pop-afro-party-instrumentals/afrobeat-1/",
+        "source_references": [
+          "COMMERCE-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T3",
+            "source_version": "COMMERCE-T3-1.0.0",
+            "sha256": "70b15dabc80819098310c66cfac4a2e043cc5fbc809e4a6715db2e2c73dc3c5f",
+            "bytes": 601696,
+            "start_sec": 0.0,
+            "original_start_sec": 1.59,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "b0996cc536147f63826b3f553b40d0d3b31a4153493314328aba91f6a3192b73",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T3-1.0.0.zip",
+              "member": "audio/pistes/01-Afrobeat.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 4,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-afrobeast",
+        "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-afrobeast",
+        "title": "Afrobeast",
+        "artist": "Joseph Sacco",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Afrobeast — Joseph Sacco · https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/afrobeast/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · extrait 30 s à 80.482 s, niveau ajusté, fondu final.",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/afrobeast/",
+        "source_references": [
+          "COMMERCE-T4"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T4",
+            "source_version": "COMMERCE-T4-1.0.0",
+            "sha256": "6a9f3f16724f79b349caa5335ae6bf9ff2f4c9daf3ffbeb583f65d95d332797b",
+            "bytes": 721942,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "6a9f3f16724f79b349caa5335ae6bf9ff2f4c9daf3ffbeb583f65d95d332797b",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T4-1.0.0.zip",
+              "member": "audio/pistes/01-Afrobeast.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 5,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-collective-spirit",
+        "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-collective-spirit",
+        "title": "Collective Spirit",
+        "artist": "Joseph Sacco",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Collective Spirit — Joseph Sacco · https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/collective-spirit/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · extrait 30 s à 53.292 s, niveau ajusté, fondu final.",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/collective-spirit/",
+        "source_references": [
+          "COMMERCE-T4"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T4",
+            "source_version": "COMMERCE-T4-1.0.0",
+            "sha256": "2ab27a9353384d1421de75522a352a8f3c6c87378728e4b5583397bc7bd18a54",
+            "bytes": 721966,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "2ab27a9353384d1421de75522a352a8f3c6c87378728e4b5583397bc7bd18a54",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T4-1.0.0.zip",
+              "member": "audio/pistes/04-Collective-Spirit.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 6,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-project-runaway",
+        "track_id": "fma:https-freemusicarchive-org-music-joseph-sacco-afrobeast-instrumentals-project-runaway",
+        "title": "Project Runaway",
+        "artist": "Joseph Sacco",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Project Runaway — Joseph Sacco · https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/project-runaway/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · extrait de 30 s à 74.715 s, niveau ajusté, fondu final.",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/afrobeast-instrumentals/project-runaway/",
+        "source_references": [
+          "COMMERCE-T4"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T4",
+            "source_version": "COMMERCE-T4-1.0.0",
+            "sha256": "95f0493f4d7bdea93f309ed3f1925a83ec7514d9cedf389f57263ef2c531ad98",
+            "bytes": 721963,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "95f0493f4d7bdea93f309ed3f1925a83ec7514d9cedf389f57263ef2c531ad98",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T4-1.0.0.zip",
+              "member": "audio/pistes/03-Project-Runaway.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 7,
+        "stable_track_id": "fma:https-freemusicarchive-org-music-ketsa-upbeat-street-sun-still-sky",
+        "track_id": "fma:https-freemusicarchive-org-music-ketsa-upbeat-street-sun-still-sky",
+        "title": "Sun Still Sky",
+        "artist": "Ketsa",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "credit": "Sun Still Sky — Ketsa. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://freemusicarchive.org/music/Ketsa/upbeat-street/sun-still-sky/. Extrait de 30 s, point d’entrée adapté, niveau ajusté, fondu de fin.",
+        "page": "https://freemusicarchive.org/music/Ketsa/upbeat-street/sun-still-sky/",
+        "source_references": [
+          "COMMERCE-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T3",
+            "source_version": "COMMERCE-T3-1.0.0",
+            "sha256": "db57d154d8881917ce03abd565fc0339090fa0a31aba2a3eeaaf071d6e051d6c",
+            "bytes": 601676,
+            "start_sec": 0.0,
+            "original_start_sec": 4.04,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "",
+            "source_sha256": "f3323aa79f019c4039772ec85daeb316ca7531fbafd4006d0860d8415e80be77",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T3-1.0.0.zip",
+              "member": "audio/pistes/02-Sun-Still-Sky.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 8,
+        "stable_track_id": "pixabay:162190",
+        "track_id": "pixabay:162190",
+        "title": "Afro love 1 By Gis prod",
+        "artist": "Gis_photography",
+        "license": "Free for use under the Pixabay Content License",
+        "license_url": "",
+        "credit": "Afro love 1 By Gis prod — Gis_photography | https://pixabay.com/music/afrobeat-afro-love-1-by-gis-prod-162190/ | Free for use under the Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afro-love-1-by-gis-prod-162190/",
+        "source_references": [
+          "BEAUTE-T1",
+          "COMMERCE-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T2",
+            "source_version": "COMMERCE-T2-1.0.0",
+            "sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
+            "bytes": 3297698,
+            "start_sec": 8.0,
+            "original_start_sec": 8.0,
+            "duration_sec": 103.05306122449097,
+            "playable_duration_sec": 95.05306122449097,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "162190",
+            "source_sha256": "ff3330694bb31e2bed52aacd5cc64c1e6209def6eff50cb95eba1144d13c1c42",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/COMMERCE-T2/1.0.0/library.json",
+              "template_id": "COMMERCE-T2",
+              "version": "1.0.0",
+              "number": 1
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 9,
+        "stable_track_id": "pixabay:178406",
+        "track_id": "pixabay:178406",
+        "title": "Match Out — T1 120 BPM edit",
+        "artist": "artbybigvee",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Match Out — T1 120 BPM edit — artbybigvee | https://pixabay.com/music/afrobeat-match-out-free-afro-amapiano-instrumental-178406/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-match-out-free-afro-amapiano-instrumental-178406/",
+        "source_references": [
+          "BEAUTE-T4",
+          "RESTAURATION-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T1",
+            "source_version": "RESTAURATION-T1-1.0.0",
+            "sha256": "08a9816f7f130919f1ac610dba9ce7fe8acc6b2e8a2acbb0b4f3b463f7eaf99b",
+            "bytes": 601666,
+            "start_sec": 0.0,
+            "original_start_sec": 0.05805,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 44100,
+            "channels": 2,
+            "bitrate_kbps": 160,
+            "external_id": "178406",
+            "source_sha256": "08a9816f7f130919f1ac610dba9ce7fe8acc6b2e8a2acbb0b4f3b463f7eaf99b",
+            "lufs": -17.43,
+            "true_peak_dbtp": -3.68,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -3.68,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T1/1.0.0/library.json",
+              "template_id": "RESTAURATION-T1",
+              "version": "1.0.0",
+              "number": 4
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 10,
+        "stable_track_id": "pixabay:239426",
+        "track_id": "pixabay:239426",
+        "title": "Go Down — T1 120 BPM edit",
+        "artist": "WizzykeyzBeat",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Go Down — T1 120 BPM edit — WizzykeyzBeat | https://pixabay.com/music/afrobeat-go-down-amapiano-instrumental-beat-producer-by-wizzykeyz-beat-239426/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-go-down-amapiano-instrumental-beat-producer-by-wizzykeyz-beat-239426/",
+        "source_references": [
+          "BEAUTE-T4",
+          "RESTAURATION-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T1",
+            "source_version": "RESTAURATION-T1-1.0.0",
+            "sha256": "bc4caf2d2e34cd099801c54af24cfe6426a117b5d3e4fe9dd61679a133858d8a",
+            "bytes": 603335,
+            "start_sec": 0.0,
+            "original_start_sec": 0.09288,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 44100,
+            "channels": 2,
+            "bitrate_kbps": 160,
+            "external_id": "239426",
+            "source_sha256": "bc4caf2d2e34cd099801c54af24cfe6426a117b5d3e4fe9dd61679a133858d8a",
+            "lufs": -17.46,
+            "true_peak_dbtp": -1.17,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -1.17,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T1/1.0.0/library.json",
+              "template_id": "RESTAURATION-T1",
+              "version": "1.0.0",
+              "number": 1
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 11,
+        "stable_track_id": "pixabay:245452",
+        "track_id": "pixabay:245452",
+        "title": "Dlozi Lam",
+        "artist": "PremiumMusicOdyssey",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Dlozi Lam — PremiumMusicOdyssey | https://pixabay.com/music/afrobeat-dlozi-lam-amapiano-245452/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-dlozi-lam-amapiano-245452/",
+        "source_references": [
+          "BEAUTE-T2",
+          "RESTAURATION-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T3",
+            "source_version": "RESTAURATION-T3-1.0.0",
+            "sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+            "bytes": 721345,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "245452",
+            "source_sha256": "7128e7da92c1bf9b94b9973a8c190994bec2c227d55860f81e0db19a77e7ee87",
+            "lufs": -18.43,
+            "true_peak_dbtp": -2.38,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -2.38,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T3/1.0.0/library.json",
+              "template_id": "RESTAURATION-T3",
+              "version": "1.0.0",
+              "number": 4
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 12,
+        "stable_track_id": "pixabay:260353",
+        "track_id": "pixabay:260353",
+        "title": "Afrobeat Sunset Groove",
+        "artist": "Ovrsoull",
+        "license": "Free for use under the Pixabay Content License",
+        "license_url": "",
+        "credit": "Afrobeat Sunset Groove — Ovrsoull | https://pixabay.com/music/afrobeat-afrobeat-sunset-groove-260353/ | Free for use under the Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-sunset-groove-260353/",
+        "source_references": [
+          "BEAUTE-T1",
+          "COMMERCE-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T2",
+            "source_version": "COMMERCE-T2-1.0.0",
+            "sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
+            "bytes": 4306944,
+            "start_sec": 9.0,
+            "original_start_sec": 9.0,
+            "duration_sec": 134.5920000000042,
+            "playable_duration_sec": 125.59200000000419,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "260353",
+            "source_sha256": "a17d5e9d6aa358d3acbd762e24287a0546907b0c55c9944eb77142474488f450",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/COMMERCE-T2/1.0.0/library.json",
+              "template_id": "COMMERCE-T2",
+              "version": "1.0.0",
+              "number": 3
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 13,
+        "stable_track_id": "pixabay:277584",
+        "track_id": "pixabay:277584",
+        "title": "Afrobeat",
+        "artist": "Kulakovka",
+        "license": "https://pixabay.com/service/license-summary/",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Afrobeat — Kulakovka (Pixabay #277584). https://pixabay.com/service/license-summary/",
+        "page": "https://pixabay.com/music/funk-afrobeat-277584/",
+        "source_references": [
+          "COMMERCE-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T1",
+            "source_version": "COMMERCE-T1-2.0.0",
+            "sha256": "024be520b80f405bc57f73f392ed9407cabe21c04b48c1b3fb279c8ef3a58483",
+            "bytes": 513068,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 32.06400000000033,
+            "playable_duration_sec": 32.06400000000033,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "277584",
+            "source_sha256": "06c4615b891fb9a26bf7fc49fda07e908fecfa36f4916e96b232220a34948e95",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T1-2.0.0.zip",
+              "member": "templates/commerce/commerce-t1/audio/pistes/03-Kulakovka.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 14,
+        "stable_track_id": "pixabay:292156",
+        "track_id": "pixabay:292156",
+        "title": "Afro Trap x Football x Sport (Snitch)",
+        "artist": "47643651",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Afro Trap x Football x Sport (Snitch) — 47643651 | https://pixabay.com/music/afrobeat-afro-trap-x-football-x-sport-snitch-292156/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afro-trap-x-football-x-sport-snitch-292156/",
+        "source_references": [
+          "RESTAURATION-T5"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T5",
+            "source_version": "RESTAURATION-T5-1.0.0",
+            "sha256": "565aca293ea38c330e1dbc27cbb7524cddf339eaf5299af92755be9e63668949",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 1.92,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "292156",
+            "source_sha256": "565aca293ea38c330e1dbc27cbb7524cddf339eaf5299af92755be9e63668949",
+            "lufs": -16.98,
+            "true_peak_dbtp": -2.23,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -2.23,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T5/1.0.0/library.json",
+              "template_id": "RESTAURATION-T5",
+              "version": "1.0.0",
+              "number": 3
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 15,
+        "stable_track_id": "pixabay:293956",
+        "track_id": "pixabay:293956",
+        "title": "Savanna Beats",
+        "artist": "DPStudioMusic",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Savanna Beats — DPStudioMusic | https://pixabay.com/music/afrobeat-savanna-beats-293956/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-savanna-beats-293956/",
+        "source_references": [
+          "RESTAURATION-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T2",
+            "source_version": "RESTAURATION-T2-1.0.0",
+            "sha256": "820ba48c5ebe01de9e67da26e521112eedf558f67b506b7a85737cd112625e50",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "293956",
+            "source_sha256": "820ba48c5ebe01de9e67da26e521112eedf558f67b506b7a85737cd112625e50",
+            "lufs": -17.27,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T2/1.0.0/library.json",
+              "template_id": "RESTAURATION-T2",
+              "version": "1.0.0",
+              "number": 2
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 16,
+        "stable_track_id": "pixabay:300333",
+        "track_id": "pixabay:300333",
+        "title": "Vibe Republic",
+        "artist": "DPStudioMusic",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Vibe Republic — DPStudioMusic | https://pixabay.com/music/afrobeat-vibe-republic-300333/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-vibe-republic-300333/",
+        "source_references": [
+          "RESTAURATION-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T2",
+            "source_version": "RESTAURATION-T2-1.0.0",
+            "sha256": "1f78562b2bd6b169824afcddefc1764717f26221187574491c823e5f721c92b8",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "300333",
+            "source_sha256": "1f78562b2bd6b169824afcddefc1764717f26221187574491c823e5f721c92b8",
+            "lufs": -17.31,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T2/1.0.0/library.json",
+              "template_id": "RESTAURATION-T2",
+              "version": "1.0.0",
+              "number": 3
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 17,
+        "stable_track_id": "pixabay:300338",
+        "track_id": "pixabay:300338",
+        "title": "Afrofire",
+        "artist": "DPStudioMusic",
+        "license": "Free for use under the Pixabay Content License",
+        "license_url": "",
+        "credit": "Afrofire — DPStudioMusic | https://pixabay.com/music/afrobeat-afrofire-300338/ | Free for use under the Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afrofire-300338/",
+        "source_references": [
+          "BEAUTE-T1",
+          "COMMERCE-T2",
+          "RESTAURATION-T5"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T2",
+            "source_version": "COMMERCE-T2-1.0.0",
+            "sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
+            "bytes": 7680768,
+            "start_sec": 16.0,
+            "original_start_sec": 16.0,
+            "duration_sec": 240.0240000000082,
+            "playable_duration_sec": 224.0240000000082,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "300338",
+            "source_sha256": "24e9606e14e4708e8c8ffa3a6a97429dbfc95049d388481392d72b971e932c61",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/COMMERCE-T2/1.0.0/library.json",
+              "template_id": "COMMERCE-T2",
+              "version": "1.0.0",
+              "number": 4
+            }
+          },
+          {
+            "source_template": "RESTAURATION-T5",
+            "source_version": "RESTAURATION-T5-1.0.0",
+            "sha256": "41ab3ce4be5a50d7ce451f7ada9b74dbe53d176a7822ad8d6d61573d9ecd1fd4",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "300338",
+            "source_sha256": "41ab3ce4be5a50d7ce451f7ada9b74dbe53d176a7822ad8d6d61573d9ecd1fd4",
+            "lufs": -17.27,
+            "true_peak_dbtp": -4.81,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -4.81,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T5/1.0.0/library.json",
+              "template_id": "RESTAURATION-T5",
+              "version": "1.0.0",
+              "number": 1
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 18,
+        "stable_track_id": "pixabay:300340",
+        "track_id": "pixabay:300340",
+        "title": "Naija Flow",
+        "artist": "DPStudioMusic",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Naija Flow — DPStudioMusic | https://pixabay.com/music/afrobeat-naija-flow-300340/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-naija-flow-300340/",
+        "source_references": [
+          "RESTAURATION-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T2",
+            "source_version": "RESTAURATION-T2-1.0.0",
+            "sha256": "d6f9c2e1c03bcda34e758958546c768114b3d2da84a1ac14e1bde3c26d1d940b",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "300340",
+            "source_sha256": "d6f9c2e1c03bcda34e758958546c768114b3d2da84a1ac14e1bde3c26d1d940b",
+            "lufs": -17.21,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T2/1.0.0/library.json",
+              "template_id": "RESTAURATION-T2",
+              "version": "1.0.0",
+              "number": 1
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 19,
+        "stable_track_id": "pixabay:303023",
+        "track_id": "pixabay:303023",
+        "title": "Ifunanya",
+        "artist": "RoyaltyFreeBeats",
+        "license": "Free for use under the Pixabay Content License",
+        "license_url": "",
+        "credit": "Ifunanya — RoyaltyFreeBeats | https://pixabay.com/music/afrobeat-afrobeat-gitaar-beat-energieke-highlife-afropop-type-beat-ifunanya-303023/ | Free for use under the Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-gitaar-beat-energieke-highlife-afropop-type-beat-ifunanya-303023/",
+        "source_references": [
+          "BEAUTE-T1",
+          "COMMERCE-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T2",
+            "source_version": "COMMERCE-T2-1.0.0",
+            "sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
+            "bytes": 5044767,
+            "start_sec": 12.0,
+            "original_start_sec": 12.0,
+            "duration_sec": 157.64897959182244,
+            "playable_duration_sec": 145.64897959182244,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "303023",
+            "source_sha256": "5d05749fe4407b8d6b798030b26bf7818b640f9facca4edbe8d4b287d3ea2fdf",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/COMMERCE-T2/1.0.0/library.json",
+              "template_id": "COMMERCE-T2",
+              "version": "1.0.0",
+              "number": 2
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 20,
+        "stable_track_id": "pixabay:324016",
+        "track_id": "pixabay:324016",
+        "title": "Afro 10",
+        "artist": "DasDrum",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Afro 10 — DasDrum | https://pixabay.com/music/afrobeat-afro-10-324016/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afro-10-324016/",
+        "source_references": [
+          "RESTAURATION-T5"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T5",
+            "source_version": "RESTAURATION-T5-1.0.0",
+            "sha256": "c4b0aef58e38e6fc69bf5a558df83355365d805bfaaf291ed1bb0aea108f023a",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "324016",
+            "source_sha256": "c4b0aef58e38e6fc69bf5a558df83355365d805bfaaf291ed1bb0aea108f023a",
+            "lufs": -17.24,
+            "true_peak_dbtp": -2.93,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -2.93,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T5/1.0.0/library.json",
+              "template_id": "RESTAURATION-T5",
+              "version": "1.0.0",
+              "number": 2
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 21,
+        "stable_track_id": "pixabay:328624",
+        "track_id": "pixabay:328624",
+        "title": "Adolescence — Afro Pop x Afrobeat, Guitar & Brass",
+        "artist": "47643651",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Adolescence — Afro Pop x Afrobeat, Guitar & Brass — 47643651 | https://pixabay.com/music/afrobeat-afro-pop-x-afrobeat-guitar-amp-brass-rema-style-adolescence-328624/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afro-pop-x-afrobeat-guitar-amp-brass-rema-style-adolescence-328624/",
+        "source_references": [
+          "RESTAURATION-T2"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T2",
+            "source_version": "RESTAURATION-T2-1.0.0",
+            "sha256": "96d43530088ce467547c4bda2993f3c58292feedcf62fcfc6d8666ce9bfee6e7",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 1.83,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "328624",
+            "source_sha256": "96d43530088ce467547c4bda2993f3c58292feedcf62fcfc6d8666ce9bfee6e7",
+            "lufs": -17.01,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T2/1.0.0/library.json",
+              "template_id": "RESTAURATION-T2",
+              "version": "1.0.0",
+              "number": 4
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 22,
+        "stable_track_id": "pixabay:345669",
+        "track_id": "pixabay:345669",
+        "title": "Dance Fever Dreams — Afrobeats",
+        "artist": "musicofthefuture_MOF",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Dance Fever Dreams — Afrobeats — musicofthefuture_MOF | https://pixabay.com/music/afrobeat-dance-fever-dreams-afrobeats-345669/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-dance-fever-dreams-afrobeats-345669/",
+        "source_references": [
+          "RESTAURATION-T5"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T5",
+            "source_version": "RESTAURATION-T5-1.0.0",
+            "sha256": "b458c78386617c0527250e850ec648999ea25b8ed6ddb43bb01ce8ccb70c8348",
+            "bytes": 721196,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "345669",
+            "source_sha256": "b458c78386617c0527250e850ec648999ea25b8ed6ddb43bb01ce8ccb70c8348",
+            "lufs": -17.05,
+            "true_peak_dbtp": -2.67,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -2.67,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T5/1.0.0/library.json",
+              "template_id": "RESTAURATION-T5",
+              "version": "1.0.0",
+              "number": 4
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 23,
+        "stable_track_id": "pixabay:360659",
+        "track_id": "pixabay:360659",
+        "title": "Omalicha Nwa",
+        "artist": "artbybigvee",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Omalicha Nwa — artbybigvee | https://pixabay.com/music/afrobeat-omalicha-nwa-360659/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-omalicha-nwa-360659/",
+        "source_references": [
+          "BEAUTE-T2",
+          "RESTAURATION-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T3",
+            "source_version": "RESTAURATION-T3-1.0.0",
+            "sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+            "bytes": 721340,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "360659",
+            "source_sha256": "6ae8005d99dd67001b47a8137b1be4224d262b2e6bce8cc6b5f776c53e2251fc",
+            "lufs": -18.31,
+            "true_peak_dbtp": -7.36,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -7.36,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T3/1.0.0/library.json",
+              "template_id": "RESTAURATION-T3",
+              "version": "1.0.0",
+              "number": 2
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 24,
+        "stable_track_id": "pixabay:406552",
+        "track_id": "pixabay:406552",
+        "title": "PAUSE — T1 120 BPM edit",
+        "artist": "audiolibraryinfinite",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "PAUSE — T1 120 BPM edit — audiolibraryinfinite | https://pixabay.com/music/afrobeat-pause-406552/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-pause-406552/",
+        "source_references": [
+          "BEAUTE-T4",
+          "RESTAURATION-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T1",
+            "source_version": "RESTAURATION-T1-1.0.0",
+            "sha256": "156c7cc2927425cb407f71652579ea59af3e0212f50114d92bac97568ff9a056",
+            "bytes": 603340,
+            "start_sec": 0.0,
+            "original_start_sec": 0.06966,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 44100,
+            "channels": 2,
+            "bitrate_kbps": 160,
+            "external_id": "406552",
+            "source_sha256": "156c7cc2927425cb407f71652579ea59af3e0212f50114d92bac97568ff9a056",
+            "lufs": -17.47,
+            "true_peak_dbtp": -1.21,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -1.21,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T1/1.0.0/library.json",
+              "template_id": "RESTAURATION-T1",
+              "version": "1.0.0",
+              "number": 3
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 25,
+        "stable_track_id": "pixabay:464383",
+        "track_id": "pixabay:464383",
+        "title": "ALONE — T1 120 BPM edit",
+        "artist": "DMSOUNDWORKS",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "ALONE — T1 120 BPM edit — DMSOUNDWORKS | https://pixabay.com/music/afrobeat-afrobeat-instrumental-2026-alone-burnaboy-x-wizkid-x-fireboy-typebeat-464383/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-instrumental-2026-alone-burnaboy-x-wizkid-x-fireboy-typebeat-464383/",
+        "source_references": [
+          "BEAUTE-T4",
+          "RESTAURATION-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T1",
+            "source_version": "RESTAURATION-T1-1.0.0",
+            "sha256": "05b196f07598a9d7b26231930019b353914661fb7408536b45690377c099fbd6",
+            "bytes": 603332,
+            "start_sec": 0.0,
+            "original_start_sec": 0.06966,
+            "duration_sec": 30.066938775510508,
+            "playable_duration_sec": 30.066938775510508,
+            "sample_rate_hz": 44100,
+            "channels": 2,
+            "bitrate_kbps": 160,
+            "external_id": "464383",
+            "source_sha256": "05b196f07598a9d7b26231930019b353914661fb7408536b45690377c099fbd6",
+            "lufs": -17.43,
+            "true_peak_dbtp": -1.35,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -1.35,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T1/1.0.0/library.json",
+              "template_id": "RESTAURATION-T1",
+              "version": "1.0.0",
+              "number": 2
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 26,
+        "stable_track_id": "pixabay:481806",
+        "track_id": "pixabay:481806",
+        "title": "LASER",
+        "artist": "DMSOUNDWORKS",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "LASER — DMSOUNDWORKS | https://pixabay.com/music/afrobeat-afrobeat-instrumental-2026-laser-joe-boy-x-rema-type-beat-481806/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-instrumental-2026-laser-joe-boy-x-rema-type-beat-481806/",
+        "source_references": [
+          "BEAUTE-T2",
+          "RESTAURATION-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T3",
+            "source_version": "RESTAURATION-T3-1.0.0",
+            "sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+            "bytes": 721334,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "481806",
+            "source_sha256": "f84455f2611bdd54c3907d1f13f90b1561f0bbff04b4d8279f51364b14579e21",
+            "lufs": -18.49,
+            "true_peak_dbtp": -5.53,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -5.53,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T3/1.0.0/library.json",
+              "template_id": "RESTAURATION-T3",
+              "version": "1.0.0",
+              "number": 1
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 27,
+        "stable_track_id": "pixabay:485507",
+        "track_id": "pixabay:485507",
+        "title": "Safe",
+        "artist": "AEXBEATS",
+        "license": "Pixabay Content License",
+        "license_url": "",
+        "credit": "Safe — AEXBEATS | https://pixabay.com/music/electronic-safe-free-afro-beat-485507/ | Pixabay Content License",
+        "page": "https://pixabay.com/music/electronic-safe-free-afro-beat-485507/",
+        "source_references": [
+          "BEAUTE-T2",
+          "RESTAURATION-T3"
+        ],
+        "versions": [
+          {
+            "source_template": "RESTAURATION-T3",
+            "source_version": "RESTAURATION-T3-1.0.0",
+            "sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+            "bytes": 721329,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 30.04800000000025,
+            "playable_duration_sec": 30.04800000000025,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": 192,
+            "external_id": "485507",
+            "source_sha256": "729e2c20058d005c432160297f8243b72026ed89cb26b85bc60f880b9bd8eedf",
+            "lufs": -18.35,
+            "true_peak_dbtp": -3.31,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": -3.31,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "vault",
+              "library_asset": "music/RESTAURATION-T3/1.0.0/library.json",
+              "template_id": "RESTAURATION-T3",
+              "version": "1.0.0",
+              "number": 3
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 28,
+        "stable_track_id": "pixabay:523977",
+        "track_id": "pixabay:523977",
+        "title": "Afrobeat Afro Summer",
+        "artist": "SolarFLEX",
+        "license": "https://pixabay.com/service/license-summary/",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Afrobeat Afro Summer — SolarFLEX (Pixabay #523977). https://pixabay.com/service/license-summary/",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-afro-summer-523977/",
+        "source_references": [
+          "COMMERCE-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T1",
+            "source_version": "COMMERCE-T1-2.0.0",
+            "sha256": "22bc51be828a144875d5a3955b0d3f75fe9f73520b378320c56980834bc29188",
+            "bytes": 513068,
+            "start_sec": 0.0,
+            "original_start_sec": 8.94,
+            "duration_sec": 32.06400000000033,
+            "playable_duration_sec": 32.06400000000033,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "523977",
+            "source_sha256": "9f35f1052e12c95a9bd168d5381101f6a99a8954c9dafe477538585bd9c18207",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T1-2.0.0.zip",
+              "member": "templates/commerce/commerce-t1/audio/pistes/02-SolarFLEX.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 29,
+        "stable_track_id": "pixabay:597968",
+        "track_id": "pixabay:597968",
+        "title": "Amapiano Afrobeat",
+        "artist": "SigmaMusicArt",
+        "license": "https://pixabay.com/service/license-summary/",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Amapiano Afrobeat — SigmaMusicArt (Pixabay #597968). https://pixabay.com/service/license-summary/",
+        "page": "https://pixabay.com/music/afrobeat-amapiano-afrobeat-597968/",
+        "source_references": [
+          "COMMERCE-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T1",
+            "source_version": "COMMERCE-T1-2.0.0",
+            "sha256": "4e5c5e7036a2ac344513456177b47385e54618eeacc36ded2445ba90410d90fa",
+            "bytes": 513068,
+            "start_sec": 0.0,
+            "original_start_sec": 19.5,
+            "duration_sec": 32.06400000000033,
+            "playable_duration_sec": 32.06400000000033,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "597968",
+            "source_sha256": "7942673447e0b041900de8e4b870b0c26e85b8e021316c488988c63459f6178a",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T1-2.0.0.zip",
+              "member": "templates/commerce/commerce-t1/audio/pistes/04-SigmaMusicArt.mp3"
+            }
+          }
+        ]
+      },
+      {
+        "rotation_number": 30,
+        "stable_track_id": "pixabay:623364",
+        "track_id": "pixabay:623364",
+        "title": "Afrobeat Groove",
+        "artist": "Sonican",
+        "license": "https://pixabay.com/service/license-summary/",
+        "license_url": "https://pixabay.com/service/license-summary/",
+        "credit": "Afrobeat Groove — Sonican (Pixabay #623364). https://pixabay.com/service/license-summary/",
+        "page": "https://pixabay.com/music/afrobeat-afrobeat-groove-623364/",
+        "source_references": [
+          "COMMERCE-T1"
+        ],
+        "versions": [
+          {
+            "source_template": "COMMERCE-T1",
+            "source_version": "COMMERCE-T1-2.0.0",
+            "sha256": "f3f3bb776068e40252c5d5d6df0aa9911e4525ee439675964236566dad3427da",
+            "bytes": 513068,
+            "start_sec": 0.0,
+            "original_start_sec": 0.0,
+            "duration_sec": 32.06400000000033,
+            "playable_duration_sec": 32.06400000000033,
+            "sample_rate_hz": 48000,
+            "channels": 2,
+            "bitrate_kbps": null,
+            "external_id": "623364",
+            "source_sha256": "c3939ebbf125ea690f6a5816ae61a3b5ca82ff8025a4ed32c1033649e40c7c59",
+            "lufs": null,
+            "true_peak_dbtp": null,
+            "target_lufs_i": null,
+            "track_peak_limit_dbtp": null,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "source": {
+              "kind": "package_asset",
+              "asset": "packages/COMMERCE-T1-2.0.0.zip",
+              "member": "templates/commerce/commerce-t1/audio/pistes/01-Sonican.mp3"
+            }
+          }
+        ]
+      }
+    ],
+    "sealed_music_assets": [
+      {
+        "path": "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/01.mp3.vault",
+        "bytes": 721382,
+        "sha256": "51c2322e889c331bdd203983eb1e810ceef8c54f71eecfeb79b43884f2ca94dd",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/02.mp3.vault",
+        "bytes": 721388,
+        "sha256": "a184b12a67326859ba9ae7c09402fc4f7017f1df4a6266f45974ab83a41f72e9",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/03.mp3.vault",
+        "bytes": 721377,
+        "sha256": "bca7b17b39ee5f4f7459706d9b6dae0e3813e53c2938a3beba1680759f99e88d",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/04.mp3.vault",
+        "bytes": 721393,
+        "sha256": "16d6b086a3d3734baddc0bbe98b0a2f4dba0be7b7b31d6739ce3de43861d9a21",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/library.json",
+        "bytes": 2426,
+        "sha256": "022fa3aa4e702b3a58be697c63c38bbebb1078d45f7e046d926e0cf129b03ef8",
+        "kind": "json"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/01.mp3.vault",
+        "bytes": 3297746,
+        "sha256": "a7a005815d0763af3ac5dfc4e617ec762ee33f8e56ec313dfa66d92744cbdca5",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/02.mp3.vault",
+        "bytes": 5044815,
+        "sha256": "97ab018b1d506f8a275e026396c83f04169421638ad988bebf2ba9aa53284f1c",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/03.mp3.vault",
+        "bytes": 4306992,
+        "sha256": "9acd9280243d689d8e99ae7fe46dcad8166f4cc3a526779b028525eb428a397d",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/04.mp3.vault",
+        "bytes": 7680816,
+        "sha256": "9db98935890d89f98bfa64f9eda2ac21fdd9c5d3fedece49fbbc6c426b485746",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/library.json",
+        "bytes": 1596,
+        "sha256": "a88ce3db28e945d8f9489916fd51ed75e8737a1411448daff793489de550ea41",
+        "kind": "json"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/01.mp3.vault",
+        "bytes": 603383,
+        "sha256": "e03f152f5f9b75e84ff3f5cba2a7abad268ef915c5f54f508cb715854b3d10cd",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/02.mp3.vault",
+        "bytes": 603380,
+        "sha256": "e6c64a47be4dce185ffa34bd4506e5d2a0bb7b4a8ee5d1f0a5f3739d6a7c9c28",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/03.mp3.vault",
+        "bytes": 603388,
+        "sha256": "f7550b2b44f6311ade075c9fecb99cbf7147f0ca1646c441bba40b3e0f1e42cf",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/04.mp3.vault",
+        "bytes": 601714,
+        "sha256": "fc574aa9bde5e23e8cee5c0167e4e7cae961e7011f56a3f6c7b113b46f246110",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/library.json",
+        "bytes": 2115,
+        "sha256": "3ec49154fd93e28e0e965d98a5ea9f65a9860d10dad94fdb16551d980a753557",
+        "kind": "json"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/01.mp3.vault",
+        "bytes": 721244,
+        "sha256": "cfd202231fefac2e4fe24aeba0b0978b33695f0b4f27d6f7336de835ba2d7d6f",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/02.mp3.vault",
+        "bytes": 721244,
+        "sha256": "eb271c90a2da7b3a02028b2e187ad47e5a2df724f1eb146b9aca3f9d0583430f",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/03.mp3.vault",
+        "bytes": 721244,
+        "sha256": "65e3044c57427ddc38cee3512333b4ebb8a5aad25313d9230f21d3db7d70c4e6",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/04.mp3.vault",
+        "bytes": 721244,
+        "sha256": "0898faa1b0175ed29aee85aeee8553e3671488872002a4af85774faefea7648e",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/library.json",
+        "bytes": 2012,
+        "sha256": "fc0b5ca45e831dce5c91bf16a0c7bea78e44e6956cdb42bc2c989b361775d850",
+        "kind": "json"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/01.mp3.vault",
+        "bytes": 721382,
+        "sha256": "6a0229d983ccf38e9c7df0a02872a7b09f5ba0f2b8002e2db0762704b4b2ae96",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/02.mp3.vault",
+        "bytes": 721388,
+        "sha256": "e7f7b32eef38f3d93dabfc9938c4c7d018e677614c94265718bd6edd4eab1ecf",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/03.mp3.vault",
+        "bytes": 721377,
+        "sha256": "713427e603e8299beb9c7a4220d9c7eab0985150cf5f24677068723697808725",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/04.mp3.vault",
+        "bytes": 721393,
+        "sha256": "2bf2c1a5d7f75f490aaae885b131950fc9d51e8f96eb7d8900f340c0de143978",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/library.json",
+        "bytes": 2077,
+        "sha256": "3a7799c008840c4f525eab5e2bdad377b9070e65609ce9b92f07c5d76bf3dd7c",
+        "kind": "json"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/01.mp3.vault",
+        "bytes": 721244,
+        "sha256": "bd7eff28edede8bcdea48eff8cfea632fe7adb143fbda85cd49cb21c2a3f04ff",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/02.mp3.vault",
+        "bytes": 721244,
+        "sha256": "c0bdb8fc7a015033269621504a0d68082c85ad742f4c0d7f812eda9d5bfba66c",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/03.mp3.vault",
+        "bytes": 721244,
+        "sha256": "4eb7bde49e3e0cbc414a5808b9be417b223787d6c6775254e3a9e2565d0c2ab2",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/04.mp3.vault",
+        "bytes": 721244,
+        "sha256": "ba27c8893b9f3bfae5042fc0ada5e6b4cc679c9beefcb0fdc4eeac864e15e06b",
+        "kind": "vault"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/library.json",
+        "bytes": 2078,
+        "sha256": "a08b3383935a24f4152ebd245f110988cf66b874b6e7159f1f4592180c9cf14c",
+        "kind": "json"
+      }
+    ],
+    "pcm_contract": {
+      "decoded_encoding": "PCM 16-bit",
+      "music_source_layout": "stereo",
+      "declared_music_sample_rate_hz": 48000,
+      "processor_output": "48 kHz stereo PCM when configured; source capture may be resampled",
+      "looping": true,
+      "constant_memory_chunks": true,
+      "music_cursor_continuity_across_flush": true,
+      "source_file_integrity": "file exists, >=8 bytes, byte length divisible by 4"
+    },
+    "mix_contract": {
+      "config_type": "AudioMixConfig",
+      "declared_fields": [
+        "profileId",
+        "includeCaptureVoice",
+        "targetLufs",
+        "bgGainDb",
+        "underSpeechGainDb",
+        "attackMs",
+        "releaseMs",
+        "speechMarginDb",
+        "peakLimitDb",
+        "minimumVoiceMusicGapDb",
+        "duckDepthDb",
+        "voiceGainDb",
+        "attackCurve",
+        "releaseCurve",
+        "truePeakMaxDbtp",
+        "deliveryFormat",
+        "minimumSpeechToMusicDb",
+        "voiceVadThresholdDbfs",
+        "voiceHoldMs",
+        "musicFadeInMs",
+        "musicFadeOutMs",
+        "musicDurationMs",
+        "sourceMusicLufs",
+        "sourceMusicTruePeakDbtp"
+      ],
+      "ducking": "smooth attack/release envelope driven by VAD and hold; configured gap/target remains diagnostic unless declared by profile",
+      "limiter": "soft-knee ceiling at declared peakLimitDb",
+      "telemetry": [
+        "totalDuckingHops",
+        "activeDuckingHops",
+        "musicOpenGainDbMeasured",
+        "musicUnderVoiceGainDbMeasured",
+        "duckDepthMeasuredDb",
+        "voiceGainDb",
+        "maxOutputPeakDbfs",
+        "minSpeechToMusicDbMeasured"
+      ]
+    },
+    "selection_and_fallback": {
+      "stable_track_id": true,
+      "audio_versions_are_alternatives": true,
+      "no_repeat_cycle_boundary": true,
+      "PCM_gate": "selected source must pass source/SHA/PCM gate; alternatives may be selected by MusicAlternativeSelector",
+      "unconnected_existing": "recorded, not silently counted as new track"
+    },
+    "credits": {
+      "catalogue_preserves_license_and_credit": true,
+      "legal_rights_reverification": "outside this archive; do not infer from technical inclusion"
+    },
+    "proof": {
+      "catalogue_cardinality": "STATIC_SOURCE_CONTRACT",
+      "PCM_decode_current_turn": "UNVERIFIED",
+      "Media3_audio_runtime": "UNVERIFIED",
+      "device_audio": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "Les URLs de licence et crédits proviennent du catalogue live; elles ne sont pas une certification juridique indépendante.",
+    "Aucune atténuation adaptative supplémentaire ne doit être inférée d’une cible de télémétrie speech/music."
+  ]
+}

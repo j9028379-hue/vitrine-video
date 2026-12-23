@@ -1,0 +1,160 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_BRIDGE_PROTOCOL_V1",
+  "schema_version": "1.0.0",
+  "title": "Contrat du bridge host v1",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Actions et réponses corrélées entre WebView et MainActivity.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+    ],
+    "symbols": [
+      "HOST_PROTOCOL_VERSION",
+      "emitHostRequest",
+      "receiveCapture",
+      "receiveRender",
+      "receiveAction",
+      "receivePayment",
+      "processHostRequest",
+      "replayHostTerminal"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "version": 1,
+    "request_envelope": {
+      "version": 1,
+      "action": "camera.open | render.prepare | share.whatsapp | export.save | payment.request",
+      "payload": "JSON object"
+    },
+    "correlation": {
+      "request_id": "string, max 256; généré par le bridge",
+      "creation_id": "UUID v4; conservé et vérifié côté host",
+      "video_id": "identifiant stable du média; vérifié pour render/output"
+    },
+    "actions": {
+      "camera.open": {
+        "required_payload": [
+          "requestId",
+          "creationId",
+          "scene",
+          "sector",
+          "format",
+          "specialty",
+          "answers",
+          "language"
+        ],
+        "response_callback": "receiveCapture",
+        "terminal_statuses": [
+          "success",
+          "error",
+          "cancelled"
+        ],
+        "native_gate": "CameraXSceneRecorder"
+      },
+      "render.prepare": {
+        "required_payload": [
+          "requestId",
+          "creationId",
+          "format",
+          "sector",
+          "specialty",
+          "scenes",
+          "language"
+        ],
+        "response_callback": "receiveRender",
+        "progress_statuses": [
+          "pending",
+          "rendering",
+          "ready",
+          "error"
+        ],
+        "native_gate": "4 videoId validés et session native"
+      },
+      "share.whatsapp": {
+        "required_payload": [
+          "requestId",
+          "creationId",
+          "videoId",
+          "language"
+        ],
+        "response_callback": "receiveAction",
+        "terminal_statuses": [
+          "success",
+          "error"
+        ],
+        "native_gate": "URI privée + réseau validé + chooser"
+      },
+      "export.save": {
+        "required_payload": [
+          "requestId",
+          "creationId",
+          "videoId",
+          "language"
+        ],
+        "response_callback": "receiveAction",
+        "terminal_statuses": [
+          "success",
+          "error"
+        ],
+        "native_gate": "URI privée + réseau validé + MediaStore/document picker"
+      },
+      "payment.request": {
+        "required_payload": [
+          "requestId",
+          "creationId",
+          "videoId",
+          "pass",
+          "country",
+          "language"
+        ],
+        "response_callback": "receivePayment",
+        "terminal_statuses": [
+          "success",
+          "error",
+          "cancelled"
+        ],
+        "native_gate": "candidate TEST_ONLY uniquement"
+      }
+    },
+    "idempotence": {
+      "terminal_cache": true,
+      "duplicate_same_payload": "replayed/accepted",
+      "duplicate_mismatched_payload": "rejected",
+      "render_progress_monotonic": true,
+      "rendering_at_100_not_terminal": true
+    },
+    "validation": [
+      "safeRequestId",
+      "safeVideoId",
+      "safeCreationId",
+      "absoluteMediaUri",
+      "creationMatches",
+      "four scenes exactly 1..4",
+      "host terminal response cache"
+    ],
+    "callbacks": [
+      "receiveCapture",
+      "receiveRender",
+      "receiveAction",
+      "receivePayment"
+    ],
+    "page_boundary": "Les scripts de page émettent des intents; ils ne déclenchent pas directement caméra, renderer, chooser ou export."
+  },
+  "caveats": [
+    "Le protocole source ne vaut pas validation d’un transport WebView sur appareil.",
+    "La page reste une simulation locale pour Pass; aucun paiement réel n’est déduit."
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_JSON_SOURCE_INDEX",
+  "schema_version": "1.0.0",
+  "title": "Index des JSON source et des hashes",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Recensement des JSON utilisés pour les compteurs, routes, forms, musique, rotation et historiques.",
+  "evidence": {
+    "status": "STATIC_SOURCE_CONTRACT",
+    "source_paths": [
+      "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+      "vitrine-video-app/src/main/assets/mockup/v17/inspection/resource-inventory.json",
+      "vitrine-video-app/src/main/assets/mockup/v17/inspection/audio-inventory.json",
+      "vitrine-video-app/src/main/assets/music/global-catalog.json",
+      "vitrine-render-engine/src/main/assets/rotation/internal-v17-creative-1.0.0.json",
+      "docs/checkpoints/MISSION_B_V17/package_inventory.json",
+      "docs/checkpoints/MISSION_B_V17/questionnaire_inventory.json",
+      "docs/checkpoints/MISSION_B_V17/coverage_matrix.json",
+      "docs/checkpoints/MISSION_B_V17/montage_profile_inventory.json",
+      "docs/checkpoints/MISSION_B_V17/PREBUILD_ACCEPTANCE_REPORT.json",
+      "docs/checkpoints/MISSION_B_V17/REMEDIATION_REPORT_AFTER_PREBUILD_AUDIT.json",
+      "reference-maquette-v17/PROVENANCE.json",
+      "reference-maquette-v17/RESOURCE_MANIFEST.json"
+    ],
+    "symbols": [],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "json_files": [
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+        "exists": true,
+        "sha256": "fddd220df001f59fbbe81e62e3fd2004765d0b56981327a6e528642109b865cb",
+        "type": "object",
+        "top_level_keys": [
+          "checkout",
+          "base",
+          "audit_date",
+          "source",
+          "screens",
+          "resource_audit_note"
+        ]
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/resource-inventory.json",
+        "exists": true,
+        "sha256": "59c14d712daaf764062fb9dcf751dff6e3a7b4828c0766f75d6c28d753d0bc4a",
+        "type": "object",
+        "top_level_keys": [
+          "checkout",
+          "base",
+          "audit_date",
+          "root",
+          "static_file_count",
+          "file_counts",
+          "static_resource_references",
+          "missing_static_references",
+          "dynamic_reference_patterns",
+          "scene_data_declared_video_references",
+          "scene_data_declared_audio_references",
+          "v17_files",
+          "packages",
+          "summary"
+        ]
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/audio-inventory.json",
+        "exists": true,
+        "sha256": "27c8537aa8b7bff9bd1cd8a1a3ebd1c2b17602b56be959cc0dc0ebf337b229b2",
+        "type": "object",
+        "top_level_keys": [
+          "checkout",
+          "base",
+          "audit_date",
+          "count",
+          "scope",
+          "files"
+        ]
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/music/global-catalog.json",
+        "exists": true,
+        "sha256": "68e059fae3512a9e68ab20e74b45a076c0642551bae0e6dba97669981c086953",
+        "type": "object",
+        "top_level_keys": [
+          "schema_version",
+          "catalog_id",
+          "rotation_unit",
+          "rotation_policy",
+          "song_count",
+          "audio_version_count",
+          "required_montage_duration_sec",
+          "unconnected_existing",
+          "tracks"
+        ]
+      },
+      {
+        "path": "vitrine-render-engine/src/main/assets/rotation/internal-v17-creative-1.0.0.json",
+        "exists": true,
+        "sha256": "a020f15d11dfa37275a654c59cb5c41c1966d7a0dac5749a9724d5f7a601f027",
+        "type": "object",
+        "top_level_keys": [
+          "schema_version",
+          "recipe_id",
+          "version",
+          "visibility",
+          "manifest",
+          "target_contract",
+          "creative_direction",
+          "position_contract",
+          "authored_operations",
+          "required_capabilities",
+          "anti_alias_contract"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/package_inventory.json",
+        "exists": true,
+        "sha256": "7b94979c1e1cf5165ce71945d167db5b4b64a2ec89e8804ce210f168a6d41ed7",
+        "type": "object",
+        "top_level_keys": [
+          "calibration_date",
+          "package_count",
+          "packages",
+          "visible_target_to_package"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/questionnaire_inventory.json",
+        "exists": true,
+        "sha256": "c4dc80ad163a9b2952e552bef6b6255e48a0be6c50009593d2ff11c6cc872b0d",
+        "type": "object",
+        "top_level_keys": [
+          "calibration_date",
+          "packages"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/coverage_matrix.json",
+        "exists": true,
+        "sha256": "6bb7d6e4ef42c6722092f7470c26d073111d756b87605fdae7bfd875719b0065",
+        "type": "object",
+        "top_level_keys": [
+          "calibration_date",
+          "status",
+          "proof_level",
+          "runtime_build_executed",
+          "android_device_executed",
+          "required_distinct_profiles_per_target",
+          "distinctness_basis",
+          "target_count",
+          "recipe",
+          "rules",
+          "targets"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/montage_profile_inventory.json",
+        "exists": true,
+        "sha256": "97b1830911c91f9e90e760755f43001df2af4e577b929eafafaaedda41f186fb",
+        "type": "object",
+        "top_level_keys": [
+          "calibration_date",
+          "distinct_raw_profile_count",
+          "distinct_plan_hash_count",
+          "engine_only_recipe",
+          "profiles"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/PREBUILD_ACCEPTANCE_REPORT.json",
+        "exists": true,
+        "sha256": "c5d35a9db520ceb2de651747d2713cb4bcf488b7d811c93eacb6073972cd3db2",
+        "type": "object",
+        "top_level_keys": [
+          "document_id",
+          "date",
+          "language",
+          "authority",
+          "repository",
+          "decision",
+          "source_audit",
+          "template_inventory",
+          "montage_engine",
+          "music_engine",
+          "questionnaire_adapters",
+          "mockup_integration",
+          "render_assignment",
+          "commercial_continuity",
+          "gap_register",
+          "verification_evidence",
+          "github_actions_readiness",
+          "build_gate",
+          "deliverables",
+          "blockers",
+          "founder_decision_needed",
+          "status",
+          "source_remediation",
+          "latest_static_evidence"
+        ]
+      },
+      {
+        "path": "docs/checkpoints/MISSION_B_V17/REMEDIATION_REPORT_AFTER_PREBUILD_AUDIT.json",
+        "exists": true,
+        "sha256": "c855aaeaada598bae513798e6342f135794b32e669f16c21d0e2b53cf996e7b1",
+        "type": "object",
+        "top_level_keys": [
+          "document_id",
+          "version",
+          "date",
+          "language",
+          "authority",
+          "repository",
+          "decision",
+          "completed_work",
+          "evidence",
+          "blockers",
+          "founder_decisions_needed",
+          "next_actions",
+          "status",
+          "latest_static_evidence"
+        ]
+      },
+      {
+        "path": "reference-maquette-v17/PROVENANCE.json",
+        "exists": true,
+        "sha256": "2fa28a9b4d60b2934c0521b9a4a386a8b3cc8fad7c12b64388c35d26fba8ae6f",
+        "type": "object",
+        "top_level_keys": [
+          "schema_version",
+          "purpose",
+          "audit_clock",
+          "drive_ordering_note",
+          "selected_sources",
+          "merge",
+          "originals_preserved",
+          "publication_scope",
+          "missing_or_unresolved"
+        ]
+      },
+      {
+        "path": "reference-maquette-v17/RESOURCE_MANIFEST.json",
+        "exists": true,
+        "sha256": "4578f9696001e68d59a5aa781a5f13c07ff2bb62701d8679ec53c9ce027cbb21",
+        "type": "object",
+        "top_level_keys": [
+          "schema_version",
+          "manifest_type",
+          "generated_at",
+          "site_root",
+          "counts",
+          "files",
+          "static_reference_check",
+          "secret_scan",
+          "rights_note"
+        ]
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/packages/*.zip",
+        "exists": true,
+        "members_are_indexed_in": "09_PACKAGE_INVENTORY_11_ZIPS.json",
+        "status": "11 physical ZIPs; JSON members parsed when valid"
+      }
+    ],
+    "parseability_rule": "Chaque fichier JSON live listé doit être parseable; un membre ZIP illisible reste signalé comme non parsé, jamais inventé.",
+    "derived_counters": {
+      "route_screens": 29,
+      "restorable_screens": 17,
+      "physical_packages": 11,
+      "checkpoint_targets": 20,
+      "live_supported_ids": 19,
+      "music_songs": 30,
+      "music_audio_versions": 31,
+      "static_positions_per_target": 12,
+      "restorable_screens_live_bridge_literal": 17,
+      "restorable_screens_prior_note": 16,
+      "ui_checkpoint_screen_allowlist": 14,
+      "restorable_counter_note": "Discrepancy intentionally retained; source literal is 17."
+    }
+  },
+  "caveats": []
+}

@@ -1,0 +1,95 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_MEDIA3_RENDER_PIPELINE",
+  "schema_version": "1.0.0",
+  "title": "Rendu Media3, plan déclaratif et vérification MP4",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Chaîne de preflight, plan, timeline, audio, export et post-render.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt"
+    ],
+    "symbols": [
+      "VitrineRenderEngine",
+      "RenderPlan",
+      "Media3RenderPipeline",
+      "PostRenderVerifier",
+      "PreFlightValidator",
+      "RenderOutcome.Success"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "pipeline": [
+      "TemplatePackageLoader/Repository",
+      "TemplateFormContract + TemplateJobAssembler",
+      "UniversalJsonInterpreter / package parser",
+      "PreFlightValidator",
+      "RenderRotationCoordinator",
+      "Media3RenderPipeline / Transformer",
+      "PostRenderVerifier",
+      "private MP4 + result callback"
+    ],
+    "render_input_contract": {
+      "four_validated_captures": true,
+      "target_template_id": "native session/package",
+      "responses": "target form only",
+      "no_donor_answers": true,
+      "no_donor_captures": true,
+      "render_plan": "target package native plan or declared engine-only recipe for static coverage"
+    },
+    "post_render_checks": [
+      "file exists and >=1024 bytes",
+      "video track present",
+      "audio track present",
+      "AAC audio/mp4a-latm",
+      "audio sample rate/channels match EngineConfig",
+      "video dimensions match RenderPlan",
+      "duration within configured tolerance",
+      "SHA-256 MP4 and RenderReport"
+    ],
+    "report_fields": [
+      "templateId",
+      "templateVersion",
+      "width",
+      "height",
+      "fps",
+      "frames",
+      "durationSec",
+      "codec",
+      "videoSha256",
+      "scenes",
+      "activeAudioScenes",
+      "priceDisplayed",
+      "usedHardwareEncoder",
+      "renderDurationMs",
+      "peakHeapMb",
+      "colorMode",
+      "addedTintApplied",
+      "decorativeBorderApplied"
+    ],
+    "proof": {
+      "source": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "static_plan": "STATIC_SOURCE_CONTRACT",
+      "Media3_decode_this_turn": false,
+      "device_render": false,
+      "post_render_MP4_current_HEAD": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "PostRenderVerifier contrôle un MP4 fourni; sa présence dans le code ne constitue pas une preuve qu’un MP4 a été produit pendant cette archive."
+  ]
+}

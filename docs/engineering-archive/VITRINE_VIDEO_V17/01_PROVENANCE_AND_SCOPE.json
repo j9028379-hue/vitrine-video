@@ -1,0 +1,79 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_PROVENANCE",
+  "schema_version": "1.0.0",
+  "title": "Provenance, branche et périmètre de non-modification",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Identité du snapshot et bornes de l’archive.",
+  "evidence": {
+    "status": "STATIC_SOURCE_CONTRACT",
+    "source_paths": [
+      ".git/HEAD",
+      "docs/checkpoints/MISSION_B_V17/PREBUILD_ACCEPTANCE_REPORT.json"
+    ],
+    "symbols": [],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "Le HEAD et la branche sont ceux imposés par la session.",
+    "limitations": ""
+  },
+  "body": {
+    "repository": {
+      "name": "j9028379-hue/vitrine-video",
+      "remote": "https://github.com/j9028379-hue/vitrine-video",
+      "root": "/home/user/vitrine-video"
+    },
+    "branch": {
+      "name": "arena/dd66abee-vitrine-video",
+      "status": "active",
+      "base_commit": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+      "archive_branch": "NOT_APPLICABLE_SAME_BRANCH"
+    },
+    "snapshot": {
+      "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+      "archive_date_utc": "2026-11-25 UTC",
+      "working_tree_before_archive": "clean_for_product_paths"
+    },
+    "allowed_changes": [
+      "docs/engineering-archive/VITRINE_VIDEO_V17/*.json"
+    ],
+    "forbidden_changes": [
+      "vitrine-video-app/**",
+      "vitrine-render-engine/**",
+      "vitrine-server/**",
+      "reference-maquette-v17/**",
+      "assets/**",
+      "tests/**",
+      ".github/workflows/**"
+    ],
+    "historical_sources_are_read_only": true,
+    "diff_acceptance": {
+      "expected_product_diff": [],
+      "expected_archive_prefix": "docs/engineering-archive/VITRINE_VIDEO_V17/"
+    },
+    "privacy": {
+      "secrets_included": false,
+      "private_keys_included": false,
+      "passwords_included": false,
+      "tokens_included": false,
+      "private_certificates_included": false,
+      "personal_data_intentionally_reproduced": false
+    },
+    "execution_policy": {
+      "build_launched": false,
+      "long_test_launched": false,
+      "emulator_launched": false,
+      "device_launched": false,
+      "network_service_started": false
+    }
+  },
+  "caveats": [
+    "Les liens privés de Drive et les identifiants de fichiers privés ne sont pas recopiés dans l’archive."
+  ]
+}

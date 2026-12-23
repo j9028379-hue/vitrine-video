@@ -1,0 +1,1084 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_PACKAGE_INVENTORY_11_ZIPS",
+  "schema_version": "1.0.0",
+  "title": "Inventaire des 11 packages ZIP physiques et des aliases",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Hashes/tailles des ZIP live et documents JSON lus sans modifier les archives.",
+  "evidence": {
+    "status": "STATIC_SOURCE_CONTRACT",
+    "source_paths": [
+      "vitrine-video-app/src/main/assets/packages/*.zip",
+      "docs/checkpoints/MISSION_B_V17/package_inventory.json"
+    ],
+    "symbols": [
+      "TemplatePackageRepository",
+      "TemplateCatalogue.SUPPORTED_IDS"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "physical_package_count": 11,
+    "packages": [
+      {
+        "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip",
+        "live_sha256": "556cca863f12887d237f981dfff581b614db41ca071e0540a0c4f51d658eda1f",
+        "live_bytes": 210655,
+        "zip_entry_count": 21,
+        "manifest": {
+          "package_id": "BEAUTE-T1-ADAPTE-1.0.0",
+          "template_id": "BEAUTE-T1-ADAPTE",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "independent_adaptation": true,
+          "compatible_template_ids": [
+            "BEAUTE-COIFFEUR-T1",
+            "BEAUTE-COIFFEUSE-T1",
+            "BEAUTE-ESTHETICIENNE-T1"
+          ]
+        },
+        "runtime_documents": {
+          "form_path": "form/questions.json",
+          "form_sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
+          "question_count": 4,
+          "question_keys": [
+            "salon",
+            "ville",
+            "contact",
+            "prix"
+          ],
+          "question_required_flags": {
+            "salon": true,
+            "ville": true,
+            "contact": true,
+            "prix": false
+          },
+          "render_plan_path": "montage/partition.json",
+          "render_plan_sha256": "967324c749d8f448f09856554cce3f6b6a0eafc8c3c25e9a6aa131f76dd36860",
+          "render_plan_id": "beauty_t1_commerce_t2_adaptation_v1",
+          "render_plan_template_id": "BEAUTE-T1-ADAPTE",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "beauty_t1_commerce_t2_cycle_v1",
+          "guide_paths": [
+            "capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json",
+            "music/BEAUTE-T1-ADAPTE/1.0.0/library.json"
+          ]
+        },
+        "all_json_members": [
+          "approvals/validation.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "capture-guide/ecrans.json",
+          "catalogue/catalogue.json",
+          "form/questions.json",
+          "form/schema.json",
+          "montage/partition.json",
+          "music/BEAUTE-T1-ADAPTE/1.0.0/library.json",
+          "schemas/render-job.json",
+          "schemas/render-result.json",
+          "schemas/template.json",
+          "MANIFEST.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "ff2c5474ae7a3d22ffce96ddf98ff622c06d89bf74ddfaad3040731b79c20f81",
+          "package_bytes": 210645,
+          "status": "SUPERSEDED"
+        }
+      },
+      {
+        "package_file": "BEAUTE-T2-3.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip",
+        "live_sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+        "live_bytes": 468874,
+        "zip_entry_count": 33,
+        "manifest": {
+          "package_id": "BEAUTE-T2-3.0.0",
+          "template_id": "BEAUTE-T2",
+          "version": "3.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "compatible_template_ids": [
+            "BEAUTE-COIFFEUR-T2",
+            "BEAUTE-COIFFEUSE-T2",
+            "BEAUTE-ESTHETICIENNE-T2"
+          ],
+          "source_archive": "RESTAURATION-T3-1.0.0.zip",
+          "source_sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+          "composer": "tools/build_beauty_t2_t3_adaptation.py"
+        },
+        "runtime_documents": {
+          "form_path": "templates/beauty/beaute-t2/form/questions.json",
+          "form_sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+          "question_count": 4,
+          "question_keys": [
+            "salon",
+            "ville",
+            "contact",
+            "prix"
+          ],
+          "question_required_flags": {
+            "salon": true,
+            "ville": true,
+            "contact": true,
+            "prix": false
+          },
+          "render_plan_path": "templates/beauty/beaute-t2/montage/contrat-candidat.json",
+          "render_plan_sha256": "6fddbf696f054ea4857dde1b88eb9a2892ba9975a8ffae103235c7e8578d0de8",
+          "render_plan_id": "BEAUTE_T2_ADAPTED_FROM_RESTAURATION_T3_V1",
+          "render_plan_template_id": "BEAUTE-T2",
+          "render_plan_version": "3.0.0",
+          "duration_s": 30.0,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "beaute_T2_t3_afrobeat_v1_0_0",
+          "guide_paths": [
+            "contracts/capture-guide/consignes_T3.json",
+            "templates/beauty/beaute-t2/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+          "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "contracts/capture-guide/consignes_T3.json",
+          "contracts/config/T3_CAPTURE_FLOW_V1_0_0.json",
+          "contracts/config/T3_COULISSES_TEMPLATE_V1_0_0.json",
+          "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "contracts/config/T3_TEXT_MOTION_V0_4_0.json",
+          "contracts/form/questions_T3.json",
+          "contracts/reverse-engineering/T3_TRANSITIONS_30S.json",
+          "contracts/schemas/T3_music_pack.schema.json",
+          "contracts/schemas/T3_music_selection_state.schema.json",
+          "contracts/schemas/T3_template_package.schema.json",
+          "contracts/schemas/T3_voice_mix.schema.json",
+          "contracts/schemas/render_error.schema.json",
+          "contracts/schemas/render_job.schema.json",
+          "contracts/schemas/render_result.schema.json",
+          "provenance/adaptation.json",
+          "templates/beauty/beaute-t2/capture-guide/ecrans.json",
+          "templates/beauty/beaute-t2/form/questions.json",
+          "templates/beauty/beaute-t2/form/schema.json",
+          "templates/beauty/beaute-t2/montage/contrat-candidat.json",
+          "templates/beauty/beaute-t2/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+          "package_bytes": 468874,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "live_sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+        "live_bytes": 432895,
+        "zip_entry_count": 15,
+        "manifest": {
+          "package_id": "BEAUTE-T4-ADAPTE-1.0.0",
+          "template_id": "BEAUTE-T4-ADAPTE",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "independent_adaptation": true,
+          "compatible_template_ids": [
+            "BEAUTE-COIFFEUR-T4",
+            "BEAUTE-COIFFEUSE-T4",
+            "BEAUTE-ESTHETICIENNE-T4"
+          ]
+        },
+        "runtime_documents": {
+          "form_path": "templates/beauty/beaute-t4/form/questions.json",
+          "form_sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+          "question_count": 4,
+          "question_keys": [
+            "salon",
+            "ville",
+            "contact",
+            "prix"
+          ],
+          "question_required_flags": {
+            "salon": true,
+            "ville": true,
+            "contact": true,
+            "prix": false
+          },
+          "render_plan_path": "templates/beauty/beaute-t4/montage/contrat-candidat.json",
+          "render_plan_sha256": "d44c1b9bf207a56b715289ac65aab23b2c6fee2a5aee3fe5ee9670f3a8405df4",
+          "render_plan_id": "BEAUTE-T4-ADAPTE-1.0.0",
+          "render_plan_template_id": "BEAUTE-T4-ADAPTE",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "beaute_t4_t1_music_cycle_v1",
+          "guide_paths": [
+            "templates/beauty/beaute-t4/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "templates/beauty/beaute-t4/capture-guide/ecrans.json",
+          "templates/beauty/beaute-t4/form/questions.json",
+          "templates/beauty/beaute-t4/form/schema.json",
+          "templates/beauty/beaute-t4/montage/contrat-candidat.json",
+          "templates/beauty/beaute-t4/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+          "package_bytes": 432895,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "COMMERCE-T1-2.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+        "live_sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+        "live_bytes": 2696573,
+        "zip_entry_count": 24,
+        "manifest": {
+          "template_id": "COMMERCE-T1",
+          "version": "2.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_sha256": "f0319ed8fa75136cba716429dcb73f5592a43b0144cf8e2081c250e5cf968d30"
+        },
+        "runtime_documents": {
+          "form_path": "templates/commerce/commerce-t1/form/questions.json",
+          "form_sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+          "question_count": 0,
+          "question_keys": [],
+          "question_required_flags": {},
+          "render_plan_path": "templates/commerce/commerce-t1/montage/contrat-candidat.json",
+          "render_plan_sha256": "57b1a85a11a4541501f765287f41c2bec054df2c754cf7f02c7249ef1ec8ac9d",
+          "render_plan_id": "COMMERCE-T1",
+          "render_plan_template_id": "COMMERCE-T1",
+          "render_plan_version": "2.0.0",
+          "duration_s": 30,
+          "canvas": {
+            "width": null,
+            "height": null
+          },
+          "fps": null,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "afrobeat_amapiano_commerce",
+          "guide_paths": [
+            "templates/commerce/commerce-t1/capture-guide/flux.json",
+            "templates/commerce/commerce-t1/capture-guide/guide.json"
+          ],
+          "audio_paths": [
+            "templates/commerce/commerce-t1/audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "catalogue/catalogue.json",
+          "templates/commerce/commerce-t1/approvals/mixes-valides.json",
+          "templates/commerce/commerce-t1/approvals/musiques-validees.json",
+          "templates/commerce/commerce-t1/audio/auditions/sources.json",
+          "templates/commerce/commerce-t1/audio/catalogue.json",
+          "templates/commerce/commerce-t1/audio/profil.json",
+          "templates/commerce/commerce-t1/capture-guide/flux.json",
+          "templates/commerce/commerce-t1/capture-guide/guide.json",
+          "templates/commerce/commerce-t1/engine/format.json",
+          "templates/commerce/commerce-t1/form/questions.json",
+          "templates/commerce/commerce-t1/form/schema-v2.json",
+          "templates/commerce/commerce-t1/montage/contrat-candidat.json",
+          "templates/commerce/commerce-t1/schemas/render-error.json",
+          "templates/commerce/commerce-t1/schemas/render-job.json",
+          "templates/commerce/commerce-t1/schemas/render-result.json",
+          "templates/commerce/commerce-t1/schemas/template.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+          "package_bytes": 2696573,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "COMMERCE-T2-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+        "live_sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+        "live_bytes": 64342,
+        "zip_entry_count": 54,
+        "manifest": {
+          "template_id": "COMMERCE-T2",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_sha256": "0de7c2834cefa9152822b8b85211bbae6b62c40acda3cfa59f4c2d02cbf93276"
+        },
+        "runtime_documents": {
+          "form_path": "form/questions.json",
+          "form_sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "produit",
+            "prix",
+            "accroche",
+            "quartier",
+            "whatsapp"
+          ],
+          "question_required_flags": {
+            "nom": null,
+            "produit": null,
+            "prix": null,
+            "accroche": null,
+            "quartier": null,
+            "whatsapp": null
+          },
+          "render_plan_path": "reverse-engineering/effets.json",
+          "render_plan_sha256": "676a237374e425e8ea3af61ea9601052c6810f98a1f909cbf3cc45b58d8b0316",
+          "render_plan_id": null,
+          "render_plan_template_id": "COMMERCE-T2",
+          "render_plan_version": "1.0.0",
+          "duration_s": null,
+          "canvas": {
+            "width": null,
+            "height": null
+          },
+          "fps": null,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "afrobeat_arrivage_commerce",
+          "guide_paths": [
+            "capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "capture-guide/ecrans.json",
+          "catalogue/catalogue.json",
+          "form/questions.json",
+          "golden/job.json",
+          "preuves/RenderResult.json",
+          "preuves/controle-mixes.json",
+          "preuves/controle.json",
+          "preuves/cq-architecture.json",
+          "preuves/job.json",
+          "preuves/rotation.json",
+          "render/demo/reponses.json",
+          "render/demo/rushs.json",
+          "research/references.json",
+          "reverse-engineering/effets.json",
+          "schemas/package.json",
+          "schemas/render-error.json",
+          "schemas/render-job.json",
+          "schemas/render-result.json",
+          "schemas/template.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+          "package_bytes": 64342,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "COMMERCE-T3-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+        "live_sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+        "live_bytes": 2768692,
+        "zip_entry_count": 79,
+        "manifest": {
+          "template_id": "COMMERCE-T3",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_sha256": "5d989ead6835b4d642539c88169a4d3f5b1a5eb945e7f0bc09324988c9cf0dd1"
+        },
+        "runtime_documents": {
+          "form_path": "form/questions.json",
+          "form_sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "produit",
+            "prix",
+            "demonstration",
+            "quartier",
+            "whatsapp"
+          ],
+          "question_required_flags": {
+            "nom": true,
+            "produit": true,
+            "prix": false,
+            "demonstration": true,
+            "quartier": true,
+            "whatsapp": true
+          },
+          "render_plan_path": "montage/partition.json",
+          "render_plan_sha256": "7bb5cf1d82d513eb535959a0aca2db77e80f582f47e19c6543d1e8f612c2503e",
+          "render_plan_id": null,
+          "render_plan_template_id": "COMMERCE-T3",
+          "render_plan_version": "1.0.0",
+          "duration_s": null,
+          "canvas": {
+            "width": null,
+            "height": null
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "afrobeat_demo_commerce",
+          "guide_paths": [
+            "capture-guide/ecrans.json"
+          ],
+          "audio_paths": []
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "approvals/reference.json",
+          "approvals/validation.json",
+          "audio/profil.json",
+          "capture-guide/ecrans.json",
+          "catalogue/catalogue.json",
+          "form/questions.json",
+          "golden/controle.json",
+          "golden/job.json",
+          "golden/preuve-champs.json",
+          "golden/titres.json",
+          "montage/partition.json",
+          "qc/preuves/controle.json",
+          "qc/preuves/job.json",
+          "qc/preuves/revision-02/controle.json",
+          "qc/preuves/revision-03/controle.json",
+          "qc/preuves/revision-04/controle.json",
+          "qc/preuves/revision-04/job.json",
+          "qc/preuves/revision-04/preuve-champs.json",
+          "qc/preuves/revision-04/titres.json",
+          "qc/preuves/revision-05/controle.json",
+          "qc/preuves/revision-05/job.json",
+          "qc/preuves/revision-05/plans-filmes.json",
+          "qc/preuves/revision-05/preuve-champs.json",
+          "qc/preuves/revision-05/titres.json",
+          "qc/temoin.json",
+          "schemas/package.json",
+          "schemas/render-error.json",
+          "schemas/render-job.json",
+          "schemas/render-result.json",
+          "schemas/template.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+          "package_bytes": 2768692,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "COMMERCE-T4-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+        "live_sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+        "live_bytes": 2471016,
+        "zip_entry_count": 49,
+        "manifest": {
+          "template_id": "COMMERCE-T4",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_sha256": "4b0877d0123e77126b77129608638aa31c20abafac74bc0cbf4a6769787ddddd"
+        },
+        "runtime_documents": {
+          "form_path": "form/questions.json",
+          "form_sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+          "question_count": 7,
+          "question_keys": [
+            "commerce",
+            "produit",
+            "habituel",
+            "promo",
+            "fin",
+            "localisation",
+            "whatsapp"
+          ],
+          "question_required_flags": {
+            "commerce": true,
+            "produit": true,
+            "habituel": true,
+            "promo": true,
+            "fin": false,
+            "localisation": true,
+            "whatsapp": true
+          },
+          "render_plan_path": "montage/partition.json",
+          "render_plan_sha256": "70dde8a1e0bd73d935070bd665fac0d75b549fb537ea2eedeaa741b0be5ee1ea",
+          "render_plan_id": null,
+          "render_plan_template_id": "COMMERCE-T4",
+          "render_plan_version": "1.0.0",
+          "duration_s": null,
+          "canvas": {
+            "width": null,
+            "height": null
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "promo_afrobeats",
+          "guide_paths": [
+            "capture-guide/ecrans.json"
+          ],
+          "audio_paths": []
+        },
+        "all_json_members": [
+          "approvals/references.json",
+          "approvals/validation.json",
+          "audio/profil.json",
+          "capture-guide/ecrans.json",
+          "catalogue/catalogue.json",
+          "form/questions.json",
+          "golden/job.json",
+          "golden/titres.json",
+          "montage/partition.json",
+          "qc/marchand-test.json",
+          "render/demo/plans.json",
+          "render/demo/reponses.json",
+          "schemas/package.json",
+          "schemas/render-error.json",
+          "schemas/render-job.json",
+          "schemas/render-result.json",
+          "schemas/template.json",
+          "MANIFEST.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+          "package_bytes": 2471016,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "RESTAURATION-T1-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+        "live_sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+        "live_bytes": 490351,
+        "zip_entry_count": 22,
+        "manifest": {
+          "package_id": "RESTAURATION-T1-1.0.0",
+          "template_id": "RESTAURATION-T1",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true
+        },
+        "runtime_documents": {
+          "form_path": "templates/restauration/restauration-t1/form/questions.json",
+          "form_sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "produit",
+            "prix",
+            "whatsapp",
+            "quartier",
+            "accroche"
+          ],
+          "question_required_flags": {
+            "nom": true,
+            "produit": true,
+            "prix": true,
+            "whatsapp": true,
+            "quartier": true,
+            "accroche": false
+          },
+          "render_plan_path": "templates/restauration/restauration-t1/montage/contrat-candidat.json",
+          "render_plan_sha256": "3dc206d8ece179624e7566422cd99663c4939d57455b5fcd6572b64476570c5e",
+          "render_plan_id": "restaurants_maquis_T1_special_menu_v1_0_0",
+          "render_plan_template_id": "RESTAURATION-T1",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "restaurants_maquis_T1_afrobeat_amapiano_v1_0_0",
+          "guide_paths": [
+            "contracts/capture-guide/consignes_T1.json",
+            "templates/restauration/restauration-t1/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "contracts/audio/music/t1-afrobeat-amapiano-v1/BUILD_PROVENANCE.json",
+          "contracts/audio/music/t1-afrobeat-amapiano-v1/source_manifest.json",
+          "contracts/capture-guide/consignes_T1.json",
+          "contracts/config/T1_special_menu_music_pack_v1_0_0.json",
+          "contracts/config/T1_special_menu_reference_v3_1.json",
+          "contracts/config/T1_special_menu_template_v1_0_0.json",
+          "contracts/specs/T1_ENGINEERING_SPEC_V1_2.json",
+          "templates/restauration/restauration-t1/capture-guide/ecrans.json",
+          "templates/restauration/restauration-t1/form/questions.json",
+          "templates/restauration/restauration-t1/form/schema.json",
+          "templates/restauration/restauration-t1/montage/contrat-candidat.json",
+          "templates/restauration/restauration-t1/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+          "package_bytes": 490351,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "RESTAURATION-T2-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+        "live_sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+        "live_bytes": 1948598,
+        "zip_entry_count": 41,
+        "manifest": {
+          "package_id": "RESTAURATION-T2-1.0.0",
+          "template_id": "RESTAURATION-T2",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_archive": "vitrine-video-t2-avant-apres-d33956670f702c968bac2a034783007568aab655.zip",
+          "source_sha256": "360c01d0bd91c76614abcc1df31ddf4373eae8e360f7b3b41a891628552e820e",
+          "composer": "tools/build_restauration_t2_package.py"
+        },
+        "runtime_documents": {
+          "form_path": "templates/restauration/restauration-t2/form/questions.json",
+          "form_sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "produit",
+            "prix",
+            "whatsapp",
+            "quartier",
+            "accroche"
+          ],
+          "question_required_flags": {
+            "nom": true,
+            "produit": true,
+            "prix": true,
+            "whatsapp": true,
+            "quartier": true,
+            "accroche": false
+          },
+          "render_plan_path": "templates/restauration/restauration-t2/montage/contrat-candidat.json",
+          "render_plan_sha256": "3941a03e4b037f9279b97e1ff378442ae45d25df3c5bf5838dfa921fa364946a",
+          "render_plan_id": "restaurants_maquis_T2_avant_apres_v0_1_0",
+          "render_plan_template_id": "RESTAURATION-T2",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": null,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "afrobeat_restaurants_maquis",
+          "guide_paths": [
+            "contracts/capture-guide/consignes_T2.json",
+            "templates/restauration/restauration-t2/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "contracts/approvals/T2_MUSIC_POOL_APPROVAL_2026-11-18.json",
+          "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+          "contracts/capture-guide/consignes_T2.json",
+          "contracts/config/T2_avant_apres_template_v0_1_0.json",
+          "contracts/config/T2_capture_flow_v1_0_0.json",
+          "contracts/config/T2_capture_media_reference_v1_0_0.json",
+          "contracts/config/T2_complete_voice_mix_v1_0_0_A.json",
+          "contracts/config/T2_complete_voice_mix_v1_0_0_B.json",
+          "contracts/config/T2_complete_voice_mix_v1_0_0_C.json",
+          "contracts/config/T2_complete_voice_mix_v1_0_0_D.json",
+          "contracts/config/T2_music_pool_v1_0_0.json",
+          "contracts/config/T2_runtime_contract_v1_0_0.json",
+          "contracts/config/T2_text_motion_v0_3_0.json",
+          "contracts/form/questions_T2.json",
+          "contracts/schemas/T2_complete_voice_mix_v1_0_0.schema.json",
+          "contracts/schemas/T2_music_pool_v1_0_0.schema.json",
+          "contracts/schemas/T2_music_selection_state.schema.json",
+          "contracts/schemas/render_error.schema.json",
+          "contracts/schemas/render_job.schema.json",
+          "contracts/schemas/render_result.schema.json",
+          "templates/restauration/restauration-t2/capture-guide/ecrans.json",
+          "templates/restauration/restauration-t2/form/questions.json",
+          "templates/restauration/restauration-t2/form/schema.json",
+          "templates/restauration/restauration-t2/montage/contrat-candidat.json",
+          "templates/restauration/restauration-t2/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+          "package_bytes": 1948598,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "RESTAURATION-T3-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+        "live_sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+        "live_bytes": 472737,
+        "zip_entry_count": 32,
+        "manifest": {
+          "package_id": "RESTAURATION-T3-1.0.0",
+          "template_id": "RESTAURATION-T3",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_archive": "vitrine-video-t3-coulisses-preparation-a158691c2ce757fd8c8f1dfbd9d465f2e2ce1574.zip",
+          "source_sha256": "372136baba5173a452850bbb7a9379041048f3e583651af964e2d541c020e6f3",
+          "composer": "tools/build_restauration_t3_package.py"
+        },
+        "runtime_documents": {
+          "form_path": "templates/restauration/restauration-t3/form/questions.json",
+          "form_sha256": "8d7ba25cf3d2bef91e289fb9e77fef28ca395ab478f6e66e94ff6fb56282a1a3",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "produit",
+            "prix",
+            "whatsapp",
+            "quartier",
+            "accroche"
+          ],
+          "question_required_flags": {
+            "nom": true,
+            "produit": true,
+            "prix": true,
+            "whatsapp": true,
+            "quartier": true,
+            "accroche": false
+          },
+          "render_plan_path": "templates/restauration/restauration-t3/montage/contrat-candidat.json",
+          "render_plan_sha256": "f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405",
+          "render_plan_id": "restauration_T3_coulisses_preparation_v1_0_0",
+          "render_plan_template_id": "RESTAURATION-T3",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30.0,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "restauration_T3_afrobeat_music_v1_0_0",
+          "guide_paths": [
+            "contracts/capture-guide/consignes_T3.json",
+            "templates/restauration/restauration-t3/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "contracts/audio/music/t3-afrobeat-v1/BUILD_PROVENANCE.json",
+          "contracts/audio/music/t3-afrobeat-v1/source_manifest.json",
+          "contracts/capture-guide/consignes_T3.json",
+          "contracts/config/T3_CAPTURE_FLOW_V1_0_0.json",
+          "contracts/config/T3_COULISSES_TEMPLATE_V1_0_0.json",
+          "contracts/config/T3_MUSIC_PACK_V1_0_0.json",
+          "contracts/config/T3_TEXT_MOTION_V0_4_0.json",
+          "contracts/form/questions_T3.json",
+          "contracts/reverse-engineering/T3_TRANSITIONS_30S.json",
+          "contracts/schemas/T3_music_pack.schema.json",
+          "contracts/schemas/T3_music_selection_state.schema.json",
+          "contracts/schemas/T3_template_package.schema.json",
+          "contracts/schemas/T3_voice_mix.schema.json",
+          "contracts/schemas/render_error.schema.json",
+          "contracts/schemas/render_job.schema.json",
+          "contracts/schemas/render_result.schema.json",
+          "templates/restauration/restauration-t3/capture-guide/ecrans.json",
+          "templates/restauration/restauration-t3/form/questions.json",
+          "templates/restauration/restauration-t3/form/schema.json",
+          "templates/restauration/restauration-t3/montage/contrat-candidat.json",
+          "templates/restauration/restauration-t3/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+          "package_bytes": 472737,
+          "status": "MATCHES_LIVE"
+        }
+      },
+      {
+        "package_file": "RESTAURATION-T5-1.0.0.zip",
+        "package_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+        "live_sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+        "live_bytes": 329868,
+        "zip_entry_count": 33,
+        "manifest": {
+          "package_id": "RESTAURATION-T5-1.0.0",
+          "template_id": "RESTAURATION-T5",
+          "version": "1.0.0",
+          "schema_version": "1.0.0",
+          "runtime_bundle": true,
+          "production_only": true,
+          "source_archive": "vitrine-video-t5-formule-combo-offre-3036c8b648b04fa3a9e5c982c7eb1f1a6fc86e00.zip",
+          "source_sha256": "a4c5a11af20565c845bfb31baf8ae787003cd23b164fdf0f5205250c5f1dd08e",
+          "composer": "tools/build_restauration_t5_package.py"
+        },
+        "runtime_documents": {
+          "form_path": "templates/restauration/restauration-t5/form/questions.json",
+          "form_sha256": "b3ff859955611d71f3324402d0b5042920e41e11e5457a9bb04dc75fda111bdd",
+          "question_count": 6,
+          "question_keys": [
+            "nom",
+            "offre",
+            "contenu",
+            "prix",
+            "whatsapp",
+            "quartier"
+          ],
+          "question_required_flags": {
+            "nom": true,
+            "offre": true,
+            "contenu": true,
+            "prix": true,
+            "whatsapp": true,
+            "quartier": true
+          },
+          "render_plan_path": "templates/restauration/restauration-t5/montage/contrat-candidat.json",
+          "render_plan_sha256": "241269da2be0c0e34a707eb3f7e98e8e9f18fba31e309501ca315a7b7665b51b",
+          "render_plan_id": "restauration_T5_formule_combo_offre_v1_0_0",
+          "render_plan_template_id": "RESTAURATION-T5",
+          "render_plan_version": "1.0.0",
+          "duration_s": 30.0,
+          "canvas": {
+            "width": 720,
+            "height": 1280
+          },
+          "fps": 30,
+          "scene_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "audio_profile": "restauration_T5_afrobeat_music_v1_0_0",
+          "guide_paths": [
+            "contracts/capture-guide/consignes_T5.json",
+            "templates/restauration/restauration-t5/capture-guide/ecrans.json"
+          ],
+          "audio_paths": [
+            "audio/catalogue.json"
+          ]
+        },
+        "all_json_members": [
+          "MANIFEST.json",
+          "audio/catalogue.json",
+          "audio/voix.json",
+          "catalogue/catalogue.json",
+          "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json",
+          "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+          "contracts/capture-guide/consignes_T5.json",
+          "contracts/config/T5_AUDIO_MIX_V1_0_0.json",
+          "contracts/config/T5_CAPTURE_FLOW_V1_0_0.json",
+          "contracts/config/T5_FORMULE_COMBO_OFFRE_TEMPLATE_V1_0_0.json",
+          "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+          "contracts/config/T5_RUNTIME_CONTRACT_V3_0_0.json",
+          "contracts/config/T5_TEXT_MOTION_V4_0_0.json",
+          "contracts/form/questions_T5.json",
+          "contracts/montage/T5_MONTAGE_COMPLET_V3_0_0.json",
+          "contracts/schemas/T5_audio_mix.schema.json",
+          "contracts/schemas/T5_capture_flow.schema.json",
+          "contracts/schemas/T5_music_pack.schema.json",
+          "contracts/schemas/T5_music_selection_state.schema.json",
+          "contracts/schemas/T5_questions.schema.json",
+          "contracts/schemas/T5_render_error.schema.json",
+          "contracts/schemas/T5_render_job.schema.json",
+          "contracts/schemas/T5_render_result.schema.json",
+          "contracts/schemas/T5_text_motion_v4.schema.json",
+          "templates/restauration/restauration-t5/capture-guide/ecrans.json",
+          "templates/restauration/restauration-t5/form/questions.json",
+          "templates/restauration/restauration-t5/form/schema.json",
+          "templates/restauration/restauration-t5/montage/contrat-candidat.json",
+          "templates/restauration/restauration-t5/schemas/render-job.json"
+        ],
+        "historical_checkpoint_record": {
+          "package_sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+          "package_bytes": 329868,
+          "status": "MATCHES_LIVE"
+        }
+      }
+    ],
+    "alias_reconciliation": {
+      "physical_zip_count": 11,
+      "physical_zip_files": [
+        "BEAUTE-T1-ADAPTE-1.0.0.zip",
+        "BEAUTE-T2-3.0.0.zip",
+        "BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "COMMERCE-T1-2.0.0.zip",
+        "COMMERCE-T2-1.0.0.zip",
+        "COMMERCE-T3-1.0.0.zip",
+        "COMMERCE-T4-1.0.0.zip",
+        "RESTAURATION-T1-1.0.0.zip",
+        "RESTAURATION-T2-1.0.0.zip",
+        "RESTAURATION-T3-1.0.0.zip",
+        "RESTAURATION-T5-1.0.0.zip"
+      ],
+      "checkpoint_visible_target_count": 20,
+      "checkpoint_visible_target_to_physical_template": {
+        "COMMERCE-T1": "COMMERCE-T1",
+        "COMMERCE-T2": "COMMERCE-T2",
+        "COMMERCE-T3": "COMMERCE-T3",
+        "COMMERCE-T4": "COMMERCE-T4",
+        "RESTAURATION-T1": "RESTAURATION-T1",
+        "RESTAURATION-T2": "RESTAURATION-T2",
+        "RESTAURATION-T3": "RESTAURATION-T3",
+        "RESTAURATION-T5": "RESTAURATION-T5",
+        "BEAUTE-T1-ADAPTE": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-T2": "BEAUTE-T2",
+        "BEAUTE-T4-ADAPTE": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+        "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+      },
+      "beauty_aliases": {
+        "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+        "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+      },
+      "beauty_physical_package_ids": [
+        "BEAUTE-T1-ADAPTE",
+        "BEAUTE-T2",
+        "BEAUTE-T4-ADAPTE"
+      ],
+      "alias_policy": "Les IDs spécialité Beauty sont des aliases visibles vers trois ZIP; ils ne constituent pas des ZIP supplémentaires."
+    },
+    "historical_checkpoint_note": "Les empreintes du checkpoint sont conservées dans historical_checkpoint_record; lorsqu’elles divergent du ZIP live, le statut est SUPERSEDED, pas corrigé silencieusement.",
+    "zip_policy": {
+      "zip_mutation": false,
+      "package_source_is_live": true,
+      "package_json_parse_attempted": true,
+      "unknown_fields_preserved_as_null": true
+    },
+    "counts_reconciled": {
+      "physical_zips": 11,
+      "checkpoint_visible_targets": 20,
+      "live_physical_template_packages": 11
+    }
+  },
+  "caveats": [
+    "Les chemins de ZIP contiennent les assets approuvés du produit mais ne sont pas copiés dans l’archive; seule leur métadonnée est archivée."
+  ]
+}

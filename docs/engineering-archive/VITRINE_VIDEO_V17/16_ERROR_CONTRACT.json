@@ -1,0 +1,129 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_ERROR_CONTRACT",
+  "schema_version": "1.0.0",
+  "title": "Contrats d’erreur, échec fermé et reprise",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Regrouper les codes et transitions observables dans les sources live.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+    ],
+    "symbols": [
+      "ExportVerificationException",
+      "TemplateFormValidationException",
+      "RealSessionViolationException",
+      "sendHostRenderError",
+      "sendHostCaptureResponse",
+      "receiveRender",
+      "receiveCapture"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "camera_codes": [
+      "PERMISSIONS_MISSING",
+      "CAMERA_PERMISSION_DENIED",
+      "MICROPHONE_PERMISSION_DENIED",
+      "NO_CAMERA_FOUND",
+      "CAMERA_INIT_FAILED",
+      "CAMERA_NOT_READY",
+      "INSUFFICIENT_STORAGE",
+      "RECORDING_INTERRUPTED",
+      "RECORDING_ENCODE_ERROR",
+      "INCOMPLETE_RECORDING"
+    ],
+    "capture_session_codes": [
+      "CAPTURE_FILE_UNAVAILABLE",
+      "CAPTURE_UNREADABLE",
+      "CAPTURE_TOO_SHORT",
+      "CAPTURE_DURATION_TOO_SHORT",
+      "CAPTURE_SHA_FORMAT",
+      "CAPTURE_SHA_MISMATCH",
+      "CROSS_SESSION_CAPTURE_REJECTED",
+      "CROSS_SESSION_FILE_OWNERSHIP_VIOLATION",
+      "CONSUMED_CAPTURE_HASH_REUSED",
+      "OUT_OF_ORDER_CAPTURE",
+      "PREVIOUS_SCENE_NOT_VALIDATED",
+      "SCENES_MISMATCH",
+      "SESSION_ALREADY_CLOSED"
+    ],
+    "form_package_codes": [
+      "FORM_MISSING",
+      "FORM_EMPTY_QUESTIONS",
+      "FORM_SCHEMA_INVALID",
+      "FORM_SCHEMA_MISMATCH",
+      "FORM_VISIBILITY_UNKNOWN_KEY",
+      "MISSING_REQUIRED_RESPONSE",
+      "UNKNOWN_RESPONSE_KEY",
+      "RESPONSE_VALUE_NOT_TEXT",
+      "PACKAGE_ID_MISMATCH",
+      "MANIFEST_HASH_MISMATCH",
+      "ZIP_SLIP",
+      "UNSAFE_PATH"
+    ],
+    "audio_codes": [
+      "AUDIO_CATALOGUE_INVALID",
+      "AUDIO_LIBRARY_MISSING",
+      "AUDIO_PROFILE_MISSING",
+      "AUDIO_PROFILE_INVALID",
+      "AUDIO_NOT_APPROVED",
+      "AUDIO_TRACK_MISSING",
+      "AUDIO_TRACK_SHA_MISMATCH",
+      "AUDIO_DECODE",
+      "MUSIC_PCM_ALTERNATIVES_EXHAUSTED",
+      "MUSIC_ROTATION_POOL_BLOCKED"
+    ],
+    "render_export_codes": [
+      "CAPTURE_MISSING",
+      "CAPTURE_NOT_VALIDATED",
+      "INCOMPLETE_SCENES",
+      "PREFLIGHT",
+      "RENDER_CANCELLED",
+      "EXPORT_EMPTY",
+      "MISSING_VIDEO_TRACK",
+      "MISSING_AUDIO_TRACK",
+      "AUDIO_FORMAT_MISMATCH",
+      "DIMENSION_MISMATCH",
+      "DURATION_MISMATCH",
+      "INVALID_VIDEO_STREAM",
+      "UNSUPPORTED_CAPABILITY"
+    ],
+    "host_protocol_error_behavior": [
+      "invalid envelope ignored",
+      "wrong protocol version ignored",
+      "bad request/creation/video IDs rejected",
+      "mismatched duplicate rejected",
+      "terminal errors cached and replayable",
+      "render progress cannot decrease",
+      "ready requires absolute private media URI and valid videoId"
+    ],
+    "preservation_policy": {
+      "render_failure": "keep session/captures/responses for retry",
+      "payment_error_or_cancel": "must not imply activation; historical gap remains recorded where not routed",
+      "output_failure": "release/fail operation; no second debit",
+      "unknown_visibility_key": "throw fail-closed exception"
+    },
+    "proof": {
+      "code_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "error_paths_runtime": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "La liste est un index de codes présents dans les sources; elle ne prétend pas que chaque branche a été exécutée."
+  ]
+}

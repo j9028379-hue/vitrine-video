@@ -1,0 +1,90 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_CREDITS_PASS_TEST_ONLY",
+  "schema_version": "1.0.0",
+  "title": "Crédits cadeaux, Pass Express/Pro et TEST_ONLY",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Ledger local et simulation de paiement sans serveur ni paiement réel.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+    ],
+    "symbols": [
+      "LocalTestEntitlementStore",
+      "Snapshot",
+      "beginOutput",
+      "acceptOutput",
+      "finishOperation",
+      "activatePass",
+      "processHostPaymentRequest"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "mode": "TEST_ONLY",
+    "boundaries": {
+      "server": false,
+      "remote_authentication": false,
+      "payment_provider": false,
+      "kkiapay": false,
+      "cloud_sync": false,
+      "real_money": false
+    },
+    "initial_ledger": {
+      "gift_credits": 3,
+      "pass": null,
+      "express_operations": "6 while active",
+      "pro_duration": "30 simulated days",
+      "express_duration": "24 simulated hours"
+    },
+    "storage": {
+      "state": "local file under app-private stateFile",
+      "permissions": "file is made owner-readable/writable only by source code",
+      "pending_cleared_on_cold_start": true,
+      "accelerated_clock": 60,
+      "completed_cache_limit": 128
+    },
+    "reservation_model": {
+      "operation_id": "UUID-like operation identity",
+      "video_id": "stable output identity",
+      "same_video_share_save": "one unlock/reservation shared; subsequent output is free",
+      "accept_timing": "acceptOutput before chooser or delivery",
+      "idempotence": "completed operation and unlocked video do not debit again"
+    },
+    "pass_flow": {
+      "bridge_action": "payment.request",
+      "allowed_passes": [
+        "express",
+        "pro"
+      ],
+      "candidate_gate": "isCandidateTestBuild()",
+      "success": "activatePass locally and callback success",
+      "production_build": "returns error/no activation"
+    },
+    "commercial_not_claimed": [
+      "activation is not checkout",
+      "credits are not server-backed",
+      "no payment success or real financial entitlement is implied"
+    ],
+    "proof": {
+      "source": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "ledger_unit_tests_historical": "UNVERIFIED_IN_THIS_ARCHIVE",
+      "real_payment": "MISSING_BY_DESIGN"
+    }
+  },
+  "caveats": [
+    "Les durées et quotas sont ceux écrits dans LocalTestEntitlementStore; ils ne constituent pas un produit commercial actif."
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_TARGET_ID_RECONCILIATION",
+  "schema_version": "1.0.0",
+  "title": "Réconciliation targets déclarés, IDs live et aliases Beauty",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Conserver la différence numérique 20 versus 19 sans créer l’ID manquant.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "docs/checkpoints/MISSION_B_V17/package_inventory.json",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt"
+    ],
+    "symbols": [
+      "TemplateCatalogue.SUPPORTED_IDS",
+      "TemplateCatalogue.BEAUTY_IDS",
+      "TemplateCatalogue.BEAUTY_RENDERABLE_T1_IDS",
+      "TemplateCatalogue.BEAUTY_RENDERABLE_T2_IDS",
+      "TemplateCatalogue.BEAUTY_RENDERABLE_T4_IDS"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "checkpoint_declared_target_count": 20,
+    "checkpoint_declared_targets": [
+      "COMMERCE-T1",
+      "COMMERCE-T2",
+      "COMMERCE-T3",
+      "COMMERCE-T4",
+      "RESTAURATION-T1",
+      "RESTAURATION-T2",
+      "RESTAURATION-T3",
+      "RESTAURATION-T5",
+      "BEAUTE-T1-ADAPTE",
+      "BEAUTE-T2",
+      "BEAUTE-T4-ADAPTE",
+      "BEAUTE-COIFFEUR-T1",
+      "BEAUTE-COIFFEUSE-T1",
+      "BEAUTE-ESTHETICIENNE-T1",
+      "BEAUTE-COIFFEUR-T2",
+      "BEAUTE-COIFFEUSE-T2",
+      "BEAUTE-ESTHETICIENNE-T2",
+      "BEAUTE-COIFFEUR-T4",
+      "BEAUTE-COIFFEUSE-T4",
+      "BEAUTE-ESTHETICIENNE-T4"
+    ],
+    "live_supported_id_count": 19,
+    "live_supported_ids": [
+      "COMMERCE-T1",
+      "COMMERCE-T2",
+      "COMMERCE-T3",
+      "COMMERCE-T4",
+      "RESTAURATION-T1",
+      "RESTAURATION-T2",
+      "RESTAURATION-T3",
+      "RESTAURATION-T5",
+      "BEAUTE-T1-ADAPTE",
+      "BEAUTE-T2",
+      "BEAUTE-COIFFEUR-T1",
+      "BEAUTE-COIFFEUR-T2",
+      "BEAUTE-COIFFEUR-T4",
+      "BEAUTE-COIFFEUSE-T1",
+      "BEAUTE-COIFFEUSE-T2",
+      "BEAUTE-COIFFEUSE-T4",
+      "BEAUTE-ESTHETICIENNE-T1",
+      "BEAUTE-ESTHETICIENNE-T2",
+      "BEAUTE-ESTHETICIENNE-T4"
+    ],
+    "set_difference_checkpoint_not_live": [
+      "BEAUTE-T4-ADAPTE"
+    ],
+    "set_difference_live_not_checkpoint": [],
+    "resolved_difference": {
+      "id": "BEAUTE-T4-ADAPTE",
+      "checkpoint": "target/package mapping exists",
+      "live_catalogue": "generic package ID absent from SUPPORTED_IDS; three specialty aliases are present",
+      "qualification": "DOCUMENTED_RECONCILIATION_NOT_INVENTED"
+    },
+    "beauty_resolution": {
+      "t1": [
+        "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUR-T1",
+        "BEAUTE-COIFFEUSE-T1",
+        "BEAUTE-ESTHETICIENNE-T1"
+      ],
+      "t2": [
+        "BEAUTE-COIFFEUR-T2",
+        "BEAUTE-COIFFEUSE-T2",
+        "BEAUTE-ESTHETICIENNE-T2"
+      ],
+      "t4": [
+        "BEAUTE-COIFFEUR-T4",
+        "BEAUTE-COIFFEUSE-T4",
+        "BEAUTE-ESTHETICIENNE-T4"
+      ]
+    },
+    "non_claims": [
+      "Ne pas compter les aliases comme ZIP.",
+      "Ne pas ajouter BEAUTE-T4-ADAPTE à SUPPORTED_IDS dans l’archive.",
+      "Ne pas présenter le compte 20 du checkpoint comme compte d’IDs live."
+    ]
+  },
+  "caveats": []
+}

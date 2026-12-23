@@ -1,0 +1,93 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_ARCHIVE_README",
+  "schema_version": "1.0.0",
+  "title": "Archive ingénierie VITRINE VIDÉO V1.7",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Archive documentaire statique de la branche courante; aucun code, asset, package, test ou workflow produit n’est modifié.",
+  "evidence": {
+    "status": "STATIC_SOURCE_CONTRACT",
+    "source_paths": [
+      "docs/checkpoints/MISSION_B_V17/README.md",
+      "docs/checkpoints/MISSION_B_V17/ENGINEERING_INVENTORY.json"
+    ],
+    "symbols": [],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "Les contrôles de ce dossier recoupent les sources présentes au HEAD indiqué.",
+    "limitations": ""
+  },
+  "body": {
+    "purpose": "Cartographier le produit Android/WebView et les preuves disponibles sans transformer une archive statique en preuve d’exécution Android.",
+    "archive_file_count_target": 23,
+    "required_distinctions": [
+      "29 écrans du catalogue de parcours versus les sous-ensembles réellement restaurables (17 IDs littéraux du bridge; la note d’audit antérieure à 16 est conservée comme écart à qualifier)",
+      "20 targets du checkpoint versus 19 IDs exposés par TemplateCatalogue.SUPPORTED_IDS",
+      "11 ZIP physiques versus aliases Beauty visibles",
+      "source statique, tests historiques, APK candidates et absence de preuve appareil",
+      "source live actuelle versus empreintes historiques SUPERSEDED"
+    ],
+    "documents": [
+      "00_ARCHIVE_README.json",
+      "01_PROVENANCE_AND_SCOPE.json",
+      "02_EVIDENCE_POLICY.json",
+      "03_ANDROID_WEBVIEW_ARCHITECTURE.json",
+      "04_ROUTE_CATALOG_29.json",
+      "05_BRIDGE_PROTOCOL_V1.json",
+      "06_CAMERAX_CAPTURE.json",
+      "07_SESSION_RESTORE.json",
+      "08_MEDIA3_RENDER_PIPELINE.json",
+      "09_PACKAGE_INVENTORY_11_ZIPS.json",
+      "10_TARGET_ID_RECONCILIATION.json",
+      "11_FORM_VISIBILITY_CONTRACT.json",
+      "12_MONTAGE_PROFILES.json",
+      "13_MUSIC_PCM_MIX.json",
+      "14_CREDITS_PASS_TEST_ONLY.json",
+      "15_OUTPUT_SAVE_SHARE.json",
+      "16_ERROR_CONTRACT.json",
+      "17_DEFECT_REGISTER.json",
+      "18_TESTS_AND_EVIDENCE.json",
+      "19_REFERENCE_VS_APK_CANDIDATE.json",
+      "20_SYMBOL_INDEX.json",
+      "21_JSON_SOURCE_INDEX.json",
+      "22_FINAL_MANIFEST.json"
+    ],
+    "non_goals": [
+      "corriger ou simplifier l’application",
+      "inventer une route, un ID, une dépendance, un seuil ou une cause racine",
+      "lancer une compilation, une campagne longue, un émulateur ou un appareil",
+      "publier des secrets, clés privées, mots de passe, tokens, certificats privés ou données personnelles"
+    ],
+    "controlled_vocabulary": [
+      "IMPLEMENTED_SOURCE_CONFIRMED",
+      "STATIC_SOURCE_CONTRACT",
+      "STATIC_TEST_PASS",
+      "UNIT_TEST_PASS",
+      "INSTRUMENTATION_TEST_PASS",
+      "EMULATOR_RUNTIME_PASS",
+      "DEVICE_RUNTIME_PASS",
+      "OBSERVED_BY_FOUNDER",
+      "KNOWN_DEFECT",
+      "PARTIALLY_IMPLEMENTED",
+      "UNVERIFIED",
+      "MISSING",
+      "SUPERSEDED"
+    ],
+    "restoration_count_reconciliation": {
+      "live_bridge_literal_count": 17,
+      "prior_session_note_count": 16,
+      "ui_checkpoint_screen_count": 14,
+      "status": "SOURCE_DISCREPANCY_EXPLICIT_NOT_SILENTLY_RESOLVED"
+    }
+  },
+  "caveats": [
+    "Le mot « complet » signifie ici complet pour la cartographie et la qualification documentaire; il ne signifie pas que les chemins runtime Android sont prouvés sur un appareil.",
+    "Le bridge live contient littéralement 17 IDs RESTORABLE_SCREENS; une note d’audit antérieure annonçait 16. L’archive conserve les deux valeurs et recoupe la valeur live, sans supprimer s-specialty."
+  ]
+}

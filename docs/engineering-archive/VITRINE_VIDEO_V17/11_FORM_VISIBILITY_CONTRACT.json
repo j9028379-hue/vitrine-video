@@ -1,0 +1,785 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_FORM_VISIBILITY_CONTRACT",
+  "schema_version": "1.0.0",
+  "title": "Formulaires, groupes tardifs et visibilité conditionnelle",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Le questionnaire du package cible reste la source; la visibilité est un contrat exécutable et échoue fermé pour les clés inconnues.",
+  "evidence": {
+    "status": "STATIC_TEST_PASS",
+    "source_paths": [
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "docs/checkpoints/MISSION_B_V17/questionnaire_inventory.json",
+      "tools/test_v17_visibility_contract.js",
+      "docs/checkpoints/MISSION_B_V17/QUESTIONNAIRE_ADAPTER_MAP.json"
+    ],
+    "symbols": [
+      "TemplateFormVisibilityCondition.matches",
+      "TemplateFormSpec.evaluateVisibility",
+      "TemplateFormParser.parseQuestions",
+      "TemplateJobAssembler.validateResponses",
+      "evaluateNativeFormVisibility"
+    ],
+    "test_names": [
+      "tools/test_v17_visibility_contract.js"
+    ],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "PASS historique de contrat navigateur/native rapporté par la remédiation; aucun test n’est relancé dans cette archive.",
+    "limitations": "Le résultat ne constitue pas une validation Android."
+  },
+  "body": {
+    "package_form_count": 11,
+    "forms_by_package": [
+      {
+        "template_id": "BEAUTE-T1-ADAPTE",
+        "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+        "form_path": "form/questions.json",
+        "form_sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
+        "question_count": 4,
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Quel est le nom de ton salon ou de ton activité ?",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Quel est ton numéro WhatsApp ou téléphone ?",
+            "type": "telephone",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
+            "type": "texte",
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": {
+          "schema_path": "form/schema.json",
+          "required": [
+            "salon",
+            "ville",
+            "contact"
+          ],
+          "properties": [
+            "salon",
+            "ville",
+            "contact",
+            "prix"
+          ],
+          "additionalProperties": false,
+          "render_job_required": [
+            "salon",
+            "ville",
+            "contact"
+          ],
+          "service_key_present": false
+        }
+      },
+      {
+        "template_id": "BEAUTE-T2",
+        "package_file": "BEAUTE-T2-3.0.0.zip",
+        "form_path": "templates/beauty/beaute-t2/form/questions.json",
+        "form_sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "question_count": 4,
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité ou du salon",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Numéro de contact",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ à afficher (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "BEAUTE-T4-ADAPTE",
+        "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+        "form_path": "templates/beauty/beaute-t4/form/questions.json",
+        "form_sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "question_count": 4,
+        "questions": [
+          {
+            "order": 1,
+            "key": "salon",
+            "label": "Nom de l’activité",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "ville",
+            "label": "Ville",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "contact",
+            "label": "Téléphone / WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix de départ (facultatif)",
+            "type": "texte",
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "COMMERCE-T1",
+        "package_file": "COMMERCE-T1-2.0.0.zip",
+        "form_path": "templates/commerce/commerce-t1/form/questions.json",
+        "form_sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel prix veux-tu afficher ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Qu'est-ce que tu veux dire aux clients ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": "text",
+            "required": true,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "COMMERCE-T2",
+        "package_file": "COMMERCE-T2-1.0.0.zip",
+        "form_path": "form/questions.json",
+        "form_sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": null,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel nouvel article veux-tu présenter ?",
+            "type": null,
+            "required": null,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est son prix ?",
+            "type": null,
+            "required": null,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "accroche",
+            "label": "Quel message veux-tu donner aux clients ?",
+            "type": null,
+            "required": null,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": null,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": null,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "COMMERCE-T3",
+        "package_file": "COMMERCE-T3-1.0.0.zip",
+        "form_path": "form/questions.json",
+        "form_sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel produit veux-tu présenter ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce produit ?",
+            "type": null,
+            "required": false,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "demonstration",
+            "label": "Qu'est-ce que tu veux montrer avec ce produit ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "type": null,
+            "required": true,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "COMMERCE-T4",
+        "package_file": "COMMERCE-T4-1.0.0.zip",
+        "form_path": "form/questions.json",
+        "form_sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "question_count": 7,
+        "questions": [
+          {
+            "order": 1,
+            "key": "commerce",
+            "label": "Nom du commerce",
+            "type": null,
+            "required": true,
+            "group": 1
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Produit",
+            "type": null,
+            "required": true,
+            "group": 2
+          },
+          {
+            "order": 3,
+            "key": "habituel",
+            "label": "Prix habituel",
+            "type": null,
+            "required": true,
+            "group": 3
+          },
+          {
+            "order": 4,
+            "key": "promo",
+            "label": "Prix en promotion",
+            "type": null,
+            "required": true,
+            "group": 3
+          },
+          {
+            "order": 5,
+            "key": "fin",
+            "label": "Date ou condition (facultatif)",
+            "type": null,
+            "required": false,
+            "group": 4
+          },
+          {
+            "order": 6,
+            "key": "localisation",
+            "label": "Adresse ou quartier",
+            "type": null,
+            "required": true,
+            "group": 5
+          },
+          {
+            "order": 7,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": 6
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "RESTAURATION-T1",
+        "package_file": "RESTAURATION-T1-1.0.0.zip",
+        "form_path": "templates/restauration/restauration-t1/form/questions.json",
+        "form_sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom de ton restaurant ou maquis",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Nom du plat du jour",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Prix du plat",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Quartier ou adresse",
+            "type": "texte",
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Accroche facultative",
+            "type": "texte",
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "RESTAURATION-T2",
+        "package_file": "RESTAURATION-T2-1.0.0.zip",
+        "form_path": "contracts/form/questions_T2.json",
+        "form_sha256": "1bbfe5b92f360910e8f2d8224a57f4315a9c078c218faf4058ee6446456effde",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s’appelle ton restaurant ou ton maquis ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat allons-nous montrer avant et après ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Veux-tu ajouter une petite phrase ?",
+            "type": null,
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "RESTAURATION-T3",
+        "package_file": "RESTAURATION-T3-1.0.0.zip",
+        "form_path": "contracts/form/questions_T3.json",
+        "form_sha256": "3a726446e3594a15964bf3722021fb2148975d72c7eb993def8bdc5c08c9ac01",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "produit",
+            "label": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ou de cette portion ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "accroche",
+            "label": "Qu'est-ce qui rend cette préparation spéciale ?",
+            "type": null,
+            "required": false,
+            "group": null
+          }
+        ],
+        "contract": null
+      },
+      {
+        "template_id": "RESTAURATION-T5",
+        "package_file": "RESTAURATION-T5-1.0.0.zip",
+        "form_path": "contracts/form/questions_T5.json",
+        "form_sha256": "2284c765972e607c5ff75cce5ac39800c258d8cee2262daa61ebe99ee35212cb",
+        "question_count": 6,
+        "questions": [
+          {
+            "order": 1,
+            "key": "nom",
+            "label": "Nom du restaurant",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 2,
+            "key": "offre",
+            "label": "Nom de la formule",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 3,
+            "key": "contenu",
+            "label": "Ce qu'il y a dans la formule",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 4,
+            "key": "prix",
+            "label": "Prix",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 5,
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "type": null,
+            "required": true,
+            "group": null
+          },
+          {
+            "order": 6,
+            "key": "quartier",
+            "label": "Lieu de retrait",
+            "type": null,
+            "required": true,
+            "group": null
+          }
+        ],
+        "contract": null
+      }
+    ],
+    "visible_target_form_policy": "Les aliases Beauty réutilisent le formulaire du ZIP physique résolu; aucune question donneuse n’est importée.",
+    "visibility_contract": {
+      "operators_source": [
+        "non_blank",
+        "not_blank",
+        "present",
+        "exists",
+        "truthy",
+        "blank",
+        "is_blank",
+        "empty",
+        "falsy",
+        "missing",
+        "equals",
+        "equal",
+        "eq",
+        "is",
+        "==",
+        "not_equals",
+        "not_equal",
+        "neq",
+        "is_not",
+        "!=",
+        "one_of",
+        "in",
+        "any_of",
+        "contains_any",
+        "not_one_of",
+        "not_in",
+        "none_of",
+        "contains",
+        "not_contains"
+      ],
+      "unknown_condition_key": "FORM_VISIBILITY_UNKNOWN_KEY",
+      "unknown_keys": "fail closed by exception",
+      "required_set": "requiredVisibleKeys, not all source-required keys unconditionally",
+      "native_job_gate": true,
+      "bridge_audit": true
+    },
+    "late_groups_and_conditions_from_checkpoint": {
+      "late_groups": [
+        {
+          "target": "COMMERCE-T4",
+          "package_groups": {
+            "commerce": 1,
+            "produit": 2,
+            "habituel": 3,
+            "promo": 3,
+            "fin": 4,
+            "localisation": 5,
+            "whatsapp": 6
+          },
+          "web_order": [
+            "q-nom",
+            "q-produit",
+            "q-prix",
+            "q-promo",
+            "q-fin",
+            "q-quartier",
+            "q-whatsapp"
+          ],
+          "form_fin_required": false,
+          "schema_fin_required": false,
+          "status": "STATIC_REMEDIATED_OPTIONAL_FIN"
+        },
+        {
+          "target": "other",
+          "status": "NOT_RETAINED_BY_TEMPLATEFORMQUESTION"
+        }
+      ],
+      "visibility_evaluation": {
+        "native_parser": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+        "native_job_gate": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "bridge": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "browser_test": "tools/test_v17_visibility_contract.js",
+        "status": "PASS_NON_ANDROID_BROWSER_SOURCE_PROOF"
+      },
+      "resolved_contract_decisions": [
+        {
+          "id": "D-06",
+          "status": "STATIC_REMEDIATED",
+          "detail": "Commerce T4 fin reste optionnel et est omis lorsqu absent; aucune valeur de remplacement."
+        },
+        {
+          "id": "D-38",
+          "status": "STATIC_REMEDIATED",
+          "detail": "Beauty T1 expose exactement salon, ville, contact, prix; service/produit/demonstration ne sont pas générés."
+        }
+      ],
+      "beauty_b1_locked_contract": {
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required": [
+          "salon",
+          "ville",
+          "contact"
+        ],
+        "optional": [
+          "prix"
+        ],
+        "specialty_is_context_only": true,
+        "additional_question_allowed": false
+      }
+    },
+    "response_rules": [
+      "target form only",
+      "allowed/required keys from package schema",
+      "no donor answers",
+      "condition fields evaluated against exact merchant response map"
+    ],
+    "proof_split": {
+      "JSON/forms_parse": "STATIC_SOURCE_CONTRACT",
+      "visibility_contract_test": "STATIC_TEST_PASS",
+      "native_package_runtime": "UNVERIFIED",
+      "device_UI": "UNVERIFIED"
+    }
+  },
+  "caveats": [
+    "Les libellés et exemples sont des métadonnées de package; ils ne constituent pas des données personnelles saisies.",
+    "Si le checkpoint n’a pas de flag required pour une question, la valeur reste null."
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_FINAL_MANIFEST",
+  "schema_version": "1.0.0",
+  "manifest_type": "ENGINEERING_ARCHIVE_FINAL_MANIFEST",
+  "title": "Manifeste final archive ingénierie VITRINE VIDÉO V1.7",
+  "archive_date": "2026-11-25",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "base_commit": "145e85f1bc25e52d2601c4f0f5bd23f12618ca8f",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "archive_directory": "docs/engineering-archive/VITRINE_VIDEO_V17/",
+  "archive_file_count": 23,
+  "archive_files": [
+    "00_ARCHIVE_README.json",
+    "01_PROVENANCE_AND_SCOPE.json",
+    "02_EVIDENCE_POLICY.json",
+    "03_ANDROID_WEBVIEW_ARCHITECTURE.json",
+    "04_ROUTE_CATALOG_29.json",
+    "05_BRIDGE_PROTOCOL_V1.json",
+    "06_CAMERAX_CAPTURE.json",
+    "07_SESSION_RESTORE.json",
+    "08_MEDIA3_RENDER_PIPELINE.json",
+    "09_PACKAGE_INVENTORY_11_ZIPS.json",
+    "10_TARGET_ID_RECONCILIATION.json",
+    "11_FORM_VISIBILITY_CONTRACT.json",
+    "12_MONTAGE_PROFILES.json",
+    "13_MUSIC_PCM_MIX.json",
+    "14_CREDITS_PASS_TEST_ONLY.json",
+    "15_OUTPUT_SAVE_SHARE.json",
+    "16_ERROR_CONTRACT.json",
+    "17_DEFECT_REGISTER.json",
+    "18_TESTS_AND_EVIDENCE.json",
+    "19_REFERENCE_VS_APK_CANDIDATE.json",
+    "20_SYMBOL_INDEX.json",
+    "21_JSON_SOURCE_INDEX.json",
+    "22_FINAL_MANIFEST.json"
+  ],
+  "file_hashes_excluding_self": [
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/00_ARCHIVE_README.json",
+      "bytes": 4020,
+      "sha256": "88912603655f18b37a091ece49f817a399f0fd40111fdbd38fbb14f926476944"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/01_PROVENANCE_AND_SCOPE.json",
+      "bytes": 2599,
+      "sha256": "2e577a82a2f038e157d22abbebb01944381de4b192d52a2e3601214860eb8fa7"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/02_EVIDENCE_POLICY.json",
+      "bytes": 2814,
+      "sha256": "b420c2560e20f7d43a5f23d50af449d3ebba55c65b44bfb3186b88e45c398cfe"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/03_ANDROID_WEBVIEW_ARCHITECTURE.json",
+      "bytes": 4180,
+      "sha256": "bab9b692def0395248ce1c9b4cdbdb801f4802d2f30daa31bbf5feae19c94e51"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/04_ROUTE_CATALOG_29.json",
+      "bytes": 48134,
+      "sha256": "a00a28f5af18d3ed02bec99090052757a0874a4120e5c675ef26c288c170482e"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/05_BRIDGE_PROTOCOL_V1.json",
+      "bytes": 4550,
+      "sha256": "44473291b62bc597be66270237afe1a98879206905f8bf5afc1ffd79774606f1"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/06_CAMERAX_CAPTURE.json",
+      "bytes": 3198,
+      "sha256": "d7f1f002f91690b59456e2c3f3f696e6820e76b32f70a5130473c5a7f2f94e84"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/07_SESSION_RESTORE.json",
+      "bytes": 3497,
+      "sha256": "d792bd0d395801db628f843b29b8ebe5b356253c8fcb2f877105bec21c17b704"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/08_MEDIA3_RENDER_PIPELINE.json",
+      "bytes": 3205,
+      "sha256": "0d3e1b065de130bdeee6606af50af20ab6a0eb7df76fcae556ed2a3cddc4863b"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/09_PACKAGE_INVENTORY_11_ZIPS.json",
+      "bytes": 42693,
+      "sha256": "591932a1643e484c7163ee90e5941fcec32ad3d8a6fb47f0407915c9943cb485"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/10_TARGET_ID_RECONCILIATION.json",
+      "bytes": 3466,
+      "sha256": "1d664c549f22331840bbd09c6e49d304b4de073a10a467aba1a2f5df3a5a7306"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/11_FORM_VISIBILITY_CONTRACT.json",
+      "bytes": 23161,
+      "sha256": "7397a43fa9e563c4a6c7b7cd5cc12096d49e387e4b2f3f21cc7e843f51a3fef9"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/12_MONTAGE_PROFILES.json",
+      "bytes": 364456,
+      "sha256": "41039a8455cdaa66501047796447bd301e1c70838fd5aa8b9b198e433abe456d"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/13_MUSIC_PCM_MIX.json",
+      "bytes": 68125,
+      "sha256": "97744720f53fcd243cf39101fc6f19bf8c6a1178801aecf26ac1fed28cdb939a"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/14_CREDITS_PASS_TEST_ONLY.json",
+      "bytes": 3122,
+      "sha256": "47b54c8b7fa22be3f739871f6d670cfc1f51035d64c4a35a4541bffd172f618a"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/15_OUTPUT_SAVE_SHARE.json",
+      "bytes": 3440,
+      "sha256": "be2395e1662e67ce3c6169c4c4c01de702dc5849d0fb7b6db510e95c774be2f3"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/16_ERROR_CONTRACT.json",
+      "bytes": 4353,
+      "sha256": "c98ae3a9ce212d03f83dbe484a7adeb7ddbf3c7d6533b3a1400cdd94428bd5ac"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/17_DEFECT_REGISTER.json",
+      "bytes": 43579,
+      "sha256": "06ed3b29a52825535a811f0b3bfc550726aedf3f2d58334a8280f188b52bb2a0"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/18_TESTS_AND_EVIDENCE.json",
+      "bytes": 12840,
+      "sha256": "8d4f8590e8308b6c40b98313eec6ed6cc96e9d1e9836c00a461bb71ad9b99ce8"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/19_REFERENCE_VS_APK_CANDIDATE.json",
+      "bytes": 4236,
+      "sha256": "1a279facef19836c9a6d271e2b1faf57e87bef6afa83c52464344425ca479265"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/20_SYMBOL_INDEX.json",
+      "bytes": 33933,
+      "sha256": "6531a0e7c6c4555210426467732b61d6eb8461b6f15edc4a8adb35fc46a8fa88"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/21_JSON_SOURCE_INDEX.json",
+      "bytes": 9660,
+      "sha256": "2dcd31b95025e6a7c564131f5180bcd0794d3ff67ab745e9ebf24ea97a42d646"
+    }
+  ],
+  "counts": {
+    "catalogue_screens": 29,
+    "restorable_screens": 17,
+    "checkpoint_targets": 20,
+    "live_supported_ids": 19,
+    "physical_zip_packages": 11,
+    "music_tracks": 30,
+    "music_audio_versions": 31,
+    "static_positions_per_target": 12,
+    "restorable_screens_prior_note": 16,
+    "ui_checkpoint_screen_allowlist": 14
+  },
+  "proof_flags": {
+    "static_source_contracts": true,
+    "historical_tests_preserved": true,
+    "historical_apk_candidates_preserved": true,
+    "current_head_apk_generated": false,
+    "android_device_proof_present": false,
+    "emulator_proof_present": false,
+    "real_payment_present": false,
+    "product_files_modified": false
+  },
+  "manifest_hash_definition": {
+    "algorithm": "SHA-256",
+    "encoding": "UTF-8",
+    "serialization": "JSON indent=2, insertion order as written, trailing LF",
+    "preimage": "this manifest with manifest_sha256 set to null; file_hashes_excluding_self already populated; self is not recursively hashed"
+  },
+  "manifest_sha256": "fd65b3ec3492118d56f870b5bacdaafd253a9a4d2cc67927d80da4c4c7b0e688",
+  "acceptance": {
+    "JSON_parseable": true,
+    "paths_and_symbols_verifiable": true,
+    "counters_cross_checked": true,
+    "diff_scope_expected": "archive directory only",
+    "no_product_change": true
+  },
+  "restoration_count_reconciliation": {
+    "live_bridge_literal_count": 17,
+    "prior_session_note_count": 16,
+    "ui_checkpoint_screen_count": 14,
+    "status": "SOURCE_DISCREPANCY_EXPLICIT_NOT_SILENTLY_RESOLVED"
+  }
+}

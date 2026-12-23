@@ -1,0 +1,109 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_ANDROID_WEBVIEW_ARCHITECTURE",
+  "schema_version": "1.0.0",
+  "title": "Architecture Android/WebView et frontières natives",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Décrire le chargement asset, le bridge, les overlays natifs et le moteur.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebViewClient.kt",
+      "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "vitrine-video-app/build.gradle.kts",
+      "vitrine-render-engine/build.gradle.kts"
+    ],
+    "symbols": [
+      "MainActivity.setupWebView",
+      "MainActivity.VitrineJsBridge",
+      "AssetWebViewClient",
+      "VitrineRenderEngine"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": "Les symboles confirment la frontière source; la disponibilité réelle d’un appareil n’est pas testée."
+  },
+  "body": {
+    "layers": [
+      {
+        "layer": "WebView officiel V17",
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/",
+        "role": "HTML/CSS/JS et médias de la maquette; pages chargées depuis les assets.",
+        "proof": "IMPLEMENTED_SOURCE_CONFIRMED"
+      },
+      {
+        "layer": "Adaptateur JavaScript",
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "role": "événements DOM et protocole host v1; aucune ouverture directe caméra/rendu/partage.",
+        "proof": "IMPLEMENTED_SOURCE_CONFIRMED"
+      },
+      {
+        "layer": "Host Android",
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+        "role": "WebView, restauration, corrélation, overlays CameraX/revue/rendu, sortie.",
+        "proof": "IMPLEMENTED_SOURCE_CONFIRMED"
+      },
+      {
+        "layer": "Capture",
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "role": "PreviewView, CameraX VideoCapture, permission, stockage temporaire et validation.",
+        "proof": "IMPLEMENTED_SOURCE_CONFIRMED"
+      },
+      {
+        "layer": "Moteur",
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/",
+        "role": "parsing des packages/plans, timeline, Media3 Transformer, audio, vérification MP4.",
+        "proof": "IMPLEMENTED_SOURCE_CONFIRMED"
+      }
+    ],
+    "webview_configuration": {
+      "javascript_enabled": true,
+      "dom_storage_enabled": true,
+      "file_access": false,
+      "content_access": true,
+      "zoom_disabled": true,
+      "asset_entry": "appassets.vitrinevideo.local/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
+    },
+    "native_overlays": {
+      "camera": "PreviewView + contrôles natifs",
+      "review": "TextureView + Media3 player; pas le lecteur final",
+      "rendering": "RenderProgressRingView/état natif pendant le rendu",
+      "final": "retour vers la page officielle s-result avec URI privée"
+    },
+    "native_method_boundary": [
+      "handleHostRequest",
+      "onWebReady",
+      "onScreenChanged",
+      "saveUiCheckpoint",
+      "getTemplateFormJson",
+      "openSceneCamera",
+      "openSceneReview",
+      "launchMontage"
+    ],
+    "asset_exclusions_in_candidate_config": [
+      "mockup/v10/**",
+      "mockup/assets/**",
+      "mockup/vitrine-video-maquette.html",
+      "mockup/android-bridge.js"
+    ],
+    "network_model": {
+      "server": false,
+      "remote_api": false,
+      "cloud_sync": false,
+      "authentication": false,
+      "real_payment": false,
+      "kkiapay": false
+    }
+  },
+  "caveats": [
+    "Le fichier de build décrit des variants candidate/release, mais aucun nouveau build n’est lancé par cette archive."
+  ]
+}

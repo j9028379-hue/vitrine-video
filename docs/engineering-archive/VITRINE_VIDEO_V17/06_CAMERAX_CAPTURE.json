@@ -1,0 +1,94 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_CAMERAX_CAPTURE",
+  "schema_version": "1.0.0",
+  "title": "CameraX, captures et frontière de revue",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Décrire les quatre scènes, le preview natif, les permissions et la validation.",
+  "evidence": {
+    "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "source_paths": [
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt"
+    ],
+    "symbols": [
+      "CameraXSceneRecorder",
+      "bindPreview",
+      "startRecording",
+      "onRecordingFinished",
+      "SceneCaptureValidator",
+      "openSceneCamera",
+      "openSceneReview"
+    ],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": "Source confirmé; appareil et caméra non exécutés dans cette session."
+  },
+  "body": {
+    "capture_contract": {
+      "scene_count": 4,
+      "scene_numbers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "capture_ids": "videoId dérivé/validé côté natif",
+      "session_identity": "creationId UUID",
+      "storage": "sessions_tmp/<creationId>/captures/",
+      "input_to_render": "sessionManager.progression.allValidatedTakes()"
+    },
+    "camera_setup": {
+      "permission_requirements": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "selector_preference": [
+        "DEFAULT_BACK_CAMERA",
+        "DEFAULT_FRONT_CAMERA"
+      ],
+      "quality": "HD with fallback higherQualityOrLowerThan SD",
+      "preview": "PreviewView ScaleType.FILL_CENTER",
+      "rotation": "Surface.ROTATION_0"
+    },
+    "guards": [
+      "permissions missing",
+      "no camera found",
+      "camera init failed",
+      "camera not ready",
+      "insufficient storage (<40 MiB when measured)",
+      "single active recording",
+      "watchdog/stopRequested",
+      "session capture path and SHA validation"
+    ],
+    "native_sequence": [
+      "guide WebView",
+      "camera.open request",
+      "CameraX overlay",
+      "record one scene",
+      "native review TextureView",
+      "accept/retake",
+      "return guide",
+      "render only after four validated scenes"
+    ],
+    "browser_boundary": "s-capture est un guide WebView; CameraX unavailable in browser selon le catalogue.",
+    "review_boundary": "La revue native est distincte du lecteur final WebView; s-review ne devient pas un écran de restauration actif.",
+    "proof": {
+      "static_source": true,
+      "browser_source": true,
+      "camera_runtime": false,
+      "android_device": false
+    }
+  },
+  "caveats": [
+    "Une entrée caméra statique ou un test contractuel ne doit pas être présenté comme une capture appareil."
+  ]
+}

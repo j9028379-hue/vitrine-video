@@ -1,0 +1,110 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_REFERENCE_VS_APK_CANDIDATE",
+  "schema_version": "1.0.0",
+  "title": "Maquette de référence, source live et APK candidates",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Comparer sans substituer la maquette de référence et sans inventer de cause racine aux divergences.",
+  "evidence": {
+    "status": "SUPERSEDED",
+    "source_paths": [
+      "reference-maquette-v17/PROVENANCE.json",
+      "reference-maquette-v17/DIFFERENCES.md",
+      "ci-artifacts/V17_PHASE1_FOUNDER_REVIEW.txt",
+      "delivery/50554863555/DELIVERY_MANIFEST.txt"
+    ],
+    "symbols": [],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "Les sources de référence et APK sont historiques par rapport au snapshot live de l’archive.",
+    "limitations": ""
+  },
+  "body": {
+    "reference_maquette": {
+      "root": "reference-maquette-v17/",
+      "git_commit": "7f8710aaacc785c276b3d6709f16c94b1acdb647",
+      "kind": "browser_frontend_reference_snapshot",
+      "android_source_included": false,
+      "kotlin_included": false,
+      "camerax_included": false,
+      "media3_engine_included": false,
+      "apk_included": false,
+      "provenance_safe_subset": {
+        "schema_version": "1.0.0",
+        "site_file_count": 431,
+        "changed_overlay_file_count": 4,
+        "missing_direct_references": [
+          {
+            "source": "previsualisation/index.html",
+            "reference": "../sommaire.html",
+            "resolved": "sommaire.html",
+            "exists": false
+          },
+          {
+            "source": "scenes/index.html",
+            "reference": "../sommaire.html",
+            "resolved": "sommaire.html",
+            "exists": false
+          }
+        ]
+      }
+    },
+    "live_source": {
+      "mockup_root": "vitrine-video-app/src/main/assets/mockup/v17/",
+      "bridge": {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "exists_at_archive_time": true,
+        "sha256": "462e0975641937dc10b352e811378c1e700c559665a9056e19aa6f0567fc03a0",
+        "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+        "symbols": [],
+        "notes": "",
+        "limitations": ""
+      },
+      "host": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+        "exists_at_archive_time": true,
+        "sha256": "0a39d598642cfb317fd994ae525895a1f2771fba99a3da323f73d766bc2f4a73",
+        "status": "IMPLEMENTED_SOURCE_CONFIRMED",
+        "symbols": [],
+        "notes": "",
+        "limitations": ""
+      },
+      "render_engine": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/",
+      "snapshot_commit": "0973fcc3859267d1d0a7153d64598bba430d7826"
+    },
+    "divergence_policy": [
+      "Maquette de référence conservée; aucune autre maquette ne la remplace.",
+      "Divergence APK = observation/documentation seulement.",
+      "Aucune cause racine nouvelle n’est déduite ici.",
+      "Un écran de référence présent dans le browser ne prouve pas son rendu Android.",
+      "La phase 1 historique s’est arrêtée avant scènes; elle ne couvre pas V1.7 complet."
+    ],
+    "candidate_evidence": {
+      "phase1": {
+        "status": "OBSERVED_BY_FOUNDER_AND_SUPERSEDED",
+        "report": "ci-artifacts/V17_PHASE1_FOUNDER_REVIEW.txt",
+        "covered_screens": 6,
+        "stop_before": "scenes"
+      },
+      "delivery": {
+        "status": "SUPERSEDED",
+        "manifest": "delivery/50554863555/DELIVERY_MANIFEST.txt",
+        "apk_path": "delivery/50554863555/VitrineVideo-release-ci-signed.apk"
+      }
+    },
+    "not_equivalent": {
+      "browser_source_contract": true,
+      "APK_candidate_equivalence": false,
+      "device_full_flow": false
+    }
+  },
+  "caveats": [
+    "Les dates anormales ou métadonnées historiques de la maquette sont conservées seulement comme provenance; elles ne redéfinissent pas l’horloge de cette archive."
+  ]
+}

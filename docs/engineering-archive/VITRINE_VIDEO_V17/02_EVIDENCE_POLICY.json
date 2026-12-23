@@ -1,0 +1,53 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_EVIDENCE_POLICY",
+  "schema_version": "1.0.0",
+  "title": "Politique de preuve et vocabulaire de qualification",
+  "archive_date": "2026-11-25",
+  "language": "fr",
+  "repository": "j9028379-hue/vitrine-video",
+  "branch": "arena/dd66abee-vitrine-video",
+  "head_commit": "0973fcc3859267d1d0a7153d64598bba430d7826",
+  "scope": "Règles de lecture pour les documents suivants.",
+  "evidence": {
+    "status": "STATIC_SOURCE_CONTRACT",
+    "source_paths": [
+      "docs/checkpoints/MISSION_B_V17/PREBUILD_ACCEPTANCE_REPORT.json",
+      "docs/checkpoints/MISSION_B_V17/coverage_matrix.json"
+    ],
+    "symbols": [],
+    "test_names": [],
+    "workflow_run_ids": [],
+    "artifact_ids": [],
+    "commit_sha": "0973fcc3859267d1d0a7153d64598bba430d7826",
+    "evidence_timestamp": "2026-11-25 UTC",
+    "notes": "",
+    "limitations": ""
+  },
+  "body": {
+    "levels": {
+      "IMPLEMENTED_SOURCE_CONFIRMED": "Le symbole et le chemin sont présents dans le snapshot; cela ne prouve pas l’exécution.",
+      "STATIC_SOURCE_CONTRACT": "Contrat dérivé de JSON/Kotlin/JavaScript et recoupé par hash ou compteur.",
+      "STATIC_TEST_PASS": "Un test court historique ou un rapport de contrat affirme PASS; la date et le contexte sont conservés.",
+      "UNIT_TEST_PASS": "Test JVM/Gradle explicitement exécuté dans une preuve historisée.",
+      "INSTRUMENTATION_TEST_PASS": "Test Android instrumenté historiquement exécuté; ne remplace pas une preuve appareil utilisateur.",
+      "EMULATOR_RUNTIME_PASS": "Preuve sur émulateur seulement.",
+      "DEVICE_RUNTIME_PASS": "Preuve sur appareil réel seulement.",
+      "OBSERVED_BY_FOUNDER": "Observation fondatrice conservée comme observation, pas comme couverture complète.",
+      "KNOWN_DEFECT": "Écart ou défaut documenté dans le source/checkpoint.",
+      "PARTIALLY_IMPLEMENTED": "Une partie du contrat existe et le reste est explicitement limité.",
+      "UNVERIFIED": "Le source existe ou est attendu, mais aucune preuve d’exécution appropriée n’est disponible.",
+      "MISSING": "Le chemin ou symbole attendu n’est pas présent dans le périmètre vérifié.",
+      "SUPERSEDED": "Empreinte ou rapport historique non applicable au HEAD live; conservé sans être réattribué."
+    },
+    "negative_rules": [
+      "Un JSON parseable n’est pas une preuve Android.",
+      "Un test JSDOM/browser n’est pas une preuve CameraX/Media3/appareil.",
+      "Une compilation ou un APK ne prouve pas le parcours utilisateur sur appareil.",
+      "Une APK candidate historique ne prouve pas le HEAD actuel.",
+      "Une maquette de référence ne prouve pas son intégration APK."
+    ],
+    "current_archive_verdict": "DOCUMENTARY_STATIC_ONLY",
+    "runtime_claims_allowed": false
+  },
+  "caveats": []
+}
