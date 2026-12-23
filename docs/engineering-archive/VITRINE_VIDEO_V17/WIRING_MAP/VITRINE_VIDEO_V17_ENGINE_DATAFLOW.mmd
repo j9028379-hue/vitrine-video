@@ -1,0 +1,85 @@
+%% VITRINE VIDÉO V1.7 — flux d’intégration Android imposé
+flowchart LR
+  UI["Maquette WebView
+HTML/CSS/JS FR ou EN"] --> EVT["vitrine:* event
+{screen, action, language, requestId}"]
+  EVT --> BRIDGE["android-v17-bridge.js
+validate envelope + IDs + state"]
+  BRIDGE --> SESSION["SessionLifecycleManager
+creationId / answers / takes / returnContext"]
+  SESSION --> JSON["TemplatePackageLoader + JSON contracts
+targetId/packageId/form/guide/render/audio"]
+
+  JSON --> FORM["Form resolver
+visible required fields only
+masked fields absent"]
+  FORM --> GUIDE["Scene guide S1-S4
+FR/EN guide + voice"]
+  GUIDE --> PARLE["Parle fort capability
+one-use {creationId, sceneId, requestId}"]
+  PARLE --> CAMERA["CameraXSceneRecorder
+CAMERA + RECORD_AUDIO
+permission/bind/countdown/record"]
+  CAMERA --> VALIDATE["SceneCaptureValidator
+readable/nonempty/duration/dimensions/SHA"]
+  VALIDATE --> REVIEW["Native TextureView review only
+Refaire or Valider"]
+  REVIEW --> SESSION
+  REVIEW --> GATE{"Exactly four accepted takes?"}
+  GATE -- "No" --> GUIDE
+  GATE -- "Yes" --> PLAN["RenderPlan
+12 effective variants per target"]
+
+  PLAN --> ROT["RenderRotationCoordinator
+independent target cursor
+reserve; retry does not advance"]
+  ROT --> MUSIC["GlobalMusicCatalog
+30 stableTrackId / 31 versions
+materialize + SHA + decode fallbacks"]
+  MUSIC --> PCM["PcmTrackDecoder
+48 kHz stereo PCM"]
+  PCM --> MIX["AudioDuckingEngine + VitrineAudioProcessor
+voice foreground, music ducked"]
+  PLAN --> MEDIA3["Media3RenderPipeline
+composition, video, overlays, fonts, audio, encoding"]
+  MIX --> MEDIA3
+  MEDIA3 --> VERIFY["PostRenderVerifier
+MP4 readable, duration, tracks, dimensions, bytes"]
+  VERIFY -- "FAIL" --> PRESERVE["FAILED_PRESERVED
+keep creationId, answers, four takes, reservations"] -->|"new requestId"| PLAN
+  VERIFY -- "PASS" --> RESULTSTATE["READY
+videoId + private content URI + result state"]
+  RESULTSTATE --> HTMLRESULT["Official resultat/index.html
+HTML video player"]
+  HTMLRESULT --> SAVE["Save action
+MediaStore/SAF
+exact bytes + read-back + commit"]
+  HTMLRESULT --> SHARE["Share action
+Content URI + ClipData + Sharesheet
+handoff only"]
+
+  BRIDGE --> ENT["Entitlement adapter
+Phase 1 local TEST_ONLY
+free credits / Express / Pro"]
+  ENT --> FREE{"3 free credits exhausted?"}
+  FREE -- "Yes" --> ABO["Subscription screen
+then country -> offer -> activation"]
+  FREE -- "No" --> HTMLRESULT
+  ABO --> PASS["Allowlist: Express 500 FCFA / Pro 3000 FCFA"]
+  PASS --> PAYMENT["No real payment in Phase 1
+TEST_ONLY activation result"]
+  PAYMENT --> HTMLRESULT
+  ENT --> EXPIRED{"Paid Pass expired?"}
+  EXPIRED -- "Yes" --> RENEW["Dedicated renewal screen
+FR/EN voice + same video"] --> ABO
+
+  ERR["Any error"] --> COPY["Localized FR/EN error
+no silent fallback"]
+  COPY --> ROLLBACK["Rollback pending operation
+no debit on failure/abort"]
+  ROLLBACK --> RECOVER["retry same state or Back
+never new creation implicitly"]
+
+  subgraph PH1["Phase 1 boundary"]
+    LOCAL["No server / no upload / no cloud auth / no real payment"]
+  end

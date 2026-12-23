@@ -1,0 +1,515 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT",
+  "version": "1.0.0",
+  "status": "NORMATIVE",
+  "authority": "validated V1.7 mockup + founder directive; generic engine executes JSON and does not invent creative data",
+  "physical_package_count": 11,
+  "checkpoint_target_count": 20,
+  "live_supported_target_id_count": 19,
+  "effective_render_variant_count": 240,
+  "package_catalogue": [
+    {
+      "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "package_id": "BEAUTE-T1-ADAPTE-1.0.0",
+      "template_id": "BEAUTE-T1-ADAPTE",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T1",
+        "BEAUTE-COIFFEUSE-T1",
+        "BEAUTE-ESTHETICIENNE-T1"
+      ],
+      "render_plan_id": "beauty_t1_commerce_t2_adaptation_v1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      }
+    },
+    {
+      "package_file": "BEAUTE-T2-3.0.0.zip",
+      "package_id": "BEAUTE-T2-3.0.0",
+      "template_id": "BEAUTE-T2",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T2",
+        "BEAUTE-COIFFEUSE-T2",
+        "BEAUTE-ESTHETICIENNE-T2"
+      ],
+      "render_plan_id": "BEAUTE_T2_ADAPTED_FROM_RESTAURATION_T3_V1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/beauty/beaute-t2/form/questions.json",
+        "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      }
+    },
+    {
+      "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "package_id": "BEAUTE-T4-ADAPTE-1.0.0",
+      "template_id": "BEAUTE-T4-ADAPTE",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T4",
+        "BEAUTE-COIFFEUSE-T4",
+        "BEAUTE-ESTHETICIENNE-T4"
+      ],
+      "render_plan_id": "BEAUTE-T4-ADAPTE-1.0.0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/beauty/beaute-t4/form/questions.json",
+        "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      }
+    },
+    {
+      "package_file": "COMMERCE-T1-2.0.0.zip",
+      "package_id": "COMMERCE-T1-2.0.0.zip",
+      "template_id": "COMMERCE-T1",
+      "compatible_template_ids": [],
+      "render_plan_id": "COMMERCE-T1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/commerce/commerce-t1/form/questions.json",
+        "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+        "question_count": 0,
+        "keys": [],
+        "required_flags": {}
+      }
+    },
+    {
+      "package_file": "COMMERCE-T2-1.0.0.zip",
+      "package_id": "COMMERCE-T2-1.0.0.zip",
+      "template_id": "COMMERCE-T2",
+      "compatible_template_ids": [],
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "accroche",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": null,
+          "produit": null,
+          "prix": null,
+          "accroche": null,
+          "quartier": null,
+          "whatsapp": null
+        }
+      }
+    },
+    {
+      "package_file": "COMMERCE-T3-1.0.0.zip",
+      "package_id": "COMMERCE-T3-1.0.0.zip",
+      "template_id": "COMMERCE-T3",
+      "compatible_template_ids": [],
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "demonstration",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": false,
+          "demonstration": true,
+          "quartier": true,
+          "whatsapp": true
+        }
+      }
+    },
+    {
+      "package_file": "COMMERCE-T4-1.0.0.zip",
+      "package_id": "COMMERCE-T4-1.0.0.zip",
+      "template_id": "COMMERCE-T4",
+      "compatible_template_ids": [],
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "question_count": 7,
+        "keys": [
+          "commerce",
+          "produit",
+          "habituel",
+          "promo",
+          "fin",
+          "localisation",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "commerce": true,
+          "produit": true,
+          "habituel": true,
+          "promo": true,
+          "fin": false,
+          "localisation": true,
+          "whatsapp": true
+        }
+      }
+    },
+    {
+      "package_file": "RESTAURATION-T1-1.0.0.zip",
+      "package_id": "RESTAURATION-T1-1.0.0",
+      "template_id": "RESTAURATION-T1",
+      "compatible_template_ids": [],
+      "render_plan_id": "restaurants_maquis_T1_special_menu_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/restauration/restauration-t1/form/questions.json",
+        "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      }
+    },
+    {
+      "package_file": "RESTAURATION-T2-1.0.0.zip",
+      "package_id": "RESTAURATION-T2-1.0.0",
+      "template_id": "RESTAURATION-T2",
+      "compatible_template_ids": [],
+      "render_plan_id": "restaurants_maquis_T2_avant_apres_v0_1_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/restauration/restauration-t2/form/questions.json",
+        "sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      }
+    },
+    {
+      "package_file": "RESTAURATION-T3-1.0.0.zip",
+      "package_id": "RESTAURATION-T3-1.0.0",
+      "template_id": "RESTAURATION-T3",
+      "compatible_template_ids": [],
+      "render_plan_id": "restauration_T3_coulisses_preparation_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/restauration/restauration-t3/form/questions.json",
+        "sha256": "8d7ba25cf3d2bef91e289fb9e77fef28ca395ab478f6e66e94ff6fb56282a1a3",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      }
+    },
+    {
+      "package_file": "RESTAURATION-T5-1.0.0.zip",
+      "package_id": "RESTAURATION-T5-1.0.0",
+      "template_id": "RESTAURATION-T5",
+      "compatible_template_ids": [],
+      "render_plan_id": "restauration_T5_formule_combo_offre_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "form": {
+        "path": "templates/restauration/restauration-t5/form/questions.json",
+        "sha256": "b3ff859955611d71f3324402d0b5042920e41e11e5457a9bb04dc75fda111bdd",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "offre",
+          "contenu",
+          "prix",
+          "whatsapp",
+          "quartier"
+        ],
+        "required_flags": {
+          "nom": true,
+          "offre": true,
+          "contenu": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true
+        }
+      }
+    }
+  ],
+  "target_to_package": {
+    "COMMERCE-T1": "COMMERCE-T1",
+    "COMMERCE-T2": "COMMERCE-T2",
+    "COMMERCE-T3": "COMMERCE-T3",
+    "COMMERCE-T4": "COMMERCE-T4",
+    "RESTAURATION-T1": "RESTAURATION-T1",
+    "RESTAURATION-T2": "RESTAURATION-T2",
+    "RESTAURATION-T3": "RESTAURATION-T3",
+    "RESTAURATION-T5": "RESTAURATION-T5",
+    "BEAUTE-T1-ADAPTE": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-T2": "BEAUTE-T2",
+    "BEAUTE-T4-ADAPTE": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+    "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+  },
+  "target_policy": {
+    "selectable": "Only target IDs present in runtime SUPPORTED_IDS are selectable. The generic parent adaptation ID remains non-selectable when the runtime exposes only specialty aliases.",
+    "aliases_are_packages": false,
+    "unknown_target": "INVALID_TARGET; no fallback to another sector or specialty."
+  },
+  "schema": {
+    "schemaVersion": "versioned string, required",
+    "identity": {
+      "targetId": "runtime target ID",
+      "packageId": "physical package ID",
+      "templateId": "template configuration ID",
+      "creationId": "UUIDv4",
+      "language": "fr|en"
+    },
+    "catalogue": {
+      "sector": "commerce|restauration|beaute",
+      "specialty": "coiffeur|coiffeuse|estheticienne|null",
+      "format": "t1|t2|t3|t4|r1|r2|r3|r4|b1|b2|b4"
+    },
+    "form": {
+      "questions": "array of explicit field definitions",
+      "visibility": "condition AST, no arbitrary code",
+      "required": "evaluated only for visible fields",
+      "payload": "only visible fields, normalized strings, no hidden field residue"
+    },
+    "captureGuide": {
+      "scenes": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guideText": "FR and EN",
+      "voice": "language-specific media reference",
+      "duration": "explicit constraint",
+      "cameraConstraints": "explicit"
+    },
+    "renderPlan": {
+      "sourceRanges": "per scene, linked to accepted take IDs",
+      "order": "S1,S2,S3,S4",
+      "cropCenters": "explicit x/y",
+      "zoom": "explicit",
+      "keyframes": "explicit timeline values",
+      "trajectory": "explicit preset/points",
+      "transitions": "explicit",
+      "texts": "field references, not hardcoded UI invention",
+      "fonts": "resource references",
+      "safeZones": "explicit"
+    },
+    "audio": {
+      "voiceTrackId": "language-specific",
+      "musicStableTrackId": "30-track catalogue ID",
+      "musicVersionId": "one of 31 materialized versions",
+      "mixProfile": "voice priority + ducking profile",
+      "fallbacks": "ordered alternative references"
+    },
+    "output": {
+      "mime": "video/mp4",
+      "videoId": "stable result ID",
+      "postRenderVerifier": "required PASS before ready"
+    }
+  },
+  "beauty_form_contract": {
+    "fields": [
+      "salon",
+      "ville",
+      "contact",
+      "prix"
+    ],
+    "required": [
+      "salon",
+      "ville",
+      "contact"
+    ],
+    "optional": [
+      "prix"
+    ],
+    "specialty_rule": "specialty is target context, not a fifth question"
+  },
+  "known_optional_fields": [
+    {
+      "target_family": "Commerce T3",
+      "field": "prix"
+    },
+    {
+      "target_family": "Commerce T4",
+      "field": "fin"
+    },
+    {
+      "target_family": "Beauté",
+      "field": "prix"
+    }
+  ],
+  "validation_order": [
+    "resolve target/package",
+    "load schema and resources",
+    "evaluate visibility",
+    "validate visible required fields",
+    "persist normalized answers with creationId",
+    "resolve four guides",
+    "build RenderPlan",
+    "preflight all local references and hashes",
+    "submit engine"
+  ],
+  "prohibitions": [
+    "Do not synthesize answers, packages, donor content, hidden values or fallback languages.",
+    "Do not make a generic parent target selectable when runtime IDs expose aliases only.",
+    "Do not encode template-specific fields in a shared UI branch."
+  ],
+  "source_evidence": [
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt",
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt",
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/T3PackageRepository.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt",
+    "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js"
+  ]
+}
