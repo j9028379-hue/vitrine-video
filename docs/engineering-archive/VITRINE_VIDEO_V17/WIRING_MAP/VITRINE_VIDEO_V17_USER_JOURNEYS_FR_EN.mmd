@@ -26,32 +26,53 @@ Show a model / preview"]
   RESTFMT --> PREVIEW
   BEAUTYFMT --> PREVIEW
   PREVIEW --> QUESTIONS["Questions / Questions
-JSON-driven visibility + validation"]
+toutes obligatoires"]
   QUESTIONS --> GUIDEINTRO["Guide introductif / Filming guide introduction"]
-  GUIDEINTRO --> PARLE["Introduction au tournage
-FR: Parle fort
-EN: Speak clearly"]
-  PARLE -->|"Confirmation obligatoire"| CAM1["CameraX S1"]
-  CAM1 --> REVIEW1["Revue native TextureView
-Refaire / Valider"]
-  REVIEW1 -->|"Valider"| CAM2["CameraX S2"]
-  CAM2 --> REVIEW2["Revue S2"] --> CAM3["CameraX S3"]
-  CAM3 --> REVIEW3["Revue S3"] --> CAM4["CameraX S4"]
-  CAM4 --> REVIEW4["Revue S4"]
-  REVIEW4 -->|"Quatre prises acceptées"| RENDER["s-loading
-VitrineRenderEngine + Media3"]
-  RENDER -->|"PostRenderVerifier PASS"| RESULT["s-result
+  GUIDEINTRO --> G1
+  G1["Guide scène 1
+FR: Écouter les consignes / EN: Listen"] -->|"Commencer à filmer / Start filming"| P1["Parle fort / Speak clearly
+consigne visuelle seulement"]
+  P1 -->|"ouverture directe, permissions standard"| CAM1["CameraX S1"]
+  CAM1 --> REVIEW1["Prévisualisation S1
+Lire, écouter, refaire, valider"]
+  REVIEW1 -->|"Refaire / Retake"| G1
+  REVIEW1 -->|"Valider / Continue"| G2
+  G2["Guide scène 2
+FR: Écouter les consignes / EN: Listen"] -->|"Commencer à filmer / Start filming"| P2["Parle fort / Speak clearly
+consigne visuelle seulement"]
+  P2 -->|"ouverture directe, permissions standard"| CAM2["CameraX S2"]
+  CAM2 --> REVIEW2["Prévisualisation S2
+Lire, écouter, refaire, valider"]
+  REVIEW2 -->|"Refaire / Retake"| G2
+  REVIEW2 -->|"Valider / Continue"| G3
+  G3["Guide scène 3
+FR: Écouter les consignes / EN: Listen"] -->|"Commencer à filmer / Start filming"| P3["Parle fort / Speak clearly
+consigne visuelle seulement"]
+  P3 -->|"ouverture directe, permissions standard"| CAM3["CameraX S3"]
+  CAM3 --> REVIEW3["Prévisualisation S3
+Lire, écouter, refaire, valider"]
+  REVIEW3 -->|"Refaire / Retake"| G3
+  REVIEW3 -->|"Valider / Continue"| G4
+  G4["Guide scène 4
+FR: Écouter les consignes / EN: Listen"] -->|"Commencer à filmer / Start filming"| P4["Parle fort / Speak clearly
+consigne visuelle seulement"]
+  P4 -->|"ouverture directe, permissions standard"| CAM4["CameraX S4"]
+  CAM4 --> REVIEW4["Prévisualisation S4
+Lire, écouter, refaire, valider"]
+  REVIEW4 -->|"Refaire / Retake"| G4
+  REVIEW4 -->|"Passer au montage / Create video"| RENDER
+  RENDER["s-loading
+le cercle compte de 1 à 100 %"] -->|"100 %, vidéo vérifiée"| RESULT["s-result
 FR: Ta publicité est prête !
 EN: Your ad is ready!"]
-  RENDER -->|"Erreur"| RRETRY["Même création + mêmes prises
-Nouveau requestId"] --> RENDER
+  RENDER -.->|"réessai automatique en arrière-plan, mêmes prises"| RENDER
   RESULT -->|"Lire"| RESULT
   RESULT -->|"Recommencer une nouvelle publicité"| SECTOR
   RESULT -->|"Android Back / geste"| SECTOR
-  RESULT -->|"Save"| SAVE["MediaStore/SAF local
-commit après lecture/taille"]
-  RESULT -->|"Share"| SHARE["Sharesheet + Content URI
-handoff confirmé seulement"]
+  RESULT -->|"Enregistrer / Save"| SAVE["MediaStore/SAF local
+premier Enregistrer OU Partager réussi = 1 crédit"] --> RESULT
+  RESULT -->|"Partager / Share"| SHARE["Sharesheet
+débit seulement si le partage est confirmé"] --> RESULT
 
   FREE["Crédits gratuits épuisés"] --> ABO["s-abonnement
 FR: Continue à partager tes publicités !
@@ -65,9 +86,9 @@ Pass Express ou Pass Pro seulement"]
 activation locale TEST_ONLY Phase 1"]
   PAY --> ACTIVE["Activation Express ou Pro"]
   ACTIVE --> RESULT
-  PAY --> FAIL["Échec / retry
-Préserver vidéo + contexte"]
-  FAIL --> COUNTRY
+  PAY --> FAIL["s-echec
+Activation non confirmée, vidéo conservée"]
+  FAIL -->|"Réessayer / Try again"| PASS
 
   EXPIRE["Pass payé expiré
 Express ou Pro"] --> RENEW["s-renouvellement
@@ -78,8 +99,8 @@ EN: Well done! Your pass has ended."]
   RENEW -->|"Retour / Back"| RESULT
 
   subgraph FR["Invariant FR"]
-    FR1["Toutes les copies + erreurs + voix FR"]
+    FR1["Toutes les copies + voix FR"]
   end
   subgraph EN["Invariant EN"]
-    EN1["All copy + errors + voices EN"]
+    EN1["All copy + voices EN"]
   end

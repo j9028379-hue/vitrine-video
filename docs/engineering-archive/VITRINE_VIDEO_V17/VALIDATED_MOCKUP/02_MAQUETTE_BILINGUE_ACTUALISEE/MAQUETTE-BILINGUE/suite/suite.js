@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const q=new URLSearchParams(location.search),view=q.get('ecran')||'questions',lang=q.get('lang')==='en'?'en':'fr',format=q.get('format')||'t1',en=lang==='en',t=(fr,eng)=>en?eng:fr;
 const root=document.querySelector('#screen'),content=document.querySelector('#content'),back=document.querySelector('#back');root.dataset.view=view;document.documentElement.lang=lang;back.setAttribute('aria-label',t('Retour','Back'));if(view==='echec')back.hidden=true;
-function emit(action,extra={}){const accepted=root.dispatchEvent(new CustomEvent('vitrine:suite-action',{bubbles:true,cancelable:true,detail:{screen:view,action,format,language:lang,...extra}}));if(accepted&&window.top===window&&view==='echec'&&action==='retry')location.href='../pays/?lang='+lang;return accepted}
+function emit(action,extra={}){const accepted=root.dispatchEvent(new CustomEvent('vitrine:suite-action',{bubbles:true,cancelable:true,detail:{screen:view,action,format,language:lang,...extra}}));if(accepted&&window.top===window&&view==='echec'&&action==='retry')location.href='../pass/?lang='+lang;return accepted}
 const button=(text,action,ghost=false)=>`<button type="button" class="btn${ghost?' ghost':''}" data-action="${action}">${text}</button>`;
 const hero=(symbol,title,sub)=>`<div class="hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48">${symbol==='!'?'<circle cx="24" cy="24" r="19"/><path d="M24 13v14m0 7v1"/>':'<path d="M24 5l4 13 13 6-13 5-4 14-5-14-13-5 13-6z"/>'}</svg></div><h1>${title}</h1><p class="intro">${sub}</p>`;
 if(view==='questions'&&Object.prototype.hasOwnProperty.call(window.vitrineQuestionsV10,format)){

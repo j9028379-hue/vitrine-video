@@ -108,8 +108,8 @@
     "camera_gate": {
       "approved_sequence": "Commencer à filmer -> Parle fort -> confirmation utilisateur -> CameraX pour S1-S4.",
       "current_webview_path": "vitrine:scene-action start-filming navigates to parle-fort; avant-tournage action start emits camera.open via android-v17-bridge.js requestCapture.",
-      "current_native_gap": "MainActivity.processHostCameraRequest validates requestId, creationId, scene order and active request, but does not validate prior s-film-intro/Parle fort confirmation or one-use proof. Legacy VitrineJsBridge.openSceneCamera is a bypass candidate.",
-      "design_target_only": "One-use native capability/nonce bound to creationId + scene + requestId + expiry, issued only after Parle fort confirmation; consume on CameraX entry; reject legacy direct open; retry must obtain a fresh capability; restore never restores a consumed capability.",
+      "current_native_gap": "None for Parle fort: no gate is expected. Request, creation and scene order checks remain.",
+      "design_target_only": "Direct CameraX opening after standard CAMERA and RECORD_AUDIO permissions.",
       "implementation_status": "NOT_IMPLEMENTED_IN_THIS_MAPPING"
     },
     "output_phase_contract": "See 10_OUTPUT_CREDITS_PASS_SHARE_SAVE.json and 20_SAVE_SHARE_TWO_PHASE_SEQUENCE.mmd.",
@@ -10430,7 +10430,7 @@
           "source_trigger_found": true,
           "verified_trigger": "#film-intro-start",
           "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
-          "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+          "as_built_behavior": "The start button requests CameraX directly. Parle fort is a visual instruction only; no gate is expected.",
           "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
           "declared_destination_matches": false
         },
@@ -11412,7 +11412,7 @@
           "source_trigger_found": true,
           "verified_trigger": "#film-intro-start",
           "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
-          "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+          "as_built_behavior": "The start button requests CameraX directly. Parle fort is a visual instruction only; no gate is expected.",
           "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
           "declared_destination_matches": false
         },

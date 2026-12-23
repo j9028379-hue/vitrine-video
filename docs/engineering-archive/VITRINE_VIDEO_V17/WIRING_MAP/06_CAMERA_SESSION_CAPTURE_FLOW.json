@@ -8,7 +8,7 @@
     "S4"
   ],
   "camera": "CameraX native only; never browser getUserMedia",
-  "parle_fort_rule": "After Commencer à filmer and immediately before every native CameraX scene launch; never skip or misplace.",
+  "parle_fort_rule": "Visual instruction shown after Commencer à filmer; its button opens CameraX directly. No sensor and no gate.",
   "native_entrypoints": [
     {
       "symbol": "MainActivity.processHostCameraRequest",
@@ -19,7 +19,7 @@
     {
       "symbol": "VitrineJsBridge.openSceneCamera(sceneIndex)",
       "source": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
-      "guard": "Posts openSceneCamera directly; no Parle fort gate visible.",
+      "guard": "Posts openSceneCamera directly; standard permissions only.",
       "finding": "Legacy direct bridge entrypoint increases bypass exposure."
     },
     {
@@ -143,7 +143,7 @@
     {
       "evidence_id": "EV004",
       "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-      "role": "camera.open/render.prepare request sequence; no native Parle fort guard"
+      "role": "camera.open/render.prepare request sequence"
     }
   ]
 }

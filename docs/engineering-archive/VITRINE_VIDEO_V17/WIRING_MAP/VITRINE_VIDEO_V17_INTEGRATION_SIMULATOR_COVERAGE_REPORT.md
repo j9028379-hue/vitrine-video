@@ -1,116 +1,90 @@
 # Rapport de couverture : simulateur d'intégration VITRINE VIDÉO V1.7
 
-Date : 2026-12-23. Travail documentaire et visuel uniquement.
+Date : 2026-12-23. Version 2, après les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 8250354 octets.
-- SHA-256 : `751a3e9531bfa1aa5126c02aa8438f087934da16bf258be30ade4116a7d3a1ac`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44001474 octets, utilisable hors ligne.
+- SHA-256 : `ac26eed487f939327a605fbfc9bf94bbc2d999884c1e36f3c84059cffc5fafd8`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Code Android, assets, moteurs, workflows, maquette et sept livrables sources : **non modifiés**.
+- Pont unique, maquette et produit, SHA-256 : `ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
-« Représenté » veut dire visible et consultable dans le simulateur. Cela ne veut jamais dire que la fonction marche sur Android.
+« Représenté » veut dire visible dans le simulateur. Cela ne veut jamais dire que la fonction marche sur Android.
 
-## 1. Intégralement représenté
+## 1. Représenté
 
-| Élément | Attendu | Présent |
-|---|---:|---:|
-| Écrans de la maquette | 30 | 30 |
-| Lignes de contrôle du CSV, une par une | 160 | 160 |
-| dont NON_PROUVE / A_CORRIGER / BLOQUANT_APK | 137 / 17 / 6 | 137 / 17 / 6 |
-| Paquets de gabarits | 11 | 11 |
-| Cibles | 20 | 20 |
-| Identifiants d'exécution | 19 | 19 |
-| Variantes statiques (20 × 12, empreintes distinctes par cible) | 240 | 240 |
-| Titres de musique (`stableTrackId`) | 30 | 30 |
-| Versions audio | 31 | 31 |
-| Transitions analysées | 71 | 71 |
-| Codes d'erreur | 65 | 65 |
-| Situations d'erreur exigées | 30 | 30 |
-| Travaux du backlog | 15 | 15 |
-| Décisions et écarts OD | 20 | 20 |
+| Élément | Présent |
+|---|---:|
+| Écrans de la maquette, vraies pages HTML rejouées | 29 |
+| Lignes de contrôle du CSV | 156 |
+| dont NON_PROUVE / A_CORRIGER / BLOQUANT_APK | 138 / 13 / 5 |
+| Boutons « Écouter » recensés, français et anglais | 70, soit 140 lectures |
+| Paquets / cibles / variantes statiques | 11 / 20 / 240 |
+| Titres de musique / versions audio | 30 / 31 |
+| Transitions analysées | 71 |
+| Situations de reprise / codes internes | 30 / 65 |
+| Travaux du backlog / décisions OD | 15 / 20 |
 
-Également complets :
+## 2. Les corrections demandées
 
-- Page d'accueil « Voir les câbles » : 17 blocs, 20 câbles et le câble du bouton touché, 25 étapes au plus par vidéo. Elle résume le schéma détaillé et ne le remplace pas. « Vision finale » montre la cible, « Aujourd'hui » montre le statut de chaque câble.
-- Arbre « Les branches » : les 17 vidéos que le commerçant peut choisir, trois secteurs, un seul moteur.
-- Schéma général : 45 blocs et 56 liaisons, chacun rattaché à une source.
-- Parcours français et anglais séparés, avec leur propre état.
-- Crédits et Pass : 3 crédits, Express à 500 FCFA, Pro à 3 000 FCFA, et les deux causes `FREE_CREDITS_EXHAUSTED` et `PAID_PASS_EXPIRED`.
-- Sept scénarios d'enregistrement et de partage, dix scénarios de reprise.
-- Un encadré « Fonctionnement final attendu » à la fin de chaque section.
-
-## 2. Partiellement représenté
-
-| Élément | Ce qui manque et pourquoi |
+| Demande | État |
 |---|---|
-| Caméra CameraX, enregistrement et partage Android | Dessinés comme schémas : la maquette ne contient pas de capture de ces écrans natifs. |
-| Voix, musiques et vidéos d'exemple | Référencées par leur fichier, mais non jouées et non incluses. |
-| Animations de la maquette | Les écrans sont des captures fixes de 390 pixels de large, faites dans un navigateur. Les symboles « あ » et « ⛶ » y utilisent une police de remplacement. |
-| Écran `s-splash` | Même visuel que l'écran de langue : c'est la route déclarée. Aucune ligne CSV pour `s-splash` ni `s-loading`. |
-| Textes incrustés de COMMERCE-T2 et BEAUTE-T1-ADAPTE | Leur fichier de montage ne liste pas de calques séparés. |
-| Réglages bruts des paquets longs | Extrait des 9 000 premiers caractères ; scènes, plans, effets et calques restent complets. |
-| Effets et 240 variantes | Montrés par chronologie, paramètres et empreintes. Aucun rendu vidéo. |
-| 33 contrôles du CSV | Non repérés comme contrôles nommés dans la maquette rendue : lecture, avance, recul et curseur des lecteurs audio de `s-intro`, des trois présentations, de `s-montre`, `s-abonnement` et `s-abo-choix`, plus `[data-beauty-audio-format]`. Lignes conservées, position non affichée. |
-| 80 contrôles du CSV | Présents dans la maquette sous un autre identifiant que celui du CSV. |
-| 15 contrôles historiques | Conservés et visibles, jamais présentés comme actifs. |
+| Ancien écran « Fin d'abonnement » | Supprimé du CSV, du contrat et du simulateur. Seul l'écran `renouvellement/` de la maquette reste. |
+| Voix off | Chaque bouton « Écouter » de la maquette joue son propre fichier. Une page les réunit toutes. |
+| Scènes 1 à 4 | Guide avec sa voix, caméra, puis prévisualisation avec tous ses boutons après chaque prise. |
+| Montage | Le cercle de la maquette compte de 1 à 100 %, puis le résultat s'ouvre. |
+| Crédits | Premier partage ou enregistrement réussi : 1 crédit. L'autre bouton est ensuite gratuit. Partage fermé : rien. |
+| Bandeau de démonstration dans l'écran du commerçant | Retiré. |
+| Bouton temporaire « Fin d'abonnement » | Visible hors de l'écran du commerçant dès qu'un Pass est actif. |
+| « Parle fort » | Consigne visuelle seulement. La caméra s'ouvre directement. |
+| « Continuité & reprise » | Remplace « En cas d'erreur » partout. |
+| Retour | Un seul gestionnaire dans le pont. Résultat vers secteurs, tout conservé. |
+| Boucles | Une boucle indépendante de 12 montages par modèle, en commençant par la version originale. |
+| Champs obligatoires | Maquette et page du produit corrigées. Voir la réserve en section 3. |
+| Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
+| « Recommencer gratuitement » | Une seule destination : la même vidéo conservée. |
+| Achat non confirmé | « Réessayer » ouvre directement les offres. |
+| Offre Boutique | Supprimée de tous les documents de WIRING_MAP. |
+| Pont | Un seul fichier, identique dans la maquette et le produit. |
 
-## 3. Non prouvé
+## 3. Non terminé ou non prouvé
 
-1. Tout le fonctionnement sur appareil : aucune exécution Android n'est attestée ici.
-2. Blocage natif de la caméra avant « Parle fort » (APK-001).
-3. Écran de renouvellement dans le produit (APK-002) : présent dans la maquette, absent du produit.
-4. Quatre prises, rendu Media3, contrôle du MP4 et reprise après fermeture (APK-004, 005, 011).
-5. Rotation musicale, PCM et mixage à l'exécution (APK-006). Le mixage n'est pas approuvé (OD-018).
-6. Rendu réel des 20 cibles, dont les neuf alias Beauté et Coiffure, et des 240 variantes.
-7. Les 65 messages d'erreur en français et en anglais : aucun texte approuvé.
-8. Contrôle des 30 images par seconde et des 900 images : prévu par les plans, non vérifié par le `PostRenderVerifier` lu.
-9. Cas « six vidéos Express utilisées avant 24 h » : aucun écran ni aucune cause définis.
-10. Chemin exact pour rouvrir une vidéo conservée après un retour aux secteurs : non défini. Le simulateur a un bouton dédié, signalé comme tel.
-11. Paiement réel et autorisation distante : HORS_PERIMETRE_PHASE_1.
+1. **Paquets ZIP** : BEAUTE-T1, T2, T4, COMMERCE-T3, T4 et RESTAURATION-T1, T2, T3 indiquent encore « facultatif » pour une question. Les modifier change leurs empreintes, contrôlées par la chaîne de compilation. Travail inscrit dans APK-007. La page exige déjà toutes les réponses.
+2. **Beauté T1** : la maquette demande la prestation, absente du paquet.
+3. **Écran de renouvellement** : absent du produit (APK-002). Le pont l'appelle déjà : il faut copier la page avant toute compilation.
+4. **Retour Android** : `MainActivity.kt` ne fait rien pendant le montage et peut encore quitter l'application (APK-003). Le code Kotlin n'a pas été modifié.
+5. **Relance du montage en arrière-plan**, reprise après fermeture et écran bord à bord : exigences inscrites, non réalisées (APK-005, 011, 013).
+6. Exécution sur appareil, quatre prises CameraX, rendu Media3, contrôle du MP4.
+7. Rendu réel des 20 cibles, des neuf alias Beauté et des 240 variantes.
+8. Mixage audio (OD-018).
+9. Paiement réel et autorisation distante : hors de la phase 1.
+10. **Manifeste `SHA256SUMS.txt` de la maquette** : non modifié. Il ne correspond plus aux quatre fichiers corrigés.
+11. **`tools/validate_wiring_map.py`** s'arrête sur `NATIVE-CAMERA-BACK:payload`. La même erreur existe sur la version d'avant ces corrections ; les contrôles suivants du script ne sont donc pas prouvés.
 
-## 4. Contradictions laissées visibles
+## 4. Ce qui est simulé
 
-La section « Preuves et écarts » en liste 20. Les principales :
+- La caméra, l'autorisation et la liste de partage sont redessinées : ce sont des écrans Android absents de la maquette.
+- L'image de la caméra est la vidéo d'exemple de la scène. Rien n'est filmé.
+- La vidéo finale est la suite des quatre exemples, sans musique ni effet. Ce n'est pas un montage Media3.
+- Les voix et vidéos sont compressées pour tenir dans un seul fichier.
+- Quand la même vidéo est déjà partagée ou enregistrée, le simulateur écrit « Gratuitement » sous l'autre bouton.
+- La fenêtre « Simulation de paiement » vient de la maquette elle-même.
+- 33 contrôles du CSV ne sont pas repérés dans la maquette et 80 y portent un autre identifiant. 11 contrôles historiques restent tracés, jamais actifs.
 
-- **Beauté T1** : la maquette demande la prestation, absente du paquet. Ses données marquent la ville et le contact facultatifs, le paquet les exige.
-- **Champs facultatifs** : la page HTML bloque pourtant tous les champs vides.
-- **Retour depuis le résultat** : la règle demande les secteurs avec tout conservé ; le code actuel ne l'applique pas (OD-007).
-- **« Recommencer gratuitement »** depuis l'abonnement : secteurs dans le CSV, même vidéo dans le diagramme.
-- **« Parle fort »** : une fois avant la scène 1 dans le diagramme, avant les quatre scènes dans APK-001.
-- **Droits** : le code débite avant la fin de l'enregistrement ou du partage et exige Internet, contrairement à la phase 1.
-- **Offre « Boutique »** : citée par un diagramme, exclue de la liste approuvée (OD-014).
+## 5. Contrôles réalisés
 
-### Choix faits par la simulation quand les sources divergent
-
-| Sujet | Choix, signalé dans le journal ou les écarts |
-|---|---|
-| Retour depuis l'aperçu | Formats du secteur réellement choisi, et non toujours Commerce. |
-| « Recommencer gratuitement » | Même vidéo, comme le diagramme. |
-| Après une activation non confirmée | Offres, comme le CSV. |
-| Champs obligatoires | Règle du paquet. Toutes les réponses sont exigées si le paquet ne précise rien. |
-| « Parle fort » | Avant chacune des quatre scènes. |
-
-Ces choix ne tranchent pas les décisions ouvertes.
-
-## 5. Contrôles réalisés sur le fichier HTML
-
-Navigateur Chromium, hors ligne, tailles 1440 × 900 et 390 × 844 avec écran tactile simulé. **Le fichier n'a pas été ouvert sur un téléphone Android réel.**
+Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucun téléphone Android réel.**
 
 | Contrôle | Résultat |
 |---|---|
-| Ouverture des onze sections sur les deux tailles | Aucune erreur, aucune requête réseau, aucun débordement de page |
-| Contrôles automatiques d'interaction, en taille ordinateur | 136 sur 136 |
-| Parcours complets jusqu'au premier enregistrement | 34 sur 34 : 17 choix de vidéo en français, 17 en anglais |
-| Vue des câbles | 25 étapes suivies en touchant le téléphone, 37 détails de blocs et câbles ouverts, 17 branches allumées |
-| Passage par « Parle fort » | 4 fois par parcours |
-| Pannes dans le parcours | 8 sur 8 : même création poursuivie, un seul débit |
-| Épuisement, Pass, expiration, renouvellement | Même `videoId` conservé |
-| Rotation | Curseur inchangé après échec, version 2 du titre 17 utilisée en secours, cycle complet, cibles indépendantes |
-| Détail des 160 lignes, 30 écrans, 71 transitions, 45 blocs, 56 liaisons | Tous ouverts sans donnée manquante |
-| Toucher sur la taille téléphone | Schéma, fermeture du détail, navigation et bouton d'écran vérifiés |
+| Ouverture des douze sections, deux tailles | Aucune erreur, aucun débordement |
+| 29 écrans, deux langues | Aucune image manquante, aucun débordement |
+| Contrôles d'interaction | 69 sur 69 |
+| dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |
+| Fichiers de voix lisibles | 140 sur 140 |
+| Tests du pont `tools/test_v17_*.js` (phase1, phase2, remediation, visibility) | 4 sur 4 |
 
-Ces contrôles valident le simulateur, pas l'application Android.
+Ces contrôles valident le simulateur et le pont dans un navigateur simulé, pas l'application Android.
 
 ## 6. Étape suivante
 

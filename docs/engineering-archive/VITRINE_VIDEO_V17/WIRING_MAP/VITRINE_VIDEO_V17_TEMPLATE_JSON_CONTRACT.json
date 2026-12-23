@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "NORMATIVE",
   "authority": "validated V1.7 mockup + founder directive; generic engine executes JSON and does not invent creative data",
   "physical_package_count": 11,
@@ -38,6 +38,12 @@
           "salon": true,
           "ville": true,
           "contact": true,
+          "prix": true
+        },
+        "package_file_flags_as_built": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
           "prix": false
         }
       }
@@ -69,6 +75,12 @@
           "prix"
         ],
         "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": true
+        },
+        "package_file_flags_as_built": {
           "salon": true,
           "ville": true,
           "contact": true,
@@ -106,6 +118,12 @@
           "salon": true,
           "ville": true,
           "contact": true,
+          "prix": true
+        },
+        "package_file_flags_as_built": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
           "prix": false
         }
       }
@@ -125,17 +143,33 @@
       "form": {
         "path": "templates/commerce/commerce-t1/form/questions.json",
         "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
-        "question_count": 0,
-        "keys": [],
-        "required_flags": {}
-      }
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "accroche",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "accroche": true,
+          "quartier": true,
+          "whatsapp": true
+        },
+        "package_file_flags_as_built": {}
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt"
     },
     {
       "package_file": "COMMERCE-T2-1.0.0.zip",
       "package_id": "COMMERCE-T2-1.0.0.zip",
       "template_id": "COMMERCE-T2",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T2",
       "scene_ids": [
         "S1",
         "S2",
@@ -155,6 +189,14 @@
           "whatsapp"
         ],
         "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "accroche": true,
+          "quartier": true,
+          "whatsapp": true
+        },
+        "package_file_flags_as_built": {
           "nom": null,
           "produit": null,
           "prix": null,
@@ -162,14 +204,15 @@
           "quartier": null,
           "whatsapp": null
         }
-      }
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt"
     },
     {
       "package_file": "COMMERCE-T3-1.0.0.zip",
       "package_id": "COMMERCE-T3-1.0.0.zip",
       "template_id": "COMMERCE-T3",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T3",
       "scene_ids": [
         "S1",
         "S2",
@@ -191,19 +234,28 @@
         "required_flags": {
           "nom": true,
           "produit": true,
+          "prix": true,
+          "demonstration": true,
+          "quartier": true,
+          "whatsapp": true
+        },
+        "package_file_flags_as_built": {
+          "nom": true,
+          "produit": true,
           "prix": false,
           "demonstration": true,
           "quartier": true,
           "whatsapp": true
         }
-      }
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt"
     },
     {
       "package_file": "COMMERCE-T4-1.0.0.zip",
       "package_id": "COMMERCE-T4-1.0.0.zip",
       "template_id": "COMMERCE-T4",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T4",
       "scene_ids": [
         "S1",
         "S2",
@@ -228,11 +280,21 @@
           "produit": true,
           "habituel": true,
           "promo": true,
+          "fin": true,
+          "localisation": true,
+          "whatsapp": true
+        },
+        "package_file_flags_as_built": {
+          "commerce": true,
+          "produit": true,
+          "habituel": true,
+          "promo": true,
           "fin": false,
           "localisation": true,
           "whatsapp": true
         }
-      }
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt"
     },
     {
       "package_file": "RESTAURATION-T1-1.0.0.zip",
@@ -259,6 +321,14 @@
           "accroche"
         ],
         "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": true
+        },
+        "package_file_flags_as_built": {
           "nom": true,
           "produit": true,
           "prix": true,
@@ -298,6 +368,14 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true,
+          "accroche": true
+        },
+        "package_file_flags_as_built": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
           "accroche": false
         }
       }
@@ -332,6 +410,14 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true,
+          "accroche": true
+        },
+        "package_file_flags_as_built": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
           "accroche": false
         }
       }
@@ -361,6 +447,14 @@
           "quartier"
         ],
         "required_flags": {
+          "nom": true,
+          "offre": true,
+          "contenu": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true
+        },
+        "package_file_flags_as_built": {
           "nom": true,
           "offre": true,
           "contenu": true,
@@ -465,27 +559,14 @@
     "required": [
       "salon",
       "ville",
-      "contact"
-    ],
-    "optional": [
+      "contact",
       "prix"
     ],
-    "specialty_rule": "specialty is target context, not a fifth question"
+    "optional": [],
+    "specialty_rule": "specialty is target context, not a fifth question",
+    "open_point": "The Beauté T1 mockup also asks for the service; the physical package has no such key. To reconcile in APK-007."
   },
-  "known_optional_fields": [
-    {
-      "target_family": "Commerce T3",
-      "field": "prix"
-    },
-    {
-      "target_family": "Commerce T4",
-      "field": "fin"
-    },
-    {
-      "target_family": "Beauté",
-      "field": "prix"
-    }
-  ],
+  "known_optional_fields": [],
   "validation_order": [
     "resolve target/package",
     "load schema and resources",
@@ -500,7 +581,8 @@
   "prohibitions": [
     "Do not synthesize answers, packages, donor content, hidden values or fallback languages.",
     "Do not make a generic parent target selectable when runtime IDs expose aliases only.",
-    "Do not encode template-specific fields in a shared UI branch."
+    "Do not encode template-specific fields in a shared UI branch.",
+    "Never replace the selected template silently; a template change needs the merchant’s explicit confirmation."
   ],
   "source_evidence": [
     "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt",
@@ -511,5 +593,22 @@
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt",
     "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js"
-  ]
+  ],
+  "required_policy": {
+    "rule": "ALL_DISPLAYED_QUESTIONS_REQUIRED",
+    "authority": "founder decision 2026-12-23",
+    "applied_in": [
+      "mockup suite/questions-v10.js",
+      "product suite/questions-v10.js"
+    ],
+    "remaining": "Embedded form/questions.json flags inside the ZIP packages are unchanged: editing them changes the pinned package hashes and belongs to APK-007. The form blocks empty answers before the package is reached."
+  },
+  "montage_loop": {
+    "scope": "one independent loop per target template and per montage JSON; never a shared loop",
+    "positions": 12,
+    "first_position": "package native plan (original version)",
+    "order": "1, 2, 3 … 12, then 1",
+    "counter": "persisted per targetId; advances only after a verified MP4",
+    "retry": "keeps the same position"
+  }
 }

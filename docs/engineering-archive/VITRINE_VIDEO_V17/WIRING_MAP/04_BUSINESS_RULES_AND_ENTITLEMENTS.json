@@ -117,10 +117,6 @@
     "distinct_new_video": "May debit again",
     "express": "6 operations / 24 simulated hours",
     "pro": "30 days",
-    "boutique": {
-      "quota": "OPEN",
-      "reason": "No approved audited evidence; do not infer"
-    },
     "no_entitlement": "Preserve same result/videoId/creationId and present access boundary",
     "no_network_check_for_local_share_save": true,
     "pass_expiration": {

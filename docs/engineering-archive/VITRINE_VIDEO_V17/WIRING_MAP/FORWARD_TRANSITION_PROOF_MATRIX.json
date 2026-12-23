@@ -1313,7 +1313,7 @@
       "source_trigger_found": true,
       "verified_trigger": "#film-intro-start",
       "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
-      "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+      "as_built_behavior": "The start button requests CameraX directly. Parle fort is a visual instruction only; no gate is expected.",
       "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
       "declared_destination_matches": false
     },
@@ -2992,7 +2992,7 @@
     }
   ],
   "non_negotiable_invariants": [
-    "The normal capture journey is: scene guide -> Commencer à filmer -> Parle fort -> explicit user confirmation -> correlated camera.open -> CameraX. The native host currently does not enforce the preceding Parle fort confirmation.",
+    "The normal capture journey is: scene guide -> Commencer à filmer -> Parle fort -> its button -> correlated camera.open -> CameraX. Parle fort is a visual instruction only.",
     "Render succeeds through s-loading and a verified native render callback; there is no direct guide-to-result shortcut.",
     "Pass choice opens payer first; only a successful TEST_ONLY payment callback activates Express or Pro.",
     "The current shared result page is s-result irrespective of `mode`; s-result-express and s-result-pro are not separate active screens.",

@@ -46,7 +46,7 @@
       "server_security_contract": "separate future mission"
     },
     "output_commit": "Réservation puis commit après écriture vérifiée Save ou handoff OS Share; rollback si échec/annulation; idempotence videoId.",
-    "camera_gate": "Commencer à filmer -> Parle fort -> confirmation explicite -> CameraX S1-S4; garde native one-use à concevoir.",
+    "camera_gate": "Commencer à filmer -> consigne « Parle fort » -> CameraX direct S1-S4 ; permissions standard seulement.",
     "no_product_code_or_media_changes": true
   },
   "counts": {
@@ -192,14 +192,14 @@
   "primary_gaps": [
     "OD-001 — Le Pass payant expiré et l’épuisement des trois crédits gratuits doivent conserver des causes, écrans, textes et voix distincts. Le runtime utilise encore une expiration générique; les deux WAV payants existent mais ne sont pas câblés.",
     "OD-002/OD-003 — Save/Share Phase 1 est bloqué par le contrôle réseau et un débit est accepté trop tôt. Le contrat cible est une réservation puis un commit après Save vérifié ou handoff Share OS, rollback en cas d’échec/annulation et idempotence par videoId.",
-    "OD-004 — Le chemin Web affiche Parle fort avant CameraX, mais le host natif ne vérifie pas cette confirmation et un chemin legacy peut contourner l’instruction.",
+    "OD-004 — Clos par le fondateur : « Parle fort » est une consigne visuelle, sans contrôle natif.",
     "OD-006 — Les 17 états restaurables actuels sont distingués des 16 historiques; l’allowlist 14 du mandat n’a pas été retrouvée comme liste courante faisant autorité et la reprise process-death reste à valider.",
     "OD-007 — Décision fondateur : Android Back depuis le résultat doit-il quitter l’application ou revenir au secteur ?",
     "OD-009 — Deux références HTML pointent vers une destination unique manquante sommaire.html; aucune substitution n’est prouvée.",
     "OD-011 — 396 ressources sont associées; 35 fichiers historiques/alternatifs sont conservés sans consommateur V17 actuel prouvé. Inventaire SFX séparé non clôturé; aucune suppression autorisée.",
     "OD-012 — 655 fichiers sont réconciliés avec 654 entrées SHA256SUMS car le manifeste s’exclut lui-même; les 509 membres extraits correspondent. Le ZIP conteneur n’a pas été re-haché indépendamment.",
     "OD-013 — 65 conditions d’erreur; 49 diagnostics FR techniques trouvés et 16 non trouvés dans les sources inspectées. Aucune copie UX FR/EN n’est approuvée dans cette cartographie.",
-    "OD-014 — Pass Boutique : quota, durée et conditions non approuvés.",
+    "OD-014 — Clos par le fondateur : seulement Pass Express et Pass Pro.",
     "OD-016 — 8 workflows/17 jobs, cinq timeouts manquants, aucune règle de concurrence/cancellation trouvée et incohérence statique du gate build/package; aucun workflow lancé.",
     "OD-017/OD-018 — Assets audio et paramètres de mixage cartographiés, mais écoute humaine/device playback et seuils d’acceptation audio restent à valider.",
     "OD-019 — Responsive CSS et safe areas cartographiés; clavier, petits téléphones et CTA/insets n’ont pas été testés sur appareil."

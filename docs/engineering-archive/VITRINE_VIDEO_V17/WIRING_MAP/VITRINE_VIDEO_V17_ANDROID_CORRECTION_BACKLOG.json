@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_ANDROID_CORRECTION_BACKLOG",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "NORMATIVE_BACKLOG_NO_EXECUTION",
   "source_heads": {
     "product": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
@@ -11,17 +11,17 @@
     {
       "id": "APK-001",
       "priority": "P0",
-      "status": "BLOQUANT_APK",
-      "area": "CameraX / Parle fort",
-      "source": "mockup s-film-intro #film-intro-start -> s-capture #flow-start; CameraXSceneRecorder",
-      "required_change": "Issue one-use capability after Parle fort confirmation and reject every CameraX open without matching creationId, sceneId, requestId and preceding host confirmation. Remove/bound direct legacy entrypoints.",
+      "status": "NON_PROUVE",
+      "area": "CameraX, direct opening",
+      "source": "mockup s-film-intro #film-intro-start; CameraXSceneRecorder",
+      "required_change": "#film-intro-start opens CameraX directly after the standard CAMERA and RECORD_AUDIO permissions, for S1 to S4. « Parle fort » is a visual instruction only: no sensor, no volume check, no one-use capability. Keep requestId/creationId correlation. An interrupted take is discarded, the scene guide returns and previous takes stay.",
       "acceptance": [
-        "No camera launch before confirmation",
-        "S1-S4 each require the gate",
-        "duplicate/expired capability rejected",
-        "FR/EN error preserved"
+        "camera opens from #film-intro-start on every scene",
+        "permission dialog is the only step before the camera",
+        "no volume or voice check exists",
+        "interrupted take: same scene, other takes intact"
       ],
-      "proof": "device/runtime trace of guard and camera overlay"
+      "proof": "device trace of permission and camera opening for S1-S4"
     },
     {
       "id": "APK-002",
@@ -29,7 +29,7 @@
       "status": "BLOQUANT_APK",
       "area": "Renewal route",
       "source": "MAQUETTE-BILINGUE/renouvellement/index.html + app.js",
-      "required_change": "Add native bridge handling for vitrine:renouvellement-action. Expired Express/Pro opens this dedicated screen; Next goes country; restart and Back return to the same result/video context as specified.",
+      "required_change": "Copy renouvellement/ from the validated mockup into the product. The host emits paid_pass_expired (free credits exhausted stays free_credits_exhausted). The unified bridge already routes vitrine:renouvellement-action: Next -> country, restart and Back -> same video. The former « Fin d’abonnement » screen is removed.",
       "acceptance": [
         "FR and EN WAV selected correctly",
         "same creationId/videoId survives",
@@ -42,14 +42,16 @@
       "id": "APK-003",
       "priority": "P0",
       "status": "A_CORRIGER",
-      "area": "Android Back from result",
+      "area": "Android Back, one handler",
       "source": "founder directive fixed rule + resultat/index.html",
-      "required_change": "Make system Back/gesture from final result return to sector selection while preserving result and creation state.",
+      "required_change": "Remove RESULT_BACK_HANDLED/RENDERING blocking branches in MainActivity.handleOnBackPressed. System Back and the mockup Back button call the same bridge function handleBack(). Never show a blocking or impossible state: preview -> formats of the selected sector, montage -> scene 4 review (render continues), result -> sectors with everything preserved.",
       "acceptance": [
         "RETURN_TO_SECTOR deterministic",
         "no deletion",
         "no implicit new creation",
-        "state restored on return"
+        "state restored on return",
+        "same destination for system Back and mockup Back on every screen",
+        "Back during montage leaves the render running"
       ],
       "proof": "device back/gesture test with state assertions"
     },
@@ -103,7 +105,7 @@
       "status": "A_CORRIGER",
       "area": "Template JSON",
       "source": "TemplatePackageLoader/Registry + questions-v10.js",
-      "required_change": "Resolve target/package/form/capture/render/audio from versioned JSON; visible required fields only; hidden fields absent from payload.",
+      "required_change": "Resolve target/package/form/capture/render/audio from versioned JSON; visible required fields only; hidden fields absent from payload. All displayed questions are required (founder rule): align form/questions.json flags in the ZIP packages and their hashes, and reconcile the Beauté T1 service question with its package.",
       "acceptance": [
         "11 physical packages and 20 target mappings reconciled",
         "19 runtime IDs respected",
@@ -138,7 +140,8 @@
         "URI readable by chooser",
         "cancel/failure rollback",
         "no MP4 upload",
-        "operationId idempotent"
+        "operationId idempotent",
+        "debit only after ACTION_CHOOSER callback confirms a target"
       ],
       "proof": "device chooser callback trace"
     },
@@ -148,7 +151,7 @@
       "status": "A_CORRIGER",
       "area": "Credits and Pass state",
       "source": "s-result/s-abonnement/s-pays/s-abo-choix/s-payer/s-active/s-echec",
-      "required_change": "Keep three free credits distinct from paid entitlements; allow only Express 500 FCFA and Pro 3000 FCFA; activation phase 1 is local TEST_ONLY and never pretends to be real payment.",
+      "required_change": "Keep three free credits distinct from paid entitlements; allow only Express 500 FCFA and Pro 3000 FCFA; activation phase 1 is local TEST_ONLY and never pretends to be real payment. Unlimited preview, nothing counted. First successful Share OR Save of a videoId = 1 credit; the other button is then free for the same videoId. Express used up before 24 h (6 videos) follows the same renewal flow.",
       "acceptance": [
         "credit exhaustion takes subscription branch",
         "Express and Pro return to same result",
@@ -163,7 +166,7 @@
       "status": "BLOQUANT_APK",
       "area": "Session lifecycle",
       "source": "SessionLifecycleManager + checkpoint store",
-      "required_change": "Persist and restore creationId, target/package, language, answers, captures, render state, videoId and return context through lifecycle/process recreation.",
+      "required_change": "Persist and restore creationId, target/package, language, answers, captures, render state, videoId and return context through lifecycle/process recreation. Reopen the exact screen and scene. Missing answer or take returns to that field or scene.",
       "acceptance": [
         "render retry preserves data",
         "Back preserves result",
@@ -176,15 +179,15 @@
       "id": "APK-012",
       "priority": "P1",
       "status": "A_CORRIGER",
-      "area": "Bilingual errors",
-      "source": "all screen controls + error mapping",
-      "required_change": "Provide approved FR/EN copy for every native/media/render/entitlement/output error; no low-level fallback or language mixing.",
+      "area": "Continuity instead of error screens",
+      "source": "continuity_and_resume contract",
+      "required_change": "No blocking error screen and no technical text in the merchant journey. Retry in background with the same creationId, reservations and template. Technical codes stay in logs only.",
       "acceptance": [
-        "65 error classes mapped",
-        "retry/destination/preservation explicit",
-        "accessibility announcement present"
+        "no engine name, file path or diagnostic visible",
+        "background retry keeps answers, four takes and reservation",
+        "no silent template substitution"
       ],
-      "proof": "copy matrix and runtime error injection"
+      "proof": "FR/EN run with interruptions injected and screenshots"
     },
     {
       "id": "APK-013",
@@ -192,12 +195,13 @@
       "status": "A_CORRIGER",
       "area": "Visual and responsive parity",
       "source": "all archive HTML/CSS + screen rows",
-      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign.",
+      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign. Edge-to-edge with WindowInsets (status bar, gesture bar, keyboard); page background reaches the bottom, no white strip.",
       "acceptance": [
         "FR/EN screenshot comparison",
         "no clipped text/video/buttons",
         "touch targets >=44dp",
-        "renewal screen included"
+        "renewal screen included",
+        "no white strip at the bottom in gesture and 3-button navigation"
       ],
       "proof": "approved visual/device matrix"
     },
@@ -206,7 +210,7 @@
       "priority": "P1",
       "status": "A_CORRIGER",
       "area": "Legacy selector cleanup",
-      "source": "17 historical rows in control CSV",
+      "source": "11 historical rows in control CSV",
       "required_change": "Do not bind absent legacy selectors. Remove them from runtime mapping or replace only with the explicit current control/renewal route in a product mission.",
       "acceptance": [
         "no generic fallback binding",

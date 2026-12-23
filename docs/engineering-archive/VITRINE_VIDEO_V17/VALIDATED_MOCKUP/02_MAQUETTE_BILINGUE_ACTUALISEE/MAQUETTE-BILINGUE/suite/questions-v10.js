@@ -111,7 +111,7 @@ window.vitrineQuestionsV10 = {
       "en": "What is the price of this product?",
       "pfr": "12 000 FCFA",
       "pen": "12,000 FCFA",
-      "required": false
+      "required": true
     },
     {
       "id": "q-accroche",
@@ -173,11 +173,11 @@ window.vitrineQuestionsV10 = {
     },
     {
       "id": "q-fin",
-      "fr": "La promotion se termine quand ? (facultatif)",
-      "en": "When does the promotion end? (optional)",
+      "fr": "La promotion se termine quand ?",
+      "en": "When does the promotion end?",
       "pfr": "Le 30 novembre ou jusqu'à épuisement du stock",
       "pen": "November 30 or until stock runs out",
-      "required": false
+      "required": true
     },
     {
       "id": "q-quartier",
@@ -239,11 +239,11 @@ window.vitrineQuestionsV10 = {
     },
     {
       "id": "q-accroche",
-      "fr": "Que veux-tu dire aux clients ? (facultatif)",
-      "en": "What do you want to tell customers? (optional)",
+      "fr": "Que veux-tu dire aux clients ?",
+      "en": "What do you want to tell customers?",
       "pfr": "Le plat du jour est servi jusqu'à 14h !",
       "pen": "The daily special is served until 2pm!",
-      "required": false
+      "required": true
     }
   ],
   "r2": [
@@ -289,11 +289,11 @@ window.vitrineQuestionsV10 = {
     },
     {
       "id": "q-accroche",
-      "fr": "Que veux-tu dire aux clients ? (facultatif)",
-      "en": "What do you want to tell customers? (optional)",
+      "fr": "Que veux-tu dire aux clients ?",
+      "en": "What do you want to tell customers?",
       "pfr": "Le plat du jour est servi jusqu'à 14h !",
       "pen": "The daily special is served until 2pm!",
-      "required": false
+      "required": true
     }
   ],
   "r3": [
@@ -343,7 +343,7 @@ window.vitrineQuestionsV10 = {
       "en": "What makes this preparation special?",
       "pfr": "Préparé à la commande avec nos épices maison",
       "pen": "Made to order with our homemade spices",
-      "required": false
+      "required": true
     }
   ],
   "r4": [
@@ -421,9 +421,9 @@ window.vitrineQuestionsV10 = {
       "en": "Which city is your salon in?",
       "pfr": "Cotonou",
       "pen": "Cotonou",
-      "required": false,
-      "hint": "Facultatif.",
-      "hen": "Optional."
+      "required": true,
+      "hint": "Par exemple : Cotonou.",
+      "hen": "For example: Cotonou."
     },
     {
       "id": "q-whatsapp",
@@ -431,9 +431,9 @@ window.vitrineQuestionsV10 = {
       "en": "What is your WhatsApp or phone number?",
       "pfr": "+229 XX XX XX XX",
       "pen": "+229 XX XX XX XX",
-      "required": false,
-      "hint": "Facultatif. Indique seulement un numéro que les clients peuvent voir.",
-      "hen": "Optional. Only add a number customers can see."
+      "required": true,
+      "hint": "Indique seulement un numéro que les clients peuvent voir.",
+      "hen": "Only add a number customers can see."
     },
     {
       "id": "q-prix",
@@ -441,9 +441,9 @@ window.vitrineQuestionsV10 = {
       "en": "What price do you want to display for this service?",
       "pfr": "À partir de 2 500 FCFA",
       "pen": "From 2,500 FCFA",
-      "required": false,
-      "hint": "Facultatif. Le prix est affiché tel que saisi ; précise « À partir de » uniquement si nécessaire.",
-      "hen": "Optional. The price is shown as entered; only say “From” if needed."
+      "required": true,
+      "hint": "Le prix est affiché tel que saisi ; précise « À partir de » uniquement si nécessaire.",
+      "hen": "The price is shown as entered; only say “From” if needed."
     }
   ],
   "b2": [
@@ -480,7 +480,7 @@ window.vitrineQuestionsV10 = {
       "en": "From how much do your services cost?",
       "pfr": "Nos services commencent à partir de...",
       "pen": "Our services start from...",
-      "required": false
+      "required": true
     }
   ],
   "b4": [
@@ -517,7 +517,7 @@ window.vitrineQuestionsV10 = {
       "en": "From how much do your services cost?",
       "pfr": "Nos services commencent à partir de...",
       "pen": "Our services start from...",
-      "required": false
+      "required": true
     }
   ]
 };

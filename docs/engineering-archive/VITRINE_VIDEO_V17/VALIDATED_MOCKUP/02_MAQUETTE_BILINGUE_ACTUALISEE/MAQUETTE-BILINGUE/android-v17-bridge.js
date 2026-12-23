@@ -17,9 +17,7 @@
   const NATIVE_RESTORE_MARKER = 'vitrine-lot17-native-restore';
   const STATE_KEY = 'vitrine-lot17-state';
   const RESULT_KEY = 'vitrine-lot17-result';
-  // References returned by the native host only; not a store of video files or validation.
-  const CAPTURE_REFS_KEY = 'vitrine-lot17-capture-refs-v1';
-  const SELECTED_TEMPLATE_KEY = 'vitrine-lot17-native-template-v1';
+  const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -39,14 +37,14 @@
     's-lang', 's-intro', 's-sector', 's-specialty',
     's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
-    's-guide-intro', 's-film-intro', 's-capture', 's-result'
+    's-guide-intro', 's-film-intro', 's-capture', 's-loading', 's-result'
   ]);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
   let captureRecords = Object.create(null);
-  let pendingCaptureRecord = null;
   let renderState = {
     requestId: null,
+    creationId: null,
     renderStatus: 'pending',
     progress: null,
     videoId: null,
@@ -57,15 +55,29 @@
     errorMessage: null
   };
   let nativeProtocolRestored = false;
+  let nativeFormContract = null;
+  let lastFormVisibilityAudit = null;
 
   const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
   const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
+  const safeId = value => typeof value === 'string' && /^[A-Za-z0-9._:-]{1,256}$/.test(value);
+  const safeCreationId = value => typeof value === 'string' && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value);
   const absoluteMediaUri = value => {
     try {
       return typeof value === 'string' && ['http:', 'https:', 'blob:', 'content:'].includes(new URL(value).protocol);
     } catch (_) {
       return false;
     }
+  };
+  const creationMatches = value => {
+    if (value == null || value === '') return true;
+    return safeCreationId(value) && (!state.creationId || state.creationId === value);
+  };
+  const adoptCreationId = value => {
+    if (value == null || value === '') return true;
+    if (!safeCreationId(value) || (state.creationId && state.creationId !== value)) return false;
+    state.creationId = value;
+    return true;
   };
   const nextRequestId = kind => `lot17-${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   const protocolObject = value => {
@@ -95,6 +107,7 @@
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     return {
       requestId: nextRequestId('capture'),
+      creationId: state.creationId,
       sector: state.sector,
       format: state.format,
       specialty: state.specialty,
@@ -119,17 +132,13 @@
 
   function requestCaptureRetry(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
-    // Cancellation of an attempt is not a request to destroy an earlier accepted take.
-    if (pendingCaptureRecord && pendingCaptureRecord.scene === sceneNumber) pendingCaptureRecord = null;
-    persistCaptureRefs();
+    delete captureRecords[String(sceneNumber)];
     return requestCapture(sceneNumber);
   }
 
   function invalidateCapture(scene) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     delete captureRecords[String(sceneNumber)];
-    if (pendingCaptureRecord && pendingCaptureRecord.scene === sceneNumber) pendingCaptureRecord = null;
-    persistCaptureRefs();
     persistUiCheckpoint();
     return true;
   }
@@ -146,25 +155,19 @@
 
   function requestRender() {
     if (hostPending.render) return hostPending.render.requestId;
-    // Android invokes this after accepting scene four. A capture callback alone
-    // precedes review and must never be treated as merchant approval.
-    if (native()) {
-      if (!hasNative('isAllScenesValidated') || callNative('isAllScenesValidated') !== true ||
-          !hasNative('hasValidatedScene') || ![0, 1, 2, 3].every(i => callNative('hasValidatedScene', i) === true)) {
-        showStatus(state.language === 'en' ? 'Validate all four scenes first.' : 'Valide d’abord les quatre scènes.');
-        return null;
-      }
-      if (pendingCaptureRecord && pendingCaptureRecord.scene === 4) promotePendingCapture();
-    }
     const scenes = renderPayload();
     if (!scenes) {
-      showStatus(state.language === 'en' ? 'The four recorded scenes are not ready.' : 'Les quatre scènes filmées ne sont pas prêtes.');
+      // Une prise manque : ouvrir directement son guide, sans message bloquant.
+      const missing = [1, 2, 3, 4].find(scene => !captureRecords[scene] || !safeVideoId(captureRecords[scene].videoId)) || 1;
+      state.scene = missing - 1;
+      navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: missing });
       return null;
     }
     const requestId = nextRequestId('render');
     hostPending.render = { requestId };
     renderState = {
       requestId,
+      creationId: state.creationId,
       renderStatus: 'pending',
       progress: null,
       videoId: null,
@@ -174,14 +177,25 @@
       aspectRatio: null,
       errorMessage: null
     };
-    return emitHostRequest('render.prepare', {
+    persistPendingRender();
+    const request = emitHostRequest('render.prepare', {
       requestId,
+      creationId: state.creationId,
       format: state.format,
       sector: state.sector,
       specialty: state.specialty,
       scenes,
       language: state.language
     });
+    // The official s-loading document is the active WebView surface. The native
+    // host owns the real work; this deferred navigation lets a synchronous host
+    // rejection remain visible and prevents a ready callback from being hidden.
+    window.setTimeout(() => {
+      if (hasNative('handleHostRequest') && hostPending.render && hostPending.render.requestId === requestId) {
+        navigate('suite/index.html', { ecran: 'chargement', format: state.format });
+      }
+    }, 0);
+    return request;
   }
 
   function requestRenderRetry() {
@@ -197,16 +211,19 @@
     if (existing) return existing.requestId;
     const requestId = nextRequestId(action === 'share' ? 'share' : 'save');
     hostPending.actions[actionName] = { requestId, videoId, action };
-    return emitHostRequest(actionName, { requestId, videoId, language: state.language });
+    return emitHostRequest(actionName, { requestId, creationId: state.creationId, videoId, language: state.language });
   }
 
   function requestPayment(pass) {
     if (!['express', 'pro'].includes(pass)) return null;
     if (hostPending.payment) return hostPending.payment.requestId;
     const requestId = nextRequestId('payment');
-    hostPending.payment = { requestId, pass };
+    const returnVideoId = safeVideoId(renderState.videoId) ? renderState.videoId : null;
+    hostPending.payment = { requestId, pass, returnVideoId };
     return emitHostRequest('payment.request', {
       requestId,
+      creationId: state.creationId,
+      videoId: renderState.videoId,
       pass,
       country: state.country,
       language: state.language
@@ -232,7 +249,8 @@
   function receiveCapture(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !Number.isInteger(Number(input.scene)) ||
-        Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+        Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status) ||
+        !creationMatches(input.creationId)) return false;
     const scene = Number(input.scene);
     const pending = hostPending.capture;
     if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
@@ -243,25 +261,15 @@
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
     hostPending.capture = null;
     if (input.status === 'success') {
-      const record = {
+      if (!adoptCreationId(input.creationId)) return false;
+      captureRecords[String(scene)] = {
         requestId: input.requestId,
+        creationId: input.creationId || state.creationId,
         scene,
         videoId: input.videoId,
         videoUri: input.videoUri,
         posterUri: input.posterUri || null
       };
-      // The native implementation currently embeds its creation UUID in its
-      // opaque ID. Compare it only when both IDs match that native grammar; do
-      // not derive or manufacture IDs. Android still checks exact IDs on render.
-      const sessionOf = id => /^capture-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-S[1-4]-[0-9a-f]+$/i.exec(id)?.[1]?.toLowerCase();
-      const incomingSession = sessionOf(record.videoId);
-      const existing = Object.values(captureRecords).map(item => sessionOf(item.videoId)).filter(Boolean);
-      if (incomingSession && existing.some(id => id !== incomingSession)) captureRecords = Object.create(null);
-      // Android sends success before the review: preserve the previous accepted
-      // reference until the native acceptance transition has actually happened.
-      if (native()) pendingCaptureRecord = record;
-      else captureRecords[String(scene)] = record; // standalone host-test simulation
-      persistCaptureRefs();
       state.scene = scene - 1;
     }
     rememberTerminal(input.requestId, 'capture', input);
@@ -276,7 +284,8 @@
 
   function receiveRender(raw) {
     const input = protocolObject(raw);
-    if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus)) return false;
+    if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus) ||
+        !creationMatches(input.creationId)) return false;
     if (renderResponseIsDuplicate(input)) return true;
     const pending = hostPending.render;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'render', input);
@@ -288,8 +297,10 @@
     if (input.renderStatus === 'ready' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     renderState = {
       requestId: input.requestId,
+      creationId: input.creationId || state.creationId,
       renderStatus: input.renderStatus,
       progress: input.progress == null ? currentProgress : Number(input.progress),
       videoId: input.videoId || null,
@@ -302,25 +313,28 @@
     if (input.renderStatus === 'ready' || input.renderStatus === 'error') {
       hostPending.render = null;
       rememberTerminal(input.requestId, 'render', input);
+      if (input.renderStatus === 'ready') clearPendingRender();
+      else persistPendingRender();
+    } else {
+      persistPendingRender();
     }
+    syncLoadingSurface();
     if (input.renderStatus === 'ready') {
       // Ne pas effacer les références des prises ou les réponses à la fin
       // du montage. Leur conservation effective dépend aussi de l'hôte natif.
       showFinalResult({
         requestId: input.requestId,
+        creationId: input.creationId || state.creationId,
         videoId: input.videoId,
         videoUrl: input.videoUri,
         posterUri: input.posterUri,
         duration: input.duration,
         aspectRatio: input.aspectRatio
       });
-    } else if (pageName() === 'suite/index.html' && params.get('ecran') === 'chargement' && window.vitrineLoading) {
-      // Le pourcentage est une donnée du moteur corrélée à cette demande,
-      // jamais une estimation locale ni celui de la démonstration.
-      try { window.vitrineLoading.setProgress(renderState.progress); } catch (_) {}
-      if (input.renderStatus === 'error') showStatus(state.language === 'en'
-        ? 'Rendering failed. Your creation requires recovery.'
-        : 'Le montage a échoué. Ta création doit être récupérée.');
+    } else if (input.renderStatus === 'error') {
+      // La création, les réponses, les quatre prises et la réservation restent
+      // intactes. L'hôte Android relance en arrière-plan ; aucun écran d'erreur.
+      showStatus('render_error_preserved');
     } else if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setRenderResult === 'function') {
       try { window.vitrineResultat.setRenderResult(renderState); } catch (_) {}
     }
@@ -330,35 +344,44 @@
   function receiveAction(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
-        !['pending', 'success', 'error'].includes(input.status)) return false;
+        (input.operationId != null && !safeId(input.operationId)) ||
+        !['pending', 'success', 'error'].includes(input.status) || !creationMatches(input.creationId)) return false;
     const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
     if (!actionName) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.actions[actionName];
     if (!pending || pending.requestId !== input.requestId || pending.videoId !== input.videoId) {
       return completedResponse(input.requestId, 'action', input);
     }
     if (input.status === 'pending') {
       if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-        try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: 'pending' }); } catch (_) {}
+        try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: 'pending' }); } catch (_) {}
       }
       return true;
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
     if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-      try { window.vitrineResultat.setActionState({ action: pending.action, videoId: input.videoId, status: input.status }); } catch (_) {}
+      try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
     }
     return true;
   }
 
   function receivePayment(raw) {
     const input = protocolObject(raw);
-    if (!input || !safeRequestId(input.requestId) || !['success', 'error', 'cancelled'].includes(input.status)) return false;
+    if (!input || !safeRequestId(input.requestId) ||
+        (input.operationId != null && !safeId(input.operationId)) ||
+        !['success', 'error', 'cancelled'].includes(input.status) ||
+        !creationMatches(input.creationId)) return false;
+    if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.payment;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
     if (input.status === 'success') {
       hostPending.payment = null;
       rememberTerminal(input.requestId, 'payment', input);
+      if (pending.returnVideoId && pending.returnVideoId === renderState.videoId && hasStoredResult()) {
+        return navigate('resultat/index.html');
+      }
       return navigate('etapes/index.html', { ecran: pending.pass === 'pro' ? 'actif-pro' : 'actif-express' });
     }
     hostPending.payment = null;
@@ -366,9 +389,9 @@
     if (window.vitrinePass && typeof window.vitrinePass.setPaymentPending === 'function') {
       window.vitrinePass.setPaymentPending(false);
     }
-    // Annulation ou échec : pas d'activation, conserver le résultat et proposer
-    // le retour gratuit ou une nouvelle tentative depuis le choix du pays.
-    return navigate('suite/index.html', { ecran: 'echec' });
+    // Achat non confirmé : rien n'est activé et la vidéo reste conservée.
+    if (pageName() === 'pass/index.html') navigate('suite/index.html', { ecran: 'echec', format: state.format });
+    return true;
   }
 
   function nativeCaptureRetry(scene) {
@@ -396,36 +419,59 @@
       return fallback;
     }
   };
-  function validCaptureRef(item) {
-    return !!item && Number.isInteger(item.scene) && item.scene >= 1 && item.scene <= 4 &&
-      safeRequestId(item.requestId) && safeVideoId(item.videoId) && absoluteMediaUri(item.videoUri) &&
-      (item.posterUri == null || absoluteMediaUri(item.posterUri));
+  function persistPendingRender() {
+    if (!renderState.requestId || !safeRequestId(renderState.requestId) || !safeCreationId(renderState.creationId || state.creationId)) return;
+    writeJson(PENDING_RENDER_KEY, {
+      requestId: renderState.requestId,
+      creationId: renderState.creationId || state.creationId,
+      renderStatus: renderState.renderStatus,
+      progress: renderState.progress,
+      errorMessage: renderState.errorMessage || null
+    });
   }
-  function persistCaptureRefs() {
-    writeJson(CAPTURE_REFS_KEY, { version: 1, captures: Object.values(captureRecords), pending: pendingCaptureRecord });
+
+  function clearPendingRender() {
+    try { sessionStorage.removeItem(PENDING_RENDER_KEY); } catch (_) {}
   }
-  function loadCaptureRefs() {
-    const saved = readJson(CAPTURE_REFS_KEY, null);
-    if (!saved || saved.version !== 1 || !Array.isArray(saved.captures) || saved.captures.length > 4) return;
-    const refs = Object.create(null);
-    for (const record of saved.captures) {
-      if (!validCaptureRef(record) || refs[String(record.scene)]) return;
-      refs[String(record.scene)] = record;
-    }
-    if (saved.pending != null && !validCaptureRef(saved.pending)) return;
-    captureRecords = refs;
-    pendingCaptureRecord = saved.pending || null;
+
+  function syncLoadingSurface() {
+    if (pageName() !== 'suite/index.html' || !window.vitrineLoading || typeof window.vitrineLoading.setProgress !== 'function') return;
+    try {
+      if (renderState.renderStatus === 'rendering' && Number.isFinite(renderState.progress)) {
+        window.vitrineLoading.setProgress(renderState.progress);
+      } else if (renderState.renderStatus === 'pending') {
+        window.vitrineLoading.setProgress(null);
+      } else {
+        window.vitrineLoading.setProgress(null);
+      }
+    } catch (_) {}
   }
-  function promotePendingCapture() {
-    if (!pendingCaptureRecord) return;
-    captureRecords[String(pendingCaptureRecord.scene)] = pendingCaptureRecord;
-    pendingCaptureRecord = null;
-    persistCaptureRefs();
+
+  function hasStoredResult() {
+    const result = readJson(RESULT_KEY, {});
+    return safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl) &&
+      (result.creationId == null || safeCreationId(result.creationId));
   }
+
+  function continueToExistingResult() {
+    if (hasStoredResult()) return navigate('resultat/index.html');
+    return navigate('parcours/index.html', { ecran: 'secteurs' });
+  }
+
+  function startNewCreation() {
+    clearPendingRender();
+    try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
+    const nativeRestart = hasNative('startNewSessionFromUi');
+    callNative('startNewSessionFromUi');
+    // Android resets the official page through resetSessionToBlank; avoid racing
+    // that callback with a second browser navigation. Browser harnesses keep the
+    // existing visual route when no native host is present.
+    return nativeRestart ? true : navigate('parcours/index.html', { ecran: 'secteurs' });
+  }
+
   const langOf = value => value === 'en' ? 'en' : 'fr';
   const params = new URLSearchParams(location.search);
   const stored = readJson(STATE_KEY);
-  loadCaptureRefs();
   const state = {
     language: langOf(params.get('lang') || stored.language || 'fr'),
     sector: params.get('secteur') === 'restauration' ? 'restauration' :
@@ -434,9 +480,47 @@
     format: params.get('format') || stored.format || 't1',
     country: params.get('country') || stored.country || null,
     scene: Math.max(0, (Number(params.get('scene')) || Number(stored.scene) || 1) - 1),
+    creationId: safeCreationId(stored.creationId) ? stored.creationId : null,
     answers: stored.answers && typeof stored.answers === 'object' ? stored.answers : {},
+    offerOrigin: stored.offerOrigin === 'renouvellement' ? 'renouvellement' : 'abonnement',
     screenId: ''
   };
+  const storedResult = readJson(RESULT_KEY, {});
+  if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
+      (storedResult.creationId == null ||
+        (safeCreationId(storedResult.creationId) && (!state.creationId || state.creationId === storedResult.creationId)))) {
+    renderState = {
+      requestId: safeRequestId(storedResult.requestId) ? storedResult.requestId : null,
+      creationId: storedResult.creationId || state.creationId,
+      renderStatus: 'ready',
+      progress: 100,
+      videoId: storedResult.videoId,
+      videoUri: storedResult.videoUrl,
+      posterUri: storedResult.posterUri || null,
+      duration: Number.isFinite(Number(storedResult.duration)) ? Number(storedResult.duration) : null,
+      aspectRatio: storedResult.aspectRatio || null,
+      errorMessage: null
+    };
+  }
+  const storedPendingRender = readJson(PENDING_RENDER_KEY, {});
+  if (safeRequestId(storedPendingRender.requestId) && safeCreationId(storedPendingRender.creationId) &&
+      (!state.creationId || state.creationId === storedPendingRender.creationId) &&
+      ['pending', 'rendering', 'error'].includes(storedPendingRender.renderStatus)) {
+    renderState = {
+      requestId: storedPendingRender.requestId,
+      creationId: storedPendingRender.creationId,
+      renderStatus: storedPendingRender.renderStatus,
+      progress: Number.isFinite(Number(storedPendingRender.progress)) ? Number(storedPendingRender.progress) : null,
+      videoId: null,
+      videoUri: null,
+      posterUri: null,
+      duration: null,
+      aspectRatio: null,
+      errorMessage: typeof storedPendingRender.errorMessage === 'string' ? storedPendingRender.errorMessage : null
+    };
+    if (!state.creationId) state.creationId = storedPendingRender.creationId;
+    if (storedPendingRender.renderStatus !== 'error') hostPending.render = { requestId: storedPendingRender.requestId };
+  }
   let restoredCanonicalResponses = {};
   let restoredUi = {};
   let nativeRestoreComplete = sessionStorage.getItem(NATIVE_RESTORE_MARKER) === '1';
@@ -458,25 +542,17 @@
 
   function selectionFromTemplate(templateId) {
     const id = String(templateId || '');
-    // Legacy package IDs do not encode a specialty: it must come from the
-    // native checkpoint, never be guessed from the package name.
-    if (/^BEAUTE-T1-ADAPTE$/i.test(id)) return { sector: 'beaute', format: 'b1' };
-    if (/^BEAUTE-T2$/i.test(id)) return { sector: 'beaute', format: 'b2' };
-    const common = /^(COMMERCE|RESTAURATION)-T([1-5])$/i.exec(id);
-    if (common) {
-      const family = common[1].toUpperCase();
-      const suffix = common[2];
-      if (family === 'COMMERCE' && ['1', '2', '3', '4'].includes(suffix)) {
-        return { sector: 'commerce', format: `t${suffix}` };
-      }
-      if (family === 'RESTAURATION' && ['1', '2', '3', '5'].includes(suffix)) {
-        return { sector: 'restauration', format: suffix === '5' ? 'r4' : `r${suffix}` };
-      }
-      return {};
-    }
-    const beauty = /^BEAUTE-(COIFFEUR|COIFFEUSE|ESTHETICIENNE)-T([124])$/i.exec(id);
-    if (!beauty) return {};
-    return { sector: 'beaute', specialty: beauty[1].toLowerCase(), format: `b${beauty[2]}` };
+    const match = /^(COMMERCE|RESTAURATION|BEAUTE)-(.+)-T([1-5])$/i.exec(id);
+    if (!match) return {};
+    const family = match[1].toUpperCase();
+    const suffix = match[3];
+    if (family === 'COMMERCE') return { sector: 'commerce', format: `t${suffix}` };
+    if (family === 'RESTAURATION') return { sector: 'restauration', format: suffix === '5' ? 'r4' : `r${suffix}` };
+    return {
+      sector: 'beaute',
+      specialty: match[2].toLowerCase(),
+      format: suffix === '4' ? 'b4' : `b${suffix}`
+    };
   }
 
   function pageName() {
@@ -491,7 +567,7 @@
     if (page === 'etapes/index.html') {
       return ({ langue: 's-lang', accueil: 's-intro', abonnement: 's-abonnement',
         'actif-express': 's-active-express', 'actif-pro': 's-active-pro',
-        'hors-ligne': 's-no-network', expire: 's-expire' })[view] || 's-lang';
+        'hors-ligne': 's-no-network' })[view] || 's-lang';
     }
     if (page === 'parcours/index.html') {
       return ({ secteurs: 's-sector', specialites: 's-specialty', 'formats-beaute': 's-formats-beaute' })[view] || 's-sector';
@@ -505,11 +581,12 @@
     if (page === 'index.html' || page === '') return 's-montre';
     if (page === 'suite/index.html') return ({ questions: 's-questions', chargement: 's-loading', echec: 's-echec', demarrage: 's-loading' })[view] || 's-questions';
     if (page === 'avant-tournage/guide-intro.html') return 's-guide-intro';
+    if (page === 'renouvellement/index.html') return 's-renouvellement';
     if (page === 'avant-tournage/parle-fort.html') return 's-film-intro';
     if (page === 'scenes/guide.html') return 's-capture';
     if (page === 'previsualisation/vue.html') return 's-review';
     if (page === 'pays/index.html') return 's-pays';
-    if (page === 'pass/index.html') return 's-pass';
+    if (page === 'pass/index.html') return params.get('ecran') === 'payer' ? 's-payer' : 's-abo-choix';
     if (page === 'resultat/index.html') return 's-result';
     return 's-lang';
   }
@@ -541,12 +618,14 @@
   function persistState() {
     writeJson(STATE_KEY, {
       language: state.language,
+      creationId: state.creationId,
       sector: state.sector,
       specialty: state.specialty,
       format: state.format,
       country: state.country,
       scene: state.scene + 1,
       answers: state.answers,
+      offerOrigin: state.offerOrigin,
       screenId: state.screenId
     });
   }
@@ -561,9 +640,6 @@
   }
 
   function navigate(path, extra = {}) {
-    if (nativeRestoreComplete) {
-      try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
-    }
     persistState();
     const target = route(path, extra);
     if (location.href !== target) location.replace(target);
@@ -574,8 +650,167 @@
     }
   }
 
+  const FORM_INPUT_ALIASES = Object.freeze({
+    salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
+    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
+    demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
+    localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
+  });
+
+  function inputForContractKey(key) {
+    const expectedId = FORM_INPUT_ALIASES[key] || `q-${key}`;
+    const direct = document.getElementById(expectedId);
+    if (direct) return direct;
+    return Array.from(document.querySelectorAll('input, textarea, select')).find(input =>
+      input.dataset.contractKey === key || input.name === key || input.name === expectedId
+    ) || null;
+  }
+
+  function answerSnapshot(explicit) {
+    const answers = explicit && typeof explicit === 'object' ? { ...explicit } : {};
+    if (nativeFormContract && Array.isArray(nativeFormContract.questions)) {
+      nativeFormContract.questions.forEach(question => {
+        const input = inputForContractKey(question.key);
+        if (input && (Object.prototype.hasOwnProperty.call(answers, question.key) || explicit == null)) {
+          answers[question.key] = String(input.value || '').trim();
+        }
+      });
+    }
+    return answers;
+  }
+
+  function conditionMatches(condition, answers) {
+    const actual = String(answers[condition.key] == null ? '' : answers[condition.key]).trim();
+    const operator = String(condition.operator || 'non_blank').trim().toLowerCase().replace(/[ -]/g, '_');
+    const value = condition.value == null ? null : String(condition.value);
+    const values = Array.isArray(condition.values) && condition.values.length
+      ? condition.values.map(String)
+      : value == null ? [] : [value];
+    switch (operator) {
+      case 'non_blank': case 'not_blank': case 'present': case 'exists': case 'truthy': return actual.length > 0;
+      case 'blank': case 'is_blank': case 'empty': case 'falsy': case 'missing': return actual.length === 0;
+      case 'equals': case 'equal': case 'eq': case 'is': case '==': return value != null && actual === value;
+      case 'not_equals': case 'not_equal': case 'neq': case 'is_not': case '!=': return value != null && actual !== value;
+      case 'one_of': case 'in': case 'any_of': case 'contains_any': return values.length > 0 && values.includes(actual);
+      case 'not_one_of': case 'not_in': case 'none_of': return values.length > 0 && !values.includes(actual);
+      case 'contains': return value != null && actual.includes(value);
+      case 'not_contains': return value != null && !actual.includes(value);
+      default: return false;
+    }
+  }
+
+  function evaluateNativeFormVisibility(explicitAnswers) {
+    const contract = nativeFormContract;
+    if (!contract || !Array.isArray(contract.questions)) {
+      return { evaluated: false, questionVisibility: {}, groupVisibility: {}, requiredVisibleKeys: [] };
+    }
+    const answers = answerSnapshot(explicitAnswers == null ? null : explicitAnswers);
+    const groups = Array.isArray(contract.groups) ? contract.groups : [];
+    const groupVisibility = {};
+    groups.forEach(group => {
+      const conditions = Array.isArray(group.visibilityConditions) ? group.visibilityConditions : [];
+      groupVisibility[group.id] = conditions.every(condition => conditionMatches(condition, answers));
+    });
+    const questionVisibility = {};
+    const requiredVisibleKeys = [];
+    contract.questions.forEach(question => {
+      const groupVisible = question.groupId == null || groupVisibility[question.groupId] !== false;
+      const conditions = Array.isArray(question.visibilityConditions) ? question.visibilityConditions : [];
+      const visible = groupVisible && conditions.every(condition => conditionMatches(condition, answers));
+      questionVisibility[question.key] = visible;
+      const input = inputForContractKey(question.key);
+      const field = input && (input.closest('.field') || input.parentElement);
+      if (field) {
+        field.hidden = !visible;
+        field.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        field.dataset.visibilityEvaluated = visible ? 'visible' : 'hidden';
+      }
+      if (input) {
+        input.required = visible && question.required === true;
+        input.disabled = !visible;
+        input.dataset.contractRequired = question.required === true ? 'true' : 'false';
+      }
+      if (visible && question.required === true) requiredVisibleKeys.push(question.key);
+    });
+    const visibleQuestionKeys = Object.keys(questionVisibility).filter(key => questionVisibility[key]);
+    const visibleGroupIds = Object.keys(groupVisibility).filter(key => groupVisibility[key]);
+    lastFormVisibilityAudit = {
+      evaluated: true,
+      questionVisibility: { ...questionVisibility },
+      groupVisibility: { ...groupVisibility },
+      visibleQuestionKeys,
+      visibleGroupIds,
+      requiredVisibleKeys,
+      conditionCount: contract.questions.reduce((count, question) => count + (question.visibilityConditions || []).length, 0) +
+        groups.reduce((count, group) => count + (group.visibilityConditions || []).length, 0)
+    };
+    document.documentElement.dataset.vitrineFormVisibility = 'evaluated';
+    window.__vitrineFormVisibilityAudit = { ...lastFormVisibilityAudit };
+    return lastFormVisibilityAudit;
+  }
+
+  function validateNativeFormAnswers(explicitAnswers) {
+    const audit = evaluateNativeFormVisibility(explicitAnswers);
+    if (!audit.evaluated) return { ok: true, missing: [], audit };
+    const answers = answerSnapshot(explicitAnswers);
+    const missing = (nativeFormContract.questions || [])
+      .filter(question => audit.questionVisibility[question.key] && question.required === true &&
+        !String(answers[question.key] == null ? '' : answers[question.key]).trim())
+      .map(question => question.key);
+    if (missing.length) {
+      const input = inputForContractKey(missing[0]);
+      if (input) {
+        input.setCustomValidity(state.language === 'en' ? 'Please fill in this field.' : 'Ce champ est à remplir.');
+        input.reportValidity?.();
+      }
+    }
+    return { ok: missing.length === 0, missing, audit };
+  }
+
+  function applyNativeFormMetadata(raw) {
+    const contract = protocolObject(raw);
+    if (!contract || !Array.isArray(contract.questions)) return false;
+    nativeFormContract = contract;
+    contract.questions.forEach(question => {
+      const input = inputForContractKey(question.key);
+      if (!input) return;
+      const field = input.closest('.field') || input.parentElement;
+      if (field) {
+        field.dataset.formGroupId = question.groupId || '';
+        field.dataset.formGroupOrder = String(question.groupOrder ?? '');
+        field.dataset.displayPhase = question.displayPhase || 'main';
+        field.dataset.late = question.late ? 'true' : 'false';
+        field.dataset.visibilityConditions = JSON.stringify(question.visibilityConditions || []);
+        if (question.groupLabel) field.dataset.formGroupLabel = question.groupLabel;
+      }
+      input.required = question.required === true;
+      if (question.example) input.dataset.contractExample = question.example;
+      input.dataset.contractKey = question.key;
+    });
+    // Keep the approved layout intact but make the source-authored late block explicit in
+    // the DOM. Commerce T4's `fin` therefore remains the final group without inventing text.
+    const lateFields = contract.questions
+      .filter(question => question.late || ['late', 'end', 'final', 'last'].includes(String(question.displayPhase).toLowerCase()))
+      .map(question => inputForContractKey(question.key)?.closest('.field'))
+      .filter(Boolean);
+    const wrapper = document.querySelector('#s-questions .fields, #form .fields');
+    if (wrapper && lateFields.length) lateFields.forEach(field => wrapper.appendChild(field));
+    document.documentElement.dataset.vitrineFormContract = 'native-preserved';
+    evaluateNativeFormVisibility();
+    return true;
+  }
+
+  function requestNativeFormMetadata() {
+    if (!hasNative('getTemplateFormJson')) return;
+    window.setTimeout(() => applyNativeFormMetadata(callNative('getTemplateFormJson')), 0);
+  }
+
   function notifyScreen(next = screenForLocation()) {
     updateStateFromLocation();
+    if (next === 's-questions') {
+      nativeFormContract = null;
+      lastFormVisibilityAudit = null;
+    }
     state.screenId = next;
     document.documentElement.dataset.vitrineScreen = next;
     if (next === 's-intro') {
@@ -587,6 +822,7 @@
     persistState();
     callNative('setLanguage', state.language);
     callNative('onScreenChanged', next);
+    requestNativeFormMetadata();
     reportLoadedResources();
     scheduleTestBadge();
   }
@@ -594,7 +830,10 @@
   function collectRawAnswers() {
     const value = id => document.getElementById(id)?.value?.trim?.() || '';
     switch (state.format) {
-      case 'b1': return { salon: value('q-nom'), service: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+      case 'b1':
+        // Beauty T1 has exactly four merchant answers. The selected specialty is
+        // already persisted as parcours context and is never copied into answers.
+        return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 'b2':
       case 'b4': return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 't4': return { commerce: value('q-nom'), produit: value('q-produit'), habituel: value('q-prix'), promo: value('q-promo'), fin: value('q-fin'), localisation: value('q-quartier'), whatsapp: value('q-whatsapp') };
@@ -607,10 +846,8 @@
   }
 
   function persistQuestions() {
-    // Never infer blank responses from an unrelated document: in particular the
-    // native capture entry is also reachable from Parle fort, without a form.
-    if (screenForLocation() !== 's-questions' || !document.getElementById('q-nom')) return;
     const raw = collectRawAnswers();
+    evaluateNativeFormVisibility(raw);
     state.answers = raw;
     const serialized = JSON.stringify(raw);
     if (serialized !== state.__lastAnswers) {
@@ -627,6 +864,7 @@
     });
     return {
       screenId: state.screenId || screenForLocation(),
+      creationId: state.creationId,
       lang: state.language,
       language: state.language,
       sector: state.sector,
@@ -645,19 +883,10 @@
     callNative('saveUiCheckpoint', JSON.stringify(currentUiCheckpoint()));
   }
 
+  // Diagnostic interne uniquement : aucun message technique n'est affiché au
+  // commerçant. L'hôte et les tests lisent cet attribut.
   function showStatus(message) {
-    if (!message) return;
-    let box = document.getElementById('vitrine-lot17-native-status');
-    if (!box) {
-      box = document.createElement('p');
-      box.id = 'vitrine-lot17-native-status';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
-      box.style.cssText = 'margin:10px auto;padding:10px 14px;max-width:640px;border-radius:12px;background:#FFF4E6;color:#712700;font:600 13px/1.45 Arial,sans-serif;text-align:center;';
-      (document.querySelector('main') || document.body).prepend(box);
-    }
-    box.textContent = message;
-    box.hidden = false;
+    if (message) document.documentElement.dataset.vitrineDiagnostic = String(message);
   }
 
   function entitlementFrom(raw) {
@@ -667,7 +896,7 @@
     const label = state.language === 'en'
       ? `TEST ONLY · SIMULATION · ${Number.isFinite(credits) ? credits : 3} free export credits · no real payment`
       : `TEST UNIQUEMENT · SIMULATION · ${Number.isFinite(credits) ? credits : 3} crédits d’export gratuits · aucun paiement réel`;
-    if (!['s-abonnement', 's-pays', 's-pass', 's-active-express', 's-active-pro', 's-expire', 's-result'].includes(state.screenId)) return data;
+    if (!['s-abonnement', 's-pays', 's-abo-choix', 's-payer', 's-active-express', 's-active-pro', 's-renouvellement', 's-result'].includes(state.screenId)) return data;
     let badge = document.getElementById('vitrine-lot17-test-badge');
     if (!badge) {
       badge = document.createElement('div');
@@ -712,10 +941,8 @@
     if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) {
       return navigate('resultat/index.html');
     }
-    showStatus(state.language === 'en'
-      ? 'The previous video is unavailable. Please check your creation.'
-      : 'La vidéo précédente est indisponible. Vérifie ta création.');
-    document.getElementById('vitrine-lot17-native-status')?.scrollIntoView({block: 'nearest'});
+    // Pas encore de vidéo : reprendre au choix du secteur, sans écran bloquant.
+    return navigate('parcours/index.html', { ecran: 'secteurs' });
   }
   let pendingResultRestart = false;
 
@@ -730,12 +957,16 @@
       return 'HANDLED';
     }
     const current = state.screenId || screenForLocation();
-    // Le résultat ne propose pas de retour : consommer la demande côté pont.
-    // La gestion de l'hôte Android avant chargement du pont reste à vérifier.
-    if (['s-result','s-active-express','s-active-pro'].includes(current) || pageName() === 'resultat/index.html') return 'HANDLED';
-    // La présentation des offres est ouverte depuis la vidéo : le retour
-    // restaure cette même vidéo, jamais une nouvelle création / secteur.
-    if (current === 's-abonnement') { returnToExistingResult(); return 'HANDLED'; }
+    // Résultat : retour aux secteurs. Création, vidéo, réponses et prises restent.
+    if (current === 's-result' || pageName() === 'resultat/index.html') {
+      navigate('parcours/index.html', { ecran: 'secteurs' });
+      return 'HANDLED';
+    }
+    // Abonnement, renouvellement et activation : retour à la même vidéo.
+    if (['s-abonnement', 's-renouvellement', 's-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) {
+      returnToExistingResult();
+      return 'HANDLED';
+    }
     if (current === 's-questions') persistQuestions();
     const common = { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined };
     const back = {
@@ -756,18 +987,16 @@
       's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
       's-capture': state.scene === 0
         ? ['avant-tournage/guide-intro.html', { ...common, scene: 1 }]
-        : ['scenes/guide.html', { ...common, scene: state.scene }],
+        : ['previsualisation/vue.html', { ...common, scene: state.scene }],
       's-review': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
-      's-pays': ['etapes/index.html', { ecran: 'abonnement' }],
-      's-pass': ['pays/index.html', {}],
-      's-no-network': ['resultat/index.html', {}],
-      's-expire': ['etapes/index.html', { ecran: 'abonnement' }],
-      's-echec': ['pass/index.html', { country: state.country }],
+      // Le montage continue en arrière-plan ; le retour montre la scène 4 gardée.
+      's-loading': ['previsualisation/vue.html', { ...common, scene: 4 }],
+      's-pays': state.offerOrigin === 'renouvellement'
+        ? ['renouvellement/index.html', {}]
+        : ['etapes/index.html', { ecran: 'abonnement' }],
+      's-abo-choix': ['pays/index.html', {}],
+      's-payer': ['pass/index.html', { country: state.country || undefined }]
     }[current];
-    if (current === 's-loading') {
-      showStatus(state.language === 'en' ? 'Please wait for the current operation.' : 'Patiente pendant l’opération en cours.');
-      return 'HANDLED';
-    }
     if (!back) return 'EXIT_APP';
     navigate(back[0], back[1]);
     return 'HANDLED';
@@ -835,6 +1064,7 @@
     const detail = event.detail || {};
     const action = detail.action;
     if (event.cancelable) event.preventDefault();
+    // Tous les boutons Retour visibles passent par le même gestionnaire qu'Android.
     if (action === 'back') return handleBack();
 
     if (event.type === 'vitrine:etapes-action') {
@@ -846,26 +1076,14 @@
       }
       if (detail.screen === 'langue' && action === 'next') return navigate('etapes/index.html', { ecran: 'accueil' });
       if (detail.screen === 'accueil' && action === 'next') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (detail.screen === 'abonnement' && action === 'next') return navigate('pays/index.html');
+      if (detail.screen === 'abonnement' && action === 'next') {
+        state.offerOrigin = 'abonnement';
+        persistState();
+        return navigate('pays/index.html');
+      }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
       if (action === 'restart') return returnToExistingResult();
-      // Continuer après activation ne doit pas perdre le résultat de l'export.
-      if (action === 'continue' && ['actif-express', 'actif-pro'].includes(detail.screen)) {
-        const result = readJson(RESULT_KEY, {});
-        if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) return navigate('resultat/index.html');
-        return showStatus(state.language === 'en' ? 'The previous video is not available. Return to your advertisement.' : 'La vidéo précédente est indisponible. Reviens à ta publicité.');
-      }
-      if (action === 'retry' && detail.screen === 'hors-ligne') {
-        // Méthode déjà exposée par l'hôte : vérification Android du réseau validé.
-        // Ni navigator.onLine ni un appel HTTP local ne prouve l'accès Internet.
-        const online = callNative('getValidatedNetwork');
-        if (online !== true) return showStatus(online === false
-          ? (state.language === 'en' ? 'Internet is still unavailable. Try again.' : 'La connexion Internet est toujours indisponible. Réessaie.')
-          : (state.language === 'en' ? 'Network verification is unavailable in this preview.' : 'La vérification réseau est indisponible dans cet aperçu.'));
-        const result = readJson(RESULT_KEY, {});
-        if (!safeVideoId(result.videoId) || !absoluteMediaUri(result.videoUrl)) return showStatus(state.language === 'en' ? 'The previous video is not available.' : 'La vidéo précédente est indisponible.');
-        return navigate('resultat/index.html');
-      }
+      if (action === 'continue' || action === 'retry') return continueToExistingResult();
       return;
     }
 
@@ -885,7 +1103,8 @@
         return navigate('presentations/index.html', { ecran: state.specialty });
       }
       if (detail.screen === 'formats-beaute') {
-        return chooseTemplate('beaute', detail.choice || state.format, state.specialty || 'coiffeur');
+        // Jamais de changement silencieux : une création en cours demande l'accord.
+        return chooseTemplate('beaute', detail.choice || state.format, detail.specialty || state.specialty);
       }
       return;
     }
@@ -903,7 +1122,9 @@
 
     if (event.type === 'vitrine:formats-action') {
       const sector = detail.sector === 'restauration' ? 'restauration' : 'commerce';
-      if (action === 'select' && detail.format) return chooseTemplate(sector, detail.format, null);
+      if (action === 'select' && detail.format) {
+        return chooseTemplate(sector, detail.format, null);
+      }
       return;
     }
 
@@ -917,16 +1138,19 @@
     if (event.type === 'vitrine:suite-action') {
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
-      if (action === 'restart' && detail.screen === 'echec') {
-        const result = readJson(RESULT_KEY, {});
-        if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) return navigate('resultat/index.html');
-        return showStatus(state.language === 'en' ? 'The previous video is not available.' : 'La vidéo précédente est indisponible.');
-      }
       if (action === 'restart') return returnToExistingResult();
-      if (action === 'retry' && detail.screen === 'echec') return navigate('pays/index.html');
-      if (action === 'retry') return navigate('etapes/index.html', { ecran: 'abonnement' });
+      // Réessayer après un achat non confirmé ouvre directement les offres.
+      if (action === 'retry') return navigate('pass/index.html', { country: state.country || undefined });
       if (action === 'next' && detail.screen === 'questions') {
-        state.answers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
+        const submittedAnswers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
+        const validation = validateNativeFormAnswers(submittedAnswers);
+        if (!validation.ok) {
+          // Ramener au champ manquant, sans changer d'écran.
+          document.getElementById(validation.missing[0])?.focus();
+          showStatus(`required_fields:${validation.missing.join(',')}`);
+          return false;
+        }
+        state.answers = submittedAnswers;
         state.__lastAnswers = '';
         persistQuestions();
         state.scene = 0;
@@ -939,10 +1163,23 @@
       state.language = langOf(detail.language || state.language);
       const screen = detail.screen;
       if (screen === 'guide-intro') {
-        if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+          if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       } else if (screen === 'parle-fort') {
-        if (action === 'start') return requestCapture(state.scene + 1);
+          if (action === 'start') {
+          persistQuestions();
+          return requestCapture(state.scene + 1);
+        }
       }
+      return;
+    }
+
+    if (event.type === 'vitrine:renouvellement-action') {
+      if (action === 'next') {
+        state.offerOrigin = 'renouvellement';
+        persistState();
+        return navigate('pays/index.html');
+      }
+      if (action === 'restart') return returnToExistingResult();
       return;
     }
 
@@ -955,14 +1192,17 @@
     }
 
     if (event.type === 'vitrine:pass-action') {
-      if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec' });
+      if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
       if (action === 'restart') return returnToExistingResult();
+      // La maquette confirme dans sa propre fenêtre ; l'ancienne page du produit
+      // passe encore par la surface « payer ». Même contrat pour les deux.
+      if (action === 'choose' && detail.pass && detail.screen == null) return requestPayment(detail.pass);
       if (action === 'choose' && detail.pass) {
-        // The available pass pages are explicitly a local test simulation. The
-        // native host confirms the durable test ledger through the same correlated
-        // request boundary as the other external operations.
-        return requestPayment(detail.pass);
+        // The first tap selects the existing pass surface; payment is a separate
+        // correlated step and remains test-only in the native host.
+        return navigate('pass/index.html', { country: state.country || undefined, ecran: 'payer', pass: detail.pass });
       }
+      if (action === 'pay' && detail.pass) return requestPayment(detail.pass);
       return;
     }
 
@@ -972,7 +1212,10 @@
       state.language = langOf(detail.language || state.language);
       const sceneOneBased = Number(detail.scene) || (state.scene + 1);
       state.scene = Math.max(0, Math.min(3, sceneOneBased - 1));
-      if (action === 'start-filming') return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
+      if (action === 'start-filming') {
+        persistUiCheckpoint();
+        return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      }
       return;
     }
 
@@ -980,22 +1223,19 @@
       state.format = detail.format || state.format;
       state.specialty = detail.specialty || state.specialty;
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
-      if (action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      if (action === 'back' || action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       if (action === 'next-scene') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 2 });
       if (action === 'editing') return requestRender();
       return;
     }
 
     if (event.type === 'vitrine:result-action') {
-      if (action === 'render-retry') return requestRenderRetry();
       if (action === 'share') return requestOutputAction('share', detail.videoId);
       if (action === 'save') return requestOutputAction('save', detail.videoId);
+      if (action === 'render-retry') return requestRenderRetry();
       if (action === 'restart') {
-        if (!hasNative('startNewSessionFromUi')) return showStatus(state.language === 'en'
-          ? 'Starting a new creation requires the Android app.'
-          : 'Pour recommencer une création, utilise l’application Android.');
         pendingResultRestart = true;
-        return callNative('startNewSessionFromUi');
+        return startNewCreation();
       }
     }
   }
@@ -1013,13 +1253,11 @@
       }
     };
     put('q-nom', 'nom', 'commerce', 'salon');
-    put('q-produit', 'produit', 'service', 'offre');
+    put('q-produit', 'produit', 'offre');
     put('q-prix', 'prix', 'habituel');
     put('q-accroche', 'accroche', 'demonstration', 'contenu', 'promo');
     put('q-quartier', 'quartier', 'localisation', 'ville');
     put('q-whatsapp', 'whatsapp', 'contact');
-    put('q-promo', 'promo');
-    put('q-fin', 'fin');
     if (restoredUi.inputs && typeof restoredUi.inputs === 'object') {
       Object.entries(restoredUi.inputs).forEach(([id, value]) => {
         const input = document.getElementById(id);
@@ -1035,6 +1273,7 @@
     const next = { language: state.language };
     if (result.videoUrl && safeVideoId(result.videoId)) {
       next.renderStatus = 'ready';
+      next.creationId = result.creationId || state.creationId;
       next.requestId = safeRequestId(result.requestId) ? result.requestId : undefined;
       next.videoId = result.videoId;
       next.videoUri = result.videoUrl;
@@ -1052,11 +1291,17 @@
     if (pageName() === 'suite/index.html') {
       window.setTimeout(() => {
         restoredUi.__applying = true;
-        applyAnswerMap({ ...(state.answers || {}), ...restoredCanonicalResponses });
+        applyAnswerMap(restoredCanonicalResponses);
         restoredUi.__applying = false;
+        syncLoadingSurface();
       }, 0);
     }
-    if (pageName() === 'resultat/index.html') window.setTimeout(applyResultState, 0);
+    if (pageName() === 'resultat/index.html') window.setTimeout(() => {
+      applyResultState();
+      if (renderState.renderStatus === 'error' || renderState.renderStatus === 'rendering') {
+        try { window.vitrineResultat?.setRenderResult(renderState); } catch (_) {}
+      }
+    }, 0);
     scheduleTestBadge();
   }
 
@@ -1070,7 +1315,8 @@
       case 's-active-express': return ['etapes/index.html', { ecran: 'actif-express' }];
       case 's-active-pro': return ['etapes/index.html', { ecran: 'actif-pro' }];
       case 's-no-network': return ['etapes/index.html', { ecran: 'hors-ligne' }];
-      case 's-expire': return ['etapes/index.html', { ecran: 'expire' }];
+      case 's-echec': return ['suite/index.html', { ecran: 'echec', format }];
+      case 's-renouvellement': return ['renouvellement/index.html', {}];
       case 's-sector': return ['parcours/index.html', { ecran: 'secteurs' }];
       case 's-specialty': return ['parcours/index.html', { ecran: 'specialites' }];
       case 's-formats-beaute': return ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty || 'coiffeur' }];
@@ -1084,9 +1330,11 @@
       case 's-guide-intro': return ['avant-tournage/guide-intro.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-film-intro': return ['avant-tournage/parle-fort.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-capture': return ['scenes/guide.html', { format, ...beautyParams, scene: state.scene + 1 }];
+      case 's-loading': return ['suite/index.html', { ecran: 'chargement', format }];
       case 's-review': return ['previsualisation/vue.html', { format, ...beautyParams, scene: state.scene + 1 }];
       case 's-pays': return ['pays/index.html', {}];
-      case 's-pass': return ['pass/index.html', { country: state.country || undefined }];
+      case 's-abo-choix': return ['pass/index.html', { country: state.country || undefined }];
+      case 's-payer': return ['pass/index.html', { country: state.country || undefined, ecran: 'payer' }];
       case 's-result': return ['resultat/index.html', {}];
       default: return ['etapes/index.html', { ecran: 'langue' }];
     }
@@ -1101,29 +1349,31 @@
   function restoreSessionUi(raw) {
     const saved = parseJson(raw, {});
     if (Number(saved.protocolVersion) !== HOST_PROTOCOL_VERSION) throw Error('Version de restauration native inconnue');
+    if (saved.creationId != null && !safeCreationId(saved.creationId)) throw Error('Identifiant de création natif invalide');
     const candidateUi = parseJson(saved.uiStateJson, {});
     const fromUi = candidateUi && typeof candidateUi === 'object' ? candidateUi : {};
+    if (fromUi.creationId != null && !safeCreationId(fromUi.creationId)) throw Error('Identifiant de création UI invalide');
     const fromTemplate = selectionFromTemplate(saved.templateId || fromUi.templateId);
-    if (/^BEAUTE-(?:T1-ADAPTE|T2)$/i.test(String(saved.templateId || '')) &&
-        !['coiffeur', 'coiffeuse', 'estheticienne'].includes(fromUi.specialty || saved.specialty)) {
-      throw Error('Spécialité absente du brouillon Beauté');
-    }
     const candidateScreen = String(saved.screenId || fromUi.screenId || 's-lang');
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
     const candidateCaptures = Object.create(null);
     const nativeCaptures = Array.isArray(saved.validatedCaptures) ? saved.validatedCaptures : [];
-    let previousCaptureScene = 0;
+    let expectedCaptureScene = 1;
     for (const item of nativeCaptures) {
       const scene = Number(item && item.scene);
-      if (scene <= previousCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+      const captureCreationId = item.creationId || saved.creationId || state.creationId || null;
+      if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+          (captureCreationId != null && !safeCreationId(captureCreationId)) ||
+          (saved.creationId && captureCreationId !== saved.creationId) ||
           !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
         throw Error('État natif de prise invalide ou hors ordre');
       }
-      previousCaptureScene = scene;
+      expectedCaptureScene += 1;
       if (item.posterUri != null && !absoluteMediaUri(item.posterUri)) throw Error('URI poster native invalide');
       if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
       candidateCaptures[String(scene)] = {
         requestId: safeRequestId(item.requestId) ? item.requestId : `restored-capture-${scene}`,
+        creationId: captureCreationId,
         scene,
         videoId: item.videoId,
         videoUri: item.videoUri,
@@ -1136,18 +1386,17 @@
       throw Error('Résultat natif incomplet');
     }
     const candidateResult = wantsLatestResult
-      ? { videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
+      ? { creationId: saved.creationId || fromUi.creationId || state.creationId || null, videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
       : null;
+    if (candidateResult && candidateResult.creationId != null && !safeCreationId(candidateResult.creationId)) {
+      throw Error('Identifiant de création du résultat invalide');
+    }
     if (candidateResult && !absoluteMediaUri(candidateResult.videoUrl)) throw Error('URI du résultat natif invalide');
     if (candidateResult && candidateResult.posterUri != null && !absoluteMediaUri(candidateResult.posterUri)) {
       throw Error('URI poster du résultat natif invalide');
     }
     if (!candidateScreen.match(/^s-[a-z0-9-]{1,56}$/) || !RESTORABLE_SCREENS.has(candidateScreen)) {
       throw Error('Écran natif invalide');
-    }
-    if (saved.responses != null && (typeof saved.responses !== 'object' || Array.isArray(saved.responses) ||
-        Object.values(saved.responses).some(value => typeof value !== 'string'))) {
-      throw Error('Réponses natives invalides');
     }
 
     restoredUi = fromUi;
@@ -1157,18 +1406,10 @@
       specialty: fromUi.specialty || saved.specialty || fromTemplate.specialty || state.specialty,
       format: fromUi.format || saved.format || fromTemplate.format || state.format,
       country: fromUi.country || saved.country || state.country,
-      answers: saved.responses || state.answers,
-      scene: candidateScene
+      scene: candidateScene,
+      creationId: saved.creationId || fromUi.creationId || state.creationId || null
     });
     captureRecords = candidateCaptures;
-    pendingCaptureRecord = null;
-    if (saved.templateId && (saved.templateId === selectedTemplateId() ||
-        /^BEAUTE-(?:T1-ADAPTE|T2)$/i.test(String(saved.templateId)))) {
-      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, selectedTemplateId()); } catch (_) {}
-    }
-    // A native restore is authoritative over any stale per-format browser cache.
-    try { sessionStorage.removeItem(`vitrine-preview-answers-${state.format}`); } catch (_) {}
-    persistCaptureRefs();
     nativeProtocolRestored = true;
     if (candidateResult) {
       const result = readJson(RESULT_KEY, {});
@@ -1185,25 +1426,21 @@
       notifyScreen(savedScreen);
       applyRestoredPageState();
     }
-    // Native persists the applied checkpoint only after this return value has
-    // been validated. Preserve form inputs rather than replacing them with a
-    // three-field checkpoint during a successful restore.
-    return JSON.stringify({ ...fromUi, screenId: savedScreen, sceneIndex: state.scene,
-      templateId: selectedTemplateId(), language: state.language, sector: state.sector,
-      specialty: state.specialty, format: state.format, country: state.country,
-      answers: state.answers, inputs: fromUi.inputs && typeof fromUi.inputs === 'object' ? fromUi.inputs : {} });
+    return JSON.stringify({ screenId: savedScreen, sceneIndex: state.scene, templateId: selectedTemplateId() });
   }
 
   function showFinalResult(raw) {
     const data = parseJson(raw, {});
     const videoUrl = data.videoUri || data.videoUrl || data.url || '';
+    const creationId = data.creationId || state.creationId || null;
     const duration = data.duration == null ? null : Number(data.duration);
-    if (!safeVideoId(data.videoId) || !absoluteMediaUri(videoUrl) ||
+    if ((creationId != null && !safeCreationId(creationId)) || !safeVideoId(data.videoId) || !absoluteMediaUri(videoUrl) ||
         (data.posterUri != null && !absoluteMediaUri(data.posterUri)) ||
         (duration != null && (!Number.isFinite(duration) || duration < 0))) {
       showStatus(state.language === 'en' ? 'The verified video is not available.' : 'La vidéo vérifiée n’est pas disponible.');
       return false;
     }
+    if (creationId != null && !adoptCreationId(creationId)) return false;
     const storedResult = readJson(RESULT_KEY, {});
     const sameStoredVideo = storedResult.videoId === data.videoId && storedResult.videoUrl === videoUrl;
     const resolvedRequestId = safeRequestId(data.requestId)
@@ -1211,6 +1448,7 @@
       : (sameStoredVideo && safeRequestId(storedResult.requestId) ? storedResult.requestId : undefined);
     const result = {
       requestId: resolvedRequestId,
+      creationId,
       videoUrl,
       videoId: data.videoId,
       posterUri: data.posterUri || null,
@@ -1221,6 +1459,7 @@
     writeJson(RESULT_KEY, result);
     renderState = {
       requestId: resolvedRequestId || renderState.requestId,
+      creationId,
       renderStatus: 'ready',
       progress: 100,
       videoId: result.videoId,
@@ -1268,6 +1507,7 @@
     const captures = Object.values(captureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
     return {
       version: HOST_PROTOCOL_VERSION,
+      creationId: state.creationId,
       screenId: state.screenId || screenForLocation(),
       currentScene: state.scene + 1,
       language: state.language,
@@ -1277,8 +1517,7 @@
       answers: { ...(state.answers || {}) },
       instruction: currentInstruction(),
       captures,
-      validatedScenes: captures.filter(item => item.videoId && (!native() ||
-        (hasNative('hasValidatedScene') && callNative('hasValidatedScene', item.scene - 1) === true))).map(item => item.scene),
+      validatedScenes: captures.filter(item => item.videoId).map(item => item.scene),
       renderStatus: renderState.renderStatus,
       render: { ...renderState },
       player: playerState()
@@ -1287,8 +1526,14 @@
 
   function onOutputResult(raw) {
     const result = parseJson(raw, {});
+    if ((result.creationId != null && (!safeCreationId(result.creationId) ||
+        (state.creationId && state.creationId !== result.creationId))) ||
+        (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId) ||
+        (result.operationId != null && !safeId(result.operationId))) return false;
+    if (!adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
+    if (result.status === 'paid_pass_expired') return navigate('renouvellement/index.html');
     if (result.status === 'no_credit') return navigate('etapes/index.html', { ecran: 'abonnement' });
     if (result.status === 'offline') return navigate('etapes/index.html', { ecran: 'hors-ligne' });
     const messages = {
@@ -1318,6 +1563,8 @@
     requestRender,
     requestRenderRetry,
     invalidateCapture,
+    evaluateFormVisibility: answers => evaluateNativeFormVisibility(answers),
+    getFormVisibilityAudit: () => lastFormVisibilityAudit ? { ...lastFormVisibilityAudit } : null,
     getState: parcoursState
   };
 
@@ -1327,16 +1574,10 @@
     getUiCheckpointJson: () => JSON.stringify(currentUiCheckpoint()),
     markNativeRestoreComplete: () => {
       nativeRestoreComplete = true;
-      try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
       window.__vitrineNativeRestoreComplete = true;
     },
     applySystemInsets: (top, right, bottom, left, keyboard) => {
-      const inset = value => Math.max(0, Math.min(1000, Number(value) || 0));
-      window.__vitrineAndroidInsets = { top: inset(top), right: inset(right), bottom: inset(bottom), left: inset(left), keyboard: inset(keyboard) };
-      for (const side of ['top', 'right', 'bottom', 'left']) {
-        document.documentElement.style.setProperty(`--vitrine-inset-${side}`, `${window.__vitrineAndroidInsets[side]}px`);
-      }
-      document.documentElement.classList.add('vitrine-host-insets');
+      window.__vitrineAndroidInsets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
     },
     onGuideAudioState: () => {},
     onEntitlementChanged: raw => entitlementFrom(raw),
@@ -1344,44 +1585,29 @@
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
     goToSceneGuide: sceneIndex => {
-      const nextIndex = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
-      if (pendingCaptureRecord) {
-        // Review acceptance moves n to n+1; review Back stays on n. The
-        // native progression check is authoritative, not the callback alone.
-        if (nextIndex === pendingCaptureRecord.scene && hasNative('hasValidatedScene') &&
-            callNative('hasValidatedScene', pendingCaptureRecord.scene - 1) === true) {
-          promotePendingCapture();
-        } else {
-          pendingCaptureRecord = null;
-          persistCaptureRefs();
-        }
-      }
-      state.scene = nextIndex;
+      state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
       navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
     },
     setBeautyCaptureComplete: () => navigate('resultat/index.html'),
     resetSessionToBlank: screen => {
       state.answers = {};
+      state.creationId = null;
       state.scene = 0;
       captureRecords = Object.create(null);
-      pendingCaptureRecord = null;
-      try {
-        sessionStorage.removeItem(CAPTURE_REFS_KEY);
-        sessionStorage.removeItem(SELECTED_TEMPLATE_KEY);
-        Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-')).forEach(key => sessionStorage.removeItem(key));
-      } catch (_) {}
       hostPending.capture = null;
       hostPending.render = null;
       hostPending.payment = null;
       hostPending.actions = Object.create(null);
-      renderState = { requestId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+      renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
       try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
+      clearPendingRender();
       const restartFromResult = pendingResultRestart;
       pendingResultRestart = false;
       if (restartFromResult) return navigate('parcours/index.html', { ecran: 'secteurs' });
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
-    handleAndroidBack: handleBack
+    // Bouton Retour de la maquette et retour Android : un seul gestionnaire.
+    handleAndroidBack: () => handleBack()
   };
 
   document.addEventListener('vitrine:etapes-action', dispatchRoute, true);
@@ -1393,24 +1619,23 @@
   document.addEventListener('vitrine:avant-tournage-action', dispatchRoute, true);
   document.addEventListener('vitrine:pays-action', dispatchRoute, true);
   document.addEventListener('vitrine:pass-action', dispatchRoute, true);
+  document.addEventListener('vitrine:renouvellement-action', dispatchRoute, true);
   document.addEventListener('vitrine:result-action', dispatchRoute, true);
   window.addEventListener('vitrine:scene-action', dispatchRoute, true);
   window.addEventListener('vitrine:review-action', dispatchRoute, true);
 
   document.addEventListener('input', event => {
     if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      evaluateNativeFormVisibility();
       window.setTimeout(persistQuestions, 100);
     }
   }, true);
   document.addEventListener('change', event => {
-    if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) persistQuestions();
-  }, true);
-
-  window.addEventListener('pagehide', () => {
-    if (nativeRestoreComplete) {
-      try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
+    if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      evaluateNativeFormVisibility();
+      persistQuestions();
     }
-  });
+  }, true);
 
   updateStateFromLocation();
   state.screenId = screenForLocation();

@@ -38,12 +38,12 @@
 
 ## Deux décisions du fondateur encore nécessaires
 
-1. **OD-007 — Retour Android depuis le résultat :** quitter l’application (`EXIT_APP`) ou revenir au choix du secteur (`RETURN_TO_SECTOR`) ?
-2. **OD-014 — Pass Boutique :** approuver un quota, une durée et des conditions, ou garder Boutique hors périmètre ?
+1. **OD-007 :** clos par le fondateur. Retour aux secteurs, création et vidéo conservées.
+2. **OD-014 :** clos par le fondateur. Seulement Pass Express et Pass Pro.
 
 ## Blocages techniques avant commercialisation
 
-Le parcours Web affiche Parle fort avant CameraX, mais le host natif ne bloque pas encore une ouverture CameraX qui contournerait sa confirmation. Save/Share locaux sont encore soumis à un contrôle réseau et le débit est accepté trop tôt par rapport au résultat réel de l’action. L’expiration payante n’a pas encore son écran/voix distincts. Les erreurs UX, le rollback des crédits, la reprise après fermeture du processus, les petits écrans/clavier et les parcours audio doivent encore être validés sur appareil.
+« Parle fort » est une consigne visuelle seulement ; son bouton ouvre directement CameraX après les permissions standard. Save/Share locaux sont encore soumis à un contrôle réseau et le débit est accepté trop tôt par rapport au résultat réel de l’action. L’expiration payante n’a pas encore son écran/voix distincts. Les erreurs UX, le rollback des crédits, la reprise après fermeture du processus, les petits écrans/clavier et les parcours audio doivent encore être validés sur appareil.
 
 ## Limites de cette clôture
 

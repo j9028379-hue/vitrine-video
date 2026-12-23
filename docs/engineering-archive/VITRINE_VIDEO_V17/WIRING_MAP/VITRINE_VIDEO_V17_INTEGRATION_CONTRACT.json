@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -33,8 +33,8 @@
     "source_files": [
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/android-v17-bridge.js",
-        "bytes": 70723,
-        "sha256": "fa3b3d64db0d7493901c582edfab9849c723b8f06266f33722c861e8d5d1fcb6"
+        "bytes": 80586,
+        "sha256": "ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1"
       },
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/palette-vitrine.css",
@@ -44,7 +44,7 @@
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/parcours-demo.js",
         "bytes": 6487,
-        "sha256": "92d31a4ad0fa971e749bd81bb2c2877d72d09cd6e65779208734e567c1866f3e"
+        "sha256": "3a30bc02bac858dc0273f99555094829f685af5f17bf6b52d1f1661f5656a64b"
       },
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/style-global-vitrine.css",
@@ -308,8 +308,8 @@
       },
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/questions-v10.js",
-        "bytes": 15665,
-        "sha256": "ac9f002f31286889bc9f29c7b20d5236be6f8abdd8ff3bf63c07f954fda97801"
+        "bytes": 15562,
+        "sha256": "405d8144d823723f9c01eafee8cff1def34788ffe809bcd119056d1051972201"
       },
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.css",
@@ -319,12 +319,12 @@
       {
         "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.js",
         "bytes": 8128,
-        "sha256": "1ce7bd77fdcc54594fa689a0c60a7aa8d6de044fbe87a5ad59b025107b02ae99"
+        "sha256": "9a27f56448174ac8ebdb3cf66c629ac43551161b8152e30d1a4ccdb9ff47cfc7"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-        "bytes": 74850,
-        "sha256": "462e0975641937dc10b352e811378c1e700c559665a9056e19aa6f0567fc03a0"
+        "bytes": 80586,
+        "sha256": "ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.css",
@@ -573,8 +573,8 @@
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js",
-        "bytes": 15054,
-        "sha256": "5ab210e1ce79840bb73f0222c0a5368ae069768534f7d0dbe49f14dd11ce8ba9"
+        "bytes": 15562,
+        "sha256": "405d8144d823723f9c01eafee8cff1def34788ffe809bcd119056d1051972201"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.css",
@@ -600,13 +600,14 @@
     }
   },
   "validated_mockup_surface": {
-    "catalogue_screens_from_existing_index": 29,
+    "catalogue_screens_from_existing_index": 28,
     "new_updated_renewal_screen": 1,
-    "contract_screen_records": 30,
-    "control_records_in_csv": 160,
-    "active_or_expected_records": 143,
-    "legacy_non_bindable_records": 17,
-    "note": "Historical selectors remain rows only to prevent accidental rebinding; they are correction tasks, not product controls."
+    "contract_screen_records": 29,
+    "control_records_in_csv": 156,
+    "active_or_expected_records": 145,
+    "legacy_non_bindable_records": 11,
+    "note": "Historical selectors remain rows only to prevent accidental rebinding; they are correction tasks, not product controls.",
+    "removed_records": "s-fin-abo (1 screen, 4 selectors) removed by founder decision; renouvellement/ is the only paid-pass end screen"
   },
   "fixed_product_contract": {
     "sectors": [
@@ -650,7 +651,13 @@
         "S3",
         "S4"
       ],
-      "parle_fort_gate": "After start-filming and immediately before each CameraX launch; one-use capability bound to creationId, sceneId and requestId."
+      "parle_fort": {
+        "kind": "VISUAL_INSTRUCTION_ONLY",
+        "sensor": false,
+        "volume_check": false,
+        "capability_gate": false,
+        "opening": "#film-intro-start opens CameraX directly after standard CAMERA + RECORD_AUDIO permissions"
+      }
     },
     "render": {
       "engine": "VitrineRenderEngine existing + Media3 only",
@@ -684,7 +691,25 @@
       "video_id": "same result identity",
       "operation_id": "each save/share attempt",
       "rule": "same videoId unlock/output reservation is not charged twice; failed/aborted operation rolls back without debit"
-    }
+    },
+    "credit_rule": {
+      "preview": "unlimited, never counted",
+      "debit": "one credit on the first successful Share OR Save of a videoId",
+      "same_video": "the other button and all later outputs of the same videoId are free",
+      "share": "debit only when Android confirms a chosen share target; closing the sheet debits nothing",
+      "failure": "reservation cancelled, no debit"
+    },
+    "final_video_storage": "app-private storage; visible in the final preview; never in the gallery before Save or Share is confirmed",
+    "form_rule": "every displayed question is required; no optional field",
+    "back_from_preview": "formats screen of the selected sector",
+    "restart_for_free": {
+      "from": [
+        "s-abonnement #abo-restart",
+        "s-renouvellement #restart"
+      ],
+      "destination": "s-result, same preserved videoId"
+    },
+    "purchase_not_confirmed": "#echec-retry opens s-abo-choix directly, never the country screen"
   },
   "state_contract": {
     "identity": [
@@ -747,7 +772,7 @@
       "testTraceId"
     ],
     "csv": "VITRINE_VIDEO_V17_SCREEN_CONTROL_WIRING.csv",
-    "route_rule": "Every transition names source control, exact event/payload, JS handler, bridge, native handler/engine, guard, destination, preserved state, error and retry.",
+    "route_rule": "Every transition names source control, exact event/payload, JS handler, bridge, native handler/engine, guard, destination, preserved state and continuity.",
     "legacy_rule": "Do not bind absent selectors or generic data-action fallbacks; resolve updated renewal controls to their dedicated route."
   },
   "journey_contract": {
@@ -791,7 +816,7 @@
   "hard_stops": [
     "Ne jamais inventer écran, bouton, offre, tarif, quota, durée, identifiant, ressource ou comportement.",
     "Ne jamais ajouter une offre hors de la liste Express/Pro, même comme hypothèse ou option future.",
-    "Ne jamais modifier la maquette pour l’adapter aux limites du code existant.",
+    "Ne modifier la maquette que sur demande explicite du fondateur ; les seules modifications sont listées dans post_validation_mockup_changes.",
     "Ne jamais déclarer une liaison fonctionnelle sur la seule base d’un inventaire ou d’un nom de méthode.",
     "Ne jamais remplacer une vraie fonction par placeholder, simulation visuelle ou faux succès.",
     "Ne lancer aucun build, compilation, test produit, CI ou test appareil pendant cette mission.",
@@ -1258,21 +1283,6 @@
       "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
     },
     {
-      "screenId": "s-fin-abo",
-      "screenNameFR": "Fin d’abonnement",
-      "screenNameEN": "Paid Pass ended",
-      "route": "etapes/index.html?ecran=expire&lang=fr",
-      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
-      "controlCount": 4,
-      "selectors": [
-        "#finabo-whatsapp",
-        "#finabo-abo",
-        "#finabo-save",
-        "#finabo-restart"
-      ],
-      "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
-    },
-    {
       "screenId": "s-no-network",
       "screenNameFR": "Absence de réseau",
       "screenNameEN": "Network unavailable",
@@ -1304,5 +1314,110 @@
     "per_screen": "Read source HTML/CSS/JS and language branches directly; selectors and handlers in CSV are source-linked, not inferred from a design proposal.",
     "per_control": "CSV has one unique row per selector/control record; every row includes FR/EN label, event, payload, handler, bridge/native boundary, state, destination, failure and proof.",
     "legacy_handling": "Rows classified A_CORRIGER are historical/non-active selectors and are explicitly forbidden from binding."
+  },
+  "merchant_screen_contract": {
+    "visual_reference": "MAQUETTE-BILINGUE, exact screens",
+    "forbidden_in_merchant_screen": [
+      "demonstration banner",
+      "simulation or test text",
+      "file location",
+      "aligned-test text",
+      "engine name",
+      "error screen",
+      "technical code"
+    ],
+    "button_names": {
+      "share": "Partager / Share",
+      "save": "Enregistrer / Save"
+    },
+    "montage_progress": "the mockup circle counts 1 to 100 %; nothing scrolls below; at 100 % the result screen opens",
+    "scene_flow": "for S1 to S4: guide with its Listen button -> Parle fort instruction -> camera -> preview of the take with all its buttons -> keep or retake",
+    "voice_rule": "every Listen button plays its own FR or EN file; opening another screen stops it"
+  },
+  "continuity_and_resume_contract": {
+    "name_fr": "Continuité & reprise",
+    "preserve": [
+      "creationId",
+      "answers",
+      "four takes",
+      "current screen and scene",
+      "montage and music reservation",
+      "template",
+      "final video"
+    ],
+    "resume": "exact screen; missing answer -> that field; missing take -> that scene guide",
+    "background": "Android retries render and media work automatically with the same creationId and reservation; no blocking screen",
+    "template": "never substituted silently"
+  },
+  "bridge_contract": {
+    "file": "android-v17-bridge.js",
+    "copies": [
+      "mockup",
+      "product"
+    ],
+    "rule": "byte-identical in both locations",
+    "sha256": "ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1",
+    "back": "handleBack() serves the mockup Back button and handleAndroidBack()",
+    "covers": [
+      "creationId",
+      "takes",
+      "resume",
+      "render retry",
+      "renewal",
+      "payment result"
+    ],
+    "merchant_visible_status": "none; diagnostics stay in a data attribute"
+  },
+  "android_host_requirements": [
+    "MainActivity.handleOnBackPressed must stop swallowing Back during RENDERING and delegate to handleAndroidBack().",
+    "Host must emit paid_pass_expired separately from free_credits_exhausted.",
+    "renouvellement/ must be copied from the mockup to the product assets.",
+    "Failed render must be retried in background while the merchant sees the mockup progress screen.",
+    "Edge-to-edge WindowInsets on every WebView and native overlay; no white strip.",
+    "CameraX overlay follows the mockup palette and all screen sizes from 360x640."
+  ],
+  "demo_only_controls": [
+    {
+      "label": "Fin d’abonnement",
+      "where": "simulator tool bar, outside the merchant screen",
+      "purpose": "open the renewal journey after a pass",
+      "removal": "remove when servers exist"
+    }
+  ],
+  "post_validation_mockup_changes": {
+    "authority": "founder request 2026-12-23",
+    "note": "VALIDATED_MOCKUP/00_MANIFESTE/SHA256SUMS.txt still describes the archive as received and is intentionally unchanged.",
+    "files": [
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/android-v17-bridge.js",
+        "previous_sha256": "fa3b3d64db0d7493901c582edfab9849c723b8f06266f33722c861e8d5d1fcb6",
+        "sha256": "ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/parcours-demo.js",
+        "previous_sha256": "92d31a4ad0fa971e749bd81bb2c2877d72d09cd6e65779208734e567c1866f3e",
+        "sha256": "3a30bc02bac858dc0273f99555094829f685af5f17bf6b52d1f1661f5656a64b"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/questions-v10.js",
+        "previous_sha256": "ac9f002f31286889bc9f29c7b20d5236be6f8abdd8ff3bf63c07f954fda97801",
+        "sha256": "405d8144d823723f9c01eafee8cff1def34788ffe809bcd119056d1051972201"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.js",
+        "previous_sha256": "1ce7bd77fdcc54594fa689a0c60a7aa8d6de044fbe87a5ad59b025107b02ae99",
+        "sha256": "9a27f56448174ac8ebdb3cf66c629ac43551161b8152e30d1a4ccdb9ff47cfc7"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "previous_sha256": "462e0975641937dc10b352e811378c1e700c559665a9056e19aa6f0567fc03a0",
+        "sha256": "ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js",
+        "previous_sha256": "5ab210e1ce79840bb73f0222c0a5368ae069768534f7d0dbe49f14dd11ce8ba9",
+        "sha256": "405d8144d823723f9c01eafee8cff1def34788ffe809bcd119056d1051972201"
+      }
+    ]
   }
 }

@@ -42,7 +42,7 @@ function handle(e){const d=e.detail||{},a=d.action;e.preventDefault();e.stopImme
   if(a==='restart')return result();
  }
  if(e.type==='vitrine:suite-action'&&d.screen==='echec'){
-  if(a==='retry')return go('pays/index.html');if(a==='restart'||a==='back')return result();
+  if(a==='retry')return go('pass/index.html');if(a==='restart'||a==='back')return result();
  }
 }
 ['vitrine:renouvellement-action','vitrine:etapes-action','vitrine:pays-action','vitrine:pass-action','vitrine:suite-action'].forEach(n=>document.addEventListener(n,handle,true));

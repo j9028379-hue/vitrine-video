@@ -54,19 +54,19 @@
     },
     {
       "id": "OD-004",
-      "title": "Parle fort pas exigé par le host natif",
+      "title": "« Parle fort » : consigne visuelle",
       "severity": "BLOCKS_CAMERA_FLOW_ACCEPTANCE",
-      "status": "FOUNDER_POLICY_RESOLVED_NATIVE_GUARD_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV003",
         "EV004",
         "EV010",
         "EV016"
       ],
-      "verified_fact": "WebView normal route is start-filming -> parle-fort -> start -> camera.open; MainActivity host does not validate previous screen/confirmation and legacy openSceneCamera path can bypass it.",
-      "contradiction": "Le mandat impose Parle fort après Commencer à filmer et immédiatement avant chaque CameraX launch, sans possibilité de contournement.",
-      "required_decision": "No founder choice. Design one-time native capability/nonce bound to creationId, scene, requestId; issue after Parle fort confirmation, consume at CameraX, require fresh token on retry; implementation not performed.",
-      "impact": "Native guard gap blocks guarantee of founder sequence."
+      "verified_fact": "The Web route is start-filming -> parle-fort -> start -> camera.open.",
+      "contradiction": "Aucune : le fondateur confirme une consigne visuelle seulement.",
+      "required_decision": "CLOSED by founder on 2026-12-23: no sensor, no gate; standard permissions then CameraX.",
+      "impact": "None."
     },
     {
       "id": "OD-005",
@@ -110,15 +110,15 @@
       "id": "OD-007",
       "title": "Retour système sur le résultat : EXIT_APP contre retour secteur",
       "severity": "OPEN_NAVIGATION_DECISION",
-      "status": "DECISION_FOUNDER_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV003",
         "EV004"
       ],
-      "verified_fact": "handleAndroidBack returns EXIT_APP immediately for s-result; later s-result -> s-sector mapping is unreachable.",
-      "contradiction": "Deux comportements incompatibles existent dans la même fonction; le comportement effectif statique est sortie de l'application.",
-      "required_decision": "Choose one system/gesture Back behaviour from result: EXIT_APP or RETURN_TO_SECTOR. Do not keep both branches.",
-      "impact": "Single founder choice required before final Back implementation.",
+      "verified_fact": "The unified bridge now returns to s-sector from the result, everything preserved.",
+      "contradiction": "Aucune : choix du fondateur.",
+      "required_decision": "CLOSED by founder on 2026-12-23: RETURN_TO_SECTOR with creation and video preserved.",
+      "impact": "MainActivity must delegate Back to the bridge (APK-003).",
       "options": [
         {
           "value": "EXIT_APP",
@@ -228,21 +228,21 @@
     },
     {
       "id": "OD-014",
-      "title": "Contrat boutique non approuvé",
+      "title": "Liste des Pass",
       "severity": "COMMERCIAL_POLICY",
-      "status": "DECISION_FOUNDER_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV018",
         "EV020",
         "EV021"
       ],
-      "verified_fact": "No approved source establishes Boutique quota/duration/conditions. Current Pass screen proves Express 6 operations/24h and Pro unlimited displayed/30 days only.",
-      "contradiction": "Aucune règle de crédit ou quota Boutique ne peut être déduite des templates, anciens rapports ou labels de maquette.",
-      "required_decision": "Approve Boutique quota, duration, conditions (and price only if present in official approved mockup), or explicitly keep Boutique out of scope.",
-      "impact": "Boutique entitlement cannot be implemented while unknown.",
+      "verified_fact": "Express: 500 FCFA, 24 h, 6 videos. Pro: 3 000 FCFA, 30 days, unlimited.",
+      "contradiction": "Aucune : seulement deux offres.",
+      "required_decision": "CLOSED by founder on 2026-12-23: Express and Pro only.",
+      "impact": "Any other offer id is INVALID_OFFER.",
       "options": [
-        "APPROVE_QUOTA_DURATION_AND_CONDITIONS",
-        "KEEP_BOUTIQUE_OUT_OF_SCOPE"
+        "EXPRESS",
+        "PRO"
       ]
     },
     {

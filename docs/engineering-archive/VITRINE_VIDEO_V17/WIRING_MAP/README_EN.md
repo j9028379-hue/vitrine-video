@@ -38,12 +38,12 @@
 
 ## Two founder decisions remain
 
-1. **OD-007 — Android Back from Result:** exit the app (`EXIT_APP`) or return to sector selection (`RETURN_TO_SECTOR`)?
-2. **OD-014 — Pass Boutique:** approve quota, duration and conditions, or keep Boutique out of scope?
+1. **OD-007:** closed by the founder. Back returns to sectors; creation and video are preserved.
+2. **OD-014:** closed by the founder. Express Pass and Pro Pass only.
 
 ## Technical blockers before commercialization
 
-The normal Web journey shows Parle fort, but the native host does not yet block a CameraX opening that bypasses its confirmation. Local Save/Share is still gated by network availability, and entitlement debit occurs too early relative to the actual output result. Paid expiry still lacks its own distinct screen/voice route. Error UX, entitlement rollback, process-death restoration, small-screen/keyboard layouts and audio journeys still require real-device validation.
+Parle fort is a visual instruction only; its button opens CameraX directly after the standard permissions. Local Save/Share is still gated by network availability, and entitlement debit occurs too early relative to the actual output result. Paid expiry still lacks its own distinct screen/voice route. Error UX, entitlement rollback, process-death restoration, small-screen/keyboard layouts and audio journeys still require real-device validation.
 
 ## Closure limitations
 
