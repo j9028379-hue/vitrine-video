@@ -45,7 +45,7 @@ class BeautyT2RuntimePackageTest {
         assertEquals("beaute_T2_t3_afrobeat_v1_0_0", pkg.renderPlan.audioProfileId)
         assertTrue(pkg.renderPlan.includeCaptureAudio)
         assertEquals(setOf("salon", "ville", "contact", "prix"), pkg.formSpec.keys())
-        assertEquals(setOf("salon", "ville", "contact"), pkg.formSpec.requiredKeys())
+        assertEquals(setOf("salon", "ville", "contact", "prix"), pkg.formSpec.requiredKeys())
         assertEquals("beaute_T2_t3_afrobeat_v1_0_0", pkg.audioProfile?.id)
         assertEquals("cycle_4_apres_succes", pkg.audioProfile?.rotationMode)
         assertEquals(listOf(1, 2, 3, 4), pkg.audioProfile?.tracks?.map { it.number })
@@ -67,7 +67,7 @@ class BeautyT2RuntimePackageTest {
         assertEquals(null, price.appendCurrencyWhenAbsent)
         assertEquals(setOf("salon", "ville", "contact", "prix"), pkg.jobSchemaConstraints?.allowedResponseKeys)
         assertTrue(pkg.jobSchemaConstraints?.conditionalResponseRules.isNullOrEmpty())
-        assertEquals(setOf("salon", "ville", "contact"), pkg.jobSchemaConstraints?.requiredResponses)
+        assertEquals(setOf("salon", "ville", "contact", "prix"), pkg.jobSchemaConstraints?.requiredResponses)
         assertTrue(pkg.manifest.files.none { it.relativePath.contains("fixtures/media/") })
         val questions = File(pkg.packageDir, "templates/beauty/beaute-t2/form/questions.json").readText()
         assertTrue(questions.contains("\"champs\""))
@@ -75,7 +75,7 @@ class BeautyT2RuntimePackageTest {
     }
 
     @Test
-    fun fourAnswersAreProgressiveOptionalPriceIsOmittedWhenBlankAndNoFixedTextIsInvented() {
+    fun fourAnswersAreProgressiveAndNoFixedTextIsInvented() {
         val pkg = load()
         val overlay = requireNotNull(pkg.renderPlan.textOverlay)
         val keys = overlay.windows.map { it.fieldKey }.toSet()
@@ -93,14 +93,14 @@ class BeautyT2RuntimePackageTest {
     }
 
     @Test
-    fun exactlyFourCommercialAnswersAreAcceptedWithOptionalPrice() {
+    fun exactlyFourCommercialAnswersAreAcceptedAndAllAreRequired() {
         val pkg = load()
-        val required = linkedMapOf("salon" to "Salon", "ville" to "Kandi", "contact" to "+229 01 23 45 67 89")
-        val noPrice = TemplateJobAssembler.validateResponses(pkg, required)
-        assertEquals(listOf("salon", "ville", "contact", "prix"), noPrice.keys.toList())
-        assertEquals("", noPrice["prix"])
-        val withPrice = TemplateJobAssembler.validateResponses(pkg, required + ("prix" to "À partir de 2 500 FCFA"))
-        assertEquals("À partir de 2 500 FCFA", withPrice["prix"])
+        val required = linkedMapOf("salon" to "Salon", "ville" to "Kandi", "contact" to "+229 01 23 45 67 89", "prix" to "À partir de 2 500 FCFA")
+        val validated = TemplateJobAssembler.validateResponses(pkg, required)
+        assertEquals(listOf("salon", "ville", "contact", "prix"), validated.keys.toList())
+        assertEquals("À partir de 2 500 FCFA", validated["prix"])
+        assertInvalid(pkg, required - "prix")
+        assertInvalid(pkg, required + ("prix" to ""))
         assertInvalid(pkg, required - "contact")
         assertInvalid(pkg, required + ("canal" to "whatsapp"))
         assertInvalid(pkg, required + ("contactConfirme" to "true"))
@@ -133,7 +133,7 @@ class BeautyT2RuntimePackageTest {
         val assembled = TemplateJobAssembler.assemble(
             pkg = pkg,
             sessionId = session,
-            rawResponses = mapOf("salon" to "Salon", "ville" to "Kandi", "contact" to "+229 01 23 45 67 89"),
+            rawResponses = mapOf("salon" to "Salon", "ville" to "Kandi", "contact" to "+229 01 23 45 67 89", "prix" to "2500 FCFA"),
             captures = captures,
             outputDir = tmp.newFolder("render-out"),
             rotationDbFile = File(tmp.root, "music.db"),
@@ -142,7 +142,7 @@ class BeautyT2RuntimePackageTest {
         assertNull(assembled.renderRequest.layeredMontageSpec)
         val responses = assembled.jobJson.getJSONObject("merchant_payload")
         assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys().asSequence().toSet())
-        assertEquals("", responses.getString("prix"))
+        assertEquals("2500 FCFA", responses.getString("prix"))
         assertEquals("BEAUTE-T2", assembled.renderRequest.templateId)
         assertEquals(listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
     }

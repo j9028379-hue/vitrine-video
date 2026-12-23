@@ -18,6 +18,7 @@
   const STATE_KEY = 'vitrine-lot17-state';
   const RESULT_KEY = 'vitrine-lot17-result';
   const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
+  const INSETS_KEY = 'vitrine-lot17-insets';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -447,6 +448,23 @@
     } catch (_) {}
   }
 
+  // Marges des barres système (WindowInsets) : assets/touch.css les applique à la page.
+  function showSystemInsets(insets) {
+    const root = document.documentElement;
+    if (!root || !root.style) return;
+    ['top', 'right', 'bottom', 'left', 'keyboard'].forEach(side => {
+      const size = Math.max(0, Number(insets[side]) || 0);
+      root.style.setProperty(`--vitrine-inset-${side}`, `${size}px`);
+    });
+    // Clavier ouvert : garder le champ en cours visible au-dessus.
+    const field = document.activeElement;
+    if (Number(insets.keyboard) > 0 && field && field.matches?.('input, textarea, select')) {
+      field.scrollIntoView?.({ block: 'center' });
+    }
+  }
+  // Même marges dès l'ouverture de la page suivante, sans saut visuel.
+  showSystemInsets({ ...readJson(INSETS_KEY, {}), keyboard: 0 });
+
   function hasStoredResult() {
     const result = readJson(RESULT_KEY, {});
     return safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl) &&
@@ -458,15 +476,44 @@
     return navigate('parcours/index.html', { ecran: 'secteurs' });
   }
 
-  function startNewCreation() {
-    clearPendingRender();
+  // Un vrai nouveau départ : réponses, prises, brouillon et vidéo en cours sont
+  // abandonnés, puis la page ouvre directement les modèles du même secteur.
+  function sectorModelsRoute() {
+    if (state.sector === 'beaute') {
+      return ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty || 'coiffeur' }];
+    }
+    if (state.sector === 'restauration' || state.sector === 'commerce') {
+      return ['formats/index.html', { secteur: state.sector }];
+    }
+    return ['parcours/index.html', { ecran: 'secteurs' }];
+  }
+
+  function resetCreationState() {
+    state.answers = {};
+    state.creationId = null;
+    state.scene = 0;
+    restoredUi = {};
+    captureRecords = Object.create(null);
+    hostPending.capture = null;
+    hostPending.render = null;
+    hostPending.payment = null;
+    hostPending.actions = Object.create(null);
+    renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
     try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
-    const nativeRestart = hasNative('startNewSessionFromUi');
-    callNative('startNewSessionFromUi');
-    // Android resets the official page through resetSessionToBlank; avoid racing
-    // that callback with a second browser navigation. Browser harnesses keep the
-    // existing visual route when no native host is present.
-    return nativeRestart ? true : navigate('parcours/index.html', { ecran: 'secteurs' });
+    clearPendingRender();
+  }
+
+  function startNewCreation() {
+    pendingRestart = true;
+    // Android efface la session puis rappelle resetSessionToBlank : ne pas lancer
+    // une seconde navigation en parallèle. Sans hôte Android, faire la même chose ici.
+    if (hasNative('startNewSessionFromUi')) {
+      callNative('startNewSessionFromUi');
+      return true;
+    }
+    pendingRestart = false;
+    resetCreationState();
+    return navigate(...sectorModelsRoute());
   }
 
   const langOf = value => value === 'en' ? 'en' : 'fr';
@@ -652,7 +699,7 @@
 
   const FORM_INPUT_ALIASES = Object.freeze({
     salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
-    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
+    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', prestation: 'q-produit', accroche: 'q-accroche',
     demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
     localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
   });
@@ -831,9 +878,9 @@
     const value = id => document.getElementById(id)?.value?.trim?.() || '';
     switch (state.format) {
       case 'b1':
-        // Beauty T1 has exactly four merchant answers. The selected specialty is
-        // already persisted as parcours context and is never copied into answers.
-        return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+        // Beauté T1 : cinq réponses. La prestation est toujours le texte du commerçant ;
+        // la spécialité choisie reste un contexte et n'est jamais recopiée ici.
+        return { salon: value('q-nom'), prestation: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 'b2':
       case 'b4': return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 't4': return { commerce: value('q-nom'), produit: value('q-produit'), habituel: value('q-prix'), promo: value('q-promo'), fin: value('q-fin'), localisation: value('q-quartier'), whatsapp: value('q-whatsapp') };
@@ -934,8 +981,8 @@
     return selectedTemplateId();
   }
 
-  // Aucune offre ne peut commencer une nouvelle création. Le résultat et les
-  // références de prises restent intacts jusqu'à l'action explicite au résultat.
+  // Retour depuis une offre : la même vidéo et ses prises restent intactes. Seul
+  // « Recommencer gratuitement » (startNewCreation) abandonne la création.
   function returnToExistingResult() {
     const result = readJson(RESULT_KEY, {});
     if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) {
@@ -944,7 +991,7 @@
     // Pas encore de vidéo : reprendre au choix du secteur, sans écran bloquant.
     return navigate('parcours/index.html', { ecran: 'secteurs' });
   }
-  let pendingResultRestart = false;
+  let pendingRestart = false;
 
   // The native dispatcher already handles CameraX/review overlays before
   // calling this same controller. All visible web back actions enter here too.
@@ -1082,7 +1129,7 @@
         return navigate('pays/index.html');
       }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
-      if (action === 'restart') return returnToExistingResult();
+      if (action === 'restart') return startNewCreation();
       if (action === 'continue' || action === 'retry') return continueToExistingResult();
       return;
     }
@@ -1138,7 +1185,8 @@
     if (event.type === 'vitrine:suite-action') {
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
-      if (action === 'restart') return returnToExistingResult();
+      // Paiement non confirmé : « Continuer gratuitement » garde la vidéo en cours.
+      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : startNewCreation();
       // Réessayer après un achat non confirmé ouvre directement les offres.
       if (action === 'retry') return navigate('pass/index.html', { country: state.country || undefined });
       if (action === 'next' && detail.screen === 'questions') {
@@ -1179,7 +1227,7 @@
         persistState();
         return navigate('pays/index.html');
       }
-      if (action === 'restart') return returnToExistingResult();
+      if (action === 'restart') return startNewCreation();
       return;
     }
 
@@ -1193,7 +1241,7 @@
 
     if (event.type === 'vitrine:pass-action') {
       if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
-      if (action === 'restart') return returnToExistingResult();
+      if (action === 'restart') return startNewCreation();
       // La maquette confirme dans sa propre fenêtre ; l'ancienne page du produit
       // passe encore par la surface « payer ». Même contrat pour les deux.
       if (action === 'choose' && detail.pass && detail.screen == null) return requestPayment(detail.pass);
@@ -1234,7 +1282,6 @@
       if (action === 'save') return requestOutputAction('save', detail.videoId);
       if (action === 'render-retry') return requestRenderRetry();
       if (action === 'restart') {
-        pendingResultRestart = true;
         return startNewCreation();
       }
     }
@@ -1253,7 +1300,7 @@
       }
     };
     put('q-nom', 'nom', 'commerce', 'salon');
-    put('q-produit', 'produit', 'offre');
+    put('q-produit', 'produit', 'offre', 'prestation');
     put('q-prix', 'prix', 'habituel');
     put('q-accroche', 'accroche', 'demonstration', 'contenu', 'promo');
     put('q-quartier', 'quartier', 'localisation', 'ville');
@@ -1577,7 +1624,10 @@
       window.__vitrineNativeRestoreComplete = true;
     },
     applySystemInsets: (top, right, bottom, left, keyboard) => {
-      window.__vitrineAndroidInsets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
+      const insets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
+      window.__vitrineAndroidInsets = insets;
+      writeJson(INSETS_KEY, insets);
+      showSystemInsets(insets);
     },
     onGuideAudioState: () => {},
     onEntitlementChanged: raw => entitlementFrom(raw),
@@ -1590,20 +1640,10 @@
     },
     setBeautyCaptureComplete: () => navigate('resultat/index.html'),
     resetSessionToBlank: screen => {
-      state.answers = {};
-      state.creationId = null;
-      state.scene = 0;
-      captureRecords = Object.create(null);
-      hostPending.capture = null;
-      hostPending.render = null;
-      hostPending.payment = null;
-      hostPending.actions = Object.create(null);
-      renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
-      try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
-      clearPendingRender();
-      const restartFromResult = pendingResultRestart;
-      pendingResultRestart = false;
-      if (restartFromResult) return navigate('parcours/index.html', { ecran: 'secteurs' });
+      resetCreationState();
+      const restarting = pendingRestart;
+      pendingRestart = false;
+      if (restarting) return navigate(...sectorModelsRoute());
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
     // Bouton Retour de la maquette et retour Android : un seul gestionnaire.

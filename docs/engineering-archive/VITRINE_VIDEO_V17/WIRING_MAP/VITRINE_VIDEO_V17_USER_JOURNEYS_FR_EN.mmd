@@ -67,7 +67,10 @@ FR: Ta publicité est prête !
 EN: Your ad is ready!"]
   RENDER -.->|"réessai automatique en arrière-plan, mêmes prises"| RENDER
   RESULT -->|"Lire"| RESULT
-  RESULT -->|"Recommencer une nouvelle publicité"| SECTOR
+  RESULT -->|"Recommencer une nouvelle publicité / Create a new advertisement"| RESTART["Création abandonnée et réinitialisée
+réponses, prises, brouillon, vidéo en cours"] -->|"Commerce"| COMFMT
+  RESTART -->|"Restauration"| RESTFMT
+  RESTART -->|"Beauté"| BEAUTYFMT
   RESULT -->|"Android Back / geste"| SECTOR
   RESULT -->|"Enregistrer / Save"| SAVE["MediaStore/SAF local
 premier Enregistrer OU Partager réussi = 1 crédit"] --> RESULT
@@ -79,7 +82,7 @@ FR: Continue à partager tes publicités !
 EN: Keep sharing your advertisements!"]
   ABO -->|"Suivant / Next"| COUNTRY["s-pays
 Choix du pays / Country"]
-  ABO -->|"Recommencer gratuitement / Start again for free"| RESULT
+  ABO -->|"Recommencer gratuitement / Start again for free"| RESTART
   COUNTRY --> PASS["s-abo-choix
 Pass Express ou Pass Pro seulement"]
   PASS --> PAY["s-payer
@@ -95,7 +98,7 @@ Express ou Pro"] --> RENEW["s-renouvellement
 FR: Bravo ! Tu as terminé ton pass.
 EN: Well done! Your pass has ended."]
   RENEW -->|"Suivant / Next"| COUNTRY
-  RENEW -->|"Recommencer une vidéo gratuitement / Start a video again for free"| RESULT
+  RENEW -->|"Recommencer une vidéo gratuitement / Start a video again for free"| RESTART
   RENEW -->|"Retour / Back"| RESULT
 
   subgraph FR["Invariant FR"]

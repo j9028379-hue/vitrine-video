@@ -114,7 +114,7 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyT4PackageLoadsWithFourScenesOptionalPriceAndSharedNonDuplicatedMusic() {
+    fun beautyT4PackageLoadsWithFourScenesRequiredPriceAndSharedNonDuplicatedMusic() {
         val sourceLibrary = File(musicLibraryRoot(), "RESTAURATION-T1/1.0.0")
         val musicRoot = tempFolder.newFolder("beauty-t4-music-root")
         val sharedSource = File(musicRoot, "RESTAURATION-T1/1.0.0")
@@ -156,19 +156,20 @@ class BeautyCaptureFlowTest {
         assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
         assertEquals(listOf(1, 2, 3, 4), loaded.audioProfile?.tracks?.map { it.number })
         assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.keys())
-        assertEquals(setOf("salon", "ville", "contact"), loaded.formSpec.requiredKeys())
+        assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.requiredKeys())
         val normalized = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to ""),
+            mapOf("salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to "5 000 FCFA"),
             TemplateCatalogue.BEAUTY_COIFFEUR_T4
         )
         val validated = TemplateJobAssembler.validateResponses(loaded, normalized)
-        assertEquals("", validated["prix"])
+        assertEquals("5 000 FCFA", validated["prix"])
+        assertTrue(runCatching { TemplateJobAssembler.validateResponses(loaded, normalized + ("prix" to "")) }.isFailure)
         assertEquals(setOf("salon", "ville", "contact", "prix"), validated.keys)
         assertTrue(loaded.manifest.files.none { it.relativePath.startsWith("music/") })
     }
 
     @Test
-    fun beautyT2MapperEmitsOnlyFourAnswersAndDoesNotRequireAnOptionalPrice() {
+    fun beautyT2MapperEmitsOnlyFourAnswersAndNeverInventsAPrice() {
         val responses = MockupResponseMapper.normalizeRawResponses(
             linkedMapOf(
                 "salon" to "Beauté Awa", "ville" to "Kandi", "contact" to "+229 01 00 00 00 00",
@@ -204,16 +205,17 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyT1MapsOnlyTheFourOfficialContractKeysWithoutInventingValues() {
+    fun beautyT1MapsOnlyTheFiveOfficialContractKeysWithoutInventingValues() {
         val sharedForm = linkedMapOf(
             "nom" to "Studio",
             "prix" to "",
             "quartier" to "Kandi",
             "whatsapp" to "+229 01 00 00 00",
-            "produit" to "legacy value"
+            "produit" to "Tresses africaines"
         )
         val expected = linkedMapOf(
             "salon" to "Studio",
+            "prestation" to "Tresses africaines",
             "prix" to "",
             "ville" to "Kandi",
             "contact" to "+229 01 00 00 00"
@@ -228,7 +230,7 @@ class BeautyCaptureFlowTest {
         }
 
         val alreadyCanonical = linkedMapOf(
-            "salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to ""
+            "salon" to "Atelier", "prestation" to "Tresses africaines", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to ""
         )
         assertEquals(alreadyCanonical, MockupResponseMapper.normalizeRawResponses(alreadyCanonical, TemplateCatalogue.BEAUTY_COIFFEUR_T1))
         assertEquals(
@@ -249,16 +251,17 @@ class BeautyCaptureFlowTest {
         val normalized = MockupResponseMapper.normalizeRawResponses(
             mapOf(
                 "nom" to "Studio",
+                "produit" to "Tresses africaines",
                 "quartier" to "Kandi",
                 "whatsapp" to "+229 01 00 00 00",
-                "prix" to "",
+                "prix" to "5 000 FCFA",
                 "service" to "legacy value",
                 "demonstration" to "legacy value"
             ),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
         val validated = TemplateJobAssembler.validateResponses(pkg, normalized)
-        assertEquals(setOf("salon", "ville", "contact", "prix"), validated.keys)
+        assertEquals(setOf("salon", "prestation", "ville", "contact", "prix"), validated.keys)
         assertFalse("service" in validated)
         assertFalse("demonstration" in validated)
     }
@@ -271,16 +274,18 @@ class BeautyCaptureFlowTest {
         }
         val formAnswers = """{
             "nom":"Studio Kandi",
+            "produit":"Tresses africaines",
             "quartier":"Kandi",
             "whatsapp":"+229 01 00 00 00",
-            "prix":""
+            "prix":"5 000 FCFA"
         }""".trimIndent()
         val responses = MockupResponseMapper.parseFromWebJson(formAnswers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        assertEquals(setOf("salon", "ville", "contact", "prix"), responses.keys)
+        assertEquals(setOf("salon", "prestation", "ville", "contact", "prix"), responses.keys)
         assertEquals("Studio Kandi", responses["salon"])
+        assertEquals("Tresses africaines", responses["prestation"])
         assertEquals("Kandi", responses["ville"])
         assertEquals("+229 01 00 00 00", responses["contact"])
-        assertEquals("", responses["prix"])
+        assertEquals("5 000 FCFA", responses["prix"])
 
         val sessionId = "beauty-t1-session"
         val sourceMediaDir = File(beautySourceRoot(), "media")
@@ -319,7 +324,8 @@ class BeautyCaptureFlowTest {
         assertEquals("Studio Kandi", merchantPayload.getString("salon"))
         assertEquals("Kandi", merchantPayload.getString("ville"))
         assertEquals("+229 01 00 00 00", merchantPayload.getString("contact"))
-        assertEquals("", merchantPayload.getString("prix"))
+        assertEquals("5 000 FCFA", merchantPayload.getString("prix"))
+        assertEquals("Tresses africaines", merchantPayload.getString("prestation"))
         assertFalse(merchantPayload.has("service"))
         assertFalse(merchantPayload.has("demonstration"))
         assertEquals(4, pkg.renderPlan.scenes.sumOf { it.shots.size })

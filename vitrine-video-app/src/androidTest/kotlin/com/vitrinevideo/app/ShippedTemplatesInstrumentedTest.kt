@@ -69,7 +69,7 @@ class ShippedTemplatesInstrumentedTest {
             assertTrue(loaded.acceptsSessionTemplateId(specialty))
             assertEquals(listOf(5, 12, 7, 6), loaded.captureGuides.map { it.durationSec })
             assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.keys())
-            assertEquals(setOf("salon", "ville", "contact"), loaded.formSpec.requiredKeys())
+            assertEquals(setOf("salon", "ville", "contact", "prix"), loaded.formSpec.requiredKeys())
             assertEquals("beaute_t4_t1_music_cycle_v1", loaded.audioProfile?.id)
             assertEquals(listOf(1, 2, 3, 4), loaded.audioProfile?.tracks?.map { it.number })
             val tracks = requireNotNull(loaded.audioProfile).tracks

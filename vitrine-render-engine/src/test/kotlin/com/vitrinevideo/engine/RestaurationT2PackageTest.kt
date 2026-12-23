@@ -92,7 +92,7 @@ class RestaurationT2PackageTest {
         assertEquals(6, pkg.formSpec.questions.size)
         assertEquals(listOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"),
             pkg.formSpec.questions.map { it.key })
-        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier"),
+        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"),
             pkg.formSpec.requiredKeys())
         assertEquals(12, pkg.jobSchemaConstraints!!.expectedScreenNumbers.size)
         assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.jobSchemaConstraints!!.requiredSceneIds)

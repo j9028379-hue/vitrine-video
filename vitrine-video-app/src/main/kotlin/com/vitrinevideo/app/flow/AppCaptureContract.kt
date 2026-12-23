@@ -64,7 +64,7 @@ class RealSessionViolationException(
  * Exact mapping from the mockup DOM form inputs to COMMERCE-T3 JSON contract keys:
  * - nom
  * - produit
- * - prix (optional; preserved as "" if blank, never invented)
+ * - prix (required like every displayed question; never invented)
  * - demonstration (mapped from mockup #q-accroche when T3 is active)
  * - quartier
  * - whatsapp
@@ -97,8 +97,8 @@ object MockupResponseMapper {
         val out = LinkedHashMap(raw)
         when (templateId) {
             "COMMERCE-T4" -> {
-                // `fin` remains a merchant-authored optional key. The package assembler
-                // omits it when blank and never manufactures a promotion end condition.
+                // `fin` is a merchant-authored required key. The package assembler rejects
+                // a blank value and never manufactures a promotion end condition.
             }
             "COMMERCE-T1", "COMMERCE-T2" -> {
                 // T1/T2 render-job contracts both require `accroche`. The shared mockup
@@ -113,7 +113,7 @@ object MockupResponseMapper {
             }
             TemplateCatalogue.RESTAURATION_T2 -> {
                 // The shared UI field is #q-accroche. Only a genuinely legacy alias is
-                // remapped; an absent optional accroche stays absent and is never invented.
+                // remapped; an absent accroche stays absent and is refused later, never invented.
                 val legacyUiValue = out.remove("demonstration")
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
@@ -122,7 +122,7 @@ object MockupResponseMapper {
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4,
             "BEAUTE-T4-ADAPTE" -> {
                 // Ma boutique & mon service is exactly the verified four-field form;
-                // the optional price remains empty when omitted, never synthesized.
+                // a missing price is refused by the package contract, never synthesized.
                 out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
             }
             TemplateCatalogue.BEAUTY_COIFFEUR_T2,
@@ -138,21 +138,22 @@ object MockupResponseMapper {
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
             TemplateCatalogue.BEAUTY_T1_PACKAGE_ID -> {
-                // Beauty T1 has exactly four merchant answers. The selected specialty is
-                // parcours context, not a fifth answer and never a synthesized prestation.
+                // Beauty T1 has exactly five merchant answers (founder rule 2026-12-23): the
+                // approved form also asks for the service. `prestation` is always the text the
+                // merchant typed; it is never synthesized from the selected specialty.
                 val aliases = listOf(
                     "nom" to "salon",
                     "quartier" to "ville",
-                    "whatsapp" to "contact"
+                    "whatsapp" to "contact",
+                    "produit" to "prestation"
                 )
                 aliases.forEach { (legacy, contract) ->
                     val value = out.remove(legacy)
                     if (!out.containsKey(contract) && value != null) out[contract] = value
                 }
                 // Drop legacy shared-form residue. No value is moved into a missing target field.
-                out.remove("produit")
                 out.remove("demonstration")
-                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
+                out.keys.retainAll(setOf("salon", "prestation", "ville", "contact", "prix"))
             }
         }
         return out

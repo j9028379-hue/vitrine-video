@@ -79,11 +79,12 @@ class RestaurationT2AppFlowTest {
         )
         val answers = mapOf(
             "nom" to "Chez Maman", "produit" to "Poulet braisé", "prix" to "2500",
-            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi", "accroche" to ""
+            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi", "accroche" to "Viens goûter"
         )
         val validated = TemplateJobAssembler.validateResponses(pkg, answers)
         assertEquals(6, validated.size)
-        assertEquals("", validated["accroche"])
+        assertEquals("Viens goûter", validated["accroche"])
+        assertTrue(runCatching { TemplateJobAssembler.validateResponses(pkg, answers + ("accroche" to "")) }.isFailure)
         val voices = JSONObject(pkg.resolvePackageRelative("audio/voix.json").readText())
         assertEquals("captured_scene_audio", voices.getJSONArray("clips").getJSONObject(0).getString("source"))
         assertTrue(voices.getString("clips_policy").contains("No registered synthetic narration"))

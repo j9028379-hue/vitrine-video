@@ -94,7 +94,7 @@ def main() -> None:
         text=json.loads(entries["contracts/config/T3_TEXT_MOTION_V0_4_0.json"])
         check("no separator lines declared by v0.4",text["transition_visibility_rule"].find("Aucune ligne guide")>=0 and text["transition_visibility_rule"].find("Aucune ligne")>=0)
         form=json.loads(entries["contracts/form/questions_T3.json"])
-        check("six merchant fields and optional accroche",[f["id"] for f in form["fields"]]==["nom","produit","prix","whatsapp","quartier","accroche"] and [f["id"] for f in form["fields"] if f["required"]]==["nom","produit","prix","whatsapp","quartier"])
+        check("six merchant fields, all required",[f["id"] for f in form["fields"]]==["nom","produit","prix","whatsapp","quartier","accroche"] and [f["id"] for f in form["fields"] if f["required"]]==["nom","produit","prix","whatsapp","quartier","accroche"])
         screens=json.loads(entries[PREFIX+"capture-guide/ecrans.json"])
         check("12 capture states, shared transient countdown, no text-panel blocks",len(screens["ecrans"])==12 and screens["transient_states"][0]["sequence"]==[3,2,1] and all("blocs" not in e for e in screens["ecrans"]))
         audio=json.loads(entries["audio/catalogue.json"])

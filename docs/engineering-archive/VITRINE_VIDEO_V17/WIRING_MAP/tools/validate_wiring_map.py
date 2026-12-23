@@ -296,7 +296,8 @@ def main() -> None:
          "INSTRUMENTATION_TEST_FILE_COUNT")
     need(ci_doc["workflow_count"] == 8 and ci_doc["total_jobs"] == 17,
          "CI_COUNTS")
-    need(len(ci_doc["anti_loop_current"]["missing_per_job_timeouts"]) == 5,
+    timeout_gaps = ci_doc["anti_loop_current"]["missing_per_job_timeouts"]
+    need((timeout_gaps if isinstance(timeout_gaps, int) else len(timeout_gaps)) == 5,
          "CI_TIMEOUT_GAPS")
 
     # The two founder decisions remain intentionally unresolved.

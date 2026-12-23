@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_ANDROID_CORRECTION_BACKLOG",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "NORMATIVE_BACKLOG_NO_EXECUTION",
   "source_heads": {
     "product": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
@@ -29,12 +29,12 @@
       "status": "BLOQUANT_APK",
       "area": "Renewal route",
       "source": "MAQUETTE-BILINGUE/renouvellement/index.html + app.js",
-      "required_change": "Copy renouvellement/ from the validated mockup into the product. The host emits paid_pass_expired (free credits exhausted stays free_credits_exhausted). The unified bridge already routes vitrine:renouvellement-action: Next -> country, restart and Back -> same video. The former « Fin d’abonnement » screen is removed.",
+      "required_change": "DONE on this branch: renouvellement/ copied into the product (its two voices keep their approved sound; the files are named .mp3 because that is their real format). REMAINING: the host emits paid_pass_expired only when a paid Pass ends (24 h or 6 Express videos, Pro 30 days) and opens s-renouvellement. Next -> country -> offers -> same video. Back -> same video. « Recommencer » -> models of the same sector with a reset creation.",
       "acceptance": [
-        "FR and EN WAV selected correctly",
-        "same creationId/videoId survives",
-        "no first-time free presentation branch",
-        "restart does not create a new creation"
+        "FR and EN voices selected correctly",
+        "never opened after the three free videos",
+        "same creationId/videoId after activation",
+        "« Recommencer » resets the creation and opens the models of the same sector"
       ],
       "proof": "FR/EN runtime trace with Express and Pro expired state"
     },
@@ -44,14 +44,14 @@
       "status": "A_CORRIGER",
       "area": "Android Back, one handler",
       "source": "founder directive fixed rule + resultat/index.html",
-      "required_change": "Remove RESULT_BACK_HANDLED/RENDERING blocking branches in MainActivity.handleOnBackPressed. System Back and the mockup Back button call the same bridge function handleBack(). Never show a blocking or impossible state: preview -> formats of the selected sector, montage -> scene 4 review (render continues), result -> sectors with everything preserved.",
+      "required_change": "Remove RESULT_BACK_HANDLED/RENDERING blocking branches in MainActivity.handleOnBackPressed. System Back and the mockup Back button call the same bridge function handleBack(). Never show a blocking or impossible state: preview -> formats of the selected sector, montage -> scene 4 review (render continues), result -> sectors with everything preserved. Android 13 to 15+: enableOnBackInvokedCallback=\"true\", OnBackPressedDispatcher only; the predictive gesture reaches the same handler.",
       "acceptance": [
         "RETURN_TO_SECTOR deterministic",
         "no deletion",
-        "no implicit new creation",
         "state restored on return",
         "same destination for system Back and mockup Back on every screen",
-        "Back during montage leaves the render running"
+        "Back during montage leaves the render running",
+        "predictive Back gesture on Android 15: same destination as the mockup Back button"
       ],
       "proof": "device back/gesture test with state assertions"
     },
@@ -105,7 +105,7 @@
       "status": "A_CORRIGER",
       "area": "Template JSON",
       "source": "TemplatePackageLoader/Registry + questions-v10.js",
-      "required_change": "Resolve target/package/form/capture/render/audio from versioned JSON; visible required fields only; hidden fields absent from payload. All displayed questions are required (founder rule): align form/questions.json flags in the ZIP packages and their hashes, and reconcile the Beauté T1 service question with its package.",
+      "required_change": "Resolve target/package/form/capture/render/audio from versioned JSON. DONE on this branch: every question is required in the 8 ZIP packages, « prestation » added to Beauté T1, hashes and unit-test expectations updated. REMAINING: run the Kotlin tests at the approved integration stage.",
       "acceptance": [
         "11 physical packages and 20 target mappings reconciled",
         "19 runtime IDs respected",
@@ -151,7 +151,7 @@
       "status": "A_CORRIGER",
       "area": "Credits and Pass state",
       "source": "s-result/s-abonnement/s-pays/s-abo-choix/s-payer/s-active/s-echec",
-      "required_change": "Keep three free credits distinct from paid entitlements; allow only Express 500 FCFA and Pro 3000 FCFA; activation phase 1 is local TEST_ONLY and never pretends to be real payment. Unlimited preview, nothing counted. First successful Share OR Save of a videoId = 1 credit; the other button is then free for the same videoId. Express used up before 24 h (6 videos) follows the same renewal flow.",
+      "required_change": "Keep three free credits distinct from paid entitlements; allow only Express 500 FCFA and Pro 3000 FCFA; activation phase 1 is local TEST_ONLY and never pretends to be real payment. Unlimited preview, nothing counted. First successful Share OR Save of a videoId = 1 credit; the other button is then free for the same videoId. Express used up before 24 h (6 videos) follows the same renewal flow. startFreshSession must also clear the take files and the pending render of the abandoned creation, credits untouched.",
       "acceptance": [
         "credit exhaustion takes subscription branch",
         "Express and Pro return to same result",
@@ -195,13 +195,15 @@
       "status": "A_CORRIGER",
       "area": "Visual and responsive parity",
       "source": "all archive HTML/CSS + screen rows",
-      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign. Edge-to-edge with WindowInsets (status bar, gesture bar, keyboard); page background reaches the bottom, no white strip.",
+      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign. Edge-to-edge with WindowInsets (status bar, gesture bar, keyboard); page background reaches the bottom, no white strip. DONE in the pages: decor fixed at top:0/right:0, no scrollbar gutter, 100dvh and insets. REMAINING: device proof, native camera/review overlays.",
       "acceptance": [
         "FR/EN screenshot comparison",
         "no clipped text/video/buttons",
         "touch targets >=44dp",
         "renewal screen included",
-        "no white strip at the bottom in gesture and 3-button navigation"
+        "no white strip at the bottom in gesture and 3-button navigation",
+        "orange decor touches the top right corner on every scrolling screen, before and after scrolling",
+        "keyboard open: the field being typed stays visible"
       ],
       "proof": "approved visual/device matrix"
     },

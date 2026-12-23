@@ -138,12 +138,12 @@ def audit(raw: bytes) -> tuple[str, int]:
             raise ValueError(f"declared effects shadowed for their entire duration: {unreachable}")
         print(f"EFFECT_AUDIT=32 declared; {len(selected_frames) - len(unreachable)} reach the shared renderer's per-kind frame selector; GL output still needs emulator/frame review")
         fields = json.loads(z.read(f"{root}/form/questions.json"))["champs"]
-        if [x.get("cle") for x in fields] != ["salon","ville","contact","prix"] or [x.get("obligatoire") for x in fields] != [True,True,True,False]:
-            raise ValueError("form must have only business/city/contact required and price optional")
+        if [x.get("cle") for x in fields] != ["salon","ville","contact","prix"] or [x.get("obligatoire") for x in fields] != [True,True,True,True]:
+            raise ValueError("the four displayed questions must be required")
         schema = json.loads(z.read(f"{root}/form/schema.json"))
-        if schema.get("required") != ["salon","ville","contact"] or set(schema.get("properties",{})) != {"salon","ville","contact","prix"}:
+        if schema.get("required") != ["salon","ville","contact","prix"] or set(schema.get("properties",{})) != {"salon","ville","contact","prix"}:
             raise ValueError("form JSON schema mismatches the verified four questions")
-        if contract.get("formulaire",{}).get("champs_requis") != ["salon","ville","contact"]:
+        if contract.get("formulaire",{}).get("champs_requis") != ["salon","ville","contact","prix"]:
             raise ValueError("montage required fields don't match Beauty T4 form")
         allowed_fields = {"salon","ville","contact","prix"}
         placeholders=[]
@@ -191,7 +191,7 @@ def main() -> int:
         digest,size=audit(raw)
         if SOURCE.is_file():
             source_sha=sha(SOURCE.read_bytes())
-            if source_sha != "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76":
+            if source_sha != "7163db613f941df2e8dffa614b4fc2ea45d78f3a6250f4e75d735178eb4e9437":
                 raise ValueError("reference Restauration T1 source package changed")
         else:
             raise ValueError("verified Restauration T1 reference package is missing")

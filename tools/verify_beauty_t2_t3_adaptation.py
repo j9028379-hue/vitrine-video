@@ -27,11 +27,11 @@ KDF_LABEL = "vitrine-internal-music-v1"
 PROTECTED_EIGHT = {
     "COMMERCE-T1-2.0.0.zip": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
     "COMMERCE-T2-1.0.0.zip": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
-    "COMMERCE-T3-1.0.0.zip": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
-    "COMMERCE-T4-1.0.0.zip": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
-    "RESTAURATION-T1-1.0.0.zip": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
-    "RESTAURATION-T2-1.0.0.zip": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
-    "RESTAURATION-T3-1.0.0.zip": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+    "COMMERCE-T3-1.0.0.zip": "ac0d97567d84e9318cd06220082482a799bfd5f746c8fc8a5e89d267127873d2",
+    "COMMERCE-T4-1.0.0.zip": "e316027b7199518c2c32f860065e85d7c409c22ba8f00fd7d3fb480e2b92dfb5",
+    "RESTAURATION-T1-1.0.0.zip": "7163db613f941df2e8dffa614b4fc2ea45d78f3a6250f4e75d735178eb4e9437",
+    "RESTAURATION-T2-1.0.0.zip": "87a9a15db17eca32252ed367f387fd550e7950fab6488f8f442401b15f1ec953",
+    "RESTAURATION-T3-1.0.0.zip": "6a886216d33642dd38e98fce228d3b036ccb544c08de3e4c4782afc11b29e471",
     "RESTAURATION-T5-1.0.0.zip": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
 }
 
@@ -85,14 +85,14 @@ def audit_package(raw: bytes) -> dict[str, object]:
         fields = form.get("champs", [])
         if [x.get("cle") for x in fields] != ["salon", "ville", "contact", "prix"]:
             raise ValueError("Beauté form must contain the four requested questions in order")
-        if [x.get("obligatoire") for x in fields] != [True, True, True, False]:
-            raise ValueError("price must be the only optional field")
+        if [x.get("obligatoire") for x in fields] != [True, True, True, True]:
+            raise ValueError("every displayed question must be required")
         schema = json.loads(z.read("templates/beauty/beaute-t2/form/schema.json"))
-        if schema.get("required") != ["salon", "ville", "contact"] or set(schema.get("properties", {})) != {"salon", "ville", "contact", "prix"}:
+        if schema.get("required") != ["salon", "ville", "contact", "prix"] or set(schema.get("properties", {})) != {"salon", "ville", "contact", "prix"}:
             raise ValueError("form schema doesn't match the four-answer contract")
         job = json.loads(z.read("templates/beauty/beaute-t2/schemas/render-job.json"))
         response = job["properties"]["merchant_payload"]
-        if response.get("required") != ["salon", "ville", "contact"] or set(response.get("properties", {})) != {"salon", "ville", "contact", "prix"} or response.get("additionalProperties") is not False:
+        if response.get("required") != ["salon", "ville", "contact", "prix"] or set(response.get("properties", {})) != {"salon", "ville", "contact", "prix"} or response.get("additionalProperties") is not False:
             raise ValueError("render-job response payload doesn't match form schema")
 
         plan = json.loads(z.read("templates/beauty/beaute-t2/montage/contrat-candidat.json"))
@@ -103,8 +103,8 @@ def audit_package(raw: bytes) -> dict[str, object]:
         if plan.get("audio_profile") != PROFILE or plan.get("audio", {}).get("audio_profile") != PROFILE:
             raise ValueError("universal plan doesn't use the independent Beauté profile")
         form_contract = plan.get("formulaire", {})
-        if form_contract.get("champs_requis") != ["salon", "ville", "contact"] or form_contract.get("champs_optionnels") != ["prix"]:
-            raise ValueError("montage contract does not preserve the optional-price/four-answer contract")
+        if form_contract.get("champs_requis") != ["salon", "ville", "contact", "prix"] or form_contract.get("champs_optionnels") != []:
+            raise ValueError("montage contract does not preserve the four-required-answer contract")
         if plan.get("audio", {}).get("rotation") != {"1": "2", "2": "3", "3": "4", "4": "1"}:
             raise ValueError("four-track strict rotation declaration mismatch")
         if plan.get("audio", {}).get("voix_off_ajoutee") is not False:

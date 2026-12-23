@@ -14,6 +14,8 @@ try{
 }catch(_){}
 function persist(){sessionStorage.setItem(key,JSON.stringify(state))}
 function go(file,params={}){persist();const u=new URL(file,base);Object.entries({lang,demo:'1',...params}).forEach(([k,v])=>u.searchParams.set(k,v));location.assign(u.href)}
+// « Recommencer gratuitement » : nouvelle création, modèles du même secteur.
+function restart(){let s={};try{s=JSON.parse(sessionStorage.getItem('vitrine-lot17-state')||'{}')}catch(_){}return s.sector==='beaute'?go('parcours/index.html',{ecran:'formats-beaute',specialite:s.specialty||'coiffeur'}):go('formats/index.html',{secteur:s.sector==='restauration'?'restauration':'commerce'})}
 function result(){go('resultat/apercu.html',{mode:state.mode,credits:state.credits})}
 // L’entrée historique « fin d’abonnement » rejoint directement le nouvel écran.
 if(q.get('ecran')==='expire'&&/\/etapes\/(?:index\.html)?$/.test(location.pathname)){state.mode='expire';state.offerOrigin='expired';go('renouvellement/index.html');return}
@@ -23,13 +25,13 @@ function handle(e){const d=e.detail||{},a=d.action;e.preventDefault();e.stopImme
   if(a==='plans'&&d.screen==='expire'){state.mode='expire';state.offerOrigin='expired';return go('renouvellement/index.html');}
   if(a==='plans')return go('etapes/index.html',{ecran:'abonnement'});
   if(a==='continue')return result();
-  if(a==='restart')return result();
+  if(a==='restart')return restart();
   if(a==='back')return result();
  }
  if(e.type==='vitrine:renouvellement-action'){
   if(a==='next'){state.offerOrigin='expired';return go('pays/index.html');}
   if(a==='back')return result();
-  if(a==='restart')return result();
+  if(a==='restart')return restart();
  }
  if(e.type==='vitrine:pays-action'){
   if(a==='select'){state.country=d.country;return go('pass/index.html',{country:state.country})}
@@ -39,7 +41,7 @@ function handle(e){const d=e.detail||{},a=d.action;e.preventDefault();e.stopImme
   if(a==='choose'){state.pass=d.pass;state.mode=d.pass;return go('etapes/index.html',{ecran:d.pass==='pro'?'actif-pro':'actif-express'})}
   if(a==='decline')return go('suite/index.html',{ecran:'echec',cause:'annule'});
   if(a==='back')return go('pays/index.html');
-  if(a==='restart')return result();
+  if(a==='restart')return restart();
  }
  if(e.type==='vitrine:suite-action'&&d.screen==='echec'){
   if(a==='retry')return go('pass/index.html');if(a==='restart'||a==='back')return result();
@@ -52,7 +54,7 @@ document.addEventListener('click',e=>{
  const end=e.target.closest('#demo-expire');if(end){e.preventDefault();state.mode='expire';state.offerOrigin='expired';return go('renouvellement/index.html')}
  const choice=e.target.closest('#result-screen [data-action]');if(choice){
   e.preventDefault();e.stopImmediatePropagation();const a=choice.dataset.action;
-  if(a==='restart')return go('parcours/index.html',{ecran:'secteurs'});
+  if(a==='restart')return restart();
   if(a==='share'||a==='save'){
    if(state.mode==='expire'){state.offerOrigin='expired';return go('renouvellement/index.html');}
    if(state.mode==='credits'&&state.credits===0){state.offerOrigin='free';return go('etapes/index.html',{ecran:'abonnement'});}

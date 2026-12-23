@@ -7,6 +7,8 @@ No plaintext music is written to the repository.
 """
 from __future__ import annotations
 
+import subprocess
+import sys
 import base64
 import hashlib
 import hmac
@@ -436,6 +438,8 @@ def main() -> None:
         raise SystemExit("Validated Restauration T3 package or sealed music library is missing")
     build_music_library()
     build_package()
+    # Founder rule 2026-12-23: every displayed question is required.
+    subprocess.run([sys.executable, str(ROOT / "tools/enforce_required_questions.py"), str(PACKAGE_OUT)], check=True)
 
 
 if __name__ == "__main__":

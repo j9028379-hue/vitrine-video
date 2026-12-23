@@ -41,12 +41,12 @@ class RestaurationT1AppFlowTest {
     @Test
     fun maquetteR1MapsExactMerchantKeysToThePackageAndUniversalJobAssembler() {
         val answers=linkedMapOf("nom" to "Chez Afi","produit" to "Plat du jour","prix" to "2500",
-            "whatsapp" to "+229 01 97 00 00 00","quartier" to "Kandi","accroche" to "")
+            "whatsapp" to "+229 01 97 00 00 00","quartier" to "Kandi","accroche" to "Viens goûter")
         val mapped=MockupResponseMapper.parseFromWebJson(JSONObject(answers).toString(),TemplateCatalogue.RESTAURATION_T1)
         assertEquals(answers,mapped)
         val pkg=load()
         assertEquals(answers,TemplateJobAssembler.validateResponses(pkg,mapped))
-        assertEquals(setOf("nom","produit","prix","whatsapp","quartier"),pkg.formSpec.requiredKeys())
+        assertEquals(setOf("nom","produit","prix","whatsapp","quartier","accroche"),pkg.formSpec.requiredKeys())
         val bridge=File(assets(),"mockup/android-bridge.js").readText()
         assertTrue(bridge.contains("fmt === \"r1\" ? \"RESTAURATION-T1\""))
         assertTrue(bridge.contains("activeTemplateFormat === \"r1\""))

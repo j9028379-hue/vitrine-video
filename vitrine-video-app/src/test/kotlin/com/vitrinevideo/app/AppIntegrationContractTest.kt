@@ -444,7 +444,7 @@ class AppIntegrationContractTest {
         val responses = mapOf(
             "nom" to "Boutique Test",
             "produit" to "Article Test",
-            "prix" to "",
+            "prix" to "8 000 FCFA",
             "demonstration" to "Détail produit",
             "quartier" to "Cotonou",
             "whatsapp" to "97000000"

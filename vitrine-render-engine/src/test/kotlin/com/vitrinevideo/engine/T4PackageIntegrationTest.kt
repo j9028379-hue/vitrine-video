@@ -38,7 +38,7 @@ class T4PackageIntegrationTest {
             assertEquals(3, pkg.captureGuides.first().thingsToFilm.size)
             assertTrue(pkg.captureGuides.first().filmingInstruction.isNotBlank())
             assertEquals(setOf("commerce", "produit", "habituel", "promo", "fin", "localisation", "whatsapp"), pkg.formSpec.keys())
-            assertEquals(setOf("commerce", "produit", "habituel", "promo", "localisation", "whatsapp"), pkg.formSpec.requiredKeys())
+            assertEquals(setOf("commerce", "produit", "habituel", "promo", "fin", "localisation", "whatsapp"), pkg.formSpec.requiredKeys())
             val audio = pkg.audioProfile ?: error("T4 audio profile missing")
             assertEquals(listOf(1, 2, 3, 4), audio.approvedNumbers)
             assertEquals(listOf(1, 3, 4), audio.tracks.map { it.number })

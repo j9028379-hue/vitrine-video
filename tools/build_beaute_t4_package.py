@@ -5,6 +5,8 @@ No Restauration T1 package or asset is modified. The T4 ZIP intentionally contai
 music vaults; the Android repository stages the already-approved shared T1 vaults privately.
 """
 from __future__ import annotations
+import subprocess
+import sys
 import hashlib
 import json
 import zipfile
@@ -268,5 +270,7 @@ def main():
             z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     print(f"Wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size} bytes, sha256 {hashlib.sha256(OUT.read_bytes()).hexdigest()})")
     print(f"Included {len(files)-1} manifest-verified files; music vault files included: 0")
+    # Founder rule 2026-12-23: every displayed question is required.
+    subprocess.run([sys.executable, str(ROOT / "tools/enforce_required_questions.py"), str(OUT)], check=True)
 
 if __name__ == "__main__": main()

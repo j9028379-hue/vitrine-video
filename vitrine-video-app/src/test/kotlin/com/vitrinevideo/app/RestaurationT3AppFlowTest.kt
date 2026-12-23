@@ -45,16 +45,16 @@ class RestaurationT3AppFlowTest {
     fun approvedFormUsesOnlyMerchantValuesAndValidatesAgainstTheUniversalPackage() {
         val answers = linkedMapOf(
             "nom" to "Chez Afi", "produit" to "Poulet braisé et alloco", "prix" to "2500",
-            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi, marché central", "accroche" to ""
+            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi, marché central", "accroche" to "Viens goûter"
         )
         val pkg = load()
         val mapped = MockupResponseMapper.parseFromWebJson(JSONObject(answers).toString(), TemplateCatalogue.RESTAURATION_T3)
         assertEquals(answers, mapped)
         assertEquals(answers, TemplateJobAssembler.validateResponses(pkg, mapped))
-        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier"), pkg.formSpec.requiredKeys())
+        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"), pkg.formSpec.requiredKeys())
         assertEquals(6, pkg.formSpec.keys().size)
         val schema = JSONObject(pkg.resolvePackageRelative("templates/restauration/restauration-t3/form/schema.json").readText())
-        assertEquals(5, schema.getJSONArray("required").length())
+        assertEquals(6, schema.getJSONArray("required").length())
         assertEquals("^[0-9 .]+$", schema.getJSONObject("properties").getJSONObject("prix").getString("pattern"))
     }
 

@@ -5191,8 +5191,8 @@
     {
       "archive": "BEAUTE-T1-ADAPTE-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip",
-      "bytes": 210629,
-      "sha256": "79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427",
+      "bytes": 210824,
+      "sha256": "cc639fd5dbc05d8078deb201ef6d33b06c291003b12dcbbaa32f17c6ea47b3e7",
       "member_count": 21,
       "declared_member_count": 20,
       "audio_members": [],
@@ -5208,8 +5208,8 @@
     {
       "archive": "BEAUTE-T2-3.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip",
-      "bytes": 468874,
-      "sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+      "bytes": 472157,
+      "sha256": "c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1",
       "member_count": 33,
       "declared_member_count": 32,
       "audio_members": [],
@@ -5225,8 +5225,8 @@
     {
       "archive": "BEAUTE-T4-ADAPTE-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip",
-      "bytes": 432895,
-      "sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+      "bytes": 435814,
+      "sha256": "ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92",
       "member_count": 15,
       "declared_member_count": 14,
       "audio_members": [],
@@ -5277,8 +5277,8 @@
     {
       "archive": "COMMERCE-T3-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
-      "bytes": 2768692,
-      "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "bytes": 2772079,
+      "sha256": "ac0d97567d84e9318cd06220082482a799bfd5f746c8fc8a5e89d267127873d2",
       "member_count": 79,
       "declared_member_count": 78,
       "audio_members": [
@@ -5298,8 +5298,8 @@
     {
       "archive": "COMMERCE-T4-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
-      "bytes": 2468176,
-      "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+      "bytes": 2470991,
+      "sha256": "e316027b7199518c2c32f860065e85d7c409c22ba8f00fd7d3fb480e2b92dfb5",
       "member_count": 49,
       "declared_member_count": 48,
       "audio_members": [
@@ -5317,8 +5317,8 @@
     {
       "archive": "RESTAURATION-T1-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
-      "bytes": 490351,
-      "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "bytes": 490570,
+      "sha256": "7163db613f941df2e8dffa614b4fc2ea45d78f3a6250f4e75d735178eb4e9437",
       "member_count": 22,
       "declared_member_count": 21,
       "audio_members": [],
@@ -5334,8 +5334,8 @@
     {
       "archive": "RESTAURATION-T2-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
-      "bytes": 1948598,
-      "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "bytes": 1948689,
+      "sha256": "87a9a15db17eca32252ed367f387fd550e7950fab6488f8f442401b15f1ec953",
       "member_count": 41,
       "declared_member_count": 40,
       "audio_members": [],
@@ -5356,8 +5356,8 @@
     {
       "archive": "RESTAURATION-T3-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
-      "bytes": 472737,
-      "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "bytes": 472828,
+      "sha256": "6a886216d33642dd38e98fce228d3b036ccb544c08de3e4c4782afc11b29e471",
       "member_count": 32,
       "declared_member_count": 31,
       "audio_members": [],

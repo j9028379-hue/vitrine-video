@@ -31,8 +31,8 @@ class BeautyT1CommerceT2AdaptationTest {
         assertTrue(pkg.acceptsSessionTemplateId("BEAUTE-ESTHETICIENNE-T1"))
         assertFalse(pkg.acceptsSessionTemplateId("BEAUTE-T1"))
 
-        assertEquals(listOf("salon", "ville", "contact", "prix"), pkg.formSpec.questions.map { it.key })
-        assertEquals(setOf("salon", "ville", "contact"), pkg.formSpec.requiredKeys())
+        assertEquals(listOf("salon", "prestation", "ville", "contact", "prix"), pkg.formSpec.questions.map { it.key })
+        assertEquals(setOf("salon", "prestation", "ville", "contact", "prix"), pkg.formSpec.requiredKeys())
         assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.renderPlan.scenes.map { it.id })
         assertEquals(listOf(6_000_000L, 7_000_000L, 7_000_000L, 7_000_000L),
             pkg.renderPlan.scenes.map { it.minCaptureDurationUs })

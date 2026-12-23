@@ -1737,7 +1737,7 @@
       "source_trigger_found": false,
       "verified_trigger": "NONE",
       "verified_event": "NONE",
-      "as_built_behavior": "The result page has Save, Share and Restart; Restart begins a new creation at sectors, not directly at commerce formats.",
+      "as_built_behavior": "The result page has Save, Share and Restart; Restart resets the creation and opens the models of the same sector (founder decision 2026-12-23).",
       "as_built_destination": "No direct source route found",
       "declared_destination_matches": false
     },
@@ -4513,7 +4513,8 @@
       "evidence_refs": [
         "EV003",
         "EV016"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "NATIVE-REVIEW-BACK",
@@ -4542,7 +4543,8 @@
       "evidence_refs": [
         "EV003",
         "EV016"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "NATIVE-RENDER-ERROR-BACK",
@@ -4572,7 +4574,8 @@
         "EV003",
         "EV017",
         "EV039"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "CAMERA-CANCEL-COUNTDOWN",
@@ -4600,7 +4603,8 @@
       "test_id": "CAMERA-CANCEL-COUNTDOWN",
       "evidence_refs": [
         "EV003"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "CAMERA-CANCEL-RECORDING",
@@ -4629,7 +4633,8 @@
       "evidence_refs": [
         "EV003",
         "EV016"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "REVIEW-RETAKE",
@@ -4658,7 +4663,8 @@
       "evidence_refs": [
         "EV003",
         "EV017"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "REVIEW-ACCEPT-NEXT",
@@ -4687,7 +4693,8 @@
       "evidence_refs": [
         "EV003",
         "EV017"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "REVIEW-ACCEPT-S4",
@@ -4717,7 +4724,8 @@
         "EV003",
         "EV004",
         "EV017"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "CAMERA-PERMISSION-SETTINGS-RETURN",
@@ -4746,7 +4754,8 @@
       "evidence_refs": [
         "EV003",
         "EV016"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "RENDER-RETRY",
@@ -4778,7 +4787,8 @@
         "EV004",
         "EV017",
         "EV044"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     },
     {
       "edge_id": "PROCESS-RESTORE",
@@ -4809,7 +4819,8 @@
         "EV003",
         "EV017",
         "EV058"
-      ]
+      ],
+      "payload": "NONE_DECLARED_IN_SOURCE"
     }
   ],
   "forbidden_edges": [

@@ -10,6 +10,8 @@ screenshots, simulations, tools, reports or fixtures enter Android assets.
 """
 from __future__ import annotations
 
+import subprocess
+import sys
 import base64
 import hashlib
 import hmac
@@ -697,6 +699,10 @@ def main() -> None:
             info=zipfile.ZipInfo(path,date_time=(2026,11,25,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o644<<16
             out.writestr(info,data)
     tmp.replace(PACKAGE_ZIP)
+    # Founder rule 2026-12-23: every displayed question is required.
+    subprocess.run([sys.executable, str(Path(__file__).with_name("enforce_required_questions.py")), str(PACKAGE_ZIP)], check=True)
+    with zipfile.ZipFile(PACKAGE_ZIP) as final:
+        pkg_files={name:final.read(name) for name in final.namelist() if name!="MANIFEST.json"}
 
     MUSIC_DIR.mkdir(parents=True,exist_ok=True)
     if source_archive_available:

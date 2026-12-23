@@ -13,15 +13,54 @@ button[hidden]{display:none!important}
 
 [hidden]{display:none!important}
 
-/* Host-provided Android insets supplement, rather than duplicate, CSS env(). */
-html.vitrine-host-insets > body {
-  padding-top:max(0px,calc(var(--vitrine-inset-top,0px) - env(safe-area-inset-top,0px)));
-  padding-right:max(0px,calc(var(--vitrine-inset-right,0px) - env(safe-area-inset-right,0px)));
-  padding-bottom:max(0px,calc(var(--vitrine-inset-bottom,0px) - env(safe-area-inset-bottom,0px)));
-  padding-left:max(0px,calc(var(--vitrine-inset-left,0px) - env(safe-area-inset-left,0px)));
+/* ===== PLEIN ÉCRAN ADAPTATIF (fondateur, 2026-12-23) =====
+   - aucune gouttière : la barre de défilement ne prend jamais de largeur ;
+   - en-tête et décor orange restent ancrés en haut à droite, le contenu défile dessous ;
+   - hauteur réelle 100dvh moins les marges système transmises par Android ;
+   - le décor et les fonds passent sous les barres système, jamais les textes ni les boutons. */
+:root {
+  --vv-t:max(var(--vitrine-inset-top,0px),env(safe-area-inset-top,0px));
+  --vv-b:max(0px,calc(var(--vitrine-inset-bottom,0px) - env(safe-area-inset-bottom,0px)));
+  --vv-l:max(0px,calc(var(--vitrine-inset-left,0px) - env(safe-area-inset-left,0px)));
+  --vv-r:max(0px,calc(var(--vitrine-inset-right,0px) - env(safe-area-inset-right,0px)));
+  --vv-h:calc(100dvh - var(--vv-t) - var(--vv-b));
 }
-html.vitrine-host-insets .guide-readable,
-html.vitrine-host-insets .review {
-  height:calc(100dvh - max(0px,calc(var(--vitrine-inset-top,0px) - env(safe-area-inset-top,0px))) - max(0px,calc(var(--vitrine-inset-bottom,0px) - env(safe-area-inset-bottom,0px))));
-  min-height:0;
+html,html * {scrollbar-width:none}
+html::-webkit-scrollbar,html *::-webkit-scrollbar {width:0;height:0;display:none}
+html {scrollbar-gutter:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body {background:#FFFFFF}
+html > body {
+  box-sizing:border-box;min-height:100dvh!important;
+  padding:var(--vv-t) var(--vv-r) calc(var(--vv-b) + var(--vitrine-inset-keyboard,0px)) var(--vv-l);
 }
+html body > :is(.screen,.page,.vv-formats,.vv-presentation,.result,.app,main,.guide-page) {min-height:var(--vv-h)!important}
+html :is(.guide-intro-shell,.film-screen) {min-height:var(--vv-h)!important}
+html body > :is(.guide-readable,.review) {height:var(--vv-h);min-height:0}
+html body > .screen {height:auto;overflow:visible}
+/* En-tête fixe : le bouton Retour et le décor ne défilent plus avec le formulaire. */
+html body > :is(.screen,.page,.vv-formats,.vv-presentation,main:not([class])) > header {
+  position:sticky;top:var(--vv-t);z-index:6;overflow:visible;padding-top:0;
+  background-color:#FFFFFF;box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF;
+}
+html body > .screen[data-view^="actif-"] > header {background-color:transparent!important;box-shadow:none!important}
+html body > .screen[data-view="chargement"] {display:flex;flex-direction:column;padding-bottom:0}
+html body > .screen[data-view="chargement"] > .content {flex:1;min-height:0;padding-bottom:20px}
+html body > .screen[data-view="chargement"] > header {box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF,0 7px 22px #2F5DA380}
+@media (max-height:700px) and (orientation:portrait) {
+  html body > .review {height:auto;min-height:var(--vv-h)}
+  html body > .review > .footer {position:static}
+}
+/* Décor orange : même arrondi que la maquette, collé à top:0 / right:0 de l'écran. */
+html .header::after,html .vv-header-accent,html .header > .corner {
+  position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;
+  width:104px!important;height:calc(46px + var(--vv-t))!important;border-radius:0!important;transform:none!important;
+  clip-path:circle(75px at 75px calc(var(--vv-t) - 29px));pointer-events:none;
+}
+/* Écran « Écoute bien » et en-têtes en image : le décor remonte sous la barre d'état. */
+html .header:has(.header__corner)::after {content:none!important}
+html .header__corner {top:calc(-1 * var(--vv-t))!important;height:calc(100% + var(--vv-t))!important}
+html .vv-header > #header,html #pass-screen > header > #header-image {position:absolute;left:0;top:calc(-1 * var(--vv-t));width:100%;max-width:none;height:calc(100% + var(--vv-t))!important;object-fit:fill!important}
+html #pass-screen > header,html .vv-formats > .vv-header:has(> #header) {aspect-ratio:var(--vv-header-ratio,841/198)}
+html .result > header {overflow:visible}
+html .result > header::before,html .result > header::after {top:calc(-1 * var(--vv-t))}
+input,textarea,select {scroll-margin:calc(90px + var(--vv-t)) 0 90px}

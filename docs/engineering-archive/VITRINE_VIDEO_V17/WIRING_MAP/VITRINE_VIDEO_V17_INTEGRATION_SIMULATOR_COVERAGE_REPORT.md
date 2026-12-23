@@ -1,11 +1,11 @@
 # Rapport de couverture : simulateur d'intégration VITRINE VIDÉO V1.7
 
-Date : 2026-12-23. Version 2, après les corrections du fondateur.
+Date : 2026-12-23. Version 3, après les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44001474 octets, utilisable hors ligne.
-- SHA-256 : `ac26eed487f939327a605fbfc9bf94bbc2d999884c1e36f3c84059cffc5fafd8`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44009487 octets, utilisable hors ligne.
+- SHA-256 : `8939d083dae59e4b2f2add0b5aa4ba4091f78190f3b4690ad9f6d17a3ce0f751`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `ee6e15f94bfad7170777141699802e8119278298a01ea51304903a65cd3848b1`
+- Pont unique, maquette et produit, SHA-256 : `9535b84c6b8b27a725684452a3542cc0eed837d68aaa30d352caee78589c6a4e`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -40,26 +40,30 @@ Date : 2026-12-23. Version 2, après les corrections du fondateur.
 | « Continuité & reprise » | Remplace « En cas d'erreur » partout. |
 | Retour | Un seul gestionnaire dans le pont. Résultat vers secteurs, tout conservé. |
 | Boucles | Une boucle indépendante de 12 montages par modèle, en commençant par la version originale. |
-| Champs obligatoires | Maquette et page du produit corrigées. Voir la réserve en section 3. |
+| Champs obligatoires | Maquette, page du produit et 11 paquets ZIP. Huit ZIP corrigés avec leurs empreintes ; `tools/enforce_required_questions.py --check` le vérifie. |
 | Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
-| « Recommencer gratuitement » | Une seule destination : la même vidéo conservée. |
+| « Recommencer » | Création abandonnée et réinitialisée, puis modèles du même secteur. Crédits inchangés. |
+| Fin d'un Pass payé | `renouvellement/` copié dans le produit. Jamais ouvert après les trois vidéos gratuites. |
+| Écran complet et décor | Décor fixe en haut à droite, sans bande de défilement, dans la maquette et le produit. |
+| Produits physiques de beauté | Commerce général. Beauté garde trois modèles. |
 | Achat non confirmé | « Réessayer » ouvre directement les offres. |
 | Offre Boutique | Supprimée de tous les documents de WIRING_MAP. |
 | Pont | Un seul fichier, identique dans la maquette et le produit. |
 
 ## 3. Non terminé ou non prouvé
 
-1. **Paquets ZIP** : BEAUTE-T1, T2, T4, COMMERCE-T3, T4 et RESTAURATION-T1, T2, T3 indiquent encore « facultatif » pour une question. Les modifier change leurs empreintes, contrôlées par la chaîne de compilation. Travail inscrit dans APK-007. La page exige déjà toutes les réponses.
-2. **Beauté T1** : la maquette demande la prestation, absente du paquet.
-3. **Écran de renouvellement** : absent du produit (APK-002). Le pont l'appelle déjà : il faut copier la page avant toute compilation.
-4. **Retour Android** : `MainActivity.kt` ne fait rien pendant le montage et peut encore quitter l'application (APK-003). Le code Kotlin n'a pas été modifié.
-5. **Relance du montage en arrière-plan**, reprise après fermeture et écran bord à bord : exigences inscrites, non réalisées (APK-005, 011, 013).
+1. **Beauté T1** : la prestation est demandée et transmise au montage, mais l'habillage validé de la vidéo n'a pas de place pour l'afficher.
+2. **Fin d'un Pass** : Android doit encore envoyer `paid_pass_expired` (APK-002).
+3. **Retour Android 13 à 15 et plus** : la fonction unique existe dans le pont. `MainActivity.kt` et le manifeste ne la respectent pas encore entièrement (APK-003).
+4. **Bord à bord** : pages prêtes, preuve sur téléphone et écrans natifs restants (APK-013).
+5. **Relance du montage en arrière-plan** et reprise après fermeture : non réalisées (APK-005, 011).
 6. Exécution sur appareil, quatre prises CameraX, rendu Media3, contrôle du MP4.
 7. Rendu réel des 20 cibles, des neuf alias Beauté et des 240 variantes.
 8. Mixage audio (OD-018).
 9. Paiement réel et autorisation distante : hors de la phase 1.
-10. **Manifeste `SHA256SUMS.txt` de la maquette** : non modifié. Il ne correspond plus aux quatre fichiers corrigés.
-11. **`tools/validate_wiring_map.py`** s'arrête sur `NATIVE-CAMERA-BACK:payload`. La même erreur existe sur la version d'avant ces corrections ; les contrôles suivants du script ne sont donc pas prouvés.
+10. **Manifeste `SHA256SUMS.txt` de la maquette** : non modifié. Il ne correspond plus aux fichiers corrigés en versions 2 et 3.
+11. **Tests Kotlin** : attentes mises à jour, jamais exécutées.
+12. **`verify_phase1_protected_core`** échouait déjà et échoue toujours : sa liste d'empreintes est ancienne.
 
 ## 4. Ce qui est simulé
 
@@ -79,10 +83,13 @@ Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucu
 |---|---|
 | Ouverture des douze sections, deux tailles | Aucune erreur, aucun débordement |
 | 29 écrans, deux langues | Aucune image manquante, aucun débordement |
-| Contrôles d'interaction | 69 sur 69 |
+| Contrôles d'interaction | 71 sur 71 |
 | dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |
 | Fichiers de voix lisibles | 140 sur 140 |
-| Tests du pont `tools/test_v17_*.js` (phase1, phase2, remediation, visibility) | 4 sur 4 |
+| Tests du pont `tools/test_v17_*.js` (phase1, phase2, remediation, visibility, restart_and_display) | 5 sur 5 |
+| « Recommencer » : 24 cas du pont, plus fin de Pass et abonnement dans le simulateur | Création vidée, bon secteur |
+| Pages de la maquette et du produit en 360 × 640, 390 × 844, 412 × 915 | Aucune bande latérale, décor en place |
+| `tools/validate_wiring_map.py` | PASS |
 
 Ces contrôles valident le simulateur et le pont dans un navigateur simulé, pas l'application Android.
 

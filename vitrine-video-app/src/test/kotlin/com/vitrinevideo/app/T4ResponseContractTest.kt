@@ -6,7 +6,7 @@ import org.junit.Test
 
 class T4ResponseContractTest {
     @Test
-    fun t4KeysPassThroughAndOptionalEndConditionRemainsOptional() {
+    fun t4KeysPassThroughAndMissingEndConditionIsNeverInvented() {
         val answers = linkedMapOf(
             "commerce" to "Boutique Grâce",
             "produit" to "Sac à main",
