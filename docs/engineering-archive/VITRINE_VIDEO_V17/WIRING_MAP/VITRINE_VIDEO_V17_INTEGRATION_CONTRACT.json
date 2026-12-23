@@ -1,0 +1,1308 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
+  "version": "1.0.0",
+  "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
+  "mandate": {
+    "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
+    "version": "1.0.0",
+    "sha256": "c70c8a00862b88dd5de06ebe2fc45a130b80035f956c11b4ac27f68b5caf9cd5",
+    "priority": "FOUNDER_MANDATORY_DIRECTIVE",
+    "date": "2026-12-23"
+  },
+  "repository": "j9028379-hue/vitrine-video",
+  "requested_documentation_branch": "architecture/v17-wiring-map",
+  "session_working_branch": "arena/dd66abee-vitrine-video",
+  "source_heads": {
+    "current_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+    "known_documentation_head": "f88defa50bc4f08c9cb77687ba4a25725ed61261",
+    "baseline_remote_ref": "origin/architecture/v17-wiring-map"
+  },
+  "write_scope": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/",
+  "implementation_authorization": "CONTRACT_ONLY_NO_PRODUCT_CODE_NO_BUILD",
+  "source_precedence": [
+    "validated V1.7 mockup runtime files and resources",
+    "founder directive and explicit fixed rules",
+    "approved engine/JSON specifications",
+    "current Android/engine source",
+    "historic maps only as indexes"
+  ],
+  "direct_source_read": {
+    "archive_root": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/",
+    "product_root": "vitrine-video-app/src/main/assets/mockup/v17/",
+    "source_file_count_hashed": 111,
+    "source_files": [
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/android-v17-bridge.js",
+        "bytes": 70723,
+        "sha256": "fa3b3d64db0d7493901c582edfab9849c723b8f06266f33722c861e8d5d1fcb6"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/palette-vitrine.css",
+        "bytes": 4272,
+        "sha256": "cbb371950c56169044329327bde8155b3e6edb7f5a5c518256ba8bc56926c17d"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/parcours-demo.js",
+        "bytes": 6487,
+        "sha256": "92d31a4ad0fa971e749bd81bb2c2877d72d09cd6e65779208734e567c1866f3e"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/style-global-vitrine.css",
+        "bytes": 9062,
+        "sha256": "341442bf0fc262eaaef4c74ffd1987e76952096d145fa15e3db02b890d156a63"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/touch.css",
+        "bytes": 1612,
+        "sha256": "9e8d571e97213f368371457bb830c1336ff64d5ca28cce1f1d8ebb52b5e54349"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/assets/touch.js",
+        "bytes": 1085,
+        "sha256": "f59b30a26ffc45c182aab8e45bd0736418989003995d7fa1b0db7e989a75fb65"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/avant-tournage.css",
+        "bytes": 10026,
+        "sha256": "c50111e968a1254afb7018e10ebb54647e93fba16ee753f5b4a03e8e8eb740ec"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/avant-tournage.js",
+        "bytes": 1688,
+        "sha256": "aed847b1699356ee723fe85c1e231bea8bcdc2b2d59d910893b56db2ec47fac0"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/guide-intro.html",
+        "bytes": 1933,
+        "sha256": "117c513c044a8de6a6d9e07e78845db442c650c69cccec5d536124d8916495d2"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/parle-fort.css",
+        "bytes": 5926,
+        "sha256": "f958b260f294c2c8d72aaaf0fc3acbb42ae83c756840ada4181d1467f9961ca5"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/parle-fort.html",
+        "bytes": 3692,
+        "sha256": "18d27e581310a85eed92b3483fd508d4f8e14157488d1514677bd88df44b1287"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/etapes.css",
+        "bytes": 40824,
+        "sha256": "0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/etapes.js",
+        "bytes": 11709,
+        "sha256": "cec8bb619306bebf0a97cd1947a7d778ca456d9a7a88075dff00d76f2429b830"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+        "bytes": 936,
+        "sha256": "dbdf1175e3b8b936601d31924a01858e62bf4e728caeed547d554104906186f8"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/formats.css",
+        "bytes": 6456,
+        "sha256": "aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/formats.js",
+        "bytes": 3665,
+        "sha256": "3846d09a0216ae264590ca60a7eecbfc1b084d853634fb0a3392fd8bc14aab67"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/index.html",
+        "bytes": 1477,
+        "sha256": "ad6bae8cc9fa58587df2db025e54a07036ba7980449812b05f55bc5f299c374c"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/index.html",
+        "bytes": 3390,
+        "sha256": "b6dc77824074ca818ed78cfabde04aefb5fb527b44dd575466c042c73a5985aa"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/index.html",
+        "bytes": 1144,
+        "sha256": "17e6588b1d5cb91edf5ffcf7dcaa8d309e212fa8cc1f850f93dace6f2cd4e891"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/parcours.css",
+        "bytes": 4834,
+        "sha256": "f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/parcours.js",
+        "bytes": 4970,
+        "sha256": "6133bbc2e2fd9e16f3f34b487b295860c09a689d1087396034a3b7f7c6da5f48"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/style-secteurs-proposition.css",
+        "bytes": 3533,
+        "sha256": "1bef732b1f8de379c298ca1a9fd2ac79f3d2bca24171cffcc7ac18884e46533f"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/index.html",
+        "bytes": 4375,
+        "sha256": "395c80375be3999c522d0cde04e74a1679fe0b03994604cd07ae4830acc168bb"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/pass.css",
+        "bytes": 5526,
+        "sha256": "27d914657cab4856c454a44e3d03fb0d9f7ff2a94eabf373961da393b12a90c0"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/pass.js",
+        "bytes": 7662,
+        "sha256": "3693ca03f5815016bede2c991d6ec41df882027c03269e609916f0b77859454e"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/index.html",
+        "bytes": 1310,
+        "sha256": "925f4c7eca2372b5c59a9fad7869d60878ff3fe2fb709a8c8d15cab1fb8c1346"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/pays.css",
+        "bytes": 1600,
+        "sha256": "5118df4187ac01c2cc07cc2cec6d868a78d622c80658916116a6d756df27873f"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/pays.js",
+        "bytes": 2090,
+        "sha256": "d21de51bfb655501cc68e0ffcd65ac0c5120bdcb857b7999e261eae4261d3a7e"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/prices.js",
+        "bytes": 1055,
+        "sha256": "37f2036d8800a2ece804ecbcaf89611e3d352ebbdd89963d399fa8594522146d"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/index.html",
+        "bytes": 3053,
+        "sha256": "40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/presentation.css",
+        "bytes": 5193,
+        "sha256": "ae9011e9894a213e814ab2b1debcde5b255bae1ccbcdd1f67711e0d905fddf3a"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/presentation.js",
+        "bytes": 4745,
+        "sha256": "298f675e339238d865fa3e594b7082bac010844989a5339df1f7b4c8a31f3d6a"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/preview.js",
+        "bytes": 4028,
+        "sha256": "6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/index.html",
+        "bytes": 5678,
+        "sha256": "9fe7e758a6fd9649f2d9fe4f43a1bb1f861bfba8fe5ab8d63c5cebbb1df3a318"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/vue.css",
+        "bytes": 10497,
+        "sha256": "45fe49ea87c2e7bc28167eac9cbe9009a0b5744eab67317cb8a4e4fd4f30355b"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/vue.html",
+        "bytes": 3486,
+        "sha256": "a5520707c551aede34d50fa4e23057fde3434d553d71e5b90bdde5bbb1991ee9"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/vue.js",
+        "bytes": 8248,
+        "sha256": "7ca457e2c9bcfeed709da9aa0a9804ef0dbdf3a7aa4b02ff530c7d4bbb8718ac"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/app.js",
+        "bytes": 2077,
+        "sha256": "0bc4b9c358178360606400d961dc3502efca288be15263e5eaa7681d950f9168"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/mesures-voix-en.json",
+        "bytes": 1191,
+        "sha256": "fe7ac08132f3c2c80f424f9ad25d768ec1310afb0f67d0af1e140e90cd6adda1"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/index.html",
+        "bytes": 2480,
+        "sha256": "de5d050ab194ccf1d8b59d674ad5d32b18f2101510f655c5686745a8bbd0c37b"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/style.css",
+        "bytes": 5421,
+        "sha256": "44e399c8160a001d115b3cb393a23e19aac3e5170c46b96e8915b54c24d73f46"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/apercu.html",
+        "bytes": 3461,
+        "sha256": "dee97f1a5ab8035d7974612876355f9b16d48e4980ae0339d72edd96c957a47c"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/apercu.js",
+        "bytes": 1421,
+        "sha256": "262cfae217672dadbcc400475f16613fe68501cca9681498e5c8b496bc5927f0"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
+        "bytes": 3275,
+        "sha256": "cadedac049b18c55d0a8409fa1f21b72dcb16c66a4e94fadc838ffe430ffa23c"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/resultat.css",
+        "bytes": 5464,
+        "sha256": "cf4a552e3c5857d41e69d462c6af514a53f111693760682ce99bd965a91ac433"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/resultat.js",
+        "bytes": 9622,
+        "sha256": "f968f86fd2bc16908fb507b3ffbdc981e49059fc1489b7773c830c07c849be15"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/donnees-scenes.js",
+        "bytes": 43219,
+        "sha256": "7d6689aa8b59ad68ba6390243865e9bbf8f6d7950a4d540ef07d3968f93c9726"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/guide.css",
+        "bytes": 4601,
+        "sha256": "f799157295dee1432a88e6a54b27414c2d81bdb3b43cd9ac49e1ed24eb755e11"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/guide.html",
+        "bytes": 2699,
+        "sha256": "59c36c80499e58f2c7f723b8045ffcca898c947820037abc6d7e1e1080c7f906"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/guide.js",
+        "bytes": 4104,
+        "sha256": "92449aeeb2248f757c8e87230914b6fc0c7f091e59c014ab914c4a918a644341"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/index.html",
+        "bytes": 3131,
+        "sha256": "d4717fbe9d6953064bbe042371f4e93cc7ce700235c5ec8bad24c8df9defc04b"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/style.css",
+        "bytes": 7670,
+        "sha256": "7f4dbfccd186de31525dc863e0e312bcffdfd68bc51c36c8527bee5b6cf990e4"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/chargement-valide.css",
+        "bytes": 2457,
+        "sha256": "3e5c42fcc63e54ce95c98d6cc499425467c29cea729d8a98089c3f6efd4fbeb6"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/exemple-questions-orange.html",
+        "bytes": 2342,
+        "sha256": "5deb8e98a784c08c9c8b48c35280f11670dbb47521011a1e942b8a77b15145f2"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/index.html",
+        "bytes": 1015,
+        "sha256": "5b03be38a98e6aa7efbcda0d2f704ecaaff25e57820bbea4c977a4a2b50869aa"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/questions-v10.js",
+        "bytes": 15665,
+        "sha256": "ac9f002f31286889bc9f29c7b20d5236be6f8abdd8ff3bf63c07f954fda97801"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.css",
+        "bytes": 7635,
+        "sha256": "85eef3c9c1106a789335eb12ee6a78b0b5378e148df872b8b20dfcd4886cd8c6"
+      },
+      {
+        "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.js",
+        "bytes": 8128,
+        "sha256": "1ce7bd77fdcc54594fa689a0c60a7aa8d6de044fbe87a5ad59b025107b02ae99"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "bytes": 74850,
+        "sha256": "462e0975641937dc10b352e811378c1e700c559665a9056e19aa6f0567fc03a0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.css",
+        "bytes": 838,
+        "sha256": "5dce1ea7bb9eb40f649273715dd6f586a1a774f6026e650ff17e28796cc69ad2"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.js",
+        "bytes": 320,
+        "sha256": "ed0fe76ec1fe94617258620a43daac26ab24606d9a767fba0cf0cf0809901387"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.css",
+        "bytes": 10013,
+        "sha256": "814e248badabd4e6d0185d0ec8e38206011914801a641a4d03be4f1800142cf6"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js",
+        "bytes": 1841,
+        "sha256": "e4f8511b6b7aabf3ac615975024ac16a112e0dd74e206e241186d6f5992a0fb1"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.html",
+        "bytes": 1697,
+        "sha256": "96b8459f5f70bb8b49e885a9542a23925615bfce805f805fb675c041514f82fd"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.css",
+        "bytes": 5902,
+        "sha256": "575961df3e2c294f1f4936e4119375c5b506f73b63260b97a21ade264a1b4e1d"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html",
+        "bytes": 17549,
+        "sha256": "e5b7b89a0adbb4e24dfc485930d3627e8daf20564ba855a4ff0ad305600c9cfd"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+        "bytes": 27514,
+        "sha256": "b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
+        "bytes": 11922,
+        "sha256": "ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
+        "bytes": 748,
+        "sha256": "20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.css",
+        "bytes": 6434,
+        "sha256": "d32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.js",
+        "bytes": 3562,
+        "sha256": "5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/index.html",
+        "bytes": 1295,
+        "sha256": "f0eee6ff709a9b5a6bd62f7cd0455ed47f6bf5a2bd7c2377a2f4e55e41f81591"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/index.html",
+        "bytes": 2646,
+        "sha256": "1b7492e1cf8100a8f14b4bf46a3f70013b62769f2f90e7793b3f751340a0ede7"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/audio-inventory.json",
+        "bytes": 125906,
+        "sha256": "27c8537aa8b7bff9bd1cd8a1a3ebd1c2b17602b56be959cc0dc0ebf337b229b2"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/index.html",
+        "bytes": 8118,
+        "sha256": "e3fd208dac14a3d9d2be99f00f81e027b596e7b74bc656185fda4a5ad2ab9ea0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/inspection.css",
+        "bytes": 12107,
+        "sha256": "26a0c4f12ce36b8c91d93965df76157ffedc6f37a5b4a6b454a68a9fe7d9fecc"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/inspection.js",
+        "bytes": 23719,
+        "sha256": "2089541b7e80939e9dddf994f0cf19c823a6198c6d662791b509d2f9ac13d836"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/resource-inventory.json",
+        "bytes": 170489,
+        "sha256": "59c14d712daaf764062fb9dcf751dff6e3a7b4828c0766f75d6c28d753d0bc4a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+        "bytes": 37511,
+        "sha256": "fddd220df001f59fbbe81e62e3fd2004765d0b56981327a6e528642109b865cb"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
+        "bytes": 887,
+        "sha256": "1e3bd2f5017f3b44e524a6b1b22c720373dd59dbf1ec5516ec5d1e0e1d878182"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.css",
+        "bytes": 4824,
+        "sha256": "f0dc1dbff7adecf7ec8e45dce796552ee643056d7fbc5ff7c517309439ee8f35"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
+        "bytes": 4832,
+        "sha256": "149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
+        "bytes": 3651,
+        "sha256": "4160d4fd902327727b6b47f3d33b5d4ceac1d0d7bfa62d847e03d9a3ecd3c710"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.css",
+        "bytes": 4860,
+        "sha256": "2735ca593f0c7679eded977743ec98b6dcfe1c446e430651a487dd7524d3bd84"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+        "bytes": 5850,
+        "sha256": "d22101b4882ebbae2cc83573a424433552188df9425f0d5b99109158f280065a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/index.html",
+        "bytes": 1065,
+        "sha256": "c2b2efc6dcbdd0dbdf1208d04fc563ee9027669b1314fa88d3a73114da0ed020"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.css",
+        "bytes": 1594,
+        "sha256": "984a8f89e7e3d8c060ffa2f2a8137850bf401f4a389fe50fd9ed94aca5b1b092"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.js",
+        "bytes": 1921,
+        "sha256": "51eae178e021d518338f8ce452d0b8c866c94cd5dbea0456709e8f8ef17a3d67"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/prices.js",
+        "bytes": 1055,
+        "sha256": "37f2036d8800a2ece804ecbcaf89611e3d352ebbdd89963d399fa8594522146d"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/index.html",
+        "bytes": 2324,
+        "sha256": "be00758bb97da4f711d147610adb11bbcb83ec1257aeefba7eba35dd04bd3c4e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.css",
+        "bytes": 4131,
+        "sha256": "fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.js",
+        "bytes": 3544,
+        "sha256": "492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/preview.js",
+        "bytes": 3892,
+        "sha256": "c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/index.html",
+        "bytes": 3515,
+        "sha256": "2c47eb242a845ae20c4dd4fcaf9f9f47f07e04a5749c67734add8e7f7546d720"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.css",
+        "bytes": 9678,
+        "sha256": "69dcf69de6d0db951c7a962265b15b0ea71980bcc070d4795e5e5856b76c5266"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
+        "bytes": 3463,
+        "sha256": "22fb86ac45c15eca09aaafec3bdebd69d95c59de8fe12d7b8d21f02a0907778c"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.js",
+        "bytes": 8062,
+        "sha256": "e525b4e8218780a425d9732fdb89083b18521b2e0143f47c5adcb0f02892e547"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+        "bytes": 2944,
+        "sha256": "afb2d74dab3cd229df19296454413cbec0302f956cbbe6b3ee3d30283613d8a9"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+        "bytes": 9435,
+        "sha256": "bdcf59b20288f1c38b3c3a6298ed3345b4421d12b922a2bfc2b69a7c02aaa739"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+        "bytes": 9625,
+        "sha256": "c87b7f43ffb1306a1589b590375a176869b8bca9b530192749b5741c0bfa761d"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/donnees-scenes.js",
+        "bytes": 43354,
+        "sha256": "2df0a5561b6fb603744b69d1093cbffa3ca12923648a70df451ddb7c768ab153"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.css",
+        "bytes": 4283,
+        "sha256": "b52a08773e24af8b296cdd83d214ff3fef10aa93171e56cc8d760105c9971a62"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html",
+        "bytes": 2374,
+        "sha256": "7d78712c7212f13e28052ea30356db6a9512750a9b3e00c60352c64d70c0b90b"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js",
+        "bytes": 4084,
+        "sha256": "360168c2331cce23cb35b347e463febcf45d56d5114c12b4824551a8915c7ba5"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/index.html",
+        "bytes": 2988,
+        "sha256": "cb98d02e6973e19651b501aa0cfa240011cc4d380fdf0b6b02f8de57224e2dbb"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/style.css",
+        "bytes": 4436,
+        "sha256": "aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/exemple-questions-orange.html",
+        "bytes": 2283,
+        "sha256": "549215e3b0d39900192d17206a754d3f3d2b66cafddf375576b5f9f54398dd85"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
+        "bytes": 846,
+        "sha256": "ccf3132716bf9935c07831e1807e5a7fd9d4ee09cfd23b6b07cb7ea2fabad682"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js",
+        "bytes": 15054,
+        "sha256": "5ab210e1ce79840bb73f0222c0a5368ae069768534f7d0dbe49f14dd11ce8ba9"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.css",
+        "bytes": 7444,
+        "sha256": "4e388e2b66b40ae7214a77bc48bdd48fc71afec966701994115a572fc488c9c6"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
+        "bytes": 7751,
+        "sha256": "35665582d2e80695a541bd503f7f6694474007266774cb2be6c24447aad9c3c9"
+      }
+    ],
+    "renewal_surface": {
+      "screen_id": "s-renouvellement",
+      "name_fr": "Fin du Pass — renouvellement",
+      "name_en": "Pass ended — renewal",
+      "route_id": "renouvellement/index.html?mode=expire&lang=fr",
+      "source_files": [
+        "MAQUETTE-BILINGUE/renouvellement/index.html",
+        "MAQUETTE-BILINGUE/renouvellement/app.js"
+      ],
+      "kind": "validated_updated_mockup_runtime"
+    }
+  },
+  "validated_mockup_surface": {
+    "catalogue_screens_from_existing_index": 29,
+    "new_updated_renewal_screen": 1,
+    "contract_screen_records": 30,
+    "control_records_in_csv": 160,
+    "active_or_expected_records": 143,
+    "legacy_non_bindable_records": 17,
+    "note": "Historical selectors remain rows only to prevent accidental rebinding; they are correction tasks, not product controls."
+  },
+  "fixed_product_contract": {
+    "sectors": [
+      "Commerce général",
+      "Restauration",
+      "Beauté et Coiffure"
+    ],
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "bilingual_rule": "Use the selected language for every visible string, error, guide, voice and result. Never silently cross-fallback.",
+    "free_credits": {
+      "initial_count": 3,
+      "distinct_from_paid_passes": true
+    },
+    "offers": [
+      {
+        "id": "express",
+        "name_fr": "Pass Express",
+        "name_en": "Express Pass",
+        "price_fcfa": 500,
+        "duration": "24 hours / 24 heures",
+        "capacity": "6 videos to save or share / 6 vidéos à enregistrer ou partager"
+      },
+      {
+        "id": "pro",
+        "name_fr": "Pass Pro",
+        "name_en": "Pro Pass",
+        "price_fcfa": 3000,
+        "duration": "30 days / 30 jours",
+        "capacity": "unlimited ads / publicités illimitées"
+      }
+    ],
+    "offer_allowlist_rule": "Only the two listed IDs are accepted by UI, bridge, entitlement adapter and persistence. Any other pass identifier is rejected as INVALID_OFFER.",
+    "camera": {
+      "engine": "CameraX native Android only",
+      "scenes": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "parle_fort_gate": "After start-filming and immediately before each CameraX launch; one-use capability bound to creationId, sceneId and requestId."
+    },
+    "render": {
+      "engine": "VitrineRenderEngine existing + Media3 only",
+      "final_player": "official HTML result/index.html",
+      "native_texture_view": "scene-take review only"
+    },
+    "back_from_result": {
+      "decision": "RETURN_TO_SECTOR",
+      "preserve": [
+        "creationId",
+        "videoId",
+        "targetId",
+        "packageId",
+        "answers",
+        "four accepted takes",
+        "rendered MP4 reference",
+        "language",
+        "returnContext"
+      ]
+    },
+    "phase_1_output": {
+      "server": false,
+      "remote_api": false,
+      "cloud_auth": false,
+      "real_payment": false,
+      "mp4_upload": false,
+      "save": "MediaStore or SAF local file, exact-byte copy, read-back size/MP4 verification before commit",
+      "share": "Android Sharesheet with Content URI/ClipData/read permission; report handoff only"
+    },
+    "idempotency": {
+      "video_id": "same result identity",
+      "operation_id": "each save/share attempt",
+      "rule": "same videoId unlock/output reservation is not charged twice; failed/aborted operation rolls back without debit"
+    }
+  },
+  "state_contract": {
+    "identity": [
+      "creationId UUIDv4",
+      "requestId action correlation",
+      "operationId save/share/payment attempt",
+      "videoId result identity"
+    ],
+    "states": [
+      "DRAFT",
+      "RECORDING",
+      "READY_FOR_RENDER",
+      "RENDERING",
+      "FAILED_PRESERVED",
+      "COMPLETED_CLEANED"
+    ],
+    "preserve_on_render_retry": [
+      "creationId",
+      "answers",
+      "four accepted takes",
+      "target/package selection",
+      "language",
+      "reserved montage/music variant"
+    ],
+    "new_creation_only": "explicit result restart action",
+    "durability": "session persistence must survive lifecycle and process recreation; sessionStorage alone is insufficient"
+  },
+  "screen_control_contract": {
+    "mandatory_fields": [
+      "screenId",
+      "screenNameFR",
+      "screenNameEN",
+      "mockupSourcePath",
+      "productSourcePath",
+      "stableElementIdOrSelector",
+      "positionAndVisibility",
+      "controlType",
+      "labelFR",
+      "labelEN",
+      "userIntent",
+      "preconditions",
+      "eventNameAndPayload",
+      "javascriptHandler",
+      "bridgeMethod",
+      "nativeHandler",
+      "engineOrService",
+      "inputData",
+      "outputData",
+      "stateRead",
+      "stateWritten",
+      "statePreserved",
+      "successDestination",
+      "failureDestination",
+      "retryBehavior",
+      "loadingDisabledBehavior",
+      "accessibilityResponsiveRequirement",
+      "proofSourcePathAndSymbol",
+      "implementationStatus",
+      "blockingForAPK",
+      "testTraceId"
+    ],
+    "csv": "VITRINE_VIDEO_V17_SCREEN_CONTROL_WIRING.csv",
+    "route_rule": "Every transition names source control, exact event/payload, JS handler, bridge, native handler/engine, guard, destination, preserved state, error and retry.",
+    "legacy_rule": "Do not bind absent selectors or generic data-action fallbacks; resolve updated renewal controls to their dedicated route."
+  },
+  "journey_contract": {
+    "diagram": "VITRINE_VIDEO_V17_USER_JOURNEYS_FR_EN.mmd",
+    "journeys": [
+      "FR main creation",
+      "EN main creation",
+      "free credits exhausted",
+      "paid Express expired",
+      "paid Pro expired",
+      "render retry",
+      "permission/capture recovery",
+      "Save/Share local output"
+    ],
+    "exact_capture_gate": "S1 -> S2 -> S3 -> S4; exactly four accepted takes before render"
+  },
+  "engine_contract": {
+    "diagram": "VITRINE_VIDEO_V17_ENGINE_DATAFLOW.mmd",
+    "required": [
+      "template JSON resolver",
+      "SessionLifecycleManager",
+      "CameraXSceneRecorder",
+      "VitrineRenderEngine",
+      "Media3RenderPipeline",
+      "PcmTrackDecoder",
+      "AudioDuckingEngine",
+      "PostRenderVerifier",
+      "MediaStore/SAF",
+      "Android Sharesheet"
+    ]
+  },
+  "template_contract": "VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT.json",
+  "music_contract": "VITRINE_VIDEO_V17_MUSIC_ROTATION_CONTRACT.json",
+  "correction_backlog": "VITRINE_VIDEO_V17_ANDROID_CORRECTION_BACKLOG.json",
+  "source_contract_status": {
+    "static_source_wiring": "documented",
+    "runtime_android_execution": "NOT_EXECUTED",
+    "build_or_compilation": "FORBIDDEN_IN_THIS_MANDATE",
+    "product_release_readiness": "NOT_GRANTED"
+  },
+  "hard_stops": [
+    "Ne jamais inventer écran, bouton, offre, tarif, quota, durée, identifiant, ressource ou comportement.",
+    "Ne jamais ajouter une offre hors de la liste Express/Pro, même comme hypothèse ou option future.",
+    "Ne jamais modifier la maquette pour l’adapter aux limites du code existant.",
+    "Ne jamais déclarer une liaison fonctionnelle sur la seule base d’un inventaire ou d’un nom de méthode.",
+    "Ne jamais remplacer une vraie fonction par placeholder, simulation visuelle ou faux succès.",
+    "Ne lancer aucun build, compilation, test produit, CI ou test appareil pendant cette mission.",
+    "Ne modifier aucune branche produit.",
+    "Ne pas produire un nouveau rapport général d’inventaire : produire le contrat d’intégration et les livrables directement utiles au passage au code."
+  ],
+  "completion_criteria": [
+    "Chaque écran de la maquette validée est couvert et relié à sa source exacte.",
+    "Chaque contrôle interactif réel figure dans la table sans omission ni ajout inventé.",
+    "Chaque parcours FR/EN est décrit avec ordre, retours, erreurs et état préservé.",
+    "Chaque bouton possède événement, handler, bridge si nécessaire, moteur, destination et erreur.",
+    "Chaque moteur et flux de données est défini, dont JSON par gabarit, CameraX, Media3, audio, crédits, Save et Share.",
+    "Les 30 stableTrackId et 31 versions sont traités correctement.",
+    "La liste des offres contient uniquement Pass Express à 500 FCFA et Pass Pro à 3 000 FCFA.",
+    "Chaque écart entre code et contrat devient une tâche précise liée à une exigence et une preuve.",
+    "Tous les documents sont cohérents et les statuts justifiés.",
+    "Le fondateur peut approuver ou refuser le contrat maître avant toute exécution produit."
+  ],
+  "screen_catalog": [
+    {
+      "screenId": "s-splash",
+      "screenNameFR": "Splash / boot",
+      "screenNameEN": "Splash / boot",
+      "route": "etapes/index.html?ecran=langue&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 0,
+      "selectors": [],
+      "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
+    },
+    {
+      "screenId": "s-lang",
+      "screenNameFR": "Langue",
+      "screenNameEN": "Language selection",
+      "route": "etapes/index.html?ecran=langue&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 3,
+      "selectors": [
+        ".lang-card[data-lang=fr]",
+        ".lang-card[data-lang=en]",
+        "#lang-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-intro",
+      "screenNameFR": "Introduction",
+      "screenNameEN": "Introduction",
+      "route": "etapes/index.html?ecran=accueil&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 8,
+      "selectors": [
+        "#intro-back",
+        "#pres-hot-audio",
+        "#pres-track",
+        "#pres-toggle",
+        "#pres-back",
+        "#pres-seek",
+        "#pres-fwd",
+        "#intro-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-sector",
+      "screenNameFR": "Sélection du secteur",
+      "screenNameEN": "Sector selection",
+      "route": "parcours/index.html?ecran=secteurs&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#sector-back",
+        "[data-sec=commerce]",
+        "[data-sec=beaute]",
+        "[data-sec=resto]"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-presentation-commerce",
+      "screenNameFR": "Présentation Commerce",
+      "screenNameEN": "General retail presentation",
+      "route": "presentations/index.html?ecran=commerce&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/index.html",
+      "controlCount": 8,
+      "selectors": [
+        "#com-back",
+        "#com-pres-hot",
+        "#com-track",
+        "#com-toggle",
+        "#com-back10",
+        "#com-seek",
+        "#com-fwd10",
+        "#com-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-formats-commerce",
+      "screenNameFR": "Formats Commerce",
+      "screenNameEN": "General retail formats",
+      "route": "formats/index.html?secteur=commerce&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/index.html",
+      "controlCount": 5,
+      "selectors": [
+        "#com-formats-back",
+        "[data-format=t1]",
+        "[data-format=t2]",
+        "[data-format=t3]",
+        "[data-format=t4]"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-presentation-resto",
+      "screenNameFR": "Présentation Restauration",
+      "screenNameEN": "Food service presentation",
+      "route": "presentations/index.html?ecran=restauration&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/index.html",
+      "controlCount": 8,
+      "selectors": [
+        "#resto-back",
+        "#resto-pres-hot",
+        "#resto-track",
+        "#resto-toggle",
+        "#resto-back10",
+        "#resto-seek",
+        "#resto-fwd10",
+        "#resto-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-formats-resto",
+      "screenNameFR": "Formats Restauration",
+      "screenNameEN": "Food service formats",
+      "route": "formats/index.html?secteur=restauration&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/index.html",
+      "controlCount": 5,
+      "selectors": [
+        "#resto-formats-back",
+        "[data-format=r1]",
+        "[data-format=r2]",
+        "[data-format=r3]",
+        "[data-format=r4]"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-specialty",
+      "screenNameFR": "Spécialité",
+      "screenNameEN": "Beauty specialty",
+      "route": "parcours/index.html?ecran=specialites&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#specialty-back",
+        "[data-specialty=coiffeur]",
+        "[data-specialty=coiffeuse]",
+        "[data-specialty=estheticienne]"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-presentation-beaute",
+      "screenNameFR": "Présentation Beauté",
+      "screenNameEN": "Beauty presentation",
+      "route": "presentations/index.html?ecran=coiffeur&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/index.html",
+      "controlCount": 8,
+      "selectors": [
+        "#beaute-pres-back",
+        "#beaute-pres-hot",
+        "#beaute-pres-track",
+        "#beaute-toggle",
+        "#beaute-back10",
+        "#beaute-seek",
+        "#beaute-fwd10",
+        "#beaute-pres-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-formats-beaute",
+      "screenNameFR": "Formats Beauté",
+      "screenNameEN": "Beauty formats",
+      "route": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/index.html",
+      "controlCount": 5,
+      "selectors": [
+        "#beaute-fmt-back",
+        "[data-format=b1]",
+        "[data-format=b2]",
+        "[data-format=b4]",
+        "[data-beauty-audio-format]"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-montre",
+      "screenNameFR": "Montre / aperçu modèle",
+      "screenNameEN": "Show a model / preview",
+      "route": "index.html?format=t1&specialite=coiffeur&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/index.html",
+      "controlCount": 8,
+      "selectors": [
+        "#montre-back",
+        "#montre-hot",
+        "#montre-track",
+        "#montre-toggle",
+        "#montre-back10",
+        "#montre-seek",
+        "#montre-fwd10",
+        "#montre-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-questions",
+      "screenNameFR": "Questions",
+      "screenNameEN": "Questions",
+      "route": "suite/index.html?ecran=questions&format=t1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/index.html",
+      "controlCount": 10,
+      "selectors": [
+        "#questions-back",
+        "#q-nom",
+        "#q-produit",
+        "#q-prix",
+        "#q-accroche",
+        "#q-promo",
+        "#q-fin",
+        "#q-quartier",
+        "#q-whatsapp",
+        "#questions-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-guide-intro",
+      "screenNameFR": "Guide introductif",
+      "screenNameEN": "Filming guide introduction",
+      "route": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/guide-intro.html",
+      "controlCount": 2,
+      "selectors": [
+        "#guide-intro-back",
+        "#guide-intro-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-film-intro",
+      "screenNameFR": "Introduction au tournage",
+      "screenNameEN": "Parle fort / speak clearly before filming",
+      "route": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/parle-fort.html",
+      "controlCount": 2,
+      "selectors": [
+        "#film-intro-back",
+        "#film-intro-start"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-capture",
+      "screenNameFR": "Capture / guide de scène",
+      "screenNameEN": "Scene guide / capture",
+      "route": "scenes/guide.html?format=t1&scene=1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/guide.html",
+      "controlCount": 12,
+      "selectors": [
+        "#flow-back",
+        "#guide-audio-toggle",
+        "#guide-audio-back",
+        "#guide-audio-seek",
+        "#guide-audio-forward",
+        "#flow-start",
+        "#flow-recap-btn",
+        "#flow-play",
+        "#flow-sound",
+        "#flow-pause",
+        "#flow-redo",
+        "#flow-next"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-loading",
+      "screenNameFR": "Chargement",
+      "screenNameEN": "Loading / rendering",
+      "route": "suite/index.html?ecran=chargement&format=t1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/index.html",
+      "controlCount": 0,
+      "selectors": [],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-result",
+      "screenNameFR": "Résultat",
+      "screenNameEN": "Final result",
+      "route": "resultat/index.html?lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
+      "controlCount": 5,
+      "selectors": [
+        "#result-play",
+        "#credit-digit",
+        "#result-whatsapp",
+        "#result-save",
+        "#result-restart"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-abonnement",
+      "screenNameFR": "Abonnement",
+      "screenNameEN": "Three free videos used",
+      "route": "etapes/index.html?ecran=abonnement&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 9,
+      "selectors": [
+        "#abo-back",
+        "#abo-audio",
+        "#abo-track",
+        "#abo-toggle",
+        "#abo-back10",
+        "#abo-seek",
+        "#abo-fwd10",
+        "#abo-next",
+        "#abo-restart"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-pays",
+      "screenNameFR": "Pays",
+      "screenNameEN": "Country selection",
+      "route": "pays/index.html?lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/index.html",
+      "controlCount": 16,
+      "selectors": [
+        "#pays-back",
+        "#pays-NG",
+        "#pays-GH",
+        "#pays-BJ",
+        "#pays-BF",
+        "#pays-CI",
+        "#pays-NE",
+        "#pays-SN",
+        "#pays-TG",
+        "#pays-ML",
+        "#pays-CM",
+        "#pays-KE",
+        "#pays-RW",
+        "#pays-ZA",
+        "#pays-UG",
+        "#pays-TZ"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-abo-choix",
+      "screenNameFR": "Choix de l’abonnement",
+      "screenNameEN": "Pass selection",
+      "route": "pass/index.html?country=BJ&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/index.html",
+      "controlCount": 15,
+      "selectors": [
+        "#ac-back",
+        "#ac-audio-express",
+        "#ac-track-express",
+        "#ac-toggle-express",
+        "#ac-back10-express",
+        "#ac-seek-express",
+        "#ac-fwd10-express",
+        "#ac-choose-express",
+        "#ac-audio-pro",
+        "#ac-track-pro",
+        "#ac-toggle-pro",
+        "#ac-back10-pro",
+        "#ac-seek-pro",
+        "#ac-fwd10-pro",
+        "#ac-choose-pro"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-payer",
+      "screenNameFR": "Paiement",
+      "screenNameEN": "TEST_ONLY activation",
+      "route": "pass/index.html?country=BJ&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/index.html",
+      "controlCount": 2,
+      "selectors": [
+        "#pay-now",
+        "#pay-later"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-active-express",
+      "screenNameFR": "Activation Express",
+      "screenNameEN": "Express activation",
+      "route": "etapes/index.html?ecran=actif-express&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 1,
+      "selectors": [
+        "#active-mes-pubs"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-active-pro",
+      "screenNameFR": "Activation Pro",
+      "screenNameEN": "Pro activation",
+      "route": "etapes/index.html?ecran=actif-pro&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 1,
+      "selectors": [
+        "#active-mes-pubs-pro"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-echec",
+      "screenNameFR": "Échec",
+      "screenNameEN": "Activation failure",
+      "route": "suite/index.html?ecran=echec&format=t1&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/index.html",
+      "controlCount": 2,
+      "selectors": [
+        "#echec-retry",
+        "#echec-video"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-result-express",
+      "screenNameFR": "Résultat Express",
+      "screenNameEN": "Express result",
+      "route": "resultat/index.html?mode=express&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#resx-play",
+        "#resx-whatsapp",
+        "#resx-restart",
+        "#vitrine-save-express"
+      ],
+      "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
+    },
+    {
+      "screenId": "s-result-pro",
+      "screenNameFR": "Résultat Pro",
+      "screenNameEN": "Pro result",
+      "route": "resultat/index.html?mode=pro&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#resx-play-pro",
+        "#resx-whatsapp-pro",
+        "#resx-restart-pro",
+        "#vitrine-save-pro"
+      ],
+      "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
+    },
+    {
+      "screenId": "s-fin-abo",
+      "screenNameFR": "Fin d’abonnement",
+      "screenNameEN": "Paid Pass ended",
+      "route": "etapes/index.html?ecran=expire&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#finabo-whatsapp",
+        "#finabo-abo",
+        "#finabo-save",
+        "#finabo-restart"
+      ],
+      "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
+    },
+    {
+      "screenId": "s-no-network",
+      "screenNameFR": "Absence de réseau",
+      "screenNameEN": "Network unavailable",
+      "route": "etapes/index.html?ecran=hors-ligne&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+      "controlCount": 1,
+      "selectors": [
+        "#nn-retry"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
+      "screenId": "s-renouvellement",
+      "screenNameFR": "Fin du Pass — renouvellement",
+      "screenNameEN": "Pass ended — renewal",
+      "route": "renouvellement/index.html?mode=expire&lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/index.html",
+      "controlCount": 4,
+      "selectors": [
+        "#back",
+        "#listen",
+        "#next",
+        "#restart"
+      ],
+      "status": "VALIDATED_UPDATED_MOCKUP_REQUIRED_ANDROID_WIRING"
+    }
+  ],
+  "read_protocol": {
+    "per_screen": "Read source HTML/CSS/JS and language branches directly; selectors and handlers in CSV are source-linked, not inferred from a design proposal.",
+    "per_control": "CSV has one unique row per selector/control record; every row includes FR/EN label, event, payload, handler, bridge/native boundary, state, destination, failure and proof.",
+    "legacy_handling": "Rows classified A_CORRIGER are historical/non-active selectors and are explicitly forbidden from binding."
+  }
+}
