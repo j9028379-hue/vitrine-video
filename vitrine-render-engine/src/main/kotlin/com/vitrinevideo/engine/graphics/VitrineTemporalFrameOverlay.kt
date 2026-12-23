@@ -327,16 +327,38 @@ class VitrineTemporalFrameOverlay private constructor(
             width: Int,
             height: Int
         ): Map<Int, Bitmap> {
-            val retriever = MediaMetadataRetriever()
+            // Some Android emulator codec implementations stop returning frames after a
+            // sequence of random-access requests, even though the same timestamp decodes
+            // successfully after the retriever is reopened. Keep the exact CLOSEST lookup
+            // semantics, but reopen the source once on a null/codec exception instead of
+            // turning a recoverable decoder state into a render failure.
+            var retriever = MediaMetadataRetriever()
             val result = linkedMapOf<Int, Bitmap>()
             try {
                 retriever.setDataSource(file.absolutePath)
                 frameIndices.forEach { frame ->
                     val timeUs = frame * 1_000_000L / fps
-                    val decoded = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
+                    var decoded: Bitmap? = null
+                    var firstFailure: RuntimeException? = null
+                    try {
+                        decoded = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
+                    } catch (failure: RuntimeException) {
+                        firstFailure = failure
+                    }
+                    if (decoded == null) {
+                        runCatching { retriever.release() }
+                        retriever = MediaMetadataRetriever().also { it.setDataSource(file.absolutePath) }
+                        try {
+                            decoded = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
+                        } catch (retryFailure: RuntimeException) {
+                            firstFailure?.let { retryFailure.addSuppressed(it) }
+                            throw retryFailure
+                        }
+                    }
+                    val frameBitmap = decoded
                         ?: error("MediaMetadataRetriever n'a pas décodé la frame $frame de ${file.name}")
-                    result[frame] = centerCrop(decoded, width, height)
-                    if (!decoded.isRecycled) decoded.recycle()
+                    result[frame] = centerCrop(frameBitmap, width, height)
+                    if (!frameBitmap.isRecycled) frameBitmap.recycle()
                 }
             } catch (failure: Throwable) {
                 result.values.forEach { if (!it.isRecycled) it.recycle() }
