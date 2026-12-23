@@ -789,7 +789,17 @@ jobs:
           STEP_NAME=install_engine_android_test_apk
           ENGINE_TEST_APK=ci-artifacts/android-engine-apk/engine-debug-androidTest.apk
           test -s "$ENGINE_TEST_APK"
-          run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install -r "$ENGINE_TEST_APK"
+          DEVICE_SDK=$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')
+          if [ "${DEVICE_SDK:-0}" -ge 35 ]; then
+            ENGINE_REMOTE_APK=/data/local/tmp/vitrine-engine-androidTest.apk
+            run_logged_android_command push-engine-test-apk adb -s "$ANDROID_SERIAL" push "$ENGINE_TEST_APK" "$ENGINE_REMOTE_APK"
+            # API 35 blocks the engine library's minSdk-23 test APK unless the
+            # platform PackageManager bypass is used. This is a pm option, not
+            # an adb-install option (the latter is rejected by API 33 tools).
+            run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" shell pm install --bypass-low-target-sdk-block -r "$ENGINE_REMOTE_APK"
+          else
+            run_logged_android_command install-engine-test-apk adb -s "$ANDROID_SERIAL" install -r "$ENGINE_TEST_APK"
+          fi
           STEP_NAME=stage_engine_test_fixtures
           INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.engine')
           INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
