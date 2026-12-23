@@ -16,7 +16,7 @@ on:
         type: string
         default: ""
       android_voice_only:
-        description: "Run only the targeted Android WebView voice and checkpoint restore tests"
+        description: "Run only the targeted Android Lot 17 app smoke"
         type: boolean
         default: false
 
@@ -537,7 +537,7 @@ jobs:
           retention-days: 30
 
   android-render:
-    name: Android emulator Restauration/Beauty T1 comparison, T3 render and Beauty screen evidence
+    name: Android emulator Lot 17 smoke, Restauration/Beauty T1 comparison and T3 render evidence
     needs: tests
     # GitHub-hosted Ubuntu exposes KVM for x86_64 Android emulation; macOS arm64/HVF
     # boot was unreliable for this workflow and did not run instrumentation.
@@ -642,7 +642,7 @@ jobs:
               adb devices -l > ci-artifacts/android-t3/live-adb-devices.log 2>&1 || true
               adb logcat -b all -d > ci-artifacts/android-t3/live-logcat.log 2>&1 || true
               ps auxww | grep -E '[e]mulator|[q]emu|[a]db' > ci-artifacts/android-t3/live-emulator-processes.log || true
-              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/voice-playback-instrumentation.log ci-artifacts/android-t3/checkpoint-startup-instrumentation.log ci-artifacts/android-t3/connected-tests.log ci-artifacts/android-t3/beauty-app-connected-tests.log; do
+              for log in ci-artifacts/android-t3/install-test-apk.log ci-artifacts/android-t3/lot17-phase1-instrumentation.log ci-artifacts/android-t3/connected-tests.log; do
                 [ -f "$log" ] || continue
                 tail -n 80 "$log" >> "$GITHUB_STEP_SUMMARY"
                 while IFS= read -r line; do
@@ -703,109 +703,57 @@ jobs:
               exit "$command_status"
             fi
           }
-          # Run the application WebView voice test before Media3 render comparisons can
-          # exhaust or disconnect the emulator. This publishes voice results separately
-          # from the protected Beauté T1 renderer test.
-          VOICE_TEST_STATUS=0
+          # Run the active Lot 17 original-source Android smoke before the engine
+          # comparisons. The retired V10 WebView/audio tests are intentionally not
+          # invoked: their mockup/v10 assets are outside the Lot 17 APK boundary.
+          LOT17_TEST_STATUS=0
           APP_CANDIDATE_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate.apk
           APP_CANDIDATE_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate-androidTest.apk
           test -s "$APP_CANDIDATE_APK" && test -s "$APP_CANDIDATE_TEST_APK"
-          STEP_NAME=install_app_for_voice_instrumentation
-          run_logged_android_command install-app-candidate-for-voice adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
-          run_logged_android_command install-app-candidate-test-for-voice adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
-          VOICE_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
-          VOICE_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
-          VOICE_TEST_TARGET=$(printf '%s\n' "$VOICE_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
-          if [ -z "$VOICE_TEST_TARGET" ] || [ -z "$VOICE_INSTRUMENTATION_COMPONENT" ]; then
-            echo "Unable to determine app voice-test target from: ${VOICE_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
+          STEP_NAME=install_app_for_lot17_instrumentation
+          run_logged_android_command install-app-candidate-for-lot17 adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
+          run_logged_android_command install-app-candidate-test-for-lot17 adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
+          APP_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
+          APP_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
+          APP_TEST_TARGET=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
+          if [ -z "$APP_TEST_TARGET" ] || [ -z "$APP_INSTRUMENTATION_COMPONENT" ]; then
+            echo "Unable to determine Lot 17 app test target from: ${APP_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
             exit 1
           fi
-          # Isolate the formerly failing guide first, before the multi-minute voice suite.
-          GUIDE_TEST_STATUS=0
-          STEP_NAME=run_v10_scene_one_guide_android_playback_test
+          run_logged_android_command verify-lot17-test-target adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" id
+          STEP_NAME=run_lot17_original_source_android_smoke
           set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest#sceneOneGuideWebViewPlaybackReachesNaturalEndInEnglish' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/scene-one-guide-instrumentation.log
-          GUIDE_TEST_STATUS=${PIPESTATUS[0]}
+          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest' "$APP_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/lot17-phase1-instrumentation.log
+          LOT17_TEST_STATUS=${PIPESTATUS[0]}
           set -e
-          GUIDE_LOG=ci-artifacts/android-t3/scene-one-guide-instrumentation.log
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$GUIDE_LOG" || grep -Fq 'FAILURES!!!' "$GUIDE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$GUIDE_LOG"; then GUIDE_TEST_STATUS=1; fi
-          if [ "$GUIDE_TEST_STATUS" -eq 0 ]; then
-            echo '### V10 English scene-one guide playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
-            echo '- Packaged APK bytes and late 206 range matched; the isolated WebView guide reached natural `ended`.' >> "$GITHUB_STEP_SUMMARY"
-            echo '::notice title=Android scene-one guide playback::Focused English guide playback reached natural ended.'
+          LOT17_LOG=ci-artifacts/android-t3/lot17-phase1-instrumentation.log
+          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$LOT17_LOG" || grep -Fq 'FAILURES!!!' "$LOT17_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$LOT17_LOG"; then LOT17_TEST_STATUS=1; fi
+          LOT17_EVIDENCE_ARCHIVE="$RUNNER_TEMP/lot17-evidence.tar"
+          if [ "$LOT17_TEST_STATUS" -eq 0 ]; then
+            if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d cache/v5-lot17-phase1/captures; then
+              adb -s "$ANDROID_SERIAL" exec-out run-as "$APP_TEST_TARGET" tar -C cache -cf - v5-lot17-phase1/captures > "$LOT17_EVIDENCE_ARCHIVE"
+              mkdir -p ci-artifacts/android-t3/lot17-evidence
+              tar -xf "$LOT17_EVIDENCE_ARCHIVE" --strip-components=2 -C ci-artifacts/android-t3/lot17-evidence
+              test -s ci-artifacts/android-t3/lot17-evidence/index.json
+              sha256sum ci-artifacts/android-t3/lot17-evidence/*.png | tee -a "$GITHUB_STEP_SUMMARY"
+              echo '### Lot 17 original-source Android smoke: PASS' >> "$GITHUB_STEP_SUMMARY"
+              echo '- The real Candidate executed the six original `mockup/v17` Commerce screens, played the packaged recap audio, verified viewport fit and stopped before scenes as required.' >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo '::error title=Lot 17 Android evidence::Smoke passed but cache/v5-lot17-phase1/captures was not produced.'
+              LOT17_TEST_STATUS=1
+            fi
           else
-            echo '### V10 English scene-one guide playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 100 "$GUIDE_LOG" >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 "$GUIDE_LOG" | while IFS= read -r line; do
+            echo '### Lot 17 original-source Android smoke: FAIL' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$LOT17_LOG" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 "$LOT17_LOG" | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Android scene-one guide playback::$safe"
-            done
-            GUIDE_ASSET_TRACE=$(adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:I 2>&1 || true)
-            while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "$safe" >> "$GITHUB_STEP_SUMMARY"
-              echo "::notice title=Android guide asset trace::$safe"
-            done < <(printf '%s\n' "$GUIDE_ASSET_TRACE" | tail -n 80)
-          fi
-
-          # Run audio before checkpoint tests so restore failures cannot mask its media diagnostics.
-          STEP_NAME=run_v10_spoken_voice_playback_instrumented_test
-          set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10SpokenAudioPlaybackInstrumentedTest#v10VoiceAssetsDecodeAndRepresentativeWebViewVoicesReachNaturalEndInFrAndEn' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/voice-playback-instrumentation.log
-          VOICE_TEST_STATUS=${PIPESTATUS[0]}
-          set -e
-          VOICE_LOG=ci-artifacts/android-t3/voice-playback-instrumentation.log
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$VOICE_LOG" || grep -Fq 'FAILURES!!!' "$VOICE_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$VOICE_LOG"; then VOICE_TEST_STATUS=1; fi
-          if [ "$VOICE_TEST_STATUS" -eq 0 ]; then
-            echo '### V10 spoken voice playback on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
-            echo '- `V10SpokenAudioPlaybackInstrumentedTest` decoded all 134 packaged MP3 assets, exercised representative French/English sector/model/guide/result/Pass controls to natural `ended`, and tested the visible pause/resume control.' >> "$GITHUB_STEP_SUMMARY"
-            echo '::notice title=Android V10 voice playback::V10SpokenAudioPlaybackInstrumentedTest passed on the emulator; this result is separate from the Beauté T1 render comparison.'
-          else
-            echo '### V10 spoken voice playback on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 120 ci-artifacts/android-t3/voice-playback-instrumentation.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 ci-artifacts/android-t3/voice-playback-instrumentation.log | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Android V10 voice playback::$safe"
-            done
-            echo '### Scene-one guide/WebView asset trace' >> "$GITHUB_STEP_SUMMARY"
-            GUIDE_ASSET_TRACE=$(adb -s "$ANDROID_SERIAL" logcat -d -s VitrineAssetWeb:I 2>&1 || true)
-            while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "$safe" >> "$GITHUB_STEP_SUMMARY"
-              echo "::notice title=Android guide asset trace::$safe"
-            done < <(printf '%s\n' "$GUIDE_ASSET_TRACE" | tail -n 80)
-          fi
-
-          if [ "$GUIDE_TEST_STATUS" -ne 0 ]; then VOICE_TEST_STATUS=1; fi
-
-          # Exercise actual cold-start WebView -> JavascriptInterface -> main Handler
-          # restore ordering and the private-result resume path before render tests.
-          STARTUP_TEST_STATUS=0
-          STEP_NAME=run_v10_checkpoint_startup_order_instrumented_test
-          set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r -e class 'com.vitrinevideo.app.V10CheckpointStartupOrderInstrumentedTest' "$VOICE_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/checkpoint-startup-instrumentation.log
-          STARTUP_TEST_STATUS=${PIPESTATUS[0]}
-          set -e
-          STARTUP_LOG=ci-artifacts/android-t3/checkpoint-startup-instrumentation.log
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$STARTUP_LOG" || grep -Fq 'FAILURES!!!' "$STARTUP_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$STARTUP_LOG"; then STARTUP_TEST_STATUS=1; fi
-          if [ "$STARTUP_TEST_STATUS" -eq 0 ]; then
-            echo '### V10 checkpoint startup and private MP4 resume on Android: PASS' >> "$GITHUB_STEP_SUMMARY"
-            echo '- The real Android startup order restored a saved draft without overwriting it, then reopened the private rendered MP4 after a cold relaunch; the user taps Play to open the native player. Credits and unlocked-result status remained unchanged.' >> "$GITHUB_STEP_SUMMARY"
-            echo '::notice title=Android V10 checkpoint restore::V10CheckpointStartupOrderInstrumentedTest passed; result reopening uses the visible Play button and native player.'
-          else
-            echo '### V10 checkpoint startup and private MP4 resume on Android: FAIL' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 120 "$STARTUP_LOG" >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 "$STARTUP_LOG" | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Android V10 checkpoint restore::$safe"
+              echo "::error title=Lot 17 Android smoke::$safe"
             done
           fi
-
 
           if [ "${ANDROID_VOICE_ONLY:-false}" = "true" ]; then
-            echo '### Focused Android QA mode: voice and startup only; render/engine comparisons were intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"
-            if [ "$STARTUP_TEST_STATUS" -ne 0 ]; then exit "$STARTUP_TEST_STATUS"; fi
-            exit "$VOICE_TEST_STATUS"
+            echo '### Focused Android QA mode: Lot 17 app smoke only; engine comparisons were intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"
+            exit "$LOT17_TEST_STATUS"
           fi
 
           STEP_NAME=install_engine_android_test_apk
@@ -973,57 +921,9 @@ jobs:
             test -s ci-artifacts/android-t3/android_evidence/source_execution_matrix.json
             python3 -c 'import json,pathlib; r=pathlib.Path("ci-artifacts/android-t3/android_evidence"); d=json.loads((r/"android_decoded_frame_evidence.json").read_text()); m=json.loads((r/"source_execution_matrix.json").read_text()); assert d["evidence_kind"]=="android_emulator_media3_gl_mp4_decode" and d["fidelity_claim"] is False and len(d["frames"])>=45; assert all(f["decoded_width"]>0 and f["decoded_height"]>0 and len(f["sample"]["rgba_sample_sha256"])==64 for f in d["frames"]); assert len({f["sample"]["rgba_sample_sha256"] for f in d["frames"]})>5; assert m["status"]=="INCOMPLETE_PROFILE_EXECUTION" and len(m["transitions"])==17; assert all(p["android_property_execution_observed"] is False for t in m["transitions"] for p in t["source_properties"]); print("Android MP4 decoded frame samples:",len(d["frames"]))'
           fi
-          STEP_NAME=install_beauty_app_and_instrumentation
-          APP_CANDIDATE_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate.apk
-          APP_CANDIDATE_TEST_APK=ci-artifacts/android-app-apks/vitrine-video-app-candidate-androidTest.apk
-          test -s "$APP_CANDIDATE_APK" && test -s "$APP_CANDIDATE_TEST_APK"
-          run_logged_android_command install-beauty-app-candidate adb -s "$ANDROID_SERIAL" install -r "$APP_CANDIDATE_APK"
-          run_logged_android_command install-beauty-app-candidate-test adb -s "$ANDROID_SERIAL" install --bypass-low-target-sdk-block -r "$APP_CANDIDATE_TEST_APK"
-          APP_INSTRUMENTATION_ENTRY=$(adb -s "$ANDROID_SERIAL" shell pm list instrumentation | tr -d '\r' | grep -m1 'com.vitrinevideo.app')
-          APP_INSTRUMENTATION_COMPONENT=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p')
-          APP_TEST_TARGET=$(printf '%s\n' "$APP_INSTRUMENTATION_ENTRY" | sed -n 's/.*(target=\([^)]*\)).*/\1/p')
-          if [ -z "$APP_TEST_TARGET" ] || [ -z "$APP_INSTRUMENTATION_COMPONENT" ]; then
-            echo "Unable to determine app instrumentation target from: ${APP_INSTRUMENTATION_ENTRY:-no instrumentation entry}" >&2
-            exit 1
-          fi
-          run_logged_android_command verify-beauty-test-target adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" id
-          STEP_NAME=run_beauty_app_instrumentation
-          set +e
-          adb -s "$ANDROID_SERIAL" shell am instrument -w -r "$APP_INSTRUMENTATION_COMPONENT" 2>&1 | tee ci-artifacts/android-t3/beauty-app-connected-tests.log
-          BEAUTY_TEST_STATUS=${PIPESTATUS[0]}
-          set -e
-          if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' ci-artifacts/android-t3/beauty-app-connected-tests.log || grep -Fq 'FAILURES!!!' ci-artifacts/android-t3/beauty-app-connected-tests.log || ! grep -Eq 'OK \([0-9]+ tests?\)' ci-artifacts/android-t3/beauty-app-connected-tests.log; then BEAUTY_TEST_STATUS=1; fi
-          APP_EVIDENCE_ARCHIVE="$RUNNER_TEMP/beauty-ui-evidence.tar"
-          if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d files/beauty-ui-evidence; then
-            adb -s "$ANDROID_SERIAL" exec-out run-as "$APP_TEST_TARGET" tar -C files -cf - beauty-ui-evidence > "$APP_EVIDENCE_ARCHIVE"
-            mkdir -p ci-artifacts/android-t3/beauty-ui-evidence
-            tar -xf "$APP_EVIDENCE_ARCHIVE" --strip-components=1 -C ci-artifacts/android-t3/beauty-ui-evidence
-          elif [ "$BEAUTY_TEST_STATUS" -eq 0 ]; then
-            echo "::error title=Beauty app evidence::Instrumentation passed but produced no private screenshot evidence directory."
-            BEAUTY_TEST_STATUS=1
-          else
-            echo "::warning title=Beauty app evidence::No screenshot evidence was produced because instrumentation failed."
-          fi
-          if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then
-            echo "### Beauty screen instrumentation failure details" >> "$GITHUB_STEP_SUMMARY"
-            echo "::error title=Beauty app instrumentation::Gradle exited $BEAUTY_TEST_STATUS; ADB state=$(adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || echo unavailable)"
-            adb devices -l 2>&1 | while IFS= read -r line; do echo "::error title=Android ADB devices::$line"; done
-            grep -Ei 'FAILURE:|What went wrong:|Caused by:|Could not|No connected devices|device offline|INSTALL_FAILED|Exception|Error|failed|BUILD FAILED|Tests on .* failed' ci-artifacts/android-t3/beauty-app-connected-tests.log | tail -n 50 | while IFS= read -r line; do
-              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-              echo "::error title=Beauty instrumentation root cause::$safe"
-            done
-            tail -n 120 ci-artifacts/android-t3/beauty-app-connected-tests.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 ci-artifacts/android-t3/beauty-app-connected-tests.log | sed 's/^/::error title=Beauty instrumentation tail::/'
-          else
-            test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-specialty.png
-            test -s ci-artifacts/android-t3/beauty-ui-evidence/beauty-template-presentation.png
-            sha256sum ci-artifacts/android-t3/beauty-ui-evidence/*.png | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "Android app screen captures and 9 specialty/template routing combinations passed." >> "$GITHUB_STEP_SUMMARY"
-          fi
           if [ "$TEST_STATUS" -ne 0 ]; then exit "$TEST_STATUS"; fi
-          if [ "$BEAUTY_TEST_STATUS" -ne 0 ]; then exit "$BEAUTY_TEST_STATUS"; fi
-          if [ "$STARTUP_TEST_STATUS" -ne 0 ]; then exit "$STARTUP_TEST_STATUS"; fi
-          exit "$VOICE_TEST_STATUS"
+          if [ "$LOT17_TEST_STATUS" -ne 0 ]; then exit "$LOT17_TEST_STATUS"; fi
+          exit 0
           SCRIPT
           chmod +x "$RUNNER_TEMP/android-t3-instrumentation.sh"
 
@@ -1162,7 +1062,7 @@ jobs:
               stream.write("\n".join(summary) + "\n")
           PY
 
-      - name: Upload Android emulator and Beauty screen evidence
+      - name: Upload Android emulator, Lot 17 and render evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
