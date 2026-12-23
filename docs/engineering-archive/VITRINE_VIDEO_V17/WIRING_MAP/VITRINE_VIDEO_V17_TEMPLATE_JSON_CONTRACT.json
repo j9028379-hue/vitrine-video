@@ -527,7 +527,7 @@
       "prix"
     ],
     "fields_apply_to": "Beauté T2 and T4",
-    "prestation_rule": "typed by the merchant (#q-produit), never copied from the specialty. Collected and carried by the render job; the approved Beauté T1 overlay has no slot for it, so it is not displayed in the video."
+    "prestation_rule": "typed by the merchant (#q-produit), never copied from the specialty. Collected and carried by the render job; by founder decision it is not displayed in the video."
   },
   "known_optional_fields": [],
   "validation_order": [

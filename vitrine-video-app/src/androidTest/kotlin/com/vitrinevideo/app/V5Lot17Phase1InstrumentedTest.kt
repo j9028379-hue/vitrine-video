@@ -260,7 +260,7 @@ class V5Lot17Phase1InstrumentedTest {
             checkpoint(root, "tap:lang-next:done")
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
             checkpoint(root, "route:accueil")
-            waitFor(webView, "String(document.querySelector('.intro-portrait img')?.complete===true && document.querySelector('.intro-portrait img')?.naturalWidth>0)", "true")
+            waitFor(webView, "String(!!document.querySelector('.intro-space'))", "true")
             playHtmlAudio(webView, "#listen", "#audio")
             evaluate(webView, "document.querySelector('#audio').pause(); 'paused'")
             screenshotEntry(
@@ -280,7 +280,7 @@ class V5Lot17Phase1InstrumentedTest {
 
             tap(webView, ".card:first-child .choose")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/presentations/index.html') && new URLSearchParams(location.search).get('ecran')==='commerce')", "true")
-            waitFor(webView, "String(document.querySelector('#illustration')?.complete===true && document.querySelector('#illustration')?.naturalWidth>0)", "true")
+            waitFor(webView, "String((document.querySelector('#presentation-heading')?.textContent||'').trim().length>0)", "true")
             playHtmlAudio(webView, "#presentation-listen", "#presentation-track")
             evaluate(webView, "document.querySelector('#presentation-track').pause(); 'paused'")
             screenshotEntry(
@@ -303,7 +303,7 @@ class V5Lot17Phase1InstrumentedTest {
             checkpoint(root, "tap:format:done")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/index.html') && new URLSearchParams(location.search).get('format')==='t1')", "true")
             checkpoint(root, "route:montre")
-            waitFor(webView, "String(document.querySelector('#hero-image')?.complete===true && document.querySelector('#hero-image')?.naturalWidth>0)", "true")
+            waitFor(webView, "String((document.querySelector('#hero-title')?.textContent||'').trim().length>0)", "true")
             playHtmlAudio(webView, "#listen", "#track")
             evaluate(webView, "document.querySelector('#track').pause(); 'paused'")
             screenshotEntry(

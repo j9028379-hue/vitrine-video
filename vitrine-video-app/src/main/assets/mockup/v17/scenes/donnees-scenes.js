@@ -653,74 +653,74 @@ window.vitrineSceneData = {
       ],
       "en": [
         {
-          "title": "AVANT LA PRESTATION",
+          "title": "BEFORE THE SERVICE",
           "dur": 6,
           "pub": 6,
-          "instruction": "Avant de commencer, filme la personne ou la zone concernée par {service}. Garde un angle qui permettra de comparer avec le résultat.",
-          "consigne_demo": "Dans cet exemple, la coiffure est déjà commencée. Pour ta vidéo, filme la personne ou la zone avant de commencer.",
+          "instruction": "Before you begin, film the person or area involved in {service}. Keep an angle that will allow a comparison with the result.",
+          "consigne_demo": "In this example, the hairstyle has already been started. For your video, film the person or area before you begin.",
           "needed": [
-            "La situation avant la prestation.",
-            "La personne ou la zone concernée, avec son accord."
+            "The situation before the service.",
+            "The person or area involved, with their consent."
           ],
           "avoid": [
-            "Commencer à filmer après la prestation.",
-            "Changer de personne pour le résultat."
+            "Starting to film after the service.",
+            "Changing the person shown for the result."
           ],
-          "action": "Est-ce que la situation avant est bien visible ?",
-          "contexte": "Prestation : {service} · {salon} · {ville}",
-          "phrase": "Voici ce que je fais."
+          "action": "Is the situation before the service clearly visible?",
+          "contexte": "Service: {service} · {salon} · {ville}",
+          "phrase": "Here is what I do."
         },
         {
-          "title": "LE GESTE",
+          "title": "THE ACTION",
           "dur": 7,
           "pub": 7,
-          "instruction": "Filme tes mains pendant la prestation : {service}.",
+          "instruction": "Film your hands during the service: {service}.",
           "needed": [
-            "Tes mains en action.",
-            "Le geste bien visible."
+            "Your hands in action.",
+            "The action clearly visible."
           ],
           "avoid": [
-            "Cacher le geste.",
-            "Filmer de trop loin."
+            "Hiding the action.",
+            "Filming from too far away."
           ],
-          "action": "Est-ce qu'on voit bien le geste ?",
-          "contexte": "Ton geste : {service}",
-          "phrase": "Voici ce que je fais."
+          "action": "Can you clearly see the action?",
+          "contexte": "Your action: {service}",
+          "phrase": "Here is what I do."
         },
         {
-          "title": "LE DÉTAIL",
+          "title": "THE DETAIL",
           "dur": 7,
           "pub": 7,
-          "instruction": "Approche le téléphone et montre un détail de la prestation : {service}.",
+          "instruction": "Move the phone closer and show a detail of the service: {service}.",
           "needed": [
-            "Un détail de près.",
-            "Une image nette et stable."
+            "A detail shown close up.",
+            "A clear and steady image."
           ],
           "avoid": [
-            "Trop bouger le téléphone.",
-            "Cacher le détail."
+            "Moving the phone too much.",
+            "Hiding the detail."
           ],
-          "action": "Est-ce qu'on voit bien le détail ?",
-          "contexte": "Un détail : {service}",
-          "phrase": "Voici ce que je fais."
+          "action": "Can you clearly see the detail?",
+          "contexte": "A detail: {service}",
+          "phrase": "Here is what I do."
         },
         {
-          "title": "LE RÉSULTAT",
+          "title": "THE RESULT",
           "dur": 7,
           "pub": 7,
-          "instruction": "Filme le résultat de {service} sur la même personne ou zone, sous un angle proche de la première prise.",
-          "consigne_demo": "Dans cet exemple, on voit les finitions. Pour ta vidéo, filme le résultat de {service} sur la même personne et sous un angle proche du début.",
+          "instruction": "Film the result of {service} on the same person or area, from an angle close to the first shot.",
+          "consigne_demo": "In this example, the finishing touches are shown. For your video, film the result of {service} on the same person and from an angle close to the start.",
           "needed": [
-            "Le résultat terminé.",
-            "La même personne ou zone qu'au début."
+            "The finished result.",
+            "The same person or area as at the beginning."
           ],
           "avoid": [
-            "Cacher le résultat.",
-            "Changer de personne ou de zone."
+            "Hiding the result.",
+            "Changing the person or area."
           ],
-          "action": "Est-ce que le résultat est bien visible ?",
-          "contexte": "Le résultat : {service}",
-          "phrase": "Voilà le résultat."
+          "action": "Is the result clearly visible?",
+          "contexte": "The result: {service}",
+          "phrase": "Here is the result."
         }
       ]
     },
@@ -793,68 +793,68 @@ window.vitrineSceneData = {
       ],
       "en": [
         {
-          "title": "DÉPART",
+          "title": "START",
           "dur": 6,
           "pub": 6,
-          "instruction": "Montre le point de départ de la prestation.",
+          "instruction": "Show the starting point of the service.",
           "needed": [
-            "Si tu as une prise avant le début du travail, montre la zone avant la prestation. Sinon, montre simplement un plan de travail cohérent, sans le présenter comme un avant.",
-            "Garde le sujet au milieu et un peu de place en bas pour le texte."
+            "If you have footage from before the work began, show the area before the service. Otherwise, simply show a consistent shot of the work without presenting it as a before shot.",
+            "Keep the subject in the middle and leave a little space at the bottom for text."
           ],
           "avoid": [
-            "Évite un cadre trop serré ou une lumière qui change."
+            "Avoid framing too tightly or changing light."
           ],
-          "action": "Le plan de départ correspond-il aux images ?",
-          "phrase": "Voici le départ.",
-          "contexte": "La prestation : {service}"
+          "action": "Does the starting shot match the footage?",
+          "phrase": "Here is the starting point.",
+          "contexte": "The service: {service}"
         },
         {
-          "title": "GESTE",
+          "title": "ACTION",
           "dur": 7,
           "pub": 7,
-          "instruction": "Filme un seul geste que l’on peut bien suivre.",
+          "instruction": "Film one action that is easy to follow.",
           "needed": [
-            "Garde le geste ou le détail au milieu de l’image.",
-            "Si tu veux réutiliser ce plan comme détail, garde le détail net jusqu’à la fin."
+            "Keep the action or detail in the middle of the image.",
+            "If you want to reuse this shot as a detail, keep the detail in focus until the end."
           ],
           "avoid": [
-            "Ne filme pas de trop loin et ne cache pas le geste."
+            "Do not film from too far away or hide the action."
           ],
-          "action": "Voit-on bien le geste choisi ?",
-          "phrase": "Voici le geste.",
-          "contexte": "Prestation : {service} · Montre le geste en cours.",
-          "contexte_outil": "Pendant ton travail, essaie de montrer : {outil}."
+          "action": "Can you clearly see the chosen action?",
+          "phrase": "Here is the action.",
+          "contexte": "Service: {service} · Show the action in progress.",
+          "contexte_outil": "As you work, try to show: {outil}."
         },
         {
-          "title": "DÉTAIL",
+          "title": "DETAIL",
           "dur": 7,
           "pub": 7,
-          "instruction": "Montre de près le détail que tu veux faire remarquer.",
+          "instruction": "Show a close-up of the detail you want to highlight.",
           "needed": [
-            "Garde le geste ou le détail au milieu de l’image."
+            "Keep the action or detail in the middle of the image."
           ],
           "avoid": [
-            "Ne bouge pas brusquement et laisse le détail bien éclairé."
+            "Do not move suddenly, and keep the detail well lit."
           ],
-          "action": "Le détail est-il net et bien visible ?",
-          "phrase": "Regarde ce détail.",
-          "contexte": "Prestation : {service} · Montre un détail bien visible."
+          "action": "Is the detail sharp and clearly visible?",
+          "phrase": "Look at this detail.",
+          "contexte": "Service: {service} · Show a clearly visible detail."
         },
         {
-          "title": "RÉSULTAT",
+          "title": "RESULT",
           "dur": 7,
           "pub": 7,
-          "instruction": "Montre le résultat sur la même personne et la même zone.",
+          "instruction": "Show the result on the same person and the same area.",
           "needed": [
-            "Garde le sujet au milieu et un peu de place en bas pour le texte.",
-            "Montre le fini dès le début de la prise et jusqu’au bout : il ouvre aussi le film."
+            "Keep the subject in the middle and leave a little space at the bottom for text.",
+            "Show the finished result from the beginning of the shot to the end: it also opens the film."
           ],
           "avoid": [
-            "Ne change pas de personne. Ne cache pas le résultat derrière la main ou l’outil."
+            "Do not change the person. Do not hide the result behind your hand or tool."
           ],
-          "action": "Comprend-on le résultat sans texte ni musique ?",
-          "phrase": "Voilà le résultat.",
-          "contexte": "Résultat : {service} · {framing}"
+          "action": "Can the result be understood without text or music?",
+          "phrase": "Here is the result.",
+          "contexte": "Result: {service} · {framing}"
         }
       ]
     },
@@ -915,55 +915,55 @@ window.vitrineSceneData = {
       ],
       "en": [
         {
-          "title": "Découvrir",
+          "title": "Discover",
           "dur": 5,
           "pub": 5,
-          "instruction": "Cadre assez large.",
+          "instruction": "Use a wide enough shot.",
           "needed": [
-            "Montre le produit ou le service et ce que tu vas faire.",
-            "Garde le téléphone droit et laisse un peu de place autour."
+            "Show the product or service and what you are going to do.",
+            "Keep the phone straight and leave some space around it."
           ],
           "avoid": [
-            "Ne commence pas trop près."
+            "Do not start too close."
           ]
         },
         {
-          "title": "Présenter",
+          "title": "Present",
           "dur": 12,
           "pub": 12,
-          "instruction": "Change de cadrage pour présenter.",
+          "instruction": "Change your framing to present it.",
           "needed": [
-            "Montre le même produit sous un autre angle ou la préparation du service.",
-            "Garde le téléphone stable et l’offre visible."
+            "Show the same product from another angle or the service preparation.",
+            "Keep the phone steady and the offer visible."
           ],
           "avoid": [
-            "Ne change pas de produit ou de service."
+            "Do not change the product or service."
           ]
         },
         {
-          "title": "Détail",
+          "title": "Detail",
           "dur": 7,
           "pub": 7,
-          "instruction": "Approche-toi et reste stable.",
+          "instruction": "Move closer and stay steady.",
           "needed": [
-            "Montre de près le détail choisi dans ta fiche.",
-            "Laisse le temps de bien le voir. Garde le téléphone immobile."
+            "Show a close-up of the detail selected in your form.",
+            "Give viewers time to see it clearly. Keep the phone still."
           ],
           "avoid": [
-            "N’ajoute pas de filtre qui cache le détail."
+            "Do not add a filter that hides the detail."
           ]
         },
         {
-          "title": "Terminer",
+          "title": "Finish",
           "dur": 6,
           "pub": 6,
-          "instruction": "Laisse de la place pour le texte de fin.",
+          "instruction": "Leave space for the closing text.",
           "needed": [
-            "Filme une dernière vue du même produit ou service.",
-            "Garde une image calme et bien éclairée."
+            "Film one final view of the same product or service.",
+            "Keep the image steady and well lit."
           ],
           "avoid": [
-            "Ne change pas de produit ou de service en cours de vidéo."
+            "Do not change the product or service during the video."
           ]
         }
       ]

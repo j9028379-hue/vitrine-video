@@ -6,7 +6,7 @@ button,[role="button"],a,.interactive,.interactive-card {
 }
 button *,[role="button"] *,a *, .interactive-card img,.card img { -webkit-user-select:none;user-select:none;-webkit-touch-callout:none }
 button:not(:disabled):active,[role="button"]:active,.interactive-card:active { filter:brightness(.94) }
-button:focus-visible,[role="button"]:focus-visible,a:focus-visible {outline:3px solid #135ac7;outline-offset:3px}
+button:focus-visible,[role="button"]:focus-visible,a:focus-visible {outline:3px solid #123575;outline-offset:3px}
 input,textarea,[contenteditable="true"] {-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 button[hidden]{display:none!important}
@@ -42,6 +42,7 @@ html body > :is(.screen,.page,.vv-formats,.vv-presentation,main:not([class])) > 
   position:sticky;top:var(--vv-t);z-index:6;overflow:visible;padding-top:0;
   background-color:#FFFFFF;box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF;
 }
+html body > .screen[data-view^="actif-"] > header {background-color:transparent!important;box-shadow:none!important}
 html body > .screen[data-view="chargement"] {display:flex;flex-direction:column;padding-bottom:0}
 html body > .screen[data-view="chargement"] > .content {flex:1;min-height:0;padding-bottom:20px}
 html body > .screen[data-view="chargement"] > header {box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF,0 7px 22px #2F5DA380}
@@ -63,20 +64,3 @@ html #pass-screen > header,html .vv-formats > .vv-header:has(> #header) {aspect-
 html .result > header {overflow:visible}
 html .result > header::before,html .result > header::after {top:calc(-1 * var(--vv-t))}
 input,textarea,select {scroll-margin:calc(90px + var(--vv-t)) 0 90px}
-/* Base APK : les actions finissent l'écran, sans bande blanche vide en bas. */
-@media (orientation:portrait) {
-  .screen:not([data-view="chargement"]) {display:flex;flex-direction:column}
-  .screen:not([data-view="chargement"]) > .content {flex:1;display:flex;flex-direction:column;align-items:stretch}
-  .screen:not([data-view="chargement"]) > .content > :is(.actions,.state-actions) {margin-top:auto;padding-top:16px}
-  .vv-presentation .vv-art {flex:1}
-  .vv-presentation .vv-controls {margin-top:auto}
-  .vv-formats .vv-content {flex:1;display:flex;flex-direction:column}
-  .vv-formats .vv-cards,.page .cards {flex:1;align-content:space-evenly}
-  .page {display:flex;flex-direction:column}
-  .page > .content {flex:1;display:flex;flex-direction:column}
-}
-html body:has(> .screen[data-view="chargement"]) {background:#03123F}
-/* Présentations : l'en-tête en image monte jusqu'en haut de l'écran. */
-.vv-presentation > .vv-header {display:flow-root}
-.vv-presentation > .vv-header > #header,.vv-presentation > .vv-header > img:first-child {position:static!important;display:block;margin-top:calc(-1 * var(--vv-t))!important;width:100%!important;height:calc(min(100vw,480px) * .2264 + var(--vv-t))!important;object-fit:fill!important}
-.vv-presentation > .vv-header > img[src*="coiffeur-"]:first-child {height:calc(min(100vw,480px) * .1849 + var(--vv-t))!important}

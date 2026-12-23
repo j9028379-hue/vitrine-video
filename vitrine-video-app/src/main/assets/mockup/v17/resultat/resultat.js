@@ -2,28 +2,26 @@
 'use strict';
 const root=document.querySelector('#result-screen'),video=document.querySelector('#video'),balance=document.querySelector('#balance-value');
 const $=id=>document.getElementById(id), share=root.querySelector('[data-action="share"]'),save=root.querySelector('[data-action="save"]');
-let lang='fr',credits=null,mode='credits',revision=0,current={requestId:null,creationId:null,renderStatus:'pending',videoId:null,videoUri:null,posterUri:null,duration:null,aspectRatio:null,progress:null,errorMessage:null},usable=false,actionStates={share:'available',save:'available'};
+let lang='fr',credits=null,mode='credits',revision=0,mediaError=false,current={requestId:null,creationId:null,renderStatus:'pending',videoId:null,videoUri:null,posterUri:null,duration:null,aspectRatio:null,progress:null,errorMessage:null},usable=false,actionStates={share:'available',save:'available'};
 function allowed(uri){try{return typeof uri==='string'&&['https:','http:','blob:','content:'].includes(new URL(uri,location.href).protocol)}catch{return false}}
 function safeId(x){return typeof x==='string'&&x.trim().length>0&&x.length<=256}
-function safeCreationId(x){return typeof x==='string'&&/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(x)}
 function renderUI(){
  const en=lang==='en',state=current.renderStatus;document.documentElement.lang=lang;
- $('title').textContent=usable?(en?'Your ad is ready!':'Ta publicité est prête !'):(state==='error'?(en?'Video unavailable':'Vidéo indisponible'):(en?'Preparing your video':'Préparation de ta vidéo'));
+ $('title').textContent=usable?(en?'Your ad is ready!':'Ta publicité est prête !'):(state==='ready'?(en?'Opening your video':'Ouverture de ta vidéo'):(en?'Video preview unavailable':'Prévisualisation indisponible'));
  document.querySelector('.check').hidden=!usable;
- $('intro').textContent=usable?(en?'Watch the result. You can start again for free.':'Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement.'):(en?'The video will appear here when it is available.':'La vidéo apparaîtra ici lorsqu’elle sera disponible.');
+ $('intro').textContent=usable?(en?"Watch the result. If you don't like it, you can start over for free.":'Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer gratuitement.') : ''; $('intro').hidden=!usable;
  $('render-placeholder').hidden=usable;video.hidden=!usable;
- let msg=state==='error'?(current.errorMessage||(en?'The video could not be loaded.':'La vidéo est absente ou illisible.')):state==='rendering'?(en?'Rendering in progress…':'Montage en cours…'):(en?'Waiting for the video…':'En attente de la vidéo…');
+ let msg=mediaError?(en?'This video could not be opened. Check your creation.':'Cette vidéo ne peut pas être ouverte. Vérifie ta création.') : state==='error'?(en?'The video is unavailable. Check your creation.':'La vidéo est indisponible. Vérifie ta création.'):(en?'No video preview is available. Check your creation.':'Aucune vidéo à prévisualiser. Vérifie ta création.');
  if(state==='ready'&&!usable)msg=en?'Loading the video…':'Chargement de la vidéo…';$('render-message').textContent=msg;
  const p=$('render-progress');let n=current.progress;p.hidden=!(state==='rendering'&&Number.isFinite(n)&&n>=0&&n<100);if(!p.hidden){p.value=n;p.setAttribute('aria-label',en?'Render progress':'Progression du montage')}
- $('render-retry').hidden=state!=='error';$('render-retry').textContent=en?'Retry rendering':'Réessayer le montage';
- for(const [key,button] of [['share',share],['save',save]])button.disabled=!usable||actionStates[key]==='pending';
+ $('render-retry').hidden=state!=='error'||mediaError;$('render-retry').textContent=en?'Retry rendering':'Réessayer le montage';
+ for(const [key,button] of [['share',share],['save',save]])button.disabled=!usable||actionStates[key]==='pending';root.querySelector('[data-action=restart]').disabled=!usable;
 }
-function labels(){const en=lang==='en';video.setAttribute('aria-label',en?'Video preview':'Aperçu de ta vidéo');$('unlimited-label').innerHTML=en?'Unlimited<br>preview':'Aperçu<br>illimité';$('balance-title').textContent=en?'Credits left':'Crédits restants';$('share').textContent=en?'Share on WhatsApp':'Partager sur WhatsApp';$('save').textContent=en?'Save to my phone':'Enregistrer dans mon téléphone';$('restart').textContent=en?'Create a new advertisement':'Recommencer une nouvelle publicité';$('free').textContent=en?'For free':'Gratuitement';balance.textContent=credits===null?'—':`${credits} ${en?(credits===1?'credit':'credits'):(credits===1?'crédit':'crédits')}`;if(mode==='express'){$('balance-title').textContent='Pass Express';balance.textContent=en?'24 hours':'24 heures'}else if(mode==='pro'){$('balance-title').textContent='Pass PRO';balance.textContent=en?'Unlimited':'Illimité'}else if(mode==='expire'){$('balance-title').textContent=en?'Subscription':'Abonnement';balance.textContent=en?'Ended':'Terminé'}renderUI()}
+function labels(){const en=lang==='en';video.setAttribute('aria-label',en?'Video preview':'Aperçu de ta vidéo');$('unlimited-label').innerHTML=en?'Unlimited<br>preview':'Aperçu<br>illimité';$('balance-title').textContent=en?'Credits left':'Crédits restants';$('share').textContent=en?'Share on WhatsApp':'Partager sur WhatsApp';$('save').textContent=en?'Save to my phone':'Enregistrer dans mon téléphone';$('restart').textContent=en?'Create a new advertisement':'Recommencer une nouvelle publicité';$('free').textContent=en?'For free':'Gratuitement';balance.textContent=credits===null?'—':`${credits} ${en?(credits===1?'credit':'credits'):(credits===1?'crédit':'crédits')}`;if(mode==='credits'&&credits===3)$('balance-title').textContent=en?'As a gift:':'En cadeau :';if(mode==='express'){$('balance-title').textContent='Pass Express';balance.textContent=en?'24 hours':'24 heures'}else if(mode==='pro'){$('balance-title').textContent='Pass PRO';balance.textContent=en?'Unlimited':'Illimité'}else if(mode==='expire'){$('balance-title').textContent=en?'End of':'Fin';balance.textContent=en?'subscription':'d’abonnement'} const hint=mode==='expire'||(mode==='credits'&&credits===0)?(en?'Get a subscription':'Prenez un abonnement'):mode==='credits'&&credits!==null?(en?'uses 1 credit':'utilise 1 crédit'):mode==='pro'?(en?'unlimited':'sans limite'):mode==='express'?(en?'one slot per video':'1 place par vidéo'):'';$('share-hint').textContent=hint;$('save-hint').textContent=hint;root.dataset.mode=mode;renderUI()}
+function safeCreationId(x){return typeof x==='string'&&/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(x)}
 function setRenderResult(input){
  if(!input||typeof input!=='object'||!['pending','rendering','ready','error'].includes(input.renderStatus))throw Error('État de rendu invalide');
  if(input.requestId!=null&&!safeId(input.requestId))throw Error('Identifiant de demande invalide');
- if(input.creationId!=null&&!safeCreationId(input.creationId))throw Error('Identifiant de création invalide');
- if(current.creationId&&input.creationId&&current.creationId!==input.creationId)throw Error('Création vidéo incohérente');
  if(input.renderStatus==='ready'&&(!safeId(input.videoId)||!allowed(input.videoUri)))throw Error('Un identifiant et une URI vidéo sont requis');
  if(input.posterUri!=null&&!allowed(input.posterUri))throw Error('URI poster invalide');
  if(input.progress!=null&&(!Number.isFinite(input.progress)||input.progress<0||input.progress>100))throw Error('Progression invalide');
@@ -39,13 +37,13 @@ function setRenderResult(input){
   renderUI();return true;
  }
  if(input.renderStatus==='error'&&current.renderStatus==='error'&&input.requestId===current.requestId){renderUI();return true}
- const id=++revision;usable=false;actionStates={share:'available',save:'available'};$('action-status').textContent='';
+ const id=++revision;usable=false;mediaError=false;actionStates={share:'available',save:'available'};$('action-status').textContent='';
  current={requestId:input.requestId||null,creationId:input.creationId||current.creationId||null,renderStatus:input.renderStatus,videoId:input.videoId||null,videoUri:input.videoUri||null,posterUri:input.posterUri||null,duration:input.duration??null,aspectRatio:input.aspectRatio||null,progress:input.progress??null,errorMessage:typeof input.errorMessage==='string'?input.errorMessage.slice(0,300):null};
  video.pause();video.removeAttribute('src');video.removeAttribute('poster');video.load();
  if(current.renderStatus==='ready'){
   if(current.posterUri)video.poster=current.posterUri;
   video.addEventListener('loadeddata',()=>{if(id!==revision)return;usable=true;const w=video.videoWidth,h=video.videoHeight;if(w&&h){current.aspectRatio=`${w}:${h}`}renderUI()},{once:true});
-  video.addEventListener('error',()=>{if(id!==revision)return;usable=false;current.renderStatus='error';current.errorMessage=null;renderUI()},{once:true});
+  video.addEventListener('error',()=>{if(id!==revision)return;usable=false;mediaError=true;current.renderStatus='error';current.errorMessage=null;renderUI()},{once:true});
   video.src=current.videoUri;video.load();
  }
  renderUI();return true;

@@ -57,10 +57,8 @@ assert.match(main, /put\("operationId", hostPaymentOperationId/,
 assert.match(player, /official WebView result page/,
   'native Media3 player is documented as review-only');
 
-assert.match(suiteJs, /input\.required=item\.required!==false/,
-  'form requiredness comes from the package-facing question metadata');
-assert.match(suiteJs, /input\.required&&\!input\.value\.trim\(\)/,
-  'optional package fields remain submit-able when blank');
+assert.match(suiteJs, /input\.required=true/,
+  'every displayed question is required (founder rule)');
 assert.doesNotMatch(contract, /out\["fin"\] = ""/,
   'Commerce T4 fin is never synthesized when the package schema requires it');
 

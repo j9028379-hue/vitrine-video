@@ -5,7 +5,7 @@
  *
  * The Android proof is the instrumented test; this host-side test is intentionally
  * narrower. It proves that the official Lot 17 source documents execute, that the
- * selected source bytes match LOT17-CONSOLIDE-PASS-RESTAURE.zip, and that the
+ * selected source bytes match the founder-validated V1.7 mockup, and that the
  * complete Commerce path dependencies are packaged without an old v10 fallback.
  */
 const assert = require('node:assert/strict');
@@ -18,21 +18,21 @@ const root = path.resolve(__dirname, '..');
 const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
-  'etapes/index.html': '20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e',
-  'etapes/etapes.css': 'b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a',
-  'etapes/etapes.js': 'ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3',
-  'parcours/index.html': '1e3bd2f5017f3b44e524a6b1b22c720373dd59dbf1ec5516ec5d1e0e1d878182',
-  'parcours/parcours.css': 'f0dc1dbff7adecf7ec8e45dce796552ee643056d7fbc5ff7c517309439ee8f35',
-  'parcours/parcours.js': '149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0',
-  'presentations/index.html': 'be00758bb97da4f711d147610adb11bbcb83ec1257aeefba7eba35dd04bd3c4e',
-  'presentations/presentation.css': 'fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826',
-  'presentations/presentation.js': '492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2',
-  'formats/index.html': 'f0eee6ff709a9b5a6bd62f7cd0455ed47f6bf5a2bd7c2377a2f4e55e41f81591',
-  'formats/formats.css': 'd32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63',
-  'formats/formats.js': '5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a',
-  'index.html': '1b7492e1cf8100a8f14b4bf46a3f70013b62769f2f90e7793b3f751340a0ede7',
-  'style.css': 'aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a',
-  'preview.js': 'c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c',
+  'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
+  'etapes/etapes.css': '0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719',
+  'etapes/etapes.js': 'cec8bb619306bebf0a97cd1947a7d778ca456d9a7a88075dff00d76f2429b830',
+  'parcours/index.html': '17e6588b1d5cb91edf5ffcf7dcaa8d309e212fa8cc1f850f93dace6f2cd4e891',
+  'parcours/parcours.css': 'f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9',
+  'parcours/parcours.js': '6133bbc2e2fd9e16f3f34b487b295860c09a689d1087396034a3b7f7c6da5f48',
+  'presentations/index.html': '40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4',
+  'presentations/presentation.css': 'ae9011e9894a213e814ab2b1debcde5b255bae1ccbcdd1f67711e0d905fddf3a',
+  'presentations/presentation.js': '298f675e339238d865fa3e594b7082bac010844989a5339df1f7b4c8a31f3d6a',
+  'formats/index.html': 'ad6bae8cc9fa58587df2db025e54a07036ba7980449812b05f55bc5f299c374c',
+  'formats/formats.css': 'aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692',
+  'formats/formats.js': '3846d09a0216ae264590ca60a7eecbfc1b084d853634fb0a3392fd8bc14aab67',
+  'index.html': 'b6dc77824074ca818ed78cfabde04aefb5fb527b44dd575466c042c73a5985aa',
+  'style.css': '7f4dbfccd186de31525dc863e0e312bcffdfd68bc51c36c8527bee5b6cf990e4',
+  'preview.js': '6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e',
 };
 
 const dependencies = [
@@ -254,7 +254,7 @@ async function main() {
     try {
       const audio = dom.window.document.querySelector('#audio');
       assert.ok(audio.src.endsWith('/mockup/v17/etapes/assets/vo-accueil-presentation.mp3'));
-      assert.ok(dom.window.document.querySelector('.intro-portrait'));
+      assert.ok(dom.window.document.querySelector('.intro-space'));
       assertNoRuntimeErrors(errors, 'etapes/index.html accueil');
     } finally { dom.window.close(); }
   }
@@ -275,7 +275,7 @@ async function main() {
       'https://appassets.vitrinevideo.local/mockup/v17/presentations/index.html?ecran=commerce&lang=fr'
     );
     try {
-      assert.ok(dom.window.document.querySelector('#header-img').src.endsWith('/presentations/assets/commerce-header-sans-logo.png'));
+      assert.ok(dom.window.document.querySelector('#presentation-heading').textContent.length > 0);
       assert.ok(dom.window.document.querySelector('#presentation-track').src.endsWith('/presentations/assets/commerce.mp3'));
       assertNoRuntimeErrors(errors, 'presentations/index.html commerce');
     } finally { dom.window.close(); }
@@ -297,7 +297,7 @@ async function main() {
       'https://appassets.vitrinevideo.local/mockup/v17/index.html?format=t1&lang=fr'
     );
     try {
-      assert.ok(dom.window.document.querySelector('#hero-image').src.endsWith('/assets/illustration.webp'));
+      assert.ok(dom.window.document.querySelector('#hero-title').textContent.trim() === 'Écoute bien');
       assert.ok(dom.window.document.querySelector('#track').src.endsWith('/assets/audio/fr/vo-montre-t1.mp3'));
       assert.equal(typeof dom.window.vitrineMontrePreview.configure, 'function');
       assertNoRuntimeErrors(errors, 'index.html Écoute bien');

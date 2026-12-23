@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -328,73 +328,73 @@
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.css",
-        "bytes": 5869,
-        "sha256": "9eb3043706ad30d37c499f482c5628f6b2fd09662bb50f1301b73dcf7b0a0727"
+        "bytes": 4616,
+        "sha256": "d5c58cc93a8fdcfb091ceff42140359a01b1b35a974d6c6f44c1ba2c3ca32e6e"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.js",
-        "bytes": 320,
-        "sha256": "ed0fe76ec1fe94617258620a43daac26ab24606d9a767fba0cf0cf0809901387"
+        "bytes": 1085,
+        "sha256": "f59b30a26ffc45c182aab8e45bd0736418989003995d7fa1b0db7e989a75fb65"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.css",
-        "bytes": 10013,
-        "sha256": "814e248badabd4e6d0185d0ec8e38206011914801a641a4d03be4f1800142cf6"
+        "bytes": 10026,
+        "sha256": "c50111e968a1254afb7018e10ebb54647e93fba16ee753f5b4a03e8e8eb740ec"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js",
-        "bytes": 1841,
-        "sha256": "e4f8511b6b7aabf3ac615975024ac16a112e0dd74e206e241186d6f5992a0fb1"
+        "bytes": 1688,
+        "sha256": "aed847b1699356ee723fe85c1e231bea8bcdc2b2d59d910893b56db2ec47fac0"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.html",
-        "bytes": 1697,
-        "sha256": "96b8459f5f70bb8b49e885a9542a23925615bfce805f805fb675c041514f82fd"
+        "bytes": 1933,
+        "sha256": "117c513c044a8de6a6d9e07e78845db442c650c69cccec5d536124d8916495d2"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.css",
-        "bytes": 5902,
-        "sha256": "575961df3e2c294f1f4936e4119375c5b506f73b63260b97a21ade264a1b4e1d"
+        "bytes": 5926,
+        "sha256": "f958b260f294c2c8d72aaaf0fc3acbb42ae83c756840ada4181d1467f9961ca5"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html",
-        "bytes": 17549,
-        "sha256": "e5b7b89a0adbb4e24dfc485930d3627e8daf20564ba855a4ff0ad305600c9cfd"
+        "bytes": 3692,
+        "sha256": "18d27e581310a85eed92b3483fd508d4f8e14157488d1514677bd88df44b1287"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
-        "bytes": 27514,
-        "sha256": "b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a"
+        "bytes": 40824,
+        "sha256": "0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
-        "bytes": 11922,
-        "sha256": "ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3"
+        "bytes": 11709,
+        "sha256": "cec8bb619306bebf0a97cd1947a7d778ca456d9a7a88075dff00d76f2429b830"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
-        "bytes": 748,
-        "sha256": "20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e"
+        "bytes": 882,
+        "sha256": "e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.css",
-        "bytes": 6434,
-        "sha256": "d32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63"
+        "bytes": 6456,
+        "sha256": "aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.js",
-        "bytes": 3562,
-        "sha256": "5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a"
+        "bytes": 3665,
+        "sha256": "3846d09a0216ae264590ca60a7eecbfc1b084d853634fb0a3392fd8bc14aab67"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/index.html",
-        "bytes": 1295,
-        "sha256": "f0eee6ff709a9b5a6bd62f7cd0455ed47f6bf5a2bd7c2377a2f4e55e41f81591"
+        "bytes": 1477,
+        "sha256": "ad6bae8cc9fa58587df2db025e54a07036ba7980449812b05f55bc5f299c374c"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/index.html",
-        "bytes": 2646,
-        "sha256": "1b7492e1cf8100a8f14b4bf46a3f70013b62769f2f90e7793b3f751340a0ede7"
+        "bytes": 3390,
+        "sha256": "b6dc77824074ca818ed78cfabde04aefb5fb527b44dd575466c042c73a5985aa"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/audio-inventory.json",
@@ -428,48 +428,48 @@
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
-        "bytes": 887,
-        "sha256": "1e3bd2f5017f3b44e524a6b1b22c720373dd59dbf1ec5516ec5d1e0e1d878182"
+        "bytes": 1144,
+        "sha256": "17e6588b1d5cb91edf5ffcf7dcaa8d309e212fa8cc1f850f93dace6f2cd4e891"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.css",
-        "bytes": 4824,
-        "sha256": "f0dc1dbff7adecf7ec8e45dce796552ee643056d7fbc5ff7c517309439ee8f35"
+        "bytes": 4834,
+        "sha256": "f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
-        "bytes": 4832,
-        "sha256": "149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0"
+        "bytes": 4970,
+        "sha256": "6133bbc2e2fd9e16f3f34b487b295860c09a689d1087396034a3b7f7c6da5f48"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
-        "bytes": 3651,
-        "sha256": "4160d4fd902327727b6b47f3d33b5d4ceac1d0d7bfa62d847e03d9a3ecd3c710"
+        "bytes": 4321,
+        "sha256": "9f3d44867e09c63be0e58236364318c74abff341efab39152b7cffd7b4bfad31"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.css",
-        "bytes": 4860,
-        "sha256": "2735ca593f0c7679eded977743ec98b6dcfe1c446e430651a487dd7524d3bd84"
+        "bytes": 5526,
+        "sha256": "27d914657cab4856c454a44e3d03fb0d9f7ff2a94eabf373961da393b12a90c0"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
-        "bytes": 5850,
-        "sha256": "d22101b4882ebbae2cc83573a424433552188df9425f0d5b99109158f280065a"
+        "bytes": 7662,
+        "sha256": "3693ca03f5815016bede2c991d6ec41df882027c03269e609916f0b77859454e"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/index.html",
-        "bytes": 1065,
-        "sha256": "c2b2efc6dcbdd0dbdf1208d04fc563ee9027669b1314fa88d3a73114da0ed020"
+        "bytes": 1256,
+        "sha256": "e52c9ed717d9dfeae786931416f87527ae731e5d0935fda157193e8ac6db2580"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.css",
-        "bytes": 1594,
-        "sha256": "984a8f89e7e3d8c060ffa2f2a8137850bf401f4a389fe50fd9ed94aca5b1b092"
+        "bytes": 1600,
+        "sha256": "5118df4187ac01c2cc07cc2cec6d868a78d622c80658916116a6d756df27873f"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.js",
-        "bytes": 1921,
-        "sha256": "51eae178e021d518338f8ce452d0b8c866c94cd5dbea0456709e8f8ef17a3d67"
+        "bytes": 2090,
+        "sha256": "d21de51bfb655501cc68e0ffcd65ac0c5120bdcb857b7999e261eae4261d3a7e"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/prices.js",
@@ -478,98 +478,98 @@
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/index.html",
-        "bytes": 2324,
-        "sha256": "be00758bb97da4f711d147610adb11bbcb83ec1257aeefba7eba35dd04bd3c4e"
+        "bytes": 3053,
+        "sha256": "40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.css",
-        "bytes": 4131,
-        "sha256": "fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826"
+        "bytes": 5193,
+        "sha256": "ae9011e9894a213e814ab2b1debcde5b255bae1ccbcdd1f67711e0d905fddf3a"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.js",
-        "bytes": 3544,
-        "sha256": "492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2"
+        "bytes": 4745,
+        "sha256": "298f675e339238d865fa3e594b7082bac010844989a5339df1f7b4c8a31f3d6a"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/preview.js",
-        "bytes": 3892,
-        "sha256": "c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c"
+        "bytes": 4028,
+        "sha256": "6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/index.html",
-        "bytes": 3515,
-        "sha256": "2c47eb242a845ae20c4dd4fcaf9f9f47f07e04a5749c67734add8e7f7546d720"
+        "bytes": 5678,
+        "sha256": "9fe7e758a6fd9649f2d9fe4f43a1bb1f861bfba8fe5ab8d63c5cebbb1df3a318"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.css",
-        "bytes": 9678,
-        "sha256": "69dcf69de6d0db951c7a962265b15b0ea71980bcc070d4795e5e5856b76c5266"
+        "bytes": 10497,
+        "sha256": "45fe49ea87c2e7bc28167eac9cbe9009a0b5744eab67317cb8a4e4fd4f30355b"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
-        "bytes": 3463,
-        "sha256": "22fb86ac45c15eca09aaafec3bdebd69d95c59de8fe12d7b8d21f02a0907778c"
+        "bytes": 3486,
+        "sha256": "a5520707c551aede34d50fa4e23057fde3434d553d71e5b90bdde5bbb1991ee9"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.js",
-        "bytes": 8062,
-        "sha256": "e525b4e8218780a425d9732fdb89083b18521b2e0143f47c5adcb0f02892e547"
+        "bytes": 8248,
+        "sha256": "7ca457e2c9bcfeed709da9aa0a9804ef0dbdf3a7aa4b02ff530c7d4bbb8718ac"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
-        "bytes": 2944,
-        "sha256": "afb2d74dab3cd229df19296454413cbec0302f956cbbe6b3ee3d30283613d8a9"
+        "bytes": 3275,
+        "sha256": "cadedac049b18c55d0a8409fa1f21b72dcb16c66a4e94fadc838ffe430ffa23c"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
-        "bytes": 9435,
-        "sha256": "bdcf59b20288f1c38b3c3a6298ed3345b4421d12b922a2bfc2b69a7c02aaa739"
+        "bytes": 5464,
+        "sha256": "cf4a552e3c5857d41e69d462c6af514a53f111693760682ce99bd965a91ac433"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
-        "bytes": 9625,
-        "sha256": "c87b7f43ffb1306a1589b590375a176869b8bca9b530192749b5741c0bfa761d"
+        "bytes": 10066,
+        "sha256": "d4ccdcbe6c0f843461a7a19775816203d8dac93388af8f4acb9cf26afb0c7aa0"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/donnees-scenes.js",
-        "bytes": 43354,
-        "sha256": "2df0a5561b6fb603744b69d1093cbffa3ca12923648a70df451ddb7c768ab153"
+        "bytes": 43219,
+        "sha256": "7d6689aa8b59ad68ba6390243865e9bbf8f6d7950a4d540ef07d3968f93c9726"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.css",
-        "bytes": 4283,
-        "sha256": "b52a08773e24af8b296cdd83d214ff3fef10aa93171e56cc8d760105c9971a62"
+        "bytes": 4601,
+        "sha256": "f799157295dee1432a88e6a54b27414c2d81bdb3b43cd9ac49e1ed24eb755e11"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html",
-        "bytes": 2374,
-        "sha256": "7d78712c7212f13e28052ea30356db6a9512750a9b3e00c60352c64d70c0b90b"
+        "bytes": 2699,
+        "sha256": "59c36c80499e58f2c7f723b8045ffcca898c947820037abc6d7e1e1080c7f906"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js",
-        "bytes": 4084,
-        "sha256": "360168c2331cce23cb35b347e463febcf45d56d5114c12b4824551a8915c7ba5"
+        "bytes": 4104,
+        "sha256": "92449aeeb2248f757c8e87230914b6fc0c7f091e59c014ab914c4a918a644341"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/index.html",
-        "bytes": 2988,
-        "sha256": "cb98d02e6973e19651b501aa0cfa240011cc4d380fdf0b6b02f8de57224e2dbb"
+        "bytes": 3131,
+        "sha256": "d4717fbe9d6953064bbe042371f4e93cc7ce700235c5ec8bad24c8df9defc04b"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/style.css",
-        "bytes": 4436,
-        "sha256": "aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a"
+        "bytes": 7670,
+        "sha256": "7f4dbfccd186de31525dc863e0e312bcffdfd68bc51c36c8527bee5b6cf990e4"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/exemple-questions-orange.html",
-        "bytes": 2283,
-        "sha256": "549215e3b0d39900192d17206a754d3f3d2b66cafddf375576b5f9f54398dd85"
+        "bytes": 2342,
+        "sha256": "5deb8e98a784c08c9c8b48c35280f11670dbb47521011a1e942b8a77b15145f2"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
-        "bytes": 846,
-        "sha256": "ccf3132716bf9935c07831e1807e5a7fd9d4ee09cfd23b6b07cb7ea2fabad682"
+        "bytes": 961,
+        "sha256": "ff3e19448bf79934c175421349f1b57356cf9ec8141a34e838a2bbf003cd5bfd"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js",
@@ -578,13 +578,13 @@
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.css",
-        "bytes": 7444,
-        "sha256": "4e388e2b66b40ae7214a77bc48bdd48fc71afec966701994115a572fc488c9c6"
+        "bytes": 7635,
+        "sha256": "85eef3c9c1106a789335eb12ee6a78b0b5378e148df872b8b20dfcd4886cd8c6"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
-        "bytes": 7747,
-        "sha256": "1270e9883de1e78c5881596ffc9c3091b86f77c657e4c95bbea9eea5a26756e5"
+        "bytes": 7543,
+        "sha256": "b103994fd93f8768a43fbcf4ad02c318fe2cafd660a74d19bfaa5cd101f47bcd"
       }
     ],
     "renewal_surface": {
@@ -1344,7 +1344,17 @@
     },
     "montage_progress": "the mockup circle counts 1 to 100 %; nothing scrolls below; at 100 % the result screen opens",
     "scene_flow": "for S1 to S4: guide with its Listen button -> Parle fort instruction -> camera -> preview of the take with all its buttons -> keep or retake",
-    "voice_rule": "every Listen button plays its own FR or EN file; opening another screen stops it"
+    "voice_rule": "every Listen button plays its own FR or EN file; opening another screen stops it",
+    "product_copy": {
+      "rule": "mockup is the only visual source",
+      "technical_differences": [
+        "no parcours-demo.js",
+        "renewal voices named .mp3",
+        "explicit pass/index.html path, no demo montage timer",
+        "resultat.js keeps creationId",
+        "responsive result frame"
+      ]
+    }
   },
   "continuity_and_resume_contract": {
     "name_fr": "Continuité & reprise",
@@ -1441,7 +1451,72 @@
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.css",
         "previous_sha256": "5dce1ea7bb9eb40f649273715dd6f586a1a774f6026e650ff17e28796cc69ad2",
-        "sha256": "9eb3043706ad30d37c499f482c5628f6b2fd09662bb50f1301b73dcf7b0a0727"
+        "sha256": "d5c58cc93a8fdcfb091ceff42140359a01b1b35a974d6c6f44c1ba2c3ca32e6e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/assets/touch.js",
+        "previous_sha256": "ed0fe76ec1fe94617258620a43daac26ab24606d9a767fba0cf0cf0809901387",
+        "sha256": "f59b30a26ffc45c182aab8e45bd0736418989003995d7fa1b0db7e989a75fb65"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.css",
+        "previous_sha256": "814e248badabd4e6d0185d0ec8e38206011914801a641a4d03be4f1800142cf6",
+        "sha256": "c50111e968a1254afb7018e10ebb54647e93fba16ee753f5b4a03e8e8eb740ec"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js",
+        "previous_sha256": "e4f8511b6b7aabf3ac615975024ac16a112e0dd74e206e241186d6f5992a0fb1",
+        "sha256": "aed847b1699356ee723fe85c1e231bea8bcdc2b2d59d910893b56db2ec47fac0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.html",
+        "previous_sha256": "96b8459f5f70bb8b49e885a9542a23925615bfce805f805fb675c041514f82fd",
+        "sha256": "117c513c044a8de6a6d9e07e78845db442c650c69cccec5d536124d8916495d2"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.css",
+        "previous_sha256": "575961df3e2c294f1f4936e4119375c5b506f73b63260b97a21ade264a1b4e1d",
+        "sha256": "f958b260f294c2c8d72aaaf0fc3acbb42ae83c756840ada4181d1467f9961ca5"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html",
+        "previous_sha256": "e5b7b89a0adbb4e24dfc485930d3627e8daf20564ba855a4ff0ad305600c9cfd",
+        "sha256": "18d27e581310a85eed92b3483fd508d4f8e14157488d1514677bd88df44b1287"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+        "previous_sha256": "b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a",
+        "sha256": "0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
+        "previous_sha256": "ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3",
+        "sha256": "cec8bb619306bebf0a97cd1947a7d778ca456d9a7a88075dff00d76f2429b830"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
+        "previous_sha256": "20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e",
+        "sha256": "e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.css",
+        "previous_sha256": "d32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63",
+        "sha256": "aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.js",
+        "previous_sha256": "5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a",
+        "sha256": "3846d09a0216ae264590ca60a7eecbfc1b084d853634fb0a3392fd8bc14aab67"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/index.html",
+        "previous_sha256": "f0eee6ff709a9b5a6bd62f7cd0455ed47f6bf5a2bd7c2377a2f4e55e41f81591",
+        "sha256": "ad6bae8cc9fa58587df2db025e54a07036ba7980449812b05f55bc5f299c374c"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/index.html",
+        "previous_sha256": "1b7492e1cf8100a8f14b4bf46a3f70013b62769f2f90e7793b3f751340a0ede7",
+        "sha256": "b6dc77824074ca818ed78cfabde04aefb5fb527b44dd575466c042c73a5985aa"
       },
       {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/resource-inventory.json",
@@ -1449,14 +1524,159 @@
         "sha256": "f34d2da14964b92dc709c64070b7d33ec86e12522b07b156a683fb1376696ec5"
       },
       {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
+        "previous_sha256": "1e3bd2f5017f3b44e524a6b1b22c720373dd59dbf1ec5516ec5d1e0e1d878182",
+        "sha256": "17e6588b1d5cb91edf5ffcf7dcaa8d309e212fa8cc1f850f93dace6f2cd4e891"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.css",
+        "previous_sha256": "f0dc1dbff7adecf7ec8e45dce796552ee643056d7fbc5ff7c517309439ee8f35",
+        "sha256": "f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
+        "previous_sha256": "149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0",
+        "sha256": "6133bbc2e2fd9e16f3f34b487b295860c09a689d1087396034a3b7f7c6da5f48"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
+        "previous_sha256": "4160d4fd902327727b6b47f3d33b5d4ceac1d0d7bfa62d847e03d9a3ecd3c710",
+        "sha256": "9f3d44867e09c63be0e58236364318c74abff341efab39152b7cffd7b4bfad31"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.css",
+        "previous_sha256": "2735ca593f0c7679eded977743ec98b6dcfe1c446e430651a487dd7524d3bd84",
+        "sha256": "27d914657cab4856c454a44e3d03fb0d9f7ff2a94eabf373961da393b12a90c0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+        "previous_sha256": "d22101b4882ebbae2cc83573a424433552188df9425f0d5b99109158f280065a",
+        "sha256": "3693ca03f5815016bede2c991d6ec41df882027c03269e609916f0b77859454e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/index.html",
+        "previous_sha256": "c2b2efc6dcbdd0dbdf1208d04fc563ee9027669b1314fa88d3a73114da0ed020",
+        "sha256": "e52c9ed717d9dfeae786931416f87527ae731e5d0935fda157193e8ac6db2580"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.css",
+        "previous_sha256": "984a8f89e7e3d8c060ffa2f2a8137850bf401f4a389fe50fd9ed94aca5b1b092",
+        "sha256": "5118df4187ac01c2cc07cc2cec6d868a78d622c80658916116a6d756df27873f"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.js",
+        "previous_sha256": "51eae178e021d518338f8ce452d0b8c866c94cd5dbea0456709e8f8ef17a3d67",
+        "sha256": "d21de51bfb655501cc68e0ffcd65ac0c5120bdcb857b7999e261eae4261d3a7e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/index.html",
+        "previous_sha256": "be00758bb97da4f711d147610adb11bbcb83ec1257aeefba7eba35dd04bd3c4e",
+        "sha256": "40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.css",
+        "previous_sha256": "fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826",
+        "sha256": "ae9011e9894a213e814ab2b1debcde5b255bae1ccbcdd1f67711e0d905fddf3a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.js",
+        "previous_sha256": "492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2",
+        "sha256": "298f675e339238d865fa3e594b7082bac010844989a5339df1f7b4c8a31f3d6a"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/preview.js",
+        "previous_sha256": "c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c",
+        "sha256": "6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/index.html",
+        "previous_sha256": "2c47eb242a845ae20c4dd4fcaf9f9f47f07e04a5749c67734add8e7f7546d720",
+        "sha256": "9fe7e758a6fd9649f2d9fe4f43a1bb1f861bfba8fe5ab8d63c5cebbb1df3a318"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.css",
+        "previous_sha256": "69dcf69de6d0db951c7a962265b15b0ea71980bcc070d4795e5e5856b76c5266",
+        "sha256": "45fe49ea87c2e7bc28167eac9cbe9009a0b5744eab67317cb8a4e4fd4f30355b"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
+        "previous_sha256": "22fb86ac45c15eca09aaafec3bdebd69d95c59de8fe12d7b8d21f02a0907778c",
+        "sha256": "a5520707c551aede34d50fa4e23057fde3434d553d71e5b90bdde5bbb1991ee9"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.js",
+        "previous_sha256": "e525b4e8218780a425d9732fdb89083b18521b2e0143f47c5adcb0f02892e547",
+        "sha256": "7ca457e2c9bcfeed709da9aa0a9804ef0dbdf3a7aa4b02ff530c7d4bbb8718ac"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+        "previous_sha256": "afb2d74dab3cd229df19296454413cbec0302f956cbbe6b3ee3d30283613d8a9",
+        "sha256": "cadedac049b18c55d0a8409fa1f21b72dcb16c66a4e94fadc838ffe430ffa23c"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+        "previous_sha256": "bdcf59b20288f1c38b3c3a6298ed3345b4421d12b922a2bfc2b69a7c02aaa739",
+        "sha256": "cf4a552e3c5857d41e69d462c6af514a53f111693760682ce99bd965a91ac433"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+        "previous_sha256": "c87b7f43ffb1306a1589b590375a176869b8bca9b530192749b5741c0bfa761d",
+        "sha256": "d4ccdcbe6c0f843461a7a19775816203d8dac93388af8f4acb9cf26afb0c7aa0"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/donnees-scenes.js",
+        "previous_sha256": "2df0a5561b6fb603744b69d1093cbffa3ca12923648a70df451ddb7c768ab153",
+        "sha256": "7d6689aa8b59ad68ba6390243865e9bbf8f6d7950a4d540ef07d3968f93c9726"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.css",
+        "previous_sha256": "b52a08773e24af8b296cdd83d214ff3fef10aa93171e56cc8d760105c9971a62",
+        "sha256": "f799157295dee1432a88e6a54b27414c2d81bdb3b43cd9ac49e1ed24eb755e11"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html",
+        "previous_sha256": "7d78712c7212f13e28052ea30356db6a9512750a9b3e00c60352c64d70c0b90b",
+        "sha256": "59c36c80499e58f2c7f723b8045ffcca898c947820037abc6d7e1e1080c7f906"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js",
+        "previous_sha256": "360168c2331cce23cb35b347e463febcf45d56d5114c12b4824551a8915c7ba5",
+        "sha256": "92449aeeb2248f757c8e87230914b6fc0c7f091e59c014ab914c4a918a644341"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/index.html",
+        "previous_sha256": "cb98d02e6973e19651b501aa0cfa240011cc4d380fdf0b6b02f8de57224e2dbb",
+        "sha256": "d4717fbe9d6953064bbe042371f4e93cc7ce700235c5ec8bad24c8df9defc04b"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/style.css",
+        "previous_sha256": "aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a",
+        "sha256": "7f4dbfccd186de31525dc863e0e312bcffdfd68bc51c36c8527bee5b6cf990e4"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/exemple-questions-orange.html",
+        "previous_sha256": "549215e3b0d39900192d17206a754d3f3d2b66cafddf375576b5f9f54398dd85",
+        "sha256": "5deb8e98a784c08c9c8b48c35280f11670dbb47521011a1e942b8a77b15145f2"
+      },
+      {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
+        "previous_sha256": "ccf3132716bf9935c07831e1807e5a7fd9d4ee09cfd23b6b07cb7ea2fabad682",
+        "sha256": "ff3e19448bf79934c175421349f1b57356cf9ec8141a34e838a2bbf003cd5bfd"
+      },
+      {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js",
         "previous_sha256": "5ab210e1ce79840bb73f0222c0a5368ae069768534f7d0dbe49f14dd11ce8ba9",
         "sha256": "405d8144d823723f9c01eafee8cff1def34788ffe809bcd119056d1051972201"
       },
       {
+        "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.css",
+        "previous_sha256": "4e388e2b66b40ae7214a77bc48bdd48fc71afec966701994115a572fc488c9c6",
+        "sha256": "85eef3c9c1106a789335eb12ee6a78b0b5378e148df872b8b20dfcd4886cd8c6"
+      },
+      {
         "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
         "previous_sha256": "35665582d2e80695a541bd503f7f6694474007266774cb2be6c24447aad9c3c9",
-        "sha256": "1270e9883de1e78c5881596ffc9c3091b86f77c657e4c95bbea9eea5a26756e5"
+        "sha256": "b103994fd93f8768a43fbcf4ad02c318fe2cafd660a74d19bfaa5cd101f47bcd"
       }
     ]
   },
@@ -1505,5 +1725,24 @@
       "setOnApplyWindowInsetsListener -> applySystemInsets on every change and after each page load"
     ],
     "proof": "browser captures; no device proof"
-  }
+  },
+  "founder_decisions": [
+    {
+      "topic": "beauty_t1_prestation",
+      "decision": "Asked in the form and carried by the render job; never displayed in the video. The approved overlay is unchanged.",
+      "authority": "founder decision 2026-12-23 (second message)"
+    },
+    {
+      "topic": "product_style",
+      "decision": "The product pages are the mockup pages. Former blue montage background removed.",
+      "authority": "founder decision 2026-12-23 (second message)",
+      "tool": "tools/sync_mockup_to_product.py --check"
+    },
+    {
+      "topic": "approval",
+      "decision": "This mapping and simulator version is approved, with the recorded corrections: single bridge, Continuité & reprise, no Boutique, cyclic rotation back to the original template, Android Back bound to the mockup button, edge-to-edge.",
+      "authority": "founder decision 2026-12-23 (second message)",
+      "not_included": "Android compilation and device validation are not claimed."
+    }
+  ]
 }

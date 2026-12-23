@@ -3,7 +3,6 @@
   const listen = document.getElementById('listen');
   const track = document.getElementById('track');
   const notice = document.getElementById('notice');
-  const image = document.getElementById('hero-image');
   const validFormats = ['t1','t2','t3','t4','r1','r2','r3','r4','b1','b2','b4'];
   let format = 't1', language = 'fr', specialty = null;
   const beautyVoices={coiffeur:'coiffeur',coiffeuse:'coiffeuse',estheticienne:'estheticienne'};
@@ -12,14 +11,16 @@
     if (!validFormats.includes(f) || !['fr','en'].includes(l)) throw new Error('Format ou langue non disponible pour Écoute bien.');
     track.pause(); track.hidden=true; listen.hidden=false; notice.hidden=true;
     format=f; language=l; document.documentElement.lang=l;
-    image.src=l==='en'?'assets/illustration-en.webp':'assets/illustration.webp';
     specialty=Object.prototype.hasOwnProperty.call(next,'specialty')?next.specialty:specialty;
     const beauty=f.startsWith('b'), validSpecialty=Object.prototype.hasOwnProperty.call(beautyVoices,specialty);
-    // La V10 réutilise explicitement la présentation de la spécialité pour B1/B2/B4.
+    // Dans la V10 Drive, ces trois fichiers correspondent aux modèles B1, B2, B4.
     const available=!beauty||validSpecialty;
     if(!beauty) track.src=`assets/audio/${l}/vo-montre-${f}.mp3`;
-    else if(validSpecialty){const enFiles={coiffeur:'vo-presentation-coiffeur',coiffeuse:'vo-presentation-coiffeuse',estheticienne:'vo-presentation-esth'};track.src=l==='en'?`presentations/assets/v10-original/en/${enFiles[specialty]}.mp3`:`presentations/assets/${beautyVoices[specialty]}.mp3`;}
+    else if(validSpecialty){const modelFile={b1:'vo-presentation-coiffeur',b2:'vo-presentation-coiffeuse',b4:'vo-presentation-esth'};track.src=`assets/audio/v10-reference/${l}/${modelFile[f]}.mp3`;}
     else {track.removeAttribute('src');track.load()}
+    document.querySelector('#hero-eyebrow').textContent=l==='en'?'YOUR CHOSEN TEMPLATE':'TON MODÈLE';
+    document.querySelector('#hero-title').textContent=l==='en'?'Listen carefully':'Écoute bien';
+    document.querySelector('#hero-description').textContent=l==='en'?'Listen to the explanation of your chosen template.':'Écoute les explications sur le modèle choisi.';
     listen.disabled=!available;
     if(!available){notice.textContent=l==='en'?'Choose a beauty specialty to hear its original presentation.':'Choisis une spécialité Beauté pour écouter sa présentation d’origine.';notice.hidden=false;}
 

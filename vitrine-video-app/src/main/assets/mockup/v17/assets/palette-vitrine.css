@@ -1,0 +1,55 @@
+/* Vitrine Vidéo : teintes relevées sur assets/logo-vectoriel.svg, puis tokens d'usage. */
+:root {
+ --vv-logo-bleu:#071558; --vv-logo-orange-clair:#FF9200; --vv-logo-orange:#F14700; --vv-logo-rouge:#F01806;
+ --vv-ink:#071558; --vv-primary:#FF9200; --vv-primary-text:#071558;
+ --vv-surface:#FFFFFF; --vv-soft:#F2F6FC; --vv-warm:#FFF4E6; --vv-border:#BDCCE3;
+ --vv-muted:#3F5175; --vv-orange-text:#A83200; --vv-error:#A62A20; --vv-success:#18613F;
+ --vv-disabled-bg:#DFE6F0; --vv-disabled-text:#42536C;
+}
+/* Toutes les commandes qui avancent ou confirment utilisent le même couple. */
+.btn:not(.ghost),.choose,.vv-choose,.vv-next,.guide-intro-continue,.start,.guide-readable-start,
+.review .next,.hero-new+.actions .next,.action.whatsapp,.action.save,#render-retry,
+.previsualisation-index button:not(:disabled) {
+ background:var(--vv-primary)!important;color:var(--vv-primary-text)!important;border-color:var(--vv-primary)!important;
+}
+.vv-next span,.hero-new+.actions .next span,.btn:not(.ghost) span,.choose span,
+.guide-intro-continue span,.guide-readable-start span,.review .next span,
+.action.whatsapp span,.action.save span {color:inherit!important}
+/* Écoute = même fond chaud et texte bleu, quel que soit l'écran. */
+.listen,.vv-listen,.guide-audio-button,.recap-button {
+ background:var(--vv-warm)!important;color:var(--vv-ink)!important;border-color:var(--vv-border)!important;
+}
+.listen-disc,.listen .audio-play {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.listen-disc svg,.listen .audio-play svg {fill:var(--vv-ink)!important;stroke:var(--vv-ink)!important}
+.listen-wave,.audio-wave {stroke:var(--vv-orange-text)!important}
+/* Les commandes de retour et actions secondaires restent blanches et bleues. */
+.btn.ghost,.restart,.redo,.media-actions button,.back,.vv-back,.round-btn,.guide-readable-back {
+ background:var(--vv-surface)!important;color:var(--vv-ink)!important;border-color:var(--vv-border)!important;
+}
+.back svg,.vv-back svg,.round-btn svg,.guide-readable-back svg {stroke:var(--vv-ink)!important}
+/* Les accents écrits en orange sont assombris : lisibles sur fond clair. */
+.grad-text {background:transparent!important;-webkit-text-fill-color:var(--vv-orange-text)!important;color:var(--vv-orange-text)!important}
+.balance strong,.restart small,.balance #balance-value,.card .price {color:var(--vv-orange-text)!important}
+/* Confirmation : accent orange de la marque, sans panneau vert. */
+.screen[data-view^="actif-"] .badge-check {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.screen[data-view^="actif-"] .badge-check svg {stroke:var(--vv-ink)!important}
+/* Couleurs de l'état désactivé : conserver l'opacité déjà définie. */
+button:disabled,input:disabled {background:var(--vv-disabled-bg)!important;color:var(--vv-disabled-text)!important;border-color:var(--vv-border)!important}
+button:disabled span,button:disabled svg {color:inherit!important;stroke:currentColor}
+button:focus-visible,[role="button"]:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible {outline-color:var(--vv-ink)!important}
+/* Titres et montants des offres sur leurs surfaces respectives. */
+.card:not(.pro) h2 {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.pro .badge {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.card.pro {border-color:var(--vv-primary)!important}
+.pro .price:not([hidden]) {color:var(--vv-surface)!important}
+.pro .card-body i {color:var(--vv-primary)!important}
+.language-icon {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.language .tick {color:var(--vv-orange-text)!important}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-symbol {color:var(--vv-primary)!important}
+.banner,.vv-sector {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+h1 .highlight,h1 .highlight * {color:var(--vv-ink)!important}
+form[action="vue.html"] button {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.summary>b {background:var(--vv-primary)!important;color:var(--vv-ink)!important}
+.screen[data-view="chargement"] h1 strong {color:var(--vv-primary)!important}
+.check {color:var(--vv-ink)}
+.vv-content h1 span {color:var(--vv-ink)!important}

@@ -195,7 +195,7 @@
       "status": "A_CORRIGER",
       "area": "Visual and responsive parity",
       "source": "all archive HTML/CSS + screen rows",
-      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign. Edge-to-edge with WindowInsets (status bar, gesture bar, keyboard); page background reaches the bottom, no white strip. DONE in the pages: decor fixed at top:0/right:0, no scrollbar gutter, 100dvh and insets. REMAINING: device proof, native camera/review overlays.",
+      "required_change": "Implement exact order, labels, colors, images, typography, safe zones, touch targets and short-screen scroll behavior; no redesign. Edge-to-edge with WindowInsets (status bar, gesture bar, keyboard); page background reaches the bottom, no white strip. DONE in the pages: decor fixed at top:0/right:0, no scrollbar gutter, 100dvh and insets. REMAINING: device proof, native camera/review overlays. DONE: product pages copied from the mockup (tools/sync_mockup_to_product.py).",
       "acceptance": [
         "FR/EN screenshot comparison",
         "no clipped text/video/buttons",

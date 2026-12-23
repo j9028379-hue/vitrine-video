@@ -36,7 +36,7 @@ audio.addEventListener('ended',()=>{audio.hidden=true;listen.hidden=false});
 audio.addEventListener('error',()=>{audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false})}
 
 function render(){document.documentElement.lang=lang;root.dataset.view=view;
-back.setAttribute('aria-label',t('Retour','Back'));back.hidden=view==='langue'||view==='hors-ligne';
+back.setAttribute('aria-label',t('Retour','Back'));back.hidden=['langue','hors-ligne','actif-express','actif-pro'].includes(view);
 
 if(view==='langue'){
  content.innerHTML=`<div class="language-icon" aria-hidden="true">Aあ</div>
@@ -49,7 +49,7 @@ if(view==='langue'){
  <div class="actions">${button(t('Continuer →','Continue →'),'next')}</div>`;
 
 }else if(view==='accueil'){
- content.innerHTML=`<div class="intro-art" aria-hidden="true"><div class="intro-portrait"><img src="assets/portrait.webp" alt=""></div><div class="intro-examples"><img src="../parcours/assets/commerce.webp" alt=""><img src="../parcours/assets/coiffure.webp" alt=""><img src="../parcours/assets/resto.webp" alt=""></div><span class="intro-headphones"><svg viewBox="0 0 48 48"><path d="M9 26v-4C9 13.7 15.7 7 24 7s15 6.7 15 15v4M9 25h6v13H9a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3Zm30 0h-6v13h6a3 3 0 0 0 3-3v-7a3 3 0 0 0-3-3Z"/></svg></span></div>
+ content.innerHTML=`<div class="intro-space" aria-hidden="true"></div>
  <span class="intro-chip">${I.clock}${t('Environ 1 minute','About 1 minute')}</span>
  <h1>${t('Écoute d’abord','Listen to the')} <span class="grad-text">${t('la présentation','presentation')}</span>${lang==='en'?' first':''}</h1>
  <p>${t('Découvre comment Vitrine Vidéo peut t’aider.','Discover how Vitrine Vidéo can help you.')}</p>
@@ -58,8 +58,8 @@ if(view==='langue'){
  setupAudio('vo-accueil-presentation');
 
  }else if(view==='abonnement'){
- content.innerHTML=`<div class="abo-symbols" aria-hidden="true"><svg viewBox="0 0 92 56"><path d="M7 19 32 10v32L7 33z" fill="#ff9700" stroke="#112a71" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 34l4 12h8l-4-12M37 17l8-5m-8 16h10m-10 8 8 5" fill="none" stroke="#ec6200" stroke-width="3" stroke-linecap="round"/><rect x="53" y="13" width="31" height="31" rx="5" fill="#ff8b00" stroke="#112a71" stroke-width="3"/><path d="M54 19h29M57 12l4 6m8-7 4 6m-7 10 10 5-10 5z" fill="white" stroke="#112a71" stroke-width="2"/></svg></div>
- <h1>${t('Tes 3 vidéos gratuites','Your 3 free videos')} <span class="grad-text">${t('sont terminées !','are over!')}</span></h1>
+ content.innerHTML=`<div class="abo-symbols" aria-hidden="true"><svg viewBox="0 0 92 56"><path d="M7 19 32 10v32L7 33z" fill="#FF9200" stroke="#123575" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 34l4 12h8l-4-12M37 17l8-5m-8 16h10m-10 8 8 5" fill="none" stroke="#F14700" stroke-width="3" stroke-linecap="round"/><rect x="53" y="13" width="31" height="31" rx="5" fill="#FF9200" stroke="#123575" stroke-width="3"/><path d="M54 19h29M57 12l4 6m8-7 4 6m-7 10 10 5-10 5z" fill="white" stroke="#123575" stroke-width="2"/></svg></div>
+ <h1>${t('Continue à partager tes','Keep sharing your')} <span class="grad-text">${t('publicités !','advertisements!')}</span></h1>
  ${audioCard('vo-abonnement',t('Écouter la présentation','Listen to the presentation'))}
  <section class="abo-message">
   <div class="abo-message-head"><img src="assets/portrait.webp" alt="" class="abo-portrait"><div><span class="abo-kicker">VITRINE VIDÉO</span><h2>${t('Continue à gagner des clients !','Keep winning customers!')}</h2></div></div>
@@ -78,12 +78,12 @@ if(view==='langue'){
   <div class="badge-check" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M14 27l9 9 15-17"/></svg></div></div>
  <h1>${t('Ton abonnement est activé !','Your subscription is active!')}</h1>
  <article class="pass-card ${pro?'pro':'express'}" style="margin-top:10px">
-  <div class="pass-band">${pro?'':I.bolt}<b>${pro?'∞ PASS PRO':'PASS EXPRESS'}</b></div>
+  <div class="pass-band">${pro?'<span class="pass-symbol" aria-hidden="true">∞</span>':I.bolt}<b>${pro?'PASS PRO':'PASS EXPRESS'}</b></div>
   <div class="perf" aria-hidden="true"></div>
   <div class="pass-body">
    <div class="chips">${chip('ok',I.check,t('Activé','Active'))}${chip('time',I.clock,pro?t('30 jours','30 days'):t('24 heures','24 hours'))}</div>
-   <p class="pass-line">${pro?t('Publicités illimitées','Unlimited ads'):t('6 vidéos à enregistrer ou partager','6 videos to save or share')}</p>
-   <p class="pass-note">${pro?t('Profite de ton Pass PRO pendant sa durée de validité','Enjoy your PRO pass during its validity period'):t('Profite de ton Pass avant la fin des 24 heures','Enjoy your pass before the 24 hours end')}</p>
+   <p class="pass-line">${pro?t('Publicités <span class="pass-emphasis">illimitées</span>','<span class="pass-emphasis">Unlimited</span> ads'):t('<span class="pass-emphasis">6 vidéos</span> à enregistrer ou partager','<span class="pass-emphasis">6 videos</span> to save or share')}</p>
+   <p class="pass-note">${pro?t('Profite de ton Pass PRO pendant sa durée de validité','Enjoy your PRO pass during its validity period'):t('Une même vidéo partagée et enregistrée compte une seule fois.','Sharing and saving the same video counts only once.')}</p>
   </div>
  </article>
  <p class="state-copy">${pro?t('Tu peux maintenant créer, enregistrer et partager tes publicités sans limite.','You can now create, save and share your ads without limit.'):t('Tu peux maintenant enregistrer et partager jusqu’à 6 vidéos pendant 24 heures.','You can now save and share up to 6 videos for 24 hours.')}</p>
@@ -91,9 +91,9 @@ if(view==='langue'){
 
 }else if(view==='hors-ligne'){
  content.innerHTML=`<div class="net-hero"><svg viewBox="0 0 160 130" aria-hidden="true">
-  <path d="M18 42 Q80 -8 142 42M40 65 Q80 31 120 65M61 87 Q80 71 99 87" fill="none" stroke="#2c62d8" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="80" cy="108" r="9" fill="#2c62d8"/>
-  <circle cx="130" cy="100" r="25" fill="#e51717" stroke="white" stroke-width="5"/>
+  <path d="M18 42 Q80 -8 142 42M40 65 Q80 31 120 65M61 87 Q80 71 99 87" fill="none" stroke="#2F5DA3" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="80" cy="108" r="9" fill="#2F5DA3"/>
+  <circle cx="130" cy="100" r="25" fill="#A62A20" stroke="white" stroke-width="5"/>
   <path d="M121 91l18 18m0-18l-18 18" stroke="white" stroke-width="6" stroke-linecap="round"/></svg></div>
  <h1>${t('Connexion Internet indisponible','Internet connection unavailable')}</h1>
  <p>${t('Vérifie ta connexion Internet, puis réessaie.','Check your Internet connection, then try again.')}</p>
@@ -105,7 +105,7 @@ if(view==='langue'){
  <div class="actions">${button(t('Réessayer ↻','Try again ↻'),'retry')}</div>`;
 
 }else{
- content.innerHTML=`<div class="icon-plate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c96a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v4l4 4 4-4V3M8 21v-4l4-4 4 4v4"/></svg></div>
+ content.innerHTML=`<div class="icon-plate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#F14700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v4l4 4 4-4V3M8 21v-4l4-4 4 4v4"/></svg></div>
  <h1>${t('Fin d’abonnement','Subscription ended')}</h1>
  <p>${t('Tu peux toujours regarder ton aperçu et recommencer gratuitement.','You can still watch your preview and start again for free.')}</p>
  <div class="info-card"><strong>${t('Pour enregistrer ou partager','To save or share')}</strong>

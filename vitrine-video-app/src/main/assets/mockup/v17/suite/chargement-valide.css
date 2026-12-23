@@ -1,0 +1,24 @@
+/* Écran de montage validé : cercle cohérent avec la direction visuelle. */
+.screen[data-view="chargement"]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#FFFFFF!important;padding-bottom:env(safe-area-inset-bottom);overflow:visible}
+.screen[data-view="chargement"] .header{height:78px;min-height:78px;flex:none;background:#FFFFFF;border-radius:0;box-shadow:none}
+.screen[data-view="chargement"] .header::after{top:-104px;right:-46px;width:150px;height:150px;background:#F95C0F!important}
+.screen[data-view="chargement"] .content{flex:1;min-height:calc(100dvh - 78px);display:flex;align-items:center;justify-content:center;padding:24px 20px 54px;background:#FFFFFF!important;color:#042459}
+.screen[data-view="chargement"] .loading-stage{width:min(100%,340px)}
+.screen[data-view="chargement"] .loading-ring{width:min(100%,300px);aspect-ratio:1;background:#FFFFFF!important;border-radius:50%;box-shadow:none}
+.screen[data-view="chargement"] .ring-halo{stroke:#FFF3EB;stroke-width:2;filter:none}
+.screen[data-view="chargement"] .ring-track{stroke:#F2E7E0;stroke-width:9;filter:none}
+.screen[data-view="chargement"] .ring-progress{stroke-width:9;filter:none}
+.screen[data-view="chargement"] .ring-svg stop{stop-color:#F95C0F}
+.screen[data-view="chargement"] .ring-center{max-width:70%}
+.screen[data-view="chargement"] .loading-film{width:40px;height:40px;margin-bottom:12px;stroke:#F95C0F;stroke-width:2.3}
+.screen[data-view="chargement"] h1,.screen[data-view="chargement"] h1 strong{color:#042459!important;-webkit-text-fill-color:#042459!important;font-size:20px!important;font-style:normal;font-weight:700!important;line-height:1.35!important}
+.screen[data-view="chargement"] .ring-value{font-size:36px;font-weight:700;font-style:normal;line-height:1.2;color:#042459;margin-top:10px}
+.screen[data-view="chargement"] .loading-base{display:none}
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+ .screen[data-view="chargement"] .header{height:60px;min-height:60px}
+ .screen[data-view="chargement"] .content{min-height:calc(100dvh - 60px);padding:8px 20px 20px}
+ .screen[data-view="chargement"] .loading-ring{width:min(260px,calc(100dvh - 120px))}
+ .screen[data-view="chargement"] .loading-film{width:30px;height:30px;margin-bottom:4px}
+ .screen[data-view="chargement"] h1,.screen[data-view="chargement"] h1 strong{font-size:17px!important}
+ .screen[data-view="chargement"] .ring-value{font-size:29px;margin-top:4px}
+}

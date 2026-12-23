@@ -1,9 +1,9 @@
 # Rapport de couverture : simulateur d'intégration VITRINE VIDÉO V1.7
 
-Date : 2026-12-23. Version 3, après les corrections du fondateur.
+Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44009487 octets, utilisable hors ligne.
-- SHA-256 : `8939d083dae59e4b2f2add0b5aa4ba4091f78190f3b4690ad9f6d17a3ce0f751`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44303773 octets, utilisable hors ligne.
+- SHA-256 : `e6c9123ceb92325edd5c52bbf3e76f4cda4231f7f01b2ee74ded6913c643ee05`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `9535b84c6b8b27a725684452a3542cc0eed837d68aaa30d352caee78589c6a4e`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -48,11 +48,13 @@ Date : 2026-12-23. Version 3, après les corrections du fondateur.
 | Produits physiques de beauté | Commerce général. Beauté garde trois modèles. |
 | Achat non confirmé | « Réessayer » ouvre directement les offres. |
 | Offre Boutique | Supprimée de tous les documents de WIRING_MAP. |
+| Style du produit | Pages identiques à la maquette. `tools/sync_mockup_to_product.py --check` le vérifie. Images comparées en 390 × 844 et 360 × 640. |
+| « Tes décisions » | Première page du simulateur, avec la comparaison avant / maintenant. |
 | Pont | Un seul fichier, identique dans la maquette et le produit. |
 
 ## 3. Non terminé ou non prouvé
 
-1. **Beauté T1** : la prestation est demandée et transmise au montage, mais l'habillage validé de la vidéo n'a pas de place pour l'afficher.
+1. **Beauté T1** : la prestation est demandée et transmise au montage. Décision du fondateur : elle ne s'affiche pas dans la vidéo.
 2. **Fin d'un Pass** : Android doit encore envoyer `paid_pass_expired` (APK-002).
 3. **Retour Android 13 à 15 et plus** : la fonction unique existe dans le pont. `MainActivity.kt` et le manifeste ne la respectent pas encore entièrement (APK-003).
 4. **Bord à bord** : pages prêtes, preuve sur téléphone et écrans natifs restants (APK-013).
@@ -81,7 +83,7 @@ Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucu
 
 | Contrôle | Résultat |
 |---|---|
-| Ouverture des douze sections, deux tailles | Aucune erreur, aucun débordement |
+| Ouverture des treize sections, deux tailles | Aucune erreur, aucun débordement |
 | 29 écrans, deux langues | Aucune image manquante, aucun débordement |
 | Contrôles d'interaction | 71 sur 71 |
 | dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |
@@ -95,4 +97,4 @@ Ces contrôles valident le simulateur et le pont dans un navigateur simulé, pas
 
 ## 6. Étape suivante
 
-Validation par le fondateur. Aucune intégration Android ni compilation avant son approbation explicite.
+Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stade.

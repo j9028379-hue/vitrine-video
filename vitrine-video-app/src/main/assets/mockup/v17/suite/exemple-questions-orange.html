@@ -15,8 +15,8 @@
       display: block;
       padding: 9px 12px 9px 15px;
       border-radius: 10px;
-      color: #12245c;
-      background: #fff5e9;
+      color: #071558;
+      background: #FFFAF3;
       font-size: 15px;
       line-height: 1.4;
       overflow-wrap: anywhere;
@@ -30,18 +30,18 @@
       width: 4px;
       min-height: 16px;
       border-radius: 0 3px 3px 0;
-      background: #f47700;
+      background: #F14700;
     }
     @media (forced-colors: active) {
       .question-example .field label { border: 1px solid CanvasText; }
       .question-example .field label::before { background: CanvasText; }
     }
   </style>
-<link rel="stylesheet" href="../assets/touch.css?v=1"><script src="../assets/touch.js?v=1" defer></script></head>
+<link rel="stylesheet" href="../assets/touch.css?v=1"><script src="../assets/touch.js?v=10" defer></script><link rel="stylesheet" href="../assets/palette-vitrine.css?v=1"><link rel="stylesheet" href="../assets/style-global-vitrine.css?v=1"></head>
 <body>
   <main class="screen question-example" id="screen">
     <header class="header">
-      <img class="brand" src="../assets/logo-vectoriel.svg" alt="Vitrine Vidéo">
+      
       <button class="back" id="back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg></button>
     </header>
     <section class="content" id="content"></section>
@@ -55,6 +55,6 @@
     history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
   </script>
   <script src="questions-v10.js?v=11"></script>
-  <script src="suite.js?v=14"></script>
+  <script src="suite.js?v=16"></script>
 </body>
 </html>

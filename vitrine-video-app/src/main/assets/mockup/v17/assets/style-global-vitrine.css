@@ -1,0 +1,86 @@
+/* Direction validée : mêmes couleurs, typographie et comportements mobiles. */
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-700.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+:root{--vv-navy:#042459;--vv-orange:#F95C0F;--vv-pale:#FFF3EB;--vv-edge:#EEF0F5;--vv-ink:#042459;--vv-primary:#F95C0F;--vv-primary-text:#FFFFFF;--vv-surface:#FFFFFF;--vv-soft:#F8F9FC;--vv-warm:#FFF3EB;--vv-border:#EEF0F5;--vv-muted:#42597C;--vv-orange-text:#F95C0F;--vv-error:#A62A20;--navy:#042459;--navy-deep:#042459;--ink:#042459;--orange:#F95C0F;--orange-deep:#F95C0F;--amber:#F95C0F;--amber-soft:#FFF3EB;--card-warm:#FFF3EB;--line:#EEF0F5;--grad-brand:linear-gradient(#F95C0F,#F95C0F);--grad-btn:linear-gradient(#F95C0F,#F95C0F)}
+html,body {background:#FFFFFF;color:#042459;font-family:'Poppins VV',sans-serif}
+body :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon):not(g):not(defs):not(stop){font-family:'Poppins VV',sans-serif!important;letter-spacing:normal!important}
+h1 {font-size:26px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important;color:#042459}
+h2,.card h2,.vv-card-title {font-size:17px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:normal!important}
+p,.intro,.lead,.vv-card-desc,.vv-subtitle {font-size:14px;line-height:1.45;letter-spacing:normal}
+button,input,select,textarea {font-family:'Poppins VV',sans-serif!important;letter-spacing:normal}
+button {font-weight:600}
+/* Titres sans cartouche ; le mot mis en valeur porte seul l'accent. */
+h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0F!important;border-radius:0;padding:0!important}
+.grad-text {background:none!important;color:#F95C0F!important;-webkit-text-fill-color:#F95C0F!important}
+.banner,.vv-sector {background:transparent!important;color:#F95C0F!important;padding:0!important;border-radius:0;font-size:14px;font-weight:600}
+.card h2,.vv-card h2 {background:transparent!important;color:#042459!important}
+/* Cartes et sélections : bordure fine et ombre discrète. */
+.card,.vv-card,.language,.country,.audio-card,.abo-message,.info-card {border:1px solid #EEF0F5;box-shadow:0 2px 12px rgba(4,36,89,.09)}
+.language[aria-pressed="true"],.country[aria-pressed="true"],.country.is-selected {background:#FFF3EB!important;border-color:#F95C0F!important}
+.page .card,.vv-card {cursor:pointer}
+.page .card:focus-within,.vv-card:focus-within {outline:2px solid #042459;outline-offset:2px}
+/* Action principale, puis actions d'écoute et choix secondaires. */
+.btn:not(.ghost),.vv-next,.guide-intro-continue,.start,.guide-readable-start,.review .next,
+.hero-new+.actions .next,.action.whatsapp,.action.save,#render-retry,form[action="vue.html"] button,
+.pass .choose,.card.pro .choose {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.btn:not(.ghost) span,.vv-next span,.guide-intro-continue span,.guide-readable-start span,.review .next span,
+.action.whatsapp span,.action.save span {color:inherit!important}
+.choose,.vv-choose {background:#FFFFFF!important;color:#042459!important;border:1.5px solid #F95C0F!important;font-size:14px!important;font-weight:600!important;min-height:44px}
+.listen,.vv-listen,.guide-audio-button,.recap-button {background:#FFF3EB!important;color:#042459!important;border-color:#EEF0F5!important}
+.listen-disc,.listen .audio-play {background:#F95C0F!important;color:#FFFFFF!important}
+.listen-disc svg,.listen .audio-play svg {fill:#FFFFFF!important;stroke:#FFFFFF!important}
+.btn.ghost,.restart,.redo,.media-actions button,.back,.vv-back,.round-btn,.guide-readable-back {background:#FFFFFF!important;color:#042459!important;border-color:#EEF0F5!important}
+.back svg,.vv-back svg,.round-btn svg,.guide-readable-back svg {stroke:#042459!important}
+.language-icon,.badge-check {background:#F95C0F!important;color:#FFFFFF!important}
+.screen[data-view^="actif-"] .badge-check svg {stroke:#FFFFFF!important}
+.screen[data-view^="actif-"] .pass-band,.card.pro {background:#042459!important;color:#FFFFFF!important}
+.card.pro h2,.card.pro .price {color:#FFFFFF!important}
+.screen[data-view="chargement"] h1,.screen[data-view="chargement"] h1 strong {color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.screen[data-view="chargement"] .content,.screen[data-view="chargement"],.screen[data-view="chargement"] .loading-ring {background-color:#042459}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline-color:#042459!important}
+/* Écran secteurs : format d'image 42 %, image entière (pas de visage coupé). */
+.page[data-view="secteurs"] {font-family:'Poppins VV',sans-serif!important}
+.page[data-view="secteurs"] .cards {gap:16px}
+.page[data-view="secteurs"] .card {grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:clamp(172px,calc((100svh - 300px)/3),220px);border:1px solid #EEF0F5;box-shadow:0 3px 12px rgba(4,36,89,.11)}
+.page[data-view="secteurs"] .card img {min-height:100%;height:100%;object-fit:contain;object-position:center;background:#FFF3EB}
+.page[data-view="secteurs"] .info {padding:12px}
+.page[data-view="secteurs"] .choose {background:#FFFFFF!important;color:#042459!important}
+/* En portrait : les actions terminent l'écran lorsqu'il reste de la place ; sinon on défile. */
+@media (orientation:portrait){
+ .screen:not([data-view="chargement"]) {display:flex;flex-direction:column;min-height:100dvh}
+ .screen:not([data-view="chargement"])>.content {flex:1;display:flex;flex-direction:column;align-items:stretch;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .screen:not([data-view="chargement"])>.content>.actions,.screen:not([data-view="chargement"])>.content>.state-actions {margin-top:auto;padding-top:16px}
+}
+/* Sur hauteur limitée on laisse le contenu défiler plutôt que de le couper. */
+@media (max-height:700px){.screen:not([data-view="chargement"])>.content>.actions,.screen:not([data-view="chargement"])>.content>.state-actions{margin-top:10px;padding-top:0}}
+/* Supprimer aussi les anciennes pastilles orange des autres cartes. */
+.page .card:not(.pro) h2,.card:not(.pro) h2 {background:transparent!important;color:#042459!important;padding:0!important}
+.card:not(.pro) .choose,.card.pro .choose {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.page .card .choose {background:#FFFFFF!important;color:#042459!important;border-color:#F95C0F!important}
+.page .lead,.vv-subtitle {font-weight:400!important}
+.header::after,.vv-header-accent {background:#F95C0F!important}
+/* Les contenus s'étirent vers le bas au lieu de laisser le bas de l'écran vide. */
+@media (orientation:portrait){
+ .vv-presentation .vv-art {flex:1}
+ .vv-presentation .vv-controls {margin-top:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .screen:not([data-view])>.actions {margin-top:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .vv-formats .vv-content {flex:1;display:flex;flex-direction:column}
+ .vv-formats .vv-cards {flex:1;align-content:space-evenly;gap:16px}
+ .page:not([data-view="secteurs"]) {min-height:100dvh;display:flex;flex-direction:column}
+ .page:not([data-view="secteurs"]) .content {flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:8px 20px 20px}
+ .page:not([data-view="secteurs"]) .banner {margin-bottom:6px}
+ .page:not([data-view="secteurs"]) h1 {margin:0 0 10px}
+ .page:not([data-view="secteurs"]) .lead {margin:0 0 20px}
+ .page:not([data-view="secteurs"]) .cards {flex:1;gap:16px;align-content:space-evenly}
+ .page:not([data-view="secteurs"]) .card {min-height:clamp(150px,calc((100svh - 300px)/3),210px)}
+ .page:not([data-view="secteurs"]) .card img {max-height:none;height:100%;object-fit:contain;background:#FFF3EB}
+}
+/* Les titres principaux gardent 26 px, y compris quand le HTML utilise h2. */
+.vv-art h2,.hero-new h2 {font-size:26px!important;line-height:1.3!important;font-weight:700!important;color:#042459}
+.page h1 {text-wrap:balance;overflow-wrap:normal}
+.abo-benefits li p,.pass-note,.intro,.vv-subtitle,.vv-art-copy,.hero-new p:not(.hero-eyebrow),.info p,.vv-card-desc {font-weight:400!important;line-height:1.45!important}
+/* Petit téléphone : pas de pied fixe qui recouvre la vidéo ou ses commandes. */
+@media (max-height:700px) and (orientation:portrait){.review .footer{position:static}}
+#simulation-confirm,#vitrine-template-confirm button:last-of-type {background:#F95C0F!important;color:#FFFFFF!important;border:1px solid #F95C0F!important}
+.simulation-cancel,#vitrine-template-confirm button:first-of-type {background:#FFFFFF!important;color:#042459!important;border:1px solid #F95C0F!important}
