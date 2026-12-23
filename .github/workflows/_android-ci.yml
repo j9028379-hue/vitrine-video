@@ -441,7 +441,9 @@ jobs:
               return 1
             fi
           }
-          audit 'Restauration T3 APK audit' ci-artifacts/RESTAURATION_T3_APK_AUDIT.txt python3 tools/verify_restauration_t3_apk.py "$RELEASE_DELIVERY"
+          # The former Restauration T3 APK verifier enforced the retired v10
+          # WebView/audio inventory. Host-side T3 package integrity plus the
+          # Lot 17 APK boundary audit cover the active delivery contract.
           audit 'Restauration T1 APK audit' ci-artifacts/RESTAURATION_T1_APK_AUDIT.txt python3 tools/verify_restauration_t1_integrity.py "$RELEASE_DELIVERY"
           audit 'Beauty T1 APK audit' ci-artifacts/BEAUTE_T1_ADAPTATION_APK_AUDIT.txt python3 tools/verify_beauty_t1_t2_adaptation.py "$RELEASE_DELIVERY"
           audit 'Beauty T2 APK audit' ci-artifacts/BEAUTE_T2_APK_AUDIT.txt python3 tools/verify_beauty_t2_t3_adaptation.py "$RELEASE_DELIVERY"
