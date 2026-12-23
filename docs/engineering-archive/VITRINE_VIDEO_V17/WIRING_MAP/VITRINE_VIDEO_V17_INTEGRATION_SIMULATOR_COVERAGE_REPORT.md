@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44303773 octets, utilisable hors ligne.
-- SHA-256 : `e6c9123ceb92325edd5c52bbf3e76f4cda4231f7f01b2ee74ded6913c643ee05`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44304971 octets, utilisable hors ligne.
+- SHA-256 : `0d07554e448f22d3b848b64dca24922ddca4bb218ad9a0cf62c378f8455d6492`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `9535b84c6b8b27a725684452a3542cc0eed837d68aaa30d352caee78589c6a4e`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -49,6 +49,7 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Achat non confirmé | « Réessayer » ouvre directement les offres. |
 | Offre Boutique | Supprimée de tous les documents de WIRING_MAP. |
 | Style du produit | Pages identiques à la maquette. `tools/sync_mockup_to_product.py --check` le vérifie. Images comparées en 390 × 844 et 360 × 640. |
+| Chargement | `tools/serve_simulator.py` envoie d'abord une page légère (environ 0,5 Mo), puis chaque média à la demande. À 2 Mbit/s simulés, le menu et les décisions s'affichent en moins de 4 secondes. |
 | « Tes décisions » | Première page du simulateur, avec la comparaison avant / maintenant. |
 | Pont | Un seul fichier, identique dans la maquette et le produit. |
 
