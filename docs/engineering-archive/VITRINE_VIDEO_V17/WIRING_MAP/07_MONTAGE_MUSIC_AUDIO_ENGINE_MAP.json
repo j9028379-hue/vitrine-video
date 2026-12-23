@@ -1,0 +1,138 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_MONTAGE_MUSIC_AUDIO_ENGINE_MAP",
+  "schema_version": "1.0.0",
+  "montage": {
+    "engine": "Existing VitrineRenderEngine + Media3 only",
+    "positions_per_target": 12,
+    "targets": 20,
+    "expected_distinct_fingerprints": 240,
+    "slot_1": "Package-native RenderPlan",
+    "slots_2_to_12": "INTERNAL-V17-CREATIVE@1.0.0",
+    "variation_fields": [
+      "crop centers",
+      "zoom",
+      "motion family",
+      "keyframes",
+      "trajectory"
+    ],
+    "preserved": [
+      "S1-S4",
+      "scene boundaries",
+      "source ranges",
+      "transitions",
+      "effects",
+      "overlays",
+      "fonts",
+      "answers",
+      "captures"
+    ],
+    "rotation": "Independent persistent cursor per target. Retry/failure does not advance. Commit only after verified MP4 and PostRenderVerifier PASS.",
+    "code_symbols": [
+      "RenderRotationCoordinator.reserve",
+      "VitrineRenderEngine.renderPackage",
+      "Media3RenderPipeline.execute",
+      "PostRenderVerifier.verifyAndBuildReport"
+    ]
+  },
+  "music": {
+    "catalog_tracks": 30,
+    "versions": 31,
+    "versions_are_rotation_slots": false,
+    "eligible_stableTrackIds_per_target": 30,
+    "rotation": "Independent persistent cursor per target, no repeated stableTrackId before 30-track cycle; retry reuses same reserved stableTrackId and version alternatives; commit after verifier PASS.",
+    "validation": [
+      "licence",
+      "attribution",
+      "local source",
+      "SHA-256",
+      "playable duration",
+      "decode",
+      "mix compatibility"
+    ],
+    "source_decoder_chain": [
+      "GlobalMusicCatalog.load",
+      "GlobalMusicCatalog.materializeAndDecodeWithAlternatives",
+      "PcmTrackDecoder.decodeTo48kStereoPcm",
+      "MusicAlternativeSelector.select"
+    ],
+    "current_static_fallback_finding": "HEAD source materializeAndDecodeWithAlternatives encloses materialization/SHA and decode in the alternative-selection attempt; on failure it removes failed source and PCM before continuing. This appears to address the historical SHA-pass/PCM-fail fallback risk statically; runtime fallback is not verified.",
+    "mix": {
+      "priority": "Voiceover foreground; music ducked during speech",
+      "engine": "AudioDuckingEngine + VitrineAudioProcessor in Media3RenderPipeline",
+      "telemetry": [
+        "speech RMS/VAD",
+        "voice/music RMS",
+        "ducking active hops",
+        "max music gain",
+        "peak limiter"
+      ],
+      "thresholds": "No approved numeric LUFS/true-peak/fade/ducking targets established; OPEN. Do not invent.",
+      "tests": [
+        "decode",
+        "silence",
+        "clipping",
+        "peak",
+        "loudness",
+        "ducking",
+        "attribution"
+      ]
+    },
+    "media3": [
+      "composition",
+      "PCM decoder",
+      "mixing",
+      "encoding",
+      "progress",
+      "cancellation",
+      "cleanup",
+      "post-render verifier"
+    ]
+  },
+  "source_documents": [
+    {
+      "evidence_id": "EV022",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/12_MONTAGE_PROFILES.json",
+      "role": "12 montage profiles/position contract"
+    },
+    {
+      "evidence_id": "EV023",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/13_MUSIC_PCM_MIX.json",
+      "role": "30 tracks, 31 versions and PCM/mix contract"
+    },
+    {
+      "evidence_id": "EV036",
+      "path": "vitrine-video-app/src/main/assets/music/global-catalog.json",
+      "role": "live global music catalogue"
+    },
+    {
+      "evidence_id": "EV039",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "role": "engine orchestration and render lifecycle"
+    },
+    {
+      "evidence_id": "EV040",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "role": "Media3 compositions/export/audio mixing"
+    },
+    {
+      "evidence_id": "EV041",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "role": "post-render MP4 verification"
+    },
+    {
+      "evidence_id": "EV042",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "role": "PCM materialization/decode"
+    },
+    {
+      "evidence_id": "EV043",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "role": "voice priority/ducking/limiter"
+    },
+    {
+      "evidence_id": "EV044",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+      "role": "montage/music independent reservations and commit"
+    }
+  ]
+}

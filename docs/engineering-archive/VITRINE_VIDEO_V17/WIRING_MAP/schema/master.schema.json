@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrine-video.invalid/schemas/master.schema.json",
+  "title": "Vitrine V1.7 Master dossier contract",
+  "type": "object",
+  "required": [
+    "document_id",
+    "schema_version",
+    "mandate_id",
+    "phase",
+    "verdict",
+    "repository",
+    "allowed_write_path",
+    "implementation_authorization",
+    "counts",
+    "document_map",
+    "primary_gaps",
+    "evidence_refs"
+  ],
+  "properties": {
+    "document_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "mandate_id": {
+      "const": "VITRINE_VIDEO_V17_WIRING_MAP_MASTER_1_0"
+    },
+    "phase": {
+      "const": "MAPPING_ONLY"
+    },
+    "verdict": {
+      "enum": [
+        "MAPPING_COMPLETE",
+        "MAPPING_COMPLETE_WITH_OPEN_DECISIONS",
+        "BLOCKED"
+      ]
+    },
+    "repository": {
+      "type": "object"
+    },
+    "allowed_write_path": {
+      "const": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/"
+    },
+    "implementation_authorization": {
+      "const": "NOT_GRANTED_BY_THIS_MANDATE"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "document_map": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "primary_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "evidenceRef": {
+      "type": "string",
+      "pattern": "^EV[0-9]{3}$"
+    }
+  }
+}

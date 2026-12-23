@@ -1,0 +1,374 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_MAPPING_COMPLETION_REPORT",
+  "schema_version": "1.0.0",
+  "verdict": "MAPPING_COMPLETE_WITH_OPEN_DECISIONS",
+  "phase": "MAPPING_ONLY",
+  "repository_baseline": {
+    "repository": "j9028379-hue/vitrine-video",
+    "product_branch": "arena/dd66abee-vitrine-video",
+    "live_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+    "live_product_head_parent": "31619d04b004b370b71844f459fe8a92f854db86",
+    "documentation_branch": "architecture/v17-wiring-map",
+    "documentation_branch_base": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+    "base_tree_sha": "74082cf02d0c7dde82a86a9cdea379b37047ef37",
+    "git_worktree_status": "NOT_AVAILABLE_FROM_GITHUB_API; no clean/dirty local worktree claim is made.",
+    "archive_sha256": {
+      "expected_updated_zip": "f7f6bd92d5e253210c1537ac6deffb172adf7869f78e3c8e54ed2e183992636f",
+      "manifest_entry": "MATCHES_EXPECTED_SHA",
+      "independent_binary_rehash": "NOT_PERFORMED",
+      "archive_files": 655,
+      "sha256_manifest_entries": 654,
+      "interpretation": "655 vs 654 is probably the SHA manifest excluding itself, but exact self-exclusion remains OPEN."
+    },
+    "documentation_tree_before_finalization": "3c8532df426f60e43b3006213cc1b4d11ec9dfc3"
+  },
+  "counts": {
+    "screens": 29,
+    "routes": 29,
+    "additional_runtime_states": 2,
+    "restorable_screens_current": 17,
+    "historical_restorable_report": 16,
+    "ui_allowlist_reported": 14,
+    "controls": 156,
+    "controls_static_bound": 141,
+    "controls_open_or_unbound": 15,
+    "catalogue_declared_transitions": 71,
+    "ui_and_system_back_edges": 38,
+    "native_lifecycle_cancel_retry_restore_edges": 11,
+    "forbidden_edges": 8,
+    "physical_zip_packages": 11,
+    "checkpoint_targets": 20,
+    "live_supported_target_ids": 19,
+    "montage_positions_per_target": 12,
+    "expected_montage_fingerprints_across_checkpoint_targets": 240,
+    "music_tracks": 30,
+    "music_audio_versions": 31,
+    "music_vault_assets": 24,
+    "current_v17_static_assets": 431,
+    "static_references": 246,
+    "unique_static_referenced_assets": 194,
+    "unclassified_reference_assets": 237,
+    "archive_audio_assets": 144,
+    "archive_mp3": 142,
+    "archive_wav": 2,
+    "voiceover_assets_excluding_scene_guides": 48,
+    "scene_guide_audio_assets": 96,
+    "free_three_video_legacy_voice_assets": 2,
+    "paid_pass_expiry_voice_assets": 2,
+    "archive_video_assets": 98,
+    "video_mp4": 49,
+    "video_webm": 49,
+    "paired_video_sets": 49,
+    "guide_combinations": 136,
+    "archive_languages": [
+      "fr",
+      "en"
+    ],
+    "language_asset_entries_fr": 72,
+    "language_asset_entries_en": 72,
+    "static_reference_failures": 2,
+    "dynamic_reference_patterns": 11,
+    "sha256_manifest_entries": 654,
+    "error_contract_entries": 65,
+    "mandated_error_scenarios": 30,
+    "test_files": {
+      "static_contract_scripts": 4,
+      "jvm": 66,
+      "instrumentation": 10,
+      "android_render_instrumentation": 4
+    },
+    "github_actions": {
+      "workflow_files": 8,
+      "jobs": 17,
+      "jobs_missing_timeout": 5,
+      "concurrency_blocks": 0,
+      "cancel_in_progress_true": 0
+    }
+  },
+  "deliverables": {
+    "required_documents": [
+      "00_MASTER_WIRING_MAP.json",
+      "01_SCREEN_ROUTE_CATALOG.json",
+      "02_NAVIGATION_DIRECTED_GRAPH.json",
+      "03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "04_BUSINESS_RULES_AND_ENTITLEMENTS.json",
+      "05_TEMPLATE_PACKAGE_TARGET_MATRIX.json",
+      "06_CAMERA_SESSION_CAPTURE_FLOW.json",
+      "07_MONTAGE_MUSIC_AUDIO_ENGINE_MAP.json",
+      "08_ASSET_AUDIO_VIDEO_VOICE_INVENTORY.json",
+      "09_STATE_SESSION_PERSISTENCE_LIFECYCLE.json",
+      "10_OUTPUT_CREDITS_PASS_SHARE_SAVE.json",
+      "11_RESPONSIVE_VISUAL_LAYOUT_CONTRACT.json",
+      "12_ERROR_RECOVERY_MATRIX.json",
+      "13_TEST_TRACEABILITY_MATRIX.json",
+      "14_GITHUB_ACTIONS_PIPELINE_MAP.json",
+      "15_CONTRADICTIONS_OPEN_DECISIONS.json",
+      "16_SOURCE_EVIDENCE_INDEX.json",
+      "README_FR.md",
+      "README_EN.md",
+      "schema/",
+      "tools/validate_wiring_map.py",
+      "MAPPING_COMPLETION_REPORT.json"
+    ],
+    "created_or_updated_files": [
+      "00_MASTER_WIRING_MAP.json",
+      "01_SCREEN_ROUTE_CATALOG.json",
+      "02_NAVIGATION_DIRECTED_GRAPH.json",
+      "03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "04_BUSINESS_RULES_AND_ENTITLEMENTS.json",
+      "05_TEMPLATE_PACKAGE_TARGET_MATRIX.json",
+      "06_CAMERA_SESSION_CAPTURE_FLOW.json",
+      "07_MONTAGE_MUSIC_AUDIO_ENGINE_MAP.json",
+      "08_ASSET_AUDIO_VIDEO_VOICE_INVENTORY.json",
+      "09_STATE_SESSION_PERSISTENCE_LIFECYCLE.json",
+      "10_OUTPUT_CREDITS_PASS_SHARE_SAVE.json",
+      "11_RESPONSIVE_VISUAL_LAYOUT_CONTRACT.json",
+      "12_ERROR_RECOVERY_MATRIX.json",
+      "13_TEST_TRACEABILITY_MATRIX.json",
+      "14_GITHUB_ACTIONS_PIPELINE_MAP.json",
+      "15_CONTRADICTIONS_OPEN_DECISIONS.json",
+      "16_SOURCE_EVIDENCE_INDEX.json",
+      "README_FR.md",
+      "README_EN.md",
+      "schema/document.schema.json",
+      "schema/screen.schema.json",
+      "schema/edge.schema.json",
+      "schema/evidence.schema.json",
+      "schema/master.schema.json",
+      "tools/validate_wiring_map.py",
+      "MAPPING_COMPLETION_REPORT.json"
+    ],
+    "evidence_ids": "EV001-EV058",
+    "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE"
+  },
+  "acceptance_gates": [
+    {
+      "gate": "G0_REPOSITORY_BASELINE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "Live HEAD and parent",
+        "Documentation branch based at exact product HEAD",
+        "Updated ZIP expected SHA matches SHA256SUMS entry"
+      ],
+      "open": [
+        "Local clean worktree status not available from GitHub API",
+        "ZIP binary was not independently re-hashed locally"
+      ]
+    },
+    {
+      "gate": "G1_SCREEN_ROUTE_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "29 catalogue screens",
+        "29 routes",
+        "17 current restorable IDs",
+        "FR/EN variants and two additional runtime states explicitly reconciled"
+      ],
+      "open": [
+        "Historical 16 vs current 17 vs reported 14 UI allowlist",
+        "s-review/s-expire/s-fin-abo divergence"
+      ]
+    },
+    {
+      "gate": "G2_CONTROL_BRIDGE_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "156 controls inventoried",
+        "141 source-bound controls",
+        "native host actions and event families mapped"
+      ],
+      "open": [
+        "15 controls remain OPEN because source handler/active selector is not proven"
+      ]
+    },
+    {
+      "gate": "G3_NAVIGATION_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "71 catalogue exits",
+        "38 UI/system back edges",
+        "11 native lifecycle edges",
+        "8 forbidden transitions"
+      ],
+      "open": [
+        "Result Back EXIT_APP vs unreachable sector route; some legacy routes/return states"
+      ]
+    },
+    {
+      "gate": "G4_BUSINESS_RULE_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "11 package form contracts, required/optional/conditional handling, 3 gift credits and Pass simulation semantics documented"
+      ],
+      "open": [
+        "Paid Pass expiry UI/audio not wired; boutique quota unknown; debit timing on offline failure"
+      ]
+    },
+    {
+      "gate": "G5_NATIVE_ENGINE_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "CameraX, session, assembler, VitrineRenderEngine, Media3, PCM, rotation and post-render verifier symbols mapped"
+      ],
+      "open": [
+        "Parle fort host guard absent; no Android runtime evidence; output offline contradiction"
+      ]
+    },
+    {
+      "gate": "G6_ASSET_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "431 current V17 assets listed",
+        "144 audio / 98 video / 136 guide associations inventoried",
+        "30 music tracks / 31 versions and 24 vault assets recorded"
+      ],
+      "open": [
+        "237 asset references unresolved; two broken paths; effect/SFX and per-item licences remain open"
+      ]
+    },
+    {
+      "gate": "G7_ERROR_RECOVERY_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "65 source contract entries and all 30 mandated scenarios recorded with preserved/discarded state/retry/destination/test presence"
+      ],
+      "open": [
+        "Exact error-to-screen FR/EN copy and logs not all proven"
+      ]
+    },
+    {
+      "gate": "G8_TEST_CI_COVERAGE",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "4 static scripts, 66 JVM tests, 10 instrumentation tests, 8 Actions workflows and 17 jobs inventoried"
+      ],
+      "open": [
+        "No test execution in mapping-only mission; five timeout gaps; no concurrency/cancel policy; CI gate concern"
+      ]
+    },
+    {
+      "gate": "G9_DOCUMENTATION_VALIDATION",
+      "status": "PASS_WITH_OPEN_DECISIONS",
+      "verified": [
+        "All 23 JSON files in the completed dossier were fetched from the final Git tree and parsed successfully.",
+        "Screen/route/control/edge counts were cross-checked against the actual Git blobs.",
+        "All 59 evidence records are present; all EV references are checked against the sequential evidence index.",
+        "All five schema files are present and valid JSON Schema envelopes.",
+        "The offline Python validator is included in tools/."
+      ],
+      "open": [
+        "The Python CLI file itself was not executed in a local repository checkout in this session; equivalent structural assertions were executed against the GitHub tree.",
+        "The product build, tests and Android runtime remain deliberately unexecuted."
+      ]
+    }
+  ],
+  "execution_constraints": {
+    "application_source_modified": false,
+    "mockup_modified": false,
+    "assets_replaced": false,
+    "product_tests_run": false,
+    "gradle_run": false,
+    "apk_or_aab_built": false,
+    "device_tests_run": false,
+    "android_emulator_run": false,
+    "server_or_api_implemented": false,
+    "real_payment_executed": false,
+    "actions_workflow_executed": false,
+    "branch_changes_scope": "WIRING_MAP directory only; to be verified by final Git tree diff before branch ref update.",
+    "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE"
+  },
+  "final_validation": {
+    "command": "python3 docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/validate_wiring_map.py",
+    "expected_output": "DOCUMENTATION_VALIDATION=PASS; all required JSON files parse; schema files exist; IDs are unique; evidence refs resolve; edge endpoints resolve; exact inventory counts reconcile.",
+    "actual_output": "GITHUB_API_STRUCTURAL_VALIDATION=PASS; JSON_PARSE=23/23; EVIDENCE_RECORDS=59; COUNTS_AND_GRAPH_ASSERTIONS=PASS; PYTHON_CLI_LOCAL_EXECUTION=NOT_PERFORMED",
+    "product_tests": "NOT RUN BY DESIGN",
+    "python_validator_local_execution": "NOT_PERFORMED. The repository files were inspected through GitHub APIs; this environment did not have a local checkout of the repository. Equivalent data-level checks were executed against the actual final Git tree. Run the documented Python command from a normal repository checkout to reproduce the offline validator.",
+    "completed_json_files": 23,
+    "schema_files": 5,
+    "evidence_records": 59,
+    "remote_structural_checks": "PASS"
+  },
+  "open_decision_ids": [
+    "OD-001",
+    "OD-002",
+    "OD-003",
+    "OD-004",
+    "OD-005",
+    "OD-006",
+    "OD-007",
+    "OD-008",
+    "OD-009",
+    "OD-010",
+    "OD-011",
+    "OD-012",
+    "OD-013",
+    "OD-014",
+    "OD-015",
+    "OD-016",
+    "OD-017",
+    "OD-018",
+    "OD-019",
+    "OD-020"
+  ],
+  "source_evidence_refs": [
+    "EV001",
+    "EV002",
+    "EV003",
+    "EV004",
+    "EV005",
+    "EV006",
+    "EV007",
+    "EV008",
+    "EV009",
+    "EV010",
+    "EV011",
+    "EV012",
+    "EV013",
+    "EV014",
+    "EV015",
+    "EV016",
+    "EV017",
+    "EV018",
+    "EV019",
+    "EV020",
+    "EV021",
+    "EV022",
+    "EV023",
+    "EV024",
+    "EV025",
+    "EV026",
+    "EV027",
+    "EV028",
+    "EV029",
+    "EV030",
+    "EV031",
+    "EV032",
+    "EV033",
+    "EV034",
+    "EV035",
+    "EV036",
+    "EV037",
+    "EV038",
+    "EV039",
+    "EV040",
+    "EV041",
+    "EV042",
+    "EV043",
+    "EV044",
+    "EV045",
+    "EV046",
+    "EV047",
+    "EV048",
+    "EV049",
+    "EV050",
+    "EV051",
+    "EV052",
+    "EV053",
+    "EV054",
+    "EV055",
+    "EV056",
+    "EV057",
+    "EV058",
+    "EV059"
+  ]
+}

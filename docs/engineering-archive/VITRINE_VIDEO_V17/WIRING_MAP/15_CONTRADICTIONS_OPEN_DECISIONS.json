@@ -1,0 +1,327 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_CONTRADICTIONS_AND_OPEN_DECISIONS",
+  "schema_version": "1.0.0",
+  "decision_rule": "Ne pas masquer ni résoudre silencieusement une contradiction. Les décisions ci-dessous appartiennent à la revue fondateur/implémentation; cette mission n'autorise aucun changement produit.",
+  "decision_count": 20,
+  "decisions": [
+    {
+      "id": "OD-001",
+      "title": "Fin de Pass payant vs fin des trois vidéos gratuites",
+      "severity": "BLOCKS_COMMERCIAL_INTEGRATION",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV005",
+        "EV013",
+        "EV021",
+        "EV028",
+        "EV045"
+      ],
+      "verified_fact": "La maquette source contient deux voix/états distincts : abonnement gratuit terminé (vo-abonnement FR/EN) et renouvellement Pass payant (voix-renouvellement-plus-forte.wav FR et voix-renouvellement-en-validee.wav EN). Le JS courant fournit etape expire sous forme générique; la route catalogue s-fin-abo ne correspond pas au mapping restaurable s-expire et ses contrôles ne sont pas branchés.",
+      "contradiction": "La règle mandatée exige l'écran approuvé « Bravo ! Tu as terminé ton pass. » avec son sous-titre/CTA et les deux voix dédiées, sans réutiliser l'écran gratuit. Le code courant ne montre pas une liaison complète de ce parcours payé.",
+      "required_decision": "Confirmer la route unique payée (s-fin-abo ou s-expire) et le contrat de cause d'entitlement FREE_CREDITS_EXHAUSTED vs PAID_PASS_EXPIRED, puis valider le retour vers le même aperçu.",
+      "impact": "Risque d'afficher le mauvais texte/voix, de perdre le résultat vidéo ou de créer une création neuve par erreur."
+    },
+    {
+      "id": "OD-002",
+      "title": "Save/Share local bloqué par le réseau",
+      "severity": "BLOCKS_OFFLINE_OUTPUT",
+      "status": "IMPLEMENTATION_GAP",
+      "evidence": [
+        "EV003",
+        "EV021",
+        "EV025",
+        "EV045"
+      ],
+      "verified_fact": "Les fonctions requestVideoSaveForHost et requestVideoShareForHost contrôlent hasValidatedNetwork() après acceptOutput et renvoient offline si le réseau n'est pas validé.",
+      "contradiction": "Le mandat exige qu'un Save/Share local ne dépende pas d'un réseau validé. Le code actuel empêche cette voie hors ligne.",
+      "required_decision": "Décider l'ordre exact des validations et de la réservation/débit pour une opération locale hors ligne, sans modifier le code pendant le mapping.",
+      "impact": "Les marchands perdent l'accès à leur vidéo finale à cause d'une absence réseau."
+    },
+    {
+      "id": "OD-003",
+      "title": "Moment de débit lorsque l'action échoue après acceptOutput",
+      "severity": "BLOCKS_ENTITLEMENT_CORRECTNESS",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV003",
+        "EV021",
+        "EV045"
+      ],
+      "verified_fact": "acceptOutput peut débiter et marquer l'opération comme terminée avant que la vérification réseau/choix du canal de sortie soit achevée; finishOperation retourne true si operationId est déjà dans completed.",
+      "contradiction": "Le contrat commercial dit premier Share OU Save accepté par vidéo; l'échec offline juste après acceptOutput soulève la question de savoir si cette tentative constitue l'acceptation effective.",
+      "required_decision": "Définir le point atomique de débit : clic valide, lancement local, ouverture du chooser, sauvegarde vérifiée ou autre; définir également le traitement des annulations et échecs.",
+      "impact": "Débit possible sur une opération dont l'utilisateur n'a pas pu terminer la sortie."
+    },
+    {
+      "id": "OD-004",
+      "title": "Parle fort pas exigé par le host natif",
+      "severity": "BLOCKS_CAMERA_FLOW_ACCEPTANCE",
+      "status": "IMPLEMENTATION_GAP",
+      "evidence": [
+        "EV003",
+        "EV004",
+        "EV010",
+        "EV016"
+      ],
+      "verified_fact": "Le WebView navigue de start-filming vers parle-fort, puis `start` émet camera.open. Le host MainActivity.processHostCameraRequest ne vérifie pas le screenId précédent et VitrineJsBridge.openSceneCamera peut appeler openSceneCamera directement.",
+      "contradiction": "Le mandat impose Parle fort après Commencer à filmer et immédiatement avant chaque CameraX launch, sans possibilité de contournement.",
+      "required_decision": "Définir un nonce/capability/garde native ou autre preuve de séquence qui protège chaque scène S1-S4, y compris retry et accès legacy.",
+      "impact": "Le parcours peut ouvrir la caméra sans l'écran d'instruction requis."
+    },
+    {
+      "id": "OD-005",
+      "title": "BEAUTE-T4-ADAPTE absent des IDs live",
+      "severity": "BLOCKS_TARGET_COMPLETENESS",
+      "status": "DATA_RECONCILIATION",
+      "evidence": [
+        "EV018",
+        "EV019"
+      ],
+      "verified_fact": "20 targets sont déclarés dans le checkpoint; 19 IDs sont présents dans SUPPORTED_IDS. BEAUTE-T4-ADAPTE existe dans le mapping checkpoint mais n'est pas dans la liste live; les aliases BEAUTE-COIFFEUR-T4, BEAUTE-COIFFEUSE-T4 et BEAUTE-ESTHETICIENNE-T4 sont présents.",
+      "contradiction": "Le target générique de la liste checkpoint ne se résout pas comme un ID live supporté alors que trois variantes spécialité sont livrées.",
+      "required_decision": "Confirmer si l'alias générique doit être retiré, résolu par spécialité ou rendu explicitement non-selectable; ne pas ajouter arbitrairement un ID.",
+      "impact": "Sélection/reprise/rotation peuvent résoudre un mauvais ID ou échouer."
+    },
+    {
+      "id": "OD-006",
+      "title": "Comptes restoration 17/16/14 et états supplémentaires",
+      "severity": "BLOCKS_RESTORE_COVERAGE",
+      "status": "DATA_RECONCILIATION",
+      "evidence": [
+        "EV001",
+        "EV002",
+        "EV004"
+      ],
+      "verified_fact": "Current bridge RESTORABLE_SCREENS contient 17 IDs; des rapports historiques mentionnent 16; le mandat rapporte UI allowlist 14 mais aucune liste autoritative séparée de 14 IDs n'a été identifiée. s-review est un état route mais non-restorable; s-expire est restorable mais pas dans le catalogue 29.",
+      "contradiction": "Trois scopes/époques de listes sont mélangés dans les rapports; le catalogue contient aussi s-fin-abo.",
+      "required_decision": "Nommer et versionner séparément screen catalogue, route IDs, current restorable IDs et UI allowlist, puis confirmer les politiques de reprise de s-review/s-expire/s-fin-abo.",
+      "impact": "Risque de restaurer un écran non prévu ou de perdre le bon état après process death."
+    },
+    {
+      "id": "OD-007",
+      "title": "Retour système sur le résultat : EXIT_APP contre retour secteur",
+      "severity": "OPEN_NAVIGATION_DECISION",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV003",
+        "EV004"
+      ],
+      "verified_fact": "handleAndroidBack retourne EXIT_APP dès que current=s-result. Un mapping ultérieur de s-result vers s-sector est donc inatteignable.",
+      "contradiction": "Deux comportements incompatibles existent dans la même fonction; le comportement effectif statique est sortie de l'application.",
+      "required_decision": "Le fondateur choisit explicitement EXIT_APP ou retour secteur; ensuite supprimer l'autre branche morte dans une phase d'intégration.",
+      "impact": "Expérience utilisateur inattendue et retour non déterministe selon lecture du code."
+    },
+    {
+      "id": "OD-008",
+      "title": "15 contrôles de catalogue sans gestionnaire actif prouvé",
+      "severity": "BLOCKS_CONTROL_COMPLETENESS",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV001",
+        "EV002",
+        "EV004",
+        "EV009",
+        "EV013",
+        "EV015"
+      ],
+      "verified_fact": "156 contrôles du catalogue sont énumérés; 141 ont un événement ou gestionnaire statique; 15 sont gardés OPEN car ils sont des sélecteurs legacy ou aucune liaison active n'a été prouvée.",
+      "contradiction": "Les anciens sélecteurs s-result-express/pro (#resx-*) et fin d'abonnement (#finabo-*) ne correspondent pas au DOM result/etapes actuel; #echec-video également absent.",
+      "required_decision": "Confirmer si ces contrôles sont conservés, supprimés par une version validée, ou rebranchés; l'archive reste inchangée dans cette mission.",
+      "impact": "Contrôles visibles potentiellement inertes ou routes impossibles."
+    },
+    {
+      "id": "OD-009",
+      "title": "Deux références HTML statiques manquantes",
+      "severity": "BLOCKS_PAGE_ENTRY",
+      "status": "IMPLEMENTATION_GAP",
+      "evidence": [
+        "EV034"
+      ],
+      "verified_fact": "resource-inventory.json relève deux refs absentes `../sommaire.html` depuis previsualisation/index.html et scenes/index.html.",
+      "contradiction": "Les points d'entrée déclarés n'ont pas leur cible HTML correspondante dans le répertoire v17 inspecté.",
+      "required_decision": "Confirmer si les pages sont héritées/obsolètes ou si un sommaire doit exister à un autre chemin; ne pas créer ni copier de maquette avant validation.",
+      "impact": "Ouverture directe/fallback potentiellement indisponible."
+    },
+    {
+      "id": "OD-010",
+      "title": "144 fichiers audio archive vs 134 MP3 app inventory",
+      "severity": "DATA_RECONCILIATION",
+      "status": "OPEN_WITH_EXPLANATION",
+      "evidence": [
+        "EV028",
+        "EV031",
+        "EV035"
+      ],
+      "verified_fact": "Archive validée : 144 audio (142 MP3+2 WAV). Inspection app v17 : 134 MP3. Les périmètres sont différents; l'app inventory ne compte que MP3 sous mockup/v17. Voix payées/voix d'origine résident dans l'archive de maquette extraite.",
+      "contradiction": "Les deux nombres ne sont pas des compteurs interchangeables et il n'existe pas encore de preuve de playback de toutes les 144 entrées via l'application.",
+      "required_decision": "Définir la source de vérité de packaging/lecture par écran et les assets explicitement exclus; vérifier tous les 48 voice-over et 96 guide audio FR/EN.",
+      "impact": "Voix/guide absent ou substitution silencieuse de langue possible."
+    },
+    {
+      "id": "OD-011",
+      "title": "237 assets sans association précise et SFX non recensés",
+      "severity": "BLOCKS_ASSET_CLASSIFICATION",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV028",
+        "EV029",
+        "EV030",
+        "EV034",
+        "EV035"
+      ],
+      "verified_fact": "L'inventaire contient 431 assets V17, 194 paths avec ref statique unique; 237 files n'ont pas de correspondance littérale résolue après inspection statique et 11 patterns dynamiques sont déclarés. Les effets sonores n'ont pas d'inventaire indépendant complet.",
+      "contradiction": "La présence d'un pattern dynamique ne prouve pas qu'un fichier donné y correspond; les actifs sans association ne peuvent pas être qualifiés d'orphelins ni de référencés.",
+      "required_decision": "Résoudre les motifs dynamiques par chaque target/scene/specialty/language; classifier les 237 files référencés, unused, orphan, duplicated ou OPEN; inventorier les effets/sons.",
+      "impact": "Média manquant ou ressource non utilisée détectée trop tard."
+    },
+    {
+      "id": "OD-012",
+      "title": "Archive 655 fichiers contre 654 SHA256SUMS",
+      "severity": "ARCHIVE_INTEGRITY",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV032",
+        "EV033"
+      ],
+      "verified_fact": "Manifest filesystem_files_under_archive=655 et SHA256SUMS contient 654 entrées. Le hash déclaré du ZIP officiel mis à jour est égal au hash exigé par le mandat.",
+      "contradiction": "Hypothèse probable : le fichier SHA256SUMS est exclu de sa propre liste, mais cette exclusion et le re-hash de tous les bytes n'ont pas été exécutés localement durant cette mission.",
+      "required_decision": "Télécharger/recalculer SHA-256 des 655 fichiers ou démontrer formellement le fichier de manifeste exclu; vérifier le ZIP binaire principal.",
+      "impact": "La preuve de transfert ne devient pas une preuve cryptographique indépendante tant que non recalculée."
+    },
+    {
+      "id": "OD-013",
+      "title": "Messages FR/EN et codes d'erreur non tous reliés à des écrans",
+      "severity": "BLOCKS_ERROR_UX",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV026",
+        "EV027",
+        "EV003",
+        "EV004"
+      ],
+      "verified_fact": "65 codes/conditions sont listés dans la matrice d'erreurs; plusieurs messages bilingues exacts, destinations, logs et tests directs restent OPEN. Les sources montrent certains messages caméra mais pas une table exhaustive code -> copie -> écran.",
+      "contradiction": "Le contrat exige message FR/EN, état préservé, retry, destination, logs, test pour chaque erreur.",
+      "required_decision": "Approuver la copie UX et la destination pour chaque erreur source et les scénarios obligatoires; ajouter les tests manquants.",
+      "impact": "Erreurs incohérentes, pertes de session ou actions impossible à reprendre."
+    },
+    {
+      "id": "OD-014",
+      "title": "Contrat boutique non approuvé",
+      "severity": "COMMERCIAL_POLICY",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV018",
+        "EV020",
+        "EV021"
+      ],
+      "verified_fact": "Le mandat donne Pass Express/Pro et précise que le quota Boutique n'est pas approuvé par une preuve auditée.",
+      "contradiction": "Aucune règle de crédit ou quota Boutique ne peut être déduite des templates, anciens rapports ou labels de maquette.",
+      "required_decision": "Le fondateur valide explicitement le quota, durée, prix et conditions Boutique, ou confirme qu'il reste hors périmètre.",
+      "impact": "Risque de promesse commerciale erronée ou de débits non conformes."
+    },
+    {
+      "id": "OD-015",
+      "title": "Paiement réel, serveur et APIs absents de la portée actuelle",
+      "severity": "OUT_OF_SCOPE",
+      "status": "MAPPING_ONLY_NOT_IMPLEMENTED",
+      "evidence": [
+        "EV003",
+        "EV004",
+        "EV021",
+        "EV050",
+        "EV052"
+      ],
+      "verified_fact": "payment.request est candidate TEST_ONLY; MainActivity active le Pass localement pour build candidate. L'archive architecture signale server/remote API/auth/cloud sync/real payment false.",
+      "contradiction": "Le parcours textuel évoque Mobile Money, mais aucune intégration paiement réelle n'est prouvée dans ce snapshot.",
+      "required_decision": "Après validation de la cartographie, rédiger une mission séparée avec API, Kkiapay/provider, webhooks, idempotency, sécurité et rapprochement comptable.",
+      "impact": "Ne pas commercialiser le chemin TEST_ONLY comme paiement opérationnel."
+    },
+    {
+      "id": "OD-016",
+      "title": "Concurrence CI, timeouts et gate build reusable",
+      "severity": "CI_RELIABILITY",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV050",
+        "EV051",
+        "EV052",
+        "EV053",
+        "EV054",
+        "EV055",
+        "EV056",
+        "EV057"
+      ],
+      "verified_fact": "8 workflows/17 jobs inspectés. Cinq jobs ne définissent pas timeout-minutes. Aucune concurrency block avec cancel-in-progress true n'a été trouvée. `_android-ci.yml` conditionne `build` à failure() alors que `delivery-package` exige build success.",
+      "contradiction": "Le mandat demande timeout par job, concurrence/cancellation sûres et contrôle de la boucle des builds.",
+      "required_decision": "Approuver une politique CI anti-loop, des timeouts explicites et une revalidation de la logique tests/build/delivery avant d'activer ce workflow sur la branche produit.",
+      "impact": "Runs qui se chevauchent, jobs sans borne explicite ou delivery impossible selon le statut test."
+    },
+    {
+      "id": "OD-017",
+      "title": "Lecture humaine/playback Android de la bibliothèque vocale non prouvée",
+      "severity": "MEDIA_QA",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV028",
+        "EV029",
+        "EV030",
+        "EV031",
+        "EV027"
+      ],
+      "verified_fact": "Transfert et SHA/metadata sont déclarés dans les inventaires. Aucun human listening review ni playback Android complet des 144 assets n'a été effectué dans cette mission.",
+      "contradiction": "Présence/metadata valide ne signifie pas intelligibilité, bonne langue, synchronisation ou décodage réel au téléphone.",
+      "required_decision": "Créer une matrice playback par asset et target (FR/EN, volume, duration, codec, fallback, SFX/music ducking) puis exécuter des preuves Android plus tard.",
+      "impact": "Voix coupée, mauvaise version/langue, audio manquant au montage."
+    },
+    {
+      "id": "OD-018",
+      "title": "Mixage audio : seuils numériques approuvés non trouvés",
+      "severity": "MEDIA_QA",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV023",
+        "EV036",
+        "EV039",
+        "EV040",
+        "EV042",
+        "EV043"
+      ],
+      "verified_fact": "AudioDuckingEngine et VitrineAudioProcessor existent, avec mesures RMS/VAD, ducking et limiter; aucune valeur approuvée LUFS/true-peak/fade/ducking n'a été identifiée dans les sources examinées.",
+      "contradiction": "La mission interdit d'inventer des seuils; l'existence d'un moteur ne détermine pas l'acceptance audio mesurée.",
+      "required_decision": "Le fondateur/owner audio confirme les valeurs de loudness, peak, duck attack/release, voice/music balance et fade; sinon maintenir OPEN.",
+      "impact": "Volume musical qui couvre la voix ou sortie trop faible/clippée."
+    },
+    {
+      "id": "OD-019",
+      "title": "Responsive Android : clavier et petits écrans non testés",
+      "severity": "UX_RUNTIME",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV003",
+        "EV046",
+        "EV047",
+        "EV048",
+        "EV049"
+      ],
+      "verified_fact": "Breakpoints, safe-area insets, orientation et scrolls courts sont définis dans CSS; MainActivity configure edge-to-edge et insets. Aucun test clavier/overlap sur téléphone physique n'a été exécuté.",
+      "contradiction": "Les tailles CSS ne prouvent pas la visibilité du CTA et du contenu sous clavier/navigation bars sur appareils ciblés.",
+      "required_decision": "Après mapping, exécuter la matrice appareils/tailles/orientation/clavier et mesurer safe area, hit targets, scroll et CTA.",
+      "impact": "Contenu coupé ou CTA masqué."
+    },
+    {
+      "id": "OD-020",
+      "title": "Retour Android depuis le résultat",
+      "severity": "OPEN_NAVIGATION_DECISION",
+      "status": "OPEN_DECISION",
+      "evidence": [
+        "EV003",
+        "EV004"
+      ],
+      "verified_fact": "Le résultat a un premier `EXIT_APP` et une branche route sector inaccessible plus bas.",
+      "contradiction": "La destination du retour depuis s-result doit être décidée explicitement.",
+      "required_decision": "Le fondateur confirme quitter l'application ou retourner au secteur.",
+      "impact": "Comportement Back inattendu."
+    }
+  ],
+  "gate_impact": "Voir MAPPING_COMPLETION_REPORT.json G0-G9; les OPEN sont matérialisés dans les matrices de câblage et non transformés en preuve d'implémentation."
+}

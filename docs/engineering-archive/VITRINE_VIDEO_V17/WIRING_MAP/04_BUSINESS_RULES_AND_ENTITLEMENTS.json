@@ -1,0 +1,187 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_BUSINESS_RULES_ENTITLEMENTS",
+  "schema_version": "1.0.0",
+  "sectors": [
+    "Commerce général",
+    "Restauration",
+    "Beauty/Coiffure"
+  ],
+  "formats": {
+    "checkpoint_declared_targets": [
+      "COMMERCE-T1",
+      "COMMERCE-T2",
+      "COMMERCE-T3",
+      "COMMERCE-T4",
+      "RESTAURATION-T1",
+      "RESTAURATION-T2",
+      "RESTAURATION-T3",
+      "RESTAURATION-T5",
+      "BEAUTE-T1-ADAPTE",
+      "BEAUTE-T2",
+      "BEAUTE-T4-ADAPTE",
+      "BEAUTE-COIFFEUR-T1",
+      "BEAUTE-COIFFEUSE-T1",
+      "BEAUTE-ESTHETICIENNE-T1",
+      "BEAUTE-COIFFEUR-T2",
+      "BEAUTE-COIFFEUSE-T2",
+      "BEAUTE-ESTHETICIENNE-T2",
+      "BEAUTE-COIFFEUR-T4",
+      "BEAUTE-COIFFEUSE-T4",
+      "BEAUTE-ESTHETICIENNE-T4"
+    ],
+    "live_supported_ids": [
+      "COMMERCE-T1",
+      "COMMERCE-T2",
+      "COMMERCE-T3",
+      "COMMERCE-T4",
+      "RESTAURATION-T1",
+      "RESTAURATION-T2",
+      "RESTAURATION-T3",
+      "RESTAURATION-T5",
+      "BEAUTE-T1-ADAPTE",
+      "BEAUTE-T2",
+      "BEAUTE-COIFFEUR-T1",
+      "BEAUTE-COIFFEUR-T2",
+      "BEAUTE-COIFFEUR-T4",
+      "BEAUTE-COIFFEUSE-T1",
+      "BEAUTE-COIFFEUSE-T2",
+      "BEAUTE-COIFFEUSE-T4",
+      "BEAUTE-ESTHETICIENNE-T1",
+      "BEAUTE-ESTHETICIENNE-T2",
+      "BEAUTE-ESTHETICIENNE-T4"
+    ],
+    "live_supported_id_count": 19,
+    "target_reconciliation": {
+      "missing_live": [
+        "BEAUTE-T4-ADAPTE"
+      ],
+      "qualification": {
+        "id": "BEAUTE-T4-ADAPTE",
+        "checkpoint": "target/package mapping exists",
+        "live_catalogue": "generic package ID absent from SUPPORTED_IDS; three specialty aliases are present",
+        "qualification": "DOCUMENTED_RECONCILIATION_NOT_INVENTED"
+      },
+      "aliases": {
+        "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+        "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+        "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+        "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+        "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+      }
+    },
+    "beauty": {
+      "base_templates": [
+        "BEAUTE-T1-ADAPTE",
+        "BEAUTE-T2",
+        "BEAUTE-T4-ADAPTE"
+      ],
+      "specialty_aliases": [
+        "coiffeur",
+        "coiffeuse",
+        "estheticienne"
+      ],
+      "keys": [
+        "salon",
+        "ville",
+        "contact",
+        "prix"
+      ],
+      "required": [
+        "salon",
+        "ville",
+        "contact"
+      ],
+      "optional": [
+        "prix"
+      ],
+      "specialty_is_not_a_fifth_field": true
+    },
+    "commerce": {
+      "T3_prix": "Optional in actual package",
+      "T4_fin": "Optional; omit when blank"
+    },
+    "conditional_validation_note": "TemplateFormSpec.evaluateVisibility + TemplateJobAssembler.validateResponses + WebView bridge evaluator. Hidden fields hidden, disabled, not required and omitted. Visible optional remain optional."
+  },
+  "entitlements": {
+    "mode": "TEST_ONLY persistent local simulation",
+    "initial_free_credits": 3,
+    "creation_question_capture_preview_retry_cost": 0,
+    "debit": "First accepted Share OR Save for a distinct final videoId",
+    "idempotency_key": "videoId",
+    "operationId": "Attempt identifier only; not debit idempotency key",
+    "repeat_same_video": "Unlocked/free once",
+    "distinct_new_video": "May debit again",
+    "express": "6 operations / 24 simulated hours",
+    "pro": "30 days",
+    "boutique": {
+      "quota": "OPEN",
+      "reason": "No approved audited evidence; do not infer"
+    },
+    "no_entitlement": "Preserve same result/videoId/creationId and present access boundary",
+    "no_network_check_for_local_share_save": true,
+    "pass_expiration": {
+      "approved_fr": {
+        "title": "Bravo ! Tu as terminé ton pass.",
+        "subtitle": "Ne laisse pas les clients t'oublier. Garde ta place chaque jour.",
+        "buttons": [
+          "Suivant",
+          "Recommencer une vidéo gratuitement"
+        ]
+      },
+      "first_three_free_videos": "Keep original screen and original voice.",
+      "paid_pass_expired": "Distinct approved screen; never reuse free-three-video presentation.",
+      "voice_assets": [
+        {
+          "path": "VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-plus-forte.wav",
+          "sha256": "2ed6015b3ea6bdc33e29cf9f296a288e0ab36020e7f54ccd0cf8c4fe0a360c7a",
+          "language": "fr"
+        },
+        {
+          "path": "VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-en-validee.wav",
+          "sha256": "69aeed91421484f1ecfaca747ec040e71b0c761bdc3031b3425ef87ad746bcfb",
+          "language": "en"
+        }
+      ],
+      "next": "Suivant -> country -> offers",
+      "secondary": "Returns first to same preview of same video; no silent new creation or direct sector jump.",
+      "activation": "TEST_ONLY confirmation Continue returns to same preview.",
+      "cause": "FREE_CREDITS_EXHAUSTED and PAID_PASS_EXPIRED must be explicit distinct causes. Current no_credit status is ambiguous.",
+      "unknown": "Fail safely; never infer from labels or counters."
+    },
+    "implementation_observations": [
+      "LocalTestEntitlementStore persists state in app files and stores expiredPass separately.",
+      "MainActivity currently checks hasValidatedNetwork() in both requestVideoSaveForHost and requestVideoShareForHost, contradicting no_network_check_for_local_share_save.",
+      "LocalTestEntitlementStore.activatePass is candidate TEST_ONLY; no real payment provider is executed."
+    ]
+  },
+  "source_documents": [
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/09_PACKAGE_INVENTORY_11_ZIPS.json",
+      "blob_sha": "cdf431e546350cc16ef3e53de0231090e5c86510",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV018"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/10_TARGET_ID_RECONCILIATION.json",
+      "blob_sha": "8b9692976f262c275ef4bf150c4268b0d9c13551",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV019"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/11_FORM_VISIBILITY_CONTRACT.json",
+      "blob_sha": "776d0a4be343879d130823a07945eb5f7858e8a9",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV020"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/14_CREDITS_PASS_TEST_ONLY.json",
+      "blob_sha": "623e1d36f892c9da9ae25ddb9016a05c43e50633",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV021"
+    }
+  ]
+}

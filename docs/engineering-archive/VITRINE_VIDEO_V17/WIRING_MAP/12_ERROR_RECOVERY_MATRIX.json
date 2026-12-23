@@ -1,0 +1,2228 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_ERROR_RECOVERY_MATRIX",
+  "schema_version": "1.0.0",
+  "errors": [
+    {
+      "error_code": "PERMISSIONS_MISSING",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAMERA_PERMISSION_DENIED",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "MICROPHONE_PERMISSION_DENIED",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "NO_CAMERA_FOUND",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAMERA_INIT_FAILED",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAMERA_NOT_READY",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "INSUFFICIENT_STORAGE",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "RECORDING_INTERRUPTED",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "RECORDING_ENCODE_ERROR",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "INCOMPLETE_RECORDING",
+      "category": "camera",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_FILE_UNAVAILABLE",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_UNREADABLE",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_TOO_SHORT",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_DURATION_TOO_SHORT",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_SHA_FORMAT",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_SHA_MISMATCH",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CROSS_SESSION_CAPTURE_REJECTED",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CROSS_SESSION_FILE_OWNERSHIP_VIOLATION",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "CONSUMED_CAPTURE_HASH_REUSED",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "OUT_OF_ORDER_CAPTURE",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "PREVIOUS_SCENE_NOT_VALIDATED",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "SCENES_MISMATCH",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "SESSION_ALREADY_CLOSED",
+      "category": "capture_session",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "FORM_MISSING",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "FORM_EMPTY_QUESTIONS",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "FORM_SCHEMA_INVALID",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "FORM_SCHEMA_MISMATCH",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "FORM_VISIBILITY_UNKNOWN_KEY",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "MISSING_REQUIRED_RESPONSE",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "UNKNOWN_RESPONSE_KEY",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "RESPONSE_VALUE_NOT_TEXT",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "PACKAGE_ID_MISMATCH",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "MANIFEST_HASH_MISMATCH",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "ZIP_SLIP",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "UNSAFE_PATH",
+      "category": "form_package",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": false,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "error_code": "AUDIO_CATALOGUE_INVALID",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_LIBRARY_MISSING",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_PROFILE_MISSING",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_PROFILE_INVALID",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_NOT_APPROVED",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_TRACK_MISSING",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_TRACK_SHA_MISMATCH",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "AUDIO_DECODE",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "MUSIC_PCM_ALTERNATIVES_EXHAUSTED",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "MUSIC_ROTATION_POOL_BLOCKED",
+      "category": "audio",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042",
+        "EV043"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_MISSING",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "CAPTURE_NOT_VALIDATED",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "INCOMPLETE_SCENES",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "PREFLIGHT",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "RENDER_CANCELLED",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "EXPORT_EMPTY",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "MISSING_VIDEO_TRACK",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "MISSING_AUDIO_TRACK",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "AUDIO_FORMAT_MISMATCH",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "DIMENSION_MISMATCH",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "DURATION_MISMATCH",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "INVALID_VIDEO_STREAM",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "UNSUPPORTED_CAPABILITY",
+      "category": "render_export",
+      "origin": "Source-defined native or engine contract",
+      "message_fr": "À confirmer par ressource/copy mapping FR.",
+      "message_en": "To be confirmed by FR/EN copy mapping.",
+      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
+      "retry_allowed": true,
+      "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
+      "destination": "Existing caller/guide/result boundary; exact per-code screen mapping OPEN",
+      "logging": "Source exception/callback; exact structured log correlation OPEN",
+      "test_case": "Map to existing source tests where directly matched; no tests executed",
+      "evidence_refs": [
+        "EV026",
+        "EV039",
+        "EV040",
+        "EV041"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_1",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_2",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_3",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_4",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_5",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_6",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    },
+    {
+      "error_code": "HOST_PROTOCOL_7",
+      "category": "host_protocol",
+      "origin": "Bridge protocol",
+      "message_fr": "OPEN",
+      "message_en": "OPEN",
+      "preserved_state": "Current creation/video correlation must be retained",
+      "discarded_state": "Invalid envelope or mismatched payload is rejected",
+      "retry_allowed": true,
+      "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
+      "destination": "Ignore/reject or callback error as specified",
+      "logging": "OPEN",
+      "test_case": "13_TEST_TRACEABILITY_MATRIX.json",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV026"
+      ]
+    }
+  ],
+  "error_fields": [
+    "error_code",
+    "origin",
+    "trigger",
+    "message_fr",
+    "message_en",
+    "preserved_state",
+    "discarded_state",
+    "retry_allowed",
+    "retry_action",
+    "destination",
+    "logging",
+    "test_case",
+    "evidence_refs"
+  ],
+  "host_protocol_error_behavior": [
+    "invalid envelope ignored",
+    "wrong protocol version ignored",
+    "bad request/creation/video IDs rejected",
+    "mismatched duplicate rejected",
+    "terminal errors cached and replayable",
+    "render progress cannot decrease",
+    "ready requires absolute private media URI and valid videoId"
+  ],
+  "preservation_policy": {
+    "render_failure": "keep session/captures/responses for retry",
+    "payment_error_or_cancel": "must not imply activation; historical gap remains recorded where not routed",
+    "output_failure": "release/fail operation; no second debit",
+    "unknown_visibility_key": "throw fail-closed exception"
+  },
+  "proof": {
+    "code_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "error_paths_runtime": "UNVERIFIED"
+  },
+  "source_documents": [
+    {
+      "evidence_id": "EV026",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/16_ERROR_CONTRACT.json"
+    },
+    {
+      "evidence_id": "EV027",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/18_TESTS_AND_EVIDENCE.json"
+    },
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+    },
+    {
+      "evidence_id": "EV016",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt"
+    },
+    {
+      "evidence_id": "EV017",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+    },
+    {
+      "evidence_id": "EV037",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt"
+    },
+    {
+      "evidence_id": "EV038",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt"
+    },
+    {
+      "evidence_id": "EV039",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt"
+    },
+    {
+      "evidence_id": "EV040",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt"
+    },
+    {
+      "evidence_id": "EV041",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt"
+    },
+    {
+      "evidence_id": "EV042",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt"
+    },
+    {
+      "evidence_id": "EV043",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt"
+    },
+    {
+      "evidence_id": "EV044",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt"
+    },
+    {
+      "evidence_id": "EV045",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt"
+    }
+  ],
+  "mandated_error_scenarios": [
+    {
+      "scenario_id": "package_missing_or_corrupt",
+      "trigger": "Package loader/import fails; map to FORM_MISSING, FORM_SCHEMA_INVALID, MANIFEST_HASH_MISMATCH, ZIP_SLIP or UNSAFE_PATH when exact condition matches.",
+      "mapped_source_codes": [
+        "FORM_MISSING",
+        "FORM_SCHEMA_INVALID",
+        "MANIFEST_HASH_MISMATCH",
+        "ZIP_SLIP",
+        "UNSAFE_PATH"
+      ],
+      "preserved_state": "No active creation is replaced by an unverified package; preserve current draft metadata until target resolution succeeds.",
+      "discarded_state": "Only extracted temp files proven invalid may be removed; exact cleanup per exception OPEN.",
+      "retry_allowed": true,
+      "retry_action": "Retry package load after source/archive integrity is corrected; do not fabricate a package.",
+      "destination": "Target selection/format page; exact bilingual error destination OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV018",
+        "EV026",
+        "EV038"
+      ]
+    },
+    {
+      "scenario_id": "unknown_target",
+      "trigger": "Selected targetId is not supported or cannot resolve to a physical ZIP.",
+      "mapped_source_codes": [
+        "UNSUPPORTED_CAPABILITY",
+        "PACKAGE_ID_MISMATCH"
+      ],
+      "preserved_state": "Keep language and current route; do not change to a default target without user choice.",
+      "discarded_state": "No current target/package assignment should be committed.",
+      "retry_allowed": false,
+      "retry_action": "Return to target selection; founder must confirm supported target alias.",
+      "destination": "s-formats-* or explicit safe unsupported message; exact copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV018",
+        "EV019",
+        "EV026"
+      ]
+    },
+    {
+      "scenario_id": "invalid_required_answer",
+      "trigger": "One or more visible required answer fields are blank/invalid.",
+      "mapped_source_codes": [
+        "MISSING_REQUIRED_RESPONSE",
+        "RESPONSE_VALUE_NOT_TEXT",
+        "UNKNOWN_RESPONSE_KEY"
+      ],
+      "preserved_state": "Keep all valid answers and current target/creationId.",
+      "discarded_state": "Do not assemble an invalid render payload.",
+      "retry_allowed": true,
+      "retry_action": "Return to same questionnaire and focus first invalid visible field.",
+      "destination": "s-questions with existing DOM validation; complete native copy mapping OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV009",
+        "EV020",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "scenario_id": "hidden_field_in_payload",
+      "trigger": "A response includes a question hidden by current visibility conditions.",
+      "mapped_source_codes": [
+        "FORM_VISIBILITY_UNKNOWN_KEY",
+        "UNKNOWN_RESPONSE_KEY"
+      ],
+      "preserved_state": "Preserve visible answers and active session.",
+      "discarded_state": "Drop/reject hidden response; never include it in job payload.",
+      "retry_allowed": false,
+      "retry_action": "Fail closed; re-evaluate visibility and re-submit visible fields only.",
+      "destination": "s-questions, exact bilingual failure copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV020",
+        "EV037",
+        "EV038"
+      ]
+    },
+    {
+      "scenario_id": "camera_permission_denied",
+      "trigger": "Camera or microphone permission not granted.",
+      "mapped_source_codes": [
+        "PERMISSIONS_MISSING",
+        "CAMERA_PERMISSION_DENIED",
+        "MICROPHONE_PERMISSION_DENIED"
+      ],
+      "preserved_state": "Preserve creationId, answers and previously accepted S1-S4 takes.",
+      "discarded_state": "No current capture should be accepted.",
+      "retry_allowed": true,
+      "retry_action": "Show permission panel; user may grant or return to guide.",
+      "destination": "Native permission panel; source copy exists but full error mapping is OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "scenario_id": "camera_permission_permanently_denied",
+      "trigger": "Android no longer offers request rationale; user must go to app settings.",
+      "mapped_source_codes": [
+        "CAMERA_PERMISSION_DENIED",
+        "MICROPHONE_PERMISSION_DENIED"
+      ],
+      "preserved_state": "Preserve creationId, answers and accepted takes.",
+      "discarded_state": "No capture attempt is started.",
+      "retry_allowed": true,
+      "retry_action": "Open app settings; on resume re-check both permissions.",
+      "destination": "Native settings handoff/permission panel; runtime return not verified.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016"
+      ]
+    },
+    {
+      "scenario_id": "camera_unavailable",
+      "trigger": "No camera, camera init failure, camera not ready or interrupted device session.",
+      "mapped_source_codes": [
+        "NO_CAMERA_FOUND",
+        "CAMERA_INIT_FAILED",
+        "CAMERA_NOT_READY",
+        "RECORDING_INTERRUPTED"
+      ],
+      "preserved_state": "Preserve current session and accepted other scenes.",
+      "discarded_state": "Delete only corrupt/partial current capture when code explicitly does so.",
+      "retry_allowed": true,
+      "retry_action": "Retry CameraX bind or return to same scene guide.",
+      "destination": "Camera failure panel; exact error-to-copy coverage OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV026"
+      ]
+    },
+    {
+      "scenario_id": "capture_cancelled",
+      "trigger": "User cancels countdown/recording or capture is aborted.",
+      "mapped_source_codes": [
+        "RECORDING_INTERRUPTED"
+      ],
+      "preserved_state": "Preserve creationId, answers and previously accepted scenes.",
+      "discarded_state": "Delete the partial current take; it is not accepted.",
+      "retry_allowed": true,
+      "retry_action": "Return to the same scene guide; user may restart filming (Parle fort must reappear).",
+      "destination": "Camera ready/scene guide; explicit final FR/EN copy mapping OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV017"
+      ]
+    },
+    {
+      "scenario_id": "capture_wrong_session_or_corrupt",
+      "trigger": "Capture belongs to another creation/session, has bad hash or corrupt media.",
+      "mapped_source_codes": [
+        "CROSS_SESSION_CAPTURE_REJECTED",
+        "CROSS_SESSION_FILE_OWNERSHIP_VIOLATION",
+        "CAPTURE_SHA_MISMATCH",
+        "CAPTURE_UNREADABLE"
+      ],
+      "preserved_state": "Preserve current session answers and other validated captures.",
+      "discarded_state": "Reject offending capture; delete only if current code owns it and path is inside current session.",
+      "retry_allowed": true,
+      "retry_action": "Re-record only affected scene; never re-use another creation's capture.",
+      "destination": "Same scene guide/native error; bilingual exact code messages OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV017",
+        "EV026"
+      ]
+    },
+    {
+      "scenario_id": "missing_scene_take",
+      "trigger": "One or more S1-S4 videos missing when render requested.",
+      "mapped_source_codes": [
+        "CAPTURE_MISSING",
+        "INCOMPLETE_SCENES",
+        "CAPTURE_NOT_VALIDATED"
+      ],
+      "preserved_state": "Preserve creationId, answers and available accepted takes.",
+      "discarded_state": "Do not start Media3 render.",
+      "retry_allowed": true,
+      "retry_action": "Return to missing scene guide, collect valid take, then render.",
+      "destination": "s-capture; exact native callback destination OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV038",
+        "EV039"
+      ]
+    },
+    {
+      "scenario_id": "background_during_capture",
+      "trigger": "App loses foreground while a camera recording/countdown is active.",
+      "mapped_source_codes": [
+        "RECORDING_INTERRUPTED"
+      ],
+      "preserved_state": "Preserve all previously accepted takes and answers.",
+      "discarded_state": "Unfinalized/current take may be aborted/deleted; final disposition is source/runtime dependent.",
+      "retry_allowed": true,
+      "retry_action": "Return to same scene guide after foreground; do not auto-accept an interrupted take.",
+      "destination": "Native capture failure/guide; device test absent.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV017"
+      ]
+    },
+    {
+      "scenario_id": "process_death",
+      "trigger": "Process is killed during questionnaire/capture/review/render or Pass return.",
+      "mapped_source_codes": [],
+      "preserved_state": "Restore only validated checkpoint, creationId, answers and accepted takes; reject consumed hashes and cross-session files.",
+      "discarded_state": "Transient pending render/output operations may be cleared per checkpoint/entitlement rules; exact process-death state matrix OPEN.",
+      "retry_allowed": true,
+      "retry_action": "Cold start -> initialize and restore valid session; if no valid checkpoint, safe new draft without carrying old media.",
+      "destination": "Native initialization/restore; Android process death not executed.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV058"
+      ]
+    },
+    {
+      "scenario_id": "render_cancelled",
+      "trigger": "Rendering is cancelled by engine/user/lifecycle.",
+      "mapped_source_codes": [
+        "RENDER_CANCELLED"
+      ],
+      "preserved_state": "Preserve creationId, answers and all four accepted takes; preserve same reserved montage/music assignment for retry.",
+      "discarded_state": "Delete only render temporary work output; never discard accepted scene clips on render failure.",
+      "retry_allowed": true,
+      "retry_action": "Create a new requestId and retry on same creationId.",
+      "destination": "s-loading/render error surface; exact cancellation UI copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV039",
+        "EV040",
+        "EV017"
+      ]
+    },
+    {
+      "scenario_id": "render_failed",
+      "trigger": "Preflight or engine rejects montage/render request.",
+      "mapped_source_codes": [
+        "PREFLIGHT",
+        "CAPTURE_NOT_VALIDATED",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "preserved_state": "Preserve same creationId, responses, four takes and reservation.",
+      "discarded_state": "Failed render temp output may be swept; captures stay available.",
+      "retry_allowed": true,
+      "retry_action": "New requestId, same creationId and assignment; do not advance rotation.",
+      "destination": "s-loading error and retry; no device proof.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV017",
+        "EV039",
+        "EV040",
+        "EV044"
+      ]
+    },
+    {
+      "scenario_id": "music_materialization_failed",
+      "trigger": "Approved source is missing, licence fails, source hash mismatches or no eligible track.",
+      "mapped_source_codes": [
+        "AUDIO_LIBRARY_MISSING",
+        "AUDIO_TRACK_MISSING",
+        "AUDIO_TRACK_SHA_MISMATCH",
+        "AUDIO_NOT_APPROVED",
+        "MUSIC_ROTATION_POOL_BLOCKED"
+      ],
+      "preserved_state": "Preserve session/captures and reserved track where retry contract allows.",
+      "discarded_state": "Remove only failed source materialization/PCM from isolated attempt.",
+      "retry_allowed": true,
+      "retry_action": "Try an approved alternative of the same stableTrackId where policy allows; otherwise fail closed without rotating to unapproved music.",
+      "destination": "Render error; exact bilingual music failure copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV039",
+        "EV044"
+      ]
+    },
+    {
+      "scenario_id": "music_pcm_decode_failed",
+      "trigger": "Music file exists and passes SHA but PCM decoding/format verification fails.",
+      "mapped_source_codes": [
+        "AUDIO_DECODE",
+        "MUSIC_PCM_ALTERNATIVES_EXHAUSTED"
+      ],
+      "preserved_state": "Preserve same stableTrackId reservation and all capture/session state.",
+      "discarded_state": "Delete failed decoder PCM and isolated source attempt before next version according to current GlobalMusicCatalog flow.",
+      "retry_allowed": true,
+      "retry_action": "Try next source version of same stableTrackId; current code encloses materialize+decode in alternative loop (static only).",
+      "destination": "Render error only when alternatives exhausted; runtime audio decode not verified.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV023",
+        "EV036",
+        "EV042"
+      ]
+    },
+    {
+      "scenario_id": "voice_decode_failed",
+      "trigger": "Voiceover/guide/recap media cannot be loaded or decoded.",
+      "mapped_source_codes": [
+        "AUDIO_DECODE",
+        "AUDIO_LIBRARY_MISSING"
+      ],
+      "preserved_state": "Preserve creationId and session state.",
+      "discarded_state": "Do not substitute an unrelated voiceover or re-encode source without approval.",
+      "retry_allowed": true,
+      "retry_action": "Show audio error and allow replay/reload; whether render may proceed without voice is OPEN per package.",
+      "destination": "Page-local audio error; all bilingual copy/playback not fully verified.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV005",
+        "EV010",
+        "EV011",
+        "EV028",
+        "EV030",
+        "EV042"
+      ]
+    },
+    {
+      "scenario_id": "media3_encode_failed",
+      "trigger": "Media3 Transformer/export/codec fails.",
+      "mapped_source_codes": [
+        "UNSUPPORTED_CAPABILITY",
+        "EXPORT_EMPTY",
+        "MISSING_VIDEO_TRACK",
+        "MISSING_AUDIO_TRACK",
+        "AUDIO_FORMAT_MISMATCH"
+      ],
+      "preserved_state": "Preserve creationId, answers, S1-S4, reservation.",
+      "discarded_state": "Remove only temporary output/partial export; preserve accepted captures.",
+      "retry_allowed": true,
+      "retry_action": "Retry with new requestId and same assignment; do not change renderer.",
+      "destination": "s-loading/error; native progress exists; runtime encoder compatibility unverified.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV039",
+        "EV040",
+        "EV026"
+      ]
+    },
+    {
+      "scenario_id": "post_render_verification_failed",
+      "trigger": "Final MP4 misses expected dimensions, duration, tracks or integrity.",
+      "mapped_source_codes": [
+        "DIMENSION_MISMATCH",
+        "DURATION_MISMATCH",
+        "INVALID_VIDEO_STREAM",
+        "EXPORT_EMPTY",
+        "MISSING_AUDIO_TRACK",
+        "MISSING_VIDEO_TRACK"
+      ],
+      "preserved_state": "Preserve session and accepted takes for corrected retry.",
+      "discarded_state": "Do not publish final file, commit rotation, or claim result ready.",
+      "retry_allowed": true,
+      "retry_action": "Return render failure and retry same creation/assignment with new requestId.",
+      "destination": "s-loading error; exact error-specific screen copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV039",
+        "EV041",
+        "EV044"
+      ]
+    },
+    {
+      "scenario_id": "storage_failed",
+      "trigger": "Capture storage or permanent output destination cannot be created/written/read back.",
+      "mapped_source_codes": [
+        "INSUFFICIENT_STORAGE",
+        "CAPTURE_FILE_UNAVAILABLE"
+      ],
+      "preserved_state": "Preserve accepted session/captures and answers.",
+      "discarded_state": "Remove partial temporary capture/output where the path is owned by the operation.",
+      "retry_allowed": true,
+      "retry_action": "Free space/reselect document destination then retry same valid result.",
+      "destination": "Native camera panel or Save failure state; mapping by device/API OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV016",
+        "EV025"
+      ]
+    },
+    {
+      "scenario_id": "share_failed",
+      "trigger": "Share chooser/URI creation/host action fails.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve same videoId and final MP4; do not silently start a new creation.",
+      "discarded_state": "Release only failed pending output attempt according to debit rule; debit semantics offline/failure need founder decision.",
+      "retry_allowed": true,
+      "retry_action": "Retry Share for same videoId; duplicate/replayed request must be idempotent.",
+      "destination": "s-result action error; exact error copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV015",
+        "EV021",
+        "EV025",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "save_failed",
+      "trigger": "MediaStore/SAF URI creation, copy or read-back verification fails.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve same videoId and final MP4.",
+      "discarded_state": "Delete failed partially created MediaStore row/document when possible; debit policy needs decision.",
+      "retry_allowed": true,
+      "retry_action": "Retry Save to same final videoId; no second debit for an already-unlocked video.",
+      "destination": "s-result action error; exact error copy OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV015",
+        "EV025",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "offline",
+      "trigger": "Validated Internet capability is absent.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve same final MP4, videoId, creationId and entitlement state.",
+      "discarded_state": "No local media should be deleted.",
+      "retry_allowed": true,
+      "retry_action": "Local Save/Share should still complete according to mandate; current source rejects both operations when offline, an implementation contradiction.",
+      "destination": "Current s-no-network exists but Save/Share offline path incorrectly/possibly redirects to offline handling; exact user flow OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV021",
+        "EV025",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "free_credits_exhausted",
+      "trigger": "All three gift video credits have been consumed by accepted outputs.",
+      "mapped_source_codes": [],
+      "preserved_state": "Keep current preview/videoId/creationId/answers/captures for access decision.",
+      "discarded_state": "Do not create a new creation implicitly.",
+      "retry_allowed": true,
+      "retry_action": "Show first-time free-three-videos completion UI with original voice; then country/offers when Next is chosen.",
+      "destination": "s-abonnement current source matches free-three-videos presentation; paid expiry must not use it.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV005",
+        "EV021",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "paid_pass_expired",
+      "trigger": "A previously active paid Pass has reached expiry.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve same creationId, videoId, final media reference, answers, captures, language and return context.",
+      "discarded_state": "Do not clear the current result or debit again to view preview.",
+      "retry_allowed": true,
+      "retry_action": "Dedicated approved renewal page/audio; Next -> country -> offers; secondary -> same video preview. Current s-fin-abo page and voice mapping is not wired.",
+      "destination": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+      ],
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "EV005",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "EV013",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "EV021",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "EV028",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "EV045",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ]
+    },
+    {
+      "scenario_id": "unknown_entitlement_cause",
+      "trigger": "Entitlement state is contradictory/unknown or neither free credits nor paid Pass expiry can be established.",
+      "mapped_source_codes": [],
+      "preserved_state": "Keep same preview/videoId/creationId; preserve entitlements for diagnosis.",
+      "discarded_state": "Do not clear/reset credits or pass automatically.",
+      "retry_allowed": false,
+      "retry_action": "Fail closed and log state; founder decision needed before presenting a commercial offer.",
+      "destination": "Exact UI/copy destination OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV021",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "duplicate_share_save",
+      "trigger": "Same videoId receives repeated Share/Save intents, or requestId repeats with same/mismatched payload.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve single video entitlement per videoId and the same final file.",
+      "discarded_state": "No duplicate debit; mismatched request IDs/payloads rejected or replay cached.",
+      "retry_allowed": true,
+      "retry_action": "Reuse unlocked video, return cached terminal outcome, or show pending action; no second debit.",
+      "destination": "s-result action state and native idempotency; runtime flow not tested.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV015",
+        "EV045"
+      ]
+    },
+    {
+      "scenario_id": "missing_language_asset",
+      "trigger": "Requested FR or EN asset/voice is absent.",
+      "mapped_source_codes": [
+        "AUDIO_LIBRARY_MISSING"
+      ],
+      "preserved_state": "Preserve selected language and route/session.",
+      "discarded_state": "Do not silently substitute another language voice.",
+      "retry_allowed": true,
+      "retry_action": "Use an explicitly approved fallback only; otherwise show localized unavailable state and keep original asset untouched.",
+      "destination": "Page may default FR in some handlers; complete parity/fallback matrix OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV005",
+        "EV010",
+        "EV028",
+        "EV031"
+      ]
+    },
+    {
+      "scenario_id": "missing_audio",
+      "trigger": "Referenced guide/voice/music audio file is not present.",
+      "mapped_source_codes": [
+        "AUDIO_LIBRARY_MISSING",
+        "AUDIO_TRACK_MISSING"
+      ],
+      "preserved_state": "Preserve session and scene state.",
+      "discarded_state": "Do not synthesize or replace the requested source.",
+      "retry_allowed": true,
+      "retry_action": "Show audio error/reload; block montage when required audio dependency is mandatory.",
+      "destination": "Page-local playback error; exact requiredness per target OPEN.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV011",
+        "EV023",
+        "EV028",
+        "EV030"
+      ]
+    },
+    {
+      "scenario_id": "missing_scene_guide",
+      "trigger": "Scene guide page, scene video or FR/EN voice binding cannot be resolved.",
+      "mapped_source_codes": [],
+      "preserved_state": "Preserve scene index, template and session; no capture should begin without the guide.",
+      "discarded_state": "Do not skip guide or auto-open camera.",
+      "retry_allowed": true,
+      "retry_action": "Return to same scene guide after asset resolution; keep Parle fort before CameraX.",
+      "destination": "Guide media missing references not fully proven; screen unavailable branch exists.",
+      "message_fr": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_en": "OPEN unless exact source copy is cited in the control/screen matrix.",
+      "message_status": "COPY_NOT_EXHAUSTIVELY_VERIFIED",
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "evidence_refs": [
+        "EV011",
+        "EV030",
+        "EV034"
+      ]
+    }
+  ],
+  "mandated_error_scenario_count": 30,
+  "source_contract_error_count": 65,
+  "evidence_refs": [
+    "EV026",
+    "EV027",
+    "EV003",
+    "EV004",
+    "EV016",
+    "EV017",
+    "EV045"
+  ],
+  "note": "Generic per-code FR/EN copy values remain OPEN where no exact approved literal was found. Each mandate scenario is present; no error path is presented as device-verified."
+}

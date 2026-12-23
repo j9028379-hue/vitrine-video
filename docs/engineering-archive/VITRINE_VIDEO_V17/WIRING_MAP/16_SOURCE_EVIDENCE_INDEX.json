@@ -1,0 +1,467 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_SOURCE_EVIDENCE_INDEX",
+  "schema_version": "1.1.0",
+  "repository": "j9028379-hue/vitrine-video",
+  "product_branch": "arena/dd66abee-vitrine-video",
+  "live_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+  "evidence_status_vocabulary": [
+    "VERIFIED_SOURCE",
+    "VERIFIED_STATIC",
+    "VERIFIED_BROWSER_SIMULATION",
+    "VERIFIED_ANDROID_RUNTIME",
+    "FOUNDER_APPROVED_SPEC",
+    "HISTORICAL",
+    "INFERRED",
+    "OPEN",
+    "BLOCKED"
+  ],
+  "source_precedence": [
+    {
+      "rank": 1,
+      "source": "Updated official bilingual mockup ZIP and exact extracted members",
+      "purpose": "UI/copy/routes/FR-EN/audio/media; source checksum must be compared to SHA manifest."
+    },
+    {
+      "rank": 2,
+      "source": "Current Android/WebView/native source at live HEAD",
+      "purpose": "Implemented bridge/lifecycle/CameraX/Media3/storage/credits/output."
+    },
+    {
+      "rank": 3,
+      "source": "Founder-approved addenda and corrections",
+      "purpose": "Approved decisions; supersede only explicitly."
+    },
+    {
+      "rank": 4,
+      "source": "Engineering archive/package manifests/inventories/tests",
+      "purpose": "Architecture and static evidence; not runtime proof."
+    },
+    {
+      "rank": 5,
+      "source": "Historical conversations/reports",
+      "purpose": "Context only; mark HISTORICAL or INFERRED."
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV001",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/04_ROUTE_CATALOG_29.json",
+      "blob_sha": "94a77bc6450f7127275a307cb16a318b91f5ddd5",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV002",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
+      "blob_sha": "0073bb904051cd9ad6590ad94f35d0fc8d4442a6",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "blob_sha": "e1506eed740c69ff482f86d1487aa8dc9eeb1d93",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV004",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "blob_sha": "23b610abf4c21a77b7569c4eb15a6d966117efa5",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV005",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
+      "blob_sha": "23002f069386b8f11162e13569eeba8418217d12",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV006",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
+      "blob_sha": "dd3fd6d6b58e2e75e76b8946aebf90883085fd87",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV007",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/presentations/presentation.js",
+      "blob_sha": "4c440961f9fa745b79dbdb03a498ef1b9ddf8e89",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV008",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/formats/formats.js",
+      "blob_sha": "999ec61bc08df5f965292a495584eb9dda9ac790",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV009",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
+      "blob_sha": "46a6077f128728d1c66681560338d12770c6761c",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV010",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/avant-tournage.js",
+      "blob_sha": "c8441a7e8a8c4ccc413057c306a1151b5f0bc06a",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV011",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.js",
+      "blob_sha": "41310d3b10090e543697b5ec4f6aabdd46abfc63",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV012",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.js",
+      "blob_sha": "6007a97c44e9751c99738dae4f69fb5057518e45",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV013",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+      "blob_sha": "1d33856b9e4b73ca2c7421d6919540033a3adb58",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV014",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/pays/pays.js",
+      "blob_sha": "5d7e9a1742a5f6b48582e2fa399ae84c2ab06ab7",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV015",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+      "blob_sha": "1d744511d05e1278f7e25689b8af5766735a63b8",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV016",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV017",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "blob_sha": "0afd57e1f994936c35631859903106e39605341a",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV018",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/09_PACKAGE_INVENTORY_11_ZIPS.json",
+      "blob_sha": "cdf431e546350cc16ef3e53de0231090e5c86510",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV019",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/10_TARGET_ID_RECONCILIATION.json",
+      "blob_sha": "8b9692976f262c275ef4bf150c4268b0d9c13551",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV020",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/11_FORM_VISIBILITY_CONTRACT.json",
+      "blob_sha": "776d0a4be343879d130823a07945eb5f7858e8a9",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV021",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/14_CREDITS_PASS_TEST_ONLY.json",
+      "blob_sha": "623e1d36f892c9da9ae25ddb9016a05c43e50633",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV022",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/12_MONTAGE_PROFILES.json",
+      "blob_sha": "4b4dd1c27d7b1bd076c70d8820c2489ccaffc7c0",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV023",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/13_MUSIC_PCM_MIX.json",
+      "blob_sha": "eeca78a143d16182870dbfb30064db0fe6671cd8",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV024",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/07_SESSION_RESTORE.json",
+      "blob_sha": "5b5df97a40c576a022bc145f30bddf782c1ae4d7",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV025",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/15_OUTPUT_SAVE_SHARE.json",
+      "blob_sha": "9a4842af85641417617595c2584a7e709cfef2fc",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV026",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/16_ERROR_CONTRACT.json",
+      "blob_sha": "cc22d93fe735e5b88cf7b92fd0c23ef711fe4082",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV027",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/18_TESTS_AND_EVIDENCE.json",
+      "blob_sha": "94a00c67179a8adb3bf0baf00fed2f1103aa3671",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV028",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/07_AUDIO_ET_VOIX_OFF/AUDIO_INVENTORY.json",
+      "blob_sha": "6325eb36b9fb1b697838d895c1671a9e3b97ea80",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV029",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/09_VIDEOS_ET_ANIMATIONS/VIDEO_INVENTORY.json",
+      "blob_sha": "e24a7c4c4829bd3ea664725afca477a28c1cc264",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV030",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/10_GUIDES_DES_QUATRE_SCENES/GUIDES_INVENTORY.json",
+      "blob_sha": "69c44dc981f9e5037f755e251c63493256400fd1",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV031",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/12_FRANCAIS_ET_ANGLAIS/LANGUAGE_INVENTORY.json",
+      "blob_sha": "2c76e815afcc40170af1cc191d524310f607b449",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV032",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/00_MANIFESTE/FINAL_MANIFEST.json",
+      "blob_sha": "22d57d8b71a15d873aa443571632287b8c9e864b",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV033",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/00_MANIFESTE/SHA256SUMS.txt",
+      "blob_sha": "c11aa4d67eb0c38a83f19d0e072bf610bfc71a37",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV034",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/resource-inventory.json",
+      "blob_sha": "883028886523370ba40bcdf2b3e17f6cd572b624",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV035",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/inspection/audio-inventory.json",
+      "blob_sha": "e021da7a81a18942d7dc67d4216d4dea13364e5d",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV036",
+      "path": "vitrine-video-app/src/main/assets/music/global-catalog.json",
+      "blob_sha": "766d6ca0875fda0c589dcebc8e6e428f1aee12cc",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV037",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "blob_sha": "70c745e79aa12f972cbd79f2f4eb8f28e692927a",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV038",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+      "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV039",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "blob_sha": "e636bc8e703d3a37de3c0168f0249150df4bc571",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV040",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "blob_sha": "a53da98a9220772a37a5dac0b36e6ba8bb9dc9c3",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV041",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV042",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "blob_sha": "cbaf6b72a2461e9f8eeb3ef129e716f62438af4f",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV043",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "blob_sha": "18762cbc203196f5fe30ba7a2172806399933768",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV044",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+      "blob_sha": "356c29ead9806074bbe3e50cc6d29051ba08d2b8",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV045",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "blob_sha": "e6ef67d0e9c6f49bb9cea21a23a4f4d1377d3b63",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV046",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/style.css",
+      "blob_sha": "1b907ef663cd00494a22fc10b599cd82b4042ae3",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV047",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+      "blob_sha": "4130848084af618b8672add0176db51cfbe9d4a6",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV048",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+      "blob_sha": "acd3d4a637cd60d2d2959fb679f40b59369238bb",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV049",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.css",
+      "blob_sha": "57f3bdc8e3b2758c74aa43925b3858c140ba6e32",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV050",
+      "path": ".github/workflows/_android-ci.yml",
+      "blob_sha": "25e39e5a949804b845c6016e7cf00f77290ae88a",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV051",
+      "path": ".github/workflows/lot17-android-ci.yml",
+      "blob_sha": "db91e44f24648d6f0d883b1d381e3b1d54b00c8c",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV052",
+      "path": ".github/workflows/mission-b-v17-preflight.yml",
+      "blob_sha": "caf241832bdd985d3e0109e17645f5f62fee68a6",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV053",
+      "path": ".github/workflows/vitrine-ci.yml",
+      "blob_sha": "5daa6c113864f813f05808a7333d95ea5b33667e",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV054",
+      "path": ".github/workflows/beauty-t2-release.yml",
+      "blob_sha": "dfc59be39dc025af0ba73dabf44ea65d3c472859",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV055",
+      "path": ".github/workflows/lot17-candidate-release.yml",
+      "blob_sha": "6fc8cf86c5a6f232a536ca33599b55f7fc3435a7",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV056",
+      "path": ".github/workflows/v17-phase1-drive-export.yml",
+      "blob_sha": "9aabe0c8ae79810d21dd18cd3108ddec05c4119d",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV057",
+      "path": ".github/workflows/v5-lot17-phase1.yml",
+      "blob_sha": "c9747691d9f240fbfe802925c6f5ce09cbf20f38",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV058",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt",
+      "blob_sha": "d20038d45618f42b4c2dc0dc7ce89c76fc36d181",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV059",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/preview.js",
+      "blob_sha": "94464cdde4d0de164610cd8071937efd5c6b903d",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    }
+  ],
+  "limitations": [
+    "GitHub API tree provides branch contents; it does not expose an uncommitted local working-tree status. No clean local working tree is claimed.",
+    "The updated official mockup ZIP SHA appears in SHA256SUMS and matches the mandate, but the binary ZIP was not independently downloaded and re-hashed in this session.",
+    "No APK build, product test, browser simulation, emulator, Android device, audio listening or media playback was run.",
+    "Blob SHA values identify files at the stated product ref; archive SHA-256 values identify archive file bytes and are not interchangeable with Git blob SHA.",
+    "Per-screen evidence references were corrected to the matching page script where a live binding is shown; selector-only legacy controls remain OPEN. `preview.js` is indexed as EV059."
+  ]
+}

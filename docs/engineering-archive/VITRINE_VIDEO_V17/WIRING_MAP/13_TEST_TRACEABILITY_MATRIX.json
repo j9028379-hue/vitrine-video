@@ -1,0 +1,926 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_TEST_TRACEABILITY_MATRIX",
+  "schema_version": "1.0.0",
+  "source_inventory": {
+    "static_contract_scripts": [
+      "tools/test_v17_phase1.js",
+      "tools/test_v17_phase2.js",
+      "tools/test_v17_remediation_contract.js",
+      "tools/test_v17_visibility_contract.js"
+    ],
+    "jvm_test_files": [
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationMetadataAndSemanticMapperTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt",
+      "vitrine-render-engine/src/test/resources/beauty-t2/official-plan.json",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT2AppFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT3AppFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT5AppFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T2AppFlowTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T4ResponseContractTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt"
+    ],
+    "instrumentation_test_files": [
+      "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+      "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineRestaurationT3InstrumentedTest.kt",
+      "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+      "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/BeautyScreensInstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/IntegratedAppInstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/ShippedTemplatesInstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10CheckpointStartupOrderInstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10SpokenAudioPlaybackInstrumentedTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt"
+    ],
+    "static_contract_count": 4,
+    "jvm_test_file_count": 66,
+    "instrumentation_test_file_count": 10,
+    "tests_are_present_not_run": true
+  },
+  "required_layers": [
+    {
+      "layer": "JSON/schema",
+      "coverage": "PARTIAL_SOURCE_PRESENT",
+      "test_refs": [
+        "tools/test_v17_phase1.js",
+        "tools/test_v17_phase2.js",
+        "tools/test_v17_remediation_contract.js",
+        "tools/test_v17_visibility_contract.js"
+      ],
+      "missing": "This mapping's own schemas and validator must be executed offline."
+    },
+    {
+      "layer": "static source",
+      "coverage": "PARTIAL_SOURCE_PRESENT",
+      "test_refs": [
+        "tools/test_v17_phase1.js",
+        "tools/test_v17_phase2.js",
+        "tools/test_v17_remediation_contract.js",
+        "tools/test_v17_visibility_contract.js"
+      ]
+    },
+    {
+      "layer": "JS unit/integration",
+      "coverage": "OPEN",
+      "test_refs": [],
+      "missing": "No JS test execution in this mapping."
+    },
+    {
+      "layer": "Android JVM",
+      "coverage": "SOURCE_FILES_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationMetadataAndSemanticMapperTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt",
+        "vitrine-render-engine/src/test/resources/beauty-t2/official-plan.json",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT2AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT3AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT5AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T2AppFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T4ResponseContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt"
+      ]
+    },
+    {
+      "layer": "Gradle build",
+      "coverage": "NOT_RUN_BY_MANDATE",
+      "test_refs": []
+    },
+    {
+      "layer": "WebView",
+      "coverage": "OPEN",
+      "test_refs": []
+    },
+    {
+      "layer": "CameraX device",
+      "coverage": "INSTRUMENTATION_SOURCE_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt"
+      ]
+    },
+    {
+      "layer": "Media3 render",
+      "coverage": "SOURCE_TESTS_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt"
+      ]
+    },
+    {
+      "layer": "audio quality",
+      "coverage": "SOURCE_TESTS_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt"
+      ]
+    },
+    {
+      "layer": "storage lifecycle",
+      "coverage": "SOURCE_TESTS_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt"
+      ]
+    },
+    {
+      "layer": "Share/Save",
+      "coverage": "SOURCE_TESTS_PRESENT_NOT_RUN",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+      ]
+    },
+    {
+      "layer": "FR/EN end-to-end",
+      "coverage": "OPEN",
+      "test_refs": []
+    }
+  ],
+  "traceability": [
+    {
+      "requirement": "Four scenes S1-S4 and session isolation",
+      "tests": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
+      ],
+      "missing_runtime": "Device sequence + process death"
+    },
+    {
+      "requirement": "Conditional forms / required optional hidden payload",
+      "tests": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T4ResponseContractTest.kt"
+      ],
+      "missing_runtime": "Full 11 package x language form parity"
+    },
+    {
+      "requirement": "Montage 12 distinct effective fingerprints",
+      "tests": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt"
+      ],
+      "missing_runtime": "20 targets x 12 generated MP4 outputs"
+    },
+    {
+      "requirement": "30 track rotation and 31 audio variants PCM decode",
+      "tests": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt"
+      ],
+      "missing_runtime": "All pool asset decode/listening Android"
+    },
+    {
+      "requirement": "Credits/pass and videoId idempotency",
+      "tests": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+      ],
+      "missing_runtime": "End-to-end expiration screen and network-free Save/Share"
+    },
+    {
+      "requirement": "Media3 and MP4 post verifier",
+      "tests": [
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt"
+      ],
+      "missing_runtime": "Full 20 target native render matrix"
+    },
+    {
+      "requirement": "FR/EN voiceover and guide audio",
+      "tests": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt"
+      ],
+      "missing_runtime": "Human listening/actual phone playback all 144 audio items"
+    }
+  ],
+  "execution": {
+    "performed": false,
+    "reason": "Mapping-only mandate forbids product tests/builds/device tests.",
+    "commands_to_run_later": [
+      "python3 tools/test_v17_phase1.js",
+      "python3 tools/test_v17_phase2.js",
+      "./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testDebugUnitTest --no-daemon --stacktrace",
+      "./gradlew :vitrine-video-app:connectedDebugAndroidTest --no-daemon --stacktrace"
+    ],
+    "note": "Commands/prerequisites only; they were not run."
+  },
+  "source_documents": [
+    {
+      "evidence_id": "EV027",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV016",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV017",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV037",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV038",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV039",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV040",
+      "role": "Source test or native implementation reference"
+    },
+    {
+      "evidence_id": "EV045",
+      "role": "Source test or native implementation reference"
+    }
+  ],
+  "screen_to_test": [
+    {
+      "screen_id": "s-abo-choix",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-abonnement",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-active-express",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-active-pro",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-capture",
+      "test_ids": [
+        "TEST-BEAUTYCAPTUREFLOWTEST",
+        "TEST-GUIDEDCAPTURECONTRACTTEST",
+        "TEST-V5LOT17PHASE1INSTRUMENTEDTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-echec",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-film-intro",
+      "test_ids": [
+        "TEST-GUIDEDCAPTURECONTRACTTEST",
+        "TEST-V5LOT17PHASE1INSTRUMENTEDTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-fin-abo",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+    },
+    {
+      "screen_id": "s-formats-beaute",
+      "test_ids": [
+        "TEST-BEAUTYCAPTUREFLOWTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-formats-commerce",
+      "test_ids": [
+        "TEST-COMMERCEFORMATSELECTIONTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-formats-resto",
+      "test_ids": [
+        "TEST-RESTAURATIONT1APPFLOWTEST",
+        "TEST-RESTAURATIONT2APPFLOWTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT2AppFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-guide-intro",
+      "test_ids": [
+        "TEST-GUIDEDCAPTURECONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-intro",
+      "test_ids": [
+        "TEST-APPINTEGRATIONCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-lang",
+      "test_ids": [
+        "TEST-APPINTEGRATIONCONTRACTTEST",
+        "TEST-V10ANDROIDBINDINGCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-loading",
+      "test_ids": [
+        "TEST-VITRINEENGINEINSTRUMENTEDTEST",
+        "TEST-APPINTEGRATIONCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-montre",
+      "test_ids": [
+        "TEST-APPINTEGRATIONCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-no-network",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+    },
+    {
+      "screen_id": "s-payer",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTOREACCEPTANCETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-pays",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+    },
+    {
+      "screen_id": "s-presentation-beaute",
+      "test_ids": [
+        "TEST-BEAUTYCAPTUREFLOWTEST",
+        "TEST-BEAUTYSCREENSINSTRUMENTEDTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/BeautyScreensInstrumentedTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-presentation-commerce",
+      "test_ids": [
+        "TEST-APPINTEGRATIONCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-presentation-resto",
+      "test_ids": [
+        "TEST-APPINTEGRATIONCONTRACTTEST",
+        "TEST-RESTAURATIONT1APPFLOWTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-questions",
+      "test_ids": [
+        "TEST-TEMPLATEFORMANDJOBTEST",
+        "TEST-T3ANDROIDEVALUATORTRACETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-result",
+      "test_ids": [
+        "TEST-LOCALTESTENTITLEMENTSTOREACCEPTANCETEST",
+        "TEST-LATESTPRIVATEVIDEOSTORETEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-result-express",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+    },
+    {
+      "screen_id": "s-result-pro",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+    },
+    {
+      "screen_id": "s-sector",
+      "test_ids": [
+        "TEST-COMMERCEFORMATSELECTIONTEST",
+        "TEST-APPINTEGRATIONCONTRACTTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        },
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-specialty",
+      "test_ids": [
+        "TEST-BEAUTYCAPTUREFLOWTEST"
+      ],
+      "test_refs": [
+        {
+          "path": "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED"
+        }
+      ],
+      "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
+    },
+    {
+      "screen_id": "s-splash",
+      "test_ids": [],
+      "test_refs": [],
+      "coverage_status": "OPEN_BOOT_ALIAS_NO_DIRECT_TEST"
+    }
+  ],
+  "edge_to_test": [
+    {
+      "edge_kind": "WebView page navigation",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt"
+      ],
+      "status": "PARTIAL_STATIC; individual 71 catalogue edges not all independently asserted"
+    },
+    {
+      "edge_kind": "Android system/gesture Back",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt"
+      ],
+      "status": "PARTIAL_STATIC; device gesture/back navigation OPEN"
+    },
+    {
+      "edge_kind": "Camera permission/capture/review/retake/accept/cancel",
+      "test_refs": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt"
+      ],
+      "status": "SOURCE_PRESENT_NOT_EXECUTED; exact full S1-S4 device path OPEN"
+    },
+    {
+      "edge_kind": "render success/failure/retry",
+      "test_refs": [
+        "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+        "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt"
+      ],
+      "status": "SOURCE_PRESENT_NOT_EXECUTED"
+    },
+    {
+      "edge_kind": "TEST_ONLY payment/pass return",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt"
+      ],
+      "status": "ENTITLEMENT UNIT COVERAGE PRESENT; route/return UI test OPEN"
+    },
+    {
+      "edge_kind": "Paid Pass expiry vs free three credit exhaustion",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+      ],
+      "status": "EXPIRY SCREEN/VOICE ROUTE TEST MISSING"
+    },
+    {
+      "edge_kind": "Share/Save offline/idempotency",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt"
+      ],
+      "status": "UNIT SOURCE PRESENT; offline Android host path unverified and source contradiction open"
+    },
+    {
+      "edge_kind": "forbidden transitions",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt",
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt"
+      ],
+      "status": "PARTIAL; complete eight-edge negative test matrix OPEN"
+    }
+  ],
+  "asset_playback_coverage": {
+    "archive_audio_assets": 144,
+    "scene_guide_audio_assets": 96,
+    "voiceover_audio_assets": 48,
+    "archive_video_assets": 98,
+    "guide_combinations": 136,
+    "available_test_refs": [
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+      "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10SpokenAudioPlaybackInstrumentedTest.kt"
+    ],
+    "status": "SOURCE_TESTS_PRESENT_NOT_EXECUTED; NO_144_ASSET_PLAYBACK_MATRIX_EXECUTED",
+    "missing": "Exact asset-by-asset FR/EN media-loaded/decode/human-listening/device playback coverage."
+  },
+  "fr_en_parity": {
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "source_asset_pairs": "LANGUAGE_INVENTORY reports 72 FR/default and 72 EN canonical audio path entries.",
+    "tests": [
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt",
+      "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10SpokenAudioPlaybackInstrumentedTest.kt",
+      "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt"
+    ],
+    "status": "SOURCE_PRESENT_NOT_EXECUTED; FULL SCREEN COPY/AUDIO/ROUTE PARITY NOT PROVEN"
+  },
+  "forbidden_transition_negative_tests": [
+    {
+      "edge": "Paid Pass expiration -> free three-video completion",
+      "status": "MISSING_DIRECT_NEGATIVE_TEST"
+    },
+    {
+      "edge": "CameraX without Parle fort",
+      "status": "MISSING_NATIVE_GUARD_TEST"
+    },
+    {
+      "edge": "Render failure -> new creation/lost takes",
+      "status": "Session preservation test source present; end-to-end negative test OPEN"
+    },
+    {
+      "edge": "Pass return -> different videoId/creationId",
+      "status": "Entitlement store tests present; UI return test OPEN"
+    },
+    {
+      "edge": "Paid Pass secondary -> sector/new creation",
+      "status": "MISSING_DIRECT_NEGATIVE_TEST"
+    },
+    {
+      "edge": "Hidden conditional field -> payload",
+      "status": "Form test source present; complete conditional combinations OPEN"
+    },
+    {
+      "edge": "New target -> inherited answers/takes/rotation",
+      "status": "Session/rotation tests source present; cross-target end-to-end OPEN"
+    },
+    {
+      "edge": "Duplicate Share/Save -> second debit",
+      "status": "Entitlement acceptance source tests present; offline failure case OPEN"
+    }
+  ],
+  "rotation_idempotency": {
+    "montage": "UniversalMontageCreativeFingerprintTest, RotationPolicyEngineTest and TrackRotationIsolationTest source files present; no 20×12 generation run.",
+    "music": "MusicAlternativeSelectorTest and SharedMusicCycleTest source files present; 30 tracks/31 versions were statically counted; no full cycle run.",
+    "output": "LocalTestEntitlementStoreAcceptanceTest source present; distinct videoId/operationId/offline semantics still need end-to-end verification.",
+    "status": "SOURCE_PRESENT_NOT_EXECUTED"
+  },
+  "execution_summary": {
+    "performed": false,
+    "static_script_count": 4,
+    "jvm_test_file_count": 66,
+    "instrumentation_test_file_count": 10,
+    "reason": "MAPPING_ONLY mandate explicitly prohibits product tests, Gradle, builds, APK/AAB and device tests."
+  },
+  "runtime_state_to_test": [
+    {
+      "state_id": "s-review",
+      "status": "SOURCE_PRESENT_NOT_EXECUTED",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt"
+      ]
+    },
+    {
+      "state_id": "s-expire",
+      "status": "OPEN_NO_DEDICATED_EXPIRY_UI_TEST",
+      "test_refs": [
+        "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
+      ]
+    }
+  ],
+  "evidence_note": "The screen_to_test array mirrors the 29 catalogue IDs exactly; additional runtime states are listed separately."
+}

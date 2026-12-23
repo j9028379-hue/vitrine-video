@@ -1,0 +1,89 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_STATE_SESSION_PERSISTENCE_LIFECYCLE",
+  "schema_version": "1.0.0",
+  "identity": {
+    "creation_id": "UUID v4; isolation principale",
+    "request_id": "corrélation d’une action",
+    "operation_id": "débit/save/share; distinct de requestId",
+    "video_id": "identité stable de la capture/sortie"
+  },
+  "lifecycle_states": [
+    "DRAFT",
+    "RECORDING",
+    "READY_FOR_RENDER",
+    "RENDERING",
+    "FAILED_PRESERVED",
+    "COMPLETED_CLEANED"
+  ],
+  "directories": {
+    "session_temp": "filesDir/sessions_tmp/<creation_id>/captures/",
+    "checkpoints": "filesDir/checkpoints/",
+    "private_exports": "filesDir/vitrine_exports/<creation_id>/",
+    "mediastore_output": "Movies/VitrineVideo/"
+  },
+  "restore_rules": [
+    "version protocol = 1",
+    "creationId UUID valide",
+    "captures natifs dans l’ordre 1..4",
+    "videoId et videoUri validés",
+    "URI content/http/blob uniquement selon absoluteMediaUri",
+    "écran dans RESTORABLE_SCREENS",
+    "résultat prêt seulement avec renderStatus=ready + videoId + videoUrl",
+    "review revient au guide/capture plutôt qu’à un lecteur actif"
+  ],
+  "preservation": {
+    "failed_render": "réponses, creationId et prises conservés pour retry",
+    "completed_session": "les captures temporaires de la session clôturée sont nettoyées; MP4 permanent conservé",
+    "start_over": "efface le pointeur de dernier résultat mais ne promet pas la suppression du MP4 privé"
+  },
+  "ui_checkpoint": {
+    "file": "v10_ui_checkpoint.properties",
+    "max_state_json_chars": 32768,
+    "allowed_screen_pattern": "s-[a-z0-9-]{1,56}",
+    "writes_enabled_after_restore": true
+  },
+  "code_symbols": [
+    "SessionLifecycleManager.initialize",
+    "selectTemplate",
+    "updateResponses",
+    "onGuideVisited",
+    "onSceneRecordingCompleted",
+    "acceptScene",
+    "retakeScene",
+    "buildVerifiedRenderInputs",
+    "onRenderFailed",
+    "onRenderSucceededAndVerified",
+    "startNewBlankSession",
+    "persistActiveCheckpoint",
+    "tryRestoreUnfinishedCheckpoint",
+    "V10UiCheckpointStore.recordState"
+  ],
+  "proof": {
+    "source_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+    "process_death": "UNVERIFIED",
+    "cold_start_device": "UNVERIFIED",
+    "Android_restore_runtime": "UNVERIFIED"
+  },
+  "source_documents": [
+    {
+      "evidence_id": "EV017",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "role": "session creation/restore/preservation"
+    },
+    {
+      "evidence_id": "EV024",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/07_SESSION_RESTORE.json",
+      "role": "session restore contract and checkpoint design"
+    },
+    {
+      "evidence_id": "EV058",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt",
+      "role": "durable per-creation UI checkpoint"
+    },
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "role": "WebView callbacks and restore host"
+    }
+  ]
+}

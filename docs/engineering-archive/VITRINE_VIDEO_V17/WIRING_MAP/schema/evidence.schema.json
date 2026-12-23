@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": [
+    "evidence_id",
+    "path",
+    "blob_sha",
+    "ref",
+    "proof"
+  ],
+  "properties": {
+    "evidence_id": {
+      "$ref": "#/$defs/evidenceRef"
+    },
+    "path": {
+      "type": "string"
+    },
+    "blob_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "ref": {
+      "type": "string"
+    },
+    "proof": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrine-video.invalid/schemas/evidence.schema.json",
+  "title": "Vitrine V1.7 Evidence record"
+}

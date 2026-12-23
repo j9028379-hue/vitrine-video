@@ -1,0 +1,3220 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_CONTROL_EVENT_BRIDGE_MATRIX",
+  "schema_version": "1.1.0",
+  "total_controls": 156,
+  "controls": [
+    {
+      "control_id": "s-lang::.lang-card[data-lang=fr]",
+      "selector": ".lang-card[data-lang=fr]",
+      "component_kind": "language_selection",
+      "event": "vitrine:etapes-action",
+      "action": "language(selected from data-lang)",
+      "payload_schema": "{screen,action,language,selected}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-lang-_lang-card_data-lang_fr_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-lang::.lang-card[data-lang=en]",
+      "selector": ".lang-card[data-lang=en]",
+      "component_kind": "language_selection",
+      "event": "vitrine:etapes-action",
+      "action": "language(selected from data-lang)",
+      "payload_schema": "{screen,action,language,selected}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-lang-_lang-card_data-lang_en_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-lang::#lang-next",
+      "selector": "#lang-next",
+      "component_kind": "navigation",
+      "event": "vitrine:etapes-action",
+      "action": "next",
+      "payload_schema": "{screen,action,language,selected}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-lang-_lang-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#intro-back",
+      "selector": "#intro-back",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "back",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_intro-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-hot-audio",
+      "selector": "#pres-hot-audio",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-hot-audio",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-track",
+      "selector": "#pres-track",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-toggle",
+      "selector": "#pres-toggle",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-back",
+      "selector": "#pres-back",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-seek",
+      "selector": "#pres-seek",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#pres-fwd",
+      "selector": "#pres-fwd",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_pres-fwd",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-intro::#intro-next",
+      "selector": "#intro-next",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "next",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-intro-_intro-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-sector::#sector-back",
+      "selector": "#sector-back",
+      "component_kind": "navigation",
+      "event": "vitrine:parcours-action",
+      "action": "back",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-sector-_sector-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-sector::[data-sec=commerce]",
+      "selector": "[data-sec=commerce]",
+      "component_kind": "sector selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-sector-_data-sec_commerce_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-sector::[data-sec=beaute]",
+      "selector": "[data-sec=beaute]",
+      "component_kind": "sector selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-sector-_data-sec_beaute_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-sector::[data-sec=resto]",
+      "selector": "[data-sec=resto]",
+      "component_kind": "sector selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-sector-_data-sec_resto_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-back",
+      "selector": "#com-back",
+      "component_kind": "navigation",
+      "event": "vitrine:presentation-action",
+      "action": "back",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::emit",
+      "bridge_event_or_method": "vitrine:presentation-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-pres-hot",
+      "selector": "#com-pres-hot",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-pres-hot",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-track",
+      "selector": "#com-track",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-toggle",
+      "selector": "#com-toggle",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-back10",
+      "selector": "#com-back10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-back10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-seek",
+      "selector": "#com-seek",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-fwd10",
+      "selector": "#com-fwd10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-fwd10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-commerce::#com-next",
+      "selector": "#com-next",
+      "component_kind": "navigation",
+      "event": "vitrine:presentation-action",
+      "action": "next",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::emit",
+      "bridge_event_or_method": "vitrine:presentation-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-commerce-_com-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-commerce::#com-formats-back",
+      "selector": "#com-formats-back",
+      "component_kind": "navigation",
+      "event": "vitrine:formats-action",
+      "action": "back",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-commerce-_com-formats-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-commerce::[data-format=t1]",
+      "selector": "[data-format=t1]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-commerce-_data-format_t1_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-commerce::[data-format=t2]",
+      "selector": "[data-format=t2]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-commerce-_data-format_t2_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-commerce::[data-format=t3]",
+      "selector": "[data-format=t3]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-commerce-_data-format_t3_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-commerce::[data-format=t4]",
+      "selector": "[data-format=t4]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-commerce-_data-format_t4_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-back",
+      "selector": "#resto-back",
+      "component_kind": "navigation",
+      "event": "vitrine:presentation-action",
+      "action": "back",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::emit",
+      "bridge_event_or_method": "vitrine:presentation-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-pres-hot",
+      "selector": "#resto-pres-hot",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-pres-hot",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-track",
+      "selector": "#resto-track",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-toggle",
+      "selector": "#resto-toggle",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-back10",
+      "selector": "#resto-back10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-back10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-seek",
+      "selector": "#resto-seek",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-fwd10",
+      "selector": "#resto-fwd10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-fwd10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-resto::#resto-next",
+      "selector": "#resto-next",
+      "component_kind": "navigation",
+      "event": "vitrine:presentation-action",
+      "action": "next",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::emit",
+      "bridge_event_or_method": "vitrine:presentation-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-resto-_resto-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-resto::#resto-formats-back",
+      "selector": "#resto-formats-back",
+      "component_kind": "navigation",
+      "event": "vitrine:formats-action",
+      "action": "back",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-resto-_resto-formats-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-resto::[data-format=r1]",
+      "selector": "[data-format=r1]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-resto-_data-format_r1_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-resto::[data-format=r2]",
+      "selector": "[data-format=r2]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-resto-_data-format_r2_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-resto::[data-format=r3]",
+      "selector": "[data-format=r3]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-resto-_data-format_r3_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-resto::[data-format=r4]",
+      "selector": "[data-format=r4]",
+      "component_kind": "template format choice",
+      "event": "vitrine:formats-action",
+      "action": "select(format from attribute)",
+      "payload_schema": "{action,sector,format,language}",
+      "handler": "formats.js::emit",
+      "bridge_event_or_method": "vitrine:formats-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-resto-_data-format_r4_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-specialty::#specialty-back",
+      "selector": "#specialty-back",
+      "component_kind": "navigation",
+      "event": "vitrine:parcours-action",
+      "action": "back",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-specialty-_specialty-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-specialty::[data-specialty=coiffeur]",
+      "selector": "[data-specialty=coiffeur]",
+      "component_kind": "specialty selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-specialty-_data-specialty_coiffeur_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-specialty::[data-specialty=coiffeuse]",
+      "selector": "[data-specialty=coiffeuse]",
+      "component_kind": "specialty selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-specialty-_data-specialty_coiffeuse_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-specialty::[data-specialty=estheticienne]",
+      "selector": "[data-specialty=estheticienne]",
+      "component_kind": "specialty selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-specialty-_data-specialty_estheticienne_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-pres-back",
+      "selector": "#beaute-pres-back",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-pres-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-pres-hot",
+      "selector": "#beaute-pres-hot",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-pres-hot",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-pres-track",
+      "selector": "#beaute-pres-track",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-pres-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-toggle",
+      "selector": "#beaute-toggle",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-back10",
+      "selector": "#beaute-back10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-back10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-seek",
+      "selector": "#beaute-seek",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-fwd10",
+      "selector": "#beaute-fwd10",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-fwd10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-presentation-beaute::#beaute-pres-next",
+      "selector": "#beaute-pres-next",
+      "component_kind": "voice-over player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{screen,action}",
+      "handler": "presentation.js::audio event listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-presentation-beaute-_beaute-pres-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-beaute::#beaute-fmt-back",
+      "selector": "#beaute-fmt-back",
+      "component_kind": "navigation",
+      "event": "vitrine:parcours-action",
+      "action": "back",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-beaute-_beaute-fmt-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-beaute::[data-format=b1]",
+      "selector": "[data-format=b1]",
+      "component_kind": "beauty format selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-beaute-_data-format_b1_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-beaute::[data-format=b2]",
+      "selector": "[data-format=b2]",
+      "component_kind": "beauty format selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-beaute-_data-format_b2_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-beaute::[data-format=b4]",
+      "selector": "[data-format=b4]",
+      "component_kind": "beauty format selection",
+      "event": "vitrine:parcours-action",
+      "action": "select",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-beaute-_data-format_b4_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-formats-beaute::[data-beauty-audio-format]",
+      "selector": "[data-beauty-audio-format]",
+      "component_kind": "audio preview",
+      "event": "vitrine:parcours-action",
+      "action": "local audio",
+      "payload_schema": "{screen,action,choice,specialty,language}",
+      "handler": "parcours.js::emit; data-card click handler",
+      "bridge_event_or_method": "vitrine:parcours-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-formats-beaute-_data-beauty-audio-format_",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-back",
+      "selector": "#montre-back",
+      "component_kind": "navigation",
+      "event": "vitrine:montre-action",
+      "action": "back",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "preview page event dispatcher; bridge listens vitrine:montre-action",
+      "bridge_event_or_method": "vitrine:montre-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-hot",
+      "selector": "#montre-hot",
+      "component_kind": "navigation",
+      "event": "vitrine:montre-action",
+      "action": "OPEN",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "preview page event dispatcher; bridge listens vitrine:montre-action",
+      "bridge_event_or_method": "vitrine:montre-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-hot",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-montre::#montre-track",
+      "selector": "#montre-track",
+      "component_kind": "preview audio player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/transport",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "page-local preview/audio code (exact selector handler requires deeper DOM inspection)",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-toggle",
+      "selector": "#montre-toggle",
+      "component_kind": "preview audio player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/transport",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "page-local preview/audio code (exact selector handler requires deeper DOM inspection)",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-back10",
+      "selector": "#montre-back10",
+      "component_kind": "preview audio player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/transport",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "page-local preview/audio code (exact selector handler requires deeper DOM inspection)",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-back10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-seek",
+      "selector": "#montre-seek",
+      "component_kind": "preview audio player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/transport",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "page-local preview/audio code (exact selector handler requires deeper DOM inspection)",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-fwd10",
+      "selector": "#montre-fwd10",
+      "component_kind": "preview audio player",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/transport",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "page-local preview/audio code (exact selector handler requires deeper DOM inspection)",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-fwd10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-montre::#montre-next",
+      "selector": "#montre-next",
+      "component_kind": "navigation",
+      "event": "vitrine:montre-action",
+      "action": "next",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "preview page event dispatcher; bridge listens vitrine:montre-action",
+      "bridge_event_or_method": "vitrine:montre-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-montre-_montre-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#questions-back",
+      "selector": "#questions-back",
+      "component_kind": "navigation",
+      "event": "vitrine:suite-action",
+      "action": "back",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js::emit",
+      "bridge_event_or_method": "vitrine:suite-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_questions-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-nom",
+      "selector": "#q-nom",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-nom",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-produit",
+      "selector": "#q-produit",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-produit",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-prix",
+      "selector": "#q-prix",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-prix",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-accroche",
+      "selector": "#q-accroche",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-accroche",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-promo",
+      "selector": "#q-promo",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-promo",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-fin",
+      "selector": "#q-fin",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-fin",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-quartier",
+      "selector": "#q-quartier",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-quartier",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#q-whatsapp",
+      "selector": "#q-whatsapp",
+      "component_kind": "question field",
+      "event": "DOM input/change",
+      "action": "input/change -> sessionStorage + visibility evaluator + native saveResponses",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form input + android-v17-bridge.js document input/change listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_q-whatsapp",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-questions::#questions-next",
+      "selector": "#questions-next",
+      "component_kind": "form submission",
+      "event": "vitrine:suite-action",
+      "action": "next + answers payload",
+      "payload_schema": "{screen,action,format,language,answers}",
+      "handler": "suite.js form submit -> emit('next',{answers}) -> bridge validateNativeFormAnswers",
+      "bridge_event_or_method": "vitrine:suite-action",
+      "native_handler": "MainActivity.processHostPaymentRequest",
+      "validation_or_guard": "Required/optional and conditional visibility; package validation on Android assembler",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-questions-_questions-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-guide-intro::#guide-intro-back",
+      "selector": "#guide-intro-back",
+      "component_kind": "navigation",
+      "event": "vitrine:avant-tournage-action",
+      "action": "back",
+      "payload_schema": "{screen,action,language}",
+      "handler": "avant-tournage.js::emit",
+      "bridge_event_or_method": "vitrine:avant-tournage-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-guide-intro-_guide-intro-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-guide-intro::#guide-intro-next",
+      "selector": "#guide-intro-next",
+      "component_kind": "navigation",
+      "event": "vitrine:avant-tournage-action",
+      "action": "next/start",
+      "payload_schema": "{screen,action,language}",
+      "handler": "avant-tournage.js::emit",
+      "bridge_event_or_method": "vitrine:avant-tournage-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-guide-intro-_guide-intro-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-film-intro::#film-intro-back",
+      "selector": "#film-intro-back",
+      "component_kind": "navigation",
+      "event": "vitrine:avant-tournage-action",
+      "action": "back",
+      "payload_schema": "{screen,action,language}",
+      "handler": "avant-tournage.js::emit",
+      "bridge_event_or_method": "vitrine:avant-tournage-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-film-intro-_film-intro-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-film-intro::#film-intro-start",
+      "selector": "#film-intro-start",
+      "component_kind": "navigation",
+      "event": "vitrine:avant-tournage-action",
+      "action": "next/start",
+      "payload_schema": "{screen,action,language}",
+      "handler": "avant-tournage.js::emit",
+      "bridge_event_or_method": "vitrine:avant-tournage-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-film-intro-_film-intro-start",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-back",
+      "selector": "#flow-back",
+      "component_kind": "navigation",
+      "event": "vitrine:scene-action",
+      "action": "back",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js::action -> bridge dispatchRoute",
+      "bridge_event_or_method": "vitrine:scene-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#guide-audio-toggle",
+      "selector": "#guide-audio-toggle",
+      "component_kind": "scene guide/recap voice",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js or previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_guide-audio-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#guide-audio-back",
+      "selector": "#guide-audio-back",
+      "component_kind": "scene guide/recap voice",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js or previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_guide-audio-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#guide-audio-seek",
+      "selector": "#guide-audio-seek",
+      "component_kind": "scene guide/recap voice",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js or previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_guide-audio-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#guide-audio-forward",
+      "selector": "#guide-audio-forward",
+      "component_kind": "scene guide/recap voice",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js or previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_guide-audio-forward",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-start",
+      "selector": "#flow-start",
+      "component_kind": "start filming",
+      "event": "vitrine:scene-action",
+      "action": "start-filming -> navigate s-film-intro (Parle fort) -> CameraX",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js::action -> bridge dispatchRoute",
+      "bridge_event_or_method": "vitrine:scene-action",
+      "native_handler": "MainActivity.processHostCameraRequest -> CameraXSceneRecorder",
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-start",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-recap-btn",
+      "selector": "#flow-recap-btn",
+      "component_kind": "scene guide/recap voice",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/back10/forward10/error/ended",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "scenes/guide.js or previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-recap-btn",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-play",
+      "selector": "#flow-play",
+      "component_kind": "native capture review video player",
+      "event": "LOCAL_HTML_VIDEO",
+      "action": "play/pause/sound/seek",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-play",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-sound",
+      "selector": "#flow-sound",
+      "component_kind": "native capture review video player",
+      "event": "LOCAL_HTML_VIDEO",
+      "action": "play/pause/sound/seek",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-sound",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-pause",
+      "selector": "#flow-pause",
+      "component_kind": "native capture review video player",
+      "event": "LOCAL_HTML_VIDEO",
+      "action": "play/pause/sound/seek",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "previsualisation/vue.js",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-pause",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-redo",
+      "selector": "#flow-redo",
+      "component_kind": "retake",
+      "event": "vitrine:review-action",
+      "action": "retake",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "previsualisation/vue.js::action -> bridge; MainActivity.onRetakeCurrentScene",
+      "bridge_event_or_method": "vitrine:review-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-redo",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-capture::#flow-next",
+      "selector": "#flow-next",
+      "component_kind": "accept/next/render",
+      "event": "vitrine:review-action",
+      "action": "next-scene (S1-S3) or editing (S4)",
+      "payload_schema": "{action,format,specialty,language,scene,videoId,example}",
+      "handler": "previsualisation/vue.js::action -> bridge requestRender after S4",
+      "bridge_event_or_method": "vitrine:review-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-capture-_flow-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-result::#result-play",
+      "selector": "#result-play",
+      "component_kind": "final HTML video player",
+      "event": "LOCAL_HTML_VIDEO",
+      "action": "play/pause/seek",
+      "payload_schema": "{action,creationId,videoId}",
+      "handler": "resultat.js HTMLVideoElement",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-_result-play",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-result::#credit-digit",
+      "selector": "#credit-digit",
+      "component_kind": "credit counter display",
+      "event": "DISPLAY_ONLY",
+      "action": "display update",
+      "payload_schema": "{action,creationId,videoId}",
+      "handler": "resultat.js::renderUI",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-_credit-digit",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-result::#result-whatsapp",
+      "selector": "#result-whatsapp",
+      "component_kind": "share",
+      "event": "vitrine:result-action",
+      "action": "share",
+      "payload_schema": "{action,creationId,videoId}",
+      "handler": "resultat.js -> bridge requestOutputAction('share') -> MainActivity",
+      "bridge_event_or_method": "vitrine:result-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-_result-whatsapp",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-result::#result-save",
+      "selector": "#result-save",
+      "component_kind": "save",
+      "event": "vitrine:result-action",
+      "action": "save",
+      "payload_schema": "{action,creationId,videoId}",
+      "handler": "resultat.js -> bridge requestOutputAction('save') -> MainActivity",
+      "bridge_event_or_method": "vitrine:result-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-_result-save",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-result::#result-restart",
+      "selector": "#result-restart",
+      "component_kind": "new creation",
+      "event": "vitrine:result-action",
+      "action": "restart",
+      "payload_schema": "{action,creationId,videoId}",
+      "handler": "resultat.js -> bridge startNewCreation",
+      "bridge_event_or_method": "vitrine:result-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-_result-restart",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-back",
+      "selector": "#abo-back",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "back",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-audio",
+      "selector": "#abo-audio",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-audio",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-track",
+      "selector": "#abo-track",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-track",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-toggle",
+      "selector": "#abo-toggle",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-toggle",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-back10",
+      "selector": "#abo-back10",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-back10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-seek",
+      "selector": "#abo-seek",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-seek",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-fwd10",
+      "selector": "#abo-fwd10",
+      "component_kind": "audio playback transport",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/seek/error/ended",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::setupAudio/page-local audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-fwd10",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-next",
+      "selector": "#abo-next",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "next",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-next",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abonnement::#abo-restart",
+      "selector": "#abo-restart",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "restart",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abonnement-_abo-restart",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-back",
+      "selector": "#pays-back",
+      "component_kind": "navigation",
+      "event": "DIRECT_LOCATION_NAVIGATION",
+      "action": "direct href to abonnement",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js #back onclick",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-NG",
+      "selector": "#pays-NG",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-NG",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-GH",
+      "selector": "#pays-GH",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-GH",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-BJ",
+      "selector": "#pays-BJ",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-BJ",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-BF",
+      "selector": "#pays-BF",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-BF",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-CI",
+      "selector": "#pays-CI",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-CI",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-NE",
+      "selector": "#pays-NE",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-NE",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-SN",
+      "selector": "#pays-SN",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-SN",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-TG",
+      "selector": "#pays-TG",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-TG",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-ML",
+      "selector": "#pays-ML",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-ML",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-CM",
+      "selector": "#pays-CM",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-CM",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-KE",
+      "selector": "#pays-KE",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-KE",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-RW",
+      "selector": "#pays-RW",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-RW",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-ZA",
+      "selector": "#pays-ZA",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-ZA",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-UG",
+      "selector": "#pays-UG",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-UG",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-pays::#pays-TZ",
+      "selector": "#pays-TZ",
+      "component_kind": "country selection",
+      "event": "vitrine:pays-action",
+      "action": "select(country)",
+      "payload_schema": "{action,country,language}",
+      "handler": "pays.js country button click -> CustomEvent",
+      "bridge_event_or_method": "vitrine:pays-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-pays-_pays-TZ",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-back",
+      "selector": "#ac-back",
+      "component_kind": "navigation",
+      "event": "vitrine:pass-action",
+      "action": "back",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-action=back",
+      "bridge_event_or_method": "vitrine:pass-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-back",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-audio-express",
+      "selector": "#ac-audio-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-audio-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-track-express",
+      "selector": "#ac-track-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-track-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-toggle-express",
+      "selector": "#ac-toggle-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-toggle-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-back10-express",
+      "selector": "#ac-back10-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-back10-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-seek-express",
+      "selector": "#ac-seek-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-seek-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-fwd10-express",
+      "selector": "#ac-fwd10-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-fwd10-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-choose-express",
+      "selector": "#ac-choose-express",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-choose-express",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-audio-pro",
+      "selector": "#ac-audio-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-audio-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-track-pro",
+      "selector": "#ac-track-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-track-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-toggle-pro",
+      "selector": "#ac-toggle-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-toggle-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-back10-pro",
+      "selector": "#ac-back10-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-back10-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-seek-pro",
+      "selector": "#ac-seek-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-seek-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-fwd10-pro",
+      "selector": "#ac-fwd10-pro",
+      "component_kind": "pass audio preview",
+      "event": "LOCAL_HTML_AUDIO",
+      "action": "play/pause/ended/error",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-audio handler",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-fwd10-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-abo-choix::#ac-choose-pro",
+      "selector": "#ac-choose-pro",
+      "component_kind": "choose pass",
+      "event": "vitrine:pass-action",
+      "action": "choose(pass)",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-action=choose",
+      "bridge_event_or_method": "vitrine:pass-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-abo-choix-_ac-choose-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-payer::#pay-now",
+      "selector": "#pay-now",
+      "component_kind": "TEST_ONLY payment activation",
+      "event": "vitrine:pass-action",
+      "action": "pay(pass)",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-action=pay -> bridge requestPayment -> MainActivity TEST_ONLY",
+      "bridge_event_or_method": "vitrine:pass-action",
+      "native_handler": "MainActivity.processHostPaymentRequest",
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-payer-_pay-now",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-payer::#pay-later",
+      "selector": "#pay-later",
+      "component_kind": "cancel/back",
+      "event": "vitrine:pass-action",
+      "action": "back (attribute mapping needs HTML confirmation)",
+      "payload_schema": "{action,pass,screen,language,country}",
+      "handler": "pass.js delegated data-action; exact source HTML mapping not established",
+      "bridge_event_or_method": "vitrine:pass-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-payer-_pay-later",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-active-express::#active-mes-pubs",
+      "selector": "#active-mes-pubs",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "continue",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-active-express-_active-mes-pubs",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-active-pro::#active-mes-pubs-pro",
+      "selector": "#active-mes-pubs-pro",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "continue",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-active-pro-_active-mes-pubs-pro",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-echec::#echec-retry",
+      "selector": "#echec-retry",
+      "component_kind": "retry purchase",
+      "event": "vitrine:suite-action",
+      "action": "retry -> Pass offer list",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "suite.js -> bridge dispatchRoute",
+      "bridge_event_or_method": "vitrine:suite-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-echec-_echec-retry",
+      "open_questions": []
+    },
+    {
+      "control_id": "s-echec::#echec-video",
+      "selector": "#echec-video",
+      "component_kind": "catalogued selector absent from active suite error markup",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "{screen,action,format,language}",
+      "handler": "No exact matching source handler found",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-echec-_echec-video",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-express::#resx-play",
+      "selector": "#resx-play",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-express-_resx-play",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-express::#resx-whatsapp",
+      "selector": "#resx-whatsapp",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-express-_resx-whatsapp",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-express::#resx-restart",
+      "selector": "#resx-restart",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-express-_resx-restart",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-express::#vitrine-save-express",
+      "selector": "#vitrine-save-express",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-express-_vitrine-save-express",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-pro::#resx-play-pro",
+      "selector": "#resx-play-pro",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-pro-_resx-play-pro",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-pro::#resx-whatsapp-pro",
+      "selector": "#resx-whatsapp-pro",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-pro-_resx-whatsapp-pro",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-pro::#resx-restart-pro",
+      "selector": "#resx-restart-pro",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-pro-_resx-restart-pro",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-result-pro::#vitrine-save-pro",
+      "selector": "#vitrine-save-pro",
+      "component_kind": "catalogue-only Express/Pro result selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-result-pro-_vitrine-save-pro",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-fin-abo::#finabo-whatsapp",
+      "selector": "#finabo-whatsapp",
+      "component_kind": "catalogue-only paid expiration selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-fin-abo::#finabo-abo",
+      "selector": "#finabo-abo",
+      "component_kind": "catalogue-only paid expiration selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-fin-abo-_finabo-abo",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-fin-abo::#finabo-save",
+      "selector": "#finabo-save",
+      "component_kind": "catalogue-only paid expiration selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-fin-abo-_finabo-save",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-fin-abo::#finabo-restart",
+      "selector": "#finabo-restart",
+      "component_kind": "catalogue-only paid expiration selector",
+      "event": "OPEN",
+      "action": "OPEN",
+      "payload_schema": "OPEN",
+      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "OPEN",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-fin-abo-_finabo-restart",
+      "open_questions": [
+        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+      ]
+    },
+    {
+      "control_id": "s-no-network::#nn-retry",
+      "selector": "#nn-retry",
+      "component_kind": "navigation/action",
+      "event": "vitrine:etapes-action",
+      "action": "retry",
+      "payload_schema": "{screen,action,language}",
+      "handler": "etapes.js::content click delegation -> emit",
+      "bridge_event_or_method": "vitrine:etapes-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-no-network-_nn-retry",
+      "open_questions": []
+    }
+  ],
+  "event_contracts": [
+    {
+      "event": "vitrine:etapes-action",
+      "detail": [
+        "screen",
+        "action",
+        "language",
+        "selected?"
+      ]
+    },
+    {
+      "event": "vitrine:parcours-action",
+      "detail": [
+        "screen",
+        "action",
+        "choice?",
+        "specialty?",
+        "language"
+      ]
+    },
+    {
+      "event": "vitrine:presentation-action",
+      "detail": [
+        "screen",
+        "action"
+      ]
+    },
+    {
+      "event": "vitrine:formats-action",
+      "detail": [
+        "action",
+        "sector",
+        "format?",
+        "language"
+      ]
+    },
+    {
+      "event": "vitrine:montre-action",
+      "detail": [
+        "screen?",
+        "action",
+        "format",
+        "language"
+      ]
+    },
+    {
+      "event": "vitrine:suite-action",
+      "detail": [
+        "screen",
+        "action",
+        "format",
+        "language",
+        "answers?"
+      ]
+    },
+    {
+      "event": "vitrine:avant-tournage-action",
+      "detail": [
+        "screen: guide-intro|parle-fort",
+        "action",
+        "language"
+      ]
+    },
+    {
+      "event": "vitrine:scene-action",
+      "detail": [
+        "action",
+        "format",
+        "specialty?",
+        "language",
+        "scene"
+      ]
+    },
+    {
+      "event": "vitrine:review-action",
+      "detail": [
+        "action",
+        "format",
+        "specialty?",
+        "language",
+        "scene",
+        "videoId?",
+        "example?"
+      ]
+    },
+    {
+      "event": "vitrine:pays-action",
+      "detail": [
+        "action",
+        "country",
+        "language"
+      ]
+    },
+    {
+      "event": "vitrine:pass-action",
+      "detail": [
+        "action",
+        "pass?",
+        "screen",
+        "language",
+        "country"
+      ]
+    },
+    {
+      "event": "vitrine:result-action",
+      "detail": [
+        "action",
+        "creationId",
+        "videoId"
+      ]
+    },
+    {
+      "event": "LOCAL_HTML_AUDIO/VIDEO",
+      "detail": "DOM media events; local playback; no native host call unless page explicitly issues one."
+    },
+    {
+      "event": "DOM input/change",
+      "detail": "Question input change -> conditional visibility evaluator, sessionStorage, native saveResponses."
+    }
+  ],
+  "native_host_actions": [
+    {
+      "action": "camera.open",
+      "payload": [
+        "requestId",
+        "creationId",
+        "scene",
+        "sector",
+        "format",
+        "specialty",
+        "answers",
+        "language"
+      ],
+      "native_handler": "MainActivity.processHostCameraRequest -> openSceneCamera -> CameraXSceneRecorder",
+      "callback": "receiveCapture",
+      "proof": "VERIFIED_STATIC",
+      "gap": "Native handler does not verify preceding s-film-intro screen ID."
+    },
+    {
+      "action": "render.prepare",
+      "payload": [
+        "requestId",
+        "creationId",
+        "format",
+        "sector",
+        "specialty",
+        "scenes",
+        "language"
+      ],
+      "native_handler": "MainActivity.processHostRenderRequest -> launchRealMontageRender -> VitrineRenderEngine",
+      "callback": "receiveRender",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "action": "share.whatsapp",
+      "payload": [
+        "requestId",
+        "creationId",
+        "videoId",
+        "language"
+      ],
+      "native_handler": "MainActivity.processHostActionRequest -> requestVideoShareForHost",
+      "callback": "receiveAction",
+      "proof": "VERIFIED_STATIC",
+      "gap": "Network check currently blocks local offline share."
+    },
+    {
+      "action": "export.save",
+      "payload": [
+        "requestId",
+        "creationId",
+        "videoId",
+        "language"
+      ],
+      "native_handler": "MainActivity.processHostActionRequest -> requestVideoSaveForHost",
+      "callback": "receiveAction",
+      "proof": "VERIFIED_STATIC",
+      "gap": "Network check currently blocks local offline Save."
+    },
+    {
+      "action": "payment.request",
+      "payload": [
+        "requestId",
+        "creationId",
+        "videoId",
+        "pass",
+        "country",
+        "language"
+      ],
+      "native_handler": "MainActivity.processHostPaymentRequest",
+      "callback": "receivePayment",
+      "proof": "VERIFIED_STATIC_TEST_ONLY",
+      "gap": "Candidate TEST_ONLY; no real payment provider."
+    }
+  ],
+  "screen_and_control_bindings": {
+    "total_catalogue_screens": 29,
+    "total_controls": 156,
+    "direct_event_controls": 141,
+    "open_or_unbound_controls": 15,
+    "rule": "Selector has a page-level handler only when source shows it. A catalog-only selector is reported OPEN; no synthetic event is assigned."
+  },
+  "evidence_refs": [
+    "EV001",
+    "EV002",
+    "EV003",
+    "EV004",
+    "EV005",
+    "EV006",
+    "EV007",
+    "EV008",
+    "EV009",
+    "EV010",
+    "EV011",
+    "EV012",
+    "EV013",
+    "EV014",
+    "EV015"
+  ]
+}

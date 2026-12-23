@@ -1,0 +1,1042 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_GITHUB_ACTIONS_PIPELINE_MAP",
+  "schema_version": "1.0.0",
+  "workflow_count": 8,
+  "total_jobs": 17,
+  "workflows": [
+    {
+      "path": ".github/workflows/_android-ci.yml",
+      "blob_sha": "25e39e5a949804b845c6016e7cf00f77290ae88a",
+      "name": "Vitrine Video — reusable Android CI",
+      "triggers": [
+        "workflow_call"
+      ],
+      "trigger_configuration": {
+        "workflow_call": [
+          "inputs:",
+          "run_render:",
+          "description: \"Render synthetic T3/T4 reference proofs without requiring an emulator\"",
+          "type: boolean",
+          "default: false",
+          "allow_apk_delivery:",
+          "description: \"Enable APK transfer packaging only after all visual/audio delivery criteria are accepted\"",
+          "type: boolean",
+          "default: false",
+          "inspect_android_run_id:",
+          "description: \"Download and inspect Android render evidence from a prior run\"",
+          "type: string",
+          "default: \"\"",
+          "android_voice_only:",
+          "description: \"Run only the targeted Android Lot 17 app smoke\"",
+          "type: boolean",
+          "default: false"
+        ]
+      },
+      "branch_filters": [
+        "name: Verify protected baseline packages remain byte-for-byte unchanged"
+      ],
+      "path_filters": [
+        "uses: actions/checkout@v4",
+        "name: Upload T2/T5 evidence",
+        "uses: actions/checkout@v4",
+        "uses: actions/checkout@v4",
+        "uses: actions/checkout@v4",
+        "uses: actions/checkout@v4",
+        "name: Render synthetic T3/T4 with checked-in Python references"
+      ],
+      "jobs": [
+        {
+          "job": "t2-package",
+          "needs": null,
+          "if": "always()",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 15,
+          "uses": [
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [],
+          "gradle_steps": []
+        },
+        {
+          "job": "tests",
+          "needs": null,
+          "if": "always()",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 35,
+          "uses": [
+            "actions/setup-node@v4",
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            7,
+            7
+          ],
+          "gradle_steps": [
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "chmod +x gradlew",
+            "./gradlew --version",
+            "./gradlew :vitrine-render-engine:testDebugUnitTest --stacktrace 2>&1 | tee ci-logs/engine-tests.log",
+            "grep -Ei '(what went wrong|execution failed|caused by:|exception|assertionerror|^e:|error:|unresolved reference|outofmemory|no such|gradle test executor)' ci-logs/engine-tests.log | head -n 10 | while",
+            "chmod +x gradlew",
+            "./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/android-test-compile.log",
+            "./gradlew :vitrine-video-app:testDebugUnitTest --stacktrace 2>&1 | tee ci-logs/app-tests.log",
+            "./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --stacktrace 2>&1 | tee ci-logs/app-android-test-compile.log"
+          ]
+        },
+        {
+          "job": "build",
+          "needs": "tests",
+          "if": "failure()",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 35,
+          "uses": [
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": [
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "- name: assembleDebug + assembleRelease",
+            "chmod +x gradlew",
+            "./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log",
+            "if [ -f ci-logs/gradle-build.log ]; then",
+            "tail -n 120 ci-logs/gradle-build.log >> \"$GITHUB_STEP_SUMMARY\"",
+            "grep -E '^(FAILURE:|\\* What went wrong:|Execution failed for task|Could not |e: |.*: error:|Caused by:|\\* Exception is:)' ci-logs/gradle-build.log | tail -n 40 | while IFS= read -r line; do",
+            "tail -n 80 ci-logs/gradle-build.log | while IFS= read -r line; do"
+          ]
+        },
+        {
+          "job": "delivery-package",
+          "needs": "[tests, build]",
+          "if": "${{ !cancelled() && inputs.allow_apk_delivery && needs.tests.result == 'success' && needs.build.result == 'success' }}",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": null,
+          "uses": [
+            "actions/download-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": []
+        },
+        {
+          "job": "android-render",
+          "needs": "tests",
+          "if": "failure()",
+          "runs_on": "ubuntu-22.04",
+          "timeout_minutes": 60,
+          "uses": [
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/download-artifact@v4",
+            "actions/download-artifact@v4",
+            "reactivecircus/android-emulator-runner@v2",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": [
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "chmod +x gradlew"
+          ]
+        },
+        {
+          "job": "render",
+          "needs": "build",
+          "if": "${{ inputs.run_render }}",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 35,
+          "uses": [
+            "actions/setup-python@v5",
+            "actions/download-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [],
+          "gradle_steps": []
+        },
+        {
+          "job": "inspect-android-evidence",
+          "needs": null,
+          "if": "${{ inputs.inspect_android_run_id != '' }}",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": null,
+          "uses": [
+            "actions/download-artifact@v4",
+            "actions/download-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": []
+        }
+      ],
+      "missing_timeout_jobs": [
+        "delivery-package",
+        "inspect-android-evidence"
+      ],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        7,
+        30
+      ],
+      "cache_actions": [
+        "gradle/actions/setup-gradle@v4"
+      ],
+      "artifact_actions_count": 19
+    },
+    {
+      "path": ".github/workflows/beauty-t2-release.yml",
+      "blob_sha": "dfc59be39dc025af0ba73dabf44ea65d3c472859",
+      "name": "Beauté T4 — vérifications et APK Release téléchargeable",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "push": [
+          "branches:",
+          "- arena/dd66abee-vitrine-video",
+          "# Screen-review/docs/gallery pushes must not create an APK candidate.",
+          "# Manually dispatch this release workflow after the user approves the screens.",
+          "paths-ignore:",
+          "- 'docs/**'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v10/**'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v17/**'",
+          "- 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'",
+          "- 'vitrine-video-app/build.gradle.kts'",
+          "- '.github/workflows/v5-lot17-phase1.yml'",
+          "- 'tools/capture_v10_beauty_states.cjs'",
+          "- 'tools/v10_visual_browser_audit.cjs'",
+          "- 'tools/v10_montre_pilot_audit.cjs'",
+          "- '.github/workflows/**'"
+        ],
+        "workflow_dispatch": []
+      },
+      "branch_filters": [
+        "arena/dd66abee-vitrine-video",
+        "vitrine-video-app/src/main/assets/mockup/v10/**",
+        "vitrine-video-app/src/main/assets/mockup/v17/**"
+      ],
+      "path_filters": [
+        "arena/dd66abee-vitrine-video",
+        "docs/**",
+        "vitrine-video-app/src/main/assets/mockup/v10/**",
+        "vitrine-video-app/src/main/assets/mockup/v17/**",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+        "vitrine-video-app/build.gradle.kts",
+        ".github/workflows/v5-lot17-phase1.yml",
+        "tools/capture_v10_beauty_states.cjs",
+        "tools/v10_visual_browser_audit.cjs",
+        "tools/v10_montre_pilot_audit.cjs",
+        ".github/workflows/**",
+        "uses: actions/checkout@v4"
+      ],
+      "jobs": [
+        {
+          "job": "beaute-t4-release",
+          "needs": null,
+          "if": "github.ref == 'refs/heads/arena/dd66abee-vitrine-video'",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 60,
+          "uses": [
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": [
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "chmod +x gradlew",
+            "./gradlew :vitrine-render-engine:testDebugUnitTest --no-daemon --stacktrace",
+            "run: ./gradlew :vitrine-video-app:testDebugUnitTest --no-daemon --stacktrace",
+            "./gradlew :vitrine-video-app:assembleRelease --no-daemon --stacktrace --info 2>&1 | tee ci-final/gradle-release.log",
+            "if [ -f ci-final/gradle-release.log ]; then",
+            "tail -n 160 ci-final/gradle-release.log >> \"$GITHUB_STEP_SUMMARY\"",
+            "grep -E '^(FAILURE:|\\\\* What went wrong:|Execution failed for task|Could not |e: |.*: error:|Caused by:|\\\\* Exception is:)' ci-final/gradle-release.log | tail -n 50 | while IFS= read -r line; do"
+          ]
+        }
+      ],
+      "missing_timeout_jobs": [],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        30
+      ],
+      "cache_actions": [
+        "gradle/actions/setup-gradle@v4"
+      ],
+      "artifact_actions_count": 1
+    },
+    {
+      "path": ".github/workflows/lot17-android-ci.yml",
+      "blob_sha": "db91e44f24648d6f0d883b1d381e3b1d54b00c8c",
+      "name": "Lot 17 Android CI and APK delivery",
+      "triggers": [
+        "push",
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "push": [
+          "branches:",
+          "- arena/dd66abee-vitrine-video"
+        ],
+        "pull_request": [
+          "branches:",
+          "- main"
+        ],
+        "workflow_dispatch": [
+          "inputs:",
+          "run_instrumented:",
+          "description: Run the full candidate instrumentation suite on an Android emulator",
+          "required: false",
+          "type: boolean",
+          "default: true"
+        ]
+      },
+      "branch_filters": [
+        "arena/dd66abee-vitrine-video",
+        "main"
+      ],
+      "path_filters": [
+        "arena/dd66abee-vitrine-video"
+      ],
+      "jobs": [
+        {
+          "job": "host-contract",
+          "needs": null,
+          "if": "always()",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": 25,
+          "uses": [
+            "actions/checkout@v4",
+            "actions/setup-node@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            14
+          ],
+          "gradle_steps": []
+        },
+        {
+          "job": "android-build",
+          "needs": "host-contract",
+          "if": "always()",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": 60,
+          "uses": [
+            "actions/checkout@v4",
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30,
+            30,
+            30
+          ],
+          "gradle_steps": [
+            "cache: gradle",
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "./gradlew --version 2>&1 | tee ci-artifacts/android/gradle-version.txt",
+            "./gradlew tasks --all --no-daemon --console=plain 2>&1 | tee ci-artifacts/android/gradle-tasks.txt",
+            "echo \"gradle_wrapper=8.10.2\"",
+            "echo \"android_gradle_plugin=8.7.3\"",
+            "echo \"gradle_version_status=$version_status\"",
+            "echo \"gradle_tasks_status=$tasks_status\"",
+            "tail_text=$(tail -n 35 ci-artifacts/android/gradle-tasks.txt | python3 -c 'import sys; print(sys.stdin.read().replace(\"%\", \"%25\").replace(\"\\\\r\", \"%0D\").replace(\"\\\\n\", \"%0A\"), end=\"\")')",
+            "./gradlew \\",
+            ":vitrine-render-engine:testDebugUnitTest \\",
+            ":vitrine-video-app:testDebugUnitTest \\",
+            "./gradlew \\",
+            ":vitrine-video-app:assembleDebug \\",
+            ":vitrine-video-app:assembleCandidate \\",
+            ":vitrine-video-app:assembleCandidateAndroidTest \\",
+            "--no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/android/gradle-build.log",
+            "diagnostics=$(grep -E 'FAILURE:|BUILD FAILED|What went wrong:|Execution failed for task|Could not determine|Could not resolve|Compilation error|e: |error:|Caused by:|Unable to strip' ci-artifacts/andr",
+            "diagnostics=$(tail -n 35 ci-artifacts/android/gradle-build.log)",
+            "echo \"gradle_task_discovery_status=$toolchain_status\""
+          ]
+        },
+        {
+          "job": "android-instrumented",
+          "needs": "android-build",
+          "if": "github.event_name != 'workflow_dispatch' || inputs.run_instrumented",
+          "runs_on": "ubuntu-22.04",
+          "timeout_minutes": 70,
+          "uses": [
+            "actions/checkout@v4",
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "reactivecircus/android-emulator-runner@v2",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": [
+            "cache: gradle",
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --no-daemon --stacktrace --console=plain",
+            "dependency_line=$(./gradlew :vitrine-video-app:dependencies --configuration candidateAndroidTestRuntimeClasspath --no-daemon --console=plain 2>/dev/null | grep -E 'org.jetbrains.kotlin:kotlin-stdlib|a",
+            "script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --cons"
+          ]
+        }
+      ],
+      "missing_timeout_jobs": [],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        14,
+        30
+      ],
+      "cache_actions": [
+        "gradle/actions/setup-gradle@v4"
+      ],
+      "artifact_actions_count": 5
+    },
+    {
+      "path": ".github/workflows/lot17-candidate-release.yml",
+      "blob_sha": "6fc8cf86c5a6f232a536ca33599b55f7fc3435a7",
+      "name": "Publish Lot 17 Candidate APK release asset",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "push": [
+          "branches:",
+          "- arena/dd66abee-vitrine-video",
+          "paths:",
+          "- .github/workflows/lot17-candidate-release.yml"
+        ],
+        "workflow_dispatch": [
+          "inputs:",
+          "source_run_id:",
+          "description: GitHub Actions run containing the exact Lot 17 Candidate delivery artifact",
+          "required: true",
+          "type: string",
+          "default: \"50852425811\""
+        ]
+      },
+      "branch_filters": [
+        "arena/dd66abee-vitrine-video"
+      ],
+      "path_filters": [
+        "arena/dd66abee-vitrine-video",
+        ".github/workflows/lot17-candidate-release.yml"
+      ],
+      "jobs": [
+        {
+          "job": "publish",
+          "needs": null,
+          "if": "always()",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": 20,
+          "uses": [
+            "actions/checkout@v4",
+            "actions/download-artifact@v4",
+            "./.github/actions/setup-android",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": []
+        }
+      ],
+      "missing_timeout_jobs": [],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        30
+      ],
+      "cache_actions": [],
+      "artifact_actions_count": 2
+    },
+    {
+      "path": ".github/workflows/mission-b-v17-preflight.yml",
+      "blob_sha": "caf241832bdd985d3e0109e17645f5f62fee68a6",
+      "name": "Mission B V1.7 preflight and gated build",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "workflow_dispatch": [
+          "inputs:",
+          "autorisation_compilation:",
+          "description: \"Set true only after the founder explicitly grants AUTORISATION_COMPILATION\"",
+          "required: true",
+          "default: \"false\"",
+          "type: string",
+          "run_android_build:",
+          "description: \"Run the Android build after the explicit compilation gate\"",
+          "required: true",
+          "default: false",
+          "type: boolean"
+        ]
+      },
+      "branch_filters": [],
+      "path_filters": [
+        "uses: actions/checkout@v4",
+        "uses: actions/checkout@v4",
+        "uses: actions/setup-java@v4"
+      ],
+      "jobs": [
+        {
+          "job": "inventory-and-static-preflight",
+          "needs": null,
+          "if": null,
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": null,
+          "uses": [],
+          "artifact_actions": [],
+          "retention_days": [],
+          "gradle_steps": []
+        },
+        {
+          "job": "gated-android-build",
+          "needs": "inventory-and-static-preflight",
+          "if": "${{ inputs.autorisation_compilation == 'true' && inputs.run_android_build == true }}",
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": null,
+          "uses": [
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [],
+          "gradle_steps": [
+            "run: ./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testCandidateUnitTest --no-daemon --stacktrace"
+          ]
+        }
+      ],
+      "missing_timeout_jobs": [
+        "inventory-and-static-preflight",
+        "gated-android-build"
+      ],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [],
+      "cache_actions": [],
+      "artifact_actions_count": 1
+    },
+    {
+      "path": ".github/workflows/v17-phase1-drive-export.yml",
+      "blob_sha": "9aabe0c8ae79810d21dd18cd3108ddec05c4119d",
+      "name": "V17 phase-1 PNG export to private Drive",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "workflow_dispatch": [
+          "inputs:",
+          "session_01:",
+          "description: Temporary Drive resumable session for 01-langue.png",
+          "required: false",
+          "type: string",
+          "session_02:",
+          "description: Temporary Drive resumable session for 02-accueil.png (omit when upload_pngs is false)",
+          "required: false",
+          "type: string",
+          "session_03:",
+          "description: Temporary Drive resumable session for 03-secteur.png (omit when upload_pngs is false)",
+          "required: false",
+          "type: string",
+          "session_04:",
+          "description: Temporary Drive resumable session for 04-commerce-presentation.png (omit when upload_pngs is false)",
+          "required: false",
+          "type: string",
+          "session_05:",
+          "description: Temporary Drive resumable session for 05-modeles-commerce.png (omit when upload_pngs is false)",
+          "required: false",
+          "type: string",
+          "session_06:",
+          "description: Temporary Drive resumable session for 06-ecoute-t1.png (omit when upload_pngs is false)",
+          "required: false",
+          "type: string",
+          "source_run_id:",
+          "description: Successful phase-1 Android evidence run whose six PNGs should be transferred",
+          "required: true",
+          "type: string",
+          "index_session:",
+          "description: Temporary Drive resumable session for the Android capture index.json",
+          "required: true",
+          "type: string",
+          "upload_pngs:",
+          "description: Upload the six PNGs; set false to transfer only index.json into an existing private folder",
+          "required: false",
+          "type: boolean",
+          "default: true"
+        ]
+      },
+      "branch_filters": [],
+      "path_filters": [],
+      "jobs": [
+        {
+          "job": "export-six-pngs",
+          "needs": null,
+          "if": "always()",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": 15,
+          "uses": [
+            "actions/download-artifact@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/download-artifact@v4",
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            1
+          ],
+          "gradle_steps": []
+        }
+      ],
+      "missing_timeout_jobs": [],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        1
+      ],
+      "cache_actions": [],
+      "artifact_actions_count": 2
+    },
+    {
+      "path": ".github/workflows/v5-lot17-phase1.yml",
+      "blob_sha": "c9747691d9f240fbfe802925c6f5ce09cbf20f38",
+      "name": "V5 Lot 17 — phase 1 Android evidence",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "push": [
+          "branches:",
+          "- arena/dd66abee-vitrine-video",
+          "paths:",
+          "- '.github/workflows/v5-lot17-phase1.yml'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v10/v17-phase1.js'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v10/index.html'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v17/**'",
+          "- 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'",
+          "- 'vitrine-video-app/build.gradle.kts'",
+          "- 'tools/test_v17_phase1.js'"
+        ],
+        "workflow_dispatch": [
+          "inputs:",
+          "v17_commit:",
+          "description: Commit label written into the private Android screenshot index (defaults to this run SHA)",
+          "required: false",
+          "type: string",
+          "default: \"\""
+        ]
+      },
+      "branch_filters": [
+        "arena/dd66abee-vitrine-video",
+        "vitrine-video-app/src/main/assets/mockup/v10/v17-phase1.js",
+        "vitrine-video-app/src/main/assets/mockup/v10/index.html",
+        "vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js",
+        "vitrine-video-app/src/main/assets/mockup/v17/**"
+      ],
+      "path_filters": [
+        "arena/dd66abee-vitrine-video",
+        ".github/workflows/v5-lot17-phase1.yml",
+        "vitrine-video-app/src/main/assets/mockup/v10/v17-phase1.js",
+        "vitrine-video-app/src/main/assets/mockup/v10/index.html",
+        "vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js",
+        "vitrine-video-app/src/main/assets/mockup/v17/**",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+        "vitrine-video-app/build.gradle.kts",
+        "tools/test_v17_phase1.js",
+        "uses: actions/checkout@v4",
+        "name: Boot real Android emulator with fallback image/API hypotheses"
+      ],
+      "jobs": [
+        {
+          "job": "phase1-android",
+          "needs": null,
+          "if": "github.ref == 'refs/heads/arena/dd66abee-vitrine-video'",
+          "runs_on": "ubuntu-24.04",
+          "timeout_minutes": 55,
+          "uses": [
+            "actions/setup-node@v4",
+            "actions/setup-java@v5",
+            "./.github/actions/setup-android",
+            "gradle/actions/setup-gradle@v4",
+            "actions/upload-artifact@v4"
+          ],
+          "artifact_actions": [
+            "        uses: actions/upload-artifact@v4"
+          ],
+          "retention_days": [
+            30
+          ],
+          "gradle_steps": [
+            "path = Path('settings.gradle.kts')",
+            "grep -n 'maven-central.storage-download.googleapis.com' settings.gradle.kts",
+            "uses: gradle/actions/setup-gradle@v4",
+            "gradle-version: wrapper",
+            "chmod +x gradlew",
+            "run_gradle_with_network_retry() {",
+            "./gradlew \"$task\" --no-daemon --stacktrace --console=plain 2>&1 \\",
+            "run_gradle_with_network_retry \\",
+            ":vitrine-video-app:assembleCandidate \\",
+            "ci-artifacts/phase1/logs/gradle-candidate-app.log",
+            "run_gradle_with_network_retry \\",
+            ":vitrine-video-app:assembleCandidateAndroidTest \\",
+            "ci-artifacts/phase1/logs/gradle-candidate-test.log",
+            "for log in ci-artifacts/phase1/logs/gradle-candidate-app.log ci-artifacts/phase1/logs/gradle-candidate-test.log; do"
+          ]
+        }
+      ],
+      "missing_timeout_jobs": [],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [
+        30
+      ],
+      "cache_actions": [
+        "gradle/actions/setup-gradle@v4"
+      ],
+      "artifact_actions_count": 1
+    },
+    {
+      "path": ".github/workflows/vitrine-ci.yml",
+      "blob_sha": "5daa6c113864f813f05808a7333d95ea5b33667e",
+      "name": "Vitrine Video CI",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "trigger_configuration": {
+        "push": [
+          "branches:",
+          "- '**'",
+          "# The responsive HTML mockup and its public screenshot gallery are reviewed",
+          "# before Android packaging; keep these documentation-only/UI-preview pushes",
+          "# from starting the APK-producing pipeline. Approved candidates use dispatch.",
+          "paths-ignore:",
+          "- 'docs/**'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v10/**'",
+          "- 'vitrine-video-app/src/main/assets/mockup/v17/**'",
+          "- 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'",
+          "- 'vitrine-video-app/build.gradle.kts'",
+          "- '.github/workflows/v5-lot17-phase1.yml'",
+          "- 'tools/capture_v10_beauty_states.cjs'",
+          "- 'tools/v10_visual_browser_audit.cjs'",
+          "- 'tools/v10_montre_pilot_audit.cjs'",
+          "- '.github/workflows/**'"
+        ],
+        "workflow_dispatch": [
+          "inputs:",
+          "inspect_android_run_id:",
+          "description: Optional prior CI run ID whose Android render evidence should be downloaded and inspected",
+          "required: false",
+          "type: string",
+          "default: \"\"",
+          "android_voice_only:",
+          "description: Run only the targeted Android Lot 17 app smoke",
+          "required: false",
+          "type: boolean",
+          "default: false"
+        ]
+      },
+      "branch_filters": [
+        "vitrine-video-app/src/main/assets/mockup/v10/**",
+        "vitrine-video-app/src/main/assets/mockup/v17/**"
+      ],
+      "path_filters": [
+        "docs/**",
+        "vitrine-video-app/src/main/assets/mockup/v10/**",
+        "vitrine-video-app/src/main/assets/mockup/v17/**",
+        "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt",
+        "vitrine-video-app/build.gradle.kts",
+        ".github/workflows/v5-lot17-phase1.yml",
+        "tools/capture_v10_beauty_states.cjs",
+        "tools/v10_visual_browser_audit.cjs",
+        "tools/v10_montre_pilot_audit.cjs",
+        ".github/workflows/**"
+      ],
+      "jobs": [
+        {
+          "job": "pipeline",
+          "needs": null,
+          "if": null,
+          "runs_on": null,
+          "timeout_minutes": null,
+          "uses": [
+            "./.github/workflows/_android-ci.yml"
+          ],
+          "artifact_actions": [],
+          "retention_days": [],
+          "gradle_steps": []
+        }
+      ],
+      "missing_timeout_jobs": [
+        "pipeline"
+      ],
+      "concurrency_configured": false,
+      "cancel_in_progress_true": false,
+      "retention_days_explicit": [],
+      "cache_actions": [],
+      "artifact_actions_count": 0
+    }
+  ],
+  "docs_branch_trigger_assessment": {
+    "branch": "architecture/v17-wiring-map",
+    "changed_paths": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/**",
+    "vitrine_ci": "The only all-branches push workflow is vitrine-ci.yml. Its paths-ignore includes docs/**, so commits confined to this dossier are ignored.",
+    "other_workflows": "The seven remaining workflow files are reusable or scoped to the product branch/manual dispatch. The docs branch does not meet those product branch filters.",
+    "conclusion": "Static filter analysis predicts no product workflow will run for this documentation-only branch. No workflow was triggered by this mapping."
+  },
+  "anti_loop_current": {
+    "concurrency_blocks": 0,
+    "cancel_in_progress_true": 0,
+    "missing_per_job_timeouts": 5,
+    "gaps": [
+      {
+        "workflow": ".github/workflows/_android-ci.yml",
+        "jobs": [
+          "delivery-package",
+          "inspect-android-evidence"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/mission-b-v17-preflight.yml",
+        "jobs": [
+          "inventory-and-static-preflight",
+          "gated-android-build"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/vitrine-ci.yml",
+        "jobs": [
+          "pipeline"
+        ]
+      }
+    ],
+    "retry_policy": "No explicit repository-wide bounded retry/cancellation rule was identified in these eight workflows. The mapping does not launch any retries.",
+    "artifact_retention": "Explicit upload-artifact retention values observed: 1, 7, 14 and 30 days depending on workflow/job. Jobs omitting retention-days inherit the repository's configured Actions default; this value was not inspected."
+  },
+  "important_flow_findings": [
+    {
+      "workflow": "vitrine-ci.yml",
+      "flow": "pipeline -> reusable workflow _android-ci.yml",
+      "branch": "all branches",
+      "docs_only": "docs/** is ignored"
+    },
+    {
+      "workflow": "_android-ci.yml",
+      "flow": "tests; build is guarded by failure(); delivery-package requires tests success AND build success AND allow_apk_delivery.",
+      "risk": "Static gate inconsistency: if tests succeed, build's failure() condition does not normally run, while delivery-package requires build success. Runtime semantics not proven here."
+    },
+    {
+      "workflow": "lot17-android-ci.yml",
+      "flow": "host-contract -> android-build -> android-instrumented",
+      "trigger": "product branch push, PR to main, or manual dispatch"
+    },
+    {
+      "workflow": "mission-b-v17-preflight.yml",
+      "flow": "inventory-and-static-preflight -> gated-android-build",
+      "gate": "autorisation_compilation == true and run_android_build == true; do not invoke during MAPPING_ONLY."
+    },
+    {
+      "workflow": "v5-lot17-phase1.yml",
+      "flow": "candidate APK + Android emulator/screenshots",
+      "trigger": "product branch plus matching path filters only"
+    },
+    {
+      "workflow": "v17-phase1-drive-export.yml",
+      "flow": "download existing artifact and transfer six PNGs/index to Drive",
+      "trigger": "manual dispatch only"
+    },
+    {
+      "workflow": "lot17-candidate-release.yml",
+      "flow": "verify/publish exact existing candidate artifact; no rebuild",
+      "trigger": "product branch file path or manual dispatch"
+    },
+    {
+      "workflow": "beauty-t2-release.yml",
+      "flow": "package checks, tests and release APK",
+      "trigger": "product branch filtered push or manual dispatch"
+    }
+  ],
+  "future_pipeline_recommendation": [
+    {
+      "stage": 0,
+      "name": "Documentation validation",
+      "timeout_minutes": 5,
+      "gate": "docs/**/WIRING_MAP/** only",
+      "steps": [
+        "JSON parse/schema",
+        "evidence refs and Git blob SHAs",
+        "ID uniqueness",
+        "edge endpoints",
+        "documentation-only diff"
+      ],
+      "apk": false
+    },
+    {
+      "stage": 1,
+      "name": "Fast static product contracts",
+      "timeout_minutes": 10,
+      "gate": "approved product source changes",
+      "steps": [
+        "JS static contract tests",
+        "package integrity/hash audit",
+        "bridge/route static tests"
+      ],
+      "apk": false
+    },
+    {
+      "stage": 2,
+      "name": "Targeted unit tests",
+      "timeout_minutes": 20,
+      "gate": "only affected modules",
+      "steps": [
+        "JS tests",
+        "engine JVM unit tests",
+        "app JVM unit tests"
+      ],
+      "apk": false
+    },
+    {
+      "stage": 3,
+      "name": "Candidate assemble",
+      "timeout_minutes": 35,
+      "gate": "previous stages green and explicit approval where required",
+      "steps": [
+        "assembleDebug/candidate",
+        "artifact checksum"
+      ],
+      "apk": true
+    },
+    {
+      "stage": 4,
+      "name": "Android device tests",
+      "timeout_minutes": 60,
+      "gate": "runner/emulator exists, candidate installed",
+      "steps": [
+        "WebView navigation",
+        "CameraX permission/capture/review",
+        "Media3 render",
+        "audio",
+        "Save/Share"
+      ],
+      "apk": true
+    },
+    {
+      "stage": 5,
+      "name": "Release",
+      "timeout_minutes": 30,
+      "gate": "founder release approval, all gates green, signing verified",
+      "steps": [
+        "Release build",
+        "signature verify",
+        "artifact SHA/size",
+        "retention"
+      ],
+      "apk": true
+    }
+  ],
+  "limits": [
+    "No GitHub Actions workflow was run by this mapping.",
+    "No APK/AAB/build/test/emulator/device action was executed.",
+    "No Actions p50/p95 duration estimate is produced without comparable runs."
+  ],
+  "evidence_refs": [
+    "EV050",
+    "EV051",
+    "EV052",
+    "EV053",
+    "EV054",
+    "EV055",
+    "EV056",
+    "EV057"
+  ]
+}

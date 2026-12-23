@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "required": [
+    "edge_id",
+    "from",
+    "trigger",
+    "guard",
+    "event",
+    "payload",
+    "handler",
+    "destination",
+    "preserved_state",
+    "mutated_state",
+    "failure_destination",
+    "back_behavior",
+    "language",
+    "test_id",
+    "evidence_refs"
+  ],
+  "properties": {
+    "edge_id": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "string"
+    },
+    "guard": {
+      "type": "string"
+    },
+    "event": {},
+    "payload": {
+      "type": "object"
+    },
+    "handler": {
+      "type": "string"
+    },
+    "destination": {
+      "type": "string"
+    },
+    "preserved_state": {
+      "type": "array"
+    },
+    "mutated_state": {
+      "type": "array"
+    },
+    "failure_destination": {
+      "type": "string"
+    },
+    "back_behavior": {
+      "type": "string"
+    },
+    "language": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "fr",
+          "en"
+        ]
+      }
+    },
+    "test_id": {
+      "type": "string"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrine-video.invalid/schemas/edge.schema.json",
+  "title": "Vitrine V1.7 Transition contract",
+  "$defs": {
+    "evidenceRef": {
+      "type": "string",
+      "pattern": "^EV[0-9]{3}$"
+    }
+  }
+}

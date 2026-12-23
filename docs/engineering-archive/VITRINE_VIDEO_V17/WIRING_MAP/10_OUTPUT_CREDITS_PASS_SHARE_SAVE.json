@@ -1,0 +1,86 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_OUTPUT_CREDITS_PASS_SHARE_SAVE",
+  "schema_version": "1.0.0",
+  "result_contract": {
+    "render_result": "private content URI + videoId + creationId",
+    "final_surface": "official WebView s-result",
+    "native_review": "TextureView only for scene review",
+    "output_mime": "video/mp4"
+  },
+  "save_path": [
+    "validate source lastRenderedMp4",
+    "validate host videoId/creationId",
+    "acceptOutput operation/video",
+    "require validated network",
+    "Android Q+: MediaStore Movies/VitrineVideo with IS_PENDING",
+    "copy exact source bytes",
+    "read-back byte count",
+    "finishOperation(success)",
+    "callback success"
+  ],
+  "legacy_save_path": "CreateDocument(video/mp4) for pre-Q; copy and read-back are still checked.",
+  "share_path": [
+    "validate source and IDs",
+    "acceptOutput operation/video",
+    "require validated network",
+    "private content URI + ClipData + grant read permission",
+    "ACTION_SEND chooser",
+    "PendingIntent callback records chosen component",
+    "finishOperation on selected target",
+    "report hand-off only, not downstream delivery"
+  ],
+  "private_storage": {
+    "latest_pointer": "vitrine_exports/latest_result.properties",
+    "permanent_render": "vitrine_exports/<creationId>/Film.mp4",
+    "legacy_external_read": "read-only fallback in LatestPrivateVideoStore; no move/delete"
+  },
+  "output_statuses": [
+    "pending",
+    "saved",
+    "failed",
+    "offline",
+    "no_credit",
+    "share_opening",
+    "share_selected",
+    "share_unknown"
+  ],
+  "double_debit_rule": "Save et Share d’un même videoId partagent l’unlock; le ledger est idempotent par videoId/operationId.",
+  "actual_source_discrepancy": {
+    "network_gate": "MainActivity.requestVideoSaveForHost and requestVideoShareForHost both call hasValidatedNetwork() and reject offline before local Save/Share, contrary to mandate no_network_check_for_local_share_save.",
+    "payment": "MainActivity.processHostPaymentRequest activates only candidate TEST_ONLY Pass locally; no Kkiapay/real payment API.",
+    "chooser_semantics": "OS chooser selected component is reported as hand-off only, not delivery.",
+    "proof": {
+      "source_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
+      "MediaStore_on_device": "UNVERIFIED",
+      "chooser_on_device": "UNVERIFIED",
+      "WhatsApp_delivery": "UNVERIFIED"
+    }
+  },
+  "source_documents": [
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "role": "native output Save/Share and TEST_ONLY payment callbacks"
+    },
+    {
+      "evidence_id": "EV021",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/14_CREDITS_PASS_TEST_ONLY.json",
+      "role": "three free credits/Pass test-only business rules"
+    },
+    {
+      "evidence_id": "EV025",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/15_OUTPUT_SAVE_SHARE.json",
+      "role": "private result, MediaStore, share chooser contract"
+    },
+    {
+      "evidence_id": "EV045",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "role": "local TEST_ONLY entitlement and videoId idempotency"
+    },
+    {
+      "evidence_id": "EV015",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+      "role": "official HTML result surface and action intents"
+    }
+  ]
+}

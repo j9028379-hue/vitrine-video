@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "required": [
+    "screen_id",
+    "route_id",
+    "name_fr",
+    "name_en",
+    "source_files",
+    "entry_conditions",
+    "exit_conditions",
+    "previous_screens",
+    "next_screens",
+    "allowed_back_destinations",
+    "forbidden_back_destinations",
+    "visible_components",
+    "controls",
+    "selector_or_id",
+    "event",
+    "payload_schema",
+    "validation",
+    "business_rule",
+    "state_read",
+    "state_written",
+    "persistent_state",
+    "webview_role",
+    "native_role",
+    "bridge_method",
+    "bridge_callback",
+    "assets",
+    "voiceover",
+    "language_variants",
+    "loading_error_states",
+    "retry",
+    "tests",
+    "evidence_status",
+    "evidence_refs",
+    "open_questions"
+  ],
+  "properties": {
+    "screen_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_fr": {
+      "type": "string"
+    },
+    "name_en": {
+      "type": "string"
+    },
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "control_id",
+          "selector",
+          "event",
+          "handler",
+          "evidence_status",
+          "evidence_refs",
+          "test_id"
+        ],
+        "properties": {
+          "control_id": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "handler": {
+            "type": "string"
+          },
+          "evidence_status": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidenceRef"
+            }
+          },
+          "test_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrine-video.invalid/schemas/screen.schema.json",
+  "title": "Vitrine V1.7 Screen contract",
+  "$defs": {
+    "evidenceRef": {
+      "type": "string",
+      "pattern": "^EV[0-9]{3}$"
+    }
+  }
+}

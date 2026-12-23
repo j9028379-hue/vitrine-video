@@ -1,0 +1,62 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_RESPONSIVE_VISUAL_LAYOUT_CONTRACT",
+  "schema_version": "1.0.0",
+  "no_redesign": true,
+  "source_css": [
+    {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/style.css",
+      "blob_sha": "1b907ef663cd00494a22fc10b599cd82b4042ae3"
+    },
+    {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+      "blob_sha": "4130848084af618b8672add0176db51cfbe9d4a6"
+    },
+    {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+      "blob_sha": "acd3d4a637cd60d2d2959fb679f40b59369238bb"
+    },
+    {
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.css",
+      "blob_sha": "57f3bdc8e3b2758c74aa43925b3858c140ba6e32"
+    }
+  ],
+  "observed_contract": {
+    "base_width": "max-width:480px on common pages; result max-width 480px; scene guide max-width 600px",
+    "height": "100vh/100svh/100dvh according to pages; compact-height media queries",
+    "breakpoints": [
+      "min-width:481px",
+      "max-width:350px",
+      "max-width:300px",
+      "max-height:650px",
+      "max-height:820px",
+      "max-height:600px",
+      "max-height:800px",
+      "max-height:500px",
+      "max-height:549px",
+      "orientation landscape/wide aspect ratio 4/3",
+      "portrait small height"
+    ],
+    "safe_areas": "Uses env(safe-area-inset-top), left/right, bottom; Android WindowCompat.setDecorFitsSystemWindows(false) and native insets injection/paddings",
+    "scroll": "Base .screen overflow hidden on landing CSS; special wide/low-height layouts permit overflow:auto; guide readable main uses overflow:auto below 550px height.",
+    "bottom_cta": "Actions and footer/bottom wave with safe-area padding. Small-height layouts adjust padding/controls; no device measurement recorded.",
+    "keyboard": "No explicit keyboard-resize/overlap runtime measurement found in this inspection; OPEN.",
+    "touch_targets": "Back controls 44x44 px common; CTA min-heights 45-60px; scene guide audio/footer CTA min heights 52-60px; exact hit-slop/device dp verification OPEN.",
+    "landscape": "Some CSS switches to two-column grid at max-height and min-aspect-ratio 4/3; static only.",
+    "small_screens": "Width <=300/350 CSS branches and height <=500/549 branches; overflow/keyboard/device proof OPEN.",
+    "known_issue": "Recheck bottom spacing/CTA position previously seen in Google/Facebook-like viewport; don't assume fixed or reintroduce defect."
+  },
+  "proof": {
+    "css_static": "VERIFIED_STATIC",
+    "browser_simulation": "NOT_RUN_IN_THIS_MAPPING",
+    "android_insets": "SOURCE_PRESENT_RUNTIME_UNVERIFIED",
+    "physical_small_phone": "OPEN",
+    "keyboard_overlap": "OPEN"
+  },
+  "source_refs": [
+    "EV003",
+    "EV046",
+    "EV047",
+    "EV048",
+    "EV049"
+  ]
+}

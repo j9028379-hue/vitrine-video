@@ -1,0 +1,4408 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_NAVIGATION_DIRECTED_GRAPH",
+  "schema_version": "1.1.0",
+  "nodes": [
+    {
+      "screen_id": "s-splash",
+      "route_id": "etapes/index.html?ecran=langue&lang=fr"
+    },
+    {
+      "screen_id": "s-lang",
+      "route_id": "etapes/index.html?ecran=langue&lang=fr"
+    },
+    {
+      "screen_id": "s-intro",
+      "route_id": "etapes/index.html?ecran=accueil&lang=fr"
+    },
+    {
+      "screen_id": "s-sector",
+      "route_id": "parcours/index.html?ecran=secteurs&lang=fr"
+    },
+    {
+      "screen_id": "s-presentation-commerce",
+      "route_id": "presentations/index.html?ecran=commerce&lang=fr"
+    },
+    {
+      "screen_id": "s-formats-commerce",
+      "route_id": "formats/index.html?secteur=commerce&lang=fr"
+    },
+    {
+      "screen_id": "s-presentation-resto",
+      "route_id": "presentations/index.html?ecran=restauration&lang=fr"
+    },
+    {
+      "screen_id": "s-formats-resto",
+      "route_id": "formats/index.html?secteur=restauration&lang=fr"
+    },
+    {
+      "screen_id": "s-specialty",
+      "route_id": "parcours/index.html?ecran=specialites&lang=fr"
+    },
+    {
+      "screen_id": "s-presentation-beaute",
+      "route_id": "presentations/index.html?ecran=coiffeur&lang=fr"
+    },
+    {
+      "screen_id": "s-formats-beaute",
+      "route_id": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr"
+    },
+    {
+      "screen_id": "s-montre",
+      "route_id": "index.html?format=t1&specialite=coiffeur&lang=fr"
+    },
+    {
+      "screen_id": "s-questions",
+      "route_id": "suite/index.html?ecran=questions&format=t1&lang=fr"
+    },
+    {
+      "screen_id": "s-guide-intro",
+      "route_id": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr"
+    },
+    {
+      "screen_id": "s-film-intro",
+      "route_id": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr"
+    },
+    {
+      "screen_id": "s-capture",
+      "route_id": "scenes/guide.html?format=t1&scene=1&lang=fr"
+    },
+    {
+      "screen_id": "s-loading",
+      "route_id": "suite/index.html?ecran=chargement&format=t1&lang=fr"
+    },
+    {
+      "screen_id": "s-result",
+      "route_id": "resultat/index.html?lang=fr"
+    },
+    {
+      "screen_id": "s-abonnement",
+      "route_id": "etapes/index.html?ecran=abonnement&lang=fr"
+    },
+    {
+      "screen_id": "s-pays",
+      "route_id": "pays/index.html?lang=fr"
+    },
+    {
+      "screen_id": "s-abo-choix",
+      "route_id": "pass/index.html?country=BJ&lang=fr"
+    },
+    {
+      "screen_id": "s-payer",
+      "route_id": "pass/index.html?country=BJ&lang=fr"
+    },
+    {
+      "screen_id": "s-active-express",
+      "route_id": "etapes/index.html?ecran=actif-express&lang=fr"
+    },
+    {
+      "screen_id": "s-active-pro",
+      "route_id": "etapes/index.html?ecran=actif-pro&lang=fr"
+    },
+    {
+      "screen_id": "s-echec",
+      "route_id": "suite/index.html?ecran=echec&format=t1&lang=fr"
+    },
+    {
+      "screen_id": "s-result-express",
+      "route_id": "resultat/index.html?mode=express&lang=fr"
+    },
+    {
+      "screen_id": "s-result-pro",
+      "route_id": "resultat/index.html?mode=pro&lang=fr"
+    },
+    {
+      "screen_id": "s-fin-abo",
+      "route_id": "etapes/index.html?ecran=expire&lang=fr"
+    },
+    {
+      "screen_id": "s-no-network",
+      "route_id": "etapes/index.html?ecran=hors-ligne&lang=fr"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "ROUTE-01-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-splash",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-splash",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-lang",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-1-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-02-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-lang",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-lang",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-2-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-03-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-lang",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-3-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-03-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-3-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-04-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-04-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-04-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-04-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-05-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-5-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-05-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-5-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-06-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-6-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-06-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-6-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-07-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-7-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-07-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-7-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-08-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-8-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-08-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-8-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-09-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-specialty",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-specialty",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-9-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-09-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-specialty",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-specialty",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-9-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-10-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-10-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-10-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-10-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-11-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-11-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-11-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-11-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-12-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-12-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-12-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-12-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-questions",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-13-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-questions",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-questions",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-13-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-13-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-questions",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-questions",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-13-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-14-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-guide-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-guide-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-questions",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-14-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-14-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-guide-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-guide-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-14-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-15-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-film-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-film-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-15-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-16-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-16-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-film-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-16-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-loading",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-16-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-17-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-loading",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-loading",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-17-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-17-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-loading",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-loading",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-no-network",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-17-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-18-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-18-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-18-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-18-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-19-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abonnement",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abonnement",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-19-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-19-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abonnement",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abonnement",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-19-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-20-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-pays",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-pays",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-20-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-20-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-pays",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-pays",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-20-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-21-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-21-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-payer",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-21-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-21-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-22-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-22-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-22-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-22-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-echec",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-23-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-active-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-active-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-23-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-24-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-active-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-active-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-24-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-25-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-echec",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-echec",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-25-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-25-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-echec",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-echec",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-25-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-26-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-fin-abo",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-26-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-26-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-26-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-27-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-fin-abo",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-27-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-27-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-27-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-28-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-28-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-28-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-28-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-4",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-29-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-no-network",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-no-network",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-29-1",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    },
+    {
+      "edge_id": "ROUTE-29-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-no-network",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-no-network",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-29-2",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION"
+    }
+  ],
+  "back_edges": [
+    {
+      "edge_id": "UIBACK-s-intro-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-intro",
+      "trigger": "#intro-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "etapes-action back",
+      "payload": {
+        "screen": "s-intro",
+        "action": "back"
+      },
+      "handler": "etapes.js -> etapes-action back",
+      "destination": "s-lang",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-intro-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-intro-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-intro",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-intro"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-lang",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-intro-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-sector-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-sector",
+      "trigger": "#sector-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "parcours-action back",
+      "payload": {
+        "screen": "s-sector",
+        "action": "back"
+      },
+      "handler": "parcours.js -> parcours-action back",
+      "destination": "s-intro",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-sector-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-sector-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-sector",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-sector"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-intro",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-sector-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-presentation-commerce-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-presentation-commerce",
+      "trigger": "#com-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "presentation-action back",
+      "payload": {
+        "screen": "s-presentation-commerce",
+        "action": "back"
+      },
+      "handler": "presentation.js -> presentation-action back",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-presentation-commerce-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-presentation-commerce-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-presentation-commerce",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-presentation-commerce"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-sector",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-presentation-commerce-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-formats-commerce-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-formats-commerce",
+      "trigger": "#com-formats-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "formats-action back",
+      "payload": {
+        "screen": "s-formats-commerce",
+        "action": "back"
+      },
+      "handler": "formats.js -> formats-action back",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-formats-commerce-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-formats-commerce-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-formats-commerce",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-formats-commerce"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-formats-commerce-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-presentation-resto-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-presentation-resto",
+      "trigger": "#resto-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "presentation-action back",
+      "payload": {
+        "screen": "s-presentation-resto",
+        "action": "back"
+      },
+      "handler": "presentation.js -> presentation-action back",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-presentation-resto-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-presentation-resto-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-presentation-resto",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-presentation-resto"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-sector",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-presentation-resto-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-formats-resto-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-formats-resto",
+      "trigger": "#resto-formats-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "formats-action back",
+      "payload": {
+        "screen": "s-formats-resto",
+        "action": "back"
+      },
+      "handler": "formats.js -> formats-action back",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-formats-resto-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-formats-resto-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-formats-resto",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-formats-resto"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-formats-resto-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-specialty-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-specialty",
+      "trigger": "#specialty-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "parcours-action back",
+      "payload": {
+        "screen": "s-specialty",
+        "action": "back"
+      },
+      "handler": "parcours.js -> parcours-action back",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-specialty-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-specialty-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-specialty",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-specialty"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-sector",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-specialty-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-presentation-beaute-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-presentation-beaute",
+      "trigger": "#beaute-pres-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "presentation-action back",
+      "payload": {
+        "screen": "s-presentation-beaute",
+        "action": "back"
+      },
+      "handler": "presentation.js -> presentation-action back",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-presentation-beaute-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-presentation-beaute-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-presentation-beaute",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-presentation-beaute"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-presentation-beaute-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-formats-beaute-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-formats-beaute",
+      "trigger": "#beaute-fmt-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "parcours-action back",
+      "payload": {
+        "screen": "s-formats-beaute",
+        "action": "back"
+      },
+      "handler": "parcours.js -> parcours-action back",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-formats-beaute-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-formats-beaute-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-formats-beaute",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-formats-beaute"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-formats-beaute-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-montre-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-montre",
+      "trigger": "#montre-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "bridge route according to state.sector",
+      "payload": {
+        "screen": "s-montre",
+        "action": "back"
+      },
+      "handler": "bridge route according to state.sector",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-montre-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-montre-2",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-montre",
+      "trigger": "#montre-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "bridge route according to state.sector",
+      "payload": {
+        "screen": "s-montre",
+        "action": "back"
+      },
+      "handler": "bridge route according to state.sector",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-montre-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-montre-3",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-montre",
+      "trigger": "#montre-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "bridge route according to state.sector",
+      "payload": {
+        "screen": "s-montre",
+        "action": "back"
+      },
+      "handler": "bridge route according to state.sector",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-montre-3",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-montre-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-montre",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-montre"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-formats-commerce|s-formats-resto|s-formats-beaute",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-montre-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-questions-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-questions",
+      "trigger": "#questions-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "suite-action back",
+      "payload": {
+        "screen": "s-questions",
+        "action": "back"
+      },
+      "handler": "suite.js -> suite-action back",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-questions-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-questions-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-questions",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-questions"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-montre",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-questions-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-guide-intro-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-guide-intro",
+      "trigger": "#guide-intro-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "avant-tournage-action back",
+      "payload": {
+        "screen": "s-guide-intro",
+        "action": "back"
+      },
+      "handler": "avant-tournage.js -> avant-tournage-action back",
+      "destination": "s-questions",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-guide-intro-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-guide-intro-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-guide-intro",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-guide-intro"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-questions",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-guide-intro-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-film-intro-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-film-intro",
+      "trigger": "#film-intro-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "avant-tournage-action back",
+      "payload": {
+        "screen": "s-film-intro",
+        "action": "back"
+      },
+      "handler": "avant-tournage.js -> avant-tournage-action back",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-film-intro-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-film-intro-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-film-intro",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-film-intro"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-capture",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-film-intro-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-capture-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-capture",
+      "trigger": "#flow-back / Camera Back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "scene guide back to same/previous guide; Camera Back returns to the guide for active scene",
+      "payload": {
+        "screen": "s-capture",
+        "action": "back"
+      },
+      "handler": "scene guide back to same/previous guide; Camera Back returns to the guide for active scene",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-capture-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-capture-2",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-capture",
+      "trigger": "#flow-back / Camera Back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "scene guide back to same/previous guide; Camera Back returns to the guide for active scene",
+      "payload": {
+        "screen": "s-capture",
+        "action": "back"
+      },
+      "handler": "scene guide back to same/previous guide; Camera Back returns to the guide for active scene",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-capture-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-capture-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-capture",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-capture"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-capture-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-abonnement-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-abonnement",
+      "trigger": "#abo-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "etapes-action back",
+      "payload": {
+        "screen": "s-abonnement",
+        "action": "back"
+      },
+      "handler": "etapes.js -> etapes-action back",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-abonnement-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-pays-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-pays",
+      "trigger": "#pays-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "pays.js hard-coded href to abonnement",
+      "payload": {
+        "screen": "s-pays",
+        "action": "back"
+      },
+      "handler": "pays.js hard-coded href to abonnement",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-pays-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-abo-choix-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-abo-choix",
+      "trigger": "#ac-back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "pass-action back",
+      "payload": {
+        "screen": "s-abo-choix",
+        "action": "back"
+      },
+      "handler": "pass.js -> pass-action back",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-abo-choix-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-abo-choix-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-abo-choix",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-abo-choix"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-pays",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-abo-choix-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-payer-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-payer",
+      "trigger": "header back / pay-later",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "pass.js payer back routes to pass offer list",
+      "payload": {
+        "screen": "s-payer",
+        "action": "back"
+      },
+      "handler": "pass.js payer back routes to pass offer list",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-payer-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    },
+    {
+      "edge_id": "SYSBACK-s-payer-1",
+      "kind": "ANDROID_SYSTEM_OR_GESTURE_BACK",
+      "from": "s-payer",
+      "trigger": "MainActivity.OnBackPressedDispatcher -> VitrineNativeCallback.handleAndroidBack",
+      "guard": "OverlayState.NONE; otherwise native overlay-specific Back handler executes first.",
+      "event": "handleAndroidBack()",
+      "payload": {
+        "currentScreen": "s-payer"
+      },
+      "handler": "android-v17-bridge.js::handleAndroidBack; MainActivity.setupBackNavigation",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "captures",
+        "language unless explicit route reset"
+      ],
+      "mutated_state": [
+        "screenId/route"
+      ],
+      "failure_destination": "EXIT_APP or OPEN where map has no route",
+      "back_behavior": "Exact JS route mapping; gesture/predictive-back runtime is not tested.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-SYS-s-payer-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004"
+      ]
+    },
+    {
+      "edge_id": "UIBACK-s-echec-1",
+      "kind": "WEBVIEW_UI_BACK",
+      "from": "s-echec",
+      "trigger": "header #back",
+      "guard": "Page is on the listed route; no pending native modal unless handled by native overlay.",
+      "event": "suite-action back uses index.html with current format",
+      "payload": {
+        "screen": "s-echec",
+        "action": "back"
+      },
+      "handler": "suite.js -> suite-action back uses index.html with current format",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "current target/format where carried in route"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Page back action. Does not imply system Back.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "BACK-UI-s-echec-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV006",
+        "EV007",
+        "EV008",
+        "EV009",
+        "EV010",
+        "EV014",
+        "EV013"
+      ]
+    }
+  ],
+  "native_lifecycle_edges": [
+    {
+      "edge_id": "NATIVE-CAMERA-BACK",
+      "kind": "NATIVE_OVERLAY_BACK",
+      "from": "OverlayState.CAMERA",
+      "trigger": "Android system/gesture Back",
+      "guard": "MainActivity OverlayState.CAMERA",
+      "event": "handleCameraBackClick",
+      "handler": "MainActivity.handleCameraBackClick -> returnToGuideFromCamera when idle; countdown/recording cancellation otherwise",
+      "destination": "s-capture",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "accepted takes"
+      ],
+      "mutated_state": [
+        "active capture request/pending recording"
+      ],
+      "failure_destination": "Camera error UI",
+      "back_behavior": "Native overlay owns Back before WebView.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NATIVE-BACK-CAMERA",
+      "evidence_refs": [
+        "EV003",
+        "EV016"
+      ]
+    },
+    {
+      "edge_id": "NATIVE-REVIEW-BACK",
+      "kind": "NATIVE_OVERLAY_BACK",
+      "from": "OverlayState.REVIEW",
+      "trigger": "Android system/gesture Back",
+      "guard": "OverlayState.REVIEW",
+      "event": "handleReviewBack",
+      "handler": "MainActivity.handleReviewBack -> returnToSceneGuide(activeSceneIndex)",
+      "destination": "s-capture",
+      "preserved_state": [
+        "creationId",
+        "other accepted takes",
+        "answers"
+      ],
+      "mutated_state": [
+        "review overlay closed"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Native TextureView review only; not final HTML player.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NATIVE-BACK-REVIEW",
+      "evidence_refs": [
+        "EV003",
+        "EV016"
+      ]
+    },
+    {
+      "edge_id": "NATIVE-RENDER-ERROR-BACK",
+      "kind": "NATIVE_OVERLAY_BACK",
+      "from": "OverlayState.RENDERING",
+      "trigger": "Android system/gesture Back",
+      "guard": "Only when native render error box visible",
+      "event": "handleOnBackPressed",
+      "handler": "MainActivity.handleOnBackPressed -> returnToSceneGuide(3)",
+      "destination": "s-capture",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "S1-S4 accepted takes"
+      ],
+      "mutated_state": [
+        "render overlay closed"
+      ],
+      "failure_destination": "No-op when render error not visible",
+      "back_behavior": "Retry remains on same session.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NATIVE-BACK-RENDER-ERROR",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV039"
+      ]
+    },
+    {
+      "edge_id": "CAMERA-CANCEL-COUNTDOWN",
+      "kind": "CANCEL",
+      "from": "Camera countdown",
+      "trigger": "Camera Back before recordingCountdown completes",
+      "guard": "recordingCountdown.isRunning",
+      "event": "recordingCountdown.cancel",
+      "handler": "MainActivity.handleCameraBackClick",
+      "destination": "Camera ready overlay",
+      "preserved_state": [
+        "session",
+        "accepted takes",
+        "answers"
+      ],
+      "mutated_state": [
+        "countdown"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Does not consume a scene take.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "CAMERA-CANCEL-COUNTDOWN",
+      "evidence_refs": [
+        "EV003"
+      ]
+    },
+    {
+      "edge_id": "CAMERA-CANCEL-RECORDING",
+      "kind": "CANCEL",
+      "from": "Camera recording",
+      "trigger": "Tap cancel or system Back during recording",
+      "guard": "isRecordingNow",
+      "event": "CameraXSceneRecorder.cancelActiveRecording -> onRecordingAborted",
+      "handler": "CameraXSceneRecorder + MainActivity callback",
+      "destination": "Camera ready/guide",
+      "preserved_state": [
+        "session",
+        "accepted other scenes",
+        "answers"
+      ],
+      "mutated_state": [
+        "discard partial current take"
+      ],
+      "failure_destination": "Camera error surface",
+      "back_behavior": "Partial file is deleted; callback terminates request.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "CAMERA-CANCEL-RECORDING",
+      "evidence_refs": [
+        "EV003",
+        "EV016"
+      ]
+    },
+    {
+      "edge_id": "REVIEW-RETAKE",
+      "kind": "RETAKE",
+      "from": "OverlayState.REVIEW",
+      "trigger": "Tap Retake",
+      "guard": "Current scene has a reviewable take",
+      "event": "onRetakeCurrentScene",
+      "handler": "SessionLifecycleManager.retakeScene + bridge.invalidateCapture(scene) + returnToSceneGuide",
+      "destination": "s-capture for same scene",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "other accepted takes"
+      ],
+      "mutated_state": [
+        "invalidate and delete only target scene take"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Retake must not reset other accepted scenes.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "REVIEW-RETAKE",
+      "evidence_refs": [
+        "EV003",
+        "EV017"
+      ]
+    },
+    {
+      "edge_id": "REVIEW-ACCEPT-NEXT",
+      "kind": "ACCEPT_CAPTURE",
+      "from": "OverlayState.REVIEW",
+      "trigger": "Tap Accept/Continue on S1-S3",
+      "guard": "Current take passed native capture validation",
+      "event": "onAcceptCurrentScene",
+      "handler": "SessionLifecycleManager.acceptScene -> returnToSceneGuide(next)",
+      "destination": "s-capture next scene guide",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "accepted takes"
+      ],
+      "mutated_state": [
+        "accept current take; advance scene"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "Exactly ordered S1-S4.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "REVIEW-ACCEPT-NEXT",
+      "evidence_refs": [
+        "EV003",
+        "EV017"
+      ]
+    },
+    {
+      "edge_id": "REVIEW-ACCEPT-S4",
+      "kind": "ACCEPT_CAPTURE",
+      "from": "OverlayState.REVIEW",
+      "trigger": "Tap Accept/Continue on S4",
+      "guard": "All four takes accepted",
+      "event": "onAcceptCurrentScene -> requestRender",
+      "handler": "SessionLifecycleManager.acceptScene + window.vitrineParcours.requestRender()",
+      "destination": "s-loading",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "four captures"
+      ],
+      "mutated_state": [
+        "READY_FOR_RENDER / render request"
+      ],
+      "failure_destination": "Render error with state preserved",
+      "back_behavior": "Does not create a new creation.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "REVIEW-ACCEPT-S4",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV017"
+      ]
+    },
+    {
+      "edge_id": "CAMERA-PERMISSION-SETTINGS-RETURN",
+      "kind": "PERMISSION_SETTINGS_RETURN",
+      "from": "Camera permission panel",
+      "trigger": "User opens Android app settings after permanent denial and returns",
+      "guard": "CAMERA and RECORD_AUDIO permission state is rechecked on resume",
+      "event": "onResume / permission result",
+      "handler": "MainActivity permissionLauncher + cameraRecorder.hasPermissions",
+      "destination": "Camera preview or permission error panel",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "accepted captures"
+      ],
+      "mutated_state": [
+        "permission state"
+      ],
+      "failure_destination": "Permission error with Back to guide",
+      "back_behavior": "Settings return does not imply permission granted.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "CAMERA-SETTINGS-RETURN",
+      "evidence_refs": [
+        "EV003",
+        "EV016"
+      ]
+    },
+    {
+      "edge_id": "RENDER-RETRY",
+      "kind": "RETRY",
+      "from": "s-loading/error",
+      "trigger": "render error + retry action",
+      "guard": "same creationId, four accepted capture records",
+      "event": "requestRenderRetry -> render.prepare",
+      "handler": "android-v17-bridge.js::requestRenderRetry -> MainActivity.processHostRenderRequest",
+      "destination": "s-loading",
+      "preserved_state": [
+        "creationId",
+        "answers",
+        "four accepted captures",
+        "montage/music reservation"
+      ],
+      "mutated_state": [
+        "new requestId; retry state"
+      ],
+      "failure_destination": "Render error remains",
+      "back_behavior": "Same creation, no rotation advancement on failed render.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "RENDER-RETRY",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV017",
+        "EV044"
+      ]
+    },
+    {
+      "edge_id": "PROCESS-RESTORE",
+      "kind": "PROCESS_DEATH_RESTORE",
+      "from": "any persisted session",
+      "trigger": "Process death / cold start",
+      "guard": "Valid native checkpoint and session data; UI route must be in RESTORABLE_SCREENS",
+      "event": "SessionLifecycleManager.initialize + onWebReady",
+      "handler": "SessionLifecycleManager.tryRestoreUnfinishedCheckpoint + VitrineJsBridge.onWebReady + restoreSessionUiInWeb",
+      "destination": "Persisted screen/capture/session; invalid state fails closed",
+      "preserved_state": [
+        "creationId",
+        "responses",
+        "validated takes",
+        "language and route state where persisted"
+      ],
+      "mutated_state": [
+        "restored WebView state/checkpoint"
+      ],
+      "failure_destination": "Session initialization failure / safe fresh draft",
+      "back_behavior": "Physical process-death path untested here.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "PROCESS-RESTORE",
+      "evidence_refs": [
+        "EV003",
+        "EV017",
+        "EV058"
+      ]
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "edge_id": "FORBIDDEN-1",
+      "from": "s-expire",
+      "destination": "s-abonnement",
+      "rule": "Paid Pass expiration must not use first-time free-three-video presentation.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-2",
+      "from": "s-capture",
+      "destination": "CameraX",
+      "rule": "Native CameraX launch without immediately preceding Parle fort is forbidden.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-3",
+      "from": "s-loading",
+      "destination": "new-creation",
+      "rule": "Render failure must preserve creationId, answers and accepted S1-S4 captures.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-4",
+      "from": "s-payer",
+      "destination": "different-result",
+      "rule": "Activation return must preserve same result/videoId/creationId.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-5",
+      "from": "s-fin-abo",
+      "destination": "new-creation",
+      "rule": "Paid Pass secondary action returns to same video preview; it must not silently create a new creation or jump directly to sector.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-6",
+      "from": "s-questions",
+      "destination": "hidden-field-payload",
+      "rule": "A hidden conditional field must not appear in the submitted answers payload.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-7",
+      "from": "new-target",
+      "destination": "old-session-state",
+      "rule": "New target or creation must not inherit answers, captures, or rotation state.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    },
+    {
+      "edge_id": "FORBIDDEN-8",
+      "from": "s-film-intro",
+      "destination": "CameraX-before-start",
+      "rule": "The Parle fort instruction appears after Commencer à filmer and before every CameraX opening.",
+      "status": "FOUNDER_APPROVED_SPEC",
+      "evidence_refs": [
+        "EV001",
+        "EV004",
+        "EV010"
+      ]
+    }
+  ],
+  "fallbacks_and_unreachable": {
+    "result_back": {
+      "kind": "ANDROID_SYSTEM_BACK_CONFLICT",
+      "evidence": "handleAndroidBack() first returns EXIT_APP for s-result, then later contains an unreachable object-map entry mapping s-result to s-sector. The early return wins.",
+      "allowed_destination": "EXIT_APP (current executed branch)",
+      "unreachable_declaration": "s-sector",
+      "decision": "Founder/implementation agent must decide whether final result Back should exit app or return to sector; do not silently change the behavior."
+    },
+    "bridge_restoration_aliases": [
+      "s-expire",
+      "s-review (routeForScreen mapping but excluded by RESTORABLE_SCREENS)"
+    ],
+    "catalogue_aliases": [
+      "s-splash (boot alias)",
+      "s-fin-abo (not supported by current restore allowlist; current bridge maps s-expire instead)"
+    ]
+  },
+  "android_back_dispatch": {
+    "dispatcher": "MainActivity.setupBackNavigation / OnBackPressedDispatcher",
+    "priority": [
+      "CAMERA overlay",
+      "REVIEW overlay",
+      "RENDERING error overlay",
+      "WebView JavaScript handleAndroidBack"
+    ],
+    "gesture": "Same Android back dispatcher route; predictive/system gesture runtime not verified."
+  },
+  "counts": {
+    "catalogue_nodes": 29,
+    "catalogue_declared_edges": 71,
+    "ui_and_system_back_edges": 38,
+    "native_lifecycle_edges": 11,
+    "forbidden_edges": 8
+  },
+  "coverage": "Every known catalogue transition and separately verified system/native Back/cancel/retry/permission/session edge is listed. Unknown page-specific transitions remain OPEN on the node/control."
+}

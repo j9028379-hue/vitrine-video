@@ -1,0 +1,149 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_CAMERA_SESSION_CAPTURE_FLOW",
+  "schema_version": "1.0.0",
+  "scene_sequence": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "camera": "CameraX native only; never browser getUserMedia",
+  "parle_fort_rule": "After Commencer à filmer and immediately before every native CameraX scene launch; never skip or misplace.",
+  "native_entrypoints": [
+    {
+      "symbol": "MainActivity.processHostCameraRequest",
+      "source": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "guard": "requestId valid; scene in 1..4; creationId current; progression.canOpenSceneCamera(scene)",
+      "finding": "Does NOT check preceding screen ID is s-film-intro; rule is not enforced at native host."
+    },
+    {
+      "symbol": "VitrineJsBridge.openSceneCamera(sceneIndex)",
+      "source": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "guard": "Posts openSceneCamera directly; no Parle fort gate visible.",
+      "finding": "Legacy direct bridge entrypoint increases bypass exposure."
+    },
+    {
+      "symbol": "MainActivity.openSceneCamera",
+      "source": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "guard": "progression.canOpenSceneCamera(sceneIndex); sets active index; CameraX overlay + permissions/preview."
+    }
+  ],
+  "camera_recorder": {
+    "class": "CameraXSceneRecorder",
+    "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+    "permissions": [
+      "CAMERA",
+      "RECORD_AUDIO"
+    ],
+    "storage_min_bytes": 41943040,
+    "quality_selector": "HD with higher/lower fallback",
+    "callbacks": [
+      "onCameraReady",
+      "onCameraError",
+      "onRecordingTick",
+      "onRecordingFinished",
+      "onRecordingAborted"
+    ],
+    "capture_validation": [
+      "file exists/readable/nonempty",
+      "MediaExtractor has video and dimensions",
+      "duration meets target",
+      "SHA-256 computed",
+      "SceneCaptureValidator validates container and scene"
+    ],
+    "error_codes": [
+      "PERMISSIONS_MISSING",
+      "NO_CAMERA_FOUND",
+      "CAMERA_INIT_FAILED",
+      "CAMERA_NOT_READY",
+      "INSUFFICIENT_STORAGE",
+      "RECORDING_ENCODE_ERROR",
+      "INCOMPLETE_RECORDING",
+      "SceneCaptureValidator-defined codes"
+    ],
+    "runtime_status": "Source confirmed; no device/runtime test executed."
+  },
+  "journey": [
+    {
+      "step": 1,
+      "scene": "S1",
+      "action": "Open scene guide",
+      "state": "guide visited; current creationId"
+    },
+    {
+      "step": 2,
+      "scene": "S1",
+      "action": "Commencer à filmer -> Parle fort",
+      "requirement": "Mandatory before native launch",
+      "status": "CONTRACT_REQUIRED"
+    },
+    {
+      "step": 3,
+      "scene": "S1",
+      "action": "CameraX permission/camera bind -> countdown -> record",
+      "native": "CameraXSceneRecorder.startRecording"
+    },
+    {
+      "step": 4,
+      "scene": "S1",
+      "action": "Review; Retake invalidates only S1; Accept marks take",
+      "state": "Accepted take 1"
+    },
+    {
+      "step": 5,
+      "scene": "S2-S4",
+      "action": "Repeat same sequence",
+      "state": "Exactly four accepted native takes"
+    },
+    {
+      "step": 6,
+      "scene": "S1-S4",
+      "action": "render.prepare",
+      "guard": "exactly four current-session videoIds and IDs/order match"
+    },
+    {
+      "step": 7,
+      "scene": "S1-S4",
+      "action": "render failure",
+      "preserve": "creationId, answers and four accepted takes; retry gets new requestId"
+    },
+    {
+      "step": 8,
+      "scene": "S1-S4",
+      "action": "verified success",
+      "preserve": "final MP4; temporary captures cleaned only after permanent publication"
+    }
+  ],
+  "permission_states": [
+    "granted",
+    "denied",
+    "permanently denied -> settings",
+    "return from settings -> recheck",
+    "camera unavailable",
+    "mic permission missing"
+  ],
+  "review": "Native TextureView only for take review; native player is not final result player.",
+  "return_and_cancel": "Camera back cancels countdown/recording or returns to scene guide; review retake/accept handled natively. Full screen-return edge coverage remains OPEN.",
+  "source_documents": [
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "role": "Android host request/overlay/permission and review lifecycle"
+    },
+    {
+      "evidence_id": "EV016",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+      "role": "CameraX permission, recorder, callbacks and capture validation"
+    },
+    {
+      "evidence_id": "EV017",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+      "role": "Session identity, accepts, retake, preservation and completion"
+    },
+    {
+      "evidence_id": "EV004",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+      "role": "camera.open/render.prepare request sequence; no native Parle fort guard"
+    }
+  ]
+}

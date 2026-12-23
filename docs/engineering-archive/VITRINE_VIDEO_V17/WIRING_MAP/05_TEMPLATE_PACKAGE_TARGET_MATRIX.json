@@ -1,0 +1,535 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_TEMPLATE_PACKAGE_TARGET_MATRIX",
+  "schema_version": "1.0.0",
+  "summary": {
+    "physical_zip_packages": 11,
+    "checkpoint_visible_targets": 20,
+    "live_supported_target_ids": 19,
+    "beauty_alias_count": 9
+  },
+  "packages": [
+    {
+      "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "sha256": "556cca863f12887d237f981dfff581b614db41ca071e0540a0c4f51d658eda1f",
+      "size_bytes": 210655,
+      "package_id": "BEAUTE-T1-ADAPTE-1.0.0",
+      "template_id": "BEAUTE-T1-ADAPTE",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T1",
+        "BEAUTE-COIFFEUSE-T1",
+        "BEAUTE-ESTHETICIENNE-T1"
+      ],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      },
+      "render_plan_id": "beauty_t1_commerce_t2_adaptation_v1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json",
+        "music/BEAUTE-T1-ADAPTE/1.0.0/library.json"
+      ]
+    },
+    {
+      "package_file": "BEAUTE-T2-3.0.0.zip",
+      "sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+      "size_bytes": 468874,
+      "package_id": "BEAUTE-T2-3.0.0",
+      "template_id": "BEAUTE-T2",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T2",
+        "BEAUTE-COIFFEUSE-T2",
+        "BEAUTE-ESTHETICIENNE-T2"
+      ],
+      "form": {
+        "path": "templates/beauty/beaute-t2/form/questions.json",
+        "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      },
+      "render_plan_id": "BEAUTE_T2_ADAPTED_FROM_RESTAURATION_T3_V1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "contracts/capture-guide/consignes_T3.json",
+        "templates/beauty/beaute-t2/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+      "size_bytes": 432895,
+      "package_id": "BEAUTE-T4-ADAPTE-1.0.0",
+      "template_id": "BEAUTE-T4-ADAPTE",
+      "compatible_template_ids": [
+        "BEAUTE-COIFFEUR-T4",
+        "BEAUTE-COIFFEUSE-T4",
+        "BEAUTE-ESTHETICIENNE-T4"
+      ],
+      "form": {
+        "path": "templates/beauty/beaute-t4/form/questions.json",
+        "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "question_count": 4,
+        "keys": [
+          "salon",
+          "ville",
+          "contact",
+          "prix"
+        ],
+        "required_flags": {
+          "salon": true,
+          "ville": true,
+          "contact": true,
+          "prix": false
+        }
+      },
+      "render_plan_id": "BEAUTE-T4-ADAPTE-1.0.0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "templates/beauty/beaute-t4/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "COMMERCE-T1-2.0.0.zip",
+      "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "size_bytes": 2696573,
+      "package_id": "COMMERCE-T1-2.0.0.zip",
+      "template_id": "COMMERCE-T1",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "templates/commerce/commerce-t1/form/questions.json",
+        "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
+        "question_count": 0,
+        "keys": [],
+        "required_flags": {}
+      },
+      "render_plan_id": "COMMERCE-T1",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "templates/commerce/commerce-t1/capture-guide/flux.json",
+        "templates/commerce/commerce-t1/capture-guide/guide.json"
+      ],
+      "audio_paths": [
+        "templates/commerce/commerce-t1/audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "COMMERCE-T2-1.0.0.zip",
+      "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+      "size_bytes": 64342,
+      "package_id": "COMMERCE-T2-1.0.0.zip",
+      "template_id": "COMMERCE-T2",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "8a0bb6cc2af5642ac47f85b0550b7a9cf6e2ff0c7de54e1073c7f71dfcfc8392",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "accroche",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": null,
+          "produit": null,
+          "prix": null,
+          "accroche": null,
+          "quartier": null,
+          "whatsapp": null
+        }
+      },
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "COMMERCE-T3-1.0.0.zip",
+      "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "size_bytes": 2768692,
+      "package_id": "COMMERCE-T3-1.0.0.zip",
+      "template_id": "COMMERCE-T3",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "demonstration",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": false,
+          "demonstration": true,
+          "quartier": true,
+          "whatsapp": true
+        }
+      },
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "capture-guide/ecrans.json"
+      ],
+      "audio_paths": []
+    },
+    {
+      "package_file": "COMMERCE-T4-1.0.0.zip",
+      "sha256": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+      "size_bytes": 2471016,
+      "package_id": "COMMERCE-T4-1.0.0.zip",
+      "template_id": "COMMERCE-T4",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "form/questions.json",
+        "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "question_count": 7,
+        "keys": [
+          "commerce",
+          "produit",
+          "habituel",
+          "promo",
+          "fin",
+          "localisation",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "commerce": true,
+          "produit": true,
+          "habituel": true,
+          "promo": true,
+          "fin": false,
+          "localisation": true,
+          "whatsapp": true
+        }
+      },
+      "render_plan_id": null,
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "capture-guide/ecrans.json"
+      ],
+      "audio_paths": []
+    },
+    {
+      "package_file": "RESTAURATION-T1-1.0.0.zip",
+      "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "size_bytes": 490351,
+      "package_id": "RESTAURATION-T1-1.0.0",
+      "template_id": "RESTAURATION-T1",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "templates/restauration/restauration-t1/form/questions.json",
+        "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      },
+      "render_plan_id": "restaurants_maquis_T1_special_menu_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "contracts/capture-guide/consignes_T1.json",
+        "templates/restauration/restauration-t1/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "RESTAURATION-T2-1.0.0.zip",
+      "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "size_bytes": 1948598,
+      "package_id": "RESTAURATION-T2-1.0.0",
+      "template_id": "RESTAURATION-T2",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "templates/restauration/restauration-t2/form/questions.json",
+        "sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      },
+      "render_plan_id": "restaurants_maquis_T2_avant_apres_v0_1_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "contracts/capture-guide/consignes_T2.json",
+        "templates/restauration/restauration-t2/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "RESTAURATION-T3-1.0.0.zip",
+      "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "size_bytes": 472737,
+      "package_id": "RESTAURATION-T3-1.0.0",
+      "template_id": "RESTAURATION-T3",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "templates/restauration/restauration-t3/form/questions.json",
+        "sha256": "8d7ba25cf3d2bef91e289fb9e77fef28ca395ab478f6e66e94ff6fb56282a1a3",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "whatsapp",
+          "quartier",
+          "accroche"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true,
+          "accroche": false
+        }
+      },
+      "render_plan_id": "restauration_T3_coulisses_preparation_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "contracts/capture-guide/consignes_T3.json",
+        "templates/restauration/restauration-t3/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    },
+    {
+      "package_file": "RESTAURATION-T5-1.0.0.zip",
+      "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "size_bytes": 329868,
+      "package_id": "RESTAURATION-T5-1.0.0",
+      "template_id": "RESTAURATION-T5",
+      "compatible_template_ids": [],
+      "form": {
+        "path": "templates/restauration/restauration-t5/form/questions.json",
+        "sha256": "b3ff859955611d71f3324402d0b5042920e41e11e5457a9bb04dc75fda111bdd",
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "offre",
+          "contenu",
+          "prix",
+          "whatsapp",
+          "quartier"
+        ],
+        "required_flags": {
+          "nom": true,
+          "offre": true,
+          "contenu": true,
+          "prix": true,
+          "whatsapp": true,
+          "quartier": true
+        }
+      },
+      "render_plan_id": "restauration_T5_formule_combo_offre_v1_0_0",
+      "scene_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "guide_paths": [
+        "contracts/capture-guide/consignes_T5.json",
+        "templates/restauration/restauration-t5/capture-guide/ecrans.json"
+      ],
+      "audio_paths": [
+        "audio/catalogue.json"
+      ]
+    }
+  ],
+  "target_to_package": {
+    "COMMERCE-T1": "COMMERCE-T1",
+    "COMMERCE-T2": "COMMERCE-T2",
+    "COMMERCE-T3": "COMMERCE-T3",
+    "COMMERCE-T4": "COMMERCE-T4",
+    "RESTAURATION-T1": "RESTAURATION-T1",
+    "RESTAURATION-T2": "RESTAURATION-T2",
+    "RESTAURATION-T3": "RESTAURATION-T3",
+    "RESTAURATION-T5": "RESTAURATION-T5",
+    "BEAUTE-T1-ADAPTE": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-T2": "BEAUTE-T2",
+    "BEAUTE-T4-ADAPTE": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+    "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+  },
+  "beauty_aliases": {
+    "BEAUTE-COIFFEUR-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUSE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T1": "BEAUTE-T1-ADAPTE",
+    "BEAUTE-COIFFEUR-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUSE-T2": "BEAUTE-T2",
+    "BEAUTE-ESTHETICIENNE-T2": "BEAUTE-T2",
+    "BEAUTE-COIFFEUR-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-COIFFEUSE-T4": "BEAUTE-T4-ADAPTE",
+    "BEAUTE-ESTHETICIENNE-T4": "BEAUTE-T4-ADAPTE"
+  },
+  "target_discrepancy": {
+    "id": "BEAUTE-T4-ADAPTE",
+    "checkpoint": "target/package mapping exists",
+    "live_catalogue": "generic package ID absent from SUPPORTED_IDS; three specialty aliases are present",
+    "qualification": "DOCUMENTED_RECONCILIATION_NOT_INVENTED"
+  },
+  "policy": [
+    "Do not synthesize packages or donor answers.",
+    "Aliases are IDs that resolve to physical ZIPs, not additional ZIPs.",
+    "BEAUTE-T4-ADAPTE in checkpoint mapping is absent from SUPPORTED_IDS; do not add it silently."
+  ],
+  "source_documents": [
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/09_PACKAGE_INVENTORY_11_ZIPS.json",
+      "blob_sha": "cdf431e546350cc16ef3e53de0231090e5c86510",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV018"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/10_TARGET_ID_RECONCILIATION.json",
+      "blob_sha": "8b9692976f262c275ef4bf150c4268b0d9c13551",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV019"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/11_FORM_VISIBILITY_CONTRACT.json",
+      "blob_sha": "776d0a4be343879d130823a07945eb5f7858e8a9",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV020"
+    },
+    {
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/14_CREDITS_PASS_TEST_ONLY.json",
+      "blob_sha": "623e1d36f892c9da9ae25ddb9016a05c43e50633",
+      "evidence_status": "VERIFIED_STATIC",
+      "evidence_id": "EV018"
+    }
+  ]
+}
