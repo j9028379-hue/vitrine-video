@@ -736,6 +736,12 @@ jobs:
           fi
           LOT17_LOG=ci-artifacts/android-t3/lot17-phase1-instrumentation.log
           if ! grep -Fxq 'INSTRUMENTATION_CODE: -1' "$LOT17_LOG" || grep -Fq 'FAILURES!!!' "$LOT17_LOG" || ! grep -Eq 'OK \([0-9]+ tests?\)' "$LOT17_LOG"; then LOT17_TEST_STATUS=1; fi
+          if [ "$LOT17_TEST_STATUS" -ne 0 ]; then
+            grep -E 'FATAL EXCEPTION|AndroidRuntime|VitrineAssetWeb|VitrineUiCheckpoint|chromium|SIG(SEGV|ABRT)|WebView' ci-artifacts/android-t3/lot17-logcat.log | tail -n 120 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::notice title=Lot 17 logcat::$safe"
+            done
+          fi
           LOT17_EVIDENCE_ARCHIVE="$RUNNER_TEMP/lot17-evidence.tar"
           if [ "$LOT17_TEST_STATUS" -eq 0 ]; then
             if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d cache/v5-lot17-phase1/captures; then
@@ -801,6 +807,11 @@ jobs:
           run_logged_android_command fixture-transfer-t3-captures adb -s "$ANDROID_SERIAL" push test-fixtures/t3_fixture/captures/. "$REMOTE_FIXTURE_ROOT/t3/captures/"
           run_logged_android_command fixture-transfer-t3-global-catalog adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/global-catalog.json "$REMOTE_FIXTURE_ROOT/t3/music/global-catalog.json"
           run_logged_android_command fixture-transfer-t3-music adb -s "$ANDROID_SERIAL" push vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/. "$REMOTE_FIXTURE_ROOT/t3/music/RESTAURATION-T3/1.0.0/"
+          # The universal T3 rotation may materialize a package-asset track
+          # from the shared catalog. Reuse the already transferred fixture
+          # vault and package trees rather than rebuilding or broadening the APK.
+          run_logged_android_command fixture-copy-t3-packages adb -s "$ANDROID_SERIAL" shell cp -R "$REMOTE_FIXTURE_ROOT/t1/packages" "$REMOTE_FIXTURE_ROOT/t3/"
+          run_logged_android_command fixture-copy-t3-music adb -s "$ANDROID_SERIAL" shell cp -R "$REMOTE_FIXTURE_ROOT/t1/music/." "$REMOTE_FIXTURE_ROOT/t3/music/"
           run_logged_android_command fixture-readable-by-test-app adb -s "$ANDROID_SERIAL" shell chmod -R a+rX "$REMOTE_FIXTURE_ROOT"
           run_logged_android_command fixture-target-t1-directory adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" mkdir -p files/t1_render_fixture
           run_logged_android_command fixture-copy-t1 adb -s "$ANDROID_SERIAL" shell run-as "$TEST_TARGET_PACKAGE" cp -R "$REMOTE_FIXTURE_ROOT/t1/." files/t1_render_fixture/
