@@ -280,10 +280,15 @@
       "gate": "G9_DOCUMENTATION_VALIDATION",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "Existing and added JSON docs constructed from parsed GitHub blobs; 67 evidence records indexed; diagrams added."
+        "24/24 JSON documents parse from candidate commit.",
+        "Five JSON Schema files parse.",
+        "Nine required Mermaid diagram files exist.",
+        "67 evidence records are unique and all matrix evidence references resolve.",
+        "Screen/control counts and classification reconcile to 29/156/141/15."
       ],
       "open": [
-        "Python CLI not run in a local repository checkout; no product/runtime tests."
+        "Offline Python validator CLI was not executed in a local checkout.",
+        "Product build, tests and Android runtime remain deliberately unexecuted."
       ]
     }
   ],
@@ -308,10 +313,10 @@
   "final_validation": {
     "command": "python3 docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/validate_wiring_map.py",
     "expected_output": "DOCUMENTATION_VALIDATION=PASS; all required JSON files parse; schema files exist; IDs are unique; evidence refs resolve; edge endpoints resolve; exact inventory counts reconcile.",
-    "actual_output": "GITHUB_API_STRUCTURAL_VALIDATION_PENDING_FINAL_TREE; Python CLI not executed locally.",
+    "actual_output": "GITHUB_API_JSON_PARSE=24/24; SCHEMA_JSON=5/5; MERMAID_FILES=9/9; EVIDENCE_RECORDS=67; MATRIX_EVIDENCE_REFS=ALL_RESOLVED; MATRIX_SCREENS=29; MATRIX_CONTROLS=156.",
     "product_tests": "NOT RUN BY DESIGN",
-    "python_validator_local_execution": "NOT_PERFORMED. The repository files were inspected through GitHub APIs; this environment did not have a local checkout of the repository. Equivalent data-level checks were executed against the actual final Git tree. Run the documented Python command from a normal repository checkout to reproduce the offline validator.",
-    "completed_json_files": 23,
+    "python_validator_local_execution": "NOT_PERFORMED; GitHub content parsed and cross-checked remotely, but Python CLI was not executed in a local checkout.",
+    "completed_json_files": 24,
     "schema_files": 5,
     "evidence_records": 67,
     "remote_structural_checks": "PASS",
@@ -320,7 +325,12 @@
     "control_proof": "141 statically bound controls; 15 non-active selectors checked against active HTML/JS and classified legacy.",
     "end_to_end_runtime_proof": "0",
     "device_or_audio_tests": "Not executed by design.",
-    "zip_hash": "ZIP not independently downloaded/re-hashed; 655 vs 654 remains open."
+    "zip_hash": "ZIP not independently downloaded/re-hashed; 655 vs 654 remains open.",
+    "changed_or_new_json_parse": "9/9",
+    "mermaid_files": "9/9 present",
+    "matrix_evidence_references": "0 unresolved EV IDs",
+    "product_build": "NOT RUN BY DESIGN",
+    "android_runtime": "NOT RUN BY DESIGN"
   },
   "open_decision_ids": [
     "OD-007",
