@@ -2,8 +2,8 @@
   "document_id": "VITRINE_VIDEO_V17_MASTER_WIRING_MAP",
   "schema_version": "1.0.0",
   "mandate_id": "VITRINE_VIDEO_V17_WIRING_MAP_MASTER_1_0",
-  "phase": "MAPPING_ONLY",
-  "verdict": "MAPPING_COMPLETE_WITH_OPEN_DECISIONS",
+  "phase": "FOUNDER_REVIEW_ONLY",
+  "verdict": "WIRING_MAP_WITH_OPEN_DECISIONS",
   "repository": {
     "full_name": "j9028379-hue/vitrine-video",
     "product_branch": "arena/dd66abee-vitrine-video",
@@ -13,18 +13,46 @@
     "branch_base": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b"
   },
   "allowed_write_path": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/",
-  "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE",
-  "objective": "Établir un lien prouvé écran → contrôle → événement → payload → règle métier → état → bridge → handler Android → moteur → ressource → destination/retour/erreur/test.",
-  "invariants": [
-    "Ne pas modifier source application, maquette validée ou assets.",
-    "CameraX natif uniquement; pas getUserMedia.",
-    "Renderer existant VitrineRenderEngine + Media3 uniquement.",
-    "S1-S4 exactes; Parle fort après Commencer à filmer et avant chaque ouverture CameraX.",
-    "Final player HTML dans resultat/index.html; TextureView natif réservé à la revue de prise.",
-    "Isoler creationId, requestId, videoId, targetId/packageId, answers, takes et réservations.",
-    "Échec render conserve creationId, réponses et quatre prises acceptées; retry nouveau requestId, même création et mêmes réservations.",
-    "Pass et activation TEST_ONLY; aucun paiement réel, serveur, API ou dépendance en ligne."
-  ],
+  "implementation_authorization": {
+    "implementation_authorized": false,
+    "build_authorized": false,
+    "server_authorized": false,
+    "payment_authorized": false,
+    "wait_for_founder_approval": true
+  },
+  "objective": "Spécification documentaire V1.7 avant intégration, avec séparation explicite des règles fondatrices, comportements source constatés, écarts d’implémentation et liaisons non prouvées. Ne constitue pas une autorisation de développement.",
+  "invariants": {
+    "0": "Ne pas modifier source application, maquette validée ou assets.",
+    "1": "CameraX natif uniquement; pas getUserMedia.",
+    "2": "Renderer existant VitrineRenderEngine + Media3 uniquement.",
+    "3": "S1-S4 exactes; Parle fort après Commencer à filmer et avant chaque ouverture CameraX.",
+    "4": "Final player HTML dans resultat/index.html; TextureView natif réservé à la revue de prise.",
+    "5": "Isoler creationId, requestId, videoId, targetId/packageId, answers, takes et réservations.",
+    "6": "Échec render conserve creationId, réponses et quatre prises acceptées; retry nouveau requestId, même création et mêmes réservations.",
+    "7": "Pass et activation TEST_ONLY; aucun paiement réel, serveur, API ou dépendance en ligne.",
+    "phase_1": {
+      "server_installed": false,
+      "remote_api": false,
+      "cloud_authentication": false,
+      "real_payment": false,
+      "network_gate_for_save_share": false,
+      "local_test_only": true,
+      "save": "Android natif MediaStore/SAF local, octets vérifiés",
+      "share": "Android Sharesheet + Content URI local; handoff OS uniquement",
+      "mp4_upload": false
+    },
+    "phase_2": {
+      "server_authorization_before_local_output": true,
+      "internet_required_for_authorization": true,
+      "server_decides_entitlement_and_next_state": true,
+      "android_performs_local_save_or_share_after_approval": true,
+      "mp4_upload_by_default": false,
+      "server_security_contract": "separate future mission"
+    },
+    "output_commit": "Réservation puis commit après écriture vérifiée Save ou handoff OS Share; rollback si échec/annulation; idempotence videoId.",
+    "camera_gate": "Commencer à filmer -> Parle fort -> confirmation explicite -> CameraX S1-S4; garde native one-use à concevoir.",
+    "no_product_code_or_media_changes": true
+  },
   "counts": {
     "screens": 29,
     "controls": 156,
@@ -64,7 +92,24 @@
     "github_actions_workflows": 8,
     "github_actions_jobs": 17,
     "jobs_missing_timeout": 5,
-    "evidence_records": 59
+    "evidence_records": 67,
+    "controls_legacy_remove_pending": 15,
+    "forward_edge_declarations": 71,
+    "forward_edges_individually_source_proven": 0,
+    "forward_edges_catalogue_only": 71,
+    "back_edges_documented": 38,
+    "native_lifecycle_edges_documented": 11,
+    "event_contracts": 14,
+    "native_host_actions": 5,
+    "error_copy_open": 58,
+    "error_copy_source_confirmed": 7,
+    "audio_archive_total": 144,
+    "audio_archive_mp3": 142,
+    "audio_archive_wav": 2,
+    "app_v17_mp3_scope": 134,
+    "video_mp4_webm_pairs": 49,
+    "runtime_end_to_end_proofs": 0,
+    "device_validation_executed": 0
   },
   "document_map": [
     "00_MASTER_WIRING_MAP.json",
@@ -88,19 +133,63 @@
     "README_EN.md",
     "schema/",
     "tools/validate_wiring_map.py",
-    "MAPPING_COMPLETION_REPORT.json"
+    "MAPPING_COMPLETION_REPORT.json",
+    {
+      "path": "26_SCREEN_FEATURE_WIRING_MATRIX.json",
+      "purpose": "Matrice de tous les écrans, contrôles, événements/payloads, règles, états, handlers, bridges, natif, erreurs, tests et preuves."
+    },
+    {
+      "path": "17_SYSTEM_CONTEXT_AND_PHASE_BOUNDARIES.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "18_COMPLETE_USER_JOURNEY.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "19_SCREEN_TO_FEATURE_WIRING.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "20_SAVE_SHARE_TWO_PHASE_SEQUENCE.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "21_CAMERA_CAPTURE_SEQUENCE.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "22_RENDER_MONTAGE_MUSIC_PIPELINE.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "23_CREDITS_PASS_AND_EXPIRATION_STATES.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "24_ERROR_AND_RECOVERY_GRAPH.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    },
+    {
+      "path": "25_GITHUB_ACTIONS_BOUNDED_PIPELINE.mmd",
+      "purpose": "Diagramme Mermaid requis par l’addendum fondateur."
+    }
   ],
   "primary_gaps": [
-    "The paid Pass expiry screen/copy/voice has a distinct approved archive source but no matching active route/handler; s-fin-abo and s-expire differ.",
-    "Save/Share is gated by validated network despite local/offline output requirement; debit point after acceptOutput also needs a founder decision.",
-    "Native CameraX entrypoints do not enforce the immediately preceding Parle fort state.",
-    "BEAUTE-T4-ADAPTE is declared by checkpoint but absent from live SUPPORTED_IDS.",
-    "Fifteen catalogue controls lack a proven active page handler/selector binding.",
-    "Two declared static HTML references point to missing sommaire.html files.",
-    "Two screen restoration counts and one UI allowlist figure remain historically inconsistent; result Back has unreachable contradictory mapping.",
-    "237 V17 assets are still unclassified by exact reference; effect/SFX and per-item licence/playback evidence are OPEN.",
-    "Exact FR/EN error copy and device playback/physical responsive behavior are not proven.",
-    "Five Actions jobs lack explicit timeout-minutes; concurrency/cancellation policy is not present; reusable build/delivery gating needs review."
+    "La Phase 1 exige Save/Share sans réseau, mais MainActivity a un network gate et utilise acceptOutput avant l’action locale; rollback d’un débit déjà completed impossible.",
+    "CameraX ne valide pas côté host la confirmation Parle fort; le chemin natif legacy openSceneCamera est un contournement.",
+    "Deux causes d’épuisement/expiration doivent avoir destinations/copies/voix séparées; s-expire est la route générique active et la voix payée n’est pas câblée.",
+    "15 sélecteurs non liés sont absents des DOM actifs; classés LEGACY_REMOVE_PENDING, aucun code source modifié.",
+    "Les 71 sorties forward restent des déclarations catalogue, sans déclencheur source individuellement prouvé.",
+    "L’allowlist UI historique de 14 IDs est non retrouvée; s-review/s-expire/s-fin-abo ne sont pas le même type d’état.",
+    "237 assets sans association exacte; 11 motifs dynamiques, zéro expansion par fichier démontrée.",
+    "65 conditions erreur, 58 messages FR/EN avec texte placeholder.",
+    "Deux références ../sommaire.html manquantes, non substituées.",
+    "655 fichiers archive vs 654 entrées SHA; ZIP non re-haché indépendamment.",
+    "Pass Boutique quota/durée/conditions non approuvés.",
+    "AudioMixConfig defaults extraits, mais critères qualité numériques finaux non approuvés.",
+    "5 jobs CI sans timeout, aucun concurrency/cancel-in-progress, incohérence build/package statique.",
+    "Responsive CSS documenté; clavier/CTA sur appareils physiques non testés."
   ],
   "evidence_refs": [
     "EV001",
@@ -161,6 +250,14 @@
     "EV056",
     "EV057",
     "EV058",
-    "EV059"
+    "EV059",
+    "EV060",
+    "EV061",
+    "EV062",
+    "EV063",
+    "EV064",
+    "EV065",
+    "EV066",
+    "EV067"
   ]
 }

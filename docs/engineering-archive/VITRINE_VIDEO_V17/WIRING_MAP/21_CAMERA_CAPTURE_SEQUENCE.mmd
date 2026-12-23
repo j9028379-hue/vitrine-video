@@ -1,0 +1,44 @@
+sequenceDiagram
+  autonumber
+  actor User
+  participant Web as WebView / avant-tournage.js
+  participant Bridge as android-v17-bridge.js
+  participant Host as MainActivity
+  participant Gate as Native one-use capability (design target)
+  participant Cam as CameraXSceneRecorder
+  participant Session as SessionLifecycleManager
+  participant Review as Native TextureView review
+
+  User->>Web: Commencer à filmer
+  Web->>Bridge: vitrine:scene-action(start-filming)
+  Bridge->>Web: Navigate to s-film-intro / Parle fort
+  User->>Web: Confirme après l'instruction
+  Web->>Bridge: vitrine:avant-tournage-action(start)
+  Bridge->>Host: camera.open(scene, creationId, requestId)
+  Note over Host,Gate: Current gap: host does not verify Parle fort screen/confirmation proof
+  Host->>Gate: Validate capability bound to creationId + scene + requestId
+  Gate-->>Host: Valid one-use capability (required target; not implemented)
+  Host->>Cam: Check CAMERA + RECORD_AUDIO + >=40 MiB; bind CameraX HD
+  Cam-->>Host: onCameraReady / error
+  User->>Cam: Countdown then record
+  Cam-->>Host: onRecordingTick / onRecordingFinished
+  Cam->>Cam: File, video track/dimensions, duration, SHA-256, SceneCaptureValidator
+  Cam-->>Review: Valid scene take
+  User->>Review: Accept or Retake
+  alt Retake
+    Review->>Session: retakeScene(scene)
+    Session-->>Host: Invalidate only this scene take
+    Host->>Gate: Require a fresh one-use capability on next launch
+  else Accept S1-S3
+    Review->>Session: acceptScene(scene)
+    Session-->>Web: Return to next scene guide
+  else Accept S4
+    Review->>Session: acceptScene(S4)
+    Session->>Bridge: requestRender()
+    Bridge->>Host: render.prepare
+  end
+  opt Permission denied/permanently denied/low storage/camera error
+    Cam-->>Host: Typed error state
+    Host-->>Web: Keep accepted prior takes and answers; retry/settings/back path
+  end
+  Note over Web,Gate: Direct legacy openSceneCamera must be rejected; retry/restore cannot reuse consumed capability

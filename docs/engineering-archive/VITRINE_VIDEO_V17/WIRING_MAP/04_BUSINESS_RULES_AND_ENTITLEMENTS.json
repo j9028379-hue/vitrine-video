@@ -107,7 +107,7 @@
     "conditional_validation_note": "TemplateFormSpec.evaluateVisibility + TemplateJobAssembler.validateResponses + WebView bridge evaluator. Hidden fields hidden, disabled, not required and omitted. Visible optional remain optional."
   },
   "entitlements": {
-    "mode": "TEST_ONLY persistent local simulation",
+    "mode": "TEST_ONLY persistent local simulation in Phase 1",
     "initial_free_credits": 3,
     "creation_question_capture_preview_retry_cost": 0,
     "debit": "First accepted Share OR Save for a distinct final videoId",
@@ -156,7 +156,92 @@
       "LocalTestEntitlementStore persists state in app files and stores expiredPass separately.",
       "MainActivity currently checks hasValidatedNetwork() in both requestVideoSaveForHost and requestVideoShareForHost, contradicting no_network_check_for_local_share_save.",
       "LocalTestEntitlementStore.activatePass is candidate TEST_ONLY; no real payment provider is executed."
-    ]
+    ],
+    "delivery_phases": {
+      "phase_1_current_apk": {
+        "server_installed": false,
+        "remote_api": false,
+        "cloud_authentication": false,
+        "real_payment": false,
+        "internet_required": false,
+        "network_gate": false,
+        "save": "Write the final MP4 locally with Android MediaStore (Q+) or SAF/CreateDocument (older); verify bytes before committing.",
+        "share": "Open Android Sharesheet with a local content URI, ClipData and temporary read grant. Selected-target callback proves handoff only, not downstream delivery.",
+        "no_mp4_upload": true,
+        "no_fake_success": true,
+        "entitlement_authority": "Local TEST_ONLY adapter",
+        "failure": "Rollback pending reservation; preserve videoId/creationId/answers/captures/result; no debit on failure or cancellation."
+      },
+      "phase_2_future_server": {
+        "activation_after": "APK Phase 1 validated on a physical Android phone and output/entitlement contract frozen.",
+        "internet_required_for_authorization": true,
+        "click_trigger": "Save/Share click requests server authorization before native Android output.",
+        "server_checks": [
+          "account",
+          "device identity binding",
+          "credits",
+          "Pass status",
+          "requested output action permission"
+        ],
+        "offline": "Do not claim authorization; no debit; preserve MP4/videoId/creationId/answers/captures/result and offer retry.",
+        "server_decides_next_state": true,
+        "local_android_action_after_authorization": true,
+        "save": "MediaStore/SAF local after server approval.",
+        "share": "Android Sharesheet/Content URI local after server approval.",
+        "mp4_upload_by_default": false,
+        "idempotency": "Server API keys/reservation semantics are not defined here; preserve videoId/creationId/operationId semantics and specify in separate server mission.",
+        "architecture": "Abstract entitlement adapter; keep camera/render/montage/audio engines unchanged."
+      }
+    },
+    "output_reservation_commit": {
+      "founder_policy": "Two-step reserve then commit only after successful local output acceptance.",
+      "idempotency_key": "videoId",
+      "operation_id": "Attempt correlation only; not debit key.",
+      "reserve": "beginOutput(operationId, videoId) or equivalent pending reservation.",
+      "save_commit_condition": "After target bytes are written and read-back/size verified, then MediaStore item is published or SAF write completes.",
+      "share_commit_condition": "After Android chooser target selection callback confirms OS handoff.",
+      "rollback_conditions": [
+        "write failure",
+        "read-back failure",
+        "MediaStore publish failure",
+        "chooser dismissed/cancelled",
+        "no selected target/handoff",
+        "native exception"
+      ],
+      "repeat_same_video": "Do not debit again for already unlocked videoId.",
+      "distinct_video": "Distinct final videoId may incur a new operation under entitlement.",
+      "share_limit": "Chooser callback is not evidence WhatsApp/other app delivered the media."
+    },
+    "paid_and_free_completion": {
+      "free_credits_exhausted": {
+        "cause": "FREE_CREDITS_EXHAUSTED",
+        "copy_voice": "Original free-three-video copy and vo-abonnement FR/EN voices remain separate."
+      },
+      "paid_pass_expired": {
+        "cause": "PAID_PASS_EXPIRED",
+        "fr_title": "Bravo ! Tu as terminé ton pass.",
+        "fr_subtitle": "Ne laisse pas les clients t'oublier. Garde ta place chaque jour.",
+        "voice_fr": "VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-plus-forte.wav",
+        "voice_fr_sha256": "2ed6015b3ea6bdc33e29cf9f296a288e0ab36020e7f54ccd0cf8c4fe0a360c7a",
+        "voice_en": "VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/assets/voix-renouvellement-en-validee.wav",
+        "voice_en_sha256": "69aeed91421484f1ecfaca747ec040e71b0c761bdc3031b3425ef87ad746bcfb",
+        "next": "Suivant -> country -> offers",
+        "secondary": "Return to the same preview/videoId; do not silently create a new video."
+      },
+      "current_as_built": "Current runtime route is s-expire; catalog includes s-fin-abo. Current etapes.js shows generic expiry and vo-abonnement; dedicated paid renewal audio is not wired."
+    },
+    "target_reconciliation": {
+      "checkpoint_targets": 20,
+      "live_supported_ids": 19,
+      "generic_parent": "BEAUTE-T4-ADAPTE",
+      "selectable_live_aliases": [
+        "BEAUTE-COIFFEUR-T4",
+        "BEAUTE-COIFFEUSE-T4",
+        "BEAUTE-ESTHETICIENNE-T4"
+      ],
+      "generic_selectable": false,
+      "source_status": "Resolved statically from target package matrix + SUPPORTED_IDS + specialty UI/bridge. Runtime not tested."
+    }
   },
   "source_documents": [
     {

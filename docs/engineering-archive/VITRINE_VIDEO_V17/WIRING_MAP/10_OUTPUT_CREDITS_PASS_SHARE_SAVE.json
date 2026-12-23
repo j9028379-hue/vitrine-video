@@ -45,17 +45,7 @@
     "share_unknown"
   ],
   "double_debit_rule": "Save et Share d’un même videoId partagent l’unlock; le ledger est idempotent par videoId/operationId.",
-  "actual_source_discrepancy": {
-    "network_gate": "MainActivity.requestVideoSaveForHost and requestVideoShareForHost both call hasValidatedNetwork() and reject offline before local Save/Share, contrary to mandate no_network_check_for_local_share_save.",
-    "payment": "MainActivity.processHostPaymentRequest activates only candidate TEST_ONLY Pass locally; no Kkiapay/real payment API.",
-    "chooser_semantics": "OS chooser selected component is reported as hand-off only, not delivery.",
-    "proof": {
-      "source_contract": "IMPLEMENTED_SOURCE_CONFIRMED",
-      "MediaStore_on_device": "UNVERIFIED",
-      "chooser_on_device": "UNVERIFIED",
-      "WhatsApp_delivery": "UNVERIFIED"
-    }
-  },
+  "actual_source_discrepancy": "The current native source contradicts Phase 1: network gating and eager acceptOutput. Phase 1 target above is authoritative for future approved integration, not an as-built claim.",
   "source_documents": [
     {
       "evidence_id": "EV003",
@@ -81,6 +71,102 @@
       "evidence_id": "EV015",
       "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
       "role": "official HTML result surface and action intents"
+    },
+    {
+      "evidence_id": "EV045",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt",
+      "role": "beginOutput/acceptOutput/finishOperation and local entitlement state."
+    },
+    {
+      "evidence_id": "EV003",
+      "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+      "role": "Current Save/Share native calls and network gate."
+    },
+    {
+      "evidence_id": "EV061",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
+      "role": "Active Express/Pro selectors; no Boutique card."
+    },
+    {
+      "evidence_id": "EV063",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+      "role": "Current Save/Share/restart DOM."
     }
-  ]
+  ],
+  "as_built_2026_12_23": {
+    "save_path": [
+      "validate source lastRenderedMp4",
+      "validate host videoId/creationId",
+      "acceptOutput operation/video",
+      "require validated network",
+      "Android Q+: MediaStore Movies/VitrineVideo with IS_PENDING",
+      "copy exact source bytes",
+      "read-back byte count",
+      "finishOperation(success)",
+      "callback success"
+    ],
+    "share_path": [
+      "validate source and IDs",
+      "acceptOutput operation/video",
+      "require validated network",
+      "private content URI + ClipData + grant read permission",
+      "ACTION_SEND chooser",
+      "PendingIntent callback records chosen component",
+      "finishOperation on selected target",
+      "report hand-off only, not downstream delivery"
+    ],
+    "key_defects": [
+      "MainActivity calls acceptOutput(operationId, videoId) before local output completes.",
+      "Both Save and Share then enforce hasValidatedNetwork(), violating founder Phase 1.",
+      "acceptOutput marks completed; finishOperation(false) cannot roll back an already-completed operation, so later failures/cancel can leave a debit."
+    ],
+    "proven_source_behaviour": "MediaStore/SAF byte verification and Content URI/ACTION_SEND chooser are statically present; chooser callback identifies chosen app only. Device execution unverified."
+  },
+  "phase_1_target": {
+    "network_or_server_call": false,
+    "flow": [
+      "Validate final MP4 source + videoId + creationId.",
+      "Check local TEST_ONLY entitlement.",
+      "Reserve pending operation with beginOutput(operationId, videoId); do not debit yet.",
+      "Save: write to MediaStore/SAF -> read-back verify bytes/size -> publish destination -> commit reservation.",
+      "Share: create local content URI/grants -> launch Android Sharesheet -> target-selection handoff callback -> commit reservation.",
+      "On exception/cancel/no target/write/read-back/publish failure: rollback reservation, preserve current result/session.",
+      "Same unlocked videoId must not incur another debit; operationId only correlates an attempt."
+    ]
+  },
+  "phase_2_target": {
+    "online_authorization": true,
+    "flow": [
+      "Save/Share click requests an online server authorization/reservation.",
+      "Server checks account/device/credits/Pass and returns typed access result/next state.",
+      "Offline/denied: no output, no definitive debit; preserve current result and allow retry.",
+      "Authorized: Android performs local MediaStore/SAF Save or Sharesheet Share.",
+      "Commit server reservation only after local success boundary; release/rollback on failure or cancellation.",
+      "Do not upload MP4 by default; no upload contract is defined here."
+    ]
+  },
+  "future_api_contract_status": {
+    "defined": false,
+    "reason": "Separate approved server/API/device identity/security/payment mission; no unknown protocol or request schema is invented."
+  },
+  "phase_migration": {
+    "entitlement_interface": "One abstract interface; Phase 1 local TEST_ONLY adapter, future Phase 2 server adapter.",
+    "preserved_components": [
+      "CameraX",
+      "session lifecycle",
+      "RenderPlan",
+      "montage/music rotation",
+      "PCM/audio mix",
+      "Media3 render",
+      "PostRenderVerifier",
+      "local Android output"
+    ],
+    "excluded": [
+      "MP4 upload",
+      "cloud video storage",
+      "unspecified authentication",
+      "unspecified device identity",
+      "Kkiapay or real payment"
+    ]
+  }
 }

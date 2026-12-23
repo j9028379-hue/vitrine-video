@@ -1,0 +1,35 @@
+flowchart TD
+  START["Any screen / native action"] --> CLASS{"Error category"}
+  CLASS --> CAM["Camera (10)"]
+  CLASS --> CAP["Capture/session (13)"]
+  CLASS --> FORM["Form/package (12)"]
+  CLASS --> AUD["Audio (10)"]
+  CLASS --> RENDER["Render/export (13)"]
+  CLASS --> HOST["Host protocol (7)"]
+  CAM --> CAMREC["Permission denied -> request again/settings;<br/>camera unavailable -> guide/retry;<br/>recording invalid -> discard current take only"]
+  CAP --> CAPREC["Preserve creationId, answers, accepted S1-S4;<br/>retry/cancel only affected step"]
+  FORM --> FORMREC["Keep valid visible answers;<br/>hidden conditional fields omitted;<br/>required validation stops progression"]
+  AUD --> AUDREC["Try next approved source alternative;<br/>if all fail preserve session and show recoverable error"]
+  RENDER --> RREC["Preserve source takes, answers and reservations;<br/>render retry uses new requestId"]
+  HOST --> HREC["Reject malformed/stale request;<br/>do not report false success; preserve current result"]
+  CAMREC --> RETURN["Allowed return: camera guide / permission settings"]
+  CAPREC --> RETURN
+  FORMREC --> RETURN
+  AUDREC --> RETURN
+  RREC --> RETURN
+  HREC --> RETURN
+  RETURN --> RETRY{"Retry possible?"}
+  RETRY -- "Yes" --> SAME["Retry same creationId/answers/takes;<br/>new requestId where action attempt changes"]
+  RETRY -- "No" --> FAIL["Safe error state; retain persistent result/session;<br/>show user action, never fabricate completion"]
+  SAME --> START
+
+  OUT["Save/Share error"] --> RESERVE["Pending reservation exists?"]
+  RESERVE -- "Yes" --> ROLLBACK["Rollback; no debit; keep same videoId/result"]
+  RESERVE -- "No" --> STATE["Check entitlement state; never auto-charge"]
+  ROLLBACK --> OUTRETRY["Expose retry; no network gate in Phase 1"]
+  STATE --> OUTRETRY
+
+  P2["Phase 2 offline before authorization"] --> NOAUTH["No server grant; no debit; preserve MP4/videoId/session; retry"]
+  FORBID["Forbidden recovery: clear accepted takes after render failure;<br/>start new creation silently;<br/>reuse old videoId for a different MP4;<br/>claim Share delivered to WhatsApp without proof"]
+  FORBID -.-> FAIL
+  COPY["58/65 FR/EN error messages still placeholders;<br/>do not invent approved copy"] -.-> FAIL

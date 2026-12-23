@@ -1,0 +1,21 @@
+flowchart TD
+  TRIGGER["Approved, reviewed source change"] --> D0["Stage 0 — Docs validation<br/>5 min"]
+  D0 -->|JSON/schema/evidence/IDs/diff pass| D1["Stage 1 — Fast static contracts<br/>10 min"]
+  D1 -->|affected contracts pass| D2["Stage 2 — Targeted unit tests<br/>20 min"]
+  D2 -->|targeted JVM/JS pass| D3["Stage 3 — Candidate assemble<br/>35 min; explicit build approval"]
+  D3 -->|candidate artifact verified| D4["Stage 4 — Android device tests<br/>60 min; runner available"]
+  D4 -->|device gates pass| D5["Stage 5 — Release<br/>30 min; founder release approval + signing"]
+  D0 --> FAIL["Stop: report failed gate; no blind rebuild loop"]
+  D1 --> FAIL
+  D2 --> FAIL
+  D3 --> FAIL
+  D4 --> FAIL
+  D5 --> END["Signed APK/AAB + SHA + retained artifacts"]
+
+  POLICY["Every job has timeout-minutes; concurrency group per branch/PR;<br/>cancel-in-progress for superseded validation; Gradle cache;<br/>bounded artifacts/retention; explicit retry cap tied to a new diagnostic."]
+  POLICY --- D0
+  CURRENT["Current source: 8 workflows / 17 jobs;<br/>5 jobs missing timeout-minutes; zero concurrency blocks;<br/>vitrine-ci ignores docs/**."]
+  CURRENT -.-> GAP["Static gate risk: _android-ci build uses failure(),<br/>delivery-package requires build success."]
+  GAP --> FAIL
+  NO["This mapping runs no workflow and authorizes no build."]
+  NO --- TRIGGER

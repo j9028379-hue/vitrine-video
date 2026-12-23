@@ -1,0 +1,29 @@
+flowchart TD
+  A["Four accepted current-session takes S1-S4<br/>creationId + answers + scene order"] --> B{"Exactly four valid captures?"}
+  B -- "No" --> ERR["Fail closed; preserve answers/captures; return to guide"]
+  B -- "Yes" --> C["RenderRequest<br/>creationId + new requestId + targetId"]
+  C --> D["TemplateJobAssembler<br/>conditional payload + form contract"]
+  D --> E["Package RenderPlan slot 1"]
+  D --> F["12-position montage plan<br/>slots 2-12 INTERNAL-V17-CREATIVE"]
+  E --> G["Preserve S1-S4 order, boundaries,<br/>source ranges, transitions, overlays and fonts"]
+  F --> G
+  G --> H["RenderRotationCoordinator.reserve(targetId)"]
+  H --> I["Choose one stableTrackId from 30 music tracks"]
+  I --> J["31 audio versions are alternatives;<br/>not additional rotation slots"]
+  J --> K["Materialize + SHA gate + decode alternatives"]
+  K --> L["PcmTrackDecoder -> 48 kHz stereo PCM16"]
+  L --> M["AudioDuckingEngine + VitrineAudioProcessor"]
+  M --> N["Voice foreground; VAD; smooth attack/release;<br/>soft-knee peak limiter"]
+  N --> O["Media3RenderPipeline<br/>composition / encode / progress / cancel"]
+  O --> P["PostRenderVerifier<br/>MP4 structure, streams, duration and report"]
+  P --> Q{"Verifier PASS?"}
+  Q -- "No" --> R["Preserve creationId, answers, captures,<br/>rotation reservations; show retry"]
+  R --> C
+  Q -- "Yes" --> S["Publish verified MP4 + stable videoId"]
+  S --> T["Commit montage/music rotation cursor"]
+  T --> U["Result WebView"]
+
+  A -. "Never mix old creation state" .-> X["Forbidden: new target must not inherit old answers/captures/rotation"]
+  R -. "No" .-> Y["Forbidden: render failure must not start a blank creation"]
+  NOTE["Numeric source defaults include target LUFS -16, bg -3 dB,<br/>under speech -10 dB, attack 120 ms, release 450 ms,<br/>peakLimit -2.6 dB; not approved acceptance thresholds."]
+  N --- NOTE

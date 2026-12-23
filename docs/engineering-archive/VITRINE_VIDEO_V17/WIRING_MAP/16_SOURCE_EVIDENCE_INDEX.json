@@ -455,6 +455,62 @@
       "blob_sha": "94464cdde4d0de164610cd8071937efd5c6b903d",
       "ref": "arena/dd66abee-vitrine-video",
       "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV060",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/index.html",
+      "blob_sha": "556afb675ab929dfc4d19ac344ddc63dfb7e271f",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV061",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
+      "blob_sha": "ee2c409a0fc254e3763b5b968f7dc35d9274e51c",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV062",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
+      "blob_sha": "0380ea562d56a59f9e417368028835e7e97ca011",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV063",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+      "blob_sha": "3ba38258e621a25855d188ed0f7ca94d1bb790e0",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV064",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
+      "blob_sha": "96bb09aeeb9dd673a5087bc1ba01f922bd96d461",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV065",
+      "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt",
+      "blob_sha": "d26e81970b20f8edf68d5adb077a02892cd184a7",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV066",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
+      "blob_sha": "46a6077f128728d1c66681560338d12770c6761c",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV067",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
+      "blob_sha": "4c89cc3d666ecf8c058cb0e19add02b4a0373e18",
+      "ref": "arena/dd66abee-vitrine-video",
+      "proof": "VERIFIED_STATIC"
     }
   ],
   "limitations": [
@@ -462,6 +518,7 @@
     "The updated official mockup ZIP SHA appears in SHA256SUMS and matches the mandate, but the binary ZIP was not independently downloaded and re-hashed in this session.",
     "No APK build, product test, browser simulation, emulator, Android device, audio listening or media playback was run.",
     "Blob SHA values identify files at the stated product ref; archive SHA-256 values identify archive file bytes and are not interchangeable with Git blob SHA.",
-    "Per-screen evidence references were corrected to the matching page script where a live binding is shown; selector-only legacy controls remain OPEN. `preview.js` is indexed as EV059."
+    "Per-screen evidence references were corrected to the matching page script where a live binding is shown; selector-only legacy controls remain OPEN. `preview.js` is indexed as EV059.",
+    "EV060-EV067 added after direct HTML/JS/AudioMixConfig source inspection to reconcile the 15 stale selectors, current DOM controls, paid/free expiration routing and numeric audio model defaults."
   ]
 }

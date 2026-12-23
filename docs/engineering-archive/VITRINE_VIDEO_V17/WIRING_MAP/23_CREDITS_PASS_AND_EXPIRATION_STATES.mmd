@@ -1,0 +1,37 @@
+stateDiagram-v2
+  [*] --> FREE_3
+  FREE_3: 3 initial free credits
+  FREE_3 --> FREE_PENDING: Save/Share on distinct videoId
+  FREE_PENDING --> FREE_2: verified Save / Share handoff -> commit
+  FREE_PENDING --> FREE_3: failure/cancel -> rollback
+  FREE_2 --> FREE_1: next distinct videoId accepted
+  FREE_1 --> FREE_0: next distinct videoId accepted
+  FREE_0 --> FREE_CREDITS_EXHAUSTED: no free credits remain
+  FREE_CREDITS_EXHAUSTED: Original three-free-video screen + original FR/EN voice
+  FREE_CREDITS_EXHAUSTED --> COUNTRY_OFFERS: Suivant
+  COUNTRY_OFFERS --> PASS_CHOICES: offers
+  PASS_CHOICES --> EXPRESS_ACTIVE: TEST_ONLY Express selected/activated
+  PASS_CHOICES --> PRO_ACTIVE: TEST_ONLY Pro selected/activated
+  PASS_CHOICES --> BOUTIQUE_OPEN: Boutique quota/duration/conditions not approved
+  EXPRESS_ACTIVE: 6 operations / 24 simulated hours
+  PRO_ACTIVE: Unlimited displayed / 30 days (approved current contract)
+  EXPRESS_ACTIVE --> PAID_PASS_ACTIVE: pass period active
+  PRO_ACTIVE --> PAID_PASS_ACTIVE: pass period active
+  PAID_PASS_ACTIVE --> PAID_PASS_EXPIRED: paid period ends
+  PAID_PASS_EXPIRED: Separate paid renewal copy and WAV voices FR/EN
+  PAID_PASS_EXPIRED --> COUNTRY_OFFERS: Suivant -> country -> offers
+  PAID_PASS_EXPIRED --> SAME_PREVIEW: Secondary action returns to same video preview
+  SAME_PREVIEW --> OUTPUT: same videoId; no new creation
+  EXPRESS_ACTIVE --> OUTPUT
+  PRO_ACTIVE --> OUTPUT
+  FREE_3 --> OUTPUT
+  OUTPUT --> FREE_PENDING
+  OUTPUT --> PASS_PENDING
+  PASS_PENDING --> OUTPUT: failed/cancelled -> rollback
+  PASS_PENDING --> OUTPUT: local output success -> commit
+  BOUTIQUE_OPEN: Founder decision OD-014; no quota or duration inferred
+
+  note right of FREE_CREDITS_EXHAUSTED
+    FREE_CREDITS_EXHAUSTED and PAID_PASS_EXPIRED
+    are different causes, screens/copy and voice assets.
+  end note

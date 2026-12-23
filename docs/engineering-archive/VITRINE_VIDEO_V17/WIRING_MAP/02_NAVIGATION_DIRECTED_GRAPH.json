@@ -4404,5 +4404,16 @@
     "native_lifecycle_edges": 11,
     "forbidden_edges": 8
   },
-  "coverage": "Every known catalogue transition and separately verified system/native Back/cancel/retry/permission/session edge is listed. Unknown page-specific transitions remain OPEN on the node/control."
+  "coverage": "Every known catalogue transition and separately verified system/native Back/cancel/retry/permission/session edge is listed. Unknown page-specific transitions remain OPEN on the node/control.",
+  "proof_reconciliation": {
+    "forward_edge_declarations": 71,
+    "forward_edges_individually_source_proven": 0,
+    "forward_edges_remain_catalogue_only": 71,
+    "back_edge_source_route_records": 38,
+    "back_edge_runtime_verified": 0,
+    "native_lifecycle_source_records": 11,
+    "native_lifecycle_runtime_verified": 0,
+    "forbidden_rules": 8,
+    "note": "No edge was promoted to runtime proof. Back/native routes retain their existing per-record handler/payload/evidence/test references; `failure_destination` remains OPEN where source does not prove it."
+  }
 }

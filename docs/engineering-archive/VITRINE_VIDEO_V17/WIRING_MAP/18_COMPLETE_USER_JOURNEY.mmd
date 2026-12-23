@@ -1,0 +1,57 @@
+flowchart TD
+  A["Launch / WebView ready"] --> B["Langue"]
+  B --> C["Introduction"]
+  C --> D["Secteur"]
+  D --> E1["Présentation Commerce / Restauration"]
+  D --> E2["Spécialité Beauté"]
+  E1 --> F1["Formats Commerce / Restauration"]
+  E2 --> F2["Présentation Beauté"]
+  F2 --> F3["Formats Beauté — specialty alias"]
+  F1 --> G["Aperçu du format / target"]
+  F3 --> G
+  G --> H["Questions"]
+  H --> I["TemplateFormSpec.evaluateVisibility"]
+  I --> J["TemplateJobAssembler.validateResponses"]
+  J --> K["Guide introductif"]
+  K --> L["Commencer à filmer"]
+  L --> M["Parle fort — instruction"]
+  M --> N{"Confirmation utilisateur ?"}
+  N -- "Non / Retour" --> M
+  N -- "Oui" --> O["CameraX S1"]
+  O --> P["Review native"]
+  P -- "Reprendre" --> O
+  P -- "Accepter" --> Q["Guide / CameraX S2"]
+  Q --> R["Review S2 -> accepter"]
+  R --> S["Guide / CameraX S3"]
+  S --> T["Review S3 -> accepter"]
+  T --> U["Guide / CameraX S4"]
+  U --> V["Review S4 -> accepter"]
+  V --> W["READY_FOR_RENDER / RenderPlan"]
+  W --> X["12 montage positions / rotation"]
+  X --> Y["Music stableTrackId + PCM decode"]
+  Y --> Z["Voice-first mix / duck / limiter"]
+  Z --> AA["Media3 render + PostRenderVerifier"]
+  AA --> AB{"Verified MP4?"}
+  AB -- "No: error" --> AC["Preserve creationId, answers, S1-S4; retry"]
+  AC --> W
+  AB -- "Yes" --> AD["Result page + videoId"]
+  AD --> AE{"Save or Share?"}
+  AE -- "Save" --> AF["Native local Save / entitlement"]
+  AE -- "Share" --> AG["Native Share / entitlement"]
+  AF --> AH{"Phase 1 or Phase 2?"}
+  AG --> AH
+  AH -- "P1 TEST_ONLY" --> AI["Local entitlement; no network"]
+  AH -- "P2 future server" --> AJ["Online server authorization"]
+  AI --> AK["Android MediaStore/SAF or Sharesheet"]
+  AJ --> AL{"Authorized?"}
+  AL -- "No/offline" --> AM["No debit; preserve result; retry"]
+  AM --> AD
+  AL -- "Yes" --> AK
+  AK --> AN["Commit reservation only after Save verified / Share handoff"]
+  AN --> AO["Result preserved; repeat same videoId is idempotent"]
+  AN -. "Credits exhausted" .-> AP["FREE_CREDITS_EXHAUSTED"]
+  AN -. "Paid Pass expired" .-> AQ["PAID_PASS_EXPIRED — separate copy/voice"]
+  AQ --> AR["Country -> offers; secondary action -> same preview"]
+  AP --> AS["Three free videos screen + original voice"]
+  classDef critical fill:#fff3e0,stroke:#ef6c00,color:#6e3200
+  class M,N,O,W,AA,AD,AF,AG,AJ critical

@@ -1,0 +1,65 @@
+sequenceDiagram
+  autonumber
+  actor User as Merchant
+  participant UI as Result WebView
+  participant Bridge as android-v17-bridge.js
+  participant Host as MainActivity
+  participant Ent as Entitlement adapter
+  participant OS as Android MediaStore/SAF/Sharesheet
+  participant Server as Future server (Phase 2 only)
+
+  User->>UI: Tap Save or Share
+  UI->>Bridge: vitrine:result-action(action, creationId, videoId)
+  Bridge->>Host: export.save / share.whatsapp host request
+
+  alt Phase 1 — current APK TEST_ONLY
+    Note over Host,Ent: No network check, no server call, no real payment
+    Host->>Ent: Check local TEST_ONLY eligibility
+    Ent-->>Host: Allowed? credits/Pass local state
+    Host->>Ent: beginOutput(operationId, videoId)
+    Ent-->>Host: Reservation pending; no final debit
+    alt Save
+      Host->>OS: Write exact MP4 bytes to MediaStore (Q+) or SAF
+      OS-->>Host: URI / output stream complete
+      Host->>OS: Read-back verify bytes and publish item
+      OS-->>Host: Verified file + published URI
+      Host->>Ent: finishOperation(operationId, success=true)
+      Ent-->>Host: Commit debit; videoId unlocked
+      Host-->>UI: Save success status
+    else Share
+      Host->>OS: Build local Content URI + grants; launch ACTION_SEND chooser
+      OS-->>Host: Selected-target callback / handoff
+      Host->>Ent: finishOperation(operationId, success=true)
+      Ent-->>Host: Commit debit; videoId unlocked
+      Host-->>UI: Share handoff status, not delivery confirmation
+    end
+    opt Any failure or cancel
+      Host->>Ent: finishOperation(operationId, success=false)
+      Ent-->>Host: Rollback pending reservation; no debit
+      Host-->>UI: Error/retry; preserve result/videoId/creationId
+    end
+  else Phase 2 — future server authorization
+    Host->>Server: authorizeOutput(account/device, videoId, action, idempotency contract TBD)
+    Note over Host,Server: Internet required only for authorization; API and identity contracts are a separate mission
+    alt Offline or denied
+      Server-->>Host: No authorization / denial
+      Host-->>UI: Connection or entitlement state; no debit; preserve MP4/session; retry
+    else Authorized
+      Server-->>Host: Grant + typed next state / reservation (contract TBD)
+      alt Save
+        Host->>OS: Write locally with MediaStore/SAF
+        OS-->>Host: Verified published file
+      else Share
+        Host->>OS: Launch local Sharesheet with Content URI
+        OS-->>Host: Selected-target handoff callback
+      end
+      Host->>Server: Commit reservation after local success
+      Server-->>Host: Committed
+      Note over Host,OS: MP4 remains local; no upload by default
+    end
+    opt Native action fails or user cancels
+      Host->>Server: Cancel/release reservation (future contract)
+      Server-->>Host: Released; no debit
+      Host-->>UI: Preserve result and offer retry
+    end
+  end

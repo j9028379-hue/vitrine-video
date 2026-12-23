@@ -8,7 +8,7 @@
       "id": "OD-001",
       "title": "Fin de Pass payant vs fin des trois vidéos gratuites",
       "severity": "BLOCKS_COMMERCIAL_INTEGRATION",
-      "status": "OPEN_DECISION",
+      "status": "FOUNDER_POLICY_RESOLVED_IMPLEMENTATION_GAP",
       "evidence": [
         "EV005",
         "EV013",
@@ -16,106 +16,128 @@
         "EV028",
         "EV045"
       ],
-      "verified_fact": "La maquette source contient deux voix/états distincts : abonnement gratuit terminé (vo-abonnement FR/EN) et renouvellement Pass payant (voix-renouvellement-plus-forte.wav FR et voix-renouvellement-en-validee.wav EN). Le JS courant fournit etape expire sous forme générique; la route catalogue s-fin-abo ne correspond pas au mapping restaurable s-expire et ses contrôles ne sont pas branchés.",
+      "verified_fact": "Founder separates FREE_CREDITS_EXHAUSTED and PAID_PASS_EXPIRED. Dedicated paid renewal FR/EN WAVs exist with SHA; current runtime s-expire uses generic etapes.js expiration and vo-abonnement (free voice), so paid copy/voice is not wired.",
       "contradiction": "La règle mandatée exige l'écran approuvé « Bravo ! Tu as terminé ton pass. » avec son sous-titre/CTA et les deux voix dédiées, sans réutiliser l'écran gratuit. Le code courant ne montre pas une liaison complète de ce parcours payé.",
-      "required_decision": "Confirmer la route unique payée (s-fin-abo ou s-expire) et le contrat de cause d'entitlement FREE_CREDITS_EXHAUSTED vs PAID_PASS_EXPIRED, puis valider le retour vers le même aperçu.",
-      "impact": "Risque d'afficher le mauvais texte/voix, de perdre le résultat vidéo ou de créer une création neuve par erreur."
+      "required_decision": "No founder policy choice required. Later integration must route the two causes separately and wire the dedicated paid renewal assets.",
+      "impact": "Policy resolved; route/voice wiring remains implementation gap."
     },
     {
       "id": "OD-002",
       "title": "Save/Share local bloqué par le réseau",
       "severity": "BLOCKS_OFFLINE_OUTPUT",
-      "status": "IMPLEMENTATION_GAP",
+      "status": "FOUNDER_POLICY_RESOLVED_IMPLEMENTATION_GAP",
       "evidence": [
         "EV003",
         "EV021",
         "EV025",
         "EV045"
       ],
-      "verified_fact": "Les fonctions requestVideoSaveForHost et requestVideoShareForHost contrôlent hasValidatedNetwork() après acceptOutput et renvoient offline si le réseau n'est pas validé.",
+      "verified_fact": "Founder confirms Phase 1 no server/network gate and Phase 2 online server authorization. Current MainActivity still calls hasValidatedNetwork() in both local output handlers.",
       "contradiction": "Le mandat exige qu'un Save/Share local ne dépende pas d'un réseau validé. Le code actuel empêche cette voie hors ligne.",
-      "required_decision": "Décider l'ordre exact des validations et de la réservation/débit pour une opération locale hors ligne, sans modifier le code pendant le mapping.",
-      "impact": "Les marchands perdent l'accès à leur vidéo finale à cause d'une absence réseau."
+      "required_decision": "No founder choice. Remove Phase 1 network gate in a later approved integration; only introduce online auth in separate Phase 2 mission.",
+      "impact": "Phase 1 is currently nonconforming."
     },
     {
       "id": "OD-003",
       "title": "Moment de débit lorsque l'action échoue après acceptOutput",
       "severity": "BLOCKS_ENTITLEMENT_CORRECTNESS",
-      "status": "OPEN_DECISION",
+      "status": "FOUNDER_POLICY_RESOLVED_IMPLEMENTATION_GAP",
       "evidence": [
         "EV003",
         "EV021",
         "EV045"
       ],
-      "verified_fact": "acceptOutput peut débiter et marquer l'opération comme terminée avant que la vérification réseau/choix du canal de sortie soit achevée; finishOperation retourne true si operationId est déjà dans completed.",
+      "verified_fact": "LocalTestEntitlementStore has beginOutput reservation and finishOperation rollback; MainActivity instead calls acceptOutput before action. acceptOutput marks operation completed; finishOperation(false) returns true without refunding already-completed operations.",
       "contradiction": "Le contrat commercial dit premier Share OU Save accepté par vidéo; l'échec offline juste après acceptOutput soulève la question de savoir si cette tentative constitue l'acceptation effective.",
-      "required_decision": "Définir le point atomique de débit : clic valide, lancement local, ouverture du chooser, sauvegarde vérifiée ou autre; définir également le traitement des annulations et échecs.",
-      "impact": "Débit possible sur une opération dont l'utilisateur n'a pas pu terminer la sortie."
+      "required_decision": "No founder choice. Reserve first; commit after verified Save or Android Share handoff; rollback on failure/cancel; videoId is idempotency key.",
+      "impact": "Current flow can debit before output success; mandatory fix before output feature approval."
     },
     {
       "id": "OD-004",
       "title": "Parle fort pas exigé par le host natif",
       "severity": "BLOCKS_CAMERA_FLOW_ACCEPTANCE",
-      "status": "IMPLEMENTATION_GAP",
+      "status": "FOUNDER_POLICY_RESOLVED_NATIVE_GUARD_REQUIRED",
       "evidence": [
         "EV003",
         "EV004",
         "EV010",
         "EV016"
       ],
-      "verified_fact": "Le WebView navigue de start-filming vers parle-fort, puis `start` émet camera.open. Le host MainActivity.processHostCameraRequest ne vérifie pas le screenId précédent et VitrineJsBridge.openSceneCamera peut appeler openSceneCamera directement.",
+      "verified_fact": "WebView normal route is start-filming -> parle-fort -> start -> camera.open; MainActivity host does not validate previous screen/confirmation and legacy openSceneCamera path can bypass it.",
       "contradiction": "Le mandat impose Parle fort après Commencer à filmer et immédiatement avant chaque CameraX launch, sans possibilité de contournement.",
-      "required_decision": "Définir un nonce/capability/garde native ou autre preuve de séquence qui protège chaque scène S1-S4, y compris retry et accès legacy.",
-      "impact": "Le parcours peut ouvrir la caméra sans l'écran d'instruction requis."
+      "required_decision": "No founder choice. Design one-time native capability/nonce bound to creationId, scene, requestId; issue after Parle fort confirmation, consume at CameraX, require fresh token on retry; implementation not performed.",
+      "impact": "Native guard gap blocks guarantee of founder sequence."
     },
     {
       "id": "OD-005",
       "title": "BEAUTE-T4-ADAPTE absent des IDs live",
       "severity": "BLOCKS_TARGET_COMPLETENESS",
-      "status": "DATA_RECONCILIATION",
+      "status": "RESOLVED_BY_SOURCE_RECONCILIATION",
       "evidence": [
         "EV018",
         "EV019"
       ],
-      "verified_fact": "20 targets sont déclarés dans le checkpoint; 19 IDs sont présents dans SUPPORTED_IDS. BEAUTE-T4-ADAPTE existe dans le mapping checkpoint mais n'est pas dans la liste live; les aliases BEAUTE-COIFFEUR-T4, BEAUTE-COIFFEUSE-T4 et BEAUTE-ESTHETICIENNE-T4 sont présents.",
+      "verified_fact": "Checkpoint 20 targets include BEAUTE-T4-ADAPTE; live SUPPORTED_IDS has 19 and omits generic ID. The single physical BEAUTE-T4-ADAPTE package resolves to three live specialty aliases. UI selects specialty first; bridge maps specialty+format to the specialized runtime ID.",
       "contradiction": "Le target générique de la liste checkpoint ne se résout pas comme un ID live supporté alors que trois variantes spécialité sont livrées.",
-      "required_decision": "Confirmer si l'alias générique doit être retiré, résolu par spécialité ou rendu explicitement non-selectable; ne pas ajouter arbitrairement un ID.",
-      "impact": "Sélection/reprise/rotation peuvent résoudre un mauvais ID ou échouer."
+      "required_decision": "No founder choice. Treat BEAUTE-T4-ADAPTE as shared parent package, not a selectable generic runtime ID; preserve three specialty aliases.",
+      "impact": "20 vs 19 reconciled from source; no synthetic ID.",
+      "resolution": "PARENT_PACKAGE_WITH_THREE_SPECIALTY_RUNTIME_ALIASES",
+      "founder_question": false
     },
     {
       "id": "OD-006",
       "title": "Comptes restoration 17/16/14 et états supplémentaires",
       "severity": "BLOCKS_RESTORE_COVERAGE",
-      "status": "DATA_RECONCILIATION",
+      "status": "PARTIALLY_RESOLVED_TECHNICAL_OPEN",
       "evidence": [
         "EV001",
         "EV002",
         "EV004"
       ],
-      "verified_fact": "Current bridge RESTORABLE_SCREENS contient 17 IDs; des rapports historiques mentionnent 16; le mandat rapporte UI allowlist 14 mais aucune liste autoritative séparée de 14 IDs n'a été identifiée. s-review est un état route mais non-restorable; s-expire est restorable mais pas dans le catalogue 29.",
+      "verified_fact": "Catalogue 29; current RESTORABLE_SCREENS 17; historical count 16 superseded. Mandate mentions allowlist 14 but no separate current authoritative 14-ID list was found. s-review is non-restorable review surface; s-expire is runtime/restorable but absent from 29; s-fin-abo is catalogue alias.",
       "contradiction": "Trois scopes/époques de listes sont mélangés dans les rapports; le catalogue contient aussi s-fin-abo.",
-      "required_decision": "Nommer et versionner séparément screen catalogue, route IDs, current restorable IDs et UI allowlist, puis confirmer les politiques de reprise de s-review/s-expire/s-fin-abo.",
-      "impact": "Risque de restaurer un écran non prévu ou de perdre le bon état après process death."
+      "required_decision": "No founder choice currently. Locate or retire 14-list; document resume policy for s-review/s-expire; process-death validation remains future.",
+      "impact": "17/16 explained; 14 allowlist and runtime restore policy open.",
+      "reconciled_sets": {
+        "catalogue_29": 29,
+        "restorable_current": 17,
+        "historical": 16,
+        "ui_allowlist_reported": 14
+      },
+      "founder_question": false
     },
     {
       "id": "OD-007",
       "title": "Retour système sur le résultat : EXIT_APP contre retour secteur",
       "severity": "OPEN_NAVIGATION_DECISION",
-      "status": "OPEN_DECISION",
+      "status": "DECISION_FOUNDER_REQUIRED",
       "evidence": [
         "EV003",
         "EV004"
       ],
-      "verified_fact": "handleAndroidBack retourne EXIT_APP dès que current=s-result. Un mapping ultérieur de s-result vers s-sector est donc inatteignable.",
+      "verified_fact": "handleAndroidBack returns EXIT_APP immediately for s-result; later s-result -> s-sector mapping is unreachable.",
       "contradiction": "Deux comportements incompatibles existent dans la même fonction; le comportement effectif statique est sortie de l'application.",
-      "required_decision": "Le fondateur choisit explicitement EXIT_APP ou retour secteur; ensuite supprimer l'autre branche morte dans une phase d'intégration.",
-      "impact": "Expérience utilisateur inattendue et retour non déterministe selon lecture du code."
+      "required_decision": "Choose one system/gesture Back behaviour from result: EXIT_APP or RETURN_TO_SECTOR. Do not keep both branches.",
+      "impact": "Single founder choice required before final Back implementation.",
+      "options": [
+        {
+          "value": "EXIT_APP",
+          "consequence": "Exit VITRINE VIDÉO."
+        },
+        {
+          "value": "RETURN_TO_SECTOR",
+          "consequence": "Return to sector selection."
+        }
+      ],
+      "duplicate_ids": [
+        "OD-020"
+      ]
     },
     {
       "id": "OD-008",
       "title": "15 contrôles de catalogue sans gestionnaire actif prouvé",
       "severity": "BLOCKS_CONTROL_COMPLETENESS",
-      "status": "OPEN_DECISION",
+      "status": "RECONCILED_LEGACY_CONTROLS_REMOVE_PENDING",
       "evidence": [
         "EV001",
         "EV002",
@@ -124,44 +146,44 @@
         "EV013",
         "EV015"
       ],
-      "verified_fact": "156 contrôles du catalogue sont énumérés; 141 ont un événement ou gestionnaire statique; 15 sont gardés OPEN car ils sont des sélecteurs legacy ou aucune liaison active n'a été prouvée.",
+      "verified_fact": "The 15 OPEN IDs were checked against active page DOM/JS. #montre-hot, #pay-later, #echec-video, #resx-*, #vitrine-save-*, and #finabo-* selector identities do not exist in the current active pages. Current pages use data-action generic controls or dynamic content.",
       "contradiction": "Les anciens sélecteurs s-result-express/pro (#resx-*) et fin d'abonnement (#finabo-*) ne correspondent pas au DOM result/etapes actuel; #echec-video également absent.",
-      "required_decision": "Confirmer si ces contrôles sont conservés, supprimés par une version validée, ou rebranchés; l'archive reste inchangée dans cette mission.",
-      "impact": "Contrôles visibles potentiellement inertes ou routes impossibles."
+      "required_decision": "No founder choice. Preserve records as LEGACY_REMOVE_PENDING; do not rebind or delete source during this mission. Remove catalog entries only in a separately reviewed, versioned change.",
+      "impact": "All 15 OPEN selector records classified as legacy non-active selectors; no handlers invented."
     },
     {
       "id": "OD-009",
       "title": "Deux références HTML statiques manquantes",
       "severity": "BLOCKS_PAGE_ENTRY",
-      "status": "IMPLEMENTATION_GAP",
+      "status": "MISSING_REFERENCES_DOCUMENTED_OPEN",
       "evidence": [
         "EV034"
       ],
-      "verified_fact": "resource-inventory.json relève deux refs absentes `../sommaire.html` depuis previsualisation/index.html et scenes/index.html.",
+      "verified_fact": "Two references ../sommaire.html from previsualisation/index.html and scenes/index.html do not resolve to an existing file.",
       "contradiction": "Les points d'entrée déclarés n'ont pas leur cible HTML correspondante dans le répertoire v17 inspecté.",
-      "required_decision": "Confirmer si les pages sont héritées/obsolètes ou si un sommaire doit exister à un autre chemin; ne pas créer ni copier de maquette avant validation.",
-      "impact": "Ouverture directe/fallback potentiellement indisponible."
+      "required_decision": "No founder choice. Determine if the refs are obsolete or a canonical existing page exists; do not create/substitute a page without evidence.",
+      "impact": "Two broken references remain."
     },
     {
       "id": "OD-010",
       "title": "144 fichiers audio archive vs 134 MP3 app inventory",
       "severity": "DATA_RECONCILIATION",
-      "status": "OPEN_WITH_EXPLANATION",
+      "status": "SCOPE_RECONCILED_PLAYBACK_OPEN",
       "evidence": [
         "EV028",
         "EV031",
         "EV035"
       ],
-      "verified_fact": "Archive validée : 144 audio (142 MP3+2 WAV). Inspection app v17 : 134 MP3. Les périmètres sont différents; l'app inventory ne compte que MP3 sous mockup/v17. Voix payées/voix d'origine résident dans l'archive de maquette extraite.",
+      "verified_fact": "Archive contains 144 audio entries (142 MP3 + 2 WAV); app inventory is 134 MP3 only, so count scopes differ by 8 MP3 + 2 WAV, not proven lost files. 48 voiceover assets and 96 scene-guide audio entries recorded; 136 guide combinations cover 17 configurations ×4 scenes ×2 languages. Free and paid expiry voice pairs remain distinct.",
       "contradiction": "Les deux nombres ne sont pas des compteurs interchangeables et il n'existe pas encore de preuve de playback de toutes les 144 entrées via l'application.",
-      "required_decision": "Définir la source de vérité de packaging/lecture par écran et les assets explicitement exclus; vérifier tous les 48 voice-over et 96 guide audio FR/EN.",
-      "impact": "Voix/guide absent ou substitution silencieuse de langue possible."
+      "required_decision": "No founder choice. Prepare per-asset playlist and future codec/duration/hash/fallback/FR-EN/device playback validation.",
+      "impact": "Inventory scope reconciled; human and Android playback not run."
     },
     {
       "id": "OD-011",
       "title": "237 assets sans association précise et SFX non recensés",
       "severity": "BLOCKS_ASSET_CLASSIFICATION",
-      "status": "OPEN_DECISION",
+      "status": "RESOURCE_MAPPING_OPEN",
       "evidence": [
         "EV028",
         "EV029",
@@ -169,61 +191,65 @@
         "EV034",
         "EV035"
       ],
-      "verified_fact": "L'inventaire contient 431 assets V17, 194 paths avec ref statique unique; 237 files n'ont pas de correspondance littérale résolue après inspection statique et 11 patterns dynamiques sont déclarés. Les effets sonores n'ont pas d'inventaire indépendant complet.",
+      "verified_fact": "431 asset records; 246 static refs, 194 unique referenced assets. 237 are unclassified; 11 dynamic patterns exist but zero per-file expansions are proven. They are not classified orphan/unused. 49 MP4/WebM pairs; 136 guide combos; independent complete SFX inventory absent.",
       "contradiction": "La présence d'un pattern dynamique ne prouve pas qu'un fichier donné y correspond; les actifs sans association ne peuvent pas être qualifiés d'orphelins ni de référencés.",
-      "required_decision": "Résoudre les motifs dynamiques par chaque target/scene/specialty/language; classifier les 237 files référencés, unused, orphan, duplicated ou OPEN; inventorier les effets/sons.",
-      "impact": "Média manquant ou ressource non utilisée détectée trop tard."
+      "required_decision": "No founder choice. Expand each dynamic pattern by target/specialty/scene/language; classify every remaining path with evidence; inventory SFX separately.",
+      "impact": "237 per-file mappings remain open; no deletion authorized."
     },
     {
       "id": "OD-012",
       "title": "Archive 655 fichiers contre 654 SHA256SUMS",
       "severity": "ARCHIVE_INTEGRITY",
-      "status": "OPEN_DECISION",
+      "status": "INTEGRITY_VERIFICATION_OPEN",
       "evidence": [
         "EV032",
         "EV033"
       ],
-      "verified_fact": "Manifest filesystem_files_under_archive=655 et SHA256SUMS contient 654 entrées. Le hash déclaré du ZIP officiel mis à jour est égal au hash exigé par le mandat.",
+      "verified_fact": "Archive lists 655 files vs 654 SHA256SUMS entries. Expected ZIP SHA is listed but the ZIP binary was not independently downloaded/re-hashed.",
       "contradiction": "Hypothèse probable : le fichier SHA256SUMS est exclu de sa propre liste, mais cette exclusion et le re-hash de tous les bytes n'ont pas été exécutés localement durant cette mission.",
-      "required_decision": "Télécharger/recalculer SHA-256 des 655 fichiers ou démontrer formellement le fichier de manifeste exclu; vérifier le ZIP binaire principal.",
-      "impact": "La preuve de transfert ne devient pas une preuve cryptographique indépendante tant que non recalculée."
+      "required_decision": "No founder choice. Identify excluded file and reproduce hashes without self-referential manifest; verify ZIP in a checkout.",
+      "impact": "Integrity check incomplete."
     },
     {
       "id": "OD-013",
       "title": "Messages FR/EN et codes d'erreur non tous reliés à des écrans",
       "severity": "BLOCKS_ERROR_UX",
-      "status": "OPEN_DECISION",
+      "status": "COPY_APPROVAL_OPEN",
       "evidence": [
         "EV026",
         "EV027",
         "EV003",
         "EV004"
       ],
-      "verified_fact": "65 codes/conditions sont listés dans la matrice d'erreurs; plusieurs messages bilingues exacts, destinations, logs et tests directs restent OPEN. Les sources montrent certains messages caméra mais pas une table exhaustive code -> copie -> écran.",
+      "verified_fact": "65 error contracts: 7 exact source FR/EN copies, 58 placeholder copy messages. Categories camera10/capture_session13/form_package12/audio10/render_export13/host_protocol7. Destination/log/test fields not all proven.",
       "contradiction": "Le contrat exige message FR/EN, état préservé, retry, destination, logs, test pour chaque erreur.",
-      "required_decision": "Approuver la copie UX et la destination pour chaque erreur source et les scénarios obligatoires; ajouter les tests manquants.",
-      "impact": "Erreurs incohérentes, pertes de session ou actions impossible à reprendre."
+      "required_decision": "Prepare source-based FR/EN copy table per code, destination, retry, preserved state, logging and test; do not invent founder-approved wording.",
+      "impact": "58 copy entries need approval; error-to-screen coverage not closed."
     },
     {
       "id": "OD-014",
       "title": "Contrat boutique non approuvé",
       "severity": "COMMERCIAL_POLICY",
-      "status": "OPEN_DECISION",
+      "status": "DECISION_FOUNDER_REQUIRED",
       "evidence": [
         "EV018",
         "EV020",
         "EV021"
       ],
-      "verified_fact": "Le mandat donne Pass Express/Pro et précise que le quota Boutique n'est pas approuvé par une preuve auditée.",
+      "verified_fact": "No approved source establishes Boutique quota/duration/conditions. Current Pass screen proves Express 6 operations/24h and Pro unlimited displayed/30 days only.",
       "contradiction": "Aucune règle de crédit ou quota Boutique ne peut être déduite des templates, anciens rapports ou labels de maquette.",
-      "required_decision": "Le fondateur valide explicitement le quota, durée, prix et conditions Boutique, ou confirme qu'il reste hors périmètre.",
-      "impact": "Risque de promesse commerciale erronée ou de débits non conformes."
+      "required_decision": "Approve Boutique quota, duration, conditions (and price only if present in official approved mockup), or explicitly keep Boutique out of scope.",
+      "impact": "Boutique entitlement cannot be implemented while unknown.",
+      "options": [
+        "APPROVE_QUOTA_DURATION_AND_CONDITIONS",
+        "KEEP_BOUTIQUE_OUT_OF_SCOPE"
+      ]
     },
     {
       "id": "OD-015",
       "title": "Paiement réel, serveur et APIs absents de la portée actuelle",
       "severity": "OUT_OF_SCOPE",
-      "status": "MAPPING_ONLY_NOT_IMPLEMENTED",
+      "status": "FOUNDER_POLICY_RESOLVED_FUTURE_MISSION",
       "evidence": [
         "EV003",
         "EV004",
@@ -231,16 +257,16 @@
         "EV050",
         "EV052"
       ],
-      "verified_fact": "payment.request est candidate TEST_ONLY; MainActivity active le Pass localement pour build candidate. L'archive architecture signale server/remote API/auth/cloud sync/real payment false.",
+      "verified_fact": "Founder confirms Phase 1 local TEST_ONLY with no server/API/real payment; Phase 2 online server authorization before local Android action and no MP4 upload by default.",
       "contradiction": "Le parcours textuel évoque Mobile Money, mais aucune intégration paiement réelle n'est prouvée dans ce snapshot.",
-      "required_decision": "Après validation de la cartographie, rédiger une mission séparée avec API, Kkiapay/provider, webhooks, idempotency, sécurité et rapprochement comptable.",
-      "impact": "Ne pas commercialiser le chemin TEST_ONLY comme paiement opérationnel."
+      "required_decision": "No choice in this mission. Server/API/device/security/payment architecture requires separate mission after APK validation and output contract freeze.",
+      "impact": "Resolved two-phase architecture; no server action here."
     },
     {
       "id": "OD-016",
       "title": "Concurrence CI, timeouts et gate build reusable",
       "severity": "CI_RELIABILITY",
-      "status": "OPEN_DECISION",
+      "status": "POLICY_SPECIFIED_WORKFLOW_REMEDIATION_OPEN",
       "evidence": [
         "EV050",
         "EV051",
@@ -251,16 +277,16 @@
         "EV056",
         "EV057"
       ],
-      "verified_fact": "8 workflows/17 jobs inspectés. Cinq jobs ne définissent pas timeout-minutes. Aucune concurrency block avec cancel-in-progress true n'a été trouvée. `_android-ci.yml` conditionne `build` à failure() alors que `delivery-package` exige build success.",
+      "verified_fact": "Eight workflows/17 jobs; five missing timeout-minutes; zero concurrency/cancel-in-progress. vitrine-ci ignores docs/**. _android-ci build uses if: failure() while delivery-package requires build success: static gate mismatch.",
       "contradiction": "Le mandat demande timeout par job, concurrence/cancellation sûres et contrôle de la boucle des builds.",
-      "required_decision": "Approuver une politique CI anti-loop, des timeouts explicites et une revalidation de la logique tests/build/delivery avant d'activer ce workflow sur la branche produit.",
-      "impact": "Runs qui se chevauchent, jobs sans borne explicite ou delivery impossible selon le statut test."
+      "required_decision": "No policy choice. Later add bounded timeout/concurrency/cache/artefact stages and correct conditions; no workflow execution now.",
+      "impact": "CI remediation remains open; zero workflows run."
     },
     {
       "id": "OD-017",
       "title": "Lecture humaine/playback Android de la bibliothèque vocale non prouvée",
       "severity": "MEDIA_QA",
-      "status": "OPEN_DECISION",
+      "status": "RUNTIME_AUDIO_VALIDATION_FUTURE",
       "evidence": [
         "EV028",
         "EV029",
@@ -268,16 +294,16 @@
         "EV031",
         "EV027"
       ],
-      "verified_fact": "Transfert et SHA/metadata sont déclarés dans les inventaires. Aucun human listening review ni playback Android complet des 144 assets n'a été effectué dans cette mission.",
+      "verified_fact": "144 assets catalogued and source tests exist; no full human listening or Android playback was performed; no per-asset playback coverage executed.",
       "contradiction": "Présence/metadata valide ne signifie pas intelligibilité, bonne langue, synchronisation ou décodage réel au téléphone.",
-      "required_decision": "Créer une matrice playback par asset et target (FR/EN, volume, duration, codec, fallback, SFX/music ducking) puis exécuter des preuves Android plus tard.",
-      "impact": "Voix coupée, mauvaise version/langue, audio manquant au montage."
+      "required_decision": "Prepare asset-level playlist/matrix and execute phone playback only under a later approved test plan.",
+      "impact": "No playback claim made."
     },
     {
       "id": "OD-018",
       "title": "Mixage audio : seuils numériques approuvés non trouvés",
       "severity": "MEDIA_QA",
-      "status": "OPEN_DECISION",
+      "status": "SOURCE_DEFAULTS_EXTRACTED_ACCEPTANCE_OPEN",
       "evidence": [
         "EV023",
         "EV036",
@@ -286,16 +312,16 @@
         "EV042",
         "EV043"
       ],
-      "verified_fact": "AudioDuckingEngine et VitrineAudioProcessor existent, avec mesures RMS/VAD, ducking et limiter; aucune valeur approuvée LUFS/true-peak/fade/ducking n'a été identifiée dans les sources examinées.",
+      "verified_fact": "AudioMixConfig defaults: targetLufs -16, bgGain -3 dB, underSpeech -10 dB, attack 120 ms, release 450 ms, speechMargin -6 dB, peakLimit -2.6 dB; engine fallback VAD -38 dBFS and voice hold 80 ms; fades 0. Profile overrides and optional null values exist; measured per-track data incomplete.",
       "contradiction": "La mission interdit d'inventer des seuils; l'existence d'un moteur ne détermine pas l'acceptance audio mesurée.",
-      "required_decision": "Le fondateur/owner audio confirme les valeurs de loudness, peak, duck attack/release, voice/music balance et fade; sinon maintenir OPEN.",
-      "impact": "Volume musical qui couvre la voix ou sortie trop faible/clippée."
+      "required_decision": "Do not treat defaults as approved acceptance targets. Owner may later approve LUFS/true-peak/duck/fade thresholds if the specification requires fixed targets.",
+      "impact": "Source defaults extracted; target acceptance values open."
     },
     {
       "id": "OD-019",
       "title": "Responsive Android : clavier et petits écrans non testés",
       "severity": "UX_RUNTIME",
-      "status": "OPEN_DECISION",
+      "status": "STATIC_RESPONSIVE_CONTRACT_DOCUMENTED_RUNTIME_OPEN",
       "evidence": [
         "EV003",
         "EV046",
@@ -303,25 +329,211 @@
         "EV048",
         "EV049"
       ],
-      "verified_fact": "Breakpoints, safe-area insets, orientation et scrolls courts sont définis dans CSS; MainActivity configure edge-to-edge et insets. Aucun test clavier/overlap sur téléphone physique n'a été exécuté.",
+      "verified_fact": "CSS documents max widths 480/600 px, breakpoints 481/350/300 px, height/landscape modes, 100vh/svh/dvh, safe-area insets, overflow and footer CTA. No keyboard/physical-device measurements were made.",
       "contradiction": "Les tailles CSS ne prouvent pas la visibilité du CTA et du contenu sous clavier/navigation bars sur appareils ciblés.",
-      "required_decision": "Après mapping, exécuter la matrice appareils/tailles/orientation/clavier et mesurer safe area, hit targets, scroll et CTA.",
-      "impact": "Contenu coupé ou CTA masqué."
+      "required_decision": "No founder choice. Future phone matrix must cover small/medium/large, portrait/landscape, keyboard, insets, visible CTA and scroll.",
+      "impact": "Static only; real-device proof open."
     },
     {
       "id": "OD-020",
       "title": "Retour Android depuis le résultat",
       "severity": "OPEN_NAVIGATION_DECISION",
-      "status": "OPEN_DECISION",
+      "status": "DUPLICATE_OF_OD_007",
       "evidence": [
         "EV003",
         "EV004"
       ],
-      "verified_fact": "Le résultat a un premier `EXIT_APP` et une branche route sector inaccessible plus bas.",
+      "verified_fact": "Duplicate of OD-007: EXIT_APP vs s-result -> s-sector unreachable route.",
       "contradiction": "La destination du retour depuis s-result doit être décidée explicitement.",
-      "required_decision": "Le fondateur confirme quitter l'application ou retourner au secteur.",
-      "impact": "Comportement Back inattendu."
+      "required_decision": "No second question; retain this reference as duplicate of OD-007.",
+      "impact": "Merged into OD-007.",
+      "duplicate_of": "OD-007"
     }
   ],
-  "gate_impact": "Voir MAPPING_COMPLETION_REPORT.json G0-G9; les OPEN sont matérialisés dans les matrices de câblage et non transformés en preuve d'implémentation."
+  "gate_impact": {
+    "0": "V",
+    "1": "o",
+    "2": "i",
+    "3": "r",
+    "4": " ",
+    "5": "M",
+    "6": "A",
+    "7": "P",
+    "8": "P",
+    "9": "I",
+    "10": "N",
+    "11": "G",
+    "12": "_",
+    "13": "C",
+    "14": "O",
+    "15": "M",
+    "16": "P",
+    "17": "L",
+    "18": "E",
+    "19": "T",
+    "20": "I",
+    "21": "O",
+    "22": "N",
+    "23": "_",
+    "24": "R",
+    "25": "E",
+    "26": "P",
+    "27": "O",
+    "28": "R",
+    "29": "T",
+    "30": ".",
+    "31": "j",
+    "32": "s",
+    "33": "o",
+    "34": "n",
+    "35": " ",
+    "36": "G",
+    "37": "0",
+    "38": "-",
+    "39": "G",
+    "40": "9",
+    "41": ";",
+    "42": " ",
+    "43": "l",
+    "44": "e",
+    "45": "s",
+    "46": " ",
+    "47": "O",
+    "48": "P",
+    "49": "E",
+    "50": "N",
+    "51": " ",
+    "52": "s",
+    "53": "o",
+    "54": "n",
+    "55": "t",
+    "56": " ",
+    "57": "m",
+    "58": "a",
+    "59": "t",
+    "60": "é",
+    "61": "r",
+    "62": "i",
+    "63": "a",
+    "64": "l",
+    "65": "i",
+    "66": "s",
+    "67": "é",
+    "68": "s",
+    "69": " ",
+    "70": "d",
+    "71": "a",
+    "72": "n",
+    "73": "s",
+    "74": " ",
+    "75": "l",
+    "76": "e",
+    "77": "s",
+    "78": " ",
+    "79": "m",
+    "80": "a",
+    "81": "t",
+    "82": "r",
+    "83": "i",
+    "84": "c",
+    "85": "e",
+    "86": "s",
+    "87": " ",
+    "88": "d",
+    "89": "e",
+    "90": " ",
+    "91": "c",
+    "92": "â",
+    "93": "b",
+    "94": "l",
+    "95": "a",
+    "96": "g",
+    "97": "e",
+    "98": " ",
+    "99": "e",
+    "100": "t",
+    "101": " ",
+    "102": "n",
+    "103": "o",
+    "104": "n",
+    "105": " ",
+    "106": "t",
+    "107": "r",
+    "108": "a",
+    "109": "n",
+    "110": "s",
+    "111": "f",
+    "112": "o",
+    "113": "r",
+    "114": "m",
+    "115": "é",
+    "116": "s",
+    "117": " ",
+    "118": "e",
+    "119": "n",
+    "120": " ",
+    "121": "p",
+    "122": "r",
+    "123": "e",
+    "124": "u",
+    "125": "v",
+    "126": "e",
+    "127": " ",
+    "128": "d",
+    "129": "'",
+    "130": "i",
+    "131": "m",
+    "132": "p",
+    "133": "l",
+    "134": "é",
+    "135": "m",
+    "136": "e",
+    "137": "n",
+    "138": "t",
+    "139": "a",
+    "140": "t",
+    "141": "i",
+    "142": "o",
+    "143": "n",
+    "144": ".",
+    "implementation_gate": "NOT_AUTHORIZED",
+    "founder_review_required_before_implementation": true,
+    "remaining_founder_questions": 2,
+    "resolved_without_follow_up": [
+      "OD-005"
+    ]
+  },
+  "resolved_by_source": [
+    "OD-005"
+  ],
+  "founder_decisions_required": [
+    "OD-007",
+    "OD-014"
+  ],
+  "technical_open_or_runtime_gaps": [
+    "OD-006",
+    "OD-009",
+    "OD-010",
+    "OD-011",
+    "OD-012",
+    "OD-013",
+    "OD-016",
+    "OD-017",
+    "OD-018",
+    "OD-019",
+    "OD-002",
+    "OD-003",
+    "OD-004",
+    "OD-001"
+  ],
+  "founder_policy_resolved": [
+    "OD-001",
+    "OD-002",
+    "OD-003",
+    "OD-004",
+    "OD-015"
+  ],
+  "duplicate_decisions": [
+    "OD-020 -> OD-007"
+  ]
 }

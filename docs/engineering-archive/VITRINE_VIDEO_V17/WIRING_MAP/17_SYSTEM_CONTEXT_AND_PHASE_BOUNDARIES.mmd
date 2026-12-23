@@ -1,0 +1,50 @@
+flowchart LR
+  U["Merchant / utilisateur"] --> UI["WebView V1.7<br/>HTML + CSS + JS"]
+  UI --> BR["android-v17-bridge.js<br/>events + payloads"]
+  BR --> HOST["MainActivity / VitrineJsBridge<br/>host handlers"]
+  HOST --> CAM["CameraXSceneRecorder"]
+  HOST --> SES["SessionLifecycleManager<br/>UI checkpoint"]
+  HOST --> ENT["Entitlement adapter"]
+  HOST --> RENDER["VitrineRenderEngine"]
+  RENDER --> PLAN["RenderPlan + 12 montage positions"]
+  RENDER --> AUDIO["Music catalogue + PCM + ducking"]
+  RENDER --> M3["Media3RenderPipeline"]
+  M3 --> VERIFY["PostRenderVerifier"]
+  VERIFY --> MP4["Verified MP4 + videoId"]
+  HOST --> STORE["Local app storage / MediaStore / SAF"]
+  HOST --> SHARE["Android Sharesheet / Content URI"]
+
+  subgraph P1["PHASE 1 — APK actuelle / TEST_ONLY"]
+    ENT --> LOCAL["LocalTestEntitlementStore"]
+    LOCAL --> LOCAL_DEC["Local credit/pass decision"]
+    LOCAL_DEC --> P1OUT["Native Save/Share — offline allowed"]
+    P1OUT --> STORE
+    P1OUT --> SHARE
+    P1RULE["No server / no API / no internet gate / no real payment"]
+  end
+
+  subgraph P2["PHASE 2 — futur serveur, après validation APK"]
+    ENT --> ADAPTER["Server entitlement adapter"]
+    ADAPTER --> API["Future authorization API"]
+    API --> AUTH["Account + device + credit + Pass checks"]
+    AUTH --> P2DEC["Typed grant/deny + next state"]
+    P2DEC --> P2OUT["Android local Save/Share after grant"]
+    P2OUT --> STORE
+    P2OUT --> SHARE
+    API -. "No implicit media upload" .-> NOUP["MP4 remains local"]
+  end
+
+  UI -->|camera.open request| HOST
+  CAM -->|takes S1-S4| SES
+  SES -->|four accepted takes| RENDER
+  MP4 -->|result page| UI
+  MP4 --> P1OUT
+  MP4 --> P2OUT
+
+  OFF["Offline in Phase 1"] --> P1OUT
+  OFF -. "Phase 2: no authorization" .-> RETRY["Show connection/retry; preserve state; no debit"]
+  P1RULE --- P1
+  classDef phase1 fill:#e8f5e9,stroke:#2e7d32,color:#153d20
+  classDef phase2 fill:#e3f2fd,stroke:#1565c0,color:#0d3158
+  class LOCAL,LOCAL_DEC,P1OUT,P1RULE phase1
+  class API,AUTH,P2DEC,P2OUT,RETRY,NOUP phase2

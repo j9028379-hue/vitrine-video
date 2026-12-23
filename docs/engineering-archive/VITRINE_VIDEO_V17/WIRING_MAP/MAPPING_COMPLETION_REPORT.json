@@ -1,8 +1,8 @@
 {
   "document_id": "VITRINE_VIDEO_V17_MAPPING_COMPLETION_REPORT",
   "schema_version": "1.0.0",
-  "verdict": "MAPPING_COMPLETE_WITH_OPEN_DECISIONS",
-  "phase": "MAPPING_ONLY",
+  "verdict": "WIRING_MAP_WITH_OPEN_DECISIONS",
+  "phase": "FOUNDER_REVIEW_ONLY",
   "repository_baseline": {
     "repository": "j9028379-hue/vitrine-video",
     "product_branch": "arena/dd66abee-vitrine-video",
@@ -20,7 +20,11 @@
       "sha256_manifest_entries": 654,
       "interpretation": "655 vs 654 is probably the SHA manifest excluding itself, but exact self-exclusion remains OPEN."
     },
-    "documentation_tree_before_finalization": "3c8532df426f60e43b3006213cc1b4d11ec9dfc3"
+    "documentation_tree_before_finalization": "3c8532df426f60e43b3006213cc1b4d11ec9dfc3",
+    "documentary_base": "f4a9988f335b8503a00b9a2a0bc7bdef3a1d8cbb",
+    "product_source_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+    "doc_branch_before": "f4a9988f335b8503a00b9a2a0bc7bdef3a1d8cbb",
+    "product_branch_verified_unchanged": true
   },
   "counts": {
     "screens": 29,
@@ -83,7 +87,34 @@
       "jobs_missing_timeout": 5,
       "concurrency_blocks": 0,
       "cancel_in_progress_true": 0
-    }
+    },
+    "controls_legacy_remove_pending": 15,
+    "catalogue_forward_edges": 71,
+    "forward_edges_source_trigger_proven": 0,
+    "forward_edges_catalogue_only": 71,
+    "back_edges": 38,
+    "native_lifecycle_edges": 11,
+    "event_contracts": 14,
+    "native_host_actions": 5,
+    "assets": 431,
+    "static_referenced_unique_assets": 194,
+    "unclassified_assets": 237,
+    "app_v17_mp3": 134,
+    "voiceover_assets": 48,
+    "scene_guide_audio": 96,
+    "paid_pass_renewal_voices": 2,
+    "free_three_video_voices": 2,
+    "video_mp4_webm_pairs": 49,
+    "error_conditions": 65,
+    "error_copy_open": 58,
+    "error_copy_source_confirmed": 7,
+    "github_actions_workflows": 8,
+    "github_actions_jobs": 17,
+    "jobs_missing_timeout": 5,
+    "evidence_records": 67,
+    "android_runtime_proofs": 0,
+    "builds_run": 0,
+    "product_tests_run": 0
   },
   "deliverables": {
     "required_documents": [
@@ -136,9 +167,19 @@
       "schema/evidence.schema.json",
       "schema/master.schema.json",
       "tools/validate_wiring_map.py",
-      "MAPPING_COMPLETION_REPORT.json"
+      "MAPPING_COMPLETION_REPORT.json",
+      "26_SCREEN_FEATURE_WIRING_MATRIX.json",
+      "17_SYSTEM_CONTEXT_AND_PHASE_BOUNDARIES.mmd",
+      "18_COMPLETE_USER_JOURNEY.mmd",
+      "19_SCREEN_TO_FEATURE_WIRING.mmd",
+      "20_SAVE_SHARE_TWO_PHASE_SEQUENCE.mmd",
+      "21_CAMERA_CAPTURE_SEQUENCE.mmd",
+      "22_RENDER_MONTAGE_MUSIC_PIPELINE.mmd",
+      "23_CREDITS_PASS_AND_EXPIRATION_STATES.mmd",
+      "24_ERROR_AND_RECOVERY_GRAPH.mmd",
+      "25_GITHUB_ACTIONS_BOUNDED_PIPELINE.mmd"
     ],
-    "evidence_ids": "EV001-EV058",
+    "evidence_ids": "EV001-EV067",
     "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE"
   },
   "acceptance_gates": [
@@ -159,106 +200,90 @@
       "gate": "G1_SCREEN_ROUTE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "29 catalogue screens",
-        "29 routes",
-        "17 current restorable IDs",
-        "FR/EN variants and two additional runtime states explicitly reconciled"
+        "29 catalogue records; 17 current restorable IDs; 16 historical count superseded."
       ],
       "open": [
-        "Historical 16 vs current 17 vs reported 14 UI allowlist",
-        "s-review/s-expire/s-fin-abo divergence"
+        "14-entry UI allowlist list not independently found; s-review/s-expire/s-fin-abo remain different state types."
       ]
     },
     {
       "gate": "G2_CONTROL_BRIDGE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "156 controls inventoried",
-        "141 source-bound controls",
-        "native host actions and event families mapped"
+        "156 controls; 141 static bound; 15 actual selectors cross-checked against active HTML/JS and classified LEGACY_REMOVE_PENDING."
       ],
       "open": [
-        "15 controls remain OPEN because source handler/active selector is not proven"
+        "No code changes/removal performed; implementation must not wire legacy IDs."
       ]
     },
     {
       "gate": "G3_NAVIGATION_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "71 catalogue exits",
-        "38 UI/system back edges",
-        "11 native lifecycle edges",
-        "8 forbidden transitions"
+        "71 catalogue exits, 38 back route descriptions, 11 native lifecycle edges and 8 forbidden rules."
       ],
       "open": [
-        "Result Back EXIT_APP vs unreachable sector route; some legacy routes/return states"
+        "0/71 forward triggers individually source-proven; result Back founder decision and failure paths open."
       ]
     },
     {
       "gate": "G4_BUSINESS_RULE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "11 package form contracts, required/optional/conditional handling, 3 gift credits and Pass simulation semantics documented"
+        "Founder Phase 1/2 output policy and 20 vs 19 target IDs reconciled."
       ],
       "open": [
-        "Paid Pass expiry UI/audio not wired; boutique quota unknown; debit timing on offline failure"
+        "As-built output network gate/eager debit; paid expiry voice route not wired; Boutique open."
       ]
     },
     {
       "gate": "G5_NATIVE_ENGINE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "CameraX, session, assembler, VitrineRenderEngine, Media3, PCM, rotation and post-render verifier symbols mapped"
+        "CameraX, RenderPlan, Media3, PCM/ducking and PostRenderVerifier source references mapped."
       ],
       "open": [
-        "Parle fort host guard absent; no Android runtime evidence; output offline contradiction"
+        "Native Parle fort capability not enforced; no runtime proof; numeric mix targets not approved."
       ]
     },
     {
       "gate": "G6_ASSET_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "431 current V17 assets listed",
-        "144 audio / 98 video / 136 guide associations inventoried",
-        "30 music tracks / 31 versions and 24 vault assets recorded"
+        "431 assets, 144 audio, 98 video and 136 guide combinations inventoried."
       ],
       "open": [
-        "237 asset references unresolved; two broken paths; effect/SFX and per-item licences remain open"
+        "237 assets unmapped per-file; two broken sommaire refs; hash archive file discrepancy."
       ]
     },
     {
       "gate": "G7_ERROR_RECOVERY_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "65 source contract entries and all 30 mandated scenarios recorded with preserved/discarded state/retry/destination/test presence"
+        "65 error conditions classified."
       ],
       "open": [
-        "Exact error-to-screen FR/EN copy and logs not all proven"
+        "58 FR/EN copy fields remain placeholders; no full per-error runtime validation."
       ]
     },
     {
       "gate": "G8_TEST_CI_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "4 static scripts, 66 JVM tests, 10 instrumentation tests, 8 Actions workflows and 17 jobs inventoried"
+        "4 static scripts, 66 JVM test files, 10 instrumentation files, 8 workflows, 17 jobs inventoried."
       ],
       "open": [
-        "No test execution in mapping-only mission; five timeout gaps; no concurrency/cancel policy; CI gate concern"
+        "5 timeout gaps, no concurrency; test/build run deliberately prohibited here."
       ]
     },
     {
       "gate": "G9_DOCUMENTATION_VALIDATION",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "All 23 JSON files in the completed dossier were fetched from the final Git tree and parsed successfully.",
-        "Screen/route/control/edge counts were cross-checked against the actual Git blobs.",
-        "All 59 evidence records are present; all EV references are checked against the sequential evidence index.",
-        "All five schema files are present and valid JSON Schema envelopes.",
-        "The offline Python validator is included in tools/."
+        "Existing and added JSON docs constructed from parsed GitHub blobs; 67 evidence records indexed; diagrams added."
       ],
       "open": [
-        "The Python CLI file itself was not executed in a local repository checkout in this session; equivalent structural assertions were executed against the GitHub tree.",
-        "The product build, tests and Android runtime remain deliberately unexecuted."
+        "Python CLI not run in a local repository checkout; no product/runtime tests."
       ]
     }
   ],
@@ -275,40 +300,31 @@
     "real_payment_executed": false,
     "actions_workflow_executed": false,
     "branch_changes_scope": "WIRING_MAP directory only; to be verified by final Git tree diff before branch ref update.",
-    "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE"
+    "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE",
+    "mp4_uploaded": false,
+    "git_history_rewritten": false,
+    "local_worktree_status": "Not observable through GitHub API; no cleanliness claim."
   },
   "final_validation": {
     "command": "python3 docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/validate_wiring_map.py",
     "expected_output": "DOCUMENTATION_VALIDATION=PASS; all required JSON files parse; schema files exist; IDs are unique; evidence refs resolve; edge endpoints resolve; exact inventory counts reconcile.",
-    "actual_output": "GITHUB_API_STRUCTURAL_VALIDATION=PASS; JSON_PARSE=23/23; EVIDENCE_RECORDS=59; COUNTS_AND_GRAPH_ASSERTIONS=PASS; PYTHON_CLI_LOCAL_EXECUTION=NOT_PERFORMED",
+    "actual_output": "GITHUB_API_STRUCTURAL_VALIDATION_PENDING_FINAL_TREE; Python CLI not executed locally.",
     "product_tests": "NOT RUN BY DESIGN",
     "python_validator_local_execution": "NOT_PERFORMED. The repository files were inspected through GitHub APIs; this environment did not have a local checkout of the repository. Equivalent data-level checks were executed against the actual final Git tree. Run the documented Python command from a normal repository checkout to reproduce the offline validator.",
     "completed_json_files": 23,
     "schema_files": 5,
-    "evidence_records": 59,
-    "remote_structural_checks": "PASS"
+    "evidence_records": 67,
+    "remote_structural_checks": "PASS",
+    "source_evidence_sha_match": "EV001-EV059 were present in prior mapping; EV060-EV067 were fetched from the product HEAD and SHA-recorded.",
+    "forward_edge_proof": "71 declared forward exits remain catalogue-only; none promoted to source-proven trigger.",
+    "control_proof": "141 statically bound controls; 15 non-active selectors checked against active HTML/JS and classified legacy.",
+    "end_to_end_runtime_proof": "0",
+    "device_or_audio_tests": "Not executed by design.",
+    "zip_hash": "ZIP not independently downloaded/re-hashed; 655 vs 654 remains open."
   },
   "open_decision_ids": [
-    "OD-001",
-    "OD-002",
-    "OD-003",
-    "OD-004",
-    "OD-005",
-    "OD-006",
     "OD-007",
-    "OD-008",
-    "OD-009",
-    "OD-010",
-    "OD-011",
-    "OD-012",
-    "OD-013",
-    "OD-014",
-    "OD-015",
-    "OD-016",
-    "OD-017",
-    "OD-018",
-    "OD-019",
-    "OD-020"
+    "OD-014"
   ],
   "source_evidence_refs": [
     "EV001",
@@ -369,6 +385,87 @@
     "EV056",
     "EV057",
     "EV058",
-    "EV059"
-  ]
+    "EV059",
+    "EV060",
+    "EV061",
+    "EV062",
+    "EV063",
+    "EV064",
+    "EV065",
+    "EV066",
+    "EV067"
+  ],
+  "remaining_technical_open_ids": [
+    "OD-001",
+    "OD-002",
+    "OD-003",
+    "OD-004",
+    "OD-006",
+    "OD-009",
+    "OD-010",
+    "OD-011",
+    "OD-012",
+    "OD-013",
+    "OD-016",
+    "OD-017",
+    "OD-018",
+    "OD-019"
+  ],
+  "resolved_by_source_ids": [
+    "OD-005"
+  ],
+  "duplicate_ids": [
+    "OD-020 -> OD-007"
+  ],
+  "linkage_proof_summary": {
+    "control_linkages": {
+      "total": 156,
+      "source_static": 141,
+      "legacy_selector_not_active": 15,
+      "static_bound_pct": 90.38,
+      "note": "15 controls are classified as legacy; they are not claimed wired."
+    },
+    "forward_navigation": {
+      "catalogue_declarations": 71,
+      "source_trigger_links_proven": 0,
+      "still_catalogue_only": 71
+    },
+    "back_navigation": {
+      "documented_edges": 38,
+      "runtime_verified": 0,
+      "failure_destinations_open": true
+    },
+    "native_lifecycle": {
+      "documented_edges": 11,
+      "runtime_verified": 0
+    },
+    "forbidden_transitions": 8,
+    "error_matrix": {
+      "entries": 65,
+      "copy_source_confirmed": 7,
+      "copy_open": 58
+    },
+    "assets": {
+      "files": 431,
+      "unique_literal_refs": 194,
+      "unclassified": 237,
+      "dynamic_patterns": 11,
+      "dynamic_per_file_match_proven": 0
+    },
+    "media": {
+      "audio": 144,
+      "voiceover": 48,
+      "scene_guide_audio": 96,
+      "video": 98,
+      "video_pairs": 49,
+      "guide_combinations": 136
+    },
+    "tests": {
+      "static": 4,
+      "jvm": 66,
+      "instrumentation": 10,
+      "executed": 0
+    },
+    "end_to_end_runtime_proofs": 0
+  }
 }

@@ -868,11 +868,9 @@
     }
   ],
   "docs_branch_trigger_assessment": {
-    "branch": "architecture/v17-wiring-map",
-    "changed_paths": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/**",
-    "vitrine_ci": "The only all-branches push workflow is vitrine-ci.yml. Its paths-ignore includes docs/**, so commits confined to this dossier are ignored.",
-    "other_workflows": "The seven remaining workflow files are reusable or scoped to the product branch/manual dispatch. The docs branch does not meet those product branch filters.",
-    "conclusion": "Static filter analysis predicts no product workflow will run for this documentation-only branch. No workflow was triggered by this mapping."
+    "docs_path_push": "vitrine-ci.yml declares paths-ignore docs/**.",
+    "effect": "A docs-only commit under WIRING_MAP does not trigger that path-filtered APK CI pipeline.",
+    "workflow_dispatches_by_this_mission": 0
   },
   "anti_loop_current": {
     "concurrency_blocks": 0,
@@ -901,7 +899,30 @@
       }
     ],
     "retry_policy": "No explicit repository-wide bounded retry/cancellation rule was identified in these eight workflows. The mapping does not launch any retries.",
-    "artifact_retention": "Explicit upload-artifact retention values observed: 1, 7, 14 and 30 days depending on workflow/job. Jobs omitting retention-days inherit the repository's configured Actions default; this value was not inspected."
+    "artifact_retention": "Explicit upload-artifact retention values observed: 1, 7, 14 and 30 days depending on workflow/job. Jobs omitting retention-days inherit the repository's configured Actions default; this value was not inspected.",
+    "missing_timeout_jobs": [
+      {
+        "workflow": ".github/workflows/_android-ci.yml",
+        "job": "delivery-package"
+      },
+      {
+        "workflow": ".github/workflows/_android-ci.yml",
+        "job": "inspect-android-evidence"
+      },
+      {
+        "workflow": ".github/workflows/mission-b-v17-preflight.yml",
+        "job": "inventory-and-static-preflight"
+      },
+      {
+        "workflow": ".github/workflows/mission-b-v17-preflight.yml",
+        "job": "gated-android-build"
+      },
+      {
+        "workflow": ".github/workflows/vitrine-ci.yml",
+        "job": "pipeline"
+      }
+    ],
+    "no_workflow_executed": true
   },
   "important_flow_findings": [
     {
@@ -944,6 +965,18 @@
       "workflow": "beauty-t2-release.yml",
       "flow": "package checks, tests and release APK",
       "trigger": "product branch filtered push or manual dispatch"
+    },
+    {
+      "id": "CI-ISSUE-001",
+      "severity": "HIGH",
+      "path": ".github/workflows/_android-ci.yml",
+      "finding": "build uses if: failure() but delivery-package requires needs.build.result == success; static gate mismatch."
+    },
+    {
+      "id": "CI-ISSUE-002",
+      "severity": "HIGH",
+      "path": ".github/workflows/**",
+      "finding": "Five jobs omit timeout-minutes; none of eight workflows declares concurrency/cancel-in-progress."
     }
   ],
   "future_pipeline_recommendation": [
@@ -951,77 +984,76 @@
       "stage": 0,
       "name": "Documentation validation",
       "timeout_minutes": 5,
-      "gate": "docs/**/WIRING_MAP/** only",
+      "apk": false,
+      "gate": "WIRING_MAP docs only",
       "steps": [
         "JSON parse/schema",
-        "evidence refs and Git blob SHAs",
-        "ID uniqueness",
-        "edge endpoints",
-        "documentation-only diff"
-      ],
-      "apk": false
+        "EV refs and blob SHAs",
+        "unique IDs",
+        "graph endpoints",
+        "docs-only diff"
+      ]
     },
     {
       "stage": 1,
       "name": "Fast static product contracts",
       "timeout_minutes": 10,
-      "gate": "approved product source changes",
+      "apk": false,
+      "gate": "approved source changes",
       "steps": [
-        "JS static contract tests",
-        "package integrity/hash audit",
-        "bridge/route static tests"
-      ],
-      "apk": false
+        "JS static contracts",
+        "package/resource integrity",
+        "bridge/route checks"
+      ]
     },
     {
       "stage": 2,
       "name": "Targeted unit tests",
       "timeout_minutes": 20,
-      "gate": "only affected modules",
+      "apk": false,
+      "gate": "affected modules only",
       "steps": [
         "JS tests",
-        "engine JVM unit tests",
-        "app JVM unit tests"
-      ],
-      "apk": false
+        "engine JVM",
+        "app JVM"
+      ]
     },
     {
       "stage": 3,
       "name": "Candidate assemble",
       "timeout_minutes": 35,
-      "gate": "previous stages green and explicit approval where required",
+      "apk": true,
+      "gate": "previous stages pass and explicit build approval",
       "steps": [
         "assembleDebug/candidate",
-        "artifact checksum"
-      ],
-      "apk": true
+        "artifact SHA/size"
+      ]
     },
     {
       "stage": 4,
       "name": "Android device tests",
       "timeout_minutes": 60,
-      "gate": "runner/emulator exists, candidate installed",
+      "apk": true,
+      "gate": "runner/emulator exists and candidate installed",
       "steps": [
-        "WebView navigation",
-        "CameraX permission/capture/review",
-        "Media3 render",
-        "audio",
-        "Save/Share"
-      ],
-      "apk": true
+        "WebView routes/Back",
+        "Parle fort/CameraX permission/capture/review",
+        "Media3 render/audio",
+        "Save/Share online/offline"
+      ]
     },
     {
       "stage": 5,
       "name": "Release",
       "timeout_minutes": 30,
-      "gate": "founder release approval, all gates green, signing verified",
+      "apk": true,
+      "gate": "founder release approval, signing verified, all gates green",
       "steps": [
-        "Release build",
-        "signature verify",
-        "artifact SHA/size",
-        "retention"
-      ],
-      "apk": true
+        "release assemble",
+        "signature",
+        "APK/AAB SHA/size",
+        "artifact retention"
+      ]
     }
   ],
   "limits": [
@@ -1038,5 +1070,6 @@
     "EV055",
     "EV056",
     "EV057"
-  ]
+  ],
+  "execution_policy": "No workflow was run. Retries must be bounded and tied to a new hypothesis/diagnostic; do not repeat Gradle builds without an actionable diagnosis."
 }

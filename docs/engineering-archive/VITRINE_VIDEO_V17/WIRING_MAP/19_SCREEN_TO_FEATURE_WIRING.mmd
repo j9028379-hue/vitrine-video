@@ -1,0 +1,32 @@
+flowchart LR
+  S["ÉCRAN<br/>s-result"] --> C["COMPOSANT<br/>resultat/index.html"]
+  C --> B["BOUTON<br/>[data-action=save] / #save"]
+  B --> E["ÉVÉNEMENT<br/>vitrine:result-action"]
+  E --> P["PAYLOAD<br/>action=save, requestId,<br/>creationId, videoId, language"]
+  P --> R["RÈGLE MÉTIER<br/>local TEST_ONLY entitlement;<br/>reserve then commit"]
+  R --> ST["ÉTAT<br/>pending reservation -> saved/unlocked;<br/>same videoId idempotent"]
+  ST --> BR["BRIDGE<br/>android-v17-bridge.js<br/>requestOutputAction"]
+  BR --> N["ANDROID NATIF<br/>MainActivity.requestVideoSaveForHost"]
+  N --> M["MOTEUR / OS<br/>MediaStore (Q+) or SAF"]
+  M --> V["RÉSULTAT<br/>bytes read-back verified;<br/>published MP4; commit"]
+  M -. "exception/read-back/publish fail" .-> RB["Rollback reservation;<br/>preserve result; retry"]
+
+  S2["s-result"] --> C2["resultat/index.html"]
+  C2 --> B2["[data-action=share] / #share"]
+  B2 --> E2["vitrine:result-action"]
+  E2 --> P2["action=share, requestId,<br/>creationId, videoId, language"]
+  P2 --> R2["TEST_ONLY / entitlement check"]
+  R2 --> ST2["pending reservation"]
+  ST2 --> BR2["bridge requestOutputAction"]
+  BR2 --> N2["MainActivity.requestVideoShareForHost"]
+  N2 --> M2["Content URI + ClipData + read grant"]
+  M2 --> OS["ACTION_SEND / Android Sharesheet"]
+  OS --> V2["selected-target callback = handoff"]
+  V2 --> COMMIT["Commit reservation; not proof of WhatsApp delivery"]
+  OS -. "cancel/no target/error" .-> ROLLBACK["Rollback; preserve video result"]
+
+  NET["Current source discrepancy"] -.-> GATE["Current hasValidatedNetwork() gate in Phase 1 — must be removed in approved integration"]
+  NET -.-> EARLY["Current acceptOutput() commits too early; use beginOutput()"]
+  BACK["Android Back from s-result"] -.-> CHOICE["EXIT_APP vs s-sector — OD-007 founder choice"]
+  FORBID["Forbidden: no server call or Internet gate in Phase 1; no implicit MP4 upload in Phase 2"] -.-> N
+  FORBID -.-> N2
