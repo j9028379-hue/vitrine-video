@@ -41,22 +41,40 @@
     "screen_catalogue": 29,
     "controls_total": 156,
     "controls_static_bound": 141,
-    "controls_not_currently_proven": 15,
+    "controls_not_currently_proven": 0,
     "legacy_selector_ids_classified": 15,
     "event_contracts": 14,
     "native_host_actions": 5,
     "catalogue_forward_edge_declarations": 71,
-    "forward_edges_individually_trigger_proven": 0,
-    "forward_edges_still_catalogue_only": 71,
+    "forward_edges_individually_trigger_proven": 52,
+    "forward_edges_still_catalogue_only": 19,
     "ui_and_system_back_edges_documented": 38,
     "native_lifecycle_edges_documented": 11,
     "forbidden_rules": 8,
     "error_contract_entries": 65,
-    "error_copy_entries_open": 58,
+    "error_copy_entries_open": 65,
     "static_referenced_unique_assets": 194,
-    "unclassified_assets_open": 237,
+    "unclassified_assets_open": 0,
     "guide_combinations": 136,
-    "runtime_end_to_end_proofs_executed": 0
+    "runtime_end_to_end_proofs_executed": 0,
+    "screens": 29,
+    "controls_active_open": 0,
+    "forward_edge_source_triggers_found": 52,
+    "forward_edge_destination_exact": 43,
+    "forward_edge_destination_mismatch": 27,
+    "forward_edge_boot_alias_without_interactive_trigger": 1,
+    "error_source_diagnostics_found": 49,
+    "error_source_diagnostics_not_found": 16,
+    "user_facing_fr_en_copy_approved": 0,
+    "user_facing_fr_en_copy_approval_required": 65,
+    "associated_assets": 396,
+    "retained_legacy_or_alternate_assets": 35,
+    "unclassified_assets": 0,
+    "archive_audio_assets": 144,
+    "app_v17_mp3": 134,
+    "app_mp3_archive_sha256_matches": 134,
+    "scene_guide_audio_assets": 96,
+    "video_mp4_webm_pairs": 49
   },
   "edge_semantics": {
     "forward": "Les 71 entrées `edges` du graphe reprennent les sorties déclarées du catalogue. Elles ne sont PAS des déclencheurs source prouvés individuellement; la matrice conserve ce statut.",
@@ -231,7 +249,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "BOOT_RUNTIME_ALIAS",
+          "source_trigger_found": false,
+          "verified_trigger": null,
+          "verified_event": null,
+          "as_built_behavior": "Boot resolves to etapes/index.html?ecran=langue; s-splash is a catalogue alias, not an independently interactive page.",
+          "as_built_destination": "s-lang",
+          "declared_destination_matches": null
         }
       ],
       "incoming_edges": [],
@@ -268,7 +292,10 @@
           "EV002"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "BOOT_RUNTIME_ALIAS": 1
+      }
     },
     {
       "screen_id": "s-lang",
@@ -432,7 +459,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#lang-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "langue next navigates to etapes/index.html?ecran=accueil.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": true
         }
       ],
       "incoming_edges": [
@@ -469,7 +502,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "BOOT_RUNTIME_ALIAS",
+          "source_trigger_found": false,
+          "verified_trigger": null,
+          "verified_event": null,
+          "as_built_behavior": "Boot resolves to etapes/index.html?ecran=langue; s-splash is a catalogue alias, not an independently interactive page.",
+          "as_built_destination": "s-lang",
+          "declared_destination_matches": null
         },
         {
           "edge_id": "ROUTE-03-01",
@@ -504,7 +543,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#intro-back",
+          "verified_event": "vitrine:etapes-action back",
+          "as_built_behavior": "accueil back navigates to ecran=langue.",
+          "as_built_destination": "s-lang",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-intro-1",
@@ -745,7 +790,10 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 1
+      }
     },
     {
       "screen_id": "s-intro",
@@ -1016,7 +1064,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#intro-back",
+          "verified_event": "vitrine:etapes-action back",
+          "as_built_behavior": "accueil back navigates to ecran=langue.",
+          "as_built_destination": "s-lang",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-03-02",
@@ -1051,7 +1105,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#intro-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "accueil next navigates to parcours/index.html?ecran=secteurs.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-intro-1",
@@ -1161,7 +1221,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#lang-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "langue next navigates to etapes/index.html?ecran=accueil.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-04-01",
@@ -1196,7 +1262,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#sector-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "secteurs back returns to ecran=accueil.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-sector-1",
@@ -1435,7 +1507,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-sector",
@@ -1623,7 +1699,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#sector-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "secteurs back returns to ecran=accueil.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-04-02",
@@ -1658,7 +1740,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=commerce]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Commerce choice navigates to the commerce presentation.",
+          "as_built_destination": "s-presentation-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-04-03",
@@ -1693,7 +1781,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=beaute]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Beauty choice navigates to specialty selection before the presentation.",
+          "as_built_destination": "s-specialty",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-04-04",
@@ -1728,7 +1822,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=resto]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Restaurant choice navigates to the restaurant presentation.",
+          "as_built_destination": "s-presentation-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-sector-1",
@@ -1838,7 +1938,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#intro-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "accueil next navigates to parcours/index.html?ecran=secteurs.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-05-01",
@@ -1873,7 +1979,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Commerce presentation back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-07-01",
@@ -1908,7 +2020,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Restaurant presentation back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-09-01",
@@ -1943,7 +2061,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#specialty-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "Specialty selection back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-presentation-commerce-1",
@@ -2376,7 +2500,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 4,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-presentation-commerce",
@@ -2647,7 +2775,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Commerce presentation back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-05-02",
@@ -2682,7 +2816,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Commerce presentation next opens commerce formats.",
+          "as_built_destination": "s-formats-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-presentation-commerce-1",
@@ -2792,7 +2932,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=commerce]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Commerce choice navigates to the commerce presentation.",
+          "as_built_destination": "s-presentation-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-06-01",
@@ -2827,7 +2973,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-formats-back",
+          "verified_event": "vitrine:formats-action back",
+          "as_built_behavior": "Commerce formats back returns to its presentation.",
+          "as_built_destination": "s-presentation-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-commerce-1",
@@ -3066,7 +3218,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-formats-commerce",
@@ -3277,7 +3433,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-formats-back",
+          "verified_event": "vitrine:formats-action back",
+          "as_built_behavior": "Commerce formats back returns to its presentation.",
+          "as_built_destination": "s-presentation-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-06-02",
@@ -3312,7 +3474,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=t1|t2|t3|t4]",
+          "verified_event": "vitrine:formats-action select",
+          "as_built_behavior": "A selected commerce format sets template ID and opens the preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-commerce-1",
@@ -3422,7 +3590,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#com-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Commerce presentation next opens commerce formats.",
+          "as_built_destination": "s-formats-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-01",
@@ -3457,7 +3631,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to commerce formats when state.sector=commerce.",
+          "as_built_destination": "s-formats-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-18-02",
@@ -3492,7 +3672,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The result page has Save, Share and Restart; Restart begins a new creation at sectors, not directly at commerce formats.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-02",
@@ -3527,7 +3713,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-whatsapp",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active #resx-whatsapp control; active share control is #result-whatsapp and it performs an OS share handoff.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-02",
@@ -3562,7 +3754,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-whatsapp-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific WhatsApp selector; active share control is shared #result-whatsapp.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-02",
@@ -3597,7 +3795,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens commerce formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-montre-1",
@@ -3806,7 +4010,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-presentation-resto",
@@ -4077,7 +4285,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Restaurant presentation back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-07-02",
@@ -4112,7 +4326,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Restaurant presentation next opens restaurant formats.",
+          "as_built_destination": "s-formats-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-presentation-resto-1",
@@ -4222,7 +4442,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=resto]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Restaurant choice navigates to the restaurant presentation.",
+          "as_built_destination": "s-presentation-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-08-01",
@@ -4257,7 +4483,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-formats-back",
+          "verified_event": "vitrine:formats-action back",
+          "as_built_behavior": "Restaurant formats back returns to their presentation.",
+          "as_built_destination": "s-presentation-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-resto-1",
@@ -4501,7 +4733,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-formats-resto",
@@ -4710,7 +4946,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-formats-back",
+          "verified_event": "vitrine:formats-action back",
+          "as_built_behavior": "Restaurant formats back returns to their presentation.",
+          "as_built_destination": "s-presentation-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-08-02",
@@ -4745,7 +4987,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=r1|r2|r3|r4]",
+          "verified_event": "vitrine:formats-action select",
+          "as_built_behavior": "A selected restaurant format sets template ID and opens the preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-resto-1",
@@ -4855,7 +5103,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#resto-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Restaurant presentation next opens restaurant formats.",
+          "as_built_destination": "s-formats-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-02",
@@ -4890,7 +5144,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to restaurant formats when state.sector=restauration.",
+          "as_built_destination": "s-formats-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-18-03",
@@ -4925,7 +5185,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No direct result -> restaurant-format action or dispatch branch exists.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-03",
@@ -4960,7 +5226,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-restart",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active #resx-restart control; active Restart begins a new creation through native reset.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-03",
@@ -4995,7 +5267,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-restart-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific restart selector; active Restart begins a new creation.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-03",
@@ -5030,7 +5308,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens restaurant formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-montre-2",
@@ -5241,7 +5525,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-specialty",
@@ -5429,7 +5717,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#specialty-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "Specialty selection back returns to sectors.",
+          "as_built_destination": "s-sector",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-09-02",
@@ -5464,7 +5758,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-specialty=coiffeur|coiffeuse|estheticienne]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "A specialty choice opens its own beauty presentation.",
+          "as_built_destination": "s-presentation-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-specialty-1",
@@ -5574,7 +5874,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-sec=beaute]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Beauty choice navigates to specialty selection before the presentation.",
+          "as_built_destination": "s-specialty",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-10-01",
@@ -5609,7 +5915,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-pres-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Beauty presentation back returns to specialty selection.",
+          "as_built_destination": "s-specialty",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-presentation-beaute-1",
@@ -5851,7 +6163,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-presentation-beaute",
@@ -6118,7 +6434,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-pres-back",
+          "verified_event": "vitrine:presentation-action back",
+          "as_built_behavior": "Beauty presentation back returns to specialty selection.",
+          "as_built_destination": "s-specialty",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-10-02",
@@ -6153,7 +6475,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-pres-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Beauty presentation next opens the beauty format selector with the selected specialty.",
+          "as_built_destination": "s-formats-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-presentation-beaute-1",
@@ -6263,7 +6591,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-specialty=coiffeur|coiffeuse|estheticienne]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "A specialty choice opens its own beauty presentation.",
+          "as_built_destination": "s-presentation-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-11-01",
@@ -6298,7 +6632,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-fmt-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "Beauty format back returns to the matching specialty presentation.",
+          "as_built_destination": "s-presentation-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-beaute-1",
@@ -6549,7 +6889,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-formats-beaute",
@@ -6760,7 +7104,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-fmt-back",
+          "verified_event": "vitrine:parcours-action back",
+          "as_built_behavior": "Beauty format back returns to the matching specialty presentation.",
+          "as_built_destination": "s-presentation-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-11-02",
@@ -6795,7 +7145,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=b1|b2|b4]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Beauty format selection resolves the specialty alias and opens preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-formats-beaute-1",
@@ -6905,7 +7261,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#beaute-pres-next",
+          "verified_event": "vitrine:presentation-action next",
+          "as_built_behavior": "Beauty presentation next opens the beauty format selector with the selected specialty.",
+          "as_built_destination": "s-formats-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-03",
@@ -6940,7 +7302,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to beauty formats when state.sector=beaute and preserves specialty.",
+          "as_built_destination": "s-formats-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-18-04",
@@ -6975,7 +7343,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No direct result -> beauty-format action or dispatch branch exists.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-04",
@@ -7010,7 +7384,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #vitrine-save-express",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Express-specific save selector; active Save is #result-save on the shared result page.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-04",
@@ -7045,7 +7425,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #vitrine-save-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific save selector; active Save is shared #result-save.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-04",
@@ -7080,7 +7466,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens beauty formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-montre-3",
@@ -7299,7 +7691,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-montre",
@@ -7363,20 +7759,20 @@
           "event": "vitrine:montre-action",
           "action": "OPEN",
           "payload_schema": "{screen,action,format,language}",
-          "handler": "preview page event dispatcher; bridge listens vitrine:montre-action",
-          "bridge_event_or_method": "vitrine:montre-action",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-montre-_montre-hot",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current preview #next/.next[data-preview-action=Suivant] emits vitrine:montre-action; do not infer selector equivalence."
@@ -7583,7 +7979,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to commerce formats when state.sector=commerce.",
+          "as_built_destination": "s-formats-commerce",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-02",
@@ -7618,7 +8020,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to restaurant formats when state.sector=restauration.",
+          "as_built_destination": "s-formats-resto",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-03",
@@ -7653,7 +8061,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-back",
+          "verified_event": "vitrine:montre-action back",
+          "as_built_behavior": "Preview back branches to beauty formats when state.sector=beaute and preserves specialty.",
+          "as_built_destination": "s-formats-beaute",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-12-04",
@@ -7688,7 +8102,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-next",
+          "verified_event": "vitrine:montre-action next",
+          "as_built_behavior": "Preview next navigates to questions.",
+          "as_built_destination": "s-questions",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-montre-1",
@@ -7878,7 +8298,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=t1|t2|t3|t4]",
+          "verified_event": "vitrine:formats-action select",
+          "as_built_behavior": "A selected commerce format sets template ID and opens the preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-08-02",
@@ -7913,7 +8339,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=r1|r2|r3|r4]",
+          "verified_event": "vitrine:formats-action select",
+          "as_built_behavior": "A selected restaurant format sets template ID and opens the preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-11-02",
@@ -7948,7 +8380,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-format=b1|b2|b4]",
+          "verified_event": "vitrine:parcours-action select",
+          "as_built_behavior": "Beauty format selection resolves the specialty alias and opens preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-13-01",
@@ -7983,7 +8421,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#questions-back",
+          "verified_event": "vitrine:suite-action back",
+          "as_built_behavior": "Questions back returns to the selected format preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-questions-1",
@@ -8268,7 +8712,12 @@
       },
       "screen_open_questions": [
         "#montre-hot: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_ROUTE_PROVEN": 3,
+        "EXACT_ROUTE_PROVEN": 1,
+        "NOT_CLASSIFIED": 4
+      }
     },
     {
       "screen_id": "s-questions",
@@ -8580,7 +9029,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#questions-back",
+          "verified_event": "vitrine:suite-action back",
+          "as_built_behavior": "Questions back returns to the selected format preview.",
+          "as_built_destination": "s-montre",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-13-02",
@@ -8615,7 +9070,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#questions-next",
+          "verified_event": "vitrine:suite-action next",
+          "as_built_behavior": "Only after native form validation succeeds, the route opens the introductory filming guide.",
+          "as_built_destination": "s-guide-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-questions-1",
@@ -8725,7 +9186,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#montre-next",
+          "verified_event": "vitrine:montre-action next",
+          "as_built_behavior": "Preview next navigates to questions.",
+          "as_built_destination": "s-questions",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-14-01",
@@ -8760,7 +9227,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#guide-intro-back",
+          "verified_event": "vitrine:avant-tournage-action back",
+          "as_built_behavior": "Introductory filming guide back returns to questions.",
+          "as_built_destination": "s-questions",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-guide-intro-1",
@@ -9209,7 +9682,12 @@
           "EV038"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 1,
+        "CONDITIONAL_ROUTE_PROVEN": 1,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-guide-intro",
@@ -9355,7 +9833,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#guide-intro-back",
+          "verified_event": "vitrine:avant-tournage-action back",
+          "as_built_behavior": "Introductory filming guide back returns to questions.",
+          "as_built_destination": "s-questions",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-14-02",
@@ -9390,7 +9874,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#guide-intro-next",
+          "verified_event": "vitrine:avant-tournage-action next",
+          "as_built_behavior": "Introductory filming guide next opens the four-scene guide.",
+          "as_built_destination": "s-capture",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-guide-intro-1",
@@ -9500,7 +9990,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#questions-next",
+          "verified_event": "vitrine:suite-action next",
+          "as_built_behavior": "Only after native form validation succeeds, the route opens the introductory filming guide.",
+          "as_built_destination": "s-guide-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-16-01",
@@ -9535,7 +10031,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-back / native Camera Back",
+          "verified_event": "vitrine:scene-action back / MainActivity camera back",
+          "as_built_behavior": "Scene 1 returns to guide-intro; later scenes return to the preceding scene guide. The catalogue destination s-guide-intro is only true for scene 1.",
+          "as_built_destination": "s-guide-intro for S1; s-capture previous-scene guide for S2-S4",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-capture-1",
@@ -9773,7 +10275,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-film-intro",
@@ -9920,7 +10426,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_CAMERA_TRANSITION_GUARD_GAP",
+          "source_trigger_found": true,
+          "verified_trigger": "#film-intro-start",
+          "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
+          "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+          "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-film-intro-1",
@@ -10030,7 +10542,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-start",
+          "verified_event": "vitrine:scene-action start-filming",
+          "as_built_behavior": "Start filming navigates to parle-fort.html before a correlated camera.open request.",
+          "as_built_destination": "s-film-intro",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [
@@ -10201,7 +10719,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "NATIVE_CAMERA_TRANSITION_GUARD_GAP": 1,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-capture",
@@ -10566,7 +11088,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-back / native Camera Back",
+          "verified_event": "vitrine:scene-action back / MainActivity camera back",
+          "as_built_behavior": "Scene 1 returns to guide-intro; later scenes return to the preceding scene guide. The catalogue destination s-guide-intro is only true for scene 1.",
+          "as_built_destination": "s-guide-intro for S1; s-capture previous-scene guide for S2-S4",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-16-02",
@@ -10601,7 +11129,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-start",
+          "verified_event": "vitrine:scene-action start-filming",
+          "as_built_behavior": "Start filming navigates to parle-fort.html before a correlated camera.open request.",
+          "as_built_destination": "s-film-intro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-16-03",
@@ -10636,7 +11170,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_NATIVE_RENDER_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-next / native Review Accept S4",
+          "verified_event": "vitrine:review-action editing -> requestRender",
+          "as_built_behavior": "The native Review Accept on S4 requests render.prepare; this is conditional on four accepted takes, not a direct page click from the guide.",
+          "as_built_destination": "s-loading",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-16-04",
@@ -10671,7 +11211,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_DIRECT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The as-built route renders through s-loading and reaches s-result only after native render success/verification. No direct s-capture -> s-result transition was found.",
+          "as_built_destination": "No direct route; use s-capture -> s-loading -> s-result",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-capture-1",
@@ -10821,7 +11367,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#guide-intro-next",
+          "verified_event": "vitrine:avant-tournage-action next",
+          "as_built_behavior": "Introductory filming guide next opens the four-scene guide.",
+          "as_built_destination": "s-capture",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-15-01",
@@ -10856,7 +11408,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_CAMERA_TRANSITION_GUARD_GAP",
+          "source_trigger_found": true,
+          "verified_trigger": "#film-intro-start",
+          "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
+          "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+          "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-film-intro-1",
@@ -11639,7 +12197,14 @@
           "EV017"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_ROUTE_PROVEN": 1,
+        "EXACT_ROUTE_PROVEN": 1,
+        "CONDITIONAL_NATIVE_RENDER_PROVEN": 1,
+        "UNSUPPORTED_DIRECT_SHORTCUT": 1,
+        "NOT_CLASSIFIED": 3
+      }
     },
     {
       "screen_id": "s-loading",
@@ -11731,7 +12296,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_RENDER_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "Media3 success + PostRenderVerifier PASS",
+          "verified_event": "MainActivity.showFinalResult -> VitrineNativeCallback.showFinalResult",
+          "as_built_behavior": "A successful verified native render publishes the final MP4 and navigates to the result page.",
+          "as_built_destination": "s-result",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-17-02",
@@ -11766,7 +12337,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The Phase 1 renderer is local/offline; the inspected render-success/error path does not navigate from loading to the no-network screen.",
+          "as_built_destination": "No source route found",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -11803,7 +12380,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_NATIVE_RENDER_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#flow-next / native Review Accept S4",
+          "verified_event": "vitrine:review-action editing -> requestRender",
+          "as_built_behavior": "The native Review Accept on S4 requests render.prepare; this is conditional on four accepted takes, not a direct page click from the guide.",
+          "as_built_destination": "s-loading",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "REVIEW-ACCEPT-S4",
@@ -12662,7 +13245,11 @@
           "EV040"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "NATIVE_RENDER_SUCCESS_PROVEN": 1,
+        "UNSUPPORTED_CATALOGUE_EXIT": 1
+      }
     },
     {
       "screen_id": "s-result",
@@ -12880,7 +13467,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_NATIVE_OUTPUT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "Result Save/Share -> entitlement no_credit callback",
+          "verified_event": "MainActivity.notifyWebOutputResult(no_credit) -> VitrineNativeCallback.onOutputResult",
+          "as_built_behavior": "When native entitlement rejects a result output with no_credit, the bridge navigates to the first-time free-credits exhaustion screen.",
+          "as_built_destination": "s-abonnement",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-18-02",
@@ -12915,7 +13508,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The result page has Save, Share and Restart; Restart begins a new creation at sectors, not directly at commerce formats.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-18-03",
@@ -12950,7 +13549,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No direct result -> restaurant-format action or dispatch branch exists.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-18-04",
@@ -12985,7 +13590,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No direct result -> beauty-format action or dispatch branch exists.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -13022,7 +13633,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_DIRECT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The as-built route renders through s-loading and reaches s-result only after native render success/verification. No direct s-capture -> s-result transition was found.",
+          "as_built_destination": "No direct route; use s-capture -> s-loading -> s-result",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-17-01",
@@ -13057,7 +13674,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_RENDER_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "Media3 success + PostRenderVerifier PASS",
+          "verified_event": "MainActivity.showFinalResult -> VitrineNativeCallback.showFinalResult",
+          "as_built_behavior": "A successful verified native render publishes the final MP4 and navigates to the result page.",
+          "as_built_destination": "s-result",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-19-01",
@@ -13092,7 +13715,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The first-time free completion screen has Next and Restart; there is no active Continue control that sends s-abonnement to an existing result.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-25-02",
@@ -13127,7 +13756,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_CONTROL_NO_SOURCE_ROUTE",
+          "source_trigger_found": false,
+          "verified_trigger": "#echec-video",
+          "verified_event": "No active event",
+          "as_built_behavior": "The selector is absent from the active failure DOM/JS; no video-view route is emitted by the current page.",
+          "as_built_destination": "No source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-29-01",
@@ -13162,7 +13797,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#nn-retry",
+          "verified_event": "vitrine:etapes-action retry",
+          "as_built_behavior": "Offline retry returns to the result only if a valid stored video/result exists.",
+          "as_built_destination": "s-result",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [],
@@ -13725,7 +14366,11 @@
           "EV045"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_NATIVE_OUTPUT_ROUTE_PROVEN": 1,
+        "UNSUPPORTED_CATALOGUE_EXIT": 3
+      }
     },
     {
       "screen_id": "s-abonnement",
@@ -14018,7 +14663,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The first-time free completion screen has Next and Restart; there is no active Continue control that sends s-abonnement to an existing result.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-19-02",
@@ -14053,7 +14704,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#abo-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "The first-time free completion screen Next opens country selection.",
+          "as_built_destination": "s-pays",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-abonnement-1",
@@ -14130,7 +14787,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_NATIVE_OUTPUT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "Result Save/Share -> entitlement no_credit callback",
+          "verified_event": "MainActivity.notifyWebOutputResult(no_credit) -> VitrineNativeCallback.onOutputResult",
+          "as_built_behavior": "When native entitlement rejects a result output with no_credit, the bridge navigates to the first-time free-credits exhaustion screen.",
+          "as_built_destination": "s-abonnement",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-20-01",
@@ -14165,7 +14828,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#pays-back",
+          "verified_event": "DIRECT_LOCATION_NAVIGATION",
+          "as_built_behavior": "Country selection Back uses an explicit href to the first-time free completion page.",
+          "as_built_destination": "s-abonnement",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-25-01",
@@ -14200,7 +14869,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "#echec-retry",
+          "verified_event": "vitrine:suite-action retry",
+          "as_built_behavior": "The active retry from the failure surface opens pass/index.html (Pass choices), not the first-time free completion screen.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-01",
@@ -14235,7 +14910,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=plans] on ecran=expire",
+          "verified_event": "vitrine:etapes-action plans",
+          "as_built_behavior": "s-fin-abo is a catalogue alias for the additional runtime state s-expire. The actual current expiry page has a Plans action that opens s-abonnement; paid copy/voice are still not separated.",
+          "as_built_destination": "s-abonnement through s-expire alias",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-29-02",
@@ -14270,7 +14951,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "#nn-retry",
+          "verified_event": "vitrine:etapes-action retry",
+          "as_built_behavior": "Without a valid stored result, retry routes to the onboarding introduction (accueil), not to the free completion screen.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-pays-1",
@@ -14507,7 +15194,12 @@
           "EV021"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "UNSUPPORTED_CATALOGUE_EXIT": 1,
+        "EXACT_ROUTE_PROVEN": 1,
+        "NOT_CLASSIFIED": 1
+      }
     },
     {
       "screen_id": "s-pays",
@@ -14957,7 +15649,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#pays-back",
+          "verified_event": "DIRECT_LOCATION_NAVIGATION",
+          "as_built_behavior": "Country selection Back uses an explicit href to the first-time free completion page.",
+          "as_built_destination": "s-abonnement",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-20-02",
@@ -14992,7 +15690,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "country button",
+          "verified_event": "vitrine:pays-action select",
+          "as_built_behavior": "Selecting a country stores the country and opens Pass choices.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-pays-1",
@@ -15069,7 +15773,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#abo-next",
+          "verified_event": "vitrine:etapes-action next",
+          "as_built_behavior": "The first-time free completion screen Next opens country selection.",
+          "as_built_destination": "s-pays",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-21-01",
@@ -15104,7 +15814,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#ac-back",
+          "verified_event": "vitrine:pass-action back",
+          "as_built_behavior": "Pass-choice Back returns to country selection.",
+          "as_built_destination": "s-pays",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-abo-choix-1",
@@ -15337,7 +16053,11 @@
           "EV004"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "NOT_CLASSIFIED": 1
+      }
     },
     {
       "screen_id": "s-abo-choix",
@@ -15758,7 +16478,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#ac-back",
+          "verified_event": "vitrine:pass-action back",
+          "as_built_behavior": "Pass-choice Back returns to country selection.",
+          "as_built_destination": "s-pays",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-21-02",
@@ -15793,7 +16519,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=express|pro]",
+          "verified_event": "vitrine:pass-action choose",
+          "as_built_behavior": "Choosing a Pass opens the separate payer step. It does not activate the Pass directly.",
+          "as_built_destination": "s-payer",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-21-03",
@@ -15828,7 +16560,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=express]",
+          "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+          "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-express. The declared direct edge omits the payer step.",
+          "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-express",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-21-04",
@@ -15863,7 +16601,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=pro]",
+          "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+          "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-pro. The declared direct edge omits the payer step.",
+          "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-pro",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-abo-choix-1",
@@ -15973,7 +16717,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "country button",
+          "verified_event": "vitrine:pays-action select",
+          "as_built_behavior": "Selecting a country stores the country and opens Pass choices.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-22-01",
@@ -16008,7 +16758,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "SOURCE_ROUTE_SELECTOR_OPEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payer Back / data-action=back",
+          "verified_event": "vitrine:pass-action back",
+          "as_built_behavior": "The generic delegated back action routes payer to Pass choices. The legacy #pay-later selector itself is not found as an exact current DOM mapping.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-payer-1",
@@ -16641,7 +17397,12 @@
           "EV045"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "EXACT_ROUTE_PROVEN": 2,
+        "DECLARED_DESTINATION_MISMATCH": 2,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-payer",
@@ -16708,20 +17469,20 @@
           "event": "vitrine:pass-action",
           "action": "back (attribute mapping needs HTML confirmation)",
           "payload_schema": "{action,pass,screen,language,country}",
-          "handler": "pass.js delegated data-action; exact source HTML mapping not established",
-          "bridge_event_or_method": "vitrine:pass-action",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-payer-_pay-later",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current pass page header back uses data-action=back; no pay-later button."
@@ -16798,7 +17559,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "SOURCE_ROUTE_SELECTOR_OPEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payer Back / data-action=back",
+          "verified_event": "vitrine:pass-action back",
+          "as_built_behavior": "The generic delegated back action routes payer to Pass choices. The legacy #pay-later selector itself is not found as an exact current DOM mapping.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-22-02",
@@ -16833,7 +17600,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request(TEST_ONLY, express)",
+          "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+          "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-express (unless a preserved result is being returned).",
+          "as_built_destination": "s-active-express",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-22-03",
@@ -16868,7 +17641,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request(TEST_ONLY, pro)",
+          "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+          "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-pro (unless a preserved result is being returned).",
+          "as_built_destination": "s-active-pro",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-22-04",
@@ -16903,7 +17682,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_FAILURE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request -> receivePayment(error|cancelled)",
+          "verified_event": "MainActivity.sendHostPaymentResponse -> receivePayment",
+          "as_built_behavior": "A failed/cancelled TEST_ONLY payment while on pass page opens the payment-failure surface.",
+          "as_built_destination": "s-echec",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "UIBACK-s-payer-1",
@@ -17013,7 +17798,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "EXACT_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=express|pro]",
+          "verified_event": "vitrine:pass-action choose",
+          "as_built_behavior": "Choosing a Pass opens the separate payer step. It does not activate the Pass directly.",
+          "as_built_destination": "s-payer",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [
@@ -17575,7 +18366,13 @@
       },
       "screen_open_questions": [
         "#pay-later: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "SOURCE_ROUTE_SELECTOR_OPEN": 1,
+        "NATIVE_PAYMENT_SUCCESS_PROVEN": 2,
+        "NATIVE_PAYMENT_FAILURE_PROVEN": 1,
+        "NOT_CLASSIFIED": 2
+      }
     },
     {
       "screen_id": "s-active-express",
@@ -17694,7 +18491,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+          "source_trigger_found": true,
+          "verified_trigger": "#active-mes-pubs",
+          "verified_event": "vitrine:etapes-action continue",
+          "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-express.",
+          "as_built_destination": "s-result alias, or s-sector if no stored result",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -17731,7 +18534,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=express]",
+          "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+          "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-express. The declared direct edge omits the payer step.",
+          "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-express",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-22-02",
@@ -17766,7 +18575,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request(TEST_ONLY, express)",
+          "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+          "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-express (unless a preserved result is being returned).",
+          "as_built_destination": "s-active-express",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [],
@@ -17933,7 +18748,10 @@
           "EV045"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_ALIAS_DESTINATION_RECONCILED": 1
+      }
     },
     {
       "screen_id": "s-active-pro",
@@ -18052,7 +18870,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+          "source_trigger_found": true,
+          "verified_trigger": "#active-mes-pubs-pro",
+          "verified_event": "vitrine:etapes-action continue",
+          "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-pro.",
+          "as_built_destination": "s-result alias, or s-sector if no stored result",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -18089,7 +18913,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=choose][data-pass=pro]",
+          "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+          "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-pro. The declared direct edge omits the payer step.",
+          "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-pro",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-22-03",
@@ -18124,7 +18954,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request(TEST_ONLY, pro)",
+          "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+          "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-pro (unless a preserved result is being returned).",
+          "as_built_destination": "s-active-pro",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [],
@@ -18291,7 +19127,10 @@
           "EV045"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_ALIAS_DESTINATION_RECONCILED": 1
+      }
     },
     {
       "screen_id": "s-echec",
@@ -18359,20 +19198,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "{screen,action,format,language}",
-          "handler": "No exact matching source handler found",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-echec-_echec-video",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current suite error content created dynamically; no #echec-video id."
@@ -18448,7 +19287,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "#echec-retry",
+          "verified_event": "vitrine:suite-action retry",
+          "as_built_behavior": "The active retry from the failure surface opens pass/index.html (Pass choices), not the first-time free completion screen.",
+          "as_built_destination": "s-abo-choix",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-25-02",
@@ -18483,7 +19328,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_CONTROL_NO_SOURCE_ROUTE",
+          "source_trigger_found": false,
+          "verified_trigger": "#echec-video",
+          "verified_event": "No active event",
+          "as_built_behavior": "The selector is absent from the active failure DOM/JS; no video-view route is emitted by the current page.",
+          "as_built_destination": "No source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "UIBACK-s-echec-1",
@@ -18560,7 +19411,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "NATIVE_PAYMENT_FAILURE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "payment.request -> receivePayment(error|cancelled)",
+          "verified_event": "MainActivity.sendHostPaymentResponse -> receivePayment",
+          "as_built_behavior": "A failed/cancelled TEST_ONLY payment while on pass page opens the payment-failure surface.",
+          "as_built_destination": "s-echec",
+          "declared_destination_matches": true
         }
       ],
       "allowed_back": [
@@ -19126,7 +19983,12 @@
       },
       "screen_open_questions": [
         "#echec-video: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "DECLARED_DESTINATION_MISMATCH": 1,
+        "LEGACY_CONTROL_NO_SOURCE_ROUTE": 1,
+        "NOT_CLASSIFIED": 1
+      }
     },
     {
       "screen_id": "s-result-express",
@@ -19168,20 +20030,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-express-_resx-play",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19193,20 +20055,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-express-_resx-whatsapp",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19218,20 +20080,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-express-_resx-restart",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19243,20 +20105,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-express-_vitrine-save-express",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19327,7 +20189,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-play",
+          "verified_event": "NONE",
+          "as_built_behavior": "Current resultat/index.html maps to s-result irrespective of mode; legacy #resx-* selectors are absent from active DOM.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-02",
@@ -19362,7 +20230,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-whatsapp",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active #resx-whatsapp control; active share control is #result-whatsapp and it performs an OS share handoff.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-03",
@@ -19397,7 +20271,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-restart",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active #resx-restart control; active Restart begins a new creation through native reset.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-26-04",
@@ -19432,7 +20312,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #vitrine-save-express",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Express-specific save selector; active Save is #result-save on the shared result page.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -19469,7 +20355,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+          "source_trigger_found": true,
+          "verified_trigger": "#active-mes-pubs",
+          "verified_event": "vitrine:etapes-action continue",
+          "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-express.",
+          "as_built_destination": "s-result alias, or s-sector if no stored result",
+          "declared_destination_matches": false
         }
       ],
       "allowed_back": [],
@@ -19512,7 +20404,10 @@
         "#resx-whatsapp: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#resx-restart: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#vitrine-save-express: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN": 4
+      }
     },
     {
       "screen_id": "s-result-pro",
@@ -19554,20 +20449,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-pro-_resx-play-pro",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19579,20 +20474,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-pro-_resx-whatsapp-pro",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19604,20 +20499,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-pro-_resx-restart-pro",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19629,20 +20524,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-result-pro-_vitrine-save-pro",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING"
           }
@@ -19713,7 +20608,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-play-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "Current result page is shared; no separate Pro result screen or active #resx-play-pro selector exists.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-02",
@@ -19748,7 +20649,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-whatsapp-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific WhatsApp selector; active share control is shared #result-whatsapp.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-03",
@@ -19783,7 +20690,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-restart-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific restart selector; active Restart begins a new creation.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-04",
@@ -19818,7 +20731,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #vitrine-save-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "No active Pro-specific save selector; active Save is shared #result-save.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -19855,7 +20774,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+          "source_trigger_found": true,
+          "verified_trigger": "#active-mes-pubs-pro",
+          "verified_event": "vitrine:etapes-action continue",
+          "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-pro.",
+          "as_built_destination": "s-result alias, or s-sector if no stored result",
+          "declared_destination_matches": false
         }
       ],
       "allowed_back": [],
@@ -19898,7 +20823,10 @@
         "#resx-whatsapp-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#resx-restart-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#vitrine-save-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN": 4
+      }
     },
     {
       "screen_id": "s-fin-abo",
@@ -19945,20 +20873,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current route uses s-expire in etapes/index.html; paid Pass branch not separately wired."
@@ -19971,20 +20899,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-fin-abo-_finabo-abo",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current route uses s-expire in etapes/index.html; paid Pass branch not separately wired."
@@ -19997,20 +20925,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-fin-abo-_finabo-save",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current route uses s-expire in etapes/index.html; paid Pass branch not separately wired."
@@ -20023,20 +20951,20 @@
           "event": "OPEN",
           "action": "OPEN",
           "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
+          "handler": "NO ACTIVE HANDLER PROVEN; DO NOT REBIND",
+          "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
           "native_handler": null,
           "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "evidence_status": "LEGACY_REMOVE_PENDING",
           "evidence_refs": [
             "EV002",
             "EV004"
           ],
           "test_id": "CTRL-s-fin-abo-_finabo-restart",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+            "Historical record retained for traceability; do not bind to a generic data-action or delete from source in this mapping-only task."
           ],
-          "as_built_classification": "LEGACY_REMOVE_PENDING",
+          "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM",
           "legacy_reconciliation": {
             "classification": "LEGACY_REMOVE_PENDING",
             "replacement_candidate": "Current route uses s-expire in etapes/index.html; paid Pass branch not separately wired."
@@ -20108,7 +21036,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "[data-action=plans] on ecran=expire",
+          "verified_event": "vitrine:etapes-action plans",
+          "as_built_behavior": "s-fin-abo is a catalogue alias for the additional runtime state s-expire. The actual current expiry page has a Plans action that opens s-abonnement; paid copy/voice are still not separated.",
+          "as_built_destination": "s-abonnement through s-expire alias",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-02",
@@ -20143,7 +21077,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens commerce formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-03",
@@ -20178,7 +21118,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens restaurant formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-28-04",
@@ -20213,7 +21159,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "No paid-expiry path directly opens beauty formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+          "as_built_destination": "No direct source route found",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -20250,7 +21202,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-play",
+          "verified_event": "NONE",
+          "as_built_behavior": "Current resultat/index.html maps to s-result irrespective of mode; legacy #resx-* selectors are absent from active DOM.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         },
         {
           "edge_id": "ROUTE-27-01",
@@ -20285,7 +21243,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+          "source_trigger_found": false,
+          "verified_trigger": "legacy #resx-play-pro",
+          "verified_event": "NONE",
+          "as_built_behavior": "Current result page is shared; no separate Pro result screen or active #resx-play-pro selector exists.",
+          "as_built_destination": "s-result shared alias only",
+          "declared_destination_matches": false
         }
       ],
       "allowed_back": [],
@@ -20327,7 +21291,11 @@
       "screen_open_questions": [
         "Current route is s-expire in bridge allowlist; s-fin-abo controls are not wired in current page source.",
         "Paid-expiry text/voice and back/continue path are not active."
-      ]
+      ],
+      "forward_transition_proof_summary": {
+        "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN": 1,
+        "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT": 3
+      }
     },
     {
       "screen_id": "s-no-network",
@@ -20446,7 +21414,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+          "source_trigger_found": true,
+          "verified_trigger": "#nn-retry",
+          "verified_event": "vitrine:etapes-action retry",
+          "as_built_behavior": "Offline retry returns to the result only if a valid stored video/result exists.",
+          "as_built_destination": "s-result",
+          "declared_destination_matches": true
         },
         {
           "edge_id": "ROUTE-29-02",
@@ -20481,7 +21455,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+          "source_trigger_found": true,
+          "verified_trigger": "#nn-retry",
+          "verified_event": "vitrine:etapes-action retry",
+          "as_built_behavior": "Without a valid stored result, retry routes to the onboarding introduction (accueil), not to the free completion screen.",
+          "as_built_destination": "s-intro",
+          "declared_destination_matches": false
         }
       ],
       "incoming_edges": [
@@ -20518,7 +21498,13 @@
             "EV004"
           ],
           "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-          "proof_disposition": "CATALOGUE_ONLY_TRIGGER_NOT_SOURCE_PROVEN"
+          "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+          "source_trigger_found": false,
+          "verified_trigger": "NONE",
+          "verified_event": "NONE",
+          "as_built_behavior": "The Phase 1 renderer is local/offline; the inspected render-success/error path does not navigate from loading to the no-network screen.",
+          "as_built_destination": "No source route found",
+          "declared_destination_matches": false
         }
       ],
       "allowed_back": [],
@@ -21073,7 +22059,11 @@
           "EV003"
         ]
       },
-      "screen_open_questions": []
+      "screen_open_questions": [],
+      "forward_transition_proof_summary": {
+        "CONDITIONAL_ROUTE_PROVEN": 1,
+        "DECLARED_DESTINATION_MISMATCH": 1
+      }
     }
   ],
   "explicit_active_output_controls": {
@@ -21143,5 +22133,20 @@
     "exact_asset_dynamic_pattern_expansion": 0,
     "explicitly_not_orphans": 237,
     "no_invented_missing_page": "The two ../sommaire.html references remain unresolved; no substitute page is designated."
+  },
+  "forward_transition_reconciliation": {
+    "total": 71,
+    "source_triggers_found": 52,
+    "exact_destination_matches": 43,
+    "destination_mismatches": 27,
+    "boot_alias_without_interactive_trigger": 1,
+    "proof": "FORWARD_TRANSITION_PROOF_MATRIX.json"
+  },
+  "asset_association_reconciliation": {
+    "total": 431,
+    "associated": 396,
+    "retained_legacy_or_alternate": 35,
+    "unclassified": 0,
+    "detail": "ASSET_ASSOCIATION_CLOSURE.json"
   }
 }

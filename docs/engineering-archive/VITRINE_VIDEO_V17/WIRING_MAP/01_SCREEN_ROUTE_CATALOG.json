@@ -9,7 +9,14 @@
     "ui_allowlist_reported": 14,
     "live_controls": 156,
     "catalogue_declared_exits": 71,
-    "additional_runtime_states": 2
+    "additional_runtime_states": 2,
+    "forward_source_triggers_found": 52,
+    "forward_destination_exact": 43,
+    "forward_destination_mismatch": 27,
+    "forward_boot_alias_without_interactive_trigger": 1,
+    "active_controls": 141,
+    "legacy_remove_pending_controls": 15,
+    "active_open_controls": 0
   },
   "screen_catalog_source": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
   "screen_catalog_sha": "0073bb904051cd9ad6590ad94f35d0fc8d4442a6",
@@ -25,7 +32,7 @@
         "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
       ],
       "entry_conditions": {
-        "qualification": "boot alias — V17 has no distinct splash",
+        "qualification": "boot alias to s-lang; no dedicated splash",
         "availability": "boot-alias",
         "direct_access": "etapes/index.html?ecran=langue&lang=fr",
         "required_state": [
@@ -102,7 +109,8 @@
         "EV001",
         "EV002"
       ],
-      "open_questions": []
+      "open_questions": [],
+      "runtime_alias": "s-lang"
     },
     {
       "screen_id": "s-lang",
@@ -5934,8 +5942,8 @@
         "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
       ],
       "entry_conditions": {
-        "qualification": "alias → s-result",
-        "availability": "available",
+        "qualification": "legacy alias to shared active s-result",
+        "availability": "shared-result-alias",
         "direct_access": "resultat/index.html?mode=express&lang=fr",
         "required_state": [
           "language"
@@ -6122,7 +6130,8 @@
         "#resx-whatsapp: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#resx-restart: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#vitrine-save-express: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "runtime_alias": "s-result"
     },
     {
       "screen_id": "s-result-pro",
@@ -6135,8 +6144,8 @@
         "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
       ],
       "entry_conditions": {
-        "qualification": "alias → s-result",
-        "availability": "available",
+        "qualification": "legacy alias to shared active s-result",
+        "availability": "shared-result-alias",
         "direct_access": "resultat/index.html?mode=pro&lang=fr",
         "required_state": [
           "language"
@@ -6323,7 +6332,8 @@
         "#resx-whatsapp-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#resx-restart-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
         "#vitrine-save-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+      ],
+      "runtime_alias": "s-result"
     },
     {
       "screen_id": "s-fin-abo",
@@ -6336,8 +6346,8 @@
         "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
       ],
       "entry_conditions": {
-        "qualification": "adapted → s-expire",
-        "availability": "available",
+        "qualification": "catalogue alias to runtime s-expire; no distinct paid Pass UI",
+        "availability": "legacy-alias-not-distinct-runtime",
         "direct_access": "etapes/index.html?ecran=expire&lang=fr",
         "required_state": [
           "language"
@@ -6528,7 +6538,8 @@
       "open_questions": [
         "Current route is s-expire in bridge allowlist; s-fin-abo controls are not wired in current page source.",
         "Paid-expiry text/voice and back/continue path are not active."
-      ]
+      ],
+      "runtime_alias": "s-expire"
     },
     {
       "screen_id": "s-no-network",
@@ -6696,11 +6707,28 @@
     "restorable_17": "Current android-v17-bridge.js RESTORABLE_SCREENS explicitly contains 17 IDs.",
     "historical_16": "A 16-screen count is historical archive evidence, superseded by the current 17-ID JS allowlist.",
     "ui_allowlist_14": "Mandate mentions a 14-entry UI allowlist but no separate current authoritative 14-ID allowlist was identified in the sources inspected; OPEN.",
-    "mismatch": "s-fin-abo exists in screen catalog, but current bridge restoration uses s-expire; s-expire is not one of the 29 catalog records. s-review appears as route in routeForScreen but is excluded from RESTORABLE_SCREENS."
+    "mismatch": "s-fin-abo exists in screen catalog, but current bridge restoration uses s-expire; s-expire is not one of the 29 catalog records. s-review appears as route in routeForScreen but is excluded from RESTORABLE_SCREENS.",
+    "forward_routes": "Les 71 sorties catalogue ont toutes un statut de preuve dans 02_NAVIGATION_DIRECTED_GRAPH.json et FORWARD_TRANSITION_PROOF_MATRIX.json : 52 triggers retrouvés, 43 destinations exactes, 27 écarts/alias, 1 alias de boot non interactif. Preuve statique, pas exécution.",
+    "control_reconciliation": "156 enregistrements : 141 contrôles actifs reliés à la source; 15 sélecteurs historiques absents du DOM/JS actif classés LEGACY_REMOVE_PENDING; aucun gestionnaire inventé.",
+    "asset_reconciliation": "Voir ASSET_ASSOCIATION_CLOSURE.json : 431 ressources, 396 associées, 35 legacy/alternatives conservées, 0 non classée; une destination statique unique sommaire.html manque à deux occurrences.",
+    "archive_integrity": "655 fichiers archive = 654 lignes SHA256SUMS + SHA256SUMS.txt exclu de son propre manifeste; 509 membres extraits correspondent."
   },
   "notes": [
     "A screen listed in catalogue is not automatically restorable or reachable.",
     "Each control is enumerated; controls without verified source binding are explicitly OPEN instead of assigned invented handlers.",
-    "Voiceover references are linked by inventory screen path where that path contains the route name; assets remain individually listed in 08."
-  ]
+    "Voiceover references are linked by inventory screen path where that path contains the route name; assets remain individually listed in 08.",
+    "s-fin-abo est une entrée catalogue historique, alias du runtime générique s-expire; ce n’est pas une page payante distincte.",
+    "s-result-express et s-result-pro sont des alias catalogue de la seule page active s-result.",
+    "s-splash est un alias de démarrage vers s-lang.",
+    "Les statuts précis des 71 sorties sont dans FORWARD_TRANSITION_PROOF_MATRIX.json; preuve statique seulement."
+  ],
+  "forward_transition_reconciliation": {
+    "catalogue_declarations": 71,
+    "source_triggers_found": 52,
+    "exact_declared_destination": 43,
+    "declared_destination_mismatch": 27,
+    "boot_alias_without_interactive_trigger": 1,
+    "proof_matrix": "FORWARD_TRANSITION_PROOF_MATRIX.json",
+    "method": "Réconciliation statique des sources; aucune exécution UI/device revendiquée."
+  }
 }

@@ -1,0 +1,3007 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_FORWARD_TRANSITION_PROOF_MATRIX",
+  "schema_version": "1.0.0",
+  "source_product_branch": "arena/dd66abee-vitrine-video",
+  "source_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+  "method": "Each catalogue declaration is cross-checked against the current screen's active selector/event, android-v17-bridge.js dispatchRoute and, where relevant, MainActivity/native callback. 'Source trigger found' does not mean the declared destination is correct. All proofs are static; no route was executed on device.",
+  "summary": {
+    "catalogue_declarations": 71,
+    "source_triggers_found": 52,
+    "declared_destination_exact": 43,
+    "declared_destination_mismatch": 27,
+    "by_disposition": {
+      "BOOT_RUNTIME_ALIAS": 1,
+      "EXACT_ROUTE_PROVEN": 31,
+      "CONDITIONAL_ROUTE_PROVEN": 6,
+      "NATIVE_CAMERA_TRANSITION_GUARD_GAP": 1,
+      "CONDITIONAL_NATIVE_RENDER_PROVEN": 1,
+      "UNSUPPORTED_DIRECT_SHORTCUT": 1,
+      "NATIVE_RENDER_SUCCESS_PROVEN": 1,
+      "UNSUPPORTED_CATALOGUE_EXIT": 5,
+      "CONDITIONAL_NATIVE_OUTPUT_ROUTE_PROVEN": 1,
+      "DECLARED_DESTINATION_MISMATCH": 4,
+      "SOURCE_ROUTE_SELECTOR_OPEN": 1,
+      "NATIVE_PAYMENT_SUCCESS_PROVEN": 2,
+      "NATIVE_PAYMENT_FAILURE_PROVEN": 1,
+      "CONDITIONAL_ALIAS_DESTINATION_RECONCILED": 2,
+      "LEGACY_CONTROL_NO_SOURCE_ROUTE": 1,
+      "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN": 8,
+      "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN": 1,
+      "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT": 3
+    }
+  },
+  "definitions": {
+    "source_trigger_found": "A current source control, native callback or documented boot/runtime alias corresponding to the declaration is present.",
+    "declared_destination_matches": "True only when the current source resolves to the declared destination. False denotes an explicitly reconciled mismatch or non-live catalogue alias.",
+    "static_not_runtime": "A source path is not an executed UI/device path. End-to-end runtime remains unproven."
+  },
+  "transitions": [
+    {
+      "edge_id": "ROUTE-01-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-splash",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-splash",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-lang",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-1-1",
+      "evidence_refs": [
+        "EV002",
+        "EV004"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "BOOT_RUNTIME_ALIAS",
+      "source_trigger_found": false,
+      "verified_trigger": null,
+      "verified_event": null,
+      "as_built_behavior": "Boot resolves to etapes/index.html?ecran=langue; s-splash is a catalogue alias, not an independently interactive page.",
+      "as_built_destination": "s-lang",
+      "declared_destination_matches": null
+    },
+    {
+      "edge_id": "ROUTE-02-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-lang",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-lang",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-2-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV064"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#lang-next",
+      "verified_event": "vitrine:etapes-action next",
+      "as_built_behavior": "langue next navigates to etapes/index.html?ecran=accueil.",
+      "as_built_destination": "s-intro",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-03-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-lang",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-3-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#intro-back",
+      "verified_event": "vitrine:etapes-action back",
+      "as_built_behavior": "accueil back navigates to ecran=langue.",
+      "as_built_destination": "s-lang",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-03-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-3-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#intro-next",
+      "verified_event": "vitrine:etapes-action next",
+      "as_built_behavior": "accueil next navigates to parcours/index.html?ecran=secteurs.",
+      "as_built_destination": "s-sector",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-04-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-1",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#sector-back",
+      "verified_event": "vitrine:parcours-action back",
+      "as_built_behavior": "secteurs back returns to ecran=accueil.",
+      "as_built_destination": "s-intro",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-04-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-2",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-sec=commerce]",
+      "verified_event": "vitrine:parcours-action select",
+      "as_built_behavior": "Commerce choice navigates to the commerce presentation.",
+      "as_built_destination": "s-presentation-commerce",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-04-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-3",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-sec=beaute]",
+      "verified_event": "vitrine:parcours-action select",
+      "as_built_behavior": "Beauty choice navigates to specialty selection before the presentation.",
+      "as_built_destination": "s-specialty",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-04-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-sector",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-sector",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-4-4",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-sec=resto]",
+      "verified_event": "vitrine:parcours-action select",
+      "as_built_behavior": "Restaurant choice navigates to the restaurant presentation.",
+      "as_built_destination": "s-presentation-resto",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-05-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-5-1",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#com-back",
+      "verified_event": "vitrine:presentation-action back",
+      "as_built_behavior": "Commerce presentation back returns to sectors.",
+      "as_built_destination": "s-sector",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-05-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-5-2",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#com-next",
+      "verified_event": "vitrine:presentation-action next",
+      "as_built_behavior": "Commerce presentation next opens commerce formats.",
+      "as_built_destination": "s-formats-commerce",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-06-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-6-1",
+      "evidence_refs": [
+        "EV004",
+        "EV008"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#com-formats-back",
+      "verified_event": "vitrine:formats-action back",
+      "as_built_behavior": "Commerce formats back returns to its presentation.",
+      "as_built_destination": "s-presentation-commerce",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-06-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-commerce",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-commerce",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-6-2",
+      "evidence_refs": [
+        "EV004",
+        "EV008"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-format=t1|t2|t3|t4]",
+      "verified_event": "vitrine:formats-action select",
+      "as_built_behavior": "A selected commerce format sets template ID and opens the preview.",
+      "as_built_destination": "s-montre",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-07-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-7-1",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#resto-back",
+      "verified_event": "vitrine:presentation-action back",
+      "as_built_behavior": "Restaurant presentation back returns to sectors.",
+      "as_built_destination": "s-sector",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-07-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-7-2",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#resto-next",
+      "verified_event": "vitrine:presentation-action next",
+      "as_built_behavior": "Restaurant presentation next opens restaurant formats.",
+      "as_built_destination": "s-formats-resto",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-08-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-8-1",
+      "evidence_refs": [
+        "EV004",
+        "EV008"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#resto-formats-back",
+      "verified_event": "vitrine:formats-action back",
+      "as_built_behavior": "Restaurant formats back returns to their presentation.",
+      "as_built_destination": "s-presentation-resto",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-08-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-resto",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-resto",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-8-2",
+      "evidence_refs": [
+        "EV004",
+        "EV008"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-format=r1|r2|r3|r4]",
+      "verified_event": "vitrine:formats-action select",
+      "as_built_behavior": "A selected restaurant format sets template ID and opens the preview.",
+      "as_built_destination": "s-montre",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-09-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-specialty",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-specialty",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-sector",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-9-1",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#specialty-back",
+      "verified_event": "vitrine:parcours-action back",
+      "as_built_behavior": "Specialty selection back returns to sectors.",
+      "as_built_destination": "s-sector",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-09-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-specialty",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-specialty",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-9-2",
+      "evidence_refs": [
+        "EV004",
+        "EV006",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-specialty=coiffeur|coiffeuse|estheticienne]",
+      "verified_event": "vitrine:parcours-action select",
+      "as_built_behavior": "A specialty choice opens its own beauty presentation.",
+      "as_built_destination": "s-presentation-beaute",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-10-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-specialty",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-10-1",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#beaute-pres-back",
+      "verified_event": "vitrine:presentation-action back",
+      "as_built_behavior": "Beauty presentation back returns to specialty selection.",
+      "as_built_destination": "s-specialty",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-10-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-presentation-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-presentation-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-10-2",
+      "evidence_refs": [
+        "EV004",
+        "EV007"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#beaute-pres-next",
+      "verified_event": "vitrine:presentation-action next",
+      "as_built_behavior": "Beauty presentation next opens the beauty format selector with the selected specialty.",
+      "as_built_destination": "s-formats-beaute",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-11-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-presentation-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-11-1",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#beaute-fmt-back",
+      "verified_event": "vitrine:parcours-action back",
+      "as_built_behavior": "Beauty format back returns to the matching specialty presentation.",
+      "as_built_destination": "s-presentation-beaute",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-11-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-formats-beaute",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-formats-beaute",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-11-2",
+      "evidence_refs": [
+        "EV004",
+        "EV006"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-format=b1|b2|b4]",
+      "verified_event": "vitrine:parcours-action select",
+      "as_built_behavior": "Beauty format selection resolves the specialty alias and opens preview.",
+      "as_built_destination": "s-montre",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-12-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-1",
+      "evidence_refs": [
+        "EV004",
+        "EV059",
+        "EV060"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#montre-back",
+      "verified_event": "vitrine:montre-action back",
+      "as_built_behavior": "Preview back branches to commerce formats when state.sector=commerce.",
+      "as_built_destination": "s-formats-commerce",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-12-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-2",
+      "evidence_refs": [
+        "EV004",
+        "EV059",
+        "EV060"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#montre-back",
+      "verified_event": "vitrine:montre-action back",
+      "as_built_behavior": "Preview back branches to restaurant formats when state.sector=restauration.",
+      "as_built_destination": "s-formats-resto",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-12-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-3",
+      "evidence_refs": [
+        "EV004",
+        "EV059",
+        "EV060"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#montre-back",
+      "verified_event": "vitrine:montre-action back",
+      "as_built_behavior": "Preview back branches to beauty formats when state.sector=beaute and preserves specialty.",
+      "as_built_destination": "s-formats-beaute",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-12-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-montre",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-montre",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-questions",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-12-4",
+      "evidence_refs": [
+        "EV004",
+        "EV059"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#montre-next",
+      "verified_event": "vitrine:montre-action next",
+      "as_built_behavior": "Preview next navigates to questions.",
+      "as_built_destination": "s-questions",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-13-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-questions",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-questions",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-montre",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-13-1",
+      "evidence_refs": [
+        "EV004",
+        "EV009",
+        "EV066"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#questions-back",
+      "verified_event": "vitrine:suite-action back",
+      "as_built_behavior": "Questions back returns to the selected format preview.",
+      "as_built_destination": "s-montre",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-13-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-questions",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-questions",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-13-2",
+      "evidence_refs": [
+        "EV004",
+        "EV009",
+        "EV066"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#questions-next",
+      "verified_event": "vitrine:suite-action next",
+      "as_built_behavior": "Only after native form validation succeeds, the route opens the introductory filming guide.",
+      "as_built_destination": "s-guide-intro",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-14-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-guide-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-guide-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-questions",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-14-1",
+      "evidence_refs": [
+        "EV004",
+        "EV010"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#guide-intro-back",
+      "verified_event": "vitrine:avant-tournage-action back",
+      "as_built_behavior": "Introductory filming guide back returns to questions.",
+      "as_built_destination": "s-questions",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-14-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-guide-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-guide-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-14-2",
+      "evidence_refs": [
+        "EV004",
+        "EV010",
+        "EV011"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#guide-intro-next",
+      "verified_event": "vitrine:avant-tournage-action next",
+      "as_built_behavior": "Introductory filming guide next opens the four-scene guide.",
+      "as_built_destination": "s-capture",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-15-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-film-intro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-film-intro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-capture",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-15-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV010",
+        "EV016"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "NATIVE_CAMERA_TRANSITION_GUARD_GAP",
+      "source_trigger_found": true,
+      "verified_trigger": "#film-intro-start",
+      "verified_event": "vitrine:avant-tournage-action start -> requestCapture -> camera.open",
+      "as_built_behavior": "The Parle fort confirmation button does request CameraX, but MainActivity does not verify the preceding Parle fort screen/confirmation and the legacy camera entry can bypass it.",
+      "as_built_destination": "CameraX native overlay (not the s-capture guide page)",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-16-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-guide-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV011",
+        "EV016"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#flow-back / native Camera Back",
+      "verified_event": "vitrine:scene-action back / MainActivity camera back",
+      "as_built_behavior": "Scene 1 returns to guide-intro; later scenes return to the preceding scene guide. The catalogue destination s-guide-intro is only true for scene 1.",
+      "as_built_destination": "s-guide-intro for S1; s-capture previous-scene guide for S2-S4",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-16-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-film-intro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-2",
+      "evidence_refs": [
+        "EV004",
+        "EV011"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#flow-start",
+      "verified_event": "vitrine:scene-action start-filming",
+      "as_built_behavior": "Start filming navigates to parle-fort.html before a correlated camera.open request.",
+      "as_built_destination": "s-film-intro",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-16-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-loading",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-3",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV012",
+        "EV017"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_NATIVE_RENDER_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#flow-next / native Review Accept S4",
+      "verified_event": "vitrine:review-action editing -> requestRender",
+      "as_built_behavior": "The native Review Accept on S4 requests render.prepare; this is conditional on four accepted takes, not a direct page click from the guide.",
+      "as_built_destination": "s-loading",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-16-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-capture",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-capture",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-16-4",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV017",
+        "EV040",
+        "EV041"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_DIRECT_SHORTCUT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "The as-built route renders through s-loading and reaches s-result only after native render success/verification. No direct s-capture -> s-result transition was found.",
+      "as_built_destination": "No direct route; use s-capture -> s-loading -> s-result",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-17-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-loading",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-loading",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-17-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV040",
+        "EV041"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "NATIVE_RENDER_SUCCESS_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "Media3 success + PostRenderVerifier PASS",
+      "verified_event": "MainActivity.showFinalResult -> VitrineNativeCallback.showFinalResult",
+      "as_built_behavior": "A successful verified native render publishes the final MP4 and navigates to the result page.",
+      "as_built_destination": "s-result",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-17-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-loading",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-loading",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-no-network",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-17-2",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV040"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "The Phase 1 renderer is local/offline; the inspected render-success/error path does not navigate from loading to the no-network screen.",
+      "as_built_destination": "No source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-18-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-1",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV015",
+        "EV021"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_NATIVE_OUTPUT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "Result Save/Share -> entitlement no_credit callback",
+      "verified_event": "MainActivity.notifyWebOutputResult(no_credit) -> VitrineNativeCallback.onOutputResult",
+      "as_built_behavior": "When native entitlement rejects a result output with no_credit, the bridge navigates to the first-time free-credits exhaustion screen.",
+      "as_built_destination": "s-abonnement",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-18-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-2",
+      "evidence_refs": [
+        "EV004",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "The result page has Save, Share and Restart; Restart begins a new creation at sectors, not directly at commerce formats.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-18-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-3",
+      "evidence_refs": [
+        "EV004",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "No direct result -> restaurant-format action or dispatch branch exists.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-18-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-18-4",
+      "evidence_refs": [
+        "EV004",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "No direct result -> beauty-format action or dispatch branch exists.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-19-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abonnement",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abonnement",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-19-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_CATALOGUE_EXIT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "The first-time free completion screen has Next and Restart; there is no active Continue control that sends s-abonnement to an existing result.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-19-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abonnement",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abonnement",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-19-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#abo-next",
+      "verified_event": "vitrine:etapes-action next",
+      "as_built_behavior": "The first-time free completion screen Next opens country selection.",
+      "as_built_destination": "s-pays",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-20-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-pays",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-pays",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-20-1",
+      "evidence_refs": [
+        "EV014",
+        "EV064"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#pays-back",
+      "verified_event": "DIRECT_LOCATION_NAVIGATION",
+      "as_built_behavior": "Country selection Back uses an explicit href to the first-time free completion page.",
+      "as_built_destination": "s-abonnement",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-20-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-pays",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-pays",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-20-2",
+      "evidence_refs": [
+        "EV004",
+        "EV014"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "country button",
+      "verified_event": "vitrine:pays-action select",
+      "as_built_behavior": "Selecting a country stores the country and opens Pass choices.",
+      "as_built_destination": "s-abo-choix",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-21-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-1",
+      "evidence_refs": [
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#ac-back",
+      "verified_event": "vitrine:pass-action back",
+      "as_built_behavior": "Pass-choice Back returns to country selection.",
+      "as_built_destination": "s-pays",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-21-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-payer",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-2",
+      "evidence_refs": [
+        "EV004",
+        "EV013",
+        "EV061"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "EXACT_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-action=choose][data-pass=express|pro]",
+      "verified_event": "vitrine:pass-action choose",
+      "as_built_behavior": "Choosing a Pass opens the separate payer step. It does not activate the Pass directly.",
+      "as_built_destination": "s-payer",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-21-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-3",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-action=choose][data-pass=express]",
+      "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+      "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-express. The declared direct edge omits the payer step.",
+      "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-express",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-21-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-abo-choix",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-abo-choix",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-21-4",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-action=choose][data-pass=pro]",
+      "verified_event": "vitrine:pass-action choose -> payer -> payment.request -> receivePayment",
+      "as_built_behavior": "The active source flow first opens s-payer; successful TEST_ONLY payment later returns to s-active-pro. The declared direct edge omits the payer step.",
+      "as_built_destination": "Actual path s-abo-choix -> s-payer -> s-active-pro",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-22-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abo-choix",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-1",
+      "evidence_refs": [
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "SOURCE_ROUTE_SELECTOR_OPEN",
+      "source_trigger_found": true,
+      "verified_trigger": "payer Back / data-action=back",
+      "verified_event": "vitrine:pass-action back",
+      "as_built_behavior": "The generic delegated back action routes payer to Pass choices. The legacy #pay-later selector itself is not found as an exact current DOM mapping.",
+      "as_built_destination": "s-abo-choix",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-22-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-2",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "payment.request(TEST_ONLY, express)",
+      "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+      "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-express (unless a preserved result is being returned).",
+      "as_built_destination": "s-active-express",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-22-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-active-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-3",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "NATIVE_PAYMENT_SUCCESS_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "payment.request(TEST_ONLY, pro)",
+      "verified_event": "MainActivity.processHostPaymentRequest -> receivePayment(success)",
+      "as_built_behavior": "Native TEST_ONLY activation succeeds and the bridge routes to actif-pro (unless a preserved result is being returned).",
+      "as_built_destination": "s-active-pro",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-22-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-payer",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-payer",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-echec",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-22-4",
+      "evidence_refs": [
+        "EV003",
+        "EV004",
+        "EV013"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "NATIVE_PAYMENT_FAILURE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "payment.request -> receivePayment(error|cancelled)",
+      "verified_event": "MainActivity.sendHostPaymentResponse -> receivePayment",
+      "as_built_behavior": "A failed/cancelled TEST_ONLY payment while on pass page opens the payment-failure surface.",
+      "as_built_destination": "s-echec",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-23-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-active-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-active-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result-express",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-23-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+      "source_trigger_found": true,
+      "verified_trigger": "#active-mes-pubs",
+      "verified_event": "vitrine:etapes-action continue",
+      "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-express.",
+      "as_built_destination": "s-result alias, or s-sector if no stored result",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-24-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-active-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-active-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result-pro",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-24-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ALIAS_DESTINATION_RECONCILED",
+      "source_trigger_found": true,
+      "verified_trigger": "#active-mes-pubs-pro",
+      "verified_event": "vitrine:etapes-action continue",
+      "as_built_behavior": "Continue opens s-result only when a stored valid result exists; otherwise it opens sector selection. screenForLocation maps any result mode to s-result, not s-result-pro.",
+      "as_built_destination": "s-result alias, or s-sector if no stored result",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-25-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-echec",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-echec",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-25-1",
+      "evidence_refs": [
+        "EV004",
+        "EV009"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+      "source_trigger_found": true,
+      "verified_trigger": "#echec-retry",
+      "verified_event": "vitrine:suite-action retry",
+      "as_built_behavior": "The active retry from the failure surface opens pass/index.html (Pass choices), not the first-time free completion screen.",
+      "as_built_destination": "s-abo-choix",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-25-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-echec",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-echec",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-25-2",
+      "evidence_refs": [
+        "EV009",
+        "EV062"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_CONTROL_NO_SOURCE_ROUTE",
+      "source_trigger_found": false,
+      "verified_trigger": "#echec-video",
+      "verified_event": "No active event",
+      "as_built_behavior": "The selector is absent from the active failure DOM/JS; no video-view route is emitted by the current page.",
+      "as_built_destination": "No source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-26-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-fin-abo",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-1",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-play",
+      "verified_event": "NONE",
+      "as_built_behavior": "Current resultat/index.html maps to s-result irrespective of mode; legacy #resx-* selectors are absent from active DOM.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-26-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-2",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-whatsapp",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active #resx-whatsapp control; active share control is #result-whatsapp and it performs an OS share handoff.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-26-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-3",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-restart",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active #resx-restart control; active Restart begins a new creation through native reset.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-26-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-express",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-express",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-26-4",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #vitrine-save-express",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active Express-specific save selector; active Save is #result-save on the shared result page.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-27-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-fin-abo",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-1",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-play-pro",
+      "verified_event": "NONE",
+      "as_built_behavior": "Current result page is shared; no separate Pro result screen or active #resx-play-pro selector exists.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-27-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-2",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-whatsapp-pro",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active Pro-specific WhatsApp selector; active share control is shared #result-whatsapp.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-27-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-3",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #resx-restart-pro",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active Pro-specific restart selector; active Restart begins a new creation.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-27-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-result-pro",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-result-pro",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-27-4",
+      "evidence_refs": [
+        "EV004",
+        "EV015",
+        "EV063"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+      "source_trigger_found": false,
+      "verified_trigger": "legacy #vitrine-save-pro",
+      "verified_event": "NONE",
+      "as_built_behavior": "No active Pro-specific save selector; active Save is shared #result-save.",
+      "as_built_destination": "s-result shared alias only",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-28-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV021"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "[data-action=plans] on ecran=expire",
+      "verified_event": "vitrine:etapes-action plans",
+      "as_built_behavior": "s-fin-abo is a catalogue alias for the additional runtime state s-expire. The actual current expiry page has a Plans action that opens s-abonnement; paid copy/voice are still not separated.",
+      "as_built_destination": "s-abonnement through s-expire alias",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-28-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-commerce",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV021"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "No paid-expiry path directly opens commerce formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-28-03",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-resto",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-3",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV021"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "No paid-expiry path directly opens restaurant formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-28-04",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-fin-abo",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-fin-abo",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-formats-beaute",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-28-4",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV021"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+      "source_trigger_found": false,
+      "verified_trigger": "NONE",
+      "verified_event": "NONE",
+      "as_built_behavior": "No paid-expiry path directly opens beauty formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+      "as_built_destination": "No direct source route found",
+      "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-29-01",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-no-network",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-no-network",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-29-1",
+      "evidence_refs": [
+        "EV004",
+        "EV005",
+        "EV015"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#nn-retry",
+      "verified_event": "vitrine:etapes-action retry",
+      "as_built_behavior": "Offline retry returns to the result only if a valid stored video/result exists.",
+      "as_built_destination": "s-result",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-29-02",
+      "kind": "CATALOGUE_DECLARED_EXIT",
+      "from": "s-no-network",
+      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+      "guard": "OPEN unless a specific dispatchRoute branch exists.",
+      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+      "payload": {
+        "screen": "s-no-network",
+        "detail": "Exact values are documented per control; unknown values remain OPEN."
+      },
+      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+      "destination": "s-abonnement",
+      "preserved_state": [
+        "language",
+        "selected format/sector where URL carries them"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "OPEN",
+      "back_behavior": "This edge is not automatically a back/system-back edge.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-29-2",
+      "evidence_refs": [
+        "EV004",
+        "EV005"
+      ],
+      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+      "proof_disposition": "DECLARED_DESTINATION_MISMATCH",
+      "source_trigger_found": true,
+      "verified_trigger": "#nn-retry",
+      "verified_event": "vitrine:etapes-action retry",
+      "as_built_behavior": "Without a valid stored result, retry routes to the onboarding introduction (accueil), not to the free completion screen.",
+      "as_built_destination": "s-intro",
+      "declared_destination_matches": false
+    }
+  ],
+  "non_negotiable_invariants": [
+    "The normal capture journey is: scene guide -> Commencer à filmer -> Parle fort -> explicit user confirmation -> correlated camera.open -> CameraX. The native host currently does not enforce the preceding Parle fort confirmation.",
+    "Render succeeds through s-loading and a verified native render callback; there is no direct guide-to-result shortcut.",
+    "Pass choice opens payer first; only a successful TEST_ONLY payment callback activates Express or Pro.",
+    "The current shared result page is s-result irrespective of `mode`; s-result-express and s-result-pro are not separate active screens.",
+    "FREE_CREDITS_EXHAUSTED routes to the free completion screen. PAID_PASS_EXPIRED remains a separate approved cause and requires its separate page/copy/voice path; current s-expire is generic.",
+    "Android system Back from s-result currently returns EXIT_APP before any later return-to-sector route; OD-007 remains a founder decision."
+  ],
+  "limitations": [
+    "No emulator, browser automation or physical Android route execution was performed.",
+    "Selector #pay-later remains a legacy/open selector mapping; generic payer back event is visible in pass.js but the old selector was not proven.",
+    "The forward graph is an as-built adjudication of declarations, not a revised navigation specification. Do not silently rewrite source or founder-approved behaviour here."
+  ]
+}

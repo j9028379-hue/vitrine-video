@@ -1,0 +1,209 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_RUNTIME_AND_DEVICE_VALIDATION_PLAN",
+  "schema_version": "1.0.0",
+  "phase": "POST_MAPPING_INTEGRATION_AND_PHYSICAL_DEVICE_ACCEPTANCE",
+  "status": "PLANNED_NOT_EXECUTED",
+  "authorization": "This plan is a reference for a separately approved implementation/validation mission. It does not authorize source changes in the mapping-only task.",
+  "entry_gates": [
+    "Founder approves mapping and fixes the documented Phase1 implementation gaps in a separately authorized mission.",
+    "The exact Phase1 output contract is frozen: local Save/Share, no Internet gate, reserve then commit, rollback on fail/cancel, idempotency videoId.",
+    "A physical Android test device and a controlled test account/store state are available.",
+    "No real payment provider, server API or cloud authentication is introduced in Phase1.",
+    "OD-007 Result Back decision must be closed before release acceptance."
+  ],
+  "scenarios": [
+    {
+      "id": "RT-001",
+      "area": "Onboarding and sector routes",
+      "cases": [
+        "FR and EN language selection",
+        "Commerce, Restauration and Beauté sector branches",
+        "Beauty specialty coiffeur/coiffeuse/estheticienne",
+        "Template aliases and IDs",
+        "All 29 screens and every active forward/back control"
+      ],
+      "pass": "Every supported active control reaches only its documented route and preserves the expected sector/format/specialty/language."
+    },
+    {
+      "id": "RT-002",
+      "area": "Parle fort / CameraX gate",
+      "cases": [
+        "Tap Commencer à filmer",
+        "Show Parle fort screen",
+        "Explicit confirmation required before each CameraX launch",
+        "Cancel/Back from Parle fort",
+        "Direct openSceneCamera legacy request rejected",
+        "Retry requires a fresh one-use capability",
+        "Repeat S1,S2,S3,S4"
+      ],
+      "pass": "No CameraX surface opens without a native one-use capability bound to creationId, scene and requestId, issued only after Parle fort confirmation."
+    },
+    {
+      "id": "RT-003",
+      "area": "Capture and review",
+      "cases": [
+        "CAMERA and RECORD_AUDIO granted/denied/permanently denied",
+        "No camera / insufficient storage / interrupted recording",
+        "Review play/pause/recap",
+        "Retake S2 only; S1/S3/S4 remain intact",
+        "Accept scenes sequentially"
+      ],
+      "pass": "Only valid native CameraX files are accepted; previous accepted takes remain intact and sequence enforcement is strict."
+    },
+    {
+      "id": "RT-004",
+      "area": "Forms and package resolution",
+      "cases": [
+        "Exercise all 11 physical packages and 20 checkpoint targets",
+        "19 live SUPPORTED_IDS including 9 Beauty specialty aliases",
+        "Conditional visibility COMMERCE-T4 groups",
+        "Optional T3 price, T4 fin, all Beauty prix",
+        "Unknown visibility key fails closed"
+      ],
+      "pass": "Form answers match package schema and only visible required fields block progression."
+    },
+    {
+      "id": "RT-005",
+      "area": "Render and montage",
+      "cases": [
+        "12 positions per target / 240 target-position fingerprints",
+        "Retry does not advance cursor",
+        "30 stableTrackIds with 31 versions treated as alternatives",
+        "PCM alternative fallback after decode failure",
+        "S1-S4 order, overlays, fonts, transitions preserved",
+        "PostRenderVerifier PASS and failure preservation"
+      ],
+      "pass": "Verified MP4 published only after PostRenderVerifier PASS; reservations/cursors commit exactly once and failed attempts preserve source session."
+    },
+    {
+      "id": "RT-006",
+      "area": "Audio and voices",
+      "cases": [
+        "Read/validate 144 archive audio entries (142 MP3, 2 WAV)",
+        "134 current app MP3 mapping",
+        "96 scene guide voices across 136 combinations",
+        "Free completion vs paid expiry FR/EN WAV distinction",
+        "Check intelligibility, language, synchronization, decoder support on device"
+      ],
+      "pass": "Each assigned asset plays correctly in its intended screen/language; no fallback silently crosses free/paid cause."
+    },
+    {
+      "id": "RT-007",
+      "area": "Result Save/Share and credits",
+      "cases": [
+        "Save on Android Q+ MediaStore",
+        "Save on older Android SAF/CreateDocument",
+        "Share local content URI/ClipData/read grant",
+        "Offline Phase1 Save and Share",
+        "Cancel/dismiss chooser and disk/write/readback errors",
+        "Repeat Save+Share same videoId",
+        "New videoId charges separately"
+      ],
+      "pass": "No network dependency in Phase1; pending reservation rolls back on failure/cancel; debit commits only after verified Save or selected OS handoff; chooser is not downstream delivery proof."
+    },
+    {
+      "id": "RT-008",
+      "area": "Credits/Pass expiry",
+      "cases": [
+        "3 free credits distinct videoId",
+        "Pass Express 6 ops/24 simulated hours",
+        "Pass Pro 30 days",
+        "Same videoId output idempotent",
+        "FREE_CREDITS_EXHAUSTED vs PAID_PASS_EXPIRED",
+        "Paid renewal dedicated WAVs and FR/EN screen",
+        "Boutique remains non-activable"
+      ],
+      "pass": "Free exhaustion and paid expiry use separate causes/screens/voices; Boutique cannot activate without approved quota/duration/conditions."
+    },
+    {
+      "id": "RT-009",
+      "area": "Back, persistence and lifecycle",
+      "cases": [
+        "UI Back and Android system/gesture Back at all screens",
+        "Review overlay Back handling",
+        "Process death during language/forms/capture/render/result",
+        "Cold start and checkpoint restore",
+        "s-review overlay and s-expire runtime state",
+        "Android system/gesture Back from Result: founder must decide EXIT_APP or RETURN_TO_SECTOR under OD-007",
+        "If RETURN_TO_SECTOR is approved, retain the same final MP4/videoId and creationId"
+      ],
+      "pass": "Result Back follows the explicit OD-007 founder decision; until decided, the current source behavior is EXIT_APP but is not treated as final product approval. Other persisted routes restore only allowlisted state, and invalid URIs/captures are rejected."
+    },
+    {
+      "id": "RT-010",
+      "area": "Responsive and localization",
+      "cases": [
+        "Width <=300, <=350, <=480, <=600 and >600 px",
+        "Height <=500, <=549, <=600, <=650, <=800 and <=820 px",
+        "Portrait and landscape",
+        "IME keyboard, system bars, safe area, display cutout",
+        "CTA visibility and scrolling",
+        "French/English copy parity"
+      ],
+      "pass": "All controls stay reachable, CTA visible or intentionally scrollable, no overlap with keyboard/insets, no distortion or black bars."
+    },
+    {
+      "id": "RT-011",
+      "area": "CI safety and bounded validation",
+      "cases": [
+        "Every job has timeout-minutes",
+        "Concurrency group and cancel-in-progress",
+        "Docs-only validation does not invoke product build",
+        "Android build gate only after explicit approved step",
+        "Artifact retention and retry cap"
+      ],
+      "pass": "No unbounded loop, no surprise build/test from documentation-only change, jobs have timeout and concurrency."
+    }
+  ],
+  "device_matrix": {
+    "screen_sizes": [
+      "small 300–350dp",
+      "medium 351–480dp",
+      "large >480dp"
+    ],
+    "orientations": [
+      "portrait",
+      "landscape"
+    ],
+    "api_levels": "Supported minimum API through current target API (exact range taken from app Gradle config in approved test mission)",
+    "keyboard": [
+      "closed",
+      "Gboard open while typing",
+      "IME resize/pan"
+    ],
+    "insets": [
+      "status/navigation bars",
+      "gesture navigation",
+      "cutout if available"
+    ]
+  },
+  "required_artifacts": [
+    "Test protocol and exact commit SHA",
+    "Device model/API/build fingerprint",
+    "Per-scenario pass/fail and logs",
+    "Screenshots/video for visual failures",
+    "Per-asset audio playback checklist",
+    "MP4 verifier reports and hashes",
+    "Save/Share handoff evidence with no downstream delivery claim"
+  ],
+  "prohibited_shortcuts": [
+    "Do not claim CI source presence as execution PASS.",
+    "Do not use browser playback to claim Android playback.",
+    "Do not claim Android Sharesheet target selection means WhatsApp delivered.",
+    "Do not introduce real payments or server/network in Phase1.",
+    "Do not mark Boutique available before explicit founder policy approval."
+  ],
+  "execution_record": {
+    "builds": 0,
+    "product_tests": 0,
+    "android_device_runs": 0,
+    "android_emulator_runs": 0,
+    "ci_workflows": 0,
+    "audio_playback_sessions": 0,
+    "reason": "Explicit mandate scope: documentation only."
+  },
+  "founder_decisions_pending": [
+    "OD-007 Android Back from Result: EXIT_APP or RETURN_TO_SECTOR",
+    "OD-014 Pass Boutique: approve quota/duration/conditions or keep out of scope"
+  ]
+}

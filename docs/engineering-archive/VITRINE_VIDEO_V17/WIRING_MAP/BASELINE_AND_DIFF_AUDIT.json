@@ -1,0 +1,163 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_BASELINE_AND_DIFF_AUDIT",
+  "schema_version": "1.0.0",
+  "repository": "j9028379-hue/vitrine-video",
+  "source_product_branch": "arena/dd66abee-vitrine-video",
+  "source_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+  "source_product_tree": "74082cf02d0c7dde82a86a9cdea379b37047ef37",
+  "documentary_branch": "architecture/v17-wiring-map",
+  "documentary_head_before": "c7897e4003e315c0675dfbee3311729a6386d1b6",
+  "documentary_parent_before": "e6185047928ccf85aa7971596968df299ed4279a",
+  "documentary_base": "f4a9988f335b8503a00b9a2a0bc7bdef3a1d8cbb",
+  "lineage_policy": "Append one documentation-only commit to the existing architecture/v17-wiring-map lineage. Do not rebase. Do not advance or modify the product branch.",
+  "inventory_vs_tree": {
+    "resource_inventory_asset_paths": 431,
+    "product_git_blobs_under_mockup_v17_directory": 437,
+    "additional_inspection_tooling_paths": [
+      "inspection/audio-inventory.json",
+      "inspection/index.html",
+      "inspection/inspection.css",
+      "inspection/inspection.js",
+      "inspection/resource-inventory.json",
+      "inspection/screen-catalog.json"
+    ],
+    "asset_inventory_paths_missing_from_current_product_git": 0,
+    "all_431_inventoried_assets_present": true
+  },
+  "archive_vs_app": {
+    "byte_identical_app_and_archive_paths_by_git_blob_identity": 383,
+    "changed_app_archive_paths": 48,
+    "changed_paths": [
+      "android-v17-bridge.js",
+      "assets/touch.css",
+      "assets/touch.js",
+      "avant-tournage/avant-tournage.css",
+      "avant-tournage/avant-tournage.js",
+      "avant-tournage/guide-intro.html",
+      "avant-tournage/parle-fort.css",
+      "avant-tournage/parle-fort.html",
+      "etapes/etapes.css",
+      "etapes/etapes.js",
+      "etapes/index.html",
+      "formats/formats.css",
+      "formats/formats.js",
+      "formats/index.html",
+      "index.html",
+      "parcours/index.html",
+      "parcours/parcours.css",
+      "parcours/parcours.js",
+      "pass/index.html",
+      "pass/pass.css",
+      "pass/pass.js",
+      "pays/index.html",
+      "pays/pays.css",
+      "pays/pays.js",
+      "presentations/index.html",
+      "presentations/presentation.css",
+      "presentations/presentation.js",
+      "preview.js",
+      "previsualisation/LISEZ-MOI-PREVISUALISATION.md",
+      "previsualisation/index.html",
+      "previsualisation/vue.css",
+      "previsualisation/vue.html",
+      "previsualisation/vue.js",
+      "resultat/index.html",
+      "resultat/resultat.css",
+      "resultat/resultat.js",
+      "scenes/LISEZ-MOI-SCENES.md",
+      "scenes/donnees-scenes.js",
+      "scenes/guide.css",
+      "scenes/guide.html",
+      "scenes/guide.js",
+      "scenes/index.html",
+      "style.css",
+      "suite/exemple-questions-orange.html",
+      "suite/index.html",
+      "suite/questions-v10.js",
+      "suite/suite.css",
+      "suite/suite.js"
+    ],
+    "size_deltas": [
+      {
+        "path": "android-v17-bridge.js",
+        "archive_bytes": 55388,
+        "current_bytes": 74850
+      },
+      {
+        "path": "pass/pass.js",
+        "archive_bytes": 5248,
+        "current_bytes": 5850
+      },
+      {
+        "path": "resultat/index.html",
+        "archive_bytes": 3114,
+        "current_bytes": 2944
+      },
+      {
+        "path": "resultat/resultat.css",
+        "archive_bytes": 10246,
+        "current_bytes": 9435
+      },
+      {
+        "path": "resultat/resultat.js",
+        "archive_bytes": 9028,
+        "current_bytes": 9625
+      },
+      {
+        "path": "suite/questions-v10.js",
+        "archive_bytes": 15665,
+        "current_bytes": 15054
+      },
+      {
+        "path": "suite/suite.js",
+        "archive_bytes": 7718,
+        "current_bytes": 7751
+      }
+    ],
+    "media_files_changed_between_archive_and_app": false,
+    "current_sha256_policy": "The historical SHA-256 is retained for archive bytes. For 48 changed text/code paths, current Git blob SHA-1 is recorded in ASSET_ASSOCIATION_CLOSURE.json; a current file SHA-256 is not asserted."
+  },
+  "archive_manifest": {
+    "archive_git_file_count": 655,
+    "sha256_manifest_entry_count": 654,
+    "self_excluded_path": "00_MANIFESTE/SHA256SUMS.txt",
+    "reconciliation": "655 = 654 manifest-covered files + SHA256SUMS.txt excluded from its own manifest.",
+    "primary_zip_extracted_member_count": 509,
+    "extracted_members_matching_sha256_manifest": 509,
+    "extracted_member_hash_mismatches": 0,
+    "zip_container_binary_sha256_recomputed_independently": false,
+    "exact_residual": "The manifest count mismatch is resolved by self-exclusion; the ZIP container bytes themselves were not independently re-hashed."
+  },
+  "package_inventory": {
+    "physical_packages": 11,
+    "checkpoint_targets": 20,
+    "live_supported_target_ids": 19,
+    "beauty_generic_parent": "BEAUTE-T4-ADAPTE",
+    "selectable_runtime_aliases": [
+      "BEAUTE-COIFFEUR-T4",
+      "BEAUTE-COIFFEUSE-T4",
+      "BEAUTE-ESTHETICIENNE-T4"
+    ],
+    "package_sha_source": "05_TEMPLATE_PACKAGE_TARGET_MATRIX.json; do not reuse stale package hashes from older resource inventory."
+  },
+  "tests_and_runtime": {
+    "static_contract_scripts": 4,
+    "jvm_test_files": 66,
+    "instrumentation_test_files": 10,
+    "github_workflows": 8,
+    "github_jobs": 17,
+    "missing_job_timeouts": 5,
+    "concurrency_blocks": 0,
+    "product_builds_run": 0,
+    "product_tests_run": 0,
+    "android_device_runs": 0,
+    "android_emulator_runs": 0,
+    "ci_workflows_run": 0
+  },
+  "constraints": [
+    "No VITRINE VIDEO app source file or asset was changed.",
+    "No workflow was launched.",
+    "No APK/AAB was built and no product, browser, emulator, Android device or audio playback test was executed.",
+    "The mapping branch and product branch are distinct; product HEAD remains e28933a8bc66c92781b760546ae4f2fa6f5d2a1b."
+  ]
+}

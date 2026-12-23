@@ -1,64 +1,52 @@
-# Cartographie de câblage VITRINE VIDÉO V1.7 — revue fondateur
+# Cartographie de câblage VITRINE VIDÉO V1.7 — clôture documentaire
 
 ## Verdict
 
-**WIRING_MAP_WITH_OPEN_DECISIONS** — dossier documentaire pour revue fondateur. Il n’autorise ni implémentation, ni compilation, ni serveur, ni paiement réel. Attendre l’approbation explicite.
+**MAPPING_COMPLETE_WITH_OPEN_DECISIONS** — cartographie fonctionnelle et technique consolidée pour revue du fondateur. Ce dossier n’autorise aucune modification de l’application, aucun build, aucun serveur/API ni paiement réel.
 
-- Branche : `architecture/v17-wiring-map`
-- Base documentaire : `f4a9988f335b8503a00b9a2a0bc7bdef3a1d8cbb`
-- HEAD produit de référence : `e28933a8bc66c92781b760546ae4f2fa6f5d2a1b`
-- Écritures limitées à `docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/`.
+- Dépôt : `j9028379-hue/vitrine-video`
+- Branche produit figée : `arena/dd66abee-vitrine-video`
+- HEAD produit : `e28933a8bc66c92781b760546ae4f2fa6f5d2a1b`
+- Branche documentaire : `architecture/v17-wiring-map`
+- Périmètre d’écriture : `docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/`
 
-## Lire dans cet ordre
+## Lire en premier
 
-1. `00_MASTER_WIRING_MAP.json` — invariants, compteurs, verdict.
-2. `26_SCREEN_FEATURE_WIRING_MATRIX.json` — matrice de chaque écran, contrôle, événement/payload, état, handler, bridge, natif, destination, ressources, erreurs, tests et preuves.
-3. `01_SCREEN_ROUTE_CATALOG.json` — les 29 écrans.
-4. `03_CONTROL_EVENT_BRIDGE_MATRIX.json` — les 156 contrôles individuels.
-5. `02_NAVIGATION_DIRECTED_GRAPH.json` — 71 sorties déclarées, 38 retours, 11 transitions natives, 8 interdictions. Les 71 sorties avant restent des déclarations catalogue : aucun déclencheur n’est individuellement prouvé.
-6. `10_OUTPUT_CREDITS_PASS_SHARE_SAVE.json` — comportement actuel et contrat cible Save/Share des deux phases.
-7. `15_CONTRADICTIONS_OPEN_DECISIONS.json` — politiques résolues, écarts techniques et choix fondateur restants.
-8. `16_SOURCE_EVIDENCE_INDEX.json` — preuves EV001 à EV067 et blob SHAs.
-9. `MAPPING_COMPLETION_REPORT.json` — compteurs et limites.
+1. `00_MASTER_WIRING_MAP.json` — règles et compteurs.
+2. `26_SCREEN_FEATURE_WIRING_MATRIX.json` — matrice écran/contrôle/événement/état/handler/bridge/natif/erreur/test.
+3. `FORWARD_TRANSITION_PROOF_MATRIX.json` — adjudication individuelle des 71 sorties catalogue.
+4. `01_SCREEN_ROUTE_CATALOG.json` — 29 écrans catalogue et deux états runtime supplémentaires.
+5. `03_CONTROL_EVENT_BRIDGE_MATRIX.json` — 156 enregistrements, dont 15 sélecteurs historiques explicitement non actifs.
+6. `08_ASSET_AUDIO_VIDEO_VOICE_INVENTORY.json` et `ASSET_ASSOCIATION_CLOSURE.json` — 431 ressources et leur disposition.
+7. `10_OUTPUT_CREDITS_PASS_SHARE_SAVE.json` — contrat commercial et écarts Save/Share.
+8. `12_ERROR_RECOVERY_MATRIX.json` — 65 erreurs, diagnostics techniques, récupération et copies FR/EN à approuver.
+9. `15_CONTRADICTIONS_OPEN_DECISIONS.json` — décisions fondateur et blocages techniques.
+10. `RUNTIME_AND_DEVICE_VALIDATION_PLAN.json` — plan de validation pour une mission ultérieure autorisée.
+11. `MAPPING_COMPLETION_REPORT.json` — verdict et gates G0–G9.
 
-## Neuf diagrammes Mermaid
+## Résultats consolidés
 
-- `17_SYSTEM_CONTEXT_AND_PHASE_BOUNDARIES.mmd`
-- `18_COMPLETE_USER_JOURNEY.mmd`
-- `19_SCREEN_TO_FEATURE_WIRING.mmd`
-- `20_SAVE_SHARE_TWO_PHASE_SEQUENCE.mmd`
-- `21_CAMERA_CAPTURE_SEQUENCE.mmd`
-- `22_RENDER_MONTAGE_MUSIC_PIPELINE.mmd`
-- `23_CREDITS_PASS_AND_EXPIRATION_STATES.mmd`
-- `24_ERROR_AND_RECOVERY_GRAPH.mmd`
-- `25_GITHUB_ACTIONS_BOUNDED_PIPELINE.mmd`
+- **29 écrans**, **156 contrôles** : 141 actifs reliés à leur source; 15 sélecteurs historiques absents du DOM actif et conservés comme `LEGACY_REMOVE_PENDING`.
+- **71 sorties catalogue** : 52 déclencheurs retrouvés dans le code, 43 destinations exactes, 27 écarts de destination ou alias, 1 alias de démarrage sans action interactive. Preuve statique, pas des parcours exécutés sur téléphone.
+- **431 ressources** : 396 associées par source/convention; 35 fichiers historiques ou alternatifs conservés sans consommateur V17 actuel prouvé. Aucune suppression.
+- 11 motifs dynamiques développés en 60 occurrences / 54 chemins uniques, sans chemin absent.
+- 144 audios archivés (142 MP3 + 2 WAV); les 134 MP3 de l’application correspondent tous à l’archive par SHA-256. Les dix fichiers supplémentaires sont huit voix historiques V10 et deux voix WAV dédiées à l’expiration payante.
+- 136 combinaisons de guides (17 configurations × 4 scènes × 2 langues) résolues dans la cartographie; 49 paires MP4/WebM et 49 posters.
+- Archive : 655 fichiers, 654 entrées SHA256SUMS. Le manifeste s’exclut lui-même; les 509 membres extraits correspondent tous au manifeste. Le ZIP conteneur n’a pas été re-haché indépendamment.
+- 65 codes d’erreur : 49 diagnostics FR techniques retrouvés, 16 non retrouvés dans les sources inspectées. Aucun de ces constats ne vaut approbation UX; les 65 copies FR/EN restent à approuver.
+- 8 workflows / 17 jobs; cinq timeouts manquants et aucune règle de concurrence/cancellation trouvée.
 
-## Règles fondatrices
+## Deux décisions du fondateur encore nécessaires
 
-**Phase 1 — APK locale TEST_ONLY :** aucun serveur/API/auth cloud/paiement réel et aucun gate Internet pour Save/Share. Save écrit le MP4 localement; Share remet le MP4 à Android Sharesheet. Réserver d’abord puis débiter après écriture vérifiée (Save) ou handoff OS sélectionné (Share); rollback en cas d’échec/annulation. Idempotence par `videoId`. Pas d’upload MP4.
+1. **OD-007 — Retour Android depuis le résultat :** quitter l’application (`EXIT_APP`) ou revenir au choix du secteur (`RETURN_TO_SECTOR`) ?
+2. **OD-014 — Pass Boutique :** approuver un quota, une durée et des conditions, ou garder Boutique hors périmètre ?
 
-**Phase 2 — serveur futur :** Internet sert à demander l’autorisation au clic. Le serveur vérifie compte/appareil/crédits/Pass et décide de l’état suivant. Android réalise ensuite le Save/Share local. Aucun upload MP4 implicite. Mission serveur/API distincte après validation de l’APK.
+## Blocages techniques avant commercialisation
 
-## Comptages de preuves
+Le parcours Web affiche Parle fort avant CameraX, mais le host natif ne bloque pas encore une ouverture CameraX qui contournerait sa confirmation. Save/Share locaux sont encore soumis à un contrôle réseau et le débit est accepté trop tôt par rapport au résultat réel de l’action. L’expiration payante n’a pas encore son écran/voix distincts. Les erreurs UX, le rollback des crédits, la reprise après fermeture du processus, les petits écrans/clavier et les parcours audio doivent encore être validés sur appareil.
 
-- 29 écrans; 156 contrôles : 141 reliés statiquement, 15 sélecteurs legacy absents du DOM actif, classés `LEGACY_REMOVE_PENDING`.
-- 71 sorties forward du catalogue : **0/71 déclencheur source individuellement prouvé**.
-- 38 retours UI/système documentés; 11 transitions natives décrites; 8 règles interdites.
-- 20 targets checkpoint, 19 IDs live : `BEAUTE-T4-ADAPTE` est le package parent des trois aliases runtime spécialisés, pas un ID générique sélectionnable.
-- 431 assets, 194 références statiques uniques, 237 fichiers sans association par fichier prouvée; ne pas les déclarer orphelins.
-- 144 audios (142 MP3 +2 WAV), 48 voix, 96 audios de guides; 98 vidéos (49 paires), 136 combinaisons guide.
-- 65 conditions d’erreur; 58 copies FR/EN restent à confirmer.
-- 8 workflows/17 jobs; 5 sans timeout; aucune règle concurrency/cancel-in-progress relevée.
+## Limites de cette clôture
 
-## Choix fondateur encore nécessaires
+Aucun code de l’application ni asset n’a été modifié. Aucun build APK/AAB, test JVM, instrumentation, workflow CI, émulateur, téléphone, lecture audio ou rendu final n’a été exécuté. Le validateur Python a été mis à jour mais sa CLI n’a pas été lancée dans un checkout local. Ce dossier clôt la cartographie documentaire; il ne certifie pas une version commercialisable.
 
-1. Android Back depuis le résultat : quitter l’application ou revenir au secteur ?
-2. Pass Boutique : valider quota/durée/conditions ou le laisser hors périmètre ?
-
-Le point Beauté T4 générique est résolu par les sources. OD-020 est fusionné dans OD-007.
-
-## Limites
-
-Aucun build APK/AAB, test produit, test Android, émulateur, simulation navigateur, écoute audio, workflow CI, serveur ou paiement n’a été exécuté. Le ZIP officiel n’a pas été re-haché indépendamment. Le validateur Python est inclus mais sa CLI n’a pas été exécutée sur un checkout local.
-
-**La cartographie est prête pour revue du fondateur, pas pour l’intégration.**
+**Suite autorisable :** fermer OD-007 et OD-014, puis ouvrir une mission d’intégration distincte et tester chaque gate sur un téléphone Android réel.

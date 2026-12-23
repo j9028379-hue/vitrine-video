@@ -1131,19 +1131,20 @@
       "event": "vitrine:montre-action",
       "action": "OPEN",
       "payload_schema": "{screen,action,format,language}",
-      "handler": "preview page event dispatcher; bridge listens vitrine:montre-action",
-      "bridge_event_or_method": "vitrine:montre-action",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-montre-_montre-hot",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-montre::#montre-track",
@@ -2634,19 +2635,20 @@
       "event": "vitrine:pass-action",
       "action": "back (attribute mapping needs HTML confirmation)",
       "payload_schema": "{action,pass,screen,language,country}",
-      "handler": "pass.js delegated data-action; exact source HTML mapping not established",
-      "bridge_event_or_method": "vitrine:pass-action",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-payer-_pay-later",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-active-express::#active-mes-pubs",
@@ -2712,19 +2714,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "{screen,action,format,language}",
-      "handler": "No exact matching source handler found",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-echec-_echec-video",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-express::#resx-play",
@@ -2733,19 +2736,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-express-_resx-play",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-express::#resx-whatsapp",
@@ -2754,19 +2758,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-express-_resx-whatsapp",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-express::#resx-restart",
@@ -2775,19 +2780,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-express-_resx-restart",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-express::#vitrine-save-express",
@@ -2796,19 +2802,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-express-_vitrine-save-express",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-pro::#resx-play-pro",
@@ -2817,19 +2824,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-pro-_resx-play-pro",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-pro::#resx-whatsapp-pro",
@@ -2838,19 +2846,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-pro-_resx-whatsapp-pro",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-pro::#resx-restart-pro",
@@ -2859,19 +2868,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-pro-_resx-restart-pro",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-result-pro::#vitrine-save-pro",
@@ -2880,19 +2890,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "Current resultat.js exposes #share/#save/#restart rather than #resx-* selectors.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-result-pro-_vitrine-save-pro",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-fin-abo::#finabo-whatsapp",
@@ -2901,19 +2912,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-fin-abo::#finabo-abo",
@@ -2922,19 +2934,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-fin-abo-_finabo-abo",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-fin-abo::#finabo-save",
@@ -2943,19 +2956,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-fin-abo-_finabo-save",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-fin-abo::#finabo-restart",
@@ -2964,19 +2978,20 @@
       "event": "OPEN",
       "action": "OPEN",
       "payload_schema": "OPEN",
-      "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-      "bridge_event_or_method": "NONE_OR_LOCAL",
+      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
       "native_handler": null,
       "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "OPEN",
+      "evidence_status": "LEGACY_REMOVE_PENDING",
       "evidence_refs": [
         "EV002",
         "EV004"
       ],
       "test_id": "CTRL-s-fin-abo-_finabo-restart",
       "open_questions": [
-        "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
-      ]
+        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+      ],
+      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
       "control_id": "s-no-network::#nn-retry",
@@ -3197,8 +3212,11 @@
     "total_catalogue_screens": 29,
     "total_controls": 156,
     "direct_event_controls": 141,
-    "open_or_unbound_controls": 15,
-    "rule": "Selector has a page-level handler only when source shows it. A catalog-only selector is reported OPEN; no synthetic event is assigned."
+    "open_or_unbound_controls": 0,
+    "rule": "Selector has a page-level handler only when source shows it. A catalog-only selector is reported OPEN; no synthetic event is assigned.",
+    "legacy_remove_pending_controls": 15,
+    "statically_bound_active_controls": 141,
+    "classification": "141 current DOM controls are source-bound; the remaining 15 are historical selectors absent from the current active DOM/JS, classified LEGACY_REMOVE_PENDING and not active controls."
   },
   "evidence_refs": [
     "EV001",

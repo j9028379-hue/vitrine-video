@@ -330,14 +330,15 @@
   ],
   "execution": {
     "performed": false,
-    "reason": "Mapping-only mandate forbids product tests/builds/device tests.",
     "commands_to_run_later": [
       "python3 tools/test_v17_phase1.js",
       "python3 tools/test_v17_phase2.js",
+      "python3 tools/test_v17_remediation_contract.js",
+      "python3 tools/test_v17_visibility_contract.js",
       "./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testDebugUnitTest --no-daemon --stacktrace",
       "./gradlew :vitrine-video-app:connectedDebugAndroidTest --no-daemon --stacktrace"
     ],
-    "note": "Commands/prerequisites only; they were not run."
+    "note": "Commands for a separately approved validation mission; none was run here."
   },
   "source_documents": [
     {
@@ -842,8 +843,12 @@
       "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
       "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V10SpokenAudioPlaybackInstrumentedTest.kt"
     ],
-    "status": "SOURCE_TESTS_PRESENT_NOT_EXECUTED; NO_144_ASSET_PLAYBACK_MATRIX_EXECUTED",
-    "missing": "Exact asset-by-asset FR/EN media-loaded/decode/human-listening/device playback coverage."
+    "status": "SOURCE_MAPPING_COMPLETE; HUMAN_LISTENING_AND_ANDROID_PLAYBACK_NOT_EXECUTED",
+    "missing": "Per-asset human listening and physical-device audio/video playback evidence.",
+    "app_v17_mp3": 134,
+    "app_mp3_sha256_match_archive": 134,
+    "video_mp4_webm_pairs": 49,
+    "guide_asset_mapping": "ALL_136_MAP_PASS_AND_CLONE_RESOLVED"
   },
   "fr_en_parity": {
     "languages": [
@@ -903,7 +908,8 @@
     "static_script_count": 4,
     "jvm_test_file_count": 66,
     "instrumentation_test_file_count": 10,
-    "reason": "MAPPING_ONLY mandate explicitly prohibits product tests, Gradle, builds, APK/AAB and device tests."
+    "android_render_instrumentation_file_count": 4,
+    "reason": "Mapping-only scope; no build, test, device or CI execution authorized or performed."
   },
   "runtime_state_to_test": [
     {
@@ -922,5 +928,33 @@
       ]
     }
   ],
-  "evidence_note": "The screen_to_test array mirrors the 29 catalogue IDs exactly; additional runtime states are listed separately."
+  "evidence_note": "The screen_to_test array mirrors the 29 catalogue IDs exactly; additional runtime states are listed separately.",
+  "forward_transition_proof": {
+    "source_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+    "catalogue_edges": 71,
+    "source_triggers_found": 52,
+    "declared_destinations_exact": 43,
+    "destination_mismatches_or_non_live_aliases": 27,
+    "boot_alias_without_interactive_trigger": 1,
+    "details_ref": "FORWARD_TRANSITION_PROOF_MATRIX.json",
+    "runtime_execution": "NOT_EXECUTED"
+  },
+  "screen_and_control_reconciliation": {
+    "screens": 29,
+    "control_records": 156,
+    "active_source_bound_controls": 141,
+    "legacy_remove_pending": 15,
+    "active_open_controls": 0,
+    "classification_ref": "03_CONTROL_EVENT_BRIDGE_MATRIX.json"
+  },
+  "error_recovery_traceability": {
+    "codes": 65,
+    "technical_fr_diagnostics_found": 49,
+    "no_exact_diagnostic_in_inspected_sources": 16,
+    "user_facing_fr_en_copy_approved": 0,
+    "user_facing_fr_en_copy_approval_required": 65,
+    "source": "12_ERROR_RECOVERY_MATRIX.json",
+    "runtime_execution": "NOT_EXECUTED"
+  },
+  "runtime_acceptance_plan": "RUNTIME_AND_DEVICE_VALIDATION_PLAN.json"
 }

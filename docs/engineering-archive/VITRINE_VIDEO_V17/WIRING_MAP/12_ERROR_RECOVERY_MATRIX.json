@@ -8,7 +8,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -19,7 +19,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+        "blob_sha": "e1506eed740c69ff482f86d1487aa8dc9eeb1d93",
+        "line": 1298,
+        "excerpt": "hostCaptureRequest?.let { sendHostCaptureResponse(it, \"error\", message = message) }\n                if (code == \"PERMISSIONS_MISSING\") {\n                    showPermissionError(message)\n                } else {\n                    showCameraFailurePanel(message)",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAMERA_PERMISSION_DENIED",
@@ -27,7 +44,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -38,7 +55,18 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MICROPHONE_PERMISSION_DENIED",
@@ -46,7 +74,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -57,7 +85,18 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "NO_CAMERA_FOUND",
@@ -65,7 +104,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -76,7 +115,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+        "line": 80,
+        "excerpt": "else -> {\n                        callback.onCameraError(\"NO_CAMERA_FOUND\", \"Aucune caméra disponible sur cet appareil.\")\n                        return@addListener\n                    }\n                }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAMERA_INIT_FAILED",
@@ -84,7 +140,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -95,7 +151,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+        "line": 107,
+        "excerpt": "} catch (t: Throwable) {\n                callback.onCameraError(\"CAMERA_INIT_FAILED\", t.message ?: \"Impossible d'initialiser la caméra.\")\n            }\n        }, ContextCompat.getMainExecutor(context))\n    }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAMERA_NOT_READY",
@@ -103,7 +176,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -114,7 +187,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+        "line": 131,
+        "excerpt": "val vc = videoCapture ?: run {\n            callback.onCameraError(\"CAMERA_NOT_READY\", \"La caméra n'est pas prête.\")\n            return\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "INSUFFICIENT_STORAGE",
@@ -122,7 +212,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -133,7 +223,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 65,
+        "excerpt": "throw PreFlightException(\n                \"INSUFFICIENT_STORAGE\",\n                \"Espace disque insuffisant (${freeBytes / (1024 * 1024)} Mo libres, minimum ${config.minFreeStorageBytes / (1024 * 1024)} Mo)\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "RECORDING_INTERRUPTED",
@@ -141,7 +248,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -152,7 +259,18 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "RECORDING_ENCODE_ERROR",
@@ -160,7 +278,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -171,7 +289,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+        "line": 193,
+        "excerpt": "callback.onCameraError(\n                            \"RECORDING_ENCODE_ERROR\",\n                            \"Échec d'enregistrement caméra (code=${event.error}).\"\n                        )\n                        return@start",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "INCOMPLETE_RECORDING",
@@ -179,7 +314,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers and every previously accepted scene take; discard only the partial/current invalid take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -190,7 +325,24 @@
         "EV003",
         "EV016",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5",
+        "line": 203,
+        "excerpt": "callback.onCameraError(\n                            \"INCOMPLETE_RECORDING\",\n                            \"Vidéo capturée invalide ou corrompue pour $sceneId.\"\n                        )\n                        return@start",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "CameraX native permission/error panel and current scene guide",
+      "retry_policy": "Re-request missing permissions or Retry camera; if permanently denied, open app Settings; Back returns to current scene guide.",
+      "logging_policy": "Camera callback code + diagnostic message; exact requestId/creationId log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_FILE_UNAVAILABLE",
@@ -198,7 +350,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -209,7 +361,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28",
+        "line": 371,
+        "excerpt": "throw RealSessionViolationException(\n                    \"CAPTURE_FILE_UNAVAILABLE\",\n                    \"Vidéo introuvable ou illisible pour ${sc.id} (${take.filePath}).\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_UNREADABLE",
@@ -217,7 +386,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -228,7 +397,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+        "line": 286,
+        "excerpt": "throw TemplateFormValidationException(\n                    \"CAPTURE_UNREADABLE\",\n                    \"Fichier capture introuvable ou illisible pour ${sc.id}: ${cap.localVideoPath}\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_TOO_SHORT",
@@ -236,7 +422,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -247,7 +433,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+        "line": 324,
+        "excerpt": "throw TemplateFormValidationException(\n                    \"CAPTURE_TOO_SHORT\",\n                    \"Durée capture ${sc.id} insuffisante (${cap.durationUs / 1000} ms < ${requiredUs / 1000} ms)\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_DURATION_TOO_SHORT",
@@ -255,7 +458,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -266,7 +469,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt",
+        "blob_sha": "491393ed8137ef88a301b6facb5a4e809e5db078",
+        "line": 122,
+        "excerpt": "return SceneCaptureValidationError(\n                \"CAPTURE_DURATION_TOO_SHORT\",\n                \"La scène ${snapshot.sceneId} dure ${snapshot.durationUs / 1000} ms \" +\n                    \"(< ${requiredDurationUs / 1000} ms requis).\"\n            )",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_SHA_FORMAT",
@@ -274,7 +494,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -285,7 +505,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+        "line": 307,
+        "excerpt": "throw TemplateFormValidationException(\n                    \"CAPTURE_SHA_FORMAT\",\n                    \"Format SHA-256 invalide pour ${sc.id}: $finalSha\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_SHA_MISMATCH",
@@ -293,7 +530,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -304,7 +541,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 240,
+        "excerpt": "throw PreFlightException(\n                \"CAPTURE_SHA_MISMATCH\",\n                \"Empreinte SHA-256 invalide pour ${cap.sceneId}: attendu=${cap.expectedSha256}, réel=$actualSha\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CROSS_SESSION_CAPTURE_REJECTED",
@@ -312,7 +566,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -323,7 +577,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 212,
+        "excerpt": "throw PreFlightException(\n                    \"CROSS_SESSION_CAPTURE_REJECTED\",\n                    \"Capture ${cap.sceneId} appartient à une ancienne session (${cap.sessionId} != $requestSessionId)\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CROSS_SESSION_FILE_OWNERSHIP_VIOLATION",
@@ -331,7 +602,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -342,7 +613,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 219,
+        "excerpt": "throw PreFlightException(\n                    \"CROSS_SESSION_FILE_OWNERSHIP_VIOLATION\",\n                    \"Fichier ${cap.file.path} appartient au répertoire d'une autre session ($pathSessionOwner != $requestSessionId)\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CONSUMED_CAPTURE_HASH_REUSED",
@@ -350,7 +638,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -361,7 +649,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+        "blob_sha": "0afd57e1f994936c35631859903106e39605341a",
+        "line": 177,
+        "excerpt": "throw RealSessionViolationException(\n                \"CONSUMED_CAPTURE_HASH_REUSED\",\n                \"La capture ${take.sceneId} provient d'une création déjà clôturée.\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "OUT_OF_ORDER_CAPTURE",
@@ -369,7 +674,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -380,7 +685,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28",
+        "line": 226,
+        "excerpt": "throw RealSessionViolationException(\n                \"OUT_OF_ORDER_CAPTURE\",\n                \"La scène précédente doit être validée avant ${take.sceneId}.\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "PREVIOUS_SCENE_NOT_VALIDATED",
@@ -388,7 +710,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -399,7 +721,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28",
+        "line": 237,
+        "excerpt": "throw RealSessionViolationException(\n                \"PREVIOUS_SCENE_NOT_VALIDATED\",\n                \"Impossible de valider ${sceneIds.getOrNull(sceneIndex)} avant la scène précédente.\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "SCENES_MISMATCH",
@@ -407,7 +746,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -418,7 +757,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 156,
+        "excerpt": "throw PreFlightException(\n                \"SCENES_MISMATCH\",\n                \"Captures fournies $providedIds != scènes attendues $expectedSceneIds\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "SESSION_ALREADY_CLOSED",
@@ -426,7 +782,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId and other accepted takes; affected take may be invalidated",
+      "preserved_state": "creationId, answers, accepted other scene takes and scene order; invalidate only the offending take.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -437,7 +793,24 @@
         "EV003",
         "EV017",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+        "blob_sha": "0afd57e1f994936c35631859903106e39605341a",
+        "line": 221,
+        "excerpt": "throw RealSessionViolationException(\n                \"SESSION_ALREADY_CLOSED\",\n                \"La session $creationId est déjà clôturée ; démarrez une nouvelle création.\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Current scene guide / native capture review boundary",
+      "retry_policy": "Retry only the affected scene after validating ownership/order/hash. Never reuse a consumed or cross-session take.",
+      "logging_policy": "Validation exception code and capture metadata; exact structured event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "FORM_MISSING",
@@ -445,7 +818,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -456,7 +829,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 198,
+        "excerpt": "if (!formFile.exists()) {\n            throw TemplatePackageException(\"FORM_MISSING\", \"Formulaire absent: $formRelPath\")\n        }\n        val formSpec = try {\n            TemplateFormParser.parseQuestions(formFile.readText())",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "FORM_EMPTY_QUESTIONS",
@@ -464,7 +854,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -475,7 +865,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+        "blob_sha": "70c745e79aa12f972cbd79f2f4eb8f28e692927a",
+        "line": 326,
+        "excerpt": "?: throw TemplateFormValidationException(\"FORM_MISSING_QUESTIONS\", \"Tableau 'champs'/'questions' absent de form/questions.json\")\n                    if (arr.length() == 0) throw TemplateFormValidationException(\"FORM_EMPTY_QUESTIONS\", \"Aucune question définie dans form/questions.json\")\n                    for (i in 0 until arr.length()) {\n                        val q = arr.getJSONObject(i)\n                        addQuestion(q, q.optString(\"question\", q.optString(\"label\", \"\")), null, i, \"cle\", \"exemple\", \"obligatoire\", \"type\")",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "FORM_SCHEMA_INVALID",
@@ -483,7 +890,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -494,7 +901,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 211,
+        "excerpt": "val schema = runCatching { JSONObject(schemaFile.readText()) }.getOrElse {\n                throw TemplatePackageException(\"FORM_SCHEMA_INVALID\", \"Schéma formulaire JSON invalide: ${it.message}\")\n            }\n            val required = schema.optJSONArray(\"required\")\n            if (required != null) {",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "FORM_SCHEMA_MISMATCH",
@@ -502,7 +926,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -513,7 +937,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 217,
+        "excerpt": "if (requiredKeys != formSpec.requiredKeys()) {\n                    throw TemplatePackageException(\"FORM_SCHEMA_MISMATCH\", \"Champs requis du schéma ($requiredKeys) != formulaire (${formSpec.requiredKeys()})\")\n                }\n            }\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "FORM_VISIBILITY_UNKNOWN_KEY",
@@ -521,7 +962,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -532,7 +973,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+        "blob_sha": "70c745e79aa12f972cbd79f2f4eb8f28e692927a",
+        "line": 84,
+        "excerpt": "throw TemplateFormValidationException(\n                \"FORM_VISIBILITY_UNKNOWN_KEY\",\n                \"Condition de visibilité référence des champs inconnus: ${unknown.sorted().joinToString(\", \")}\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MISSING_REQUIRED_RESPONSE",
@@ -540,7 +998,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -551,7 +1009,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+        "line": 206,
+        "excerpt": "throw TemplateFormValidationException(\n                    \"MISSING_REQUIRED_RESPONSE\",\n                    \"Réponse obligatoire absente ou vide pour le champ '$key'\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "UNKNOWN_RESPONSE_KEY",
@@ -559,7 +1034,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -570,7 +1045,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd",
+        "line": 181,
+        "excerpt": "throw TemplateFormValidationException(\n                        \"UNKNOWN_RESPONSE_KEY\",\n                        \"Clé de réponse non autorisée par schemas/render-job.json: '$k'\"\n                    )\n                }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "RESPONSE_VALUE_NOT_TEXT",
@@ -578,7 +1070,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -589,7 +1081,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28",
+        "line": 83,
+        "excerpt": "throw TemplateFormValidationException(\n                    \"RESPONSE_VALUE_NOT_TEXT\",\n                    \"La réponse '$k' doit être une chaîne de texte.\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "PACKAGE_ID_MISMATCH",
@@ -597,7 +1106,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -608,7 +1117,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 547,
+        "excerpt": "throw TemplatePackageException(\n                    \"PACKAGE_ID_MISMATCH\",\n                    \"package_id MANIFEST (${manifest.packageId}) incohérent avec $expectedPkgId\"\n                )\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MANIFEST_HASH_MISMATCH",
@@ -616,7 +1142,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -627,7 +1153,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 313,
+        "excerpt": "if (!actual.equals(expectedSha, ignoreCase = true)) {\n                    throw PreFlightException(\"MANIFEST_HASH_MISMATCH\", \"Altération détectée sur $rel\")\n                }\n            }\n            return",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "ZIP_SLIP",
@@ -635,7 +1178,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -646,7 +1189,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 357,
+        "excerpt": "if (name.contains(\"..\")) {\n                    throw TemplatePackageException(\"ZIP_SLIP\", \"Entrée ZIP suspecte: $name\")\n                }\n                val outFile = File(destCanonical, name).canonicalFile\n                if (outFile.path != destCanonical.path && !outFile.path.startsWith(destPrefix)) {",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "UNSAFE_PATH",
@@ -654,7 +1214,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, selected template, user answers and visibility state; fail closed on unknown schema keys.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": false,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -665,7 +1225,24 @@
         "EV026",
         "EV037",
         "EV038"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 600,
+        "excerpt": "if (relPath.isBlank() || File(relPath).isAbsolute || relPath.contains(\"..\")) {\n            throw TemplatePackageException(\"UNSAFE_PATH\", \"Chemin relatif invalide: $relPath\")\n        }\n        val target = File(rootCanonical, relPath).canonicalFile\n        val prefix = rootCanonical.path.trimEnd(File.separatorChar) + File.separatorChar",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Questions form or package preflight; do not advance into filming",
+      "retry_policy": "Keep valid visible answers, correct package/schema/response and resubmit. Hidden conditional fields remain omitted.",
+      "logging_policy": "Package/form exception code and packageId/templateId; exact user-facing event correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_CATALOGUE_INVALID",
@@ -673,7 +1250,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -685,7 +1262,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 187,
+        "excerpt": "} catch (t: Throwable) {\n                throw TemplatePackageException(\"AUDIO_CATALOGUE_INVALID\", \"Catalogue audio invalide: ${t.message}\")\n            }\n            else -> null\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_LIBRARY_MISSING",
@@ -693,7 +1287,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -705,7 +1299,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 174,
+        "excerpt": ") ?: throw TemplatePackageException(\n                    \"AUDIO_LIBRARY_MISSING\",\n                    \"Manifeste de bibliothèque musicale introuvable pour ${catalogueEntry.templateId}/${catalogueEntry.version}\"\n                )\n                val resources = InternalMusicLibrary.materialize(",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_PROFILE_MISSING",
@@ -713,7 +1324,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -725,7 +1336,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 109,
+        "excerpt": "val profile = audioProfile\n                ?: throw PreFlightException(\"AUDIO_PROFILE_MISSING\", \"Profil audio requis (${plan.audioProfileId}) absent\")\n            if (profile.id != plan.audioProfileId) {\n                throw PreFlightException(\"AUDIO_PROFILE_MISMATCH\", \"Profil audio ${profile.id} != ${plan.audioProfileId}\")\n            }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_PROFILE_INVALID",
@@ -733,7 +1361,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -745,7 +1373,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 155,
+        "excerpt": "} catch (t: Throwable) {\n                throw TemplatePackageException(\"AUDIO_PROFILE_INVALID\", \"Profil audio invalide: ${t.message}\")\n            }\n            musicCatalogueFile != null && voicesFile != null -> try {\n                // Prefer a sealed library bundled with this normalized package. This keeps the",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_NOT_APPROVED",
@@ -753,7 +1398,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -765,7 +1410,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 114,
+        "excerpt": "if (!profile.voiceApproved) {\n                throw PreFlightException(\"AUDIO_NOT_APPROVED\", \"Voix du profil audio non approuvée pour export\")\n            }\n            // A founder record is an explicit commercial approval of the playable\n            // selection. It does not rewrite `mix_valide`, which stays a technical",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_TRACK_MISSING",
@@ -773,7 +1435,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -785,7 +1447,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 312,
+        "excerpt": "if (!trackFile.exists() || trackFile.length() == 0L) {\n                    throw TemplatePackageException(\"AUDIO_TRACK_MISSING\", \"Piste musicale absente: ${track.relativePath}\")\n                }\n                if (track.sha256.isNotEmpty()) {\n                    val actual = PreFlightValidator.sha256File(trackFile)",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_TRACK_SHA_MISMATCH",
@@ -793,7 +1472,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -805,7 +1484,24 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2",
+        "line": 318,
+        "excerpt": "throw TemplatePackageException(\n                            \"AUDIO_TRACK_SHA_MISMATCH\",\n                            \"SHA-256 piste #${track.number} invalide (${track.relativePath})\"\n                        )\n                    }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_DECODE",
@@ -813,7 +1509,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -825,7 +1521,18 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MUSIC_PCM_ALTERNATIVES_EXHAUSTED",
@@ -833,7 +1540,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -845,7 +1552,18 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MUSIC_ROTATION_POOL_BLOCKED",
@@ -853,7 +1571,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "Current valid state unless source contract dictates otherwise",
+      "preserved_state": "creationId, answers, accepted S1-S4 takes and reserved rotation cursor until verified render success.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -865,7 +1583,18 @@
         "EV036",
         "EV042",
         "EV043"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Scene audio control or native render error panel, according to the point of failure",
+      "retry_policy": "Retry the same approved media; for music PCM decode, try another version of the same stableTrackId; never select an unapproved track.",
+      "logging_policy": "Audio asset/profile/track/decoder identifier and exception; exact per-asset log correlation remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_MISSING",
@@ -873,7 +1602,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -885,7 +1614,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 225,
+        "excerpt": "if (!cap.file.exists() || !cap.file.isFile || cap.file.length() == 0L || !cap.file.canRead()) {\n            throw PreFlightException(\"CAPTURE_MISSING\", \"Fichier capture introuvable, vide ou illisible: ${cap.file.path}\")\n        }\n        val canonical = cap.file.canonicalPath\n        if (!seenPaths.add(canonical)) {",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "CAPTURE_NOT_VALIDATED",
@@ -893,7 +1639,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -905,7 +1651,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 207,
+        "excerpt": "if (!cap.validated) {\n            throw PreFlightException(\"CAPTURE_NOT_VALIDATED\", \"Capture ${cap.sceneId} non validée\")\n        }\n        if (requestSessionId.isNotBlank()) {\n            if (cap.sessionId.isNotBlank() && cap.sessionId != requestSessionId) {",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "INCOMPLETE_SCENES",
@@ -913,7 +1676,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -925,7 +1688,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28",
+        "line": 345,
+        "excerpt": "throw RealSessionViolationException(\n                \"INCOMPLETE_SCENES\",\n                \"Toutes les scènes ($expectedIds) doivent être filmées et validées avant le montage.\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "PREFLIGHT",
@@ -933,7 +1713,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -945,7 +1725,18 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "RENDER_CANCELLED",
@@ -953,7 +1744,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -965,7 +1756,18 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "EXPORT_EMPTY",
@@ -973,7 +1775,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -985,7 +1787,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 28,
+        "excerpt": "if (!mp4File.exists() || mp4File.length() < 1024L) {\n            throw ExportVerificationException(\"EXPORT_EMPTY\", \"Fichier MP4 absent ou vide\")\n        }\n\n        val extractor = MediaExtractor()",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MISSING_VIDEO_TRACK",
@@ -993,7 +1812,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1005,7 +1824,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 65,
+        "excerpt": "if (!hasVideo) {\n            throw ExportVerificationException(\"MISSING_VIDEO_TRACK\", \"Le MP4 exporté ne contient pas de piste vidéo\")\n        }\n        if (!hasAudio) {\n            throw ExportVerificationException(\"MISSING_AUDIO_TRACK\", \"Le MP4 exporté ne contient pas de piste audio\")",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "MISSING_AUDIO_TRACK",
@@ -1013,7 +1849,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1025,7 +1861,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 68,
+        "excerpt": "if (!hasAudio) {\n            throw ExportVerificationException(\"MISSING_AUDIO_TRACK\", \"Le MP4 exporté ne contient pas de piste audio\")\n        }\n        if (audioMime != \"audio/mp4a-latm\" || audioSampleRateHz != config.audioSampleRateHz || audioChannelCount != config.audioChannels) {\n            throw ExportVerificationException(",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "AUDIO_FORMAT_MISMATCH",
@@ -1033,7 +1886,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1045,7 +1898,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 72,
+        "excerpt": "throw ExportVerificationException(\n                \"AUDIO_FORMAT_MISMATCH\",\n                \"Flux audio exporté $audioMime ${audioSampleRateHz}Hz/${audioChannelCount}ch != AAC ${config.audioSampleRateHz}Hz/${config.audioChannels}ch\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "DIMENSION_MISMATCH",
@@ -1053,7 +1923,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1065,7 +1935,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 78,
+        "excerpt": "throw ExportVerificationException(\n                \"DIMENSION_MISMATCH\",\n                \"Dimensions exportées ${videoWidth}x${videoHeight} != attendues ${plan.width}x${plan.height}\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "DURATION_MISMATCH",
@@ -1073,7 +1960,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1085,7 +1972,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb",
+        "line": 87,
+        "excerpt": "throw ExportVerificationException(\n                \"DURATION_MISMATCH\",\n                \"Durée exportée ${\"%.2f\".format(actualDurSec)}s != attendue ${\"%.2f\".format(expectedDurSec)}s\"\n            )\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "INVALID_VIDEO_STREAM",
@@ -1093,7 +1997,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1105,7 +2009,24 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": true,
+      "source_diagnostic": {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44",
+        "line": 252,
+        "excerpt": "val probed = probe.probe(cap.file)\n            ?: throw PreFlightException(\"INVALID_VIDEO_STREAM\", \"Fichier vidéo illisible ou conteneur MP4 corrompu pour ${cap.sceneId}\")\n        if (!probed.hasVideo || probed.width <= 0 || probed.height <= 0) {\n            throw PreFlightException(\"INVALID_VIDEO_STREAM\", \"Aucune piste vidéo valide dans ${cap.sceneId}\")\n        }",
+        "language": "FR source-level diagnostic / exception text; not automatically approved as user-facing copy"
+      },
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "A source-level French diagnostic string exists. Preserve the exact diagnostic for logs; UX-facing copy and English parity remain separate approval concerns.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "SOURCE_FR_DIAGNOSTIC_FOUND_NOT_UX_APPROVED",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "UNSUPPORTED_CAPABILITY",
@@ -1113,7 +2034,7 @@
       "origin": "Source-defined native or engine contract",
       "message_fr": "À confirmer par ressource/copy mapping FR.",
       "message_en": "To be confirmed by FR/EN copy mapping.",
-      "preserved_state": "creationId, answers, accepted S1-S4, reserved montage/music",
+      "preserved_state": "creationId, answers, four accepted takes, music/montage reservation and any prior final result.",
       "discarded_state": "Only invalid/incomplete temporary resource or failed attempt when code path explicitly deletes it; otherwise OPEN",
       "retry_allowed": true,
       "retry_action": "Use new requestId for render retry; preserve same creationId and reservation. Capture retry re-opens same scene.",
@@ -1125,7 +2046,18 @@
         "EV039",
         "EV040",
         "EV041"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Native rendering progress/error panel associated with s-loading",
+      "retry_policy": "Retry the same creation with a new requestId; keep four accepted captures and existing reservation; commit rotation only after verified export.",
+      "logging_policy": "Render stage, error code, cause class/chain and requestId; current MainActivity logs stage/error for selected paths, full structured coverage remains unverified.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_1",
@@ -1133,7 +2065,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1144,7 +2076,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_2",
@@ -1152,7 +2095,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1163,7 +2106,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_3",
@@ -1171,7 +2125,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1182,7 +2136,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_4",
@@ -1190,7 +2155,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1201,7 +2166,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_5",
@@ -1209,7 +2185,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1220,7 +2196,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_6",
@@ -1228,7 +2215,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1239,7 +2226,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     },
     {
       "error_code": "HOST_PROTOCOL_7",
@@ -1247,7 +2245,7 @@
       "origin": "Bridge protocol",
       "message_fr": "OPEN",
       "message_en": "OPEN",
-      "preserved_state": "Current creation/video correlation must be retained",
+      "preserved_state": "Current creation/video correlation, pending session and final result; no debit or media state mutation on invalid requests.",
       "discarded_state": "Invalid envelope or mismatched payload is rejected",
       "retry_allowed": true,
       "retry_action": "Resend valid envelope with new requestId unless replay contract returns cached terminal result",
@@ -1258,7 +2256,18 @@
         "EV003",
         "EV004",
         "EV026"
-      ]
+      ],
+      "source_diagnostic_found": false,
+      "source_diagnostic": null,
+      "copy_approval_status": "USER_FACING_FR_EN_COPY_APPROVAL_OPEN",
+      "source_copy_note": "No exact source-level message string was found in the inspected current native sources; keep the user-facing copy decision open and do not invent a verified message.",
+      "recovery_surface": "Stay on the current page or return a typed action error; never show false success",
+      "retry_policy": "Reject malformed/stale/mismatched envelopes. Replay only an identical cached terminal result for the same requestId; a genuinely new attempt uses a new requestId.",
+      "logging_policy": "Host protocol version, requestId, action, creationId/videoId and rejection reason; structured logging coverage remains open.",
+      "user_facing_copy_status": "FOUNDER_APPROVAL_REQUIRED",
+      "user_facing_copy_note": "Do not substitute a low-level exception message for approved merchant-facing French/English copy.",
+      "source_diagnostic_status": "NO_EXACT_SOURCE_DIAGNOSTIC_FOUND_IN_INSPECTED_FILES",
+      "runtime_execution_status": "NOT_EXECUTED"
     }
   ],
   "error_fields": [
@@ -2224,5 +3233,76 @@
     "EV017",
     "EV045"
   ],
-  "note": "Generic per-code FR/EN copy values remain OPEN where no exact approved literal was found. Each mandate scenario is present; no error path is presented as device-verified."
+  "note": "Generic per-code FR/EN copy values remain OPEN where no exact approved literal was found. Each mandate scenario is present; no error path is presented as device-verified.",
+  "source_message_reconciliation": {
+    "source_files_inspected": [
+      {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+        "blob_sha": "bab92ba00a25fa3d2fe190dd003311d1508422a5"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt",
+        "blob_sha": "491393ed8137ef88a301b6facb5a4e809e5db078"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+        "blob_sha": "70c745e79aa12f972cbd79f2f4eb8f28e692927a"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "blob_sha": "611c63932506aff223abd05aa03b783aeddcfca2"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/MusicAlternativeSelector.kt",
+        "blob_sha": "40db01336b92841344a39906d4e72b9be8d46eaa"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "blob_sha": "c357c8203441b1ec119cd0590af8a780c498fadb"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "blob_sha": "4c15e260b112a07b2a1e5ba75f06a80cb971cc44"
+      },
+      {
+        "path": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "blob_sha": "f3724d1c6fae9149a545de15684ffe5fa54ec2bd"
+      },
+      {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+        "blob_sha": "e1506eed740c69ff482f86d1487aa8dc9eeb1d93"
+      },
+      {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt",
+        "blob_sha": "27951bc4c5108642fabd818a3adae784c7770f28"
+      },
+      {
+        "path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt",
+        "blob_sha": "0afd57e1f994936c35631859903106e39605341a"
+      }
+    ],
+    "error_codes_total": 65,
+    "current_source_diagnostic_strings_found": 49,
+    "no_exact_source_diagnostic_string": 16,
+    "founder_approved_fr_en_copy_count": 0,
+    "copy_approval_open_count": 65,
+    "note": "Source-level Kotlin/host diagnostics are evidence of technical messages, not evidence that a merchant-facing FR/EN wording has been approved. Seven existing FR/EN copy entries remain unchanged; the remaining 58 keep copy approval open. No message was promoted to FOUNDER_APPROVED based only on a thrown exception or log.",
+    "scope_note": "The 49 matches are technical French diagnostic strings embedded in native source, not 49 approved merchant-facing translations. The previous 7/58 copy status was not independently reproduced in the active error rows; this final matrix conservatively marks all 65 user-facing copy rows for approval."
+  },
+  "summary_counts": {
+    "error_codes": 65,
+    "categories": {
+      "camera": 10,
+      "capture_session": 13,
+      "form_package": 12,
+      "audio": 10,
+      "render_export": 13,
+      "host_protocol": 7
+    },
+    "source_diagnostic_found": 49,
+    "source_diagnostic_not_found_in_inspected_sources": 16,
+    "user_facing_fr_en_copy_approved": 0,
+    "user_facing_fr_en_copy_approval_required": 65,
+    "execution_proofs": 0
+  }
 }
