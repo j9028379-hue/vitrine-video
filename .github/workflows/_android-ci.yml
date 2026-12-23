@@ -743,8 +743,24 @@ jobs:
               LOT17_TEST_STATUS=1
             fi
           else
+            # Preserve the private app-cache failure context even when the
+            # instrumentation process exits before it can print a JUnit failure.
+            # This keeps the next CI diagnosis independent of Results Receiver
+            # log availability and does not expose the cache in the APK.
+            if adb -s "$ANDROID_SERIAL" shell run-as "$APP_TEST_TARGET" test -d cache/v5-lot17-phase1/captures; then
+              mkdir -p ci-artifacts/android-t3/lot17-evidence
+              if adb -s "$ANDROID_SERIAL" exec-out run-as "$APP_TEST_TARGET" tar -C cache -cf - v5-lot17-phase1/captures > "$LOT17_EVIDENCE_ARCHIVE"; then
+                tar -xf "$LOT17_EVIDENCE_ARCHIVE" --strip-components=2 -C ci-artifacts/android-t3/lot17-evidence || true
+              fi
+            fi
             echo '### Lot 17 original-source Android smoke: FAIL' >> "$GITHUB_STEP_SUMMARY"
             tail -n 120 "$LOT17_LOG" >> "$GITHUB_STEP_SUMMARY"
+            for evidence_log in ci-artifacts/android-t3/lot17-evidence/failure.txt ci-artifacts/android-t3/lot17-evidence/progress.log; do
+              if [ -f "$evidence_log" ]; then
+                echo "--- $(basename "$evidence_log") ---" >> "$GITHUB_STEP_SUMMARY"
+                tail -n 120 "$evidence_log" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            done
             tail -n 40 "$LOT17_LOG" | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Lot 17 Android smoke::$safe"
