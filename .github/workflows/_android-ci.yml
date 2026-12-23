@@ -945,7 +945,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash "$RUNNER_TEMP/android-t3-instrumentation.sh"
+          script: ./gradlew :vitrine-video-app:connectedCandidateAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest --no-daemon --stacktrace --console=plain
 
       - name: Capture Android emulator boot or instrumentation diagnostics
         if: failure()
