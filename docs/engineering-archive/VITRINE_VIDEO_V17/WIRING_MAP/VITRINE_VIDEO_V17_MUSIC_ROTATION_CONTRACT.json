@@ -1,0 +1,94 @@
+{
+  "document_id": "VITRINE_VIDEO_V17_MUSIC_ROTATION_CONTRACT",
+  "version": "1.0.0",
+  "status": "NORMATIVE",
+  "catalogue": {
+    "stableTrackId_count": 30,
+    "audio_version_count": 31,
+    "versions_are_rotation_slots": false,
+    "eligible_stableTrackIds_per_target": 30,
+    "rule": "31 versions are alternative encodings/materializations, not a 31-slot rotation."
+  },
+  "selection_state": {
+    "cursor_scope": "independent per targetId",
+    "reservation_key": [
+      "creationId",
+      "targetId",
+      "renderAttemptId"
+    ],
+    "stable_key": [
+      "targetId",
+      "stableTrackId",
+      "versionId"
+    ],
+    "persist_before_render": true,
+    "retry_reuses_reservation": true,
+    "failure_does_not_advance": true,
+    "commit_after": [
+      "Media3 export complete",
+      "PostRenderVerifier PASS",
+      "final MP4 durable reference"
+    ]
+  },
+  "cycle": [
+    "Filter by target/template/language/license/availability.",
+    "Choose next stableTrackId not used in current 30-track cycle.",
+    "Choose a compatible version; alternatives are fallback candidates for the same stableTrackId.",
+    "Persist reservation before render.",
+    "Commit cursor only after verified success.",
+    "Start a new cycle only after all 30 eligible stableTrackId values have been committed."
+  ],
+  "fallback_chain": [
+    "materialize local source",
+    "verify expected size and SHA-256",
+    "decode to PCM",
+    "verify channels/sample rate/duration/non-silence as contract permits",
+    "if failure: remove partial source/PCM and try next version of same stableTrackId",
+    "if all versions fail: mark track unavailable and choose next stableTrackId without committing failed reservation"
+  ],
+  "audio_mix": {
+    "voice_priority": "voiceover/guidance foreground; music background",
+    "components": [
+      "PcmTrackDecoder",
+      "AudioDuckingEngine",
+      "VitrineAudioProcessor",
+      "Media3RenderPipeline"
+    ],
+    "measurements": [
+      "voice RMS/VAD",
+      "voice/music RMS",
+      "ducking active hops",
+      "peak limiter",
+      "clipping",
+      "silence"
+    ],
+    "numeric_thresholds": "No unapproved LUFS, true-peak, fade or ducking number may be invented; use values from approved engine/spec when integration is authorized."
+  },
+  "language": {
+    "fr": "FR voice asset only",
+    "en": "EN voice asset only",
+    "fallback": "no silent voice-language fallback; missing language asset is a blocking localized error"
+  },
+  "render_integration": {
+    "render_engine": "VitrineRenderEngine",
+    "media3": [
+      "composition",
+      "PCM mix",
+      "encoding",
+      "progress",
+      "cancellation",
+      "cleanup"
+    ],
+    "post_render": "PostRenderVerifier PASS required"
+  },
+  "source_evidence": [
+    "vitrine-video-app/src/main/assets/music/global-catalog.json",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalog.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/TrackRotationStore.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt"
+  ]
+}
