@@ -10,12 +10,35 @@
   "assembly.yml"
  ],
  "packaging": {
+  "pages_besides_screens": [
+   "previsualisation/vue.html"
+  ],
   "excluded": [
    "^mockup/v10/",
    "^mockup/assets/",
    "^mockup/(vitrine-video-maquette\\.html|android-bridge\\.js|android-host\\.css)$",
    "^mockup/v17/.*\\.webm$",
    "^mockup/v17/inspection/",
+   "^mockup/v17/previsualisation/index\\.html$",
+   "^mockup/v17/scenes/index\\.html$",
+   "^mockup/v17/suite/exemple\\-questions\\-orange\\.html$",
+   "^mockup/v17/(.*/)?[^/]*\\.md$",
+   "^mockup/v17/(.*/)?[^/]*\\-fond\\-blanc\\.png$",
+   "^mockup/v17/(.*/)?[^/]*\\-sans\\-fleche\\.png$",
+   "^mockup/v17/(.*/)?[^/]*header\\-en\\.webp$",
+   "^mockup/v17/(.*/)?[^/]*header\\-fr\\.webp$",
+   "^mockup/v17/(.*/)?logo\\-reference[^/]*$",
+   "^mockup/v17/assets/illustration[^/]*\\.webp$",
+   "^mockup/v17/avant\\-tournage/assets/logo\\-v10\\.webp$",
+   "^mockup/v17/avant\\-tournage/assets/scene\\-film\\-intro[^/]*\\.webp$",
+   "^mockup/v17/etapes/assets/accueil\\.webp$",
+   "^mockup/v17/presentations/assets/[^/]*\\.webp$",
+   "^mockup/v17/presentations/assets/[^/]*\\.png$",
+   "^mockup/v17/presentations/assets/coiffeu[^/]*\\.mp3$",
+   "^mockup/v17/presentations/assets/estheticienne\\.mp3$",
+   "^mockup/v17/presentations/assets/v10\\-original/(.*/)?vo\\-presentation\\-[^/]*\\.mp3$",
+   "^mockup/v17/renouvellement/assets/mesures\\-voix\\-en\\.json$",
+   "^config/global\\-music\\-approval\\-policy\\.json$",
    "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
   ],
   "abis": [

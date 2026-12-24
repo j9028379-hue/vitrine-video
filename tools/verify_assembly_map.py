@@ -40,6 +40,23 @@ def shipped(rules):
     return files
 
 
+def gradle_rules():
+    """The exclusions written in prepareLot17Assets, as regular expressions."""
+    text = (ROOT / "vitrine-video-app/build.gradle.kts").read_text(encoding="utf-8")
+    globs = re.findall(r'^        exclude\("([^"]+)"\)', text, flags=re.M)
+    pattern = lambda g: re.escape(g).replace(r"/\*\*/", "/(.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+    return [f"^{pattern(g)}$" for g in globs]
+
+
+def check_packaging(plan, files):
+    """Gradle and this map leave out the same files, and only real screens ship."""
+    errors = [f"Gradle and the map disagree on: {n}" for n in sorted(files.keys() ^ shipped(gradle_rules()).keys())]
+    allowed = {"mockup/v17/" + s["page"] for s in plan["screens"]}
+    allowed |= {"mockup/v17/" + p for p in plan["packaging"]["pages_besides_screens"]}
+    pages = {n for n in files if n.endswith((".html", ".htm"))}
+    return errors + [f"page outside the merchant journey: {n}" for n in sorted(pages - allowed)]
+
+
 def estimated_size(files, overhead):
     total = overhead
     for path in files.values():
@@ -133,7 +150,7 @@ def main():
     plan = json.loads(MAP.read_text(encoding="utf-8"))
     files = shipped(plan["packaging"]["excluded"])
     limit = plan["packaging"]["max_apk_bytes"]
-    errors = check_sources(plan, files)
+    errors = check_sources(plan, files) + check_packaging(plan, files)
     print(f"{len(plan['links'])} links, {len(plan['screens'])} screens, {len(plan['templates'])} templates read")
 
     if not args.links_only:

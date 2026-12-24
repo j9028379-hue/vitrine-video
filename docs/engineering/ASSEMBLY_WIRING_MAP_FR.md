@@ -207,7 +207,8 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | Deux voix de renouvellement en WAV nommées `.mp3` | Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette. |
 | Téléphones 32 bits refusés à l'installation | `armeabi-v7a` ajouté à côté de `arm64-v8a`. La chaîne refuse l'APK si un composant manque pour un type de téléphone. |
 | Page de revue interne `inspection/` copiée dans l'APK | Exclue de toutes les APK, gardée dans le dépôt. La chaîne refuse une APK qui la contient. |
-| APK trop lourd | Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
+| 3 autres pages de revue et 61 fichiers inutiles (anciennes images, anciennes voix, notes) copiés dans l'APK | Exclus de toutes les APK, gardés dans le dépôt. Seuls les 29 écrans et la page `vue.html` (revoir sa scène) sont autorisés : la chaîne refuse toute autre page. |
+| APK trop lourd | Environ 96,8 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
 | L'essai des 11 modèles aurait pu échouer : R8 renomme ou retire du code dont il a besoin | Règle ajoutée pour l'APK de test seulement. Poids ajouté estimé à moins de 2 Mo. |
 
 **La chaîne ne démarre pas toute seule.** Elle démarre seulement quand le fichier `.github/ASSEMBLY_REQUEST` est envoyé. Il n'existe pas encore : il sera créé sur ta demande.

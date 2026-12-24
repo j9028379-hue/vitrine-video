@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import posixpath
 import re
 import zipfile
@@ -112,6 +113,9 @@ def classify_excluded_source(path: Path) -> str | None:
         return "unused historical illustration; no Lot 17 document references it"
     if asset_rel.startswith("mockup/") and not asset_rel.startswith("mockup/v17/"):
         return "historical mockup material outside the official Lot 17 tree"
+    rules = json.loads((ROOT / "docs/engineering/assembly-wiring-map.json").read_text(encoding="utf-8"))["packaging"]["excluded"]
+    if any(re.search(rule, asset_rel) for rule in rules):
+        return "not used by any merchant screen (assembly map)"
     return None
 
 
