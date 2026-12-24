@@ -69,6 +69,7 @@ android {
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            proguardFile("proguard-rules-candidate.pro")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
         }
     }

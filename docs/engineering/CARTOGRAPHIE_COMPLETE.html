@@ -1,0 +1,571 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VITRINE VIDÉO : cartographie complète</title><style>
+:root{--ink:#17211c;--dim:#56635c;--line:#d9e0dc;--green:#0b6b45;--soft:#eef5f1}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:32px 20px 80px}h1{font-size:30px;line-height:1.2;margin:0 0 20px}h2{font-size:22px;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line)}h3{font-size:17px;margin:28px 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green)}nav a{font-size:14px;padding:4px 0}
+.t{overflow-x:auto;margin:12px 0 20px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--dim);font-size:13px}code{font-size:.87em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.flow{margin:16px 0}.flow ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.flow li{counter-increment:n;background:var(--soft);border-radius:8px;padding:12px}.flow li b,.flow li span{display:block}.flow li b:before{content:counter(n) ". ";color:var(--green)}.flow li span{font-size:14px;color:var(--dim)}
+.srv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.srv p{margin:0;padding:12px;border-radius:8px;background:var(--soft);font-size:14px}.srv b{display:block;font-size:16px}.srv .off{background:#fff;border:1px dashed var(--dim)}
+@media(max-width:640px){.flow ol{grid-template-columns:1fr 1fr}.srv{grid-template-columns:1fr}h1{font-size:25px}.t table{min-width:480px}}
+</style><main><h1>VITRINE VIDÉO : cartographie d&#39;assemblage 1.1.0</h1><nav><a href="#p0">1. État</a><a href="#p1">2. Vue d'ensemble</a><a href="#p2">3. Écrans et logique</a><a href="#p3">4. Les 11 modèles</a><a href="#p4">5. Devises</a><a href="#p5">6. Caméra et montage, sans Internet 📱</a><a href="#p6">7. Partager et Enregistrer</a><a href="#p7">8. Serveur</a><a href="#p8">9. Ce qui bloque</a><a href="#p9">10. Pipeline</a><a href="#p10">11. Temps sur GitHub Actions</a><a href="#p11">12. Ordre conseillé</a></nav>
+<p>24 décembre 2026. Contrat d&#39;intégration 1.19.1, contrat serveur 1.2.0.</p>
+<p><strong>Rôle : cette carte est la référence du pipeline GitHub Actions.</strong> L&#39;APK doit contenir exactement ce qui est validé ici.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Pour qui</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ce document</td>
+<td>Toi</td>
+</tr>
+<tr>
+<td><code>assembly-wiring-map.json</code></td>
+<td>GitHub Actions</td>
+</tr>
+<tr>
+<td><code>tools/verify_assembly_map.py</code></td>
+<td>Compare la carte au code, puis l&#39;APK au dépôt, fichier par fichier</td>
+</tr>
+</tbody></table></div>
+<p><strong>Règle d&#39;assemblage : le pipeline copie les fichiers validés. Il ne reconstruit jamais un modèle, une page ou une musique.</strong></p>
+<h2 id="p0">1. État</h2>
+<p>Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.</p>
+<p><strong>Contrôle du code Android</strong> (sans produire d&#39;APK) :</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Moteur, application et tous leurs tests, avec Kotlin 2.0.21 et les sources Media3 1.5.1</td>
+<td>✅ Aucune erreur</td>
+</tr>
+<tr>
+<td>Tests du moteur</td>
+<td>✅ 169 réussis sur 170 ; le dernier demande un composant SQLite présent sur GitHub</td>
+</tr>
+<tr>
+<td>Tests de l&#39;application</td>
+<td>✅ 136 sur 136</td>
+</tr>
+<tr>
+<td>Tests du serveur</td>
+<td>✅ 39 sur 39</td>
+</tr>
+<tr>
+<td>20 appels des pages vers Android, 18 retours d&#39;Android vers les pages</td>
+<td>✅ Tous reliés</td>
+</tr>
+</tbody></table></div>
+<p>CameraX et AndroidX ont été contrôlés avec leurs définitions publiques, dont certaines sont des versions bêta très proches. Le vrai assemblage Gradle reste à faire.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Signe</th>
+<th>Sens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>✅</td>
+<td>Branché et testé sur ordinateur</td>
+</tr>
+<tr>
+<td>📱</td>
+<td>Branché, à prouver sur Android</td>
+</tr>
+<tr>
+<td>🔌</td>
+<td>Préparé, pas encore branché</td>
+</tr>
+</tbody></table></div>
+<p><strong>Plus aucun blocage connu avant de lancer l&#39;APK de test</strong> (partie 9). Seule la compilation dira s&#39;il reste des erreurs de code Android.</p>
+<h2 id="p1">2. Vue d&#39;ensemble</h2>
+<figure class="flow"><ol>
+<li><b>Écrans de la maquette</b><span>29 écrans, français et anglais</span></li>
+<li><b>Pont unique</b><span>20 appels, 18 retours</span></li>
+<li><b>Application Android</b><span>réponses, devise, reprise</span></li>
+<li><b>11 modèles</b><span>ZIP et JSON validés</span></li>
+<li><b>Caméra</b><span>CameraX, 4 prises</span></li>
+<li><b>Moteur et montage</b><span>Media3, 12 montages, 30 titres</span></li>
+<li><b>Vidéo privée</b><span>contrôlée avant d’apparaître</span></li>
+<li><b>Partager ou Enregistrer</b><span>crédit ou Pass, avec Internet</span></li></ol>
+<div class="srv"><p><b>Sur le téléphone</b> Identité locale et journal des faits</p><p class="off"><b>Serveur Cloudflare</b> Écrit et testé, pas en ligne</p></div></figure><p>De l&#39;écran jusqu&#39;à la vidéo privée, rien ne dépend du serveur.</p>
+<h2 id="p2">3. Écrans et logique</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Écrans</th>
+<th>Ce que le bouton déclenche</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Départ</td>
+<td>langue, accueil</td>
+<td>Langue gardée, voix dans la bonne langue</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Choix</td>
+<td>secteurs, spécialités, présentations, formats</td>
+<td>Secteur, métier, modèle</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Aide</td>
+<td>bouton « Aide » des secteurs</td>
+<td>WhatsApp ; aucun lien écrit dans l&#39;application</td>
+<td>🔌</td>
+</tr>
+<tr>
+<td>Modèle</td>
+<td>écoute bien</td>
+<td>Charge le ZIP et contrôle son empreinte</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Réponses</td>
+<td>questions</td>
+<td>Réponses gardées à chaque champ, devise à côté du prix</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Tournage</td>
+<td>préparation, guide, parle fort, caméra, vérification</td>
+<td>Une prise par scène, dans l&#39;ordre</td>
+<td>📱</td>
+</tr>
+<tr>
+<td>Montage</td>
+<td>chargement</td>
+<td>Quatre prises validées, puis Media3</td>
+<td>📱</td>
+</tr>
+<tr>
+<td>Résultat</td>
+<td>prévisualisation finale</td>
+<td>Partager, Enregistrer, Recommencer</td>
+<td>📱</td>
+</tr>
+<tr>
+<td>Droits</td>
+<td>abonnement, pays, offres, activation, Pass actif, renouvellement, échec</td>
+<td>Simulation, active seulement dans l&#39;APK de test</td>
+<td>🔌</td>
+</tr>
+<tr>
+<td>Sans Internet</td>
+<td>connexion indisponible</td>
+<td>« Réessayer » ramène à la vidéo</td>
+<td>✅</td>
+</tr>
+</tbody></table></div>
+<p><strong>Règles à respecter</strong></p>
+<ul>
+<li><strong>Quitter</strong> : supprime les scènes, garde les réponses.</li>
+<li><strong>Recommencer</strong> à la prévisualisation finale : supprime la vidéo, les scènes et les réponses, après confirmation. Les autres « Recommencer » n&#39;effacent rien.</li>
+<li><strong>Retour</strong> : un seul gestionnaire. Il ferme d&#39;abord la fenêtre d&#39;aide. Pendant les scènes, il marche seulement depuis la caméra 1.</li>
+<li><strong>Reprise</strong> : même écran, mêmes réponses, mêmes scènes après une fermeture.</li>
+<li>La liste exacte des 29 écrans et de leurs pages est dans le JSON.</li>
+</ul>
+<h2 id="p3">4. Les 11 modèles</h2>
+<p>Chaque modèle fait 30 secondes et 4 scènes. Il a 12 montages, dans cet ordre :</p>
+<ul>
+<li>position 1 : le sien ;</li>
+<li>positions 2 à 10 : neuf montages empruntés aux autres modèles ;</li>
+<li>positions 11 et 12 : deux variantes internes, avec ses propres textes ;</li>
+<li>puis il revient à la position 1.</li>
+</ul>
+<p>Il emprunte neuf montages et non dix, car Beauté T1 et Commerce T2 ont le même montage : la rotation ne le montre pas deux fois.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Réponses demandées</th>
+<th>Règle particulière</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commerce T1</td>
+<td>nom, produit, prix, accroche, quartier, WhatsApp</td>
+<td></td>
+</tr>
+<tr>
+<td>Commerce T2</td>
+<td>nom, produit, prix, accroche, quartier, WhatsApp</td>
+<td></td>
+</tr>
+<tr>
+<td>Commerce T3</td>
+<td>nom, produit, prix, démonstration, quartier, WhatsApp</td>
+<td></td>
+</tr>
+<tr>
+<td>Commerce T4</td>
+<td>commerce, produit, prix habituel, prix promo, fin, lieu, WhatsApp</td>
+<td>Deux prix, même devise</td>
+</tr>
+<tr>
+<td>Restauration T1</td>
+<td>nom, produit, prix, WhatsApp, quartier, accroche</td>
+<td>Nom à 56 px au début ; ni nom ni produit à la fin</td>
+</tr>
+<tr>
+<td>Restauration T2</td>
+<td>nom, produit, prix, WhatsApp, quartier, accroche</td>
+<td>Ni nom ni produit à la fin</td>
+</tr>
+<tr>
+<td>Restauration T3</td>
+<td>nom, produit, prix, WhatsApp, quartier, accroche</td>
+<td>Ni nom ni produit à la fin</td>
+</tr>
+<tr>
+<td>Restauration T4 (fichier T5)</td>
+<td>nom, offre, contenu, prix, WhatsApp, quartier</td>
+<td></td>
+</tr>
+<tr>
+<td>Beauté T1</td>
+<td>salon, <strong>prestation</strong>, ville, contact, prix</td>
+<td><strong>Prestation demandée, jamais affichée, dans aucun montage</strong></td>
+</tr>
+<tr>
+<td>Beauté T2</td>
+<td>salon, ville, contact, prix</td>
+<td>Fin : salon, ville, prix, puis contact seul</td>
+</tr>
+<tr>
+<td>Beauté T4</td>
+<td>salon, ville, contact, prix</td>
+<td>Fin séquencée, contact seul en dernier</td>
+</tr>
+</tbody></table></div>
+<p>Les trois modèles Beauté servent aux trois métiers : coiffeur, coiffeuse, esthéticienne.</p>
+<p><strong>JSON croisés</strong></p>
+<ul>
+<li>Un modèle qui emprunte un montage prend sa structure, sa police, ses couleurs et ses transitions. <strong>Jamais ses textes ni ses exemples.</strong></li>
+<li>Les 110 croisements possibles entre modèles sont contrôlés : toutes les réponses apparaissent, sauf la prestation de Beauté T1.</li>
+<li>Fin de vidéo : une réponse à la fois, le contact en dernier.</li>
+<li>Musique : 30 titres, sans répétition avant la fin de la liste. Un montage raté ne fait avancer ni le montage ni la musique.</li>
+<li>« Recommencer » n&#39;efface pas cette mémoire de rotation.</li>
+</ul>
+<h2 id="p4">5. Devises</h2>
+<p><code>FCFA</code> par défaut, puis <code>Naira</code>, <code>Cedi</code>, <code>Francs</code>, <code>Shillings</code>, <code>Rand</code>, <code>Kwacha</code>. Jamais les codes XOF ou NGN. ✅</p>
+<p>La même liste existe dans la page <code>suite/devise.js</code> et dans le moteur <code>PriceCurrency.kt</code>. La devise voyage dans la réponse du prix, avec la police et la transition du montage.</p>
+<h2 id="p5">6. Caméra et montage, sans Internet 📱</h2>
+<ol>
+<li>« Commencer à filmer » ouvre CameraX, après la permission de la caméra et du micro.</li>
+<li>Décompte, prise, vérification. « Refaire » remplace seulement cette scène.</li>
+<li>Quatre prises validées, sinon le montage ne part pas.</li>
+<li>Le moteur assemble les prises, les réponses, le montage et la musique du tour.</li>
+<li>Media3 produit une vidéo 720 × 1280 à 30 images par seconde.</li>
+<li>La vidéo est contrôlée avant d&#39;apparaître. En cas d&#39;échec, les quatre prises restent.</li>
+</ol>
+<h2 id="p6">7. Partager et Enregistrer</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Crédit ou Pass, avec Internet</td>
+<td>La sortie part ; le crédit est utilisé après la réussite</td>
+</tr>
+<tr>
+<td>Même vidéo déjà sortie</td>
+<td>Gratuit</td>
+</tr>
+<tr>
+<td>Aucun droit</td>
+<td>Abonnement</td>
+</tr>
+<tr>
+<td>Sans Internet</td>
+<td>Rien n&#39;est lancé, rien n&#39;est débité, <strong>aucune file d&#39;attente</strong></td>
+</tr>
+<tr>
+<td>Enregistrement raté</td>
+<td>La copie incomplète est supprimée, rien n&#39;est débité</td>
+</tr>
+</tbody></table></div>
+<p>Aujourd&#39;hui, ces droits sont locaux et fictifs. La règle du serveur (<code>OutputGate</code>) est écrite mais débranchée. <strong>Il ne faut jamais activer les deux ensemble.</strong></p>
+<h2 id="p7">8. Serveur</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>installation_id</code> et <code>local_user_id</code> créés sur le téléphone</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Journal local, un seul <code>event_id</code> par fait</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Événements de test jamais envoyés</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Envoi au serveur</td>
+<td>🔌</td>
+</tr>
+<tr>
+<td><code>user_id</code> officiel, réservation du crédit, résultat compté une seule fois</td>
+<td>🔌 écrit et testé sur ordinateur</td>
+</tr>
+<tr>
+<td>Code partenaire, prix, paiement, activation du Pass</td>
+<td>🔌 aucun prestataire branché</td>
+</tr>
+<tr>
+<td>Support client réglable à distance</td>
+<td>🔌</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui est collecté</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Donnée</th>
+<th>Aujourd&#39;hui</th>
+<th>Avec le serveur</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Date et heure de chaque fait</td>
+<td>Heure du téléphone</td>
+<td>Heure du téléphone + heure du serveur, qui fait foi pour les droits</td>
+</tr>
+<tr>
+<td>Ouverture, modèle choisi (donc secteur et métier), scène validée, abandon, recommencement</td>
+<td>Gardé sur le téléphone</td>
+<td>Envoyé</td>
+</tr>
+<tr>
+<td>Montage demandé, réussi, raté</td>
+<td>Gardé sur le téléphone</td>
+<td>Envoyé</td>
+</tr>
+<tr>
+<td>Enregistrement et partage demandés, réussis, bloqués</td>
+<td>Gardé sur le téléphone</td>
+<td>Envoyé</td>
+</tr>
+<tr>
+<td>Installation, code partenaire, pays d&#39;achat, paiement, Pass</td>
+<td>—</td>
+<td>Tables prêtes</td>
+</tr>
+<tr>
+<td>Nom, prix, numéro, adresse, vidéos du commerçant</td>
+<td><strong>Jamais dans ce journal</strong></td>
+<td><strong>Jamais envoyés</strong></td>
+</tr>
+</tbody></table></div>
+<p>La langue choisie n&#39;est pas collectée. Rien n&#39;est envoyé tant que le serveur n&#39;est pas en ligne.</p>
+<p><strong>Test et commercial</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>APK de test</th>
+<th>APK commerciale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nom technique</td>
+<td><code>com.vitrinevideo.app.founderqa</code></td>
+<td><code>com.vitrinevideo.app</code></td>
+</tr>
+<tr>
+<td>Pass fictif, point « Fin d&#39;abonnement »</td>
+<td>Actifs</td>
+<td>Refusés</td>
+</tr>
+<tr>
+<td>Bouton de diagnostic</td>
+<td>Aucun aujourd&#39;hui</td>
+<td><strong>Aucun, contrôlé par le pipeline</strong></td>
+</tr>
+<tr>
+<td>Captures d&#39;écran</td>
+<td>Permises</td>
+<td>Bloquées</td>
+</tr>
+</tbody></table></div>
+<p><strong>Limite importante :</strong> sans serveur, l&#39;APK commerciale donne les 3 essais, puis personne ne peut acheter de Pass. Elle ne doit donc pas sortir avant le serveur.</p>
+<h2 id="p8">9. Ce qui bloque</h2>
+<h3>Avant l&#39;APK de test : corrigé</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Problème</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D&#39;anciens scripts effaçaient les fins validées de Beauté T1, T2, T4 et Restauration T3</td>
+<td>Ils refusent maintenant de remplacer un modèle validé. La nouvelle chaîne ne les appelle jamais.</td>
+</tr>
+<tr>
+<td>Anciens compteurs, ancien test V10, mauvaise branche</td>
+<td>Les 8 anciennes chaînes et 4 anciens tests sont rangés dans <code>OLD_PIPELINE_BEFORE_ASSEMBLY</code>. Une seule chaîne reste : <code>.github/workflows/assembly.yml</code>.</td>
+</tr>
+<tr>
+<td>Deux voix de renouvellement en WAV nommées <code>.mp3</code></td>
+<td>Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette.</td>
+</tr>
+<tr>
+<td>APK trop lourd</td>
+<td>Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l&#39;APK.</td>
+</tr>
+<tr>
+<td>L&#39;essai des 11 modèles aurait pu échouer : R8 renomme ou retire du code dont il a besoin</td>
+<td>Règle ajoutée pour l&#39;APK de test seulement. Poids ajouté estimé à moins de 2 Mo.</td>
+</tr>
+</tbody></table></div>
+<p><strong>La chaîne ne démarre pas toute seule.</strong> Elle démarre seulement quand le fichier <code>.github/ASSEMBLY_REQUEST</code> est envoyé. Il n&#39;existe pas encore : il sera créé sur ta demande.</p>
+<h3>Avant l&#39;APK commerciale</h3>
+<ul>
+<li>Clé de signature à créer et à garder dans les secrets GitHub. <strong>Si elle est perdue, l&#39;application ne pourra plus être mise à jour facilement.</strong></li>
+<li>Numéro de version à faire monter à chaque livraison ; il est à 1.</li>
+<li>Serveur, prestataire de paiement, permission Internet, politique de confidentialité.</li>
+</ul>
+<h3>Risques qui restent</h3>
+<ul>
+<li><strong>Téléphones 32 bits exclus.</strong> L&#39;APK contient seulement <code>arm64-v8a</code> et <code>x86_64</code>. Beaucoup de téléphones d&#39;entrée de gamme sont en 32 bits : l&#39;application refuserait de s&#39;y installer. Décision à prendre avant l&#39;APK commerciale.</li>
+<li>Le code est contrôlé, mais pas encore l&#39;assemblage Gradle, la réduction R8, ni le démarrage sur Android.</li>
+<li>L&#39;essai sur émulateur suit seulement Commerce jusqu&#39;à « Écoute bien ». <strong>Il ne prouve ni la caméra ni le montage.</strong></li>
+<li>L&#39;empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.</li>
+<li>Le nom de Restauration T4 reste en français quand l&#39;application est en anglais, sur les écrans Android.</li>
+</ul>
+<h2 id="p9">10. Pipeline</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Travail</th>
+<th>Arrêt si</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Carte</td>
+<td><code>verify_assembly_map.py --ready test</code></td>
+<td>Un branchement, une empreinte ou un test diffère</td>
+</tr>
+<tr>
+<td>2. Tests</td>
+<td>170 tests du moteur, 136 de l&#39;application, 39 du serveur</td>
+<td>Un échec</td>
+</tr>
+<tr>
+<td>3. Assemblage</td>
+<td>APK de test une seule fois</td>
+<td>Erreur de compilation</td>
+</tr>
+<tr>
+<td>4. Fidélité</td>
+<td><code>verify_assembly_map.py --links-only --apk &lt;APK&gt;</code></td>
+<td><strong>Un seul fichier manque, change ou s&#39;ajoute</strong></td>
+</tr>
+<tr>
+<td>5. Émulateur</td>
+<td>Même APK, code gardé lisible pour l&#39;essai : 11 modèles chargés, parcours Commerce jusqu&#39;à « Écoute bien »</td>
+<td>Un échec</td>
+</tr>
+<tr>
+<td>6. Montage réel (à écrire)</td>
+<td>Vidéos produites par Media3 sur émulateur</td>
+<td>Une vidéo refusée par le contrôle</td>
+</tr>
+<tr>
+<td>7. Téléphone</td>
+<td>Caméra, son, partage, enregistrement</td>
+<td>Ton avis</td>
+</tr>
+</tbody></table></div>
+<p>L&#39;étape 4 prouve que les pages, modèles, voix et musiques sont exactement ceux du dépôt. Elle ne prouve pas leur comportement : les étapes 5 à 7 servent à cela.</p>
+<h2 id="p10">11. Temps sur GitHub Actions</h2>
+<p><strong>Mesuré sur ce dépôt</strong>, chaîne « Lot 17 Android CI » : 21 réussites sur 60 lancements.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Partie</th>
+<th>Durée mesurée</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contrôles</td>
+<td>1 min à 1 min 20</td>
+</tr>
+<tr>
+<td>Tests, assemblage et vérification</td>
+<td>3 min 25 à 5 min</td>
+</tr>
+<tr>
+<td>Émulateur, parcours court</td>
+<td>4 min 30 à 6 min 20</td>
+</tr>
+<tr>
+<td><strong>Total d&#39;une réussite</strong></td>
+<td><strong>11 min 40 en général, 13 min 35 au plus</strong></td>
+</tr>
+<tr>
+<td>Essai de montage réel, ancienne chaîne</td>
+<td>Environ 18 min, terminé en échec</td>
+</tr>
+</tbody></table></div>
+<p><strong>Estimé pour nous</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Cas</th>
+<th>Temps de GitHub</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Un lancement qui passe : contrôles, tests, APK, émulateur</td>
+<td>10 à 14 min</td>
+</tr>
+<tr>
+<td><strong>Prévision prudente : 1 à 3 lancements</strong></td>
+<td><strong>15 à 45 min</strong></td>
+</tr>
+<tr>
+<td>Montage réel sur émulateur (essai à écrire d&#39;abord)</td>
+<td>15 à 20 min de plus par lancement</td>
+</tr>
+<tr>
+<td>APK commerciale signée, une fois tout prêt</td>
+<td>6 à 10 min</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Le code passe déjà le compilateur : la première cause d&#39;échec attendue est écartée. C&#39;est pourquoi la prévision baisse.</li>
+<li>Peuvent encore l&#39;allonger : un téléchargement ou un émulateur en panne chez GitHub, une erreur d&#39;assemblage Gradle ou R8. Sur l&#39;ancienne chaîne, 38 lancements sur 60 avaient échoué.</li>
+<li>Le dépôt est public : les machines standard de GitHub sont gratuites. Le code, les modèles et les APK joints y sont aussi visibles par tous.</li>
+</ul>
+<h2 id="p11">12. Ordre conseillé</h2>
+<ol>
+<li><strong>Préparer</strong> : fait. Aucune compilation.</li>
+<li><strong>Assembler l&#39;APK de test</strong> : étapes 1 à 5.</li>
+<li><strong>Prouver le montage</strong> : étape 6.</li>
+<li><strong>Essayer sur ton téléphone</strong> : étape 7.</li>
+<li><strong>Mettre le serveur en ligne</strong>, avec le support et un premier prestataire.</li>
+<li><strong>Assembler l&#39;APK commerciale signée.</strong></li>
+</ol>
+<p>Rien n&#39;est lancé. L&#39;étape 2 attend ton accord.</p>
+</main></html>

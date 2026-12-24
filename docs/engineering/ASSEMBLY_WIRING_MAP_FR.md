@@ -14,7 +14,19 @@
 
 ## 1. État
 
-Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucune compilation, aucun APK, aucun essai sur téléphone.
+Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
+
+**Contrôle du code Android** (sans produire d'APK) :
+
+| Contrôle | Résultat |
+|---|---|
+| Moteur, application et tous leurs tests, avec Kotlin 2.0.21 et les sources Media3 1.5.1 | ✅ Aucune erreur |
+| Tests du moteur | ✅ 169 réussis sur 170 ; le dernier demande un composant SQLite présent sur GitHub |
+| Tests de l'application | ✅ 136 sur 136 |
+| Tests du serveur | ✅ 39 sur 39 |
+| 20 appels des pages vers Android, 18 retours d'Android vers les pages | ✅ Tous reliés |
+
+CameraX et AndroidX ont été contrôlés avec leurs définitions publiques, dont certaines sont des versions bêta très proches. Le vrai assemblage Gradle reste à faire.
 
 | Signe | Sens |
 |---|---|
@@ -143,6 +155,19 @@ Aujourd'hui, ces droits sont locaux et fictifs. La règle du serveur (`OutputGat
 | Code partenaire, prix, paiement, activation du Pass | 🔌 aucun prestataire branché |
 | Support client réglable à distance | 🔌 |
 
+**Ce qui est collecté**
+
+| Donnée | Aujourd'hui | Avec le serveur |
+|---|---|---|
+| Date et heure de chaque fait | Heure du téléphone | Heure du téléphone + heure du serveur, qui fait foi pour les droits |
+| Ouverture, modèle choisi (donc secteur et métier), scène validée, abandon, recommencement | Gardé sur le téléphone | Envoyé |
+| Montage demandé, réussi, raté | Gardé sur le téléphone | Envoyé |
+| Enregistrement et partage demandés, réussis, bloqués | Gardé sur le téléphone | Envoyé |
+| Installation, code partenaire, pays d'achat, paiement, Pass | — | Tables prêtes |
+| Nom, prix, numéro, adresse, vidéos du commerçant | **Jamais dans ce journal** | **Jamais envoyés** |
+
+La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n'est pas en ligne.
+
 **Test et commercial**
 
 | | APK de test | APK commerciale |
@@ -164,6 +189,7 @@ Aujourd'hui, ces droits sont locaux et fictifs. La règle du serveur (`OutputGat
 | Anciens compteurs, ancien test V10, mauvaise branche | Les 8 anciennes chaînes et 4 anciens tests sont rangés dans `OLD_PIPELINE_BEFORE_ASSEMBLY`. Une seule chaîne reste : `.github/workflows/assembly.yml`. |
 | Deux voix de renouvellement en WAV nommées `.mp3` | Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette. |
 | APK trop lourd | Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
+| L'essai des 11 modèles aurait pu échouer : R8 renomme ou retire du code dont il a besoin | Règle ajoutée pour l'APK de test seulement. Poids ajouté estimé à moins de 2 Mo. |
 
 **La chaîne ne démarre pas toute seule.** Elle démarre seulement quand le fichier `.github/ASSEMBLY_REQUEST` est envoyé. Il n'existe pas encore : il sera créé sur ta demande.
 
@@ -175,7 +201,8 @@ Aujourd'hui, ces droits sont locaux et fictifs. La règle du serveur (`OutputGat
 
 ### Risques qui restent
 
-- `MainActivity.kt` a beaucoup changé et n'a pas été compilé depuis. C'est le premier risque de la compilation.
+- **Téléphones 32 bits exclus.** L'APK contient seulement `arm64-v8a` et `x86_64`. Beaucoup de téléphones d'entrée de gamme sont en 32 bits : l'application refuserait de s'y installer. Décision à prendre avant l'APK commerciale.
+- Le code est contrôlé, mais pas encore l'assemblage Gradle, la réduction R8, ni le démarrage sur Android.
 - L'essai sur émulateur suit seulement Commerce jusqu'à « Écoute bien ». **Il ne prouve ni la caméra ni le montage.**
 - L'empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.
 - Le nom de Restauration T4 reste en français quand l'application est en anglais, sur les écrans Android.
@@ -188,7 +215,7 @@ Aujourd'hui, ces droits sont locaux et fictifs. La règle du serveur (`OutputGat
 | 2. Tests | 170 tests du moteur, 136 de l'application, 39 du serveur | Un échec |
 | 3. Assemblage | APK de test une seule fois | Erreur de compilation |
 | 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute** |
-| 5. Émulateur | Même APK : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |
+| 5. Émulateur | Même APK, code gardé lisible pour l'essai : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |
 | 6. Montage réel (à écrire) | Vidéos produites par Media3 sur émulateur | Une vidéo refusée par le contrôle |
 | 7. Téléphone | Caméra, son, partage, enregistrement | Ton avis |
 
@@ -210,12 +237,13 @@ L'étape 4 prouve que les pages, modèles, voix et musiques sont exactement ceux
 
 | Cas | Temps de GitHub |
 |---|---|
-| Une compilation qui passe, sans montage réel | 10 à 14 min |
-| La même, avec montage réel sur émulateur | 25 à 35 min |
-| **Cas probable : 2 à 4 lancements pour corriger, puis montage réel** | **1 h à 1 h 30** |
+| Un lancement qui passe : contrôles, tests, APK, émulateur | 10 à 14 min |
+| **Prévision prudente : 1 à 3 lancements** | **15 à 45 min** |
+| Montage réel sur émulateur (essai à écrire d'abord) | 15 à 20 min de plus par lancement |
 | APK commerciale signée, une fois tout prêt | 6 à 10 min |
 
-- L'historique compte plus d'échecs que de réussites : prévoir des corrections est réaliste.
+- Le code passe déjà le compilateur : la première cause d'échec attendue est écartée. C'est pourquoi la prévision baisse.
+- Peuvent encore l'allonger : un téléchargement ou un émulateur en panne chez GitHub, une erreur d'assemblage Gradle ou R8. Sur l'ancienne chaîne, 38 lancements sur 60 avaient échoué.
 - Le dépôt est public : les machines standard de GitHub sont gratuites. Le code, les modèles et les APK joints y sont aussi visibles par tous.
 
 ## 12. Ordre conseillé
