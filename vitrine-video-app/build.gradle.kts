@@ -14,6 +14,8 @@ val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
         exclude("mockup/android-bridge.js")
         exclude("mockup/android-host.css")
         exclude("mockup/v17/**/*.webm")
+        // Internal review page: kept in the repository, never shipped.
+        exclude("mockup/v17/inspection/**")
         exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
     }
     into(lot17AssetsDir)

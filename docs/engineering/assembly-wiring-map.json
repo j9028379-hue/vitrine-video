@@ -15,6 +15,7 @@
    "^mockup/assets/",
    "^mockup/(vitrine-video-maquette\\.html|android-bridge\\.js|android-host\\.css)$",
    "^mockup/v17/.*\\.webm$",
+   "^mockup/v17/inspection/",
    "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
   ],
   "abis": [

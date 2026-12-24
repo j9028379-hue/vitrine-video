@@ -206,6 +206,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | Anciens compteurs, ancien test V10, mauvaise branche | Les 8 anciennes chaînes et 4 anciens tests sont rangés dans `OLD_PIPELINE_BEFORE_ASSEMBLY`. Une seule chaîne reste : `.github/workflows/assembly.yml`. |
 | Deux voix de renouvellement en WAV nommées `.mp3` | Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette. |
 | Téléphones 32 bits refusés à l'installation | `armeabi-v7a` ajouté à côté de `arm64-v8a`. La chaîne refuse l'APK si un composant manque pour un type de téléphone. |
+| Page de revue interne `inspection/` copiée dans l'APK | Exclue de toutes les APK, gardée dans le dépôt. La chaîne refuse une APK qui la contient. |
 | APK trop lourd | Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
 | L'essai des 11 modèles aurait pu échouer : R8 renomme ou retire du code dont il a besoin | Règle ajoutée pour l'APK de test seulement. Poids ajouté estimé à moins de 2 Mo. |
 
