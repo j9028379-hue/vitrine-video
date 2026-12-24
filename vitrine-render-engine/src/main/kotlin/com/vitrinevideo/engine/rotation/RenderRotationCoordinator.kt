@@ -140,9 +140,16 @@ class RenderRotationCoordinator(
         require(slot > 0) { "Piste de repli absente du pool musical" }
         return assignment.copy(
             music = song,
-            musicReservation = stateStore.reassignMusic(assignment.musicReservation, song.key, slot)
+            musicReservation = stateStore.reassignMusic(
+                assignment.musicReservation, song.key, slot,
+                RotationCycle.passedOver(assignment.musicTrackKeys, assignment.music.key, song.key)
+            )
         )
     }
+
+    /** What this template has used so far, for the audit files written next to the video. */
+    fun usage(assignment: RotationAssignment): RotationUsage? =
+        stateStore.usage(assignment.targetTemplateId, assignment.montageProfileIds, assignment.musicTrackKeys)
 
     /** Releases pending rows only; committed deliveries are deliberately untouched. */
     fun release(assignment: RotationAssignment?) {

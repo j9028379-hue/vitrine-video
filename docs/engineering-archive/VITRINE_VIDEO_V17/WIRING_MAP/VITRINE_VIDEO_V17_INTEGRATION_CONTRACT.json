@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1889,7 +1889,7 @@
     {
       "topic": "borrowed_montage",
       "status": "implemented_not_device_tested",
-      "rule": "Position 1 is the original. Next come the other templates' montages, then internal framings up to twelve. The chosen template keeps its questions, answers, fonts, four scenes, voice and music rotation. Texts fill the montage's slots in order; the last two answers and the contact close the video. No answer is dropped."
+      "rule": "Position 1 is the original. Next come the other templates' montages, then internal framings up to twelve. AnswerSlotMaps (rotation/answer-slot-maps-1.0.0.json, prepared before the build): the borrowed montage keeps its cuts, transitions, effects, motion, colours and its own package fonts. The target keeps questions, answers, four takes and voice timing. One answer at a time; the last two, then the contact, follow each other in the last scene. A pair without a valid map is never scheduled."
     },
     {
       "topic": "render_stay_warning",
@@ -1910,6 +1910,21 @@
       "topic": "guide_audio_button",
       "status": "validated",
       "rule": "The listen button before filming is solid orange, dark blue while playing."
+    },
+    {
+      "topic": "closing_texts",
+      "status": "implemented_not_device_tested",
+      "rule": "Never stacked. At least two seconds between the last answers; the contact comes last, alone, large, until the end. Phone numbers and prices stay on one line."
+    },
+    {
+      "topic": "rotation_memory",
+      "status": "implemented_not_device_tested",
+      "rule": "RotationCycle stores, per template, the lap number, the used songs and montages and the unreadable songs. It advances only after a verified video and restarts at 1 when the list is finished, including after a music fallback."
+    },
+    {
+      "topic": "guide_header",
+      "status": "restored",
+      "rule": "The screen before filming shows 'Scène N / 4' (EN 'Scene N / 4'), centred. No Back arrow."
     }
   ]
 }

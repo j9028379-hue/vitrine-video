@@ -35,6 +35,8 @@ data class RenderRequest(
     /** Pre-parsed IR from a verified package; avoids re-parsing derived adapters. */
     val preparsedPlan: RenderPlan? = null,
     val preparsedAudioProfile: AudioProfileSpec? = null,
+    /** Package that owns the fonts of the montage in use; a borrowed montage keeps its own. */
+    val montageFontsDir: File = resourcesDir,
     /** Lossless source plan for the generic multi-sequence compositor; null on legacy packages. */
     val layeredMontageSpec: LayeredMontageSpec? = null,
     /** Business identity and durable rotation assignment; distinct from templateId (package plan identity). */

@@ -269,7 +269,9 @@ class VitrineRenderEngine(
                     packages = rotationPackages,
                     internalRecipes = InternalMontageRecipe.fromTargetVariants(targetPackage)
                 )
-                val compatibility = TemplateMontageCompatibilityRegistry(profileRegistry)
+                val compatibility = TemplateMontageCompatibilityRegistry(
+                    profileRegistry, com.vitrinevideo.engine.rotation.AnswerSlotMaps.load(context)
+                )
                 val musicRegistry = MusicCatalogueRegistry(globalCatalog)
                 val store = AndroidRotationStateStore(context, request.rotationDbFile)
                 rotationCoordinator = RenderRotationCoordinator(compatibility, musicRegistry, store)
@@ -349,7 +351,11 @@ class VitrineRenderEngine(
                 )
                 val metadata = assignment.toMetadata(takeIds, audioProfile?.id)
                 plan = assignment.effectivePlan.copy(rotationMetadata = metadata)
+                // Position 1 and the internal framings are the target's own plan; a borrowed montage
+                // is drawn with the fonts of the package it comes from.
+                val fontOwner = rotationPackages.firstOrNull { it.templateId == assignment.montage.sourceStyleTemplateId }
                 effectiveRequest = request.copy(
+                    montageFontsDir = fontOwner?.packageDir ?: request.resourcesDir,
                     targetTemplateId = targetTemplateId,
                     sourceStyleTemplateId = metadata.sourceStyleTemplateId,
                     montageProfileId = metadata.montageProfileId,
@@ -450,7 +456,7 @@ class VitrineRenderEngine(
                 plan = plan,
                 preFlight = preFlight,
                 responses = effectiveRequest.responses,
-                resourcesDir = effectiveRequest.resourcesDir,
+                resourcesDir = effectiveRequest.montageFontsDir,
                 musicPcmFile = musicPcmFile,
                 mixConfig = mixConfig,
                 tempMp4Out = tempMp4,
@@ -535,6 +541,19 @@ class VitrineRenderEngine(
                     fourValidatedTakeIds = effectiveRequest.fourValidatedTakeIds
                 )
                 rotationCommitted = true
+                runCatching {
+                    rotationCoordinator.usage(assignment)?.let { usage ->
+                        File(effectiveRequest.outputDir, "rotation-memoire.json").writeText(JSONObject().apply {
+                            put("montageCycle", usage.montage.number)
+                            put("montagesUsed", JSONArray(usage.montage.used))
+                            put("nextMontage", usage.nextMontage)
+                            put("musicCycle", usage.music.number)
+                            put("songsUsed", JSONArray(usage.music.used))
+                            put("songsUnreadable", JSONArray(usage.music.skipped))
+                            put("nextSong", usage.nextMusic)
+                        }.toString(2))
+                    }
+                }
             }
             if (legacyMusicReservationId != null) {
                 val globalCatalog = GlobalMusicCatalog.load(context, GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir))

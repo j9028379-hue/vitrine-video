@@ -494,6 +494,7 @@ object UniversalMontageAdapter {
         targetPackage: LoadedTemplatePackage,
         targetResponses: Map<String, String>,
         source: MontageProfile,
+        slotMap: AnswerSlotMap? = null,
         nativeCapabilities: Set<com.vitrinevideo.engine.capabilities.CapabilityId> = EngineCapabilities.supported
     ): AdaptedMontageProfile {
         val adapterId = "adapter_${ADAPTER_VERSION}_${source.sourcePlanHash.take(12)}_${targetTemplateId.hashCode().toUInt().toString(16)}"
@@ -556,7 +557,18 @@ object UniversalMontageAdapter {
         // cuts, speeds and transitions are kept exactly: only a real donor needs translation.
         val ownRecipe = source.recipePosition != null
         if (ownRecipe) omitted.clear()
-        if (!ownRecipe && source.sourcePlan.textOverlay == null) reasons += "donor montage has no text slot"
+        val answerKeys = targetForm.questions.map { it.key }.distinct()
+        if (!ownRecipe) {
+            val slots = source.sourcePlan.textOverlay?.windows
+            val refusal = when {
+                slots == null -> "donor montage has no text slot"
+                slotMap == null -> "no prepared text map for this pair"
+                targetPackage.renderPlan.let { it.width != source.sourcePlan.width || it.height != source.sourcePlan.height } ->
+                    "prepared text maps require the same canvas"
+                else -> slotMap.refusal(source.sourcePlanHash, answerKeys, slots.size, targetPackage.renderPlan.totalFrames)
+            }
+            if (refusal != null) reasons += refusal
+        }
         if (normalizationDiffers) omitted += "source_timeline_normalized_to_target_contract"
         val adaptedPlan = if (ownRecipe) source.sourcePlan.copy(
             // Same identity as the native slot, so template-specific voice handling still applies.
@@ -566,7 +578,7 @@ object UniversalMontageAdapter {
         ) else rebindPlanToTarget(
             sourcePlan = source.sourcePlan,
             targetPlan = targetPackage.renderPlan,
-            answerKeys = targetForm.questions.map { it.key }.distinct()
+            slotMap = slotMap.takeIf { reasons.isEmpty() }
         )
         val compatible = reasons.isEmpty()
         val effectiveFingerprint = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId)
@@ -608,7 +620,7 @@ object UniversalMontageAdapter {
     private fun rebindPlanToTarget(
         sourcePlan: RenderPlan,
         targetPlan: RenderPlan,
-        answerKeys: List<String>
+        slotMap: AnswerSlotMap?
     ): RenderPlan {
         // A donor with another scene cardinality is inspectable in the pair matrix, but can
         // never be scheduled. Four ordinal CameraX scenes are a hard boundary of the target.
@@ -723,12 +735,7 @@ object UniversalMontageAdapter {
             totalFrames = targetPlan.totalFrames,
             scenes = scenes,
             transitions = transitions,
-            textOverlay = sourcePlan.textOverlay?.let { montage ->
-                AnswerSlotDistributor.distribute(
-                    montage, targetPlan.textOverlay, answerKeys, targetTotal, targetScenes.last().startFrame,
-                    targetPlan.width, targetPlan.height, ::mapped
-                )
-            },
+            textOverlay = sourcePlan.textOverlay?.let { slotMap?.apply(it, targetPlan.textOverlay) },
             colorMode = targetPlan.colorMode,
             colorGrading = targetPlan.colorGrading,
             audioProfileId = targetPlan.audioProfileId,
@@ -744,6 +751,7 @@ object UniversalMontageAdapter {
 
 class TemplateMontageCompatibilityRegistry(
     private val profileRegistry: MontageProfileRegistry,
+    private val slotMaps: AnswerSlotMaps,
     private val requiredDistinctProfiles: Int = 12
 ) {
     val catalogueVersion: String get() = profileRegistry.catalogueVersion
@@ -798,7 +806,10 @@ class TemplateMontageCompatibilityRegistry(
         )
         for (source in candidateSources) {
             if (source.montageProfileId == nativeSource.montageProfileId) continue
-            val adapted = UniversalMontageAdapter.adapt(targetTemplateId, targetPackage, responses, source)
+            val adapted = UniversalMontageAdapter.adapt(
+                targetTemplateId, targetPackage, responses, source,
+                slotMaps.find(targetPackage.templateId, source.sourceStyleTemplateId)
+            )
             matrix += adapted.compatibilityReport
             if (adapted.compatibilityReport.compatible && valid.none { it.montageProfileId == adapted.montageProfileId }) {
                 valid += adapted

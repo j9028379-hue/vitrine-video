@@ -18,7 +18,9 @@ data class StoredRotationReservation(
     val rotationSlot: Int,
     val catalogueVersion: String,
     val alreadyCommitted: Boolean,
-    val verifiedResultSha256: String? = null
+    val verifiedResultSha256: String? = null,
+    /** Unreadable songs passed over before [selectedId]. */
+    val skippedIds: List<String> = emptyList()
 )
 
 interface RotationStateStore : AutoCloseable {
@@ -67,8 +69,14 @@ interface RotationStateStore : AutoCloseable {
     fun reassignMusic(
         reservation: StoredRotationReservation,
         trackKey: String,
-        rotationSlot: Int
-    ): StoredRotationReservation = reservation.copy(selectedId = trackKey, rotationSlot = rotationSlot)
+        rotationSlot: Int,
+        skippedKeys: List<String>
+    ): StoredRotationReservation = reservation.copy(
+        selectedId = trackKey, rotationSlot = rotationSlot, skippedIds = (reservation.skippedIds + skippedKeys).distinct()
+    )
+
+    /** Songs and montages already used by this template, and what comes next. */
+    fun usage(targetTemplateId: String, profileIds: List<String>, trackKeys: List<String>): RotationUsage? = null
 
     override fun close()
 }
@@ -185,6 +193,8 @@ class AndroidRotationStateStore(
         ensureDeliveryColumn(db)
         ensureReservationColumns(db, "vv_montage_rotation_reservation")
         ensureReservationColumns(db, "vv_music_rotation_reservation")
+        ensureCycleColumns(db, "vv_montage_rotation_state")
+        ensureCycleColumns(db, "vv_music_rotation_state")
     }
 
     private fun ensureReservationColumns(db: SQLiteDatabase, table: String) {
@@ -199,6 +209,52 @@ class AndroidRotationStateStore(
         if ("verified_at" !in columns) {
             db.execSQL("ALTER TABLE $table ADD COLUMN verified_at INTEGER")
         }
+        if ("skipped_keys" !in columns) {
+            db.execSQL("ALTER TABLE $table ADD COLUMN skipped_keys TEXT NOT NULL DEFAULT '[]'")
+        }
+    }
+
+    /** Explicit memory of the current lap: its number, what was used and what was passed over. */
+    private fun ensureCycleColumns(db: SQLiteDatabase, table: String) {
+        val columns = db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(1)) }
+        }
+        if ("cycle_number" !in columns) db.execSQL("ALTER TABLE $table ADD COLUMN cycle_number INTEGER NOT NULL DEFAULT 1")
+        if ("used_ids" !in columns) db.execSQL("ALTER TABLE $table ADD COLUMN used_ids TEXT NOT NULL DEFAULT '[]'")
+        if ("skipped_ids" !in columns) db.execSQL("ALTER TABLE $table ADD COLUMN skipped_ids TEXT NOT NULL DEFAULT '[]'")
+    }
+
+    private fun readCycle(db: SQLiteDatabase, table: String, target: String, items: List<String>): RotationCycle? =
+        db.rawQuery(
+            "SELECT cycle_number,used_ids,skipped_ids,committed_index FROM $table WHERE target_template_id=?",
+            arrayOf(target)
+        ).use { c ->
+            if (!c.moveToFirst()) return@use null
+            val stored = RotationCycle(c.getInt(0), ids(c.getString(1)), ids(c.getString(2)))
+            // Rows written before the explicit memory only knew the next position.
+            if (stored.used.isEmpty() && stored.skipped.isEmpty() && c.getInt(3) > 0) {
+                stored.copy(used = items.take(c.getInt(3).mod(items.size)))
+            } else stored
+        }
+
+    private fun writeCycle(db: SQLiteDatabase, table: String, target: String, cycle: RotationCycle, items: List<String>) =
+        db.execSQL(
+            "UPDATE $table SET cycle_number=?,used_ids=?,skipped_ids=?,committed_index=? WHERE target_template_id=?",
+            arrayOf<Any>(
+                cycle.number, JSONArray(cycle.used).toString(), JSONArray(cycle.skipped).toString(),
+                items.indexOf(cycle.next(items)), target
+            )
+        )
+
+    private fun ids(json: String?): List<String> =
+        JSONArray(json ?: "[]").let { array -> (0 until array.length()).map { array.getString(it) } }
+
+    @Synchronized
+    override fun usage(targetTemplateId: String, profileIds: List<String>, trackKeys: List<String>): RotationUsage? {
+        val db = readableDatabase
+        val montage = readCycle(db, "vv_montage_rotation_state", targetTemplateId, profileIds) ?: return null
+        val music = readCycle(db, "vv_music_rotation_state", targetTemplateId, trackKeys) ?: return null
+        return RotationUsage(montage, montage.next(profileIds), music, music.next(trackKeys))
     }
 
     private fun ensureDeliveryColumn(db: SQLiteDatabase) {
@@ -423,15 +479,19 @@ class AndroidRotationStateStore(
                 musicRow.verifiedResultSha256.equals(resultSha256, ignoreCase = true)) {
                 "PostRenderVerifier PASS non enregistré durablement avant le commit de rotation"
             }
-            val montageNext = (profileIds.indexOf(montageRow.selectedId) + 1).mod(profileIds.size)
-            val musicNext = (trackKeys.indexOf(musicRow.selectedId) + 1).mod(trackKeys.size)
+            val montageCycle = (readCycle(db, "vv_montage_rotation_state", targetTemplateId, profileIds) ?: RotationCycle())
+                .afterVerifiedVideo(profileIds, montageRow.selectedId)
+            val musicCycle = (readCycle(db, "vv_music_rotation_state", targetTemplateId, trackKeys) ?: RotationCycle())
+                .afterVerifiedVideo(trackKeys, musicRow.selectedId, musicRow.skippedIds)
+            writeCycle(db, "vv_montage_rotation_state", targetTemplateId, montageCycle, profileIds)
+            writeCycle(db, "vv_music_rotation_state", targetTemplateId, musicCycle, trackKeys)
             db.execSQL(
-                "UPDATE vv_montage_rotation_state SET committed_index=?,last_committed_creation_id=?,last_committed_profile_id=? WHERE target_template_id=?",
-                arrayOf(montageNext, creationId, montageRow.selectedId, targetTemplateId)
+                "UPDATE vv_montage_rotation_state SET last_committed_creation_id=?,last_committed_profile_id=? WHERE target_template_id=?",
+                arrayOf(creationId, montageRow.selectedId, targetTemplateId)
             )
             db.execSQL(
-                "UPDATE vv_music_rotation_state SET committed_index=?,last_committed_creation_id=?,last_committed_track_key=? WHERE target_template_id=?",
-                arrayOf(musicNext, creationId, musicRow.selectedId, targetTemplateId)
+                "UPDATE vv_music_rotation_state SET last_committed_creation_id=?,last_committed_track_key=? WHERE target_template_id=?",
+                arrayOf(creationId, musicRow.selectedId, targetTemplateId)
             )
             db.execSQL(
                 "INSERT INTO vv_rotation_delivery(target_template_id,creation_id,rotation_reservation_id,montage_reservation_id,music_reservation_id,montage_profile_id,music_track_key,four_validated_take_ids,result_sha256,committed_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -474,12 +534,16 @@ class AndroidRotationStateStore(
     override fun reassignMusic(
         reservation: StoredRotationReservation,
         trackKey: String,
-        rotationSlot: Int
+        rotationSlot: Int,
+        skippedKeys: List<String>
     ): StoredRotationReservation {
         // A committed delivery is history: its stored song is never rewritten.
         if (reservation.alreadyCommitted) return reservation
+        // Kept with the reservation: a retry after a crash still knows which songs are unreadable.
+        val skipped = (reservation.skippedIds + skippedKeys).distinct()
         val values = android.content.ContentValues().apply {
             put("track_key", trackKey)
+            put("skipped_keys", JSONArray(skipped).toString())
             put("rotation_slot", rotationSlot)
         }
         val updated = writableDatabase.update(
@@ -489,7 +553,7 @@ class AndroidRotationStateStore(
             arrayOf(reservation.reservationId, reservation.targetTemplateId, reservation.creationId, ownerToken)
         )
         check(updated == 1) { "Réservation musicale absente: ${reservation.reservationId}" }
-        return reservation.copy(selectedId = trackKey, rotationSlot = rotationSlot)
+        return reservation.copy(selectedId = trackKey, rotationSlot = rotationSlot, skippedIds = skipped)
     }
 
     fun releaseMontage(reservation: StoredRotationReservation) {
@@ -536,8 +600,10 @@ class AndroidRotationStateStore(
         val oldFingerprint = row[1]
         val oldIndex = row[2].toInt()
         if (oldFingerprint == fingerprint) return oldIndex
-        val oldLast = row[3]
-        val migratedIndex = candidates.indexOf(oldLast).takeIf { it >= 0 } ?: oldIndex.mod(candidates.size)
+        // The list changed: what was already used stays used, and the last item is not replayed.
+        val cycle = (readCycle(db, table, target, candidates) ?: RotationCycle()).onNewList(candidates)
+        val migratedIndex = candidates.indexOf(cycle.next(candidates))
+        writeCycle(db, table, target, cycle, candidates)
         if (kind == "montage") db.execSQL(
             "UPDATE $table SET catalogue_version=?,compatibility_fingerprint=?,committed_index=? WHERE target_template_id=?",
             arrayOf(version, fingerprint, migratedIndex, target)
@@ -557,7 +623,7 @@ class AndroidRotationStateStore(
         kind: String
     ): StoredRotationReservation? {
         val selectedColumn = if (kind == "montage") "profile_id" else "track_key"
-        val query = "SELECT reservation_id,$selectedColumn,rotation_slot,catalogue_version,owner,verified_result_sha256 FROM $table WHERE target_template_id=? AND creation_id=? LIMIT 1"
+        val query = "SELECT reservation_id,$selectedColumn,rotation_slot,catalogue_version,owner,verified_result_sha256,skipped_keys FROM $table WHERE target_template_id=? AND creation_id=? LIMIT 1"
         var owner: String? = null
         val pending = db.rawQuery(query, arrayOf(target, creation)).use { c ->
             if (!c.moveToFirst()) null else {
@@ -566,7 +632,7 @@ class AndroidRotationStateStore(
                     reservationId = c.getString(0), targetTemplateId = target, creationId = creation,
                     requestId = requestId, selectedId = c.getString(1), rotationSlot = c.getInt(2),
                     catalogueVersion = c.getString(3), alreadyCommitted = false,
-                    verifiedResultSha256 = c.getString(5)
+                    verifiedResultSha256 = c.getString(5), skippedIds = ids(c.getString(6))
                 )
             }
         } ?: return null
@@ -619,14 +685,14 @@ class AndroidRotationStateStore(
     ): StoredRotationReservation {
         val col = if (table.contains("montage")) "profile_id" else "track_key"
         return db.rawQuery(
-            "SELECT reservation_id,request_id,$col,rotation_slot,catalogue_version,owner,verified_result_sha256 FROM $table WHERE reservation_id=? AND target_template_id=? AND creation_id=? LIMIT 1",
+            "SELECT reservation_id,request_id,$col,rotation_slot,catalogue_version,owner,verified_result_sha256,skipped_keys FROM $table WHERE reservation_id=? AND target_template_id=? AND creation_id=? LIMIT 1",
             arrayOf(reservationId, target, creation)
         ).use { c ->
             require(c.moveToFirst()) { "Réservation de rotation absente: $reservationId" }
             require(c.getString(5) == ownerToken) { "La réservation $reservationId appartient à un autre processus" }
             StoredRotationReservation(
                 c.getString(0), target, creation, c.getString(1), c.getString(2), c.getInt(3), c.getString(4), false,
-                c.getString(6)
+                c.getString(6), ids(c.getString(7))
             )
         }
     }

@@ -24,6 +24,14 @@ object TextFieldResolver {
         window: TextWindowSpec,
         spec: TextOverlaySpec,
         responses: Map<String, String>
+    ): String = resolveText(window, spec, responses).let {
+        if (window.applyCaseMode && spec.caseMode.equals("majuscules", ignoreCase = true)) it.uppercase(Locale.ROOT) else it
+    }
+
+    private fun resolveText(
+        window: TextWindowSpec,
+        spec: TextOverlaySpec,
+        responses: Map<String, String>
     ): String {
         window.editorialVariants[responses["__editorial_variant"]?.uppercase(Locale.ROOT) ?: "A"]?.let { return it }
         if (window.whiteTextTemplate != null || window.accentTextTemplate != null) {

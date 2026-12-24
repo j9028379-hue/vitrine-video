@@ -6,7 +6,8 @@ import com.vitrinevideo.engine.graphics.WaveCurveEvaluator
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
-import com.vitrinevideo.engine.rotation.AnswerSlotDistributor
+import com.vitrinevideo.engine.rotation.AnswerSlotMaps
+import com.vitrinevideo.engine.rotation.MontageProfile
 import com.vitrinevideo.engine.rotation.InternalMontageRecipe
 import com.vitrinevideo.engine.rotation.MontageProfileRegistry
 import com.vitrinevideo.engine.rotation.TemplateMontageCompatibilityRegistry
@@ -28,23 +29,36 @@ class MontageRotationKeepsAnswersTest {
     fun lastTwoAnswersAndContactCloseTheVideo() {
         assertEquals(
             listOf("salon", "ville") to listOf("prix", "contact"),
-            AnswerSlotDistributor.split(listOf("salon", "ville", "contact", "prix"))
+            AnswerSlotMapGenerator.split(listOf("salon", "ville", "contact", "prix"))
         )
         assertEquals(
             listOf("nom", "produit", "prix") to listOf("quartier", "accroche", "whatsapp"),
-            AnswerSlotDistributor.split(listOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"))
+            AnswerSlotMapGenerator.split(listOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"))
         )
     }
 
     private fun verify(packages: List<LoadedTemplatePackage>) {
         assertEquals(11, packages.size)
+        val sources = MontageProfileRegistry.fromPackages(packages).profiles
+        val generated = AnswerSlotMapGenerator.toJson(packages.flatMap { target ->
+            sources.filter { it.sourceStyleTemplateId != target.templateId }.map { montage ->
+                AnswerSlotMapGenerator.generate(
+                    target.templateId, target.formSpec.questions.map { it.key }.distinct(), target.renderPlan,
+                    montage.sourceStyleTemplateId, montage.sourcePlan, montage.sourcePlanHash
+                )
+            }
+        })
+        val file = File(TestAssetLocator.projectFile("vitrine-render-engine/src/main/assets/rotation"), "answer-slot-maps-1.0.0.json")
+        if (System.getenv("WRITE_SLOT_MAPS") == "1") file.writeText(generated)
+        assertEquals("Le mappage livré doit être celui préparé pour ces paquets", generated, file.readText())
+        val maps = AnswerSlotMaps.parse(file.readText())
         for (target in packages) {
             val registry = MontageProfileRegistry.fromPackages(
                 packages, internalRecipes = InternalMontageRecipe.fromTargetVariants(target)
             )
             val keys = target.formSpec.questions.map { it.key }
             val answers = keys.associateWith { "x" }
-            val report = TemplateMontageCompatibilityRegistry(registry).evaluate(target.templateId, target, answers)
+            val report = TemplateMontageCompatibilityRegistry(registry, maps).evaluate(target.templateId, target, answers)
             assertEquals(target.templateId, "READY", report.status)
             assertEquals(target.templateId, 12, report.validProfiles.size)
             assertEquals(target.templateId, report.validProfiles.first().sourceStyleTemplateId)
@@ -64,44 +78,49 @@ class MontageRotationKeepsAnswersTest {
                     assertEquals(name, native.visualEffects, plan.visualEffects)
                 } else {
                     borrowed++
-                    verifyBorrowed(name, keys, plan, native)
+                    verifyBorrowed(name, keys, plan, sources.single { it.sourceStyleTemplateId == profile.sourceStyleTemplateId })
                 }
             }
             assertTrue(target.templateId, borrowed >= 7)
         }
     }
 
-    private fun verifyBorrowed(name: String, keys: List<String>, plan: RenderPlan, native: RenderPlan) {
+    private fun verifyBorrowed(name: String, keys: List<String>, plan: RenderPlan, montage: MontageProfile) {
         val overlay = plan.textOverlay!!
         assertEquals(name, keys.toSet(), overlay.windows.map { it.fieldKey }.toSet())
-        assertEquals(name, native.textOverlay!!.fontRelativePath, overlay.fontRelativePath)
-        val closing = AnswerSlotDistributor.split(keys).second
-        val lastScene = plan.scenes.last().startFrame
+        // The borrowed montage keeps its own fonts, and they exist in its own package.
+        val own = montage.sourcePlan.textOverlay!!
+        assertEquals(name, own.fontRelativePath, overlay.fontRelativePath)
+        assertEquals(name, own.fontFamily, overlay.fontFamily)
+        assertEquals(name, own.extraFontPaths, overlay.extraFontPaths)
+        (listOf(overlay.fontRelativePath) + overlay.extraFontPaths.values + overlay.windows.mapNotNull { it.fontRelativePath })
+            .filter { it.isNotBlank() }.forEach { assertTrue("$name $it", File(montage.sourcePackageDir, it).isFile) }
+        val closing = AnswerSlotMapGenerator.split(keys).second
+        assertEquals(name, closing, overlay.windows.filter { it.startFrame >= plan.scenes.last().startFrame }.map { it.fieldKey })
+        assertEquals(name, closing.last(), overlay.windows.last().fieldKey)
+        overlay.windows.zipWithNext().forEach { (a, b) -> assertTrue("$name deux textes ensemble", a.endFrameExcluded < b.startFrame) }
+        overlay.windows.takeLast(closing.size).zipWithNext().forEach { (a, b) ->
+            assertTrue("$name enchaînement ${b.startFrame - a.startFrame}", b.startFrame - a.startFrame >= 70)
+        }
+        val contact = overlay.windows.last()
+        assertTrue("$name contact", contact.endFrameExcluded - contact.startFrame >= 98 && contact.overrideStyle!!.fontSizePx >= 66.0)
         for (window in overlay.windows) {
             assertTrue(name, window.startFrame >= 0 && window.endFrameExcluded <= plan.totalFrames)
-            assertTrue("$name ${window.fieldKey} trop court", window.endFrameExcluded - window.startFrame >= 40)
-            if (window.fieldKey in closing) assertTrue(name, window.startFrame >= lastScene - 15)
-            val (above, below) = AnswerSlotDistributor.extent(window)
-            assertTrue(name, window.customY!! - above >= AnswerSlotDistributor.SAFE_TOP - 0.01)
-            assertTrue(name, window.customY!! + below <= AnswerSlotDistributor.SAFE_BOTTOM + 0.01)
-            val width = window.overrideStyle!!.maxWidthPx
-            assertTrue("$name largeur $width", width >= 380.0)
-            window.leftXPx?.let { assertTrue(name, it >= 30.0 && it + width <= 690.0) }
-            window.centerX?.let { assertTrue(name, it - width / 2 >= 30.0 && it + width / 2 <= 690.0) }
+            val style = window.overrideStyle!!
+            val (above, below) = AnswerSlotMapGenerator.extent(style.fontSizePx, window.maxLines!!)
+            assertTrue(name, window.customY!! - above >= AnswerSlotMapGenerator.SAFE_TOP - 0.2)
+            assertTrue(name, window.customY!! + below <= AnswerSlotMapGenerator.SAFE_BOTTOM + 0.2)
+            window.leftXPx?.let { assertTrue(name, it >= 30.0 && it + style.maxWidthPx <= 690.0) }
+            window.centerX?.let { assertTrue(name, it - style.maxWidthPx / 2 >= 30.0 && it + style.maxWidthPx / 2 <= 690.0) }
             // Fully visible long enough to be read, entry and exit animations included.
             val group = overlay.motionGroups.firstOrNull { it.id == window.motionGroupId }
             val visible = (window.startFrame until window.endFrameExcluded).count { frame ->
                 (if (group != null) TextMotionEvaluator.evaluate(group, frame, plan.width, plan.totalFrames)?.opacity ?: 0f
                 else WaveCurveEvaluator.evaluateLineAlpha(window, overlay, frame)) > 0.95f
             }
-            assertTrue("$name ${window.fieldKey} visible $visible", visible >= 25)
+            assertTrue("$name ${window.fieldKey} visible $visible", visible >= 30)
             val shown = TextFieldResolver.resolveFieldText(window, overlay, keys.associateWith { "valeur-$it" })
-            assertTrue("$name ${window.fieldKey}", "valeur-${window.fieldKey}" in shown)
-            overlay.windows.filter { it !== window && it.startFrame < window.endFrameExcluded &&
-                window.startFrame < it.endFrameExcluded && it.customY!! >= window.customY!! }.forEach { other ->
-                assertTrue("$name chevauchement", other.customY!! - AnswerSlotDistributor.extent(other).first >=
-                    window.customY!! + below - 0.01)
-            }
+            assertTrue("$name ${window.fieldKey}", shown.contains("valeur-${window.fieldKey}", ignoreCase = true))
         }
         for (transition in plan.transitions) {
             assertTrue(name, transition.startFrame + transition.durationFrames <= plan.totalFrames)

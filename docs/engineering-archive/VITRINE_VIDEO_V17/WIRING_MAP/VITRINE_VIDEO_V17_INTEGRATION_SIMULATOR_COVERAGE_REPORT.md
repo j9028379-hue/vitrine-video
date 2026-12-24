@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44408175 octets, utilisable hors ligne.
-- SHA-256 : `29adbd8007715695404986584014a10de18adaad7cfcd8f08a8e31b0620a1a39`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44955106 octets, utilisable hors ligne.
+- SHA-256 : `37fab4c4e2be3531bec91ea76c06cfe2e3b7358999b9a0f914bf560779794840`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -167,3 +167,11 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - La prise et la voix sont lues au même rythme que dans le montage original.
 - « Écoute l'audio » seulement après la scène 1 ; « ÉCOUTER LES CONSIGNES » orange plein ; message orange de montage ; écran allumé pendant le rendu seulement.
 - Contrôles sur les plans, sans MP4. Ni compilation Gradle, ni téléphone.
+
+## Contrat 1.15.0
+
+- Un montage emprunté garde sa structure et ses propres polices. 110 couples modèle + montage ont un placement préparé à l'avance ; sans placement valide, le montage n'est pas utilisé.
+- Un seul texte à la fois. Dernières réponses, puis contact, avec au moins deux secondes entre chaque. Ceci remplace les règles 1.14.0 sur les textes.
+- Mémoire par modèle : titres et montages utilisés, titres illisibles, numéro de tour, retour à 1.
+- « Scène N / 4 » est de nouveau affiché avant le tournage.
+- Non prouvé : compilation Gradle, rendu Media3, téléphone.

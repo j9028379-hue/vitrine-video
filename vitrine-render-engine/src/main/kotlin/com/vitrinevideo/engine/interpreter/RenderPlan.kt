@@ -314,7 +314,9 @@ data class TextWindowSpec(
     val editorialVariants: Map<String, String> = emptyMap(),
     /** Optional per-variant source beats; they never alter capture durations. */
     val variantStartFrames: Map<String, Int> = emptyMap(),
-    val variantEndFrames: Map<String, Int> = emptyMap()
+    val variantEndFrames: Map<String, Int> = emptyMap(),
+    /** Applies the montage's own letter case to a plain answer placed by a prepared text map. */
+    val applyCaseMode: Boolean = false
 )
 
 data class ColorGradingSpec(
