@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45161794 octets, utilisable hors ligne.
-- SHA-256 : `22f3e4ae8eb0895cc28511b52d0ec94ecac2d0759638d6c79cf6494125a5b105`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45205626 octets, utilisable hors ligne.
+- SHA-256 : `7680d76afdb4d5ac970da03a437bd48e5b8920e25c4e2ea502439b4a295a2688`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `1ab5071e8dc06e5c86da9f17e213ec06e38e1ef4db040bfd3ae4c7520218a860`
+- Pont unique, maquette et produit, SHA-256 : `2bd69096275016d518b9a60a2da54bb685be21ca01795de501a1b92b102dd50b`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -330,3 +330,11 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 - **Restauration T1** : nom du début agrandi de 12 à 56 px (34 px au moins si le nom est long), même place, même durée de 2 secondes.
 - **Inchangés, décision du fondateur** : textes du début et du milieu des autres modèles ; « Quitter » garde les réponses.
 - Preuves sur ordinateur : moteur 157 OK, 1 test SQLite non exécutable ici ; application 104 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**
+
+## Support client dans le simulateur (24 décembre 2026)
+
+- Écran des secteurs rejoué avec le bouton « Aide » validé : `parcours/support.js` et `support.css` de la maquette, sans copie redessinée. Captures française et anglaise refaites.
+- « L'application en vrai » : choix **Connexion** (avec Internet, sans Internet, aucun lien reçu de Cloudflare) et accès direct « Secteurs et support ».
+- WhatsApp est simulé : aucun numéro, aucun lien ouvert, rien n'est envoyé.
+- Sans Internet, « Enregistrer » et « Partager » ouvrent l'écran de connexion prévu, sans crédit utilisé, comme dans l'application.
+- Le bouton n'a pas de ligne dans le CSV : les 156 contrôles historiques ne changent pas.
