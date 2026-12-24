@@ -1,6 +1,7 @@
 package com.vitrinevideo.app.foundation
 
 import com.vitrinevideo.app.foundation.cloud.CloudContract
+import com.vitrinevideo.app.foundation.events.EventCatalogue
 import com.vitrinevideo.app.foundation.events.LocalEventLog
 import com.vitrinevideo.app.foundation.identity.LocalIdentity
 import com.vitrinevideo.app.foundation.output.AuthorizationResult
@@ -34,14 +35,14 @@ class OutputGateAndContractTest {
     private val video = "66666666-6666-4666-8666-666666666666"
     private val log = LocalEventLog(Files.createTempDirectory("gate-").toFile(), { identity }, "1.0.0")
     private val contract = listOf(File("docs"), File("../docs")).first { it.isDirectory }
-        .resolve("engineering/server-contract-1.0.0.json").let { JSONObject(it.readText()) }
+        .resolve("engineering/server-contract-1.1.0.json").let { JSONObject(it.readText()) }
     private val asked = mutableListOf<OutputRequest>()
     private var online = true
     private var elapsed = 0L
 
     private fun decision(request: OutputRequest, action: RemoteAction = RemoteAction.PROCEED, screen: RemoteScreen? = null) =
-        AuthorizationResult.Decided(RemoteDecision("decision-${asked.size}", request.operationId, request.videoId, request.output,
-            action, screen, null, 60_000L, null))
+        AuthorizationResult.Decided(RemoteDecision(request.operationId, request.videoId, request.output, action,
+            if (action == RemoteAction.PROCEED) "transaction-${asked.size}" else null, screen, null, 60_000L, null))
     private fun gate(answer: (OutputRequest) -> AuthorizationResult) =
         OutputGate({ online }, OutputAuthorizer { asked += it; answer(it) }, log) { elapsed }
     private fun types() = log.all().map { it.event.type }
@@ -118,7 +119,9 @@ class OutputGateAndContractTest {
     fun documentedAnswersAreUnderstood() {
         val allowed = (CloudContract.parseDecision(example("allowed").toString()) as AuthorizationResult.Decided).decision
         assertEquals(RemoteAction.PROCEED, allowed.action)
-        assertEquals(2, allowed.rights?.creditsRemaining)
+        assertEquals(3, allowed.rights?.creditsRemaining)
+        assertEquals(1, allowed.rights?.creditsReserved)
+        assertNotNull(allowed.transactionId)
         assertEquals(RemoteScreen.SUBSCRIPTION,
             (CloudContract.parseDecision(example("no_rights").toString()) as AuthorizationResult.Decided).decision.screen)
         assertEquals(RemoteScreen.PASS_ENDED,
@@ -141,7 +144,8 @@ class OutputGateAndContractTest {
         refused { put("valid_for_ms", 0) }
         refused { put("valid_for_ms", CloudContract.MAX_DECISION_MS + 1) }
         refused { put("contract", "9.0") }
-        refused { remove("decision_id") }
+        refused { remove("transaction_id") }
+        refused { put("action", "retry_later") }
         assertTrue(CloudContract.parseDecision("<html>error</html>") is AuthorizationResult.NoAnswer)
     }
 
@@ -167,6 +171,16 @@ class OutputGateAndContractTest {
         assertEquals(register.getJSONObject("request").fields(), CloudContract.registrationRequest(identity, "1.0.0").fields())
         assertNotNull(CloudContract.parseRegistration(register.getJSONObject("response").toString(), identity))
         assertNull(CloudContract.parseRegistration(register.getJSONObject("response").toString(), identity.copy(installationId = video)))
+        val rights = endpoints.getJSONObject("read_rights")
+        assertEquals(CloudContract.RIGHTS_PATH, rights.getString("path"))
+        assertEquals(3, CloudContract.parseRights(rights.getJSONObject("response").toString())?.creditsRemaining)
+        val catalogue = contract.getJSONObject("events")
+        assertEquals(EventCatalogue.all.map { it.type }.toSet(), catalogue.fields())
+        EventCatalogue.all.forEach { known ->
+            val row = catalogue.getJSONObject(known.type)
+            assertEquals(known.syncable, row.getBoolean("sent"))
+            assertEquals(known.attributes, row.getJSONArray("attributes").texts().toSet())
+        }
         val local = log.record("test.pass_expired")
         assertTrue(runCatching { CloudContract.eventsRequest(identity, SyncBatch("batch-0001", listOf(local))) }.isFailure)
     }

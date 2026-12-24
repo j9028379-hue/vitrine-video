@@ -36,10 +36,10 @@ object EventCatalogue {
         // Future server mode only: written by OutputGate, which no screen calls yet.
         EventDefinition("output.authorization_requested", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id")),
         EventDefinition("output.authorization_failed", EventCategory.REMOTE_ATTEMPT, attributes = setOf("reason", "output", "video_id")),
-        EventDefinition("output.authorized", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "decision_id")),
-        EventDefinition("output.refused", EventCategory.REMOTE_ATTEMPT, attributes = setOf("reason", "output", "video_id", "decision_id")),
-        EventDefinition("output.completed", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "decision_id")),
-        EventDefinition("output.not_completed", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "decision_id")),
+        EventDefinition("output.authorized", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "transaction_id")),
+        EventDefinition("output.refused", EventCategory.REMOTE_ATTEMPT, attributes = setOf("reason", "output", "video_id")),
+        EventDefinition("output.completed", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "transaction_id")),
+        EventDefinition("output.not_completed", EventCategory.REMOTE_ATTEMPT, attributes = setOf("output", "video_id", "transaction_id")),
         // Simulated credits and Passes: fictitious, so they stay on the phone.
         EventDefinition("test.pass_activated", EventCategory.RIGHTS, syncable = false, attributes = setOf("pass")),
         EventDefinition("test.pass_expired", EventCategory.RIGHTS, syncable = false),
@@ -51,7 +51,7 @@ object EventCatalogue {
     private val attributePatterns: Map<String, Regex> = mapOf(
         "creation_id" to uuid,
         "video_id" to uuid,
-        "decision_id" to Regex("[A-Za-z0-9_-]{8,80}"),
+        "transaction_id" to Regex("[A-Za-z0-9_-]{8,80}"),
         "template_id" to Regex("[A-Z][A-Z0-9._-]{1,47}"),
         "scene" to Regex("[1-4]"),
         "output" to Regex("save|share"),

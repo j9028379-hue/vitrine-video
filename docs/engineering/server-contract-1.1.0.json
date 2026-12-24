@@ -1,0 +1,381 @@
+{
+  "document_id": "VITRINE_VIDEO_SERVER_CONTRACT",
+  "contract": "1.1",
+  "status": "SERVER_WRITTEN_AND_TESTED_LOCALLY_NOT_DEPLOYED",
+  "warning": "No endpoint below is online and the app does not call any of them. Code: vitrine-server/rights-worker. The older vitrine-server/cloudflare-worker uses other paths (/v1) and must not be used for rights.",
+  "transport": {
+    "format": "HTTPS + JSON UTF-8",
+    "authentication": "Authorization: Bearer <installation secret> on every call. The phone creates the secret (32 random bytes, base64url) and keeps it in the Android Keystore; the server keeps only its SHA-256.",
+    "rule": "installation_id and local_user_id are labels, never proof of identity"
+  },
+  "identifiers": {
+    "installation_id": "UUID created by the phone on first launch; one per installation",
+    "local_user_id": "UUID created by the phone; local profile; null on events recorded before this version",
+    "user_id": "official identifier, created or confirmed by the server only",
+    "event_id": "UUID; same value and same content on every resend",
+    "operation_id": "one Save or Share request; reused when the reply was lost",
+    "video_id": "stable identifier of one finished video; one video is charged once",
+    "batch_id": "one network send; a resend has a new batch_id",
+    "transaction_id": "reservation created by the server for one operation_id; sent back with the outcome"
+  },
+  "endpoints": {
+    "register_installation": {
+      "method": "POST",
+      "path": "/v2/installations",
+      "request": {
+        "contract": "1.1",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "app_version": "1.0.0"
+      },
+      "response": {
+        "contract": "1.1",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "user_id": "user_00000001"
+      },
+      "server_rules": [
+        "Same installation_id and same secret: same user_id, nothing granted again.",
+        "Same installation_id with another secret: 409 already_registered.",
+        "A new installation is a new user_id. No credit, Pass or subscription is ever recovered from an older installation.",
+        "Welcome credits are granted once per installation (WELCOME_CREDITS)."
+      ],
+      "refusals": {
+        "401": "unauthorized",
+        "403": "installation_blocked",
+        "409": "already_registered"
+      }
+    },
+    "send_events": {
+      "method": "POST",
+      "path": "/v2/events/batch",
+      "request": {
+        "contract": "1.1",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "batch_id": "33333333-3333-4333-8333-333333333333",
+        "events": [
+          {
+            "event_id": "44444444-4444-4444-8444-444444444444",
+            "event_type": "app.opened",
+            "category": "journey",
+            "sequence": 1,
+            "occurred_at_ms": 1798000000000,
+            "installation_id": "11111111-1111-4111-8111-111111111111",
+            "local_user_id": "22222222-2222-4222-8222-222222222222",
+            "app_version": "1.0.0",
+            "rights_source": "local_test",
+            "operation_id": null,
+            "attributes": {}
+          }
+        ]
+      },
+      "response": {
+        "contract": "1.1",
+        "batch_id": "33333333-3333-4333-8333-333333333333",
+        "receipts": [
+          {
+            "event_id": "44444444-4444-4444-8444-444444444444",
+            "status": "processed",
+            "receipt_id": "receipt_00000001"
+          }
+        ]
+      },
+      "receipt_status": {
+        "processed": "done now; the phone marks the event synced",
+        "duplicate": "already done earlier; the phone marks it synced",
+        "received": "not done yet; the phone sends it again",
+        "rejected": "final refusal; kept on the phone, not sent again"
+      },
+      "server_rules": [
+        "events.event_id is a primary key; the event and its effect are written in one D1 batch.",
+        "A known event_id with the same content returns duplicate and the first receipt_id.",
+        "A known event_id with other content returns rejected / event_conflict.",
+        "installation_id must be the one that owns the secret; local_user_id must match or be null.",
+        "rights_source=local_test never changes a credit, a Pass or a payment.",
+        "output.completed: the reserved right is consumed, once per video.",
+        "output.not_completed: the reserved right is released.",
+        "The first outcome of a transaction wins; a second one changes nothing.",
+        "Late output.completed after expiry: consumed once only if the right is still free and the video not already paid; never negative, never taken from another reservation.",
+        "Unknown transaction, or one from another installation: rejected / unknown_transaction."
+      ]
+    },
+    "authorize_output": {
+      "method": "POST",
+      "path": "/v2/outputs/authorize",
+      "request": {
+        "contract": "1.1",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "operation_id": "55555555-5555-4555-8555-555555555555",
+        "video_id": "66666666-6666-4666-8666-666666666666",
+        "output": "save"
+      },
+      "responses": {
+        "allowed": {
+          "contract": "1.1",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "proceed",
+          "screen": null,
+          "reason": null,
+          "valid_for_ms": 120000,
+          "rights": {
+            "credits_remaining": 3,
+            "credits_reserved": 1,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          },
+          "transaction_id": "77777777-7777-4777-8777-777777777777"
+        },
+        "no_rights": {
+          "contract": "1.1",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "show_screen",
+          "screen": "subscription",
+          "reason": "no_credit",
+          "valid_for_ms": 120000,
+          "rights": {
+            "credits_remaining": 0,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          },
+          "transaction_id": null
+        },
+        "pass_ended": {
+          "contract": "1.1",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "show_screen",
+          "screen": "pass_ended",
+          "reason": "pass_expired",
+          "valid_for_ms": 120000,
+          "transaction_id": null,
+          "rights": {
+            "credits_remaining": 0,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          }
+        },
+        "later": {
+          "contract": "1.1",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "retry_later",
+          "screen": null,
+          "reason": "operation_finished",
+          "valid_for_ms": 120000,
+          "transaction_id": null,
+          "rights": {
+            "credits_remaining": 3,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          }
+        }
+      },
+      "known_actions": [
+        "proceed",
+        "show_screen",
+        "retry_later"
+      ],
+      "known_screens": [
+        "subscription",
+        "pass_ended"
+      ],
+      "max_valid_for_ms": 300000,
+      "server_rules": [
+        "Order of use: video already paid (free), video already reserved (same right), Pass, then credit.",
+        "One SQL statement checks and reserves: two simultaneous requests cannot take the same last credit.",
+        "UNIQUE(user_id, operation_id): the same operation keeps the same transaction_id and one reservation.",
+        "Saving and sharing one video uses one right.",
+        "A reservation past its delay stops counting at that instant: the credit is free again without a scheduled job.",
+        "A refusal is not stored: after a purchase, the same operation can be accepted."
+      ],
+      "reservation_ms": 1800000
+    },
+    "read_rights": {
+      "method": "GET",
+      "path": "/v2/rights",
+      "response": {
+        "contract": "1.1",
+        "rights": {
+          "credits_remaining": 3,
+          "credits_reserved": 1,
+          "pass": null,
+          "pass_expires_at_ms": null,
+          "pass_videos_remaining": null
+        }
+      }
+    }
+  },
+  "open_decisions": [
+    "Reinstalling gives a new installation, so it would also give the welcome credits again: keep, reduce or remove them.",
+    "How long events stay on the phone and on the server.",
+    "Payment provider and its verified webhook: no route grants a Pass today."
+  ],
+  "events": {
+    "app.opened": {
+      "sent": true,
+      "attributes": []
+    },
+    "template.selected": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "scene.accepted": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id",
+        "scene"
+      ]
+    },
+    "creation.quit": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "creation.restarted": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "render.requested": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "video.rendered": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "render.failed": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "video.save_requested": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.saved": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.share_requested": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.share_target_selected": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.accepted": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.operation_failed": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.blocked": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorization_requested": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorization_failed": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorized": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "output.refused": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.completed": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "output.not_completed": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "test.pass_activated": {
+      "sent": false,
+      "attributes": [
+        "pass"
+      ]
+    },
+    "test.pass_expired": {
+      "sent": false,
+      "attributes": []
+    },
+    "test.gift_credits_reset": {
+      "sent": false,
+      "attributes": []
+    }
+  },
+  "decided": {
+    "interrupted_operation": "Server reservation of 30 minutes, then the credit is released automatically (founder decision 2026-12-23).",
+    "lost_phone": "No recovery of credits or subscriptions: no Gmail, password, phone number, SMS or recovery code (founder decision 2026-12-23).",
+    "local_functions": "Creation, filming, editing and preview never depend on Cloudflare."
+  }
+}

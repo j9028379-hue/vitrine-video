@@ -17,29 +17,31 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Messages agreed with the future Cloudflare server (docs/engineering/server-contract-1.0.0.json).
+ * Messages agreed with the future Cloudflare server (docs/engineering/server-contract-1.1.0.json).
  * These paths do not exist yet and nothing here opens a connection.
  */
 object CloudContract {
-    const val VERSION = "1.0"
+    const val VERSION = "1.1"
     const val REGISTER_PATH = "/v2/installations"
     const val EVENTS_PATH = "/v2/events/batch"
+    const val RIGHTS_PATH = "/v2/rights"
     const val AUTHORIZE_PATH = "/v2/outputs/authorize"
     const val MAX_DECISION_MS = 5L * 60L * 1000L
 
     private val ID = Regex("[A-Za-z0-9_-]{8,80}")
     private val CODE = Regex("[a-z][a-z_]{1,39}")
 
-    data class Registration(val userId: String, val installationToken: String)
-
     fun registrationRequest(identity: LocalIdentity, appVersion: String): JSONObject = envelope(identity)
         .put("app_version", appVersion)
 
-    /** The token proves the installation. It must be kept in the Android Keystore, never in the journal. */
-    fun parseRegistration(raw: String, identity: LocalIdentity): Registration? = runCatching {
+    /**
+     * Official user_id. The reply holds no secret: the phone creates its own (32 random bytes), keeps it in the
+     * Android Keystore and sends it as "Authorization: Bearer", so a lost reply can simply be asked again.
+     */
+    fun parseRegistration(raw: String, identity: LocalIdentity): String? = runCatching {
         val json = answer(raw)
         require(json.getString("installation_id") == identity.installationId)
-        Registration(id(json, "user_id"), json.getString("installation_token").also { require(it.length in 32..2048) })
+        id(json, "user_id")
     }.getOrNull()
 
     fun eventsRequest(identity: LocalIdentity, batch: SyncBatch): JSONObject = envelope(identity)
@@ -80,19 +82,25 @@ object CloudContract {
         require((action == RemoteAction.SHOW_SCREEN) == (screen != null))
         val validForMs = json.getLong("valid_for_ms")
         require(validForMs in 1..MAX_DECISION_MS)
-        val rights = json.optJSONObject("rights")?.let { value ->
-            ServerRights(
-                (value.opt("credits_remaining") as? Number)?.toInt()?.also { require(it >= 0) },
-                (value.opt("pass") as? String)?.also { require(it == "express" || it == "pro") },
-                (value.opt("pass_expires_at_ms") as? Number)?.toLong()
-            )
-        }
+        val transaction = json.opt("transaction_id").takeUnless { it == JSONObject.NULL }
+        require((action == RemoteAction.PROCEED) == (transaction != null))
         AuthorizationResult.Decided(RemoteDecision(
-            id(json, "decision_id"), id(json, "operation_id"), id(json, "video_id"),
-            OutputKind.values().first { it.wire == output }, action, screen,
-            (json.opt("reason") as? String)?.takeIf(CODE::matches), validForMs, rights
+            id(json, "operation_id"), id(json, "video_id"),
+            OutputKind.values().first { it.wire == output }, action,
+            transaction?.let { id(json, "transaction_id") }, screen,
+            (json.opt("reason") as? String)?.takeIf(CODE::matches), validForMs, json.optJSONObject("rights")?.let(::rights)
         ))
     }.getOrElse { AuthorizationResult.NoAnswer("unreadable_answer") }
+
+    fun parseRights(raw: String): ServerRights? = runCatching { rights(answer(raw).getJSONObject("rights")) }.getOrNull()
+
+    private fun rights(value: JSONObject): ServerRights = ServerRights(
+        value.getInt("credits_remaining").also { require(it >= 0) },
+        value.getInt("credits_reserved").also { require(it >= 0) },
+        (value.opt("pass") as? String)?.also { require(it == "express" || it == "pro") },
+        (value.opt("pass_expires_at_ms") as? Number)?.toLong(),
+        (value.opt("pass_videos_remaining") as? Number)?.toInt()
+    )
 
     private fun envelope(identity: LocalIdentity): JSONObject = JSONObject()
         .put("contract", VERSION)

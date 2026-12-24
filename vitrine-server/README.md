@@ -1,5 +1,7 @@
 # VITRINE VIDÉO — Architecture Serveur 0 FCFA & Scaling 300+ Marchands (`vitrine-server/`)
 
+> **Droits commerciaux (crédits, Pass, réservations) :** voir `rights-worker/` et `docs/engineering/SERVER_READINESS_FOUNDATIONS_FR.md`. Non déployé. `cloudflare-worker/` est un prototype plus ancien, à ne pas utiliser pour les droits.
+
 Architecture découplée à 3 modes unifiés + cache SHA-256 multicouche :
 1. **Plan de contrôle Cloudflare Free (0 FCFA/mois)** : `Workers` + `D1` + `R2` (egress = 0 $) + `Queues` (Pull/Push gratuit depuis fév. 2026), avec protection IP stricte (`/preview-descriptor` sans audio/JSON maître), file prioritaire (`final_export > preview_proxy`), anti-abus et déduplication SHA-256 (`render_cache_index`).
 2. **Moteur de rendu vidéo déterministe (`renderer/`)** : Python 3.12 + Pillow + NumPy + OpenCV + **FFmpeg / FFprobe** (**0 Chrome/Puppeteer**, **0 IA**) + cache SHA-256 3 couches (`audio/`, `base/`, `final/`):

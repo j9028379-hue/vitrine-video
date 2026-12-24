@@ -82,19 +82,19 @@ class OutputGate(
             }
             val decision = (result as? AuthorizationResult.Decided)?.decision
             if (decision == null || decision.operationId != operationId || decision.videoId != videoId ||
-                decision.output != output || elapsedMs() - askedAt >= decision.validForMs) {
+                decision.output != output ||
+                (decision.action == RemoteAction.PROCEED && decision.transactionId == null) || elapsedMs() - askedAt >= decision.validForMs) {
                 val code = if (decision != null) "decision_mismatch" else "no_answer"
                 log.record("output.authorization_failed", operationId, details + ("reason" to code), RightsSource.SERVER, dedupeKey = null)
                 return GateResult.Stopped(OutputMessage.TRY_AGAIN)
             }
-            val answered = details + ("decision_id" to decision.decisionId)
             if (decision.action == RemoteAction.PROCEED) {
-                log.record("output.authorized", operationId, answered, RightsSource.SERVER)
+                log.record("output.authorized", operationId, details + ("transaction_id" to requireNotNull(decision.transactionId)), RightsSource.SERVER)
                 authorized = true
                 return GateResult.Authorized(decision, askedAt + decision.validForMs)
             }
             synchronized(this) { unanswered.remove(key) }
-            log.record("output.refused", operationId, answered + ("reason" to (decision.reason ?: "unspecified")), RightsSource.SERVER)
+            log.record("output.refused", operationId, details + ("reason" to (decision.reason ?: "unspecified")), RightsSource.SERVER)
             return if (decision.action == RemoteAction.SHOW_SCREEN) GateResult.ShowScreen(requireNotNull(decision.screen))
             else GateResult.Stopped(OutputMessage.TRY_AGAIN)
         } finally {
@@ -116,7 +116,10 @@ class OutputGate(
         return true
     }
 
-    /** Real outcome on the phone. The server confirms or releases the credit from this event. */
+    /**
+     * Real outcome on the phone, then call EventSyncer at once. The server consumes or releases the reserved
+     * credit from this event. If it never arrives, the reservation expires and the credit is released.
+     */
     fun finish(permission: GateResult.Authorized, success: Boolean) {
         val decision = permission.decision
         val key = Key(decision.videoId, decision.output)
@@ -125,7 +128,7 @@ class OutputGate(
         // Recorded first: if the disk write fails, the caller can call finish again.
         log.record(
             if (success) "output.completed" else "output.not_completed", decision.operationId,
-            mapOf("output" to decision.output.wire, "video_id" to decision.videoId, "decision_id" to decision.decisionId),
+            mapOf("output" to decision.output.wire, "video_id" to decision.videoId, "transaction_id" to requireNotNull(decision.transactionId)),
             RightsSource.SERVER
         )
         synchronized(this) {

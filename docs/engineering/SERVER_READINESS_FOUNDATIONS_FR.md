@@ -1,10 +1,13 @@
 # Identité locale, événements, synchronisation et droits en ligne
 
-Fondations écrites le 23 décembre 2026. **Aucun serveur, aucun envoi, aucune compilation Android, aucun essai sur téléphone.**
+Fondations écrites le 23 décembre 2026. **Aucun serveur en ligne, aucun envoi, aucune compilation Android, aucun essai sur téléphone.**
+
+**Qui contrôle aujourd'hui :** l'application, avec ses crédits fictifs, comme avant. Cloudflare prendra le contrôle de Partager et Enregistrer seulement le jour où le serveur sera installé et branché.
 
 - Code : `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/`
-- Messages prévus avec le serveur : `docs/engineering/server-contract-1.0.0.json`
-- Tests : `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/`
+- Messages prévus avec le serveur : `docs/engineering/server-contract-1.1.0.json`
+- Serveur, non déployé : `vitrine-server/rights-worker/`
+- Tests du téléphone : `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/`
 
 ## 1. État exact
 
@@ -17,8 +20,9 @@ Fondations écrites le 23 décembre 2026. **Aucun serveur, aucun envoi, aucune c
 | File d'attente, tentatives, accusés de réception | **Préparé** : logique testée, rien ne l'appelle | Écrire `EventTransport`, choisir quand synchroniser |
 | Permission serveur pour Partager et Enregistrer | **Préparé** : `OutputGate` testé, non branché | Écrire `OutputAuthorizer`, brancher les deux boutons |
 | Actions et écrans envoyés par le serveur | **Préparé** : liste fermée | Brancher, ajouter les textes d'erreur dans l'interface |
-| `user_id` officiel, jeton d'installation | **Préparé** : lecture de la réponse seulement | Serveur, puis stockage dans Android Keystore |
-| Paiements, crédits et Pass réels | **À faire** | Serveur ; les Pass actuels restent fictifs |
+| Serveur : installations, crédits, Pass, réservations, événements | **Écrit et testé sur ordinateur**, non déployé | Créer la base D1, déployer, essayer en vrai |
+| `user_id` officiel et secret d'installation | **Préparé** : lecture de la réponse, contrôle côté serveur | Créer le secret sur le téléphone et le garder dans Android Keystore |
+| Paiement réel d'un Pass | **À faire** | Choisir le prestataire. Le serveur sait activer un Pass payé, mais aucune adresse en ligne ne permet de le demander |
 | Écran de diagnostic | **Non ajouté**, comme demandé | À demander avec l'APK de test |
 
 ## 2. Modules
@@ -49,7 +53,7 @@ CameraX, Media3, le montage et la musique ne dépendent d'aucun de ces modules. 
 
 - Stockage privé : `files/local_identity/identity.json`, `identity.backup.json`, `event_journal.jsonl`.
 - Ils survivent à la fermeture et au redémarrage. **Désinstaller l'application ou effacer ses données les supprime.**
-- Ce sont des étiquettes, pas des preuves. Le serveur devra donner un jeton secret à chaque installation.
+- Ce sont des étiquettes, pas des preuves. Le téléphone créera aussi un secret, vérifié par le serveur à chaque appel.
 - Un fichier illisible n'est jamais pris pour un premier lancement. S'il est abîmé, la copie de secours le répare.
 
 ## 4. Données gardées
@@ -90,7 +94,7 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 | Situation | Résultat |
 |---|---|
 | Pas d'Internet | Message clair. Serveur non appelé, rien lancé, aucun débit, rien en attente |
-| Internet, serveur d'accord | Une seule opération, pendant un temps court |
+| Internet, serveur d'accord | Crédit réservé, puis une seule opération, à démarrer dans les 2 minutes |
 | Pas de crédit ou Pass fini | Écran existant : abonnement ou Pass terminé |
 | Coupure ou réponse inconnue | Message pour réessayer, aucune permission |
 | Retour d'Internet | Rien ne démarre seul : le commerçant appuie de nouveau |
@@ -99,6 +103,23 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 - Après une réponse perdue, le nouvel appui garde le même `operation_id` pour éviter deux réservations de crédit.
 - Si l'application est tuée après une réponse perdue, l'`operation_id` change. Le `video_id` évite alors le double débit.
 - Un blocage est noté comme un fait dans le journal. Ce n'est pas une opération à rejouer.
+
+### Réservation du crédit par le serveur
+
+| Ce qui arrive | Effet |
+|---|---|
+| Demande acceptée | Le serveur réserve un droit pendant **30 minutes** et donne un `transaction_id` |
+| Réussite confirmée | Le crédit est consommé définitivement |
+| Échec confirmé | Le crédit est libéré tout de suite |
+| Téléphone éteint, aucun résultat | Le crédit est libéré automatiquement après 30 minutes |
+| Le commerçant réessaie la même vidéo avant ce délai | Accepté, sans deuxième crédit |
+| Résultat reçu deux fois | Compté une seule fois |
+| Réussite reçue en retard, vidéo pas encore payée | Consommée une fois, seulement si le crédit est encore libre |
+| Réussite reçue en retard, crédit déjà pris par une autre vidéo | Rien n'est débité, jamais de solde négatif |
+
+- Une même vidéo ne coûte qu'un crédit, qu'elle soit enregistrée, partagée, ou les deux.
+- Le serveur ne garde pas de compteur de solde. Il recalcule toujours : accordé, moins consommé, moins réservé.
+- Limite : un téléphone modifié peut cacher une réussite et récupérer son crédit après 30 minutes. C'est la contrepartie de la libération automatique. Le serveur garde ces opérations sans résultat, donc un abus répété sera visible.
 
 ## 7. Qui décide quoi
 
@@ -113,9 +134,9 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 
 1. Ajouter la permission `INTERNET` au manifeste. Elle n'y est pas aujourd'hui.
 2. Écrire `EventTransport` et `OutputAuthorizer` en HTTPS avec les messages de `CloudContract`.
-3. Garder le jeton dans Android Keystore et enregistrer l'installation.
+3. Créer le secret, le garder dans Android Keystore et enregistrer l'installation.
 4. Appeler `EventSyncer.syncOnce()` hors du fil principal : à l'ouverture, au retour d'Internet, puis en arrière-plan avec WorkManager.
-5. Dans `requestVideoSaveForHost` et `requestVideoShareForHost`, après le contrôle de la vidéo : remplacer `beginOutput` et le contrôle réseau par `OutputGate.request`, puis `start` juste avant la copie ou le partage, puis `finish`. Ne jamais garder les deux règles ensemble : il y aurait deux comptes de crédits.
+5. Dans `requestVideoSaveForHost` et `requestVideoShareForHost`, après le contrôle de la vidéo : remplacer `beginOutput` et le contrôle réseau par `OutputGate.request`, puis `start` juste avant la copie ou le partage, puis `finish` et tout de suite `syncOnce()`. Ne jamais garder les deux règles ensemble : il y aurait deux comptes de crédits.
 6. Afficher les messages de `OutputMessage` et les droits reçus.
 7. Exclure `local_identity` du transfert vers un nouveau téléphone, sinon deux téléphones pourraient avoir le même `installation_id`.
 
@@ -125,9 +146,29 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 
 **Avec Cloudflare** : même événement envoyé deux fois, réponse perdue, deux envois en même temps, un seul débit pour enregistrer puis partager, jeton volé ou expiré, serveur en panne.
 
-## 10. Décisions à prendre avant le serveur
+## 10. Décisions
 
-- Que devient un crédit réservé si le téléphone ne donne jamais le résultat ?
-- Comment rendre ses crédits à un commerçant qui réinstalle ou change de téléphone, sans inscription ?
+**Prises par le fondateur le 23 décembre 2026**
+- Crédit réservé par le serveur, libéré automatiquement sans résultat, consommé en cas de réussite.
+- Téléphone perdu ou application désinstallée : les crédits et abonnements sont perdus. Ni Gmail, ni mot de passe, ni numéro obligatoire, ni SMS, ni code de récupération.
+- Création, tournage, montage et prévisualisation ne dépendent jamais de Cloudflare.
+
+**À prendre avant le déploiement**
+- Une réinstallation crée une nouvelle installation, donc elle redonnerait les vidéos gratuites. Les garder, les réduire ou les supprimer ? Réglage `WELCOME_CREDITS`, à 3 comme le prototype.
 - Combien de temps garder les événements déjà synchronisés ?
-- Que garder de `vitrine-server/`, un ancien prototype ? Il identifie le téléphone par un simple `device_id`, sans preuve : ne pas le déployer tel quel.
+- Quel prestataire de paiement ?
+
+## 11. Le serveur `rights-worker`
+
+| Adresse | Rôle |
+|---|---|
+| `POST /v2/installations` | Enregistre l'installation, donne le `user_id` |
+| `POST /v2/outputs/authorize` | Vérifie les droits, réserve, répond |
+| `POST /v2/events/batch` | Reçoit les événements et les résultats |
+| `GET /v2/rights` | Donne les droits à afficher |
+
+- Il ne reçoit aucune vidéo, aucune scène, aucune réponse du commerçant.
+- Tests : `cd vitrine-server/rights-worker && npm test`. Ils utilisent une vraie base SQLite en mémoire, pas Cloudflare.
+- `wrangler.example.toml` est un exemple, sans vraie base. Rien n'est déployable par accident.
+- À ajouter au déploiement : limite du nombre d'enregistrements par adresse, sauvegarde de la base, alertes.
+- `vitrine-server/cloudflare-worker/` est l'ancien prototype. Il identifie le téléphone par un simple `device_id`, sans preuve : ne pas l'utiliser pour les droits.
