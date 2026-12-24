@@ -174,6 +174,8 @@ def main():
             print(f"OPEN {blocker['id']} [{blocker['needed_for']}] {blocker['title']}: {reasons[0]}")
     for error in errors:
         print("ERROR", error)
+    if errors and os.environ.get("GITHUB_ACTIONS"):
+        print(f"::error::{len(errors)} errors%0A" + "%0A".join(e.replace("%", "%25") for e in errors[:40]))
     print(f"RESULT links={'FAIL' if errors else 'PASS'} open_blockers={len(opened)}")
     waited = STAGES[: STAGES.index(args.ready) + 1] if args.ready else []
     return 1 if errors or set(opened) & set(waited) else 0
