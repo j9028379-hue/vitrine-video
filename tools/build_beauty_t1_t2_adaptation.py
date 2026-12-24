@@ -9,6 +9,7 @@ import subprocess
 import sys
 import base64, hashlib, json, zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "vitrine-video-app/src/main/assets/packages"
@@ -29,6 +30,7 @@ def jread(z: zipfile.ZipFile, name: str):
 
 
 def main() -> None:
+    refuse_overwrite(DEST)
     if DEST.exists():
         DEST.unlink()
     with zipfile.ZipFile(BEAUTY_SOURCE) as beauty, zipfile.ZipFile(COMMERCE_SOURCE) as commerce:

@@ -17,6 +17,7 @@ import hmac
 import json
 import zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ARCHIVE = Path("google_drive/vitrine-video-t5-formule-combo-offre-3036c8b648b04fa3a9e5c982c7eb1f1a6fc86e00.zip")
 ARCHIVE_SHA = "a4c5a11af20565c845bfb31baf8ae787003cd23b164fdf0f5205250c5f1dd08e"
@@ -521,6 +522,7 @@ def build_catalogue():
 
 
 def main() -> None:
+    refuse_overwrite(PACKAGE_ZIP)
     raw = ARCHIVE.read_bytes()
     if sha(raw) != ARCHIVE_SHA:
         raise SystemExit("official Restauration T5 archive SHA-256 mismatch")

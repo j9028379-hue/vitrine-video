@@ -17,6 +17,7 @@ import json
 import zipfile
 from pathlib import Path
 from typing import Any
+from approved_packages import refuse_overwrite
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "vitrine-video-app/src/main/assets"
@@ -435,6 +436,7 @@ def build_package() -> None:
 
 
 def main() -> None:
+    refuse_overwrite(PACKAGE_OUT)
     if not SOURCE_PACKAGE.is_file() or not SOURCE_LIBRARY_DIR.is_dir():
         raise SystemExit("Validated Restauration T3 package or sealed music library is missing")
     build_music_library()

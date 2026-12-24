@@ -84,6 +84,9 @@ def main() -> None:
 
     source_dir = Path(args.source_dir)
     output_dir = Path(args.output_dir)
+    if not args.dry_run:
+        from approved_packages import refuse_overwrite
+        refuse_overwrite(output_dir / "COMMERCE-T1-2.0.0.zip")
     mapping = {
         "COMMERCE-T1": "COMMERCE-T1-2.0.0.zip",
         "COMMERCE-T2": "COMMERCE-T2-1.0.0.zip",

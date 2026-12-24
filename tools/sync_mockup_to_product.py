@@ -2,8 +2,8 @@
 """Copy the validated mockup runtime into the Android assets (founder decision 2026-12-23).
 
 The mockup is the only visual source. The product keeps five technical differences,
-all applied here: no demo script, .mp3 names for the renewal voices (their real
-format), explicit index.html path, creationId carried by the result page,
+all applied here: no demo script, the MP3 of the renewal voices (their WAV masters
+stay in the mockup), explicit index.html path, creationId carried by the result page,
 and a responsive result frame.
 Usage: sync_mockup_to_product.py [--check]
 """
@@ -41,9 +41,11 @@ def expected() -> dict[str, bytes]:
         rel = path.relative_to(SRC).as_posix()
         if not path.is_file() or rel in SKIP or rel.endswith(".md"):
             continue
-        data = path.read_bytes()
         if rel.startswith("renouvellement/assets/") and rel.endswith(".wav"):
-            rel = rel[:-4] + ".mp3"
+            if not path.with_suffix(".mp3").is_file():
+                raise SystemExit(f"RENEWAL_MP3_MISSING: {rel}")
+            continue  # master of the MP3 beside it
+        data = path.read_bytes()
         if rel.endswith(".html"):
             data = re.sub(rb'\s*<script src="[^"]*parcours-demo\.js[^"]*"></script>', b"", data)
         elif rel == "renouvellement/app.js":

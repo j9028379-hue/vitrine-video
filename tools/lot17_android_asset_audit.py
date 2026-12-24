@@ -228,7 +228,7 @@ def apk_report(apk: Path, lines: list[str]) -> int:
                 f"- Taille exacte: {format_bytes(apk.stat().st_size)}",
                 f"- SHA-256: `{sha256_file(apk)}`",
                 "- ZIP intégrité: PASS (`ZipFile.testzip`)",
-                f"- Seuil `<100000000`: {'PASS' if apk.stat().st_size < 100_000_000 else 'FAIL'}",
+                f"- Seuil `<110000000`: {'PASS' if apk.stat().st_size < 110_000_000 else 'FAIL'}",
             ]
         )
         for prefix, prefix_infos in sorted(by_prefix.items()):

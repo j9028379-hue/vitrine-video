@@ -68,4 +68,6 @@ def rewrite() -> None:
 
 
 if __name__ == "__main__":
+    from approved_packages import refuse_overwrite
+    refuse_overwrite(PACKAGE)
     rewrite()

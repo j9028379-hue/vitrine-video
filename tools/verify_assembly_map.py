@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the repository, then the APK, against docs/engineering/assembly-wiring-map-1.0.0.json.
+"""Check the repository, then the APK, against docs/engineering/assembly-wiring-map.json.
 
   verify_assembly_map.py                 every link of the map exists in the source, and every gate command passes
   verify_assembly_map.py --links-only    same, without the gate commands
@@ -20,7 +20,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAP = ROOT / "docs/engineering/assembly-wiring-map-1.0.0.json"
+MAP = ROOT / "docs/engineering/assembly-wiring-map.json"
 APP = ROOT / "vitrine-video-app/src/main/assets"
 ENGINE = ROOT / "vitrine-render-engine/src/main/assets"
 STAGES = ["test", "shop", "server"]  # each delivery also needs the ones before it
@@ -69,6 +69,9 @@ def check_sources(plan, files):
     errors = []
     for link in plan["links"]:
         errors += [f"{link['id']} {p}" for p in problems_of(link)]
+    workflows = sorted(p.name for p in (ROOT / ".github/workflows").iterdir())
+    if workflows != plan["only_workflows"]:
+        errors.append(f"active workflows are {workflows}, expected {plan['only_workflows']}")
     for screen in plan["screens"]:
         page = "mockup/v17/" + screen["page"]
         if page not in files:

@@ -1,11 +1,14 @@
 {
  "document_id": "VITRINE_VIDEO_ASSEMBLY_WIRING_MAP",
- "version": "1.0.0",
+ "version": "1.1.0",
  "date": "2026-12-24",
  "integration_contract": "1.19.1",
  "server_contract": "1.2.0",
  "readable_version": "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md",
  "rule": "The pipeline copies approved files. It never rebuilds a package, a page or a song.",
+ "only_workflows": [
+  "assembly.yml"
+ ],
  "packaging": {
   "excluded": [
    "^mockup/v10/",
@@ -14,7 +17,8 @@
    "^mockup/v17/.*\\.webm$",
    "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
   ],
-  "max_apk_bytes": 100000000,
+  "max_apk_bytes": 110000000,
+  "max_apk_source": "Founder decision, 2026-12-24",
   "measured_code_overhead_bytes": 3774682,
   "overhead_source": "Candidate APK of run 51400970159: 99204266 bytes, minus its assets"
  },
@@ -917,6 +921,100 @@
      ]
     }
    ]
+  },
+  {
+   "id": "CI-1",
+   "area": "pipeline",
+   "link": "The pipeline reads this map before the build, then compares the APK",
+   "state": "WIRED_TESTED_ON_COMPUTER",
+   "checks": [
+    {
+     "file": ".github/workflows/assembly.yml",
+     "has": [
+      "verify_assembly_map.py --ready test",
+      "verify_assembly_map.py --links-only --ready test --apk",
+      ".github/ASSEMBLY_REQUEST",
+      "arena/e215e9ae-vitrine-video"
+     ],
+     "hasnt": [
+      "tools/build_",
+      "run: npm run test:v10",
+      "sequence_endings.py\n"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CI-2",
+   "area": "pipeline",
+   "link": "An old builder cannot replace an approved package",
+   "state": "WIRED_TESTED_ON_COMPUTER",
+   "checks": [
+    {
+     "file": "tools/build_beauty_t1_t2_adaptation.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_beauty_t2_t3_adaptation.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_beaute_t4_package.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_restauration_t1_package.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_restauration_t2_package.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_restauration_t3_package.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_restauration_t5_package.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    },
+    {
+     "file": "tools/build_production_packages.py",
+     "has": [
+      "refuse_overwrite("
+     ]
+    }
+   ]
+  },
+  {
+   "id": "VOICE-1",
+   "area": "screens",
+   "link": "The two renewal voices are real MP3 files",
+   "state": "WIRED_TESTED_ON_COMPUTER",
+   "checks": [
+    {
+     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.mp3",
+     "not_header": "RIFF"
+    },
+    {
+     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.mp3",
+     "not_header": "RIFF"
+    }
+   ]
   }
  ],
  "gate_commands": [
@@ -994,99 +1092,7 @@
   {
    "id": "SIZE",
    "needed_for": "test",
-   "title": "The APK would exceed the 100 MB rule of the repository"
-  },
-  {
-   "id": "VOICES",
-   "needed_for": "test",
-   "title": "The two renewal voices are WAV files named .mp3",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.mp3",
-     "not_header": "RIFF"
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.mp3",
-     "not_header": "RIFF"
-    }
-   ]
-  },
-  {
-   "id": "CI_COUNTS",
-   "needed_for": "test",
-   "title": "The CI still expects the old asset counters",
-   "checks": [
-    {
-     "file": ".github/workflows/lot17-android-ci.yml",
-     "hasnt": [
-      "\"$runtime_files\" 437",
-      "\"$runtime_file_bytes\" 81241913",
-      "\"$mp3_count\" 134"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI_OLD_TEST",
-   "needed_for": "test",
-   "title": "The CI runs a test of the V10 mockup, which is no longer packaged, and it fails",
-   "checks": [
-    {
-     "file": ".github/workflows/lot17-android-ci.yml",
-     "hasnt": [
-      "npm run test:v10-native-flow"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI_MAP",
-   "needed_for": "test",
-   "title": "The CI does not read this map yet",
-   "checks": [
-    {
-     "file": ".github/workflows/lot17-android-ci.yml",
-     "has": [
-      "tools/verify_assembly_map.py --ready test",
-      "tools/verify_assembly_map.py --links-only --apk"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI_BRANCH",
-   "needed_for": "test",
-   "title": "The CI starts only on the old branch",
-   "checks": [
-    {
-     "file": ".github/workflows/lot17-android-ci.yml",
-     "has": [
-      "arena/e215e9ae-vitrine-video"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI_REBUILD",
-   "needed_for": "test",
-   "title": "The old chain rebuilds four packages and loses the approved endings",
-   "checks": [
-    {
-     "file": ".github/workflows/_android-ci.yml",
-     "hasnt": [
-      "python3 tools/build_beauty_t1_t2_adaptation.py",
-      "python3 tools/build_beauty_t2_t3_adaptation.py",
-      "python3 tools/build_beaute_t4_package.py",
-      "python3 tools/build_restauration_t3_package.py"
-     ]
-    },
-    {
-     "file": ".github/workflows/beauty-t2-release.yml",
-     "hasnt": [
-      "python3 tools/build_beaute_t4_package.py"
-     ]
-    }
-   ]
+   "title": "The APK would exceed the 110 MB rule of the repository"
   },
   {
    "id": "SIGNING",

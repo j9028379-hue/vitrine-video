@@ -46,7 +46,7 @@ android {
         release {
             // The APK carries the approved private media/catalogue payloads. Keep the
             // executable part optimized so the CI-only candidate stays below the
-            // documented 100 MB transfer ceiling without removing any package or media.
+            // documented 110 MB transfer ceiling without removing any package or media.
             isMinifyEnabled = true
             // Keep all approved XML drawables/resources; the size guard is met by
             // code shrinking, while asset/package audits remain byte-for-byte exact.

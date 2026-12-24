@@ -19,6 +19,7 @@ import json
 import os
 import zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ARCHIVE = Path("google_drive/vitrine-video-t3-coulisses-preparation-a158691c2ce757fd8c8f1dfbd9d465f2e2ce1574.zip")
 ARCHIVE_SHA = "372136baba5173a452850bbb7a9379041048f3e583651af964e2d541c020e6f3"
@@ -567,6 +568,7 @@ def load_embedded_sources():
 
 
 def main() -> None:
+    refuse_overwrite(PACKAGE_ZIP)
     source_archive_available = ARCHIVE.is_file() and os.environ.get("T3_FORCE_OFFLINE_REBUILD") != "1"
     if source_archive_available:
         if sha(ARCHIVE.read_bytes()) != ARCHIVE_SHA:

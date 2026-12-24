@@ -11,6 +11,7 @@ import hashlib
 import json
 import zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip"
@@ -25,6 +26,7 @@ def dump(obj):
     return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 def main():
+    refuse_overwrite(OUT)
     with zipfile.ZipFile(SRC) as source:
         original = {name: source.read(name) for name in source.namelist() if not name.endswith('/')}
     c = json.loads(original[f"templates/restauration/restauration-t1/montage/contrat-candidat.json"])

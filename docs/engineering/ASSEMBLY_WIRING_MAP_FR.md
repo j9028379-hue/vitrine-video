@@ -1,4 +1,4 @@
-# VITRINE VIDÉO : cartographie d'assemblage 1.0.0
+# VITRINE VIDÉO : cartographie d'assemblage 1.1.0
 
 24 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0.
 
@@ -7,14 +7,14 @@
 | Fichier | Pour qui |
 |---|---|
 | Ce document | Toi |
-| `assembly-wiring-map-1.0.0.json` | GitHub Actions |
+| `assembly-wiring-map.json` | GitHub Actions |
 | `tools/verify_assembly_map.py` | Compare la carte au code, puis l'APK au dépôt, fichier par fichier |
 
 **Règle d'assemblage : le pipeline copie les fichiers validés. Il ne reconstruit jamais un modèle, une page ou une musique.**
 
 ## 1. État
 
-Vérifié sur ordinateur : 24 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucune compilation, aucun APK, aucun essai sur téléphone.
+Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucune compilation, aucun APK, aucun essai sur téléphone.
 
 | Signe | Sens |
 |---|---|
@@ -22,7 +22,7 @@ Vérifié sur ordinateur : 24 branchements, 29 écrans, 11 modèles, 110 montage
 | 📱 | Branché, à prouver sur Android |
 | 🔌 | Préparé, pas encore branché |
 
-**7 points bloquent l'APK de test** (partie 9). Ils sont tous réparables avant de lancer GitHub.
+**Plus aucun blocage connu avant de lancer l'APK de test** (partie 9). Seule la compilation dira s'il reste des erreurs de code Android.
 
 ## 2. Vue d'ensemble
 
@@ -156,19 +156,16 @@ Aujourd'hui, ces droits sont locaux et fictifs. La règle du serveur (`OutputGat
 
 ## 9. Ce qui bloque
 
-### Avant l'APK de test
+### Avant l'APK de test : corrigé
 
-| N° | Problème constaté | Correction prévue |
-|---|---|---|
-| 1 | **APK trop lourd** : environ 113,3 Mo pour une limite de 100 Mo fixée par notre dépôt. Le dernier APK faisait 99,2 Mo. | Points 2 et 3 |
-| 2 | Les deux voix de renouvellement sont des WAV nommés `.mp3` : 11,5 Mo pour 87 secondes. Un téléphone peut aussi mal les lire. | Vrai MP3, même voix : environ 10 Mo gagnés |
-| 3 | Il restera environ 103 Mo. | Porter notre limite à 110 Mo. **À toi de décider.** |
-| 4 | La CI attend 437 fichiers ; il y en a 461. | Remplacer ces compteurs par cette carte |
-| 5 | La CI lance un ancien test de la maquette V10, qui n'est plus dans l'APK. Il échoue. | Le retirer de l'assemblage |
-| 6 | **L'ancienne chaîne « Vitrine Video CI » reconstruit quatre modèles.** Essayé sur une copie : les fins validées de Beauté T1, Beauté T2, Beauté T4 et Restauration T3 sont remplacées. | Ne jamais l'utiliser pour l'assemblage et retirer ces étapes |
-| 7 | La chaîne démarre seulement sur l'ancienne branche et ne lit pas encore cette carte. | La brancher sur la branche actuelle |
+| Problème | Correction |
+|---|---|
+| D'anciens scripts effaçaient les fins validées de Beauté T1, T2, T4 et Restauration T3 | Ils refusent maintenant de remplacer un modèle validé. La nouvelle chaîne ne les appelle jamais. |
+| Anciens compteurs, ancien test V10, mauvaise branche | Les 8 anciennes chaînes et 4 anciens tests sont rangés dans `OLD_PIPELINE_BEFORE_ASSEMBLY`. Une seule chaîne reste : `.github/workflows/assembly.yml`. |
+| Deux voix de renouvellement en WAV nommées `.mp3` | Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette. |
+| APK trop lourd | Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
 
-Tant que le point 6 reste ouvert, tout envoi de code doit porter `[skip ci]` : cette chaîne démarre sur toutes les branches.
+**La chaîne ne démarre pas toute seule.** Elle démarre seulement quand le fichier `.github/ASSEMBLY_REQUEST` est envoyé. Il n'existe pas encore : il sera créé sur ta demande.
 
 ### Avant l'APK commerciale
 
@@ -179,11 +176,11 @@ Tant que le point 6 reste ouvert, tout envoi de code doit porter `[skip ci]` : c
 ### Risques qui restent
 
 - `MainActivity.kt` a beaucoup changé et n'a pas été compilé depuis. C'est le premier risque de la compilation.
-- L'ancien essai sur émulateur suit seulement Commerce jusqu'à « Écoute bien ». **Il ne prouve ni la caméra ni le montage.**
+- L'essai sur émulateur suit seulement Commerce jusqu'à « Écoute bien ». **Il ne prouve ni la caméra ni le montage.**
 - L'empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.
 - Le nom de Restauration T4 reste en français quand l'application est en anglais, sur les écrans Android.
 
-## 10. Pipeline proposé
+## 10. Pipeline
 
 | Étape | Travail | Arrêt si |
 |---|---|---|
@@ -191,8 +188,8 @@ Tant que le point 6 reste ouvert, tout envoi de code doit porter `[skip ci]` : c
 | 2. Tests | 170 tests du moteur, 136 de l'application, 39 du serveur | Un échec |
 | 3. Assemblage | APK de test une seule fois | Erreur de compilation |
 | 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute** |
-| 5. Émulateur | Même APK : ouverture, 11 modèles chargés, reprise | Un échec |
-| 6. Montage réel | Vidéos produites par Media3 sur émulateur | Une vidéo refusée par le contrôle |
+| 5. Émulateur | Même APK : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |
+| 6. Montage réel (à écrire) | Vidéos produites par Media3 sur émulateur | Une vidéo refusée par le contrôle |
 | 7. Téléphone | Caméra, son, partage, enregistrement | Ton avis |
 
 L'étape 4 prouve que les pages, modèles, voix et musiques sont exactement ceux du dépôt. Elle ne prouve pas leur comportement : les étapes 5 à 7 servent à cela.
@@ -219,16 +216,15 @@ L'étape 4 prouve que les pages, modèles, voix et musiques sont exactement ceux
 | APK commerciale signée, une fois tout prêt | 6 à 10 min |
 
 - L'historique compte plus d'échecs que de réussites : prévoir des corrections est réaliste.
-- Les corrections des 7 points avant le premier lancement : 15 à 30 minutes de mon côté.
 - Le dépôt est public : les machines standard de GitHub sont gratuites. Le code, les modèles et les APK joints y sont aussi visibles par tous.
 
 ## 12. Ordre conseillé
 
-1. **Préparer** : corriger les 7 points. Aucune compilation.
+1. **Préparer** : fait. Aucune compilation.
 2. **Assembler l'APK de test** : étapes 1 à 5.
 3. **Prouver le montage** : étape 6.
 4. **Essayer sur ton téléphone** : étape 7.
 5. **Mettre le serveur en ligne**, avec le support et un premier prestataire.
 6. **Assembler l'APK commerciale signée.**
 
-Rien n'est lancé. La première partie attend ton choix.
+Rien n'est lancé. L'étape 2 attend ton accord.

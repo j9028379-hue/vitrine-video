@@ -256,6 +256,8 @@ def make_runtime(source: Path):
     print(f"built {ZIP_PATH} ({ZIP_PATH.stat().st_size} bytes), tracks={len(tracks)}")
 
 if __name__ == "__main__":
+    from approved_packages import refuse_overwrite
+    refuse_overwrite(ZIP_PATH)
     ap=argparse.ArgumentParser(); ap.add_argument("--source",default="/tmp/vitrine-video-t1-pilot",help="read-only checkout pinned to the T1 source commit")
     args=ap.parse_args(); source=Path(args.source)
     got=subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()
