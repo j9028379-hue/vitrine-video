@@ -190,7 +190,7 @@
       ]
     },
     "borrowed_montage_rule": "AnswerSlotMaps (rotation/answer-slot-maps-1.0.0.json, prepared before the build): the borrowed montage keeps its cuts, transitions, effects, motion, colours and its own package fonts. The target keeps questions, answers, four takes and voice timing. One answer at a time; the last two, then the contact, follow each other in the last scene. A pair without a valid map is never scheduled.",
-    "positions_source": "PREUVE_MOTEURS/engine-map-1.17.3.json, written by TemplateMontageCompatibilityRegistry.evaluate on the 11 shipped packages"
+    "positions_source": "PREUVE_MOTEURS/engine-map-1.17.4.json, written by TemplateMontageCompatibilityRegistry.evaluate on the 11 shipped packages"
   },
   "music": {
     "catalog_tracks": 30,

@@ -589,6 +589,13 @@ object UniversalMontageAdapter {
             targetPlan = targetPackage.renderPlan,
             slotMap = slotMap.takeIf { reasons.isEmpty() }
         )
+        // Style only: a borrowed montage whose own words could reach the video is never scheduled.
+        if (!ownRecipe && reasons.isEmpty()) {
+            val overlay = adaptedPlan.textOverlay
+            val foreign = if (overlay == null || slotMap == null) "borrowed montage has no text block"
+                else slotMap.foreignWording(overlay)
+            if (foreign != null) reasons += foreign
+        }
         val compatible = reasons.isEmpty()
         val effectiveFingerprint = EffectivePlanFingerprint.sha256(adaptedPlan, targetTemplateId)
         val report = CompatibilityReport(
@@ -778,6 +785,7 @@ object UniversalMontageAdapter {
             // The target identity also selects its own voice treatment.
             templateId = targetPlan.templateId,
             version = targetPlan.version,
+            statusLabel = targetPlan.statusLabel,
             fps = targetPlan.fps,
             width = targetPlan.width,
             height = targetPlan.height,
@@ -797,7 +805,8 @@ object UniversalMontageAdapter {
             visualEffects = visualEffects,
             cutImpacts = cutImpacts,
             includeCaptureAudio = targetPlan.includeCaptureAudio,
-            sourcePlanJson = sourcePlan.sourcePlanJson
+            // The raw source file holds the other template's wording: it does not travel with its style.
+            sourcePlanJson = ""
         )
     }
 }

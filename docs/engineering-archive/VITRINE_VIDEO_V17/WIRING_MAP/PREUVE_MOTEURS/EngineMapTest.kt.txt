@@ -82,6 +82,10 @@ class EngineMapTest {
             .put("req", JSONArray(p.renderPlan.scenes.map { CaptureDurationPolicy.requiredDurationUs(it, p.renderPlan.fps) / 1e6 }))
     }
 
+    private fun words(plan: RenderPlan, given: Map<String, String>) = plan.textOverlay!!.let { o ->
+        o.windows.flatMap { (TextFieldResolver.resolveFieldText(it, o, given) + "\n" + it.conditionTextTemplate.orEmpty()).lowercase().split(Regex("\\s+")) }.filter { it.isNotBlank() }.toSet()
+    }
+
     private fun reading(plan: RenderPlan) = plan.scenes.flatMap { s -> s.shots.sortedBy { it.outStartFrame }.flatMap { x -> (x.outStartFrame until x.outEndFrameExcluded).map(x::sourceFrameAtOutputFrame) } }
 
     private fun profile(p: LoadedTemplatePackage, m: AdaptedMontageProfile, pos: Int, given: Map<String, String>): JSONObject {
@@ -99,6 +103,8 @@ class EngineMapTest {
             .put("fx", x.visualEffects.size).put("im", x.cutImpacts.size)
             .put("fonts", JSONArray((listOf(o.fontRelativePath) + o.extraFontPaths.values + o.windows.mapNotNull { it.fontRelativePath }).filter { it.isNotBlank() }.map { it.substringAfterLast('/') }.distinct()))
             .put("sys", if (o.fontRelativePath.isBlank()) o.fontFamily else "")
+            // Words on screen that are neither an answer nor written by the chosen template itself.
+            .put("ext", JSONArray((words(x, given) - words(n, given) - given.values.flatMap { it.lowercase().split(Regex("\\s+")) }.toSet()).toList()))
             .put("tx", JSONArray(o.windows.map { JSONArray(listOf(it.fieldKey, it.startFrame, it.endFrameExcluded)) }))
             .put("frame", JSONArray(listOf(s0.viewport.toString(), s0.motion.toString())))
             .put("views", x.scenes.flatMap { it.shots }.map { it.viewport.toString() }.distinct().size)

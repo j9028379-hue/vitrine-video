@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.17.3",
+  "version": "1.17.4",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1766,6 +1766,11 @@
   },
   "founder_decisions": [
     {
+      "topic": "borrowed_montage_style_only",
+      "decision": "A borrowed montage brings only its structure, font, colours and transitions. Its fixed words, examples, form examples, labels and raw JSON never reach the video plan; every word shown comes from the merchant answers or the chosen template. AnswerSlotMap.foreignWording refuses a montage that breaks this. Applied in code, not run on a device.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
       "topic": "beauty_t1_prestation",
       "decision": "Asked in the form, carried by the render job and used in the camera sentence; never displayed in any of the 12 montages, borrowed ones included. The 10 Beauty T1 slot maps declare it as not_shown and AnswerSlotMap refuses a map that places it. Applied in code, not run on a device.",
       "authority": "founder decision 2026-12-23 (second message), extended to borrowed montages the same day"
@@ -1968,7 +1973,7 @@
       "topic": "engine_step_map",
       "status": "DOCUMENTED_FROM_ENGINE_CODE_NOT_RUN_ON_DEVICE",
       "rule": "The simulator section 'Le moteur, étape par étape' shows data written by the shared Kotlin code on a computer: intake, rotation, montage plans, voice cleaning and music ducking. Positions 1 to 12 now follow the engine: RESTAURATION-T1, RESTAURATION-T3 and BEAUTE-T2 were missing from the published order since 1.17.0.",
-      "evidence": "PREUVE_MOTEURS/engine-map-1.17.3.json"
+      "evidence": "PREUVE_MOTEURS/engine-map-1.17.4.json"
     }
   ]
 }

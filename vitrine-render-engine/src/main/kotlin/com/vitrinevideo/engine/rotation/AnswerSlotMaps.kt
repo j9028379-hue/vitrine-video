@@ -49,6 +49,25 @@ data class AnswerSlotMap(
     }
 
     /**
+     * Last lock before a borrowed montage may be scheduled: null when every text block can only
+     * write an answer of the chosen template; otherwise what would come from somewhere else.
+     */
+    fun foreignWording(overlay: TextOverlaySpec): String? {
+        val allowed = shownKeys.toSet()
+        val block = overlay.windows.firstOrNull {
+            it.fieldKey !in allowed || overlay.fieldBindings[it.fieldKey] != listOf(it.fieldKey) ||
+                it.templateLines != null || it.whiteTextTemplate != null || it.accentTextTemplate != null ||
+                it.conditionTextTemplate != null || it.textKind != null || it.editorialVariants.isNotEmpty()
+        }
+        return when {
+            block != null -> "borrowed montage would write its own words in '${block.fieldKey}'"
+            overlay.fieldBindings.keys != allowed -> "borrowed montage reads an unknown answer"
+            overlay.decorations.isNotEmpty() -> "borrowed montage keeps a decoration of its own words"
+            else -> null
+        }
+    }
+
+    /**
      * Fills the borrowed montage with the prepared placement. Nothing is decided here: fonts,
      * colours and movements are the montage's own, times and positions are read from the map.
      */
@@ -98,7 +117,10 @@ data class AnswerSlotMap(
                 ),
                 applyCaseMode = true,
                 // How an answer is worded stays the chosen template's rule.
-                skipAutoWhatsappPrefix = native?.skipAutoWhatsappPrefix ?: false,
+                // A template that writes its contact without that label never gains one here.
+                skipAutoWhatsappPrefix = native != null &&
+                    (native.skipAutoWhatsappPrefix || native.templateLines != null ||
+                        target.fieldBindings[native.fieldKey] == null),
                 appendCurrencyWhenAbsent = native?.appendCurrencyWhenAbsent,
                 groupNumericPrice = native?.groupNumericPrice ?: false,
                 pricePrefixWhenAbsent = native?.pricePrefixWhenAbsent,
