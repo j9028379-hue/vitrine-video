@@ -95,7 +95,7 @@ def check_sources(plan, files):
     return errors
 
 
-def check_apk(apk, files, limit):
+def check_apk(apk, files, limit, abis):
     errors = []
     with zipfile.ZipFile(apk) as archive:
         inside = {n[len("assets/"):] for n in archive.namelist() if n.startswith("assets/") and not n.endswith("/")}
@@ -105,6 +105,18 @@ def check_apk(apk, files, limit):
         for name in sorted(files.keys() & inside):
             if sha(archive.read("assets/" + name)) != sha(files[name].read_bytes()):
                 errors.append(f"changed in the APK: {name}")
+        libraries = {}
+        for name in archive.namelist():
+            if name.startswith("lib/"):
+                _, abi, library = name.split("/", 2)
+                libraries.setdefault(abi, set()).add(library)
+    # A phone refuses an APK whose native code does not cover its processor.
+    if sorted(libraries) != sorted(abis):
+        errors.append(f"the APK covers {sorted(libraries)}, expected {sorted(abis)}")
+    for abi, names in sorted(libraries.items()):
+        absent = set().union(*libraries.values()) - names
+        if absent:
+            errors.append(f"{abi} lacks {sorted(absent)}")
     size = os.path.getsize(apk)
     if size >= limit:
         errors.append(f"APK is {size} bytes, limit {limit}")
@@ -131,7 +143,7 @@ def main():
             if run.returncode:
                 errors.append(f"{' '.join(command['run'])}: {(run.stderr or run.stdout).strip()[-400:]}")
     if args.apk:
-        errors += check_apk(args.apk, files, limit)
+        errors += check_apk(args.apk, files, limit, plan["packaging"]["abis"])
 
     size = estimated_size(files, plan["packaging"]["measured_code_overhead_bytes"])
     print(f"Estimated APK size: {size} bytes, limit {limit}")

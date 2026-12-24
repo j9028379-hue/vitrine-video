@@ -32,7 +32,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </tbody></table></div>
 <p><strong>Règle d&#39;assemblage : le pipeline copie les fichiers validés. Il ne reconstruit jamais un modèle, une page ou une musique.</strong></p>
 <h2 id="p0">1. État</h2>
-<p>Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.</p>
+<p>Vérifié sur ordinateur : 28 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.</p>
 <p><strong>Contrôle du code Android</strong> (sans produire d&#39;APK) :</p>
 <div class="t"><table>
 <thead>
@@ -429,6 +429,10 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 <td>Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette.</td>
 </tr>
 <tr>
+<td>Téléphones 32 bits refusés à l&#39;installation</td>
+<td><code>armeabi-v7a</code> ajouté à côté de <code>arm64-v8a</code>. La chaîne refuse l&#39;APK si un composant manque pour un type de téléphone.</td>
+</tr>
+<tr>
 <td>APK trop lourd</td>
 <td>Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l&#39;APK.</td>
 </tr>
@@ -446,7 +450,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </ul>
 <h3>Risques qui restent</h3>
 <ul>
-<li><strong>Téléphones 32 bits exclus.</strong> L&#39;APK contient seulement <code>arm64-v8a</code> et <code>x86_64</code>. Beaucoup de téléphones d&#39;entrée de gamme sont en 32 bits : l&#39;application refuserait de s&#39;y installer. Décision à prendre avant l&#39;APK commerciale.</li>
+<li><strong>Téléphones 32 bits</strong> : maintenant acceptés, à partir d&#39;Android 6. Beaucoup ont peu de mémoire : le montage doit être essayé sur un vrai modèle 32 bits, car l&#39;émulateur de GitHub est en 64 bits.</li>
 <li>Le code est contrôlé, mais pas encore l&#39;assemblage Gradle, la réduction R8, ni le démarrage sur Android.</li>
 <li>L&#39;essai sur émulateur suit seulement Commerce jusqu&#39;à « Écoute bien ». <strong>Il ne prouve ni la caméra ni le montage.</strong></li>
 <li>L&#39;empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.</li>
@@ -479,7 +483,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 <tr>
 <td>4. Fidélité</td>
 <td><code>verify_assembly_map.py --links-only --apk &lt;APK&gt;</code></td>
-<td><strong>Un seul fichier manque, change ou s&#39;ajoute</strong></td>
+<td><strong>Un seul fichier manque, change ou s&#39;ajoute</strong>, ou un type de téléphone n&#39;est pas couvert</td>
 </tr>
 <tr>
 <td>5. Émulateur</td>

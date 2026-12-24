@@ -14,7 +14,7 @@
 
 ## 1. État
 
-Vérifié sur ordinateur : 27 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
+Vérifié sur ordinateur : 28 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
 
 **Contrôle du code Android** (sans produire d'APK) :
 
@@ -188,6 +188,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | D'anciens scripts effaçaient les fins validées de Beauté T1, T2, T4 et Restauration T3 | Ils refusent maintenant de remplacer un modèle validé. La nouvelle chaîne ne les appelle jamais. |
 | Anciens compteurs, ancien test V10, mauvaise branche | Les 8 anciennes chaînes et 4 anciens tests sont rangés dans `OLD_PIPELINE_BEFORE_ASSEMBLY`. Une seule chaîne reste : `.github/workflows/assembly.yml`. |
 | Deux voix de renouvellement en WAV nommées `.mp3` | Vrais MP3 de même durée : 1,4 Mo au lieu de 11,5 Mo. Les WAV validés restent dans la maquette. |
+| Téléphones 32 bits refusés à l'installation | `armeabi-v7a` ajouté à côté de `arm64-v8a`. La chaîne refuse l'APK si un composant manque pour un type de téléphone. |
 | APK trop lourd | Environ 103,2 Mo pour une limite de 110 Mo. Poids réel à lire sur l'APK. |
 | L'essai des 11 modèles aurait pu échouer : R8 renomme ou retire du code dont il a besoin | Règle ajoutée pour l'APK de test seulement. Poids ajouté estimé à moins de 2 Mo. |
 
@@ -201,7 +202,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 
 ### Risques qui restent
 
-- **Téléphones 32 bits exclus.** L'APK contient seulement `arm64-v8a` et `x86_64`. Beaucoup de téléphones d'entrée de gamme sont en 32 bits : l'application refuserait de s'y installer. Décision à prendre avant l'APK commerciale.
+- **Téléphones 32 bits** : maintenant acceptés, à partir d'Android 6. Beaucoup ont peu de mémoire : le montage doit être essayé sur un vrai modèle 32 bits, car l'émulateur de GitHub est en 64 bits.
 - Le code est contrôlé, mais pas encore l'assemblage Gradle, la réduction R8, ni le démarrage sur Android.
 - L'essai sur émulateur suit seulement Commerce jusqu'à « Écoute bien ». **Il ne prouve ni la caméra ni le montage.**
 - L'empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.
@@ -214,7 +215,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | 1. Carte | `verify_assembly_map.py --ready test` | Un branchement, une empreinte ou un test diffère |
 | 2. Tests | 170 tests du moteur, 136 de l'application, 39 du serveur | Un échec |
 | 3. Assemblage | APK de test une seule fois | Erreur de compilation |
-| 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute** |
+| 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute**, ou un type de téléphone n'est pas couvert |
 | 5. Émulateur | Même APK, code gardé lisible pour l'essai : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |
 | 6. Montage réel (à écrire) | Vidéos produites par Media3 sur émulateur | Une vidéo refusée par le contrôle |
 | 7. Téléphone | Caméra, son, partage, enregistrement | Ton avis |

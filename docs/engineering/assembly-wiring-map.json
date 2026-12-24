@@ -17,6 +17,11 @@
    "^mockup/v17/.*\\.webm$",
    "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
   ],
+  "abis": [
+   "arm64-v8a",
+   "armeabi-v7a",
+   "x86_64"
+  ],
   "max_apk_bytes": 110000000,
   "max_apk_source": "Founder decision, 2026-12-24",
   "measured_code_overhead_bytes": 3774682,
@@ -996,6 +1001,20 @@
      "file": "tools/build_production_packages.py",
      "has": [
       "refuse_overwrite("
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ABI-1",
+   "area": "pipeline",
+   "link": "32-bit and 64-bit phones can install the APK",
+   "state": "WIRED_TESTED_ON_COMPUTER",
+   "checks": [
+    {
+     "file": "vitrine-video-app/build.gradle.kts",
+     "has": [
+      "listOf(\"arm64-v8a\", \"armeabi-v7a\", \"x86_64\")"
      ]
     }
    ]
