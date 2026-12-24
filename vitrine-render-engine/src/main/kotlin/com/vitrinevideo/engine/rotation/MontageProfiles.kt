@@ -213,6 +213,7 @@ internal object EffectivePlanFingerprint {
             }
             plan.transitions.forEach { transition -> append("|transition:").append(transition) }
             plan.visualEffects.forEach { effect -> append("|effect:").append(effect) }
+            plan.cutImpacts.forEach { impact -> append("|impact:").append(impact) }
             plan.textOverlay?.let { overlay ->
                 append("|overlay:").append(overlay.fontFamily).append(':').append(overlay.fontWeight)
                     .append(':').append(overlay.fontRelativePath).append(':').append(overlay.fontSha256)
@@ -289,6 +290,7 @@ object CreativePlanFingerprint {
                     .append(':').append(effect.centerY).append(':').append(effect.spreadY).append(':').append(effect.strength)
                     .append(':').append(effect.visibilityRampFrames).append(':').append(effect.stage.wireName)
             }
+            plan.cutImpacts.forEach { impact -> append("|impact:").append(impact.copy(id = "")) }
         }
         return MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
     }
@@ -487,6 +489,9 @@ class MontageProfileRegistry private constructor(
  * policy deliberately rejects an unproven recipe instead of inventing a missing scene/effect.
  */
 object UniversalMontageAdapter {
+    /** Longest declared gesture kept at its authored length (1.5 s); longer effects follow the scene. */
+    private const val SHORT_GESTURE_FRAMES = 45
+
     const val ADAPTER_VERSION = "semantic-answer-v1"
 
     fun adapt(
@@ -698,20 +703,60 @@ object UniversalMontageAdapter {
             )
         }
 
-        val transitions = sourcePlan.transitions.mapNotNull { transition ->
-            val start = absoluteFrame(transition.startFrame)
-            val end = absoluteEnd(transition.startFrame + transition.durationFrames)
-            val duration = (end - start).coerceIn(1, targetTotal - start)
+        // A short gesture keeps its authored length: its curves are written frame by frame, so
+        // stretching or shrinking it would freeze or cut them. A gesture touching a scene change
+        // or a cut stays locked on it.
+        val sceneCuts = (sourcePlan.scenes.map { it.startFrame } + sourceTotal).distinct()
+        val innerCuts = sourcePlan.scenes.flatMap { it.shots }.map { it.outStartFrame }.distinct().sorted()
+        fun gestureStart(start: Int, length: Int): Int {
+            val window = start..(start + length)
+            val cut = sceneCuts.firstOrNull { it in window } ?: innerCuts.firstOrNull { it in window }
+            val moved = if (cut == null) mapped(start) else mapped(cut) - (cut - start)
+            return moved.coerceIn(0, (targetTotal - length).coerceAtLeast(0))
+        }
+        var previousSourceEnd = 0
+        var previousEnd = 0
+        val transitions = sourcePlan.transitions.sortedBy { it.startFrame }.map { transition ->
+            val duration = transition.durationFrames.coerceIn(1, targetTotal)
+            var start = gestureStart(transition.startFrame, transition.durationFrames)
+            // Gestures that follow each other in the source still follow each other here.
+            if (transition.startFrame >= previousSourceEnd) start = maxOf(start, previousEnd)
+            start = start.coerceAtMost(targetTotal - duration)
+            previousSourceEnd = transition.startFrame + transition.durationFrames
+            previousEnd = start + duration
             transition.copy(
                 startFrame = start,
                 durationFrames = duration,
-                sourceDurationFrames = transition.sourceDurationFrames.takeIf { it > 0 }
-                    ?.let { (it.toDouble() * targetTotal / sourceTotal).roundToInt().coerceAtLeast(1) }
-                    ?: 0,
-                sourceFramesInclusive = transition.sourceFramesInclusive.map(::absoluteFrame)
+                sourceFramesInclusive = transition.sourceFramesInclusive.map { it - transition.startFrame + start }
             )
         }
+        val shotCuts = scenes.flatMap { it.shots }.map { it.outStartFrame }
+        val cutImpacts = sourcePlan.cutImpacts.map { impact ->
+            // The accent belongs to one hard cut: it lands on the very frame where that cut now falls.
+            val moved = mapped(impact.cutFrame)
+            val shift = (shotCuts.minByOrNull { kotlin.math.abs(it - moved) } ?: moved) - impact.cutFrame
+            impact.copy(
+                startFrame = impact.startFrame + shift,
+                cutFrame = impact.cutFrame + shift,
+                endFrameExcluded = impact.endFrameExcluded + shift
+            )
+        }
+        // Veil and softness declared with an accent travel with it, never beside it.
+        fun impactShift(start: Int): Int? = sourcePlan.cutImpacts
+            .indexOfFirst { it.startFrame == start }
+            .takeIf { it >= 0 }?.let { cutImpacts[it].startFrame - start }
         val visualEffects = sourcePlan.visualEffects.mapNotNull { effect ->
+            val length = effect.endFrameExcluded - effect.startFrame
+            if (length <= SHORT_GESTURE_FRAMES) {
+                val shift = impactShift(effect.startFrame)
+                    ?: (gestureStart(effect.startFrame, length) - effect.startFrame)
+                return@mapNotNull effect.copy(
+                    startFrame = effect.startFrame + shift,
+                    endFrameExcluded = effect.endFrameExcluded + shift,
+                    opacityKeyframes = effect.opacityKeyframes.map { it.copy(frame = it.frame + shift) },
+                    alphaKeyframes = effect.alphaKeyframes.map { it.copy(frame = it.frame + shift) }
+                )
+            }
             val start = absoluteFrame(effect.startFrame)
             val end = absoluteEnd(effect.endFrameExcluded).coerceAtLeast(start + 1)
             if (start >= targetTotal || start >= end) null else effect.copy(
@@ -743,6 +788,7 @@ object UniversalMontageAdapter {
             unknownCapabilities = sourcePlan.unknownCapabilities,
             frameStyleCuts = frameStyleCuts,
             visualEffects = visualEffects,
+            cutImpacts = cutImpacts,
             includeCaptureAudio = targetPlan.includeCaptureAudio,
             sourcePlanJson = sourcePlan.sourcePlanJson
         )

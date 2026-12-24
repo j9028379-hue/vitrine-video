@@ -84,8 +84,6 @@ class Media3RenderPipeline(
             )
         }
         val isBeautyT2 = plan.templateId == "BEAUTE-T2"
-        val isBeautyT1Adaptation = plan.templateId == "BEAUTE-T1-ADAPTE"
-        val hasSeparateCaptureVoice = isBeautyT2 || (isBeautyT1Adaptation && plan.includeCaptureAudio)
         if (isBeautyT2) {
             require(config.audioSampleRateHz == 48_000 && config.audioChannels == 2) {
                 "Beauté T2 exige une sortie audio PCM 16 bits 48 kHz stéréo"
@@ -95,6 +93,11 @@ class Media3RenderPipeline(
         val effectiveMixConfig = mixConfig.copy(
             includeCaptureVoice = mixConfig.includeCaptureVoice && plan.includeCaptureAudio
         )
+        // Every template takes the same road: each take is decoded, cleaned, then laid on the plan.
+        val hasSeparateCaptureVoice = isBeautyT2 || effectiveMixConfig.includeCaptureVoice
+        // Beauty T4 has its own 1x voice windows; other plans follow the speed of their shots.
+        val isRetimed = plan.templateId != "BEAUTE-T4-ADAPTE" &&
+            plan.scenes.any { scene -> scene.shots.any { it.playbackSpeed != 1.0 } }
 
         val editedItems = plan.scenes.flatMap { sc ->
             val cap = preFlight.validatedCaptures.getValue(sc.id)
@@ -139,7 +142,7 @@ class Media3RenderPipeline(
         val sequence = EditedMediaItemSequence.Builder(editedItems).build()
         val captureVoiceWav = if (hasSeparateCaptureVoice) {
             File(tempMp4Out.parentFile, "${tempMp4Out.nameWithoutExtension}_capture_voice.wav").also { file ->
-                if (isBeautyT1Adaptation) {
+                if (isRetimed) {
                     BeautyT1CaptureAudioComposer.writeVoiceWav(
                         output = file,
                         workDir = tempMp4Out.parentFile ?: context.cacheDir,
@@ -167,7 +170,7 @@ class Media3RenderPipeline(
         if (hasSeparateCaptureVoice) {
             check(compositionSequences.count { audioSequence ->
                 audioSequence.editedMediaItems.any { !it.removeAudio }
-            } == 1) { "La composition Beauté T2 doit avoir une seule séquence audio propriétaire" }
+            } == 1) { "La composition doit avoir une seule séquence audio propriétaire" }
         }
 
         val videoEffects = mutableListOf<Effect>(

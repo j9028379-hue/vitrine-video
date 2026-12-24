@@ -3161,6 +3161,11 @@ class MainActivity : AppCompatActivity() {
         if (isRecordingNow) {
             cameraRecorder.cancelActiveRecording()
         }
+        if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) {
+            // Leaving during 3-2-1 must never start a take behind another app.
+            recordingCountdown.cancel()
+            camActionBtn.isEnabled = true
+        }
         guideAudioPlayer.onHostPause()
         mediaPlayer.pause()
         if (::webView.isInitialized) {

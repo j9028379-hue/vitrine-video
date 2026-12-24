@@ -144,20 +144,21 @@ class MontageRotationKeepsAnswersTest {
             (shot.outStartFrame until shot.outEndFrameExcluded).map(shot::sourceFrameAtOutputFrame)
         }
     }
+}
 
-    private fun loadShippedPackages(work: File): List<LoadedTemplatePackage> {
-        val assets = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets")
-        val music = File(work, "music")
-        File(assets, "music").copyRecursively(music)
-        // Same derived index as TemplatePackageRepository.ensureBeautyT4MusicLibrary.
-        val index = JSONObject(File(music, "RESTAURATION-T1/1.0.0/library.json").readText())
-        index.put("template_id", "BEAUTE-T4-ADAPTE").put("version", "1.0.0")
-            .put("audio_profile", "beaute_t4_t1_music_cycle_v1")
-        val tracks = index.getJSONArray("tracks")
-        for (i in 0 until tracks.length()) tracks.getJSONObject(i)
-            .put("vault_template_id", "RESTAURATION-T1").put("vault_version", "1.0.0")
-        File(music, "BEAUTE-T4-ADAPTE/1.0.0").apply { mkdirs() }.resolve("library.json").writeText(index.toString())
-        return File(assets, "packages").listFiles()!!.filter { it.extension == "zip" }.sorted()
-            .map { TemplatePackageLoader.importZip(it, File(work, "installed"), music) }
-    }
+/** Every package shipped in the app, with its local music, installed in [work]. */
+internal fun loadShippedPackages(work: File): List<LoadedTemplatePackage> {
+    val assets = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets")
+    val music = File(work, "music")
+    File(assets, "music").copyRecursively(music)
+    // Same derived index as TemplatePackageRepository.ensureBeautyT4MusicLibrary.
+    val index = JSONObject(File(music, "RESTAURATION-T1/1.0.0/library.json").readText())
+    index.put("template_id", "BEAUTE-T4-ADAPTE").put("version", "1.0.0")
+        .put("audio_profile", "beaute_t4_t1_music_cycle_v1")
+    val tracks = index.getJSONArray("tracks")
+    for (i in 0 until tracks.length()) tracks.getJSONObject(i)
+        .put("vault_template_id", "RESTAURATION-T1").put("vault_version", "1.0.0")
+    File(music, "BEAUTE-T4-ADAPTE/1.0.0").apply { mkdirs() }.resolve("library.json").writeText(index.toString())
+    return File(assets, "packages").listFiles()!!.filter { it.extension == "zip" }.sorted()
+        .map { TemplatePackageLoader.importZip(it, File(work, "installed"), music) }
 }

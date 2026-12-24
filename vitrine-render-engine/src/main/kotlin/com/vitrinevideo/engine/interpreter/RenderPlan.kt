@@ -68,6 +68,38 @@ data class VisualEffectSpec(
     val stage: EffectStage = EffectStage.COMPOSITE
 )
 
+/**
+ * One declared optical accent placed on a hard cut (`source_effect_events`). The veil and the
+ * softness of the same event travel as [VisualEffectSpec]; this keeps everything else the contract
+ * declares: push, travel, directional blur, colour split, highlight bloom and light sweep.
+ */
+data class CutImpactSpec(
+    val id: String,
+    val startFrame: Int,
+    val cutFrame: Int,
+    val endFrameExcluded: Int,
+    val direction: Int = 0,
+    val zoomExtra: Double = 0.0,
+    val translationPx: Double = 0.0,
+    val directionalBlurPx: Double = 0.0,
+    val chromaticShiftPx: Double = 0.0,
+    val bloomAlpha: Double = 0.0,
+    val sweepAlpha: Double = 0.0,
+    val sweepOrientation: String = ""
+) {
+    /** 0 at both ends, 1 on the cut: same envelope as the contract's own opacity keyframes. */
+    fun envelopeAt(frame: Int): Double = when {
+        frame < startFrame || frame >= endFrameExcluded -> 0.0
+        frame <= cutFrame -> if (cutFrame == startFrame) 1.0 else
+            (frame - startFrame).toDouble() / (cutFrame - startFrame)
+        else -> ((endFrameExcluded - 1 - frame).toDouble() / (endFrameExcluded - 1 - cutFrame)).coerceIn(0.0, 1.0)
+    }
+
+    /** The outgoing plan leaves in the declared direction, the incoming one arrives from the other side. */
+    fun travelPxAt(frame: Int): Double =
+        direction * translationPx * envelopeAt(frame) * if (frame < cutFrame) 1.0 else -1.0
+}
+
 data class GridLayoutSpec(
     val dividerPx: Int,
     val backgroundColorHex: String = "#111111",
@@ -504,6 +536,8 @@ data class RenderPlan(
     val cutMode: String = "",
     /** Declared non-transition visual effects, converted verbatim from the package contract. */
     val visualEffects: List<VisualEffectSpec> = emptyList(),
+    /** Declared optical accents carried by hard cuts. */
+    val cutImpacts: List<CutImpactSpec> = emptyList(),
     /** Whether source capture audio may be retained; false still permits a silent AAC export track. */
     val includeCaptureAudio: Boolean = true,
     /** Exact source plan JSON for audit/replay when adapting a historical template identity. */

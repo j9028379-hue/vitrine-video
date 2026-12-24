@@ -136,7 +136,12 @@ object ContratCandidatParser {
             val interval = effect.getJSONArray("sortie_s")
             val start = (interval.getDouble(0) * fps).roundToInt()
             val end = (interval.getDouble(1) * fps).roundToInt()
-            val type = when (motif.uppercase()) {
+            // The contract may name the engine primitive itself; the motif letter is only its rank.
+            val declaredType = effect.optString("transition_moteur").trim()
+            val type = if (declaredType.isNotEmpty()) {
+                TransitionType.values().firstOrNull { it.name.equals(declaredType, ignoreCase = true) }
+                    ?: throw IllegalArgumentException("Transition déclarée inconnue: $declaredType")
+            } else when (motif.uppercase()) {
                 "Q" -> TransitionType.QUATRE_VOLETS
                 "DIA" -> TransitionType.BALAYAGE_DIAGONAL
                 "PUSH" -> TransitionType.POUSSEE_VOILE
@@ -172,7 +177,9 @@ object ContratCandidatParser {
                 // everything else keeps its current mask geometry.
                 slideWhip = effect.optBoolean("full_frame_travel", false),
                 whipBlurPx = effect.optDouble("motion_blur_px", 5.0),
-                sourceFamily = effect.optString("source_family", ""),
+                sourceFamily = effect.optString("source_family", "").ifBlank {
+                    NamedTransitionShape.fromEffectName(effect.optString("effet"))?.family.orEmpty()
+                },
                 sourceVariant = effect.optString("source_variant", effect.optString("source_id", "")),
                 sourceProfile = effect.optString("source_profile", ""),
                 sourceScene = effect.optString("source_scene", ""),
@@ -409,13 +416,44 @@ object ContratCandidatParser {
         require(cursor == totalFrames) { "Durée des scènes ($cursor images) != durée totale ($totalFrames)" }
         val visualEffects = parseVisualEffects(json.optJSONArray("visual_effects"))
         visualEffects.forEach { required += it.kind.capability }
+        val cutImpacts = parseCutImpacts(json.optJSONArray("source_effect_events"), totalFrames)
+        if (cutImpacts.isNotEmpty()) required += CapabilityId.VIDEO_EFFECT_CUT_IMPACT
         return RenderPlan(
             templateId = json.getString("template_id"), version = json.optString("version", "1.0.0"),
             statusLabel = json.optString("etat", ""), fps = fps, width = width, height = height,
             totalFrames = totalFrames, scenes = scenes, transitions = transitions.sortedBy { it.startFrame }, textOverlay = textSpec,
             colorMode = "source_native", audioProfileId = audioProfile,
-            requiredCapabilities = required, unknownCapabilities = emptyList(), visualEffects = visualEffects
+            requiredCapabilities = required, unknownCapabilities = emptyList(), visualEffects = visualEffects,
+            cutImpacts = cutImpacts
         )
+    }
+
+    private val sweepOrientations = setOf("", "horizontal", "vertical", "diagonal_forward", "diagonal_reverse")
+
+    /** Every optical value of a declared cut accent; an orientation the renderer cannot draw is refused. */
+    private fun parseCutImpacts(arr: JSONArray?, totalFrames: Int): List<CutImpactSpec> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).map { index ->
+            val event = arr.getJSONObject(index)
+            val id = event.getString("name")
+            val cut = event.getInt("cut_f")
+            val start = cut - event.getInt("pre_frames")
+            val end = cut + event.getInt("post_frames") + 1
+            require(start in 0..cut && end in (cut + 1)..totalFrames) { "Fenêtre d'accent invalide: $id" }
+            val orientation = event.optString("sweep_orientation")
+            require(orientation in sweepOrientations) { "Orientation de lumière inconnue: $orientation" }
+            CutImpactSpec(
+                id = id, startFrame = start, cutFrame = cut, endFrameExcluded = end,
+                direction = event.optInt("direction", 0),
+                zoomExtra = event.optDouble("zoom_extra", 0.0),
+                translationPx = event.optDouble("translation_px_max", 0.0),
+                directionalBlurPx = event.optDouble("directional_blur_px_max", 0.0),
+                chromaticShiftPx = event.optDouble("chromatic_shift_px_max", 0.0),
+                bloomAlpha = event.optDouble("highlight_bloom_alpha_max", 0.0),
+                sweepAlpha = event.optDouble("gold_light_sweep_alpha_max", 0.0),
+                sweepOrientation = orientation
+            )
+        }
     }
 
     /** Optional generic effect declarations consumed by the shared GL renderer. */

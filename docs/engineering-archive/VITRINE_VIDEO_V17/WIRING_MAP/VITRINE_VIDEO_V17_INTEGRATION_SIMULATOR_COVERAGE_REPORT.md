@@ -175,3 +175,15 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Mémoire par modèle : titres et montages utilisés, titres illisibles, numéro de tour, retour à 1.
 - « Scène N / 4 » est de nouveau affiché avant le tournage.
 - Non prouvé : compilation Gradle, rendu Media3, téléphone.
+
+## Contrat 1.16.0
+
+Moteur seulement ; le simulateur ne change pas.
+
+- `transition_moteur` lu en priorité sur la lettre `motif` ; les six transitions nommées de RESTAURATION-T2 ont chacune leur dessin.
+- Les 13 `source_effect_events` de BEAUTE-T4 et RESTAURATION-T1 sont lus et dessinés : déplacement, flou directionnel, décalage de couleur, éclat, balayage doré.
+- Emprunt : durée et courbes de chaque geste gardées, calage sur les coupes. `MontageEffectsFidelityTest` contrôle les 88 emprunts retenus par la rotation.
+- Image figée d'une transition : même zoom, déplacement et angle que l'image affichée.
+- Voix : `VoiceCleaner` sur les prises de tous les modèles. Essai synthétique : rapport voix/bruit de 3 à 12,5 dB.
+- `PREUVE_EFFETS/effets-moteur.jpg` : shader du moteur exécuté sous WebGL. Media3, CameraX et l'écoute sur téléphone restent à valider.
+- Non appliqué : `look_pipeline` de RESTAURATION-T1 (étalonnage, vignette, grain) ; le plan livré déclare `source_native`.

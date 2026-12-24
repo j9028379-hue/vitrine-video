@@ -58,7 +58,7 @@ object SceneCaptureValidator {
     private const val MIN_SHORT_SIDE_PX = 480
     private const val MIN_LONG_SIDE_PX = 720
     private const val MIN_PORTRAIT_RATIO = 0.52
-    private const val MAX_PORTRAIT_RATIO = 0.60
+    private const val MAX_PORTRAIT_RATIO = 0.68 // 480×720, the only format of some entry-level phones; the frame is centre-cropped
 
     fun validate(
         snapshot: SceneCaptureValidationSnapshot,

@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1925,6 +1925,21 @@
       "topic": "guide_header",
       "status": "restored",
       "rule": "The screen before filming shows 'Scène N / 4' (EN 'Scene N / 4'), centred. No Back arrow."
+    },
+    {
+      "topic": "montage_json_fidelity",
+      "status": "implemented_not_device_tested",
+      "rule": "The engine reads the declared transition_moteur, draws the six named RESTAURATION-T2 transitions, and plays the 13 source_effect_events of BEAUTE-T4 and RESTAURATION-T1. A borrowed montage keeps the length, curves, colours and font of every gesture; only its position follows the scenes of the chosen template."
+    },
+    {
+      "topic": "voice_in_noisy_places",
+      "status": "implemented_not_device_tested",
+      "rule": "Every take of every template is decoded, filtered, noise-reduced without a gate and brought to one speech level before the music mix. The recorded file itself is unchanged."
+    },
+    {
+      "topic": "camera_interruptions",
+      "status": "implemented_not_device_tested",
+      "rule": "Leaving the app during 3-2-1 cancels the countdown. A 480x720 take is accepted on phones without HD."
     }
   ]
 }

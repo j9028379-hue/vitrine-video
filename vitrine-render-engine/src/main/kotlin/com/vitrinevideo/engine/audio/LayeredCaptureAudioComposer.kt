@@ -41,6 +41,7 @@ internal object LayeredCaptureAudioComposer {
                     targetChannels = 2,
                     maxDurationSec = (capture.durationUs / 1_000_000.0 + 1.0).coerceIn(1.0, 35.0)
                 )
+                VoiceCleaner.cleanStereoPcm16File(raw, sampleRateHz)
                 rawByScene[sceneId] = raw
             }
 

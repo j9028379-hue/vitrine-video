@@ -15,6 +15,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BaseGlShaderProgram
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
+import com.vitrinevideo.engine.interpreter.CutImpactSpec
+import com.vitrinevideo.engine.interpreter.NamedTransitionShape
 import com.vitrinevideo.engine.interpreter.CutSegmentSpec
 import com.vitrinevideo.engine.interpreter.EffectCurveEvaluator
 import com.vitrinevideo.engine.interpreter.EffectKind
@@ -179,6 +181,7 @@ private class VitrineSceneShaderProgram(
         val sourceMode = sourceFamilyMode(tr)
         val transform = evaluateShotTransform(shot, frame, tr)
         val zoom = transform.zoom
+        val impact = plan.cutImpacts.firstOrNull { frame in it.startFrame until it.endFrameExcluded }
         val panNormX = transform.panX
         val panNormY = transform.panY
         main.setFloatUniform("uMainAngleDeg", transform.angleDeg)
@@ -269,7 +272,10 @@ private class VitrineSceneShaderProgram(
         val blurZoom = blur?.let {
             EffectCurveEvaluator.rampAt(it.zoomCopy, frame, it.startFrame, it.endFrameExcluded)
         } ?: 1.0
-        main.setFloatsUniform("uBlurOverlay", if (blur != null) {
+        // During a declared accent its softness is part of the same lens gesture: blending an untouched
+        // copy on top would erase the travel, the colour split and the warm flash of the cut frame.
+        setCutImpactUniforms(main, impact, frame, if (impact != null && blur != null) blur.sigmaMaxPx * blurOpacity else 0.0)
+        main.setFloatsUniform("uBlurOverlay", if (blur != null && impact == null) {
             floatArrayOf(
                 blurZoom.toFloat(),
                 (blur.sigmaMaxPx / max(1, outWidth)).toFloat(),
@@ -316,7 +322,17 @@ private class VitrineSceneShaderProgram(
                 main.setFloatsUniform("uTransRect$i", zeroRect)
             }
         } else {
+            val named = NamedTransitionShape.fromFamily(tr?.sourceFamily.orEmpty())
             when {
+                named != null && tr != null -> {
+                    main.setIntUniform("uTransMode", named.shaderMode)
+                    main.setFloatUniform("uTransParam", mask.progressQ)
+                    // Position in the window, then whether the picture is still the outgoing take.
+                    val u = (frame - tr.startFrame).toFloat() / max(1, tr.durationFrames - 1).toFloat()
+                    val beforeCut = plan.scenes.any { it.startFrame in (frame + 1)..(tr.startFrame + tr.durationFrames) }
+                    main.setFloatsUniform("uTransDiag", floatArrayOf(u, if (beforeCut) 1f else 0f))
+                    for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
+                }
                 // Declared full-frame travel (dish swipe / camera whip).
                 mask.slideWhip -> {
                     main.setIntUniform("uTransMode", 12)
@@ -408,7 +424,7 @@ private class VitrineSceneShaderProgram(
         GlUtil.checkGlError()
 
         if (isPreTransitionCaptureFrame(frame) || (lastSceneId != null && lastSceneId != state.scene.id && tr == null)) {
-            captureHoldFrame(inputTexId, shot, state.gridOrder, aspectScaleX, aspectScaleY)
+            captureHoldFrame(inputTexId, shot, evaluateShotTransform(shot, frame, null), state.gridOrder, aspectScaleX, aspectScaleY)
         }
         lastSceneId = state.scene.id
     }
@@ -416,6 +432,7 @@ private class VitrineSceneShaderProgram(
     private fun captureHoldFrame(
         inputTexId: Int,
         shot: CutSegmentSpec,
+        transform: ShotTransform,
         gridOrder: List<Int>?,
         aspectScaleX: Float,
         aspectScaleY: Float
@@ -431,7 +448,8 @@ private class VitrineSceneShaderProgram(
         copy.use()
         copy.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
         copy.setFloatsUniform("uAspectScale", floatArrayOf(aspectScaleX, aspectScaleY))
-        copy.setFloatUniform("uMainAngleDeg", shot.motion.endAngleDeg.toFloat())
+        // Exactly the picture on screen: same zoom, travel and angle, so the freeze never jumps.
+        copy.setFloatUniform("uMainAngleDeg", transform.angleDeg)
 
         val grid = shot.gridLayout
         if (grid != null && grid.viewports.size >= grid.rows * grid.columns) {
@@ -459,9 +477,9 @@ private class VitrineSceneShaderProgram(
             for (c in 0 until 4) copy.setFloatsUniform("uGridCell$c", zeroCell)
             copy.setFloatsUniform(
                 "uMainCrop",
-                floatArrayOf(shot.viewport.cx.toFloat(), shot.viewport.cy.toFloat(), shot.viewport.zoom.toFloat(), 0f)
+                floatArrayOf(shot.viewport.cx.toFloat(), shot.viewport.cy.toFloat(), transform.zoom, transform.panX)
             )
-            copy.setFloatUniform("uMainPanY", 0f)
+            copy.setFloatUniform("uMainPanY", transform.panY)
         }
         copy.bindAttributesAndUniforms()
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
@@ -918,6 +936,33 @@ private class VitrineSceneShaderProgram(
         program.setFloatsUniform("uSourcePanelColumns", offsets(columnOffsets))
     }
 
+    private fun setCutImpactUniforms(program: GlProgram, impact: CutImpactSpec?, frame: Int, softnessPx: Double) {
+        val w = max(1, outWidth).toDouble()
+        val h = max(1, outHeight).toDouble()
+        val e = impact?.envelopeAt(frame) ?: 0.0
+        program.setFloatsUniform("uImpactLens", floatArrayOf(
+            ((impact?.travelPxAt(frame) ?: 0.0) / w).toFloat(),
+            ((impact?.directionalBlurPx ?: 0.0) * e / w).toFloat(),
+            ((impact?.chromaticShiftPx ?: 0.0) * e / w).toFloat(),
+            if (impact != null) 1f else 0f
+        ))
+        program.setFloatsUniform("uImpactSoftness", floatArrayOf((softnessPx / w).toFloat(), (softnessPx / h).toFloat()))
+        val span = impact?.let { max(1, it.endFrameExcluded - 1 - it.startFrame) } ?: 1
+        val along = impact?.let { (frame - it.startFrame).toFloat() / span } ?: 0f
+        program.setFloatsUniform("uImpactLight", floatArrayOf(
+            ((impact?.bloomAlpha ?: 0.0) * e).toFloat(),
+            (impact?.sweepAlpha ?: 0.0).toFloat(),
+            -0.2f + 1.4f * (if ((impact?.direction ?: 0) < 0) 1f - along else along),
+            0f
+        ))
+        program.setFloatsUniform("uImpactSweepAxis", when (impact?.sweepOrientation) {
+            "vertical" -> floatArrayOf(0f, 1f)
+            "diagonal_forward" -> floatArrayOf(0.6f, 0.4f)
+            "diagonal_reverse" -> floatArrayOf(0.6f, -0.4f)
+            else -> floatArrayOf(1f, 0f)
+        })
+    }
+
     private fun evaluateShotTransform(shot: CutSegmentSpec, frame: Int, transition: com.vitrinevideo.engine.interpreter.TransitionSpec?): ShotTransform {
         val m: MotionSpec = shot.motion
         val len = max(1, shot.outEndFrameExcluded - shot.outStartFrame - 1)
@@ -927,7 +972,12 @@ private class VitrineSceneShaderProgram(
         val declaredZoom = plan.visualEffects.firstOrNull {
             it.kind == EffectKind.ZOOM && it.stage == EffectStage.COMPOSITE &&
                 frame in it.startFrame until it.endFrameExcluded
-        }?.let { EffectCurveEvaluator.rampAt(it.zoom, frame, it.startFrame, it.endFrameExcluded) }
+        }?.let { zoom ->
+            // The push of a cut accent peaks on the cut and comes back, it does not snap at the end.
+            plan.cutImpacts.firstOrNull { it.startFrame == zoom.startFrame }
+                ?.let { 1.0 + it.zoomExtra * it.copy(endFrameExcluded = zoom.endFrameExcluded).envelopeAt(frame) }
+                ?: EffectCurveEvaluator.rampAt(zoom.zoom, frame, zoom.startFrame, zoom.endFrameExcluded)
+        }
         val framedZoom = if (shot.viewportKeyframes.isNotEmpty()) {
             val declared = declaredZoom ?: 1.0
             minOf(declared, shot.maxZoom.takeIf { it > 0.0 } ?: declared)
@@ -944,7 +994,7 @@ private class VitrineSceneShaderProgram(
         var angle = if (m.type == "none") 0f else (m.startAngleDeg + (m.endAngleDeg - m.startAngleDeg) * t).toFloat()
         if (transition != null && transition.durationFrames > 1 && frame in transition.startFrame until transition.startFrame + transition.durationFrames) {
             val q = TransitionGeometry.smoothstep((frame - transition.startFrame).toFloat() / (transition.durationFrames - 1).toFloat())
-            when (transition.type) {
+            if (NamedTransitionShape.fromFamily(transition.sourceFamily) == null) when (transition.type) {
                 TransitionType.ECLAT_COLORE -> { scale *= 1.21f + 0.01f * q; angle += 5f * (1f - q) }
                 TransitionType.POUSSEE_VOILE -> {
                     scale *= 1f + 0.42f * (1f - q)
@@ -1043,6 +1093,10 @@ private class VitrineSceneShaderProgram(
 
         private const val FRAGMENT_SHADER = SCENE_SAMPLER_FUNCTIONS + """
             uniform sampler2D uHoldSampler;
+            uniform vec4 uImpactLens;
+            uniform vec2 uImpactSoftness;
+            uniform vec4 uImpactLight;
+            uniform vec2 uImpactSweepAxis;
             uniform float uHoldZoom;
             uniform vec4 uVeilColor;
             uniform vec4 uGlowColor;
@@ -1123,6 +1177,57 @@ private class VitrineSceneShaderProgram(
                 return texture2D(uHoldSampler, vec2(p.x, 1.0 - p.y));
             }
 
+            // Declared cut accent: travel, directional blur, softness and colour split in one pass.
+            // The picture is enlarged by the travel itself, so no border can enter the frame.
+            vec4 sampleImpact(vec2 topDownUv) {
+                vec2 base = (topDownUv - vec2(0.5)) * (1.0 - 2.0 * abs(uImpactLens.x)) + vec2(0.5 + uImpactLens.x, 0.5);
+                vec2 split = vec2(uImpactLens.z, 0.0);
+                vec3 sum = vec3(0.0);
+                for (int i = 0; i < 13; i++) {
+                    float k = float(i);
+                    float turn = k * 2.39996;
+                    vec2 at = base + vec2((k / 6.0 - 1.0) * uImpactLens.y, 0.0) +
+                        uImpactSoftness * sqrt(k / 12.0) * 1.5 * vec2(cos(turn), sin(turn));
+                    if (uImpactLens.z > 0.0) {
+                        sum += vec3(
+                            sampleScenePixel(clamp(at + split, 0.0, 1.0)).r,
+                            sampleScenePixel(clamp(at, 0.0, 1.0)).g,
+                            sampleScenePixel(clamp(at - split, 0.0, 1.0)).b
+                        );
+                    } else {
+                        sum += sampleScenePixel(clamp(at, 0.0, 1.0)).rgb;
+                    }
+                }
+                return vec4(sum / 13.0, 1.0);
+            }
+
+            // Shapes named by a contract (T01-T06): coverage of the arriving picture, 0 to 1.
+            float namedShape(int shape, vec2 p, float q) {
+                if (shape == 21) {
+                    // Oblique opening, off centre, whose two edges move at different speeds.
+                    float d = (p.x - 0.36) + (p.y - 0.5) * 0.42;
+                    return step(-0.62 * q * q, d) * step(d, 0.9 * q);
+                }
+                if (shape == 22) {
+                    vec2 d = abs(p - vec2(0.5));
+                    return step(max(d.x, d.y), 0.5 * q);
+                }
+                if (shape == 24) {
+                    // Three oblique shutters opening one after the other.
+                    float c = clamp((p.x + (0.5 - p.y) * 0.30 + 0.15) / 1.30, 0.0, 0.9999) * 3.0;
+                    float t = clamp((q * 1.5 - floor(c) * 0.25), 0.0, 1.0);
+                    return step(fract(c), t) * step(0.0001, t);
+                }
+                if (shape == 25) {
+                    // Horizontal bands, staggered, entering alternately from each side.
+                    float row = floor(clamp(p.y, 0.0, 0.9999) * 6.0);
+                    float t = clamp(q * 1.6 - row * 0.12, 0.0, 1.0);
+                    float x = mod(row, 2.0) < 0.5 ? p.x : 1.0 - p.x;
+                    return step(x, t) * step(0.0001, t);
+                }
+                return step(p.x + (p.y - 0.5) * 0.5, -0.25 + 1.5 * q);
+            }
+
             vec4 finalizeColorGrading(vec4 baseColor, vec2 topDownUv) {
                 vec4 outCol = baseColor;
                 if (uApplyTint == 1) {
@@ -1139,7 +1244,7 @@ private class VitrineSceneShaderProgram(
 
             void main() {
                 vec2 topDownUv = vec2(vTexSamplingCoord.x, 1.0 - vTexSamplingCoord.y);
-                vec4 incoming = sampleScenePixel(topDownUv);
+                vec4 incoming = uImpactLens.w > 0.5 ? sampleImpact(topDownUv) : sampleScenePixel(topDownUv);
                 vec4 composed = incoming;
                 if (uSourceMode == 16) {
                     vec2 center = vec2(0.5, 0.5);
@@ -1386,7 +1491,37 @@ private class VitrineSceneShaderProgram(
                 if (uTransMode != 0) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);
                     vec4 hold = texture2D(uHoldSampler, holdUv);
-                    if (uTransMode == 12) {
+                    if (uTransMode >= 21) {
+                        float q = clamp(uTransParam, 0.0, 1.0);
+                        bool beforeCut = uTransDiag.y > 0.5;
+                        // Nothing filmed yet at the start of the video: the same picture, dimmed.
+                        vec3 behind = uHasHoldFrame == 1 ? hold.rgb
+                            : vec3(dot(incoming.rgb, vec3(0.2126, 0.7152, 0.0722))) * 0.4;
+                        // Until the cut the shape carries the outgoing take brought forward, so its
+                        // geometry reads from the first frame; from the cut it carries the new take.
+                        vec3 front = beforeCut
+                            ? sampleScenePixel((topDownUv - vec2(0.5)) / 1.14 + vec2(0.5)).rgb * 1.08 : incoming.rgb;
+                        if (uTransMode == 23) {
+                            float lift = 1.0 - abs(2.0 * uTransDiag.x - 1.0);
+                            float light = lift * lift * (3.0 - 2.0 * lift);
+                            vec3 source = incoming.rgb;
+                            float lum = dot(source, vec3(0.2126, 0.7152, 0.0722));
+                            vec3 warm = vec3(1.0, 0.88, 0.66);
+                            source = min(source * (1.0 + light * (0.4 + lum)), vec3(1.0));
+                            composed.rgb = mix(source, warm, light * 0.82);
+                        } else {
+                            if (uTransMode == 26) {
+                                float grey = dot(front, vec3(0.2126, 0.7152, 0.0722));
+                                front = mix(vec3(grey), front, beforeCut ? 0.0 : smoothstep(0.55, 1.0, q));
+                            }
+                            float inside = namedShape(uTransMode, topDownUv, q);
+                            composed.rgb = mix(behind, front, inside);
+                            // A thin warm edge follows the shape while it moves.
+                            float edge = abs(namedShape(uTransMode, topDownUv + vec2(0.006, 0.0), q) - inside) +
+                                abs(namedShape(uTransMode, topDownUv + vec2(0.0, 0.0034), q) - inside);
+                            composed.rgb = mix(composed.rgb, vec3(1.0, 0.93, 0.80), min(edge, 1.0) * 0.75);
+                        }
+                    } else if (uTransMode == 12) {
                         // Reference dish swipe / camera whip (owner-approved T1 cut):
                         // the two shots are one continuous strip travelling across the
                         // canvas, and the seam is motion blurred. `p` is the smoothstep
@@ -1563,6 +1698,14 @@ private class VitrineSceneShaderProgram(
                         vec3 burned = 1.0 - (1.0 - composed.rgb) * (1.0 - pulseColor);
                         composed.rgb = mix(composed.rgb, burned, clamp(uSourceFlash.x * edgeBurn, 0.0, 1.0));
                     }
+                }
+                if (uImpactLens.w > 0.5) {
+                    float lum = dot(composed.rgb, vec3(0.2126, 0.7152, 0.0722));
+                    vec3 bloomed = 1.0 - (1.0 - composed.rgb) * (1.0 - vec3(1.0, 0.93, 0.80) * smoothstep(0.45, 0.9, lum));
+                    composed.rgb = mix(composed.rgb, bloomed, clamp(uImpactLight.x, 0.0, 1.0));
+                    float along = dot(topDownUv, uImpactSweepAxis) - min(uImpactSweepAxis.y, 0.0);
+                    float band = exp(-pow((along - uImpactLight.z) / 0.11, 2.0)) * uImpactLight.y;
+                    composed.rgb = 1.0 - (1.0 - composed.rgb) * (1.0 - vec3(0.949, 0.714, 0.369) * clamp(band, 0.0, 1.0));
                 }
                 if (uVeilColor.a > 0.0) {
                     composed.rgb = mix(composed.rgb, uVeilColor.rgb, clamp(uVeilColor.a, 0.0, 1.0));

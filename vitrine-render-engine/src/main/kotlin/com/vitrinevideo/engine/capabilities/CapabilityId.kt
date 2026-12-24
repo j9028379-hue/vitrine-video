@@ -14,6 +14,7 @@ enum class CapabilityId(val wireName: String, val description: String) {
     VIDEO_EFFECT_FREEZE_CROSSFADE("video.effect_freeze_crossfade", "Crossfade from a held outgoing frame with declared zoom-out and incoming alpha ramp"),
     VIDEO_EFFECT_BLURRED_OVERLAY("video.effect_blurred_overlay", "Declared blurred duplicate overlay with keyframed opacity"),
     VIDEO_EFFECT_TEXT_SCRIM("video.effect_text_scrim", "Declared localized darkening band behind merchant text"),
+    VIDEO_EFFECT_CUT_IMPACT("video.effect_cut_impact", "Declared cut accent: push, travel, directional blur, colour split, bloom and light sweep"),
     VIDEO_EFFECT_FINAL_FADE("video.effect_final_fade", "Declared final fade applied after text compositing"),
     COLOR_SOURCE_NATIVE("color.source_native", "Pass-through native camera color space without forced tint"),
     TRANSITION_CUT("transition.cut", "Hard cut between scenes or shots"),
