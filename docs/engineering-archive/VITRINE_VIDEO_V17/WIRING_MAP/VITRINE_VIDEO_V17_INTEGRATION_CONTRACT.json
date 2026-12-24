@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -728,12 +728,13 @@
       "payment_failure": "« Réessayer » opens the offers directly"
     },
     "model_choice": {
-      "authority": "founder decision 2026-12-23 (V4.3)",
+      "authority": "founder decision 2026-12-23 (V4.4)",
       "confirmation_dialog": "none, ever",
       "same_model": "the current creation continues",
-      "other_model": "the current draft is kept; the chosen template reopens its own draft, or an empty one. Answers and takes never move to another template",
+      "other_model": "single creation: answers already written stay in the form, four new scenes are filmed; scenes of the finished video are replaced, its MP4 stays",
       "resume": "data conservation is tied to the application lifecycle: leave the app, come back at the same place",
-      "native": "openTemplateDraft(templateId) -> onTemplateDraft(json)"
+      "native": "openTemplate(templateId) -> onTemplateOpened(json)",
+      "per_template_storage": "none, forbidden"
     }
   },
   "state_contract": {
@@ -1383,10 +1384,10 @@
     "resume": "exact screen; missing answer -> that field; missing take -> that scene guide",
     "background": "Android retries render and media work automatically with the same creationId and reservation; no blocking screen",
     "template": "never substituted silently",
-    "authority": "founder decision 2026-12-23 (V4.3)",
+    "authority": "founder decision 2026-12-23 (V4.4)",
     "scope": "every screen, including the native camera, the scene review and an interrupted render, after a full process death",
-    "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one draft file per template",
-    "erasure": "only #result-restart (final preview) erases, and only the current template",
+    "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one active creation",
+    "erasure": "#result-restart (final preview) erases everything done so far",
     "not_resumed": "a take that was still being recorded when Android closed the app: the camera reopens on the same scene"
   },
   "bridge_contract": {
@@ -1783,9 +1784,14 @@
       "authority": "founder decision 2026-12-23 (third message)"
     },
     {
-      "topic": "resume_drafts_scene_back_test_point",
-      "decision": "Exact resume on every screen; one kept draft per template; no Back during the scenes except « Refaire »; temporary end-of-subscription point.",
+      "topic": "resume_scene_back_test_point",
+      "decision": "Exact resume on every screen; no Back during the scenes except « Refaire »; temporary end-of-subscription point.",
       "authority": "founder decision 2026-12-23 (V4.3)"
+    },
+    {
+      "topic": "single_linear_creation",
+      "decision": "No drafts per template. Linear flow: scenes 1 to 4, render, final preview / subscription. Restart from the final preview erases everything.",
+      "authority": "founder decision 2026-12-23 (V4.4)"
     }
   ]
 }

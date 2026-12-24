@@ -76,7 +76,7 @@ const pick = (page, state, type, detail, native, target, id) => {
   assert.strictEqual(r.url, ORIGIN + target, id);
   assert.strictEqual(r.dialog, false, id);
   assert.deepStrictEqual(r.calls, native && !same ? [id] : [], id);
-  assert.deepStrictEqual(r.state.answers, same ? DRAFT.answers : {}, id);
+  assert.deepStrictEqual(r.state.answers, DRAFT.answers, id);
   assert.strictEqual(r.refs, same ? 4 : 0, id);
   m++;
 };

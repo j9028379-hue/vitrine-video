@@ -43,7 +43,7 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Champs obligatoires | Maquette, page du produit et 11 paquets ZIP. Huit ZIP corrigés avec leurs empreintes ; `tools/enforce_required_questions.py --check` le vérifie. |
 | Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
 | « Recommencer » | Aperçu final : tout est effacé, puis modèles du même secteur. Abonnement, fin de Pass et offres : mêmes modèles, rien n'est effacé. |
-| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : le brouillon quitté est gardé, celui du modèle choisi est rouvert. |
+| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : les réponses restent écrites, quatre nouvelles scènes. Une seule création, aucun stockage par modèle. |
 | Reprise | Tous les écrans, caméra comprise, après fermeture complète. |
 | Retour pendant les scènes | Aucun bouton ; Retour Android bloqué. Seul « Refaire » relance la scène regardée. |
 | Point « Fin d'abonnement » | Test temporaire, visible avec un Pass simulé actif. |
@@ -91,7 +91,7 @@ Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucu
 |---|---|
 | Ouverture des treize sections, deux tailles | Aucune erreur, aucun débordement |
 | 29 écrans, deux langues | Aucune image manquante, aucun débordement |
-| Contrôles d'interaction | 123 sur 123 |
+| Contrôles d'interaction | 124 sur 124 |
 | Reprise dans le pont | 30 écrans, deux fermetures de suite chacun |
 | Tests JVM (sans Gradle) | 99 sur 99 |
 | dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |

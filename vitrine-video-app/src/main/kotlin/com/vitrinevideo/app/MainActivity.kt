@@ -1037,11 +1037,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun restoreSessionUiInWeb() {
         try {
-            val hasDraft = sessionManager.hasRestorableUiState
+            val hasCreation = sessionManager.hasRestorableUiState
             val latestResult = latestPrivateVideoStore.latest()
                 ?.takeIf { it.file.isFile && it.file.length() > 0L }
             val latestVideo = latestResult?.file ?: lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-            val sessionUiJson = if (hasDraft) {
+            val sessionUiJson = if (hasCreation) {
                 v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
             } else if (latestVideo != null) {
                 v10UiCheckpointStore.latestStateJson()
@@ -1056,13 +1056,13 @@ class MainActivity : AppCompatActivity() {
                 ?.let { ui -> ui.optString("language").ifBlank { ui.optString("lang") } }
                 ?.takeIf { it == "fr" || it == "en" }
             savedLanguage?.let { currentLang = it }
-            surfaceToReopen = if (hasDraft && hostRenderRequestId == null) sessionManager.lastNativeSurface else NativeSurface.NONE
+            surfaceToReopen = if (hasCreation && hostRenderRequestId == null) sessionManager.lastNativeSurface else NativeSurface.NONE
             val savedScreen = if (hostRenderRequestId != null) {
                 // A WebView navigation during an active native render must reopen the
                 // official loading surface; the request correlation and native progress
                 // remain authoritative until ready/error.
                 "s-loading"
-            } else if (hasDraft) {
+            } else if (hasCreation) {
                 val persistedScreen = v10UiCheckpointStore.screenForSession(sessionManager.creationId)
                     ?.takeIf { it in SessionLifecycleManager.RESTORABLE_UI_SCREENS }
                     ?: sessionManager.lastUiScreenId
@@ -1088,19 +1088,19 @@ class MainActivity : AppCompatActivity() {
             } else {
                 savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
             }
-            if (!hasDraft && latestVideo == null) {
+            if (!hasCreation && latestVideo == null) {
                 evaluateUiCheckpoint("window.VitrineNativeCallback && window.VitrineNativeCallback.getUiCheckpointJson()")
                 return
             }
             val resultCreationId = latestVideo?.let { outputCreationId(it) }
-            // Result, credits and subscription screens all show the finished video, never the open draft.
-            val showsResult = latestVideo != null && (!hasDraft || savedScreen in RESULT_FAMILY_SCREENS)
+            // Result, credits and subscription screens all show the finished video, never the creation in progress.
+            val showsResult = latestVideo != null && (!hasCreation || savedScreen in RESULT_FAMILY_SCREENS)
             if (surfaceToReopen != NativeSurface.NONE) savedUi?.put("sceneIndex", sessionManager.lastSceneIndex)
             val savedUiJson = savedUi?.toString()
             val state = JSONObject().apply {
                 put("screenId", savedScreen)
                 put("creationId", if (showsResult && resultCreationId != null) resultCreationId else sessionManager.creationId)
-                put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
+                put("sceneIndex", if (hasCreation) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
                 put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
                     ?: latestResult?.templateId?.takeIf { showsResult } ?: sessionManager.templateId)
                 savedLanguage?.let { put("language", it) }
@@ -1200,14 +1200,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Opens the draft of a template: its answers and scenes come back, the other drafts stay untouched. */
-    private fun openTemplateDraft(templateId: String) {
+    /** Opens a template in the single current creation and sends its identity, answers and scenes to the page. */
+    private fun openTemplate(templateId: String) {
         if (!TemplateCatalogue.isSupported(templateId)) return
         try {
             sessionManager.selectTemplate(templateId)
             loadedPackage = null
             preloadTemplatePackage(templateId)
-            val draft = JSONObject().apply {
+            val opened = JSONObject().apply {
                 put("protocolVersion", 1)
                 put("templateId", sessionManager.templateId)
                 put("creationId", sessionManager.creationId)
@@ -1216,12 +1216,12 @@ class MainActivity : AppCompatActivity() {
                 put("captures", knownCapturesJson())
             }
             webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.onTemplateDraft(${JSONObject.quote(draft.toString())});",
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.onTemplateOpened(${JSONObject.quote(opened.toString())});",
                 null
             )
         } catch (failure: Throwable) {
-            // Nothing was erased: the merchant stays on the template list and can touch the card again.
-            android.util.Log.e("VitrineSession", "Could not open the template draft; every draft is retained", failure)
+            // The merchant stays on the template list and can touch the card again.
+            android.util.Log.e("VitrineSession", "Could not open the template", failure)
         }
     }
 
@@ -2706,8 +2706,8 @@ class MainActivity : AppCompatActivity() {
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
-        // Only "Recommencer gratuitement" on the final preview reaches this point: erase this creation's
-        // answers and scenes. The drafts of the other templates are kept.
+        // Only "Recommencer gratuitement" on the final preview reaches this point: everything done so
+        // far is erased, answers, scenes and saved state.
         sessionManager.startNewBlankSession()
         // An explicit Start over is a user decision to leave the previous result;
         // keep its private bytes but do not restore that result on the next launch.
@@ -2993,8 +2993,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun openTemplateDraft(templateId: String) {
-            mainHandler.post { this@MainActivity.openTemplateDraft(templateId) }
+        fun openTemplate(templateId: String) {
+            mainHandler.post { this@MainActivity.openTemplate(templateId) }
         }
 
         /** Resource evidence emitted by the separate Lot 17 Android binding. */

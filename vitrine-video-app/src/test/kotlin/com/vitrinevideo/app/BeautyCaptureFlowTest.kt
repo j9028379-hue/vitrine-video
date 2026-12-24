@@ -183,26 +183,23 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyFormatSelectionKeepsOneDraftPerTemplateAndNeverMixesAnswers() {
+    fun beautyFormatSelectionContinuesTheSingleCreation() {
         val manager = SessionLifecycleManager(tempFolder.newFolder("beauty-session-lifecycle"))
         manager.initialize()
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        val firstDraftId = manager.creationId
+        val firstCreationId = manager.creationId
         manager.updateResponses(mapOf("salon" to "Ancien salon", "ville" to "Kandi", "contact" to "+229 01 00 00 00"))
 
         // Touching the same card again continues the same creation.
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        assertEquals(firstDraftId, manager.creationId)
+        assertEquals(firstCreationId, manager.creationId)
         assertEquals("Ancien salon", manager.responses["salon"])
 
-        // The same model for another specialty owns another draft, and never shows the first answers.
+        // Another specialty: new scenes, and the answers already written stay in the form.
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUSE_T1)
-        assertTrue(firstDraftId != manager.creationId)
-        assertTrue(manager.responses.isEmpty())
-
-        manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        assertEquals(firstDraftId, manager.creationId)
+        assertTrue(firstCreationId != manager.creationId)
         assertEquals("Ancien salon", manager.responses["salon"])
+        assertTrue(manager.progression.allValidatedTakes().isEmpty())
     }
 
     @Test

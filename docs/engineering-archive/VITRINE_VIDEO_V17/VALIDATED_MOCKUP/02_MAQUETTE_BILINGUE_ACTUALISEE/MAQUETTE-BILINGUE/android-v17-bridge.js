@@ -22,8 +22,6 @@
   // Références de prises rendues par Android (ni fichier vidéo, ni validation).
   const CAPTURE_REFS_KEY = 'vitrine-lot17-capture-refs-v1';
   const SELECTED_TEMPLATE_KEY = 'vitrine-lot17-native-template-v1';
-  // Sans hôte Android (navigateur) : un brouillon gardé par modèle.
-  const DRAFTS_KEY = 'vitrine-lot17-drafts-v1';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -521,37 +519,16 @@
 
   const previewAnswerKeys = () => Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-'));
 
-  // Changer de modèle ne supprime rien : le brouillon quitté est rangé, celui du
-  // modèle choisi est rouvert avec ses réponses et ses prises.
-  function parkDraft(templateId) {
-    if (!templateId) return;
-    const drafts = readJson(DRAFTS_KEY, {});
-    const typed = {};
-    try { previewAnswerKeys().forEach(key => { typed[key] = sessionStorage.getItem(key); }); } catch (_) {}
-    drafts[templateId] = { creationId: state.creationId, answers: state.answers, scene: state.scene, captures: Object.values(captureRecords), typed };
-    writeJson(DRAFTS_KEY, drafts);
-  }
-
-  function reopenDraft(templateId) {
-    const drafts = readJson(DRAFTS_KEY, {});
-    const draft = drafts[templateId];
-    openDraft(draft || {});
-    if (!draft) return;
-    try { Object.entries(draft.typed || {}).forEach(([key, value]) => sessionStorage.setItem(key, value)); } catch (_) {}
-    delete drafts[templateId];
-    writeJson(DRAFTS_KEY, drafts);
-  }
-
   // La vidéo déjà terminée reste gardée : seul « Recommencer » du résultat la quitte.
-  function openDraft(draft) {
-    state.creationId = safeCreationId(draft.creationId) ? draft.creationId : null;
-    state.answers = draft.answers && typeof draft.answers === 'object' ? draft.answers : {};
+  function openCreation(saved) {
+    state.creationId = safeCreationId(saved.creationId) ? saved.creationId : null;
+    state.answers = saved.answers && typeof saved.answers === 'object' ? saved.answers : {};
     state.__lastAnswers = '';
-    state.scene = Math.max(0, Math.min(3, Number(draft.scene) || 0));
+    state.scene = Math.max(0, Math.min(3, Number(saved.scene) || 0));
     restoredUi = {};
     restoredCanonicalResponses = state.answers;
     captureRecords = Object.create(null);
-    (Array.isArray(draft.captures) ? draft.captures : []).forEach(item => {
+    (Array.isArray(saved.captures) ? saved.captures : []).forEach(item => {
       const scene = Number(item && item.scene);
       if (Number.isInteger(scene) && scene >= 1 && scene <= 4 && safeVideoId(item.videoId) && absoluteMediaUri(item.videoUri)) {
         captureRecords[String(scene)] = { ...item, scene, creationId: item.creationId || state.creationId };
@@ -1174,9 +1151,9 @@
     return 'HANDLED';
   }
 
-  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation et sans
-  // rien supprimer. Chaque modèle garde son propre brouillon ; ses réponses et ses
-  // prises n'apparaissent jamais dans un autre modèle.
+  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation. Il n'y a
+  // qu'une création à la fois : le même modèle la continue ; un autre modèle garde
+  // les réponses déjà écrites et part sur quatre nouvelles scènes.
   function chooseTemplate(sector, format, specialty) {
     const templateId = selectedTemplateId(format, sector, specialty);
     if (!templateId) return;
@@ -1185,10 +1162,10 @@
       try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
       return navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
     };
-    // Android range et rouvre les brouillons, puis répond par onTemplateDraft.
-    if (hasNative('openTemplateDraft')) {
+    // Android ouvre le modèle, puis répond par onTemplateOpened.
+    if (hasNative('openTemplate')) {
       pendingTemplate = { templateId, open };
-      callNative('openTemplateDraft', templateId);
+      callNative('openTemplate', templateId);
       return true;
     }
     if (native() && !hasNative('onTemplateSelected')) {
@@ -1198,21 +1175,20 @@
     let known = '';
     try { known = sessionStorage.getItem(SELECTED_TEMPLATE_KEY) || ''; } catch (_) {}
     if (known !== templateId) {
-      parkDraft(known);
-      reopenDraft(templateId);
+      openCreation({ answers: state.answers });
       callNative('onTemplateSelected', templateId);
     }
     return open();
   }
   let pendingTemplate = null;
 
-  function onTemplateDraft(raw) {
-    const draft = protocolObject(raw);
+  function onTemplateOpened(raw) {
+    const opened = protocolObject(raw);
     const pending = pendingTemplate;
-    if (!pending || !draft || Number(draft.protocolVersion) !== HOST_PROTOCOL_VERSION ||
-        draft.templateId !== pending.templateId || !safeCreationId(draft.creationId)) return false;
+    if (!pending || !opened || Number(opened.protocolVersion) !== HOST_PROTOCOL_VERSION ||
+        opened.templateId !== pending.templateId || !safeCreationId(opened.creationId)) return false;
     pendingTemplate = null;
-    openDraft({ creationId: draft.creationId, answers: parseJson(draft.responses, {}), scene: draft.sceneIndex, captures: draft.captures });
+    openCreation({ creationId: opened.creationId, answers: parseJson(opened.responses, {}), scene: opened.sceneIndex, captures: opened.captures });
     pending.open();
     return true;
   }
@@ -1761,7 +1737,7 @@
     onOutputResult,
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
-    onTemplateDraft,
+    onTemplateOpened,
     goToSceneGuide: sceneIndex => {
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
       // Android n'ouvre la scène suivante qu'après la validation de la précédente.

@@ -13,9 +13,9 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** Founder rules V4.3: one kept draft per template, exact resume on every screen, no silent erasure. */
-class TemplateDraftAndFullRestoreTest {
-    private fun folder(): File = Files.createTempDirectory("vitrine-drafts").toFile()
+/** Founder rules V4.4: one linear creation, no per-template storage, exact resume on every screen. */
+class SingleCreationAndFullRestoreTest {
+    private fun folder(): File = Files.createTempDirectory("vitrine-session").toFile()
 
     private fun reopen(dir: File) = SessionLifecycleManager(dir).also { assertTrue(it.initialize()) }
 
@@ -41,58 +41,57 @@ class TemplateDraftAndFullRestoreTest {
     }
 
     @Test
-    fun changingTemplateKeepsEveryDraftWithItsScenesAcrossRestarts() {
+    fun anotherTemplateContinuesTheSingleCreationWithoutPerTemplateStorage() {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }
         manager.selectTemplate("COMMERCE-T1")
         manager.updateResponses(mapOf("nom" to "Chez Awa"))
-        val validated = film(manager, 0, "t1"); manager.acceptScene(0)
-        val pending = film(manager, 1, "t1")
         val firstId = manager.creationId
+        manager.selectTemplate("COMMERCE-T1")
+        assertEquals(firstId, manager.creationId)
 
         manager.selectTemplate("RESTAURATION-T2")
-        assertTrue(manager.responses.isEmpty())
-        assertTrue(manager.progression.allValidatedTakes().isEmpty())
-        manager.updateResponses(mapOf("nom" to "Maquis Kandi"))
-
-        // Full process death with two drafts: the startup sweep must not touch the parked one.
+        assertTrue(firstId != manager.creationId)
+        assertEquals("Chez Awa", manager.responses["nom"])
         val reopened = reopen(dir)
         assertEquals("RESTAURATION-T2", reopened.templateId)
-        assertEquals("Maquis Kandi", reopened.responses["nom"])
-        assertTrue(validated.isFile && pending.isFile)
-
-        reopened.markUiRestoreComplete()
-        reopened.selectTemplate("COMMERCE-T1")
-        assertEquals(firstId, reopened.creationId)
         assertEquals("Chez Awa", reopened.responses["nom"])
-        assertTrue(reopened.progression.hasValidatedScene(0))
-        assertFalse(reopened.progression.hasValidatedScene(1))
-        assertEquals(pending.path, reopened.progression.getReviewableTake(1)?.filePath)
-
-        reopened.selectTemplate("RESTAURATION-T2")
-        assertEquals("Maquis Kandi", reopened.responses["nom"])
+        assertEquals(listOf("active_session.json"), reopened.checkpointsDir.list().orEmpty().toList())
     }
 
     @Test
-    fun startOverErasesOnlyTheCurrentTemplate() {
+    fun scenesOfAFinishedVideoNeverEnterAnotherTemplate() {
+        val dir = folder()
+        val manager = SessionLifecycleManager(dir).apply { initialize() }
+        manager.selectTemplate("COMMERCE-T1")
+        val takes = (0..3).map { film(manager, it, "done").also { _ -> manager.acceptScene(it) } }
+        val video = File(dir, "Film.mp4").apply { writeText("final") }
+        manager.onRenderSucceededAndVerified(video, "private:film")
+        assertTrue(takes.all { it.isFile })
+
+        manager.selectTemplate("COMMERCE-T2")
+        assertTrue(manager.progression.allValidatedTakes().isEmpty())
+        assertTrue(takes.none { it.exists() })
+        assertTrue(video.isFile)
+    }
+
+    @Test
+    fun startOverErasesEverythingDoneSoFar() {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }
         manager.selectTemplate("COMMERCE-T1")
         manager.updateResponses(mapOf("nom" to "Chez Awa"))
-        val kept = film(manager, 0, "kept"); manager.acceptScene(0)
         manager.selectTemplate("COMMERCE-T2")
-        manager.updateResponses(mapOf("nom" to "Autre"))
-        val erased = film(manager, 0, "erased"); manager.acceptScene(0)
+        val take = film(manager, 0, "erased"); manager.acceptScene(0)
 
         manager.startNewBlankSession()
 
-        assertFalse(erased.exists())
+        assertFalse(take.exists())
         assertTrue(manager.responses.isEmpty())
-        assertTrue(kept.isFile)
+        assertFalse(manager.activeCheckpointFile.exists())
         manager.selectTemplate("COMMERCE-T1")
-        assertEquals("Chez Awa", manager.responses["nom"])
-        manager.selectTemplate("COMMERCE-T2")
         assertTrue(manager.responses.isEmpty())
+        assertTrue(manager.progression.allValidatedTakes().isEmpty())
     }
 
     @Test
@@ -134,25 +133,6 @@ class TemplateDraftAndFullRestoreTest {
         val reopened = reopen(dir)
         assertEquals(NativeSurface.RENDERING, reopened.lastNativeSurface)
         assertEquals(4, reopened.progression.allValidatedTakes().size)
-    }
-
-    @Test
-    fun unreadableDraftIsKeptAsideAndNoSceneFolderIsDeleted() {
-        val dir = folder()
-        val manager = SessionLifecycleManager(dir).apply { initialize() }
-        manager.selectTemplate("COMMERCE-T1")
-        manager.updateResponses(mapOf("nom" to "Chez Awa"))
-        val take = film(manager, 0, "x"); manager.acceptScene(0)
-        manager.selectTemplate("COMMERCE-T2")
-        File(manager.draftsDir, "COMMERCE-T1.json").writeText("{broken")
-
-        val reopened = reopen(dir)
-        assertTrue(take.isFile)
-        reopened.selectTemplate("COMMERCE-T1")
-        assertTrue(reopened.responses.isEmpty())
-        assertTrue(File(reopened.draftsDir, "COMMERCE-T1.json.unreadable").isFile)
-        reopen(dir)
-        assertTrue(take.isFile)
     }
 
     @Test

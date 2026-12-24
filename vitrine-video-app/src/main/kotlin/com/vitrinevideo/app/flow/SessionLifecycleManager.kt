@@ -39,12 +39,12 @@ data class VerifiedSessionRenderInputs(
  * Guarantees:
  * 1. Every new video creation gets an isolated UUID `creation_id` and private temp folder `sessions_tmp/<creation_id>/captures/`.
  * 2. Confirmed Media3 render + verified final MP4 + permanent save closes the `creation_id` only. The merchant's
- *    answers and four scenes stay in that template's draft under a new `creation_id`; nothing is erased.
+ *    answers and four scenes stay in the single creation under a new `creation_id`; nothing is erased.
  *    Only an explicit start over from the final preview (`startNewBlankSession`) erases them.
  * 3. Permanent published MP4s (`vitrine_exports/<creation_id>/Film.mp4` and `Movies/VitrineVideo/<file>.mp4`) are NEVER deleted.
  * 4. Failed renders preserve the current `creation_id`, S1..S4 clips, and merchant responses for immediate or post-restart retry.
  * 5. Closed session IDs and consumed capture SHA-256 hashes are tracked so old captures can never leak into a new creation.
- * 6. Each template owns one draft. Selecting another template parks the current draft and reopens the other one.
+ * 6. One creation at a time, in a linear flow. Nothing is stored per template.
  * 7. Every screen is recorded, so the application reopens on the same screen after a full process death.
  */
 class SessionLifecycleManager(
@@ -55,7 +55,6 @@ class SessionLifecycleManager(
     val legacyCapturesRootDir = File(filesDir, "captures")
     val checkpointsDir = File(filesDir, "checkpoints")
     val activeCheckpointFile = File(checkpointsDir, "active_session.json")
-    val draftsDir = File(checkpointsDir, "drafts")
     val legacyCheckpointFile = File(checkpointsDir, "active_t3_session.json")
     val closedSessionsFile = File(checkpointsDir, "closed_sessions.json")
 
@@ -140,38 +139,21 @@ class SessionLifecycleManager(
     }
 
     /**
-     * Opens the draft of [newTemplateId]. The current draft is parked, never erased; the same rule applies to
-     * every sector. A template without a draft starts blank.
+     * There is one creation at a time and no per-template storage. The same template continues it. Another
+     * template starts new scenes under a new `creation_id`; the answers already written stay in the form.
+     * Back is blocked during the scenes, so takes only exist here once their video is finished and saved.
      */
     fun selectTemplate(newTemplateId: String) {
         require(TemplateCatalogue.isSupported(newTemplateId)) { "Gabarit non pris en charge: $newTemplateId" }
         if (templateId == newTemplateId) return
-        val hadWork = hasWork()
-        if (hadWork) {
-            draftsDir.mkdirs()
-            writeCheckpoint(draftFile(templateId))
-        }
-        val abandonedFolder = File(sessionsRootDir, storageId).takeIf { !hadWork }
-        progression.clearRequirements()
-        val parked = draftFile(newTemplateId)
-        val reopened = parked.isFile && try {
-            loadCheckpoint(parked)
-        } catch (failure: Throwable) {
-            // Unreadable draft: keep the bytes aside (the sweep then keeps every take folder too).
-            parked.renameTo(File(draftsDir, "${parked.name}$UNREADABLE_SUFFIX"))
-            false
-        }
-        if (!reopened) {
-            resetInMemory(newTemplateId)
-        }
+        val keptResponses = responses.toMap()
+        val replacedFolder = storageId
+        resetInMemory(newTemplateId)
+        responses.putAll(keptResponses)
         lastUiScreenId = "s-montre"
-        lastNativeSurface = NativeSurface.NONE
         hasRestorableUiState = true
-        uiRestorePending = false
-        // The active file replaces the parked one atomically before the parked copy goes away.
-        val saved = persistActiveCheckpoint()
-        if (reopened && saved) parked.delete()
-        if (saved) abandonedFolder?.deleteRecursively()
+        // The previous scenes go away only once the new state is safely on disk.
+        if (persistActiveCheckpoint()) File(sessionsRootDir, replacedFolder).deleteRecursively()
     }
 
     /**
@@ -310,8 +292,8 @@ class SessionLifecycleManager(
      * Called ONLY after Media3 succeeds, PostRenderVerifier validates the final MP4,
      * and permanent export/publication succeeds.
      *
-     * Closes `creationId` so it can never be rendered twice, then keeps the answers and the four scenes in this
-     * template's draft under a new `creation_id`. The active checkpoint is replaced before the registry is
+     * Closes `creationId` so it can never be rendered twice, then keeps the answers and the four scenes in the
+     * creation under a new `creation_id`. The active checkpoint is replaced before the registry is
      * written: an interruption between both writes can never lose the merchant's work.
      */
     fun onRenderSucceededAndVerified(finalMp4File: File, publishedLocation: String): String {
@@ -338,8 +320,8 @@ class SessionLifecycleManager(
     }
 
     /**
-     * Explicit start over from the final preview: the ONLY action that erases answers and takes. The drafts of
-     * the other templates are untouched, and the erased takes can never enter a later creation.
+     * Explicit start over from the final preview: erases everything: answers, takes and saved state. The
+     * erased takes can never enter a later creation.
      */
     fun startNewBlankSession(newTemplateId: String = templateId) {
         if (storageId in closedSessionIds) {
@@ -351,7 +333,6 @@ class SessionLifecycleManager(
         val erasedFolder = storageId
         activeCheckpointFile.delete()
         legacyCheckpointFile.delete()
-        draftFile(newTemplateId).delete()
         File(sessionsRootDir, erasedFolder).deleteRecursively()
         File(legacyCapturesRootDir, erasedFolder).deleteRecursively()
         resetInMemory(newTemplateId)
@@ -374,11 +355,6 @@ class SessionLifecycleManager(
 
     private fun hasWork(): Boolean = responses.values.any { it.isNotBlank() } ||
         progression.allValidatedTakes().isNotEmpty() || progression.allPendingTakes().isNotEmpty()
-
-    private fun draftFile(id: String): File {
-        require(id.matches(TEMPLATE_ID_PATTERN)) { "Invalid template id" }
-        return File(draftsDir, "$id.json")
-    }
 
     /** Returns false when the disk refused the write; the previous state file is then still intact. */
     fun persistActiveCheckpoint(): Boolean {
@@ -449,15 +425,7 @@ class SessionLifecycleManager(
         if (!activeCheckpointFile.exists()) return false
         return try {
             val restored = loadCheckpoint(activeCheckpointFile)
-            if (!restored) {
-                activeCheckpointFile.delete()
-            } else {
-                // Interrupted template change: the active file already owns this draft.
-                draftFile(templateId).takeIf { it.isFile }?.let { copy ->
-                    val sameDraft = runCatching { storageIdOf(copy) == storageId }.getOrDefault(false)
-                    if (sameDraft) copy.delete()
-                }
-            }
+            if (!restored) activeCheckpointFile.delete()
             restored
         } catch (failure: Throwable) {
             // Never erase a checkpoint simply because its contents could not be restored.
@@ -465,7 +433,7 @@ class SessionLifecycleManager(
         }
     }
 
-    /** Loads one saved draft. Returns false when it belongs to a closed creation or holds nothing to resume. */
+    /** Loads the saved creation. Returns false when it belongs to a closed creation or holds nothing to resume. */
     private fun loadCheckpoint(source: File): Boolean {
         val obj = JSONObject(source.readText())
         val savedId = obj.optString("creation_id", "").trim()
@@ -549,22 +517,10 @@ class SessionLifecycleManager(
         return takes
     }
 
-    private fun storageIdOf(file: File): String {
-        val obj = JSONObject(file.readText())
-        return obj.optString("storage_id", "").trim().ifEmpty { obj.optString("creation_id", "").trim() }
-            .also { require(it.matches(SESSION_ID_PATTERN)) }
-    }
-
-    /** Deletes only folders that no saved draft owns. One unreadable draft is enough to delete nothing. */
+    /** Deletes the scene folders that the single saved creation does not own. */
     private fun sweepOrphanedTempSessions() {
-        val keep = mutableSetOf(storageId)
-        for (file in draftsDir.listFiles().orEmpty()) {
-            if (file.name.endsWith(".tmp")) continue
-            if (!file.name.endsWith(".json")) return
-            keep += runCatching { storageIdOf(file) }.getOrNull() ?: return
-        }
         for (root in listOf(sessionsRootDir, legacyCapturesRootDir)) {
-            root.listFiles().orEmpty().filter { it.isDirectory && it.name !in keep }.forEach { it.deleteRecursively() }
+            root.listFiles().orEmpty().filter { it.isDirectory && it.name != storageId }.forEach { it.deleteRecursively() }
         }
     }
 
@@ -620,7 +576,5 @@ class SessionLifecycleManager(
             "s-result", "s-result-express", "s-result-pro", "s-abonnement", "s-pays", "s-abo-choix", "s-payer",
             "s-active-express", "s-active-pro", "s-renouvellement", "s-echec", "s-no-network"
         )
-        private const val UNREADABLE_SUFFIX = ".unreadable"
-        private val TEMPLATE_ID_PATTERN = Regex("[A-Z0-9-]{3,64}")
     }
 }

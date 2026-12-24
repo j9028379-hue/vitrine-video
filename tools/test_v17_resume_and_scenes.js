@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Contrat fondateur V4.3 : reprise de tous les écrans, un brouillon par modèle,
+// Contrat fondateur V4.4 : reprise de tous les écrans, une seule création,
 // aucun retour pendant les scènes, point de test « Fin d'abonnement ».
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -56,7 +56,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     }
   }
 
-  // 2. Navigateur seul : t1 -> t2 -> t1 garde les réponses et les prises de chacun.
+  // 2. Une seule création : autre modèle = réponses gardées, scènes neuves, aucun stockage par modèle.
   const start = {
     'vitrine-lot17-state': { language: 'fr', sector: 'commerce', format: 't1', scene: 2, creationId: ID, answers: { nom: 'Chez Awa' } },
     'vitrine-lot17-native-template-v1': 'COMMERCE-T1', 'vitrine-preview-answers-t1': { 'q-nom': 'Chez Awa' },
@@ -64,29 +64,29 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   };
   let w = open('formats/index.html?secteur=commerce', start);
   formats(w, 't2');
-  assert.deepStrictEqual(json(w, 'vitrine-lot17-state').answers, {});
-  assert.strictEqual(w.sessionStorage.getItem('vitrine-preview-answers-t1'), null);
-  let kept = dump(w); w.close();
-  w = open('formats/index.html?secteur=commerce', kept);
-  formats(w, 't1');
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Chez Awa');
-  assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, ID);
-  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 4);
-  assert.strictEqual(json(w, 'vitrine-preview-answers-t1')['q-nom'], 'Chez Awa');
+  assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, null);
+  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 0);
+  assert.deepStrictEqual(Object.keys(dump(w)).filter(k => /drafts|answers-/.test(k)), []);
+  const kept = dump(w); w.close();
+  // La question commune du nouveau modèle montre la réponse déjà écrite.
+  w = open('suite/index.html?ecran=questions&format=t2', kept, undefined, '<main class="screen"><form id="form"><input id="q-nom"></form></main>');
+  await wait(50);
+  assert.strictEqual(w.document.getElementById('q-nom').value, 'Chez Awa');
   w.close();
 
-  // 3. Android fait foi : rien ne s'ouvre avant sa réponse, puis son brouillon s'affiche.
+  // 3. Android fait foi : rien ne s'ouvre avant sa réponse, puis la création s'affiche.
   const asked = [];
-  w = open('formats/index.html?secteur=commerce', start, { openTemplateDraft: id => asked.push(id) });
+  w = open('formats/index.html?secteur=commerce', start, { openTemplate: id => asked.push(id) });
   formats(w, 't3');
   assert.deepStrictEqual(asked, ['COMMERCE-T3']);
   assert.strictEqual(w.__went.length, 0);
   const reply = { protocolVersion: 1, templateId: 'COMMERCE-T2', creationId: OTHER, sceneIndex: 1, responses: { nom: 'Kandi' }, captures: [{ ...CAPTURES[0], creationId: OTHER }, { ...CAPTURES[1], creationId: OTHER, validated: false }] };
-  assert.strictEqual(w.VitrineNativeCallback.onTemplateDraft(JSON.stringify(reply)), false, 'late answer for another template');
-  w.VitrineNativeCallback.onTemplateDraft(JSON.stringify({ ...reply, templateId: 'COMMERCE-T3' }));
+  assert.strictEqual(w.VitrineNativeCallback.onTemplateOpened(JSON.stringify(reply)), false, 'late answer for another template');
+  w.VitrineNativeCallback.onTemplateOpened(JSON.stringify({ ...reply, templateId: 'COMMERCE-T3' }));
   assert.ok(w.__went.pop().includes('format=t3'));
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Kandi');
-  kept = dump(w); w.close();
+  w.close();
 
   // 4. Après les questions, la reprise va à la scène qui reste à faire, jamais à une scène déjà validée.
   const afterQuestions = (captures, native) => {
@@ -144,5 +144,5 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   t = await point(host, { pass: null, creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
   t = await point({ ...host, isCandidateTestBuild: () => false }, { pass: 'express', creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
 
-  console.log(`PASS V17 drafts and resume: ${screens.length} screens restored twice, one draft per template, no Back during scenes, test-only Pass end.`);
+  console.log(`PASS V17 resume and scenes: ${screens.length} screens restored twice, one linear creation, no Back during scenes, test-only Pass end.`);
 })().catch(error => { console.error(error); process.exit(1); });

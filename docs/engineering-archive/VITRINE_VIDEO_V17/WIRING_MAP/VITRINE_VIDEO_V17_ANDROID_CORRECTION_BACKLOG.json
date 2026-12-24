@@ -166,13 +166,13 @@
       "status": "BLOQUANT_APK",
       "area": "Session lifecycle",
       "source": "SessionLifecycleManager + checkpoint store",
-      "required_change": "WRITTEN, not built; rules covered by JVM tests: every screen, native surface, answer, take and draft per template is saved and reopened after process death. REMAINING: device proof.",
+      "required_change": "WRITTEN, not built; rules covered by JVM tests: every screen, native surface, answer and take of the single creation is saved and reopened after process death. REMAINING: device proof.",
       "acceptance": [
         "render retry preserves data",
         "Back preserves result",
         "new creation only explicit",
         "no cross-session data",
-        "one draft per template",
+        "one creation at a time, no per-template storage",
         "camera, review and render reopened after process death"
       ],
       "proof": "process-death/cold-start test"
