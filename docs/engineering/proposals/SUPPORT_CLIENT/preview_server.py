@@ -30,7 +30,7 @@ button,select{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16p
 main{display:flex;gap:40px;justify-content:center;padding:4px 16px 30px}figure{margin:0;width:360px}figcaption{text-align:center;font-weight:700;padding:6px}
 iframe{display:block;width:100%;height:780px;border:0;border-radius:26px;background:#fff;box-shadow:0 10px 34px rgba(4,36,89,.2)}
 @media(max-width:800px){.tabs{display:flex}main{padding:0;gap:0}figure{width:100%}figcaption{display:none}iframe{height:calc(100dvh - 190px);min-height:520px;border-radius:0}body[data-show=old] .new,body[data-show=new] .old{display:none}}
-</style></head><body data-show="new"><header><h1>Écran des secteurs</h1><p>Appuyez sur « Besoin d’aide ? » dans la nouvelle maquette.</p>
+</style></head><body data-show="new"><header><h1>Écran des secteurs</h1><p>Appuyez sur « Aide », en bas à droite, dans la nouvelle maquette.</p>
 <div class="tabs"><button data-tab="old" aria-pressed="false">Ancienne</button><button data-tab="new" aria-pressed="true">Nouvelle</button></div>
 <select id="net" aria-label="Internet"><option value="online">Avec Internet</option><option value="offline">Sans Internet</option></select></header>
 <main><figure class="old"><figcaption>Ancienne maquette</figcaption><iframe title="Ancienne maquette" src="/old/parcours/index.html?ecran=secteurs&lang=fr"></iframe></figure>

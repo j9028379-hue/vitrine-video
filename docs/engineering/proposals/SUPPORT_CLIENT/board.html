@@ -15,8 +15,8 @@ iframe{display:block;width:100%;height:780px;border:0;border-radius:26px;backgro
 const PAGE = __PAGE__;
 const click = "document.querySelector('.support-button').click();";
 const views = [
-  ['1. À essayer', 'Bouton en bas à gauche, fixe. Il couvre une photo, jamais un texte ni « Choisir ».', '', null],
-  ['2. Bas de page', 'Fin du défilement : les trois secteurs sont entièrement dégagés.', "document.fonts.ready.then(()=>scrollTo(0,9999));", 'opened'],
+  ['1. À essayer', 'Petit bouton rond en bas à droite, dans l’espace blanc. Il s’efface pendant le défilement.', '', null],
+  ['2. Bas de page', 'Fin du défilement : tous les textes et les boutons « Choisir » restent visibles.', "document.fonts.ready.then(()=>scrollTo(0,9999));", 'opened'],
   ['3. Interface de support', 'S’ouvre au clic. « Retour » ferme et laisse l’écran des secteurs en place.', click, 'opened'],
   ['4. Sans Internet', 'Petite fenêtre propre au support. « OK » la ferme.', click, 'offline'],
   ['5. Secours', 'Internet marche, mais le serveur ne répond pas et aucun lien n’a encore été enregistré.', click + "document.querySelector('.support-contact').click();", 'unavailable'],

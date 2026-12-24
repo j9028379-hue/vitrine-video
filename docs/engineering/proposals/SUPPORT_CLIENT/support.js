@@ -11,10 +11,34 @@
 
   const opener = document.createElement('button');
   opener.type = 'button'; opener.className = 'support-button';
-  opener.innerHTML = `<i class="support-disc">${whatsapp}</i><span>${t('Besoin\nd’aide ?', 'Need\nhelp?')}</span>`;
+  opener.innerHTML = `${whatsapp}<span>${t('Aide', 'Help')}</span>`;
+  opener.setAttribute('aria-label', t('Besoin d’aide ? Aide WhatsApp', 'Need help? WhatsApp help'));
   const layer = document.createElement('div');
   layer.className = 'support-layer'; layer.hidden = true;
   document.body.append(opener, layer);
+
+  // The button rests in the white space of the cards: if a line of text is under it, it moves up just enough.
+  const GAP = 4;
+  function textBoxes() {
+    return [...page.querySelectorAll('h1,.lead,.info h2,.info p,.choose')].flatMap((element) => {
+      if (element.matches('.choose')) return [element.getBoundingClientRect()];
+      const range = document.createRange(); range.selectNodeContents(element);
+      return [...range.getClientRects()];
+    });
+  }
+  function settle() {
+    const height = opener.offsetHeight, top = innerHeight - parseFloat(getComputedStyle(opener).bottom) - height;
+    const left = opener.offsetLeft, boxes = textBoxes().filter((box) => box.right > left - GAP && box.left < left + opener.offsetWidth + GAP);
+    let shift = 0;
+    while (shift < top && boxes.some((box) => box.bottom > top - shift - GAP && box.top < top - shift + height + GAP)) shift += 2;
+    opener.style.transform = shift && shift < top ? `translateY(-${shift}px)` : '';
+    opener.classList.remove('is-moving');
+  }
+  let resting = 0;
+  const later = () => { clearTimeout(resting); resting = setTimeout(settle, 140); };
+  addEventListener('scroll', () => { opener.classList.add('is-moving'); later(); }, { passive: true });
+  addEventListener('resize', later);
+  document.fonts.ready.then(settle);
 
   function close() {
     layer.hidden = true; layer.innerHTML = ''; page.inert = false; opener.inert = false;

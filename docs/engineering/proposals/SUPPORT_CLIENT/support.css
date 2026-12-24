@@ -1,8 +1,7 @@
 /* PROPOSITION, non intégrée. Bouton de support de l'écran des secteurs. */
-.page[data-view="secteurs"] {padding-bottom:104px} /* en fin de défilement, le bouton ne couvre aucune carte */
-.support-button {position:fixed;z-index:20;left:max(16px,env(safe-area-inset-left),calc(50vw - 224px));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 14px 6px 6px;border:2px solid #FFFFFF;border-radius:999px;background:#042459;color:#FFFFFF;font:600 13px/1.2 'Poppins VV','Poppins secteur',sans-serif;text-align:left;box-shadow:0 6px 18px rgba(4,36,89,.34);cursor:pointer;transition:transform .12s ease}
-.support-button:active {transform:scale(.96)}
-.support-button span {white-space:pre-line}
+.support-button {position:fixed;z-index:20;right:max(20px,env(safe-area-inset-right),calc(50vw - 220px));bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:56px;height:56px;padding:0;border:2px solid #F95C0F;border-radius:50%;background:#042459;color:#FFFFFF;font:600 11px/1.1 'Poppins VV','Poppins secteur',sans-serif;box-shadow:0 0 0 2px #FFFFFF,0 5px 14px rgba(4,36,89,.32);cursor:pointer;transition:transform .2s ease,opacity .15s ease}
+.support-button svg {width:24px;height:24px;fill:#FFFFFF}
+.support-button.is-moving {opacity:.2;pointer-events:none} /* pendant le défilement, tout reste lisible et cliquable */
 .support-disc {display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#F95C0F}
 .support-disc svg {width:25px;height:25px;fill:#FFFFFF}
 .support-button:focus-visible,.support-panel button:focus-visible {outline:3px solid #F95C0F!important;outline-offset:3px}
