@@ -373,7 +373,6 @@
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
-    if (input.status === 'success') clearExportedJourney();
     if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
       try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
     }
@@ -558,22 +557,6 @@
     }
     if (scene === 1) return navigate('avant-tournage/guide-intro.html', { ...common, scene });
     return navigate('scenes/guide.html', { ...common, scene });
-  }
-
-  // Export confirmé (sauvegarde vérifiée ou retour du partage) : réponses et scènes sont
-  // nettoyées. La vidéo reste sur cet écran pour l'autre sortie, gratuite.
-  function clearExportedJourney() {
-    state.answers = {};
-    state.__lastAnswers = '';
-    state.scene = 0;
-    restoredUi = {};
-    restoredCanonicalResponses = {};
-    captureRecords = Object.create(null);
-    try {
-      [CAPTURE_REFS_KEY, SELECTED_TEMPLATE_KEY, ...previewAnswerKeys()].forEach(key => sessionStorage.removeItem(key));
-    } catch (_) {}
-    persistState();
-    schedulePersistCheckpoint();
   }
 
   function resetCreationState() {
@@ -1131,11 +1114,8 @@
     if (window.vitrineResultat?.closeFullscreen?.()) return 'HANDLED';
     const current = state.screenId || screenForLocation();
     if (NO_BACK_SCREENS.has(current)) return 'HANDLED';
-    // Résultat : retour aux secteurs. Création, vidéo, réponses et prises restent.
-    if (current === 's-result' || pageName() === 'resultat/index.html') {
-      navigate('parcours/index.html', { ecran: 'secteurs' });
-      return 'HANDLED';
-    }
+    // Prévisualisation finale : le retour Android ne quitte jamais cet écran et n'efface rien.
+    if (current === 's-result' || pageName() === 'resultat/index.html') return 'HANDLED';
     // Sans bouton Retour à l'écran, le retour Android ne fait rien.
     if (['s-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) return 'HANDLED';
     // Abonnement et renouvellement : retour à la même vidéo.
@@ -1729,7 +1709,6 @@
       share_selected: english ? 'The selected app accepted the video hand-off. Delivery is not confirmed.' : 'L’application choisie a accepté le transfert. La livraison n’est pas confirmée.',
       share_unknown: english ? 'The share result is unknown. No delivery is claimed.' : 'Le résultat du partage est inconnu. Aucune livraison n’est affirmée.'
     };
-    if (['saved', 'share_selected'].includes(result.status)) clearExportedJourney();
     if (messages[result.status]) showStatus(messages[result.status]);
   }
 

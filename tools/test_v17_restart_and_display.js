@@ -89,9 +89,9 @@ for (const native of [true, false]) {
 }
 assert.ok(!bridge.includes('vitrine-template-confirm'));
 withScenes = true;
-// Retour depuis le résultat : secteurs, tout est gardé.
+// Retour Android sur la prévisualisation finale : rien ne bouge, tout est gardé.
 let r = run('resultat/index.html', sectors[0][0], w => assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED'), true);
-assert.strictEqual(r.url, ORIGIN + 'parcours/index.html?lang=fr&ecran=secteurs');
+assert.strictEqual(r.url, '');
 assert.deepStrictEqual(r.state.answers, DRAFT.answers); assert.ok(r.result); assert.strictEqual(r.state.creationId, DRAFT.creationId);
 // Paiement non confirmé : « Continuer gratuitement » garde la vidéo, « Réessayer » rouvre les offres.
 r = run('suite/index.html?ecran=echec', sectors[0][0], send('vitrine:suite-action', { screen: 'echec', action: 'restart' }), true);

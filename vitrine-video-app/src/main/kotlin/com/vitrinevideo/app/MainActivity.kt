@@ -2581,16 +2581,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The only place where an exported journey is cleaned: after a verified save, or after the return from a
-     * share where an app was chosen. Never when a menu opens, is cancelled, or when a copy fails.
+     * After a verified save, or the return from a share where an app was chosen. The video, the scenes and the
+     * final preview all stay: only "Recommencer gratuitement" ends the journey.
      */
     private fun completeOutput(operationId: String) {
-        val video = lastRenderedMp4
-        lastRenderedCreationId?.let { exportedId ->
-            runCatching {
-                if (sessionManager.clearExportedJourney(exportedId) && video != null) latestPrivateVideoStore.clearWorkFiles(video)
-            }.onFailure { android.util.Log.e("VitrineExport", "Exported journey was not cleaned", it) }
-        }
         refreshFinalCreditLabel()
         notifyWebEntitlements()
         recordLocalEvent("output.accepted", operationId)
@@ -2883,7 +2877,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Start over, or the choice of a template after a confirmed export: the previous video leaves the private
+     * Start over, or a new journey opened after it: the previous video leaves the private
      * storage. A copy already saved in the gallery is not touched. A file still being copied or handed to
      * another app is removed on the next start, so nobody reads a missing file.
      */
@@ -2898,9 +2892,9 @@ class MainActivity : AppCompatActivity() {
         lastOutputOperationId = null
     }
 
-    /** A finished video that was neither saved nor shared is never deleted by touching a template. */
+    /** A finished video, exported or not, is never deleted by touching a template. */
     private fun finishedVideoIsWaiting(): Boolean =
-        sessionManager.hasFinishedVideoAwaitingExport && lastRenderedMp4?.let { it.isFile && it.length() > 0L } == true
+        sessionManager.hasFinishedVideo && lastRenderedMp4?.let { it.isFile && it.length() > 0L } == true
 
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
@@ -2921,8 +2915,11 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (overlayState) {
-                    // Camera 1: exit and delete its take. Next cameras: no effect.
-                    OverlayState.CAMERA -> exitFromSceneOneCamera()
+                    // Camera 1 follows its visible Back button, but the system Back never destroys anything:
+                    // no effect while filming, when a take exists, or on the next cameras.
+                    OverlayState.CAMERA -> if (!isRecordingNow && sessionManager.progression.getReviewableTake(0) == null) {
+                        exitFromSceneOneCamera()
+                    }
                     // Only "Refaire" on a scene review films it again.
                     OverlayState.REVIEW, OverlayState.RENDERING -> Unit
                     OverlayState.NONE -> {

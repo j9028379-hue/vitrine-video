@@ -70,44 +70,38 @@ class SingleCreationAndFullRestoreTest {
         assertEquals("COMMERCE-T1", manager.templateId)
         assertEquals(id, manager.creationId)
         assertTrue(take.isFile && manager.progression.hasValidatedScene(0))
-        assertFalse(manager.hasFinishedVideoAwaitingExport)
-        assertFalse("Nothing is exported yet", manager.clearExportedJourney(id))
-        assertTrue(take.isFile)
+        assertFalse(manager.hasFinishedVideo)
 
-        // Back from Camera 1 deletes the scene 1 take; a template can be chosen again.
+        // The Back button of Camera 1 deletes the scene 1 take; a template can be chosen again.
         manager.retakeScene(0)
         assertFalse(take.exists())
         assertTrue(manager.selectTemplate("COMMERCE-T2"))
     }
 
     @Test
-    fun finishedJourneyIsCleanedOnlyByAConfirmedExport() {
+    fun finishedJourneyStaysUntilTheMerchantStartsOver() {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }
         manager.selectTemplate("COMMERCE-T1")
         manager.updateResponses(mapOf("nom" to "Chez Awa"))
         val takes = (0..3).map { film(manager, it, "done").also { _ -> manager.acceptScene(it) } }
         val video = File(dir, "Film.mp4").apply { writeText("final") }
-        val exportedId = manager.onRenderSucceededAndVerified(video, "private:film")
+        manager.onRenderSucceededAndVerified(video, "private:film")
+        manager.recordUiScreen("s-result")
 
-        // Menu opened, cancelled or failed: nobody calls the cleaning, everything survives a restart.
+        // Saved, shared or closed by Android: nothing is cleaned and no template can replace the journey.
         val reopened = reopen(dir)
-        assertTrue(reopened.hasFinishedVideoAwaitingExport)
+        assertEquals("s-result", reopened.lastUiScreenId)
+        assertTrue(reopened.hasFinishedVideo)
         assertEquals("Chez Awa", reopened.responses["nom"])
         assertEquals(4, reopened.progression.allValidatedTakes().size)
         assertFalse(reopened.selectTemplate("COMMERCE-T2"))
-        assertFalse("Another video never cleans this journey", reopened.clearExportedJourney("other-creation-id"))
-        assertTrue(takes.all { it.isFile })
+        assertTrue(video.isFile && takes.all { it.isFile })
 
-        assertTrue(reopened.clearExportedJourney(exportedId))
+        reopened.startNewBlankSession()
         assertTrue(takes.none { it.exists() })
-        assertTrue(reopened.responses.isEmpty())
-        assertTrue(video.isFile)
-        assertFalse("The second output cleans nothing more", reopened.clearExportedJourney(exportedId))
-        val after = reopen(dir)
-        assertEquals("s-result", after.lastUiScreenId)
-        assertTrue(after.progression.allValidatedTakes().isEmpty())
-        assertTrue(after.selectTemplate("COMMERCE-T2"))
+        assertFalse(reopened.hasFinishedVideo)
+        assertTrue(reopened.selectTemplate("COMMERCE-T2"))
     }
 
     @Test

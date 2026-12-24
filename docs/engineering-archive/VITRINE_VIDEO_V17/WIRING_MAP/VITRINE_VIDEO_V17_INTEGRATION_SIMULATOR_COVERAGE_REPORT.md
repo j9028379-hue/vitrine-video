@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44394797 octets, utilisable hors ligne.
-- SHA-256 : `2bded9316941dc0893057e78d49ff8bc3c54ee0aa784225f88d5792c9eb4f46b`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44394571 octets, utilisable hors ligne.
+- SHA-256 : `dbc74141b2ae77bff909824fe938a076996820736b1315a10cfdce904cb28e70`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `39bfccf2b95ebe4af39f5eff6b73c42a95520a327b38c4898bc9c656e82e05c3`
+- Pont unique, maquette et produit, SHA-256 : `25cf6a1587302f216f5a99dd24c3ee99b0793717dc2e52d311dee1b782ab0a7a`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -130,3 +130,10 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Adaptation : 25 écrans, 8 tailles, de 320 × 568 à 800 × 1280. Les petits écrans défilent.
 - Retour Android dans la maquette du produit : 346 ouvertures d'écran, 962 retours, aucune erreur ni « Écran indisponible. ».
 - Contrôlé dans un navigateur. Rien n'a été compilé ni vu sur téléphone.
+
+## Prévisualisation finale verrouillée
+
+- Le retour Android ne quitte plus la prévisualisation finale et n'efface rien. Pendant une prise, il ne fait rien.
+- « Enregistrer », « Partager » et l'abonnement gardent la vidéo, les scènes et la prévisualisation. Remplace l'ancien nettoyage après export.
+- Contrôles : pont 6 tests sur 6, JVM 102 sur 102, simulateur 133 sur 133. Aucun essai sur téléphone.
+- Confirmation « Recommencer » : proposée dans `PROPOSITION_RECOMMENCER/`, pas encore appliquée.

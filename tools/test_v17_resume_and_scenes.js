@@ -154,16 +154,16 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     cleared(w);
   }
 
-  // 5 bis. Le parcours est nettoyé seulement après une sauvegarde ou un partage confirmés.
-  for (const [status, cleaned] of [['share_opening', false], ['share_unknown', false], ['failed', false], ['saved', true], ['share_selected', true]]) {
+  // 5 bis. Une sauvegarde ou un partage, confirmé ou non, n'efface ni les scènes ni la vidéo.
+  for (const status of ['share_opening', 'share_unknown', 'failed', 'saved', 'share_selected']) {
     w = open('resultat/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
     w.VitrineNativeCallback.onOutputResult(JSON.stringify({ status, creationId: OTHER }));
     const refs = json(w, 'vitrine-lot17-capture-refs-v1');
-    assert.strictEqual(!refs || !refs.captures.length, cleaned, status);
+    assert.strictEqual(refs.captures.length, 4, status);
     assert.ok(json(w, 'vitrine-lot17-result').videoId, status);
     w.close();
   }
-  // Avant l'export, toucher un modèle rouvre l'aperçu final sans rien remplacer.
+  // Toucher un modèle rouvre l'aperçu final sans rien remplacer.
   w = open('formats/index.html?secteur=commerce', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
   formats(w, 't4');
   assert.ok((w.__went.pop() || '').includes('resultat/index.html'));

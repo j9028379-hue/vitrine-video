@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1729,10 +1729,10 @@
       "Back leaves CameraX scene 1 and deletes its take; it is consumed without effect in the other cameras, scene review and render"
     ],
     "routes": {
-      "s-result": "s-sector, creation, answers, takes and video preserved",
+      "s-result": "blocked, same screen: never the sectors, never linked to the restart; nothing is erased",
       "s-montre": "models of the selected sector",
       "s-questions": "s-montre, answers preserved",
-      "CameraX scene 1": "s-guide-intro; the scene 1 take is deleted",
+      "CameraX scene 1": "system Back: s-guide-intro only when idle and without a take, otherwise nothing; the visible Back button also deletes the scene 1 take",
       "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation",
       "s-active-express, s-active-pro, s-echec, s-no-network": "no Back button: nothing happens, no message",
       "s-result, full-screen video": "closes the full-screen video and stays on the final preview"
@@ -1798,9 +1798,9 @@
     },
     {
       "topic": "export_cleanup_and_private_storage",
-      "decision": "No scene is ever replaced by another template. The journey is cleaned only after a verified save or the return from a completed share, never when the menu opens. Work videos stay in filesDir; only the explicit save copies the MP4 out. Restart from the final preview also deletes the private video.",
+      "decision": "No scene is ever replaced by another template. Superseded for cleaning: a save or a share erases nothing (see final_preview_is_kept). Work videos stay in filesDir; only the explicit save copies the MP4 out. Restart from the final preview also deletes the private video.",
       "platform_limit": "Android reports the chosen app, not the real sending.",
-      "after_export": "The private MP4 stays so the second output of the same video is free. It is deleted by « Recommencer gratuitement » or as soon as a template is chosen for a new creation. A file still read by another app is deleted on the next start.",
+      "after_export": "The private MP4, the scenes and the final preview stay. Only the restart ends the journey.",
       "authority": "founder decision 2026-12-23 (V4.5)"
     },
     {
@@ -1846,10 +1846,14 @@
       "topic": "system_back_never_an_error",
       "decision": "Android Back follows the Back button of the screen. Without one it does nothing, silently. An unknown screen name opens a valid screen, never « Écran indisponible. ».",
       "exceptions": [
-        "s-lang closes the application",
-        "s-result returns to the sectors (earlier founder decision)"
+        "s-lang closes the application"
       ],
       "date": "2026-12-23"
+    },
+    {
+      "topic": "final_preview_is_kept",
+      "decision": "System Back never leaves the final preview and is never linked to « Recommencer gratuitement ». After a save, a share or a subscription the video and the final preview stay. System Back never destroys anything, in the scenes either.",
+      "pending": "« Recommencer gratuitement » will ask « Êtes-vous sûr de vouloir recommencer ? » (Rester / Recommencer). Visual proposal in PROPOSITION_RECOMMENCER, waiting for the founder before any propagation."
     }
   ]
 }

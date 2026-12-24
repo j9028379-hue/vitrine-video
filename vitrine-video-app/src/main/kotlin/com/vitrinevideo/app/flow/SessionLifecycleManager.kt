@@ -38,8 +38,8 @@ data class VerifiedSessionRenderInputs(
  *
  * Guarantees:
  * 1. Every new video creation gets an isolated UUID `creation_id` and private temp folder `sessions_tmp/<creation_id>/captures/`.
- * 2. A verified render closes the `creation_id` only. Answers and scenes stay until the export is confirmed
- *    (`clearExportedJourney`) or the merchant starts over (`startNewBlankSession`).
+ * 2. A verified render closes the `creation_id` only. Answers and scenes stay after a save or a share,
+ *    until the merchant starts over (`startNewBlankSession`).
  * 3. This class never deletes a final MP4, private or published.
  * 4. Failed renders preserve the current `creation_id`, S1..S4 clips, and merchant responses for immediate or post-restart retry.
  * 5. Closed session IDs and consumed capture SHA-256 hashes are tracked so old captures can never leak into a new creation.
@@ -138,7 +138,7 @@ class SessionLifecycleManager(
     }
 
     /** True from the verified render until its export is confirmed or the merchant starts over. */
-    val hasFinishedVideoAwaitingExport: Boolean get() = storageId in closedSessionIds
+    val hasFinishedVideo: Boolean get() = storageId in closedSessionIds
 
     /**
      * There is one journey at a time. Scenes are never carried to, or replaced by, another template: while the
@@ -161,19 +161,6 @@ class SessionLifecycleManager(
 
     private fun hasTakes(): Boolean =
         progression.allValidatedTakes().isNotEmpty() || progression.allPendingTakes().isNotEmpty()
-
-    /**
-     * Cleans the finished journey (answers, takes, work files). Call it ONLY after a verified save or after the
-     * return from a completed share, never when a menu opens. The private final MP4 is not touched, so the
-     * second output of the same video stays possible. The result screen stays the restored screen.
-     */
-    fun clearExportedJourney(exportedCreationId: String): Boolean {
-        if (!hasFinishedVideoAwaitingExport || exportedCreationId !in closedSessionIds) return false
-        startNewBlankSession()
-        lastUiScreenId = "s-result"
-        hasRestorableUiState = true
-        return persistActiveCheckpoint()
-    }
 
     /**
      * Installs engine-derived capture requirements before the merchant can accept a scene.

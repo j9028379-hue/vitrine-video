@@ -57,14 +57,6 @@ class LatestPrivateVideoStore(
         if (folder != root.canonicalFile && folder.toPath().startsWith(root.canonicalFile.toPath())) folder.deleteRecursively()
     }
 
-    /** Removes the engine work files left beside a finished video; the video itself stays. */
-    @Synchronized
-    fun clearWorkFiles(file: File) {
-        val folder = file.canonicalFile.parentFile ?: return
-        if (folder == root.canonicalFile || !folder.toPath().startsWith(root.canonicalFile.toPath())) return
-        folder.listFiles().orEmpty().filter { it.canonicalFile != file.canonicalFile }.forEach { it.deleteRecursively() }
-    }
-
     /** Reads the indexed result, or recovers the newest private Film.mp4 that was not discarded by a start over. */
     @Synchronized
     fun latest(): Result? {

@@ -52,13 +52,8 @@ class LatestPrivateVideoStoreTest {
     fun aSharedVideoStaysReadableUntilTheNextStart() {
         val files = Files.createTempDirectory("vitrine-shared").toFile()
         val shared = files.resolve("vitrine_exports/session-00000001/Film.mp4").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(1, 2)) }
-        val work = shared.resolveSibling("work.tmp").apply { writeText("x") }
         val store = LatestPrivateVideoStore(files)
         store.record(shared, "session-00000001", "COMMERCE-T1")
-        store.clearWorkFiles(shared)
-        assertFalse(work.exists())
-        assertTrue(shared.isFile)
-
         store.discardLatest(shared, deleteNow = false)
         assertTrue(shared.isFile)
         assertNull(store.latest())
