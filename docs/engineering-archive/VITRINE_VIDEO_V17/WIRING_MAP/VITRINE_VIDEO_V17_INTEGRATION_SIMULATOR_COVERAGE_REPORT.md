@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44398196 octets, utilisable hors ligne.
-- SHA-256 : `575f258326b75d32b3a891b938ed08c74bac516a7fddb382d862de03ecc976b2`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44401712 octets, utilisable hors ligne.
+- SHA-256 : `71a5cbb500c09c217b553658a31a3938fae1ba1e1ccde30c8871fb72d3f5d15a`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -144,3 +144,9 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Position de « Quitter », « Refaire » et « Continuer » identique avant et après : 64 cas, 8 tailles, deux langues (320 contrôles sur 320).
 - « Recommencer » de la prévisualisation finale : vidéo et scènes supprimées, réponses gardées. Ailleurs : retour à la prévisualisation finale, rien d'effacé.
 - Confirmation : toujours une proposition, pas encore appliquée. Écran natif ni compilé avec Gradle ni affiché.
+
+## Confirmation « Recommencer » : validée et appliquée
+
+- Maquette, produit et simulateur. Rien n'est supprimé avant le bouton « Recommencer » de la fenêtre.
+- Rester, Échap et le retour Android ferment seulement la fenêtre : 72 contrôles sur 72, 6 tailles, deux langues. Simulateur : 139 sur 139.
+- Aucun essai sur téléphone.

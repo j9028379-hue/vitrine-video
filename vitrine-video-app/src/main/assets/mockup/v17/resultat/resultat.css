@@ -14,3 +14,45 @@
 html.video-full,html.video-full body{overflow:hidden}
 @media(max-height:600px) and (min-aspect-ratio:4/3){.video-frame{height:min(62vh,300px);min-height:0;grid-row:1/4;align-self:center}.see-big{grid-column:1;grid-row:4;justify-self:center;margin:0}.is-full .video-frame{height:100%}}
 video::-webkit-media-controls-fullscreen-button,video::-webkit-media-controls-overflow-button,video::-internal-media-controls-overflow-button{display:none!important}
+
+/* Confirmation « Recommencer gratuitement » : mêmes couleurs, coins et boutons que « Quitter ce modèle ? ». */
+.restart-dialog {
+  width: min(calc(100% - 40px), 340px);
+  margin: auto;
+  padding: 24px 20px 20px;
+  border: 1px solid #EEF0F5;
+  border-radius: 22px;
+  background: #FFFFFF;
+  color: #042459;
+  text-align: center;
+  box-shadow: 0 12px 40px #04245930;
+}
+.restart-dialog::backdrop { background: #04245999; }
+.restart-dialog h2 {
+  margin: 0 0 8px;
+  color: #042459;
+  font-size: 20px !important;
+  line-height: 1.3 !important;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.restart-dialog p {
+  margin: 0 0 20px;
+  color: #42597C;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.restart-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.restart-choices button {
+  min-height: 50px;
+  padding: 8px 4px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.restart-stay { border: 1px solid #F95C0F; background: #F95C0F; color: #FFFFFF; }
+.restart-confirm { border: 1.5px solid #BDCCE3; background: #FFFFFF; color: #A62A20; }
+.restart-choices button:focus-visible { outline: 3px solid #042459; outline-offset: 2px; }
+@media (max-width: 350px) { .restart-choices { grid-template-columns: 1fr; } }

@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1853,8 +1853,7 @@
     },
     {
       "topic": "final_preview_is_kept",
-      "decision": "System Back never leaves the final preview and is never linked to « Recommencer gratuitement ». After a save, a share or a subscription the video and the final preview stay. System Back never destroys anything, in the scenes either.",
-      "pending": "« Recommencer » will ask « Es-tu sûr de vouloir recommencer ? Ta vidéo et tes scènes seront supprimées. » (Rester / Recommencer), on the final preview only. Preview in PROPOSITION_RECOMMENCER, waiting for the founder before any propagation."
+      "decision": "System Back never leaves the final preview and is never linked to « Recommencer gratuitement ». After a save, a share or a subscription the video and the final preview stay. System Back never destroys anything, in the scenes either."
     },
     {
       "topic": "scene_full_screen",
@@ -1865,6 +1864,12 @@
     {
       "topic": "restart_only_deletes_on_final_preview",
       "decision": "Only « Recommencer » of the final preview deletes (video and scenes, answers kept). Every other « Recommencer » opens the final preview and erases nothing."
+    },
+    {
+      "topic": "restart_confirmation",
+      "decision": "« Recommencer » of the final preview asks « Es-tu sûr de vouloir recommencer ? Ta vidéo et tes scènes seront supprimées. » (Rester / Recommencer). Nothing is deleted before « Recommencer »; Rester and Back only close the window.",
+      "status": "validated by the founder and applied",
+      "where": "resultat/index.html, resultat.css, resultat.js"
     }
   ]
 }
