@@ -19,6 +19,9 @@
   const RESULT_KEY = 'vitrine-lot17-result';
   const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
   const INSETS_KEY = 'vitrine-lot17-insets';
+  // Références de prises rendues par Android (ni fichier vidéo, ni validation).
+  const CAPTURE_REFS_KEY = 'vitrine-lot17-capture-refs-v1';
+  const SELECTED_TEMPLATE_KEY = 'vitrine-lot17-native-template-v1';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -134,12 +137,14 @@
   function requestCaptureRetry(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     delete captureRecords[String(sceneNumber)];
+    persistCaptureRefs();
     return requestCapture(sceneNumber);
   }
 
   function invalidateCapture(scene) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     delete captureRecords[String(sceneNumber)];
+    persistCaptureRefs();
     persistUiCheckpoint();
     return true;
   }
@@ -271,6 +276,7 @@
         videoUri: input.videoUri,
         posterUri: input.posterUri || null
       };
+      persistCaptureRefs();
       state.scene = scene - 1;
     }
     rememberTerminal(input.requestId, 'capture', input);
@@ -488,8 +494,27 @@
     return ['parcours/index.html', { ecran: 'secteurs' }];
   }
 
+  // Chaque page est un nouveau document : les références doivent la traverser.
+  function persistCaptureRefs() {
+    writeJson(CAPTURE_REFS_KEY, { version: 1, captures: Object.values(captureRecords) });
+  }
+
+  function loadCaptureRefs(creationId) {
+    const saved = readJson(CAPTURE_REFS_KEY, null);
+    if (!saved || saved.version !== 1 || !Array.isArray(saved.captures) || saved.captures.length > 4) return;
+    const refs = Object.create(null);
+    for (const item of saved.captures) {
+      if (!item || !Number.isInteger(item.scene) || item.scene < 1 || item.scene > 4 || refs[item.scene] ||
+          !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri) ||
+          (item.creationId || null) !== (creationId || null)) return;
+      refs[String(item.scene)] = item;
+    }
+    captureRecords = refs;
+  }
+
   function resetCreationState() {
     state.answers = {};
+    state.__lastAnswers = '';
     state.creationId = null;
     state.scene = 0;
     restoredUi = {};
@@ -499,10 +524,20 @@
     hostPending.payment = null;
     hostPending.actions = Object.create(null);
     renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
-    try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
+    try {
+      [RESULT_KEY, CAPTURE_REFS_KEY, SELECTED_TEMPLATE_KEY].forEach(key => sessionStorage.removeItem(key));
+      Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-')).forEach(key => sessionStorage.removeItem(key));
+    } catch (_) {}
     clearPendingRender();
   }
 
+  // Autres boutons « Recommencer » (abonnement, fin de Pass, offres) : mêmes
+  // modèles, mais rien n'est effacé.
+  function openSectorModels() {
+    return navigate(...sectorModelsRoute());
+  }
+
+  // Réservé au bouton « Recommencer » de la prévisualisation finale.
   function startNewCreation() {
     pendingRestart = true;
     // Android efface la session puis rappelle resetSessionToBlank : ne pas lancer
@@ -532,6 +567,7 @@
     offerOrigin: stored.offerOrigin === 'renouvellement' ? 'renouvellement' : 'abonnement',
     screenId: ''
   };
+  loadCaptureRefs(state.creationId);
   const storedResult = readJson(RESULT_KEY, {});
   if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
       (storedResult.creationId == null ||
@@ -982,7 +1018,7 @@
   }
 
   // Retour depuis une offre : la même vidéo et ses prises restent intactes. Seul
-  // « Recommencer gratuitement » (startNewCreation) abandonne la création.
+  // « Recommencer » du résultat (startNewCreation) abandonne la création.
   function returnToExistingResult() {
     const result = readJson(RESULT_KEY, {});
     if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) {
@@ -1000,7 +1036,6 @@
     if (dialog) {
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
-      if (dialog.id === 'vitrine-template-confirm') dialog.remove();
       return 'HANDLED';
     }
     const current = state.screenId || screenForLocation();
@@ -1049,62 +1084,25 @@
     return 'HANDLED';
   }
 
+  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation.
+  // Même modèle : la création continue. Autre modèle : nouvelle création, car
+  // les réponses et les prises appartiennent au modèle qui les a demandées.
   function chooseTemplate(sector, format, specialty) {
     const templateId = selectedTemplateId(format, sector, specialty);
     if (!templateId) return;
+    if (native() && !hasNative('onTemplateSelected')) {
+      showStatus('onTemplateSelected unavailable');
+      return;
+    }
     let known = '';
     try { known = sessionStorage.getItem(SELECTED_TEMPLATE_KEY) || ''; } catch (_) {}
-    const hasDraft = Object.values(state.answers || {}).some(value => String(value || '').trim()) ||
-      Object.keys(captureRecords).length > 0 || !!pendingCaptureRecord;
-    const proceed = () => {
-      if (native() && !hasNative('onTemplateSelected')) {
-        showStatus(state.language === 'en' ? 'Template selection is unavailable.' : 'La sélection du modèle est indisponible.');
-        return;
-      }
-      if (known !== templateId) {
-        // An explicit selection of another model causes native to start a new
-        // creation; only after confirmation discard the old web projection.
-        if (hasDraft) {
-          state.answers = {};
-          captureRecords = Object.create(null);
-          pendingCaptureRecord = null;
-          persistCaptureRefs();
-          try {
-            Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-')).forEach(key => sessionStorage.removeItem(key));
-          } catch (_) {}
-        }
-        callNative('onTemplateSelected', templateId);
-        try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
-      }
-      state.sector = sector; state.format = format; state.specialty = specialty || null;
-      navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
-    };
-    if (known === templateId || !hasDraft) return proceed();
-    if (document.getElementById('vitrine-template-confirm')) return;
-    const dialog = document.createElement('dialog');
-    dialog.id = 'vitrine-template-confirm';
-    dialog.setAttribute('aria-labelledby', 'vitrine-template-confirm-title');
-    dialog.style.cssText = 'max-width:min(90vw,420px);padding:24px;border:0;border-radius:18px;color:#071558;background:#fff;font:16px/1.45 Arial,sans-serif;box-shadow:0 8px 32px #0005';
-    const title = document.createElement('h2'); title.id = 'vitrine-template-confirm-title';
-    title.textContent = state.language === 'en' ? 'Change template?' : 'Changer de modèle ?';
-    const text = document.createElement('p');
-    text.textContent = state.language === 'en'
-      ? 'Changing templates starts a new creation. The current answers and takes will be removed.'
-      : 'Changer de modèle démarre une nouvelle création. Les réponses et prises de la création actuelle seront supprimées.';
-    const cancel = document.createElement('button'); cancel.type = 'button';
-    cancel.textContent = state.language === 'en' ? 'Keep my creation' : 'Garder ma création';
-    const confirm = document.createElement('button'); confirm.type = 'button';
-    confirm.textContent = state.language === 'en' ? 'Start a new creation' : 'Démarrer une nouvelle création';
-    [cancel, confirm].forEach(button => { button.style.cssText = 'min-height:48px;margin:6px;padding:10px 14px;border:0;border-radius:12px;font:700 15px Arial,sans-serif;cursor:pointer'; });
-    cancel.style.background = '#F2F6FC'; cancel.style.color = '#071558';
-    confirm.style.background = '#FF9200'; confirm.style.color = '#071558';
-    const dismiss = () => { if (typeof dialog.close === 'function' && dialog.open) dialog.close(); dialog.remove(); };
-    cancel.onclick = dismiss;
-    confirm.onclick = () => { dismiss(); proceed(); };
-    dialog.addEventListener('close', () => dialog.remove(), { once: true });
-    dialog.append(title, text, cancel, confirm); document.body.append(dialog);
-    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
-    cancel.focus();
+    if (known !== templateId) {
+      resetCreationState();
+      callNative('onTemplateSelected', templateId);
+      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
+    }
+    state.sector = sector; state.format = format; state.specialty = specialty || null;
+    navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
   }
 
   function dispatchRoute(event) {
@@ -1129,7 +1127,7 @@
         return navigate('pays/index.html');
       }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
-      if (action === 'restart') return startNewCreation();
+      if (action === 'restart') return openSectorModels();
       if (action === 'continue' || action === 'retry') return continueToExistingResult();
       return;
     }
@@ -1150,7 +1148,6 @@
         return navigate('presentations/index.html', { ecran: state.specialty });
       }
       if (detail.screen === 'formats-beaute') {
-        // Jamais de changement silencieux : une création en cours demande l'accord.
         return chooseTemplate('beaute', detail.choice || state.format, detail.specialty || state.specialty);
       }
       return;
@@ -1186,7 +1183,7 @@
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
       // Paiement non confirmé : « Continuer gratuitement » garde la vidéo en cours.
-      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : startNewCreation();
+      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : openSectorModels();
       // Réessayer après un achat non confirmé ouvre directement les offres.
       if (action === 'retry') return navigate('pass/index.html', { country: state.country || undefined });
       if (action === 'next' && detail.screen === 'questions') {
@@ -1227,7 +1224,7 @@
         persistState();
         return navigate('pays/index.html');
       }
-      if (action === 'restart') return startNewCreation();
+      if (action === 'restart') return openSectorModels();
       return;
     }
 
@@ -1241,7 +1238,7 @@
 
     if (event.type === 'vitrine:pass-action') {
       if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
-      if (action === 'restart') return startNewCreation();
+      if (action === 'restart') return openSectorModels();
       // La maquette confirme dans sa propre fenêtre ; l'ancienne page du produit
       // passe encore par la surface « payer ». Même contrat pour les deux.
       if (action === 'choose' && detail.pass && detail.screen == null) return requestPayment(detail.pass);
@@ -1457,6 +1454,11 @@
       creationId: saved.creationId || fromUi.creationId || state.creationId || null
     });
     captureRecords = candidateCaptures;
+    persistCaptureRefs();
+    // Reprise après fermeture : le modèle en cours reste reconnu comme le même.
+    if (saved.templateId && (saved.templateId === selectedTemplateId() || /^BEAUTE-(?:T1-ADAPTE|T2)$/i.test(String(saved.templateId)))) {
+      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, selectedTemplateId()); } catch (_) {}
+    }
     nativeProtocolRestored = true;
     if (candidateResult) {
       const result = readJson(RESULT_KEY, {});

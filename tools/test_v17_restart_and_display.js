@@ -22,10 +22,15 @@ function run(page, state, act, native) {
   const w = dom.window; w.__went = [];
   w.sessionStorage.setItem('vitrine-lot17-state', JSON.stringify({ ...DRAFT, ...state }));
   w.sessionStorage.setItem('vitrine-lot17-result', JSON.stringify(RESULT));
-  if (native) w.VitrineAndroid = { startNewSessionFromUi() { calls.push('reset'); w.VitrineNativeCallback.resetSessionToBlank('s-intro'); } };
+  w.sessionStorage.setItem('vitrine-preview-answers-t1', JSON.stringify({ 'q-nom': 'Chez Awa' }));
+  w.sessionStorage.setItem('vitrine-lot17-native-template-v1', 'COMMERCE-T1');
+  w.sessionStorage.setItem('vitrine-lot17-capture-refs-v1', JSON.stringify({ version: 1, captures: [1, 2, 3, 4].map(scene => ({ scene, creationId: DRAFT.creationId, videoId: 'prise-' + scene, videoUri: ORIGIN + scene + '.mp4' })) }));
+  dom.virtualConsole.removeAllListeners('jsdomError');
+  dom.virtualConsole.on('jsdomError', e => { throw e.detail || e; });
+  if (native) w.VitrineAndroid = { startNewSessionFromUi() { calls.push('reset'); w.VitrineNativeCallback.resetSessionToBlank('s-intro'); }, onTemplateSelected(id) { calls.push(id); } };
   w.eval(src);
   act(w);
-  const out = { url: w.__went.pop() || '', state: JSON.parse(w.sessionStorage.getItem('vitrine-lot17-state')), result: w.sessionStorage.getItem('vitrine-lot17-result'), calls, style: w.document.documentElement.style };
+  const out = { url: w.__went.pop() || '', state: JSON.parse(w.sessionStorage.getItem('vitrine-lot17-state')), result: w.sessionStorage.getItem('vitrine-lot17-result'), calls, dialog: !!w.document.querySelector('dialog'), refs: JSON.parse(w.sessionStorage.getItem('vitrine-lot17-capture-refs-v1') || '{"captures":[]}').captures.length, typed: w.sessionStorage.getItem('vitrine-preview-answers-t1'), style: w.document.documentElement.style };
   w.close();
   return out;
 }
@@ -46,12 +51,41 @@ for (const native of [true, false]) for (const [state, target] of sectors) for (
   const r = run(page, state, send(type, detail), native);
   const label = `${type} ${state.sector} native=${native}`;
   assert.strictEqual(r.url, ORIGIN + target, label);
-  assert.deepStrictEqual(r.state.answers, {}, label);
-  assert.strictEqual(r.state.creationId, null, label);
-  assert.strictEqual(r.result, null, label);
-  assert.strictEqual(r.calls.length, native ? 1 : 0, label);
+  if (type === 'vitrine:result-action') {
+    // Aperçu final : tout est effacé.
+    assert.deepStrictEqual(r.state.answers, {}, label);
+    assert.strictEqual(r.state.creationId, null, label);
+    assert.strictEqual(r.result, null, label);
+    assert.strictEqual(r.typed, null, label);
+    assert.strictEqual(r.refs, 0, label);
+    assert.strictEqual(r.calls.length, native ? 1 : 0, label);
+  } else {
+    // Même libellé ailleurs : rien n'est effacé.
+    assert.deepStrictEqual(r.state.answers, DRAFT.answers, label);
+    assert.strictEqual(r.state.creationId, DRAFT.creationId, label);
+    assert.ok(r.result && r.typed, label);
+    assert.strictEqual(r.refs, 4, label);
+    assert.strictEqual(r.calls.length, 0, label);
+  }
   n++;
 }
+// Choix du modèle : la suite s'ouvre toujours, sans fenêtre.
+let m = 0;
+const pick = (page, state, type, detail, native, target, id) => {
+  const r = run(page, state, send(type, detail), native), same = id === 'COMMERCE-T1';
+  assert.strictEqual(r.url, ORIGIN + target, id);
+  assert.strictEqual(r.dialog, false, id);
+  assert.deepStrictEqual(r.calls, native && !same ? [id] : [], id);
+  assert.deepStrictEqual(r.state.answers, same ? DRAFT.answers : {}, id);
+  assert.strictEqual(r.refs, same ? 4 : 0, id);
+  m++;
+};
+for (const native of [true, false]) {
+  for (const f of ['t1', 't2', 't3', 't4']) pick('formats/index.html?secteur=commerce', { sector: 'commerce' }, 'vitrine:formats-action', { action: 'select', sector: 'commerce', format: f }, native, `index.html?lang=fr&format=${f}`, `COMMERCE-T${f[1]}`);
+  for (const f of ['r1', 'r2', 'r3', 'r4']) pick('formats/index.html?secteur=restauration', { sector: 'restauration' }, 'vitrine:formats-action', { action: 'select', sector: 'restauration', format: f }, native, `index.html?lang=fr&format=${f}`, `RESTAURATION-T${f === 'r4' ? 5 : f[1]}`);
+  for (const s of ['coiffeur', 'coiffeuse', 'estheticienne']) for (const f of ['b1', 'b2', 'b4']) pick('parcours/index.html?ecran=formats-beaute', { sector: 'beaute', specialty: s }, 'vitrine:parcours-action', { screen: 'formats-beaute', action: 'select', choice: f, specialty: s }, native, `index.html?lang=fr&format=${f}&specialite=${s}`, `BEAUTE-${s.toUpperCase()}-T${f[1]}`);
+}
+assert.ok(!bridge.includes('vitrine-template-confirm'));
 // Retour depuis le résultat : secteurs, tout est gardé.
 let r = run('resultat/index.html', sectors[0][0], w => assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED'), true);
 assert.strictEqual(r.url, ORIGIN + 'parcours/index.html?lang=fr&ecran=secteurs');
@@ -70,4 +104,4 @@ for (const dir of [app, mock]) {
   for (const rule of ['100dvh', 'scrollbar-width:none', 'position:fixed!important;top:0!important;right:0!important', '--vitrine-inset-top']) assert.ok(css.includes(rule), rule);
   assert.ok(fs.readFileSync(path.join(dir, 'renouvellement/index.html'), 'utf8').includes('touch.css'));
 }
-console.log(`PASS V17 restart and display contract: ${n} restarts reset the creation, one Back handler, system insets applied.`);
+console.log(`PASS V17 restart and display contract: ${n} restarts (only the final preview erases), ${m} model choices without dialog, one Back handler, system insets applied.`);

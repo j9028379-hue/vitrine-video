@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44304971 octets, utilisable hors ligne.
-- SHA-256 : `0d07554e448f22d3b848b64dca24922ddca4bb218ad9a0cf62c378f8455d6492`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44304640 octets, utilisable hors ligne.
+- SHA-256 : `a175203390d17975a4ca3f022f0f582cf8716c17168af5cbba7e2939be5d5ae2`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `9535b84c6b8b27a725684452a3542cc0eed837d68aaa30d352caee78589c6a4e`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -42,7 +42,9 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Boucles | Une boucle indépendante de 12 montages par modèle, en commençant par la version originale. |
 | Champs obligatoires | Maquette, page du produit et 11 paquets ZIP. Huit ZIP corrigés avec leurs empreintes ; `tools/enforce_required_questions.py --check` le vérifie. |
 | Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
-| « Recommencer » | Création abandonnée et réinitialisée, puis modèles du même secteur. Crédits inchangés. |
+| « Recommencer » | Aperçu final : tout est effacé, puis modèles du même secteur. Abonnement, fin de Pass et offres : mêmes modèles, rien n'est effacé. |
+| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : nouvelle création. |
+| Pont, régression corrigée | Depuis la fusion des ponts (`16092aa`), toucher un modèle provoquait une erreur dans le produit et n'ouvrait rien. Corrigé et couvert par un test. |
 | Fin d'un Pass payé | `renouvellement/` copié dans le produit. Jamais ouvert après les trois vidéos gratuites. |
 | Écran complet et décor | Décor fixe en haut à droite, sans bande de défilement, dans la maquette et le produit. |
 | Produits physiques de beauté | Commerce général. Beauté garde trois modèles. |
@@ -86,11 +88,12 @@ Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucu
 |---|---|
 | Ouverture des treize sections, deux tailles | Aucune erreur, aucun débordement |
 | 29 écrans, deux langues | Aucune image manquante, aucun débordement |
-| Contrôles d'interaction | 71 sur 71 |
+| Contrôles d'interaction | 77 sur 77 |
 | dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |
 | Fichiers de voix lisibles | 140 sur 140 |
 | Tests du pont `tools/test_v17_*.js` (phase1, phase2, remediation, visibility, restart_and_display) | 5 sur 5 |
-| « Recommencer » : 24 cas du pont, plus fin de Pass et abonnement dans le simulateur | Création vidée, bon secteur |
+| « Recommencer » : 6 cas depuis l'aperçu final, 18 depuis les autres écrans | Effacé dans les 6, conservé dans les 18 |
+| Choix du modèle dans le pont, avec et sans création en cours | Suite ouverte, aucune fenêtre |
 | Pages de la maquette et du produit en 360 × 640, 390 × 844, 412 × 915 | Aucune bande latérale, décor en place |
 | `tools/validate_wiring_map.py` | PASS |
 

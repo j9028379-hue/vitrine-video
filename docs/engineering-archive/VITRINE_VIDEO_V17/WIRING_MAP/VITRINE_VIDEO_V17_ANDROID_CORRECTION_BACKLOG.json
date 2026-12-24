@@ -29,12 +29,12 @@
       "status": "BLOQUANT_APK",
       "area": "Renewal route",
       "source": "MAQUETTE-BILINGUE/renouvellement/index.html + app.js",
-      "required_change": "DONE on this branch: renouvellement/ copied into the product (its two voices keep their approved sound; the files are named .mp3 because that is their real format). REMAINING: the host emits paid_pass_expired only when a paid Pass ends (24 h or 6 Express videos, Pro 30 days) and opens s-renouvellement. Next -> country -> offers -> same video. Back -> same video. « Recommencer » -> models of the same sector with a reset creation.",
+      "required_change": "DONE on this branch: renouvellement/ copied into the product (its two voices keep their approved sound; the files are named .mp3 because that is their real format). REMAINING: the host emits paid_pass_expired only when a paid Pass ends (24 h or 6 Express videos, Pro 30 days) and opens s-renouvellement. Next -> country -> offers -> same video. Back -> same video. « Recommencer » -> models of the same sector, nothing erased.",
       "acceptance": [
         "FR and EN voices selected correctly",
         "never opened after the three free videos",
         "same creationId/videoId after activation",
-        "« Recommencer » resets the creation and opens the models of the same sector"
+        "« Recommencer » opens the models of the same sector; nothing is erased"
       ],
       "proof": "FR/EN runtime trace with Express and Pro expired state"
     },

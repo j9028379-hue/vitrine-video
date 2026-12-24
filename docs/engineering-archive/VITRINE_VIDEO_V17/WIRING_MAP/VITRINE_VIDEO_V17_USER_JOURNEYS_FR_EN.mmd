@@ -82,7 +82,9 @@ FR: Continue à partager tes publicités !
 EN: Keep sharing your advertisements!"]
   ABO -->|"Suivant / Next"| COUNTRY["s-pays
 Choix du pays / Country"]
-  ABO -->|"Recommencer gratuitement / Start again for free"| RESTART
+  ABO -->|"Recommencer gratuitement / Start again for free"| KEEP["Modèles du même secteur\nrien n'est effacé"] -->|"Commerce"| COMFMT
+  KEEP -->|"Restauration"| RESTFMT
+  KEEP -->|"Beauté"| BEAUTYFMT
   COUNTRY --> PASS["s-abo-choix
 Pass Express ou Pass Pro seulement"]
   PASS --> PAY["s-payer
@@ -98,7 +100,7 @@ Express ou Pro"] --> RENEW["s-renouvellement
 FR: Bravo ! Tu as terminé ton pass.
 EN: Well done! Your pass has ended."]
   RENEW -->|"Suivant / Next"| COUNTRY
-  RENEW -->|"Recommencer une vidéo gratuitement / Start a video again for free"| RESTART
+  RENEW -->|"Recommencer une vidéo gratuitement / Start a video again for free"| KEEP
   RENEW -->|"Retour / Back"| RESULT
 
   subgraph FR["Invariant FR"]

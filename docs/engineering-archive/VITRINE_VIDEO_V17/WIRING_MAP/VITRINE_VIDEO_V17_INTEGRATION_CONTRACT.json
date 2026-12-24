@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -703,17 +703,22 @@
     "form_rule": "every displayed question is required; no optional field",
     "back_from_preview": "formats screen of the selected sector",
     "restart_for_free": {
-      "authority": "founder decision 2026-12-23, cancels the previous same-video rule",
+      "authority": "founder decision 2026-12-23 (third message)",
       "from": [
-        "s-result #result-restart",
-        "s-abonnement #abo-restart",
-        "s-renouvellement #restart",
-        "s-abo-choix [data-action=restart]"
+        "s-result #result-restart"
       ],
-      "effect": "answers, four takes, draft, render state and current result are abandoned; the native session is reset by startNewSessionFromUi",
+      "effect": "answers, four takes, draft, render state, selected template and current result are erased; the native session is reset by startNewSessionFromUi",
       "destination": "models screen of the same sector: commerce, restauration, or beaute with the same specialty; sectors only when no sector is known",
       "credits": "unchanged",
-      "not_concerned": "s-echec « Continuer gratuitement / Continue for free » keeps the current video"
+      "not_concerned": "s-echec « Continuer gratuitement / Continue for free » keeps the current video",
+      "other_restart_buttons": {
+        "controls": [
+          "s-abonnement #abo-restart",
+          "s-renouvellement #restart",
+          "s-abo-choix [data-action=restart]"
+        ],
+        "effect": "open the models of the same sector; nothing is erased"
+      }
     },
     "purchase_not_confirmed": "#echec-retry opens s-abo-choix directly, never the country screen",
     "pass_end_journey": {
@@ -721,6 +726,13 @@
       "only_when": "a paid Pass has ended (PAID_PASS_EXPIRED: 24 h or 6 Express videos used; Pro after 30 days). Never after the three free videos.",
       "next": "country -> offers -> activation -> same preserved video",
       "payment_failure": "« Réessayer » opens the offers directly"
+    },
+    "model_choice": {
+      "authority": "founder decision 2026-12-23 (third message)",
+      "confirmation_dialog": "none, ever",
+      "same_model": "the current creation continues",
+      "other_model": "a new creation starts, because answers and takes belong to the model that asked for them",
+      "resume": "data conservation is tied to the application lifecycle: leave the app, come back at the same place"
     }
   },
   "state_contract": {
@@ -1743,6 +1755,11 @@
       "decision": "This mapping and simulator version is approved, with the recorded corrections: single bridge, Continuité & reprise, no Boutique, cyclic rotation back to the original template, Android Back bound to the mockup button, edge-to-edge.",
       "authority": "founder decision 2026-12-23 (second message)",
       "not_included": "Android compilation and device validation are not claimed."
+    },
+    {
+      "topic": "restart_and_model_choice",
+      "decision": "Only the restart button of the final preview erases everything. Choosing a model never opens a confirmation dialog.",
+      "authority": "founder decision 2026-12-23 (third message)"
     }
   ]
 }
