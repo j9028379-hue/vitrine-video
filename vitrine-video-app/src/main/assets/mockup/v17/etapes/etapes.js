@@ -1,7 +1,8 @@
 (()=>{'use strict';
-const q=new URLSearchParams(location.search),view=q.get('ecran')||'langue';let lang=q.get('lang')||'fr';
+const q=new URLSearchParams(location.search),asked=q.get('ecran')||'langue';let lang=q.get('lang')==='en'?'en':'fr';
 const allowed=['langue','accueil','abonnement','actif-express','actif-pro','hors-ligne','expire'];
-if(!allowed.includes(view)||!['fr','en'].includes(lang)){document.body.textContent='Écran indisponible.';return}
+// Une adresse inconnue ouvre l'accueil, jamais un message d'erreur.
+const view=allowed.includes(asked)?asked:'accueil';
 const root=document.querySelector('#screen'),content=document.querySelector('#content'),back=document.querySelector('#back');
 let audio=null;const t=(fr,en)=>lang==='fr'?fr:en;
 function emit(action,extra={}){const accepted=root.dispatchEvent(new CustomEvent('vitrine:etapes-action',{bubbles:true,cancelable:true,detail:{screen:view,action,language:lang,...extra}}));if(accepted&&window.top===window&&view==='abonnement'&&action==='next')location.href='../pays/?lang='+lang}

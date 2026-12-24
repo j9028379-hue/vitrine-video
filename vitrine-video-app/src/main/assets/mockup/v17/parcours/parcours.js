@@ -1,6 +1,5 @@
 (()=>{'use strict';
-const q=new URLSearchParams(location.search),view=q.get('ecran')||'secteurs',lang=q.get('lang')||'fr',specialty=q.get('specialite')||'coiffeur';
-if(!['secteurs','specialites','formats-beaute'].includes(view)||!['fr','en'].includes(lang)||!['coiffeur','coiffeuse','estheticienne'].includes(specialty)){document.body.textContent='Écran indisponible.';return}
+const q=new URLSearchParams(location.search),known=(list,value)=>list.includes(value)?value:list[0],view=known(['secteurs','specialites','formats-beaute'],q.get('ecran')),lang=known(['fr','en'],q.get('lang')),specialty=known(['coiffeur','coiffeuse','estheticienne'],q.get('specialite'));
 const fr=lang==='fr',pick=(a,b)=>fr?a:b;document.documentElement.lang=lang;document.querySelector('.page').dataset.view=view;document.querySelector('#back').setAttribute('aria-label',pick('Retour','Back'));
 const specs={coiffeur:{fr:'Coiffeur',en:'Barber',descFr:'(Homme)',descEn:'(Men)',img:'specialty-coiffeur.webp',photos:['beauty-1.webp','beauty-2.webp','beauty-3.webp']},coiffeuse:{fr:'Coiffeuse',en:'Hairdresser',descFr:'(Femme)',descEn:'(Women)',img:'specialty-coiffeuse.webp',photos:['hairdresser-work.webp','hairdresser-salon.webp','hairdresser-tour.webp']},estheticienne:{fr:'Esthéticienne',en:'Beautician',descFr:'(Beauté & Soins)',descEn:'(Beauty & Care)',img:'specialty-esth.webp',photos:['esthetician-work.webp','esthetician-salon.webp','esthetician-tour.webp']}};
 let banner,heading,highlight,lead,items;

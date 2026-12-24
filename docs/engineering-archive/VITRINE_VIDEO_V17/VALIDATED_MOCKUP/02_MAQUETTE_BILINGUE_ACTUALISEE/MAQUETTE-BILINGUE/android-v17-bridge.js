@@ -1059,21 +1059,9 @@
     const data = parseJson(raw, null);
     if (!data) return null;
     const credits = Number(data.creditsRemaining);
-    const label = state.language === 'en'
-      ? `TEST ONLY · SIMULATION · ${Number.isFinite(credits) ? credits : 3} free export credits · no real payment`
-      : `TEST UNIQUEMENT · SIMULATION · ${Number.isFinite(credits) ? credits : 3} crédits d’export gratuits · aucun paiement réel`;
     if (!['s-abonnement', 's-pays', 's-abo-choix', 's-payer', 's-active-express', 's-active-pro', 's-renouvellement', 's-result'].includes(state.screenId)) return data;
-    let badge = document.getElementById('vitrine-lot17-test-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'vitrine-lot17-test-badge';
-      badge.setAttribute('role', 'status');
-      badge.style.cssText = 'margin:8px auto 12px;padding:6px 10px;max-width:calc(100% - 24px);border-radius:8px;background:#071558;color:#fff;font:700 10px/1.35 Arial,sans-serif;text-align:center;';
-      (document.querySelector('main') || document.body).prepend(badge);
-    }
-    badge.textContent = label;
-    badge.hidden = false;
-    syncTestPassEnd(data, badge);
+    // Aucun texte de test, de licence ou technique dans les écrans du commerçant.
+    syncTestPassEnd(data);
     if (window.vitrineResultat && typeof window.vitrineResultat.setState === 'function') {
       try { window.vitrineResultat.setState({ language: state.language, credits: Number.isFinite(credits) ? credits : null }); } catch (_) {}
     }
@@ -1082,9 +1070,9 @@
 
   // TEST_ONLY, à retirer avec le serveur : le point « Fin d'abonnement » termine le
   // Pass simulé pour voir l'écran suivant du cycle. Absent sans Pass actif.
-  function syncTestPassEnd(data, badge) {
+  function syncTestPassEnd(data) {
     let point = document.getElementById('vitrine-lot17-test-pass-end');
-    const shown = !!data.pass && hasNative('expireTestPass') && callNative('isCandidateTestBuild') === true;
+    const shown = !!data.pass && state.screenId !== 's-result' && hasNative('expireTestPass') && callNative('isCandidateTestBuild') === true;
     if (!shown) { point?.remove(); return; }
     if (!point) {
       point = document.createElement('button');
@@ -1094,7 +1082,7 @@
       point.addEventListener('click', () => callNative('expireTestPass'));
     }
     point.textContent = state.language === 'en' ? '● End of subscription (test)' : '● Fin d’abonnement (test)';
-    badge.after(point);
+    if (!point.isConnected) (document.querySelector('main') || document.body).prepend(point);
   }
 
   function scheduleTestBadge(raw) {
@@ -1139,6 +1127,8 @@
       else dialog.removeAttribute('open');
       return 'HANDLED';
     }
+    // Vidéo en grand : Retour ramène à la prévisualisation.
+    if (window.vitrineResultat?.closeFullscreen?.()) return 'HANDLED';
     const current = state.screenId || screenForLocation();
     if (NO_BACK_SCREENS.has(current)) return 'HANDLED';
     // Résultat : retour aux secteurs. Création, vidéo, réponses et prises restent.
@@ -1146,8 +1136,10 @@
       navigate('parcours/index.html', { ecran: 'secteurs' });
       return 'HANDLED';
     }
-    // Abonnement, renouvellement et activation : retour à la même vidéo.
-    if (['s-abonnement', 's-renouvellement', 's-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) {
+    // Sans bouton Retour à l'écran, le retour Android ne fait rien.
+    if (['s-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) return 'HANDLED';
+    // Abonnement et renouvellement : retour à la même vidéo.
+    if (['s-abonnement', 's-renouvellement'].includes(current)) {
       returnToExistingResult();
       return 'HANDLED';
     }
@@ -1174,7 +1166,8 @@
       's-abo-choix': ['pays/index.html', {}],
       's-payer': ['pass/index.html', { country: state.country || undefined }]
     }[current];
-    if (!back) return 'EXIT_APP';
+    // Seul le premier écran (langue) ferme l'application ; ailleurs, jamais.
+    if (!back) return current === 's-lang' && !/ecran=(?!langue)/.test(location.search) ? 'EXIT_APP' : 'HANDLED';
     navigate(back[0], back[1]);
     return 'HANDLED';
   }
@@ -1822,6 +1815,9 @@
   document.addEventListener('vitrine:pass-action', dispatchRoute, true);
   document.addEventListener('vitrine:renouvellement-action', dispatchRoute, true);
   document.addEventListener('vitrine:result-action', dispatchRoute, true);
+  document.addEventListener('vitrine:result-fullscreen', event => {
+    if (hasNative('setVideoFullscreen')) callNative('setVideoFullscreen', !!event.detail?.open);
+  });
   window.addEventListener('vitrine:scene-action', dispatchRoute, true);
   window.addEventListener('vitrine:review-action', dispatchRoute, true);
 

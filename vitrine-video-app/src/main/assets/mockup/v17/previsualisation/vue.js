@@ -5,7 +5,7 @@ const demo=q.get('demo')==='1';
 const format=q.get('format')||'t1',spec=q.get('specialite')||'coiffeur',lang=q.get('lang')==='en'?'en':'fr',fr=lang==='fr',scene=Number(q.get('scene')||1),example=q.get('exemple')==='1';
 document.documentElement.lang=lang;
 const key=format+(format.startsWith('b')?'|'+spec:''),entry=data.scenes[format]?.[lang]?.[scene-1],source=data.videos[key]?.[scene-1];
-if(!entry||!source||!Number.isInteger(scene)||scene<1||scene>4){document.body.textContent=fr?'Cette scène est indisponible.':'This scene is unavailable.';return}
+if(!entry||!source||!Number.isInteger(scene)||scene<1||scene>4){location.replace('../parcours/index.html?ecran=secteurs&lang='+lang);return}
 const video=$('video'),play=$('play'),pause=$('pause'),sound=$('sound'),seek=$('seek'),recap=$('recap-audio'),recapBtn=$('recap-button'),next=$('flow-next');
 let ready=false,generation=0,mediaId=null,exampleActive=false,capturePending=false;
 

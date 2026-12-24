@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1733,7 +1733,9 @@
       "s-montre": "models of the selected sector",
       "s-questions": "s-montre, answers preserved",
       "CameraX scene 1": "s-guide-intro; the scene 1 take is deleted",
-      "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation"
+      "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation",
+      "s-active-express, s-active-pro, s-echec, s-no-network": "no Back button: nothing happens, no message",
+      "s-result, full-screen video": "closes the full-screen video and stays on the final preview"
     },
     "never": "a blocking or impossible screen",
     "authority": "founder decision 2026-12-23 (V4.5)"
@@ -1827,6 +1829,27 @@
         "s-abo-choix"
       ],
       "authority": "founder decision 2026-12-24"
+    },
+    {
+      "topic": "final_preview_full_screen",
+      "decision": "The final preview shows no technical, licence, URL or test text. « Voir en grand » / « Watch full screen » is visible as soon as the video is usable, opens it full screen at once, and « Retour » / « Back » returns to the final preview.",
+      "native": "VitrineAndroid.setVideoFullscreen(open) hides or shows the system bars",
+      "date": "2026-12-23"
+    },
+    {
+      "topic": "adaptive_screens",
+      "decision": "Every screen fills small and large displays, with no empty band at the bottom. Short displays scroll.",
+      "rule": "assets/touch.css, resultat/resultat.css",
+      "date": "2026-12-23"
+    },
+    {
+      "topic": "system_back_never_an_error",
+      "decision": "Android Back follows the Back button of the screen. Without one it does nothing, silently. An unknown screen name opens a valid screen, never « Écran indisponible. ».",
+      "exceptions": [
+        "s-lang closes the application",
+        "s-result returns to the sectors (earlier founder decision)"
+      ],
+      "date": "2026-12-23"
     }
   ]
 }

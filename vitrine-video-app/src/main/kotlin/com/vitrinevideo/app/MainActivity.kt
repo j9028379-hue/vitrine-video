@@ -2927,7 +2927,7 @@ class MainActivity : AppCompatActivity() {
                     OverlayState.REVIEW, OverlayState.RENDERING -> Unit
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
-                            "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP';"
+                            "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'HANDLED';"
                         ) { res ->
                             if (res != null && res.contains("EXIT_APP")) {
                                 finish()
@@ -3190,6 +3190,15 @@ class MainActivity : AppCompatActivity() {
                 discardPreviousVideo()
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
+            }
+        }
+
+        @JavascriptInterface
+        fun setVideoFullscreen(open: Boolean) {
+            mainHandler.post {
+                val bars = WindowInsetsControllerCompat(window, rootContainer)
+                bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (open) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
             }
         }
 

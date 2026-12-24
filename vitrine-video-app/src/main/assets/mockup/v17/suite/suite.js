@@ -38,6 +38,6 @@ else if(view==='chargement'){
  window.addEventListener('pagehide',disconnect);setProgress(null);
 }
 else if(view==='demarrage')content.innerHTML=hero('✦',t('Bienvenue sur Vitrine Vidéo','Welcome to Vitrine Video'),t('Ta publicité commence ici.','Your ad starts here.'))+`<div class="progress indeterminate" role="progressbar" aria-label="${t('Chargement','Loading')}"><span></span></div>`;
-else content.textContent=t('Écran indisponible.','Screen unavailable.');
+else {location.replace('../parcours/index.html?ecran=secteurs&lang='+lang);return}
 content.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(b)emit(b.dataset.action)});back.addEventListener('click',()=>emit('back'));
 })();

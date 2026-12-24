@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44389267 octets, utilisable hors ligne.
-- SHA-256 : `e9786400fb85d9a1992c9a77816d0ec773ddfba9a6c96cd35c49e05fc2b5f9f4`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44394797 octets, utilisable hors ligne.
+- SHA-256 : `2bded9316941dc0893057e78d49ff8bc3c54ee0aa784225f88d5792c9eb4f46b`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `f5d10c2e6592551361f053abee82565f17a0d9d907790dd29105945c61c4449d`
+- Pont unique, maquette et produit, SHA-256 : `39bfccf2b95ebe4af39f5eff6b73c42a95520a327b38c4898bc9c656e82e05c3`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -123,3 +123,10 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Modèle : l'écran « Bravo ! Tu as terminé ton pass ». Règle unique dans `assets/style-global-vitrine.css`.
 - Appliqué à l'aperçu final, à l'abonnement et aux offres, dans la maquette et le produit. Les actions ne changent pas.
 - Contrôlé en français et en anglais, à 320, 360, 390 et 412 px, sans débordement. Captures du simulateur refaites.
+
+## Trois garanties : prévisualisation finale, tailles d'écran, retour Android
+
+- Prévisualisation finale : aucun texte technique. « Voir en grand » visible dès que la vidéo est utilisable, puis « Retour ». 110 contrôles sur 110, 8 tailles, deux langues.
+- Adaptation : 25 écrans, 8 tailles, de 320 × 568 à 800 × 1280. Les petits écrans défilent.
+- Retour Android dans la maquette du produit : 346 ouvertures d'écran, 962 retours, aucune erreur ni « Écran indisponible. ».
+- Contrôlé dans un navigateur. Rien n'a été compilé ni vu sur téléphone.

@@ -4,7 +4,7 @@
   const modes = Object.freeze({commerce:'Commerce général',restauration:'Restauration',coiffeur:'Coiffeur',coiffeuse:'Coiffeuse',estheticienne:'Esthéticienne'});
   const query = new URLSearchParams(location.search), requested=query.get('ecran') || 'commerce', lang=query.get('lang')==='en'?'en':'fr', en=lang==='en';
   document.documentElement.lang=lang;
-  if (!Object.prototype.hasOwnProperty.call(modes, requested)) { document.body.textContent = en?'Unknown presentation.':'Présentation inconnue.'; return; }
+  if (!Object.prototype.hasOwnProperty.call(modes, requested)) { location.replace('../parcours/index.html?ecran=secteurs&lang='+lang); return; }
   const root=document.querySelector('.vv-presentation');
   const title=document.querySelector('#screen-title'), listen=document.querySelector('#presentation-listen'), track=document.querySelector('#presentation-track'), status=document.querySelector('#presentation-status');
   const defs={
