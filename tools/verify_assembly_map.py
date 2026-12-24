@@ -117,8 +117,9 @@ def check_apk(apk, files, limit, abis):
     with zipfile.ZipFile(apk) as archive:
         inside = {n[len("assets/"):] for n in archive.namelist() if n.startswith("assets/") and not n.endswith("/")}
         errors += [f"missing in the APK: {n}" for n in sorted(files.keys() - inside)]
-        # AndroidX may add its own baseline profile; nothing else may appear.
-        errors += [f"not in the repository: {n}" for n in sorted(inside - files.keys()) if not n.startswith("dexopt/")]
+        # AndroidX adds its baseline profile and Media3 the shaders of its video effects; nothing else may appear.
+        errors += [f"not in the repository: {n}" for n in sorted(inside - files.keys())
+                   if not n.startswith("dexopt/") and not re.fullmatch(r"shaders/\w+\.glsl", n)]
         for name in sorted(files.keys() & inside):
             if sha(archive.read("assets/" + name)) != sha(files[name].read_bytes()):
                 errors.append(f"changed in the APK: {name}")
