@@ -91,6 +91,17 @@ class LocalTestEntitlementStore(
         return snapshot()
     }
 
+    /** TEST_ONLY: ends the simulated Pass now so the paid-Pass-ended screen can be checked without waiting. */
+    @Synchronized
+    fun expirePass(): Snapshot {
+        val data = read()
+        if (data.pass.isNotEmpty()) {
+            data.expirySimMs = simulatedNow()
+            write(data)
+        }
+        return snapshot()
+    }
+
     /** Backward-compatible operation API; each operation is treated as its own video. */
     @Synchronized
     fun beginOperation(operationId: String): Reservation = beginOutput(operationId, operationId)

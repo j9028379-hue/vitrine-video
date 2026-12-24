@@ -113,7 +113,7 @@ class AppIntegrationContractTest {
     }
 
     @Test
-    fun mockupResponseMapper_mapsAccrocheToDemonstration_andPreservesBlankPrice() {
+    fun mockupResponseMapper_mapsAccrocheToDemonstration_andRejectsBlankPrice() {
         val assets = assetsRoot()
         val zipFile = File(assets, "packages/COMMERCE-T3-1.0.0.zip")
         val pkg = FileInputStream(zipFile).use {
@@ -132,10 +132,14 @@ class AppIntegrationContractTest {
         """.trimIndent()
 
         val normalized = MockupResponseMapper.parseFromWebJson(webPayload)
-        val validated = MockupResponseMapper.validateAgainstPackage(pkg, normalized)
+        assertTrue(
+            "Every displayed question is required",
+            runCatching { MockupResponseMapper.validateAgainstPackage(pkg, normalized) }.isFailure
+        )
+        val validated = MockupResponseMapper.validateAgainstPackage(pkg, normalized + ("prix" to " 5 000 FCFA "))
         assertEquals("  Boutique Élégance  ", validated["nom"])
         assertEquals("Sac cuir artisanal", validated["produit"])
-        assertEquals("   ", validated["prix"])
+        assertEquals(" 5 000 FCFA ", validated["prix"])
         assertEquals("On voit la fermeture dorée et la doublure", validated["demonstration"])
         assertEquals("Akpakpa", validated["quartier"])
         assertEquals("+229 01 97 00 00 00", validated["whatsapp"])
@@ -527,7 +531,7 @@ class AppIntegrationContractTest {
     }
 
     @Test
-    fun sessionReset_2_confirmedSuccessDeletesTempScenesAndAnswersWhilePreservingFinalMp4() {
+    fun sessionReset_2_confirmedSuccessKeepsScenesAndAnswersUntilExplicitStartOver() {
         val filesDir = tempFolder.newFolder("app_files_2")
         val pkg = loadBundledT3Package("pkg_reset_2")
         val sm = SessionLifecycleManager(filesDir)
@@ -558,27 +562,36 @@ class AppIntegrationContractTest {
 
         sm.onRenderSucceededAndVerified(permanentMp4, "Movies/VitrineVideo/Vitrine_T3_test.mp4")
 
-        // 1. All 4 temporary scene files and session temp directory are deleted
-        sceneFiles.forEach { assertFalse("Temp scene doit être supprimée: ${it.name}", it.exists()) }
-        assertFalse(File(filesDir, "sessions_tmp/$firstSessionId").exists())
+        // 1. The founder rule: a finished video erases nothing. Only the creation ID is closed.
+        sceneFiles.forEach { assertTrue("La scène doit rester présente: ${it.name}", it.exists()) }
+        assertNotEquals(firstSessionId, sm.creationId)
+        assertEquals("Boutique Session1", sm.responses["nom"])
+        assertEquals(4, sm.progression.allValidatedTakes().size)
+        assertTrue(sm.getClosedSessionIds().contains(firstSessionId))
+        assertTrue(sm.getConsumedCaptureHashes().isEmpty())
 
         // 2. Permanent final MP4 is untouched
         assertTrue(permanentMp4.exists())
         assertEquals(2048L, permanentMp4.length())
 
-        // 3. New blank session started automatically with fresh UUID and empty answers/scenes
-        assertNotEquals(firstSessionId, sm.creationId)
-        assertTrue(sm.responses.isEmpty())
-        assertEquals(0, sm.progression.allValidatedTakes().size)
-        assertTrue(sm.getClosedSessionIds().contains(firstSessionId))
-        assertEquals(4, sm.getConsumedCaptureHashes().size)
+        // 3. The kept draft can produce another video, under its own creation ID
+        assertEquals(sm.creationId, sm.buildVerifiedRenderInputs(pkg).creationId)
 
-        // 4. Restarting app does NOT resurrect old responses or old session ID
+        // 4. Restarting the app reopens the result with the same answers and scenes
         val reloaded = SessionLifecycleManager(filesDir)
-        reloaded.initialize()
-        assertNotEquals(firstSessionId, reloaded.creationId)
+        assertTrue(reloaded.initialize())
+        assertEquals(sm.creationId, reloaded.creationId)
+        assertEquals("s-result", reloaded.lastUiScreenId)
+        assertEquals("Boutique Session1", reloaded.responses["nom"])
+        assertEquals(4, reloaded.progression.allValidatedTakes().size)
+
+        // 5. Only the explicit start over from the final preview erases answers and scenes
+        reloaded.startNewBlankSession()
+        sceneFiles.forEach { assertFalse(it.exists()) }
         assertTrue(reloaded.responses.isEmpty())
         assertEquals(0, reloaded.progression.allValidatedTakes().size)
+        assertEquals(4, reloaded.getConsumedCaptureHashes().size)
+        assertTrue(permanentMp4.exists())
     }
 
     @Test
@@ -601,6 +614,7 @@ class AppIntegrationContractTest {
         }
         val permanentMp4 = tempFolder.newFile("permanent_film_3.mp4").apply { writeText("valid-mp4-output") }
         sm.onRenderSucceededAndVerified(permanentMp4, "Movies/VitrineVideo/Film3.mp4")
+        sm.startNewBlankSession() // "Recommencer gratuitement" on the final preview
 
         // Second session attempts to reuse identical bytes from session 1
         val capDir2 = sm.currentSessionCaptureDir()

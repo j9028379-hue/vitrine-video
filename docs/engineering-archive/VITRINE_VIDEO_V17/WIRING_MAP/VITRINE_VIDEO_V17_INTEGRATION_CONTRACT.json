@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -728,11 +728,12 @@
       "payment_failure": "« Réessayer » opens the offers directly"
     },
     "model_choice": {
-      "authority": "founder decision 2026-12-23 (third message)",
+      "authority": "founder decision 2026-12-23 (V4.3)",
       "confirmation_dialog": "none, ever",
       "same_model": "the current creation continues",
-      "other_model": "a new creation starts, because answers and takes belong to the model that asked for them",
-      "resume": "data conservation is tied to the application lifecycle: leave the app, come back at the same place"
+      "other_model": "the current draft is kept; the chosen template reopens its own draft, or an empty one. Answers and takes never move to another template",
+      "resume": "data conservation is tied to the application lifecycle: leave the app, come back at the same place",
+      "native": "openTemplateDraft(templateId) -> onTemplateDraft(json)"
     }
   },
   "state_contract": {
@@ -1381,7 +1382,12 @@
     ],
     "resume": "exact screen; missing answer -> that field; missing take -> that scene guide",
     "background": "Android retries render and media work automatically with the same creationId and reservation; no blocking screen",
-    "template": "never substituted silently"
+    "template": "never substituted silently",
+    "authority": "founder decision 2026-12-23 (V4.3)",
+    "scope": "every screen, including the native camera, the scene review and an interrupted render, after a full process death",
+    "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one draft file per template",
+    "erasure": "only #result-restart (final preview) erases, and only the current template",
+    "not_resumed": "a take that was still being recorded when Android closed the app: the camera reopens on the same scene"
   },
   "bridge_contract": {
     "file": "android-v17-bridge.js",
@@ -1402,7 +1408,22 @@
       "restart to the sector models",
       "WindowInsets"
     ],
-    "merchant_visible_status": "none; diagnostics stay in a data attribute"
+    "merchant_visible_status": "none; diagnostics stay in a data attribute",
+    "test_pass_end": {
+      "temporary": true,
+      "control": "#vitrine-lot17-test-pass-end",
+      "screens": [
+        "s-active-express",
+        "s-active-pro",
+        "s-abonnement",
+        "s-pays",
+        "s-abo-choix",
+        "s-result"
+      ],
+      "visible": "candidate test build with an active simulated Pass",
+      "native": "expireTestPass() -> onOutputResult paid_pass_expired",
+      "remove": "at server integration"
+    }
   },
   "android_host_requirements": [
     "MainActivity.handleOnBackPressed must stop swallowing Back during RENDERING and delegate to handleAndroidBack().",
@@ -1704,16 +1725,16 @@
       "OnBackPressedDispatcher callback only, no override of deprecated onBackPressed()",
       "android:enableOnBackInvokedCallback=\"true\" in the manifest",
       "evaluate handleAndroidBack() and finish() only when it returns EXIT_APP",
-      "no branch may swallow Back during RENDERING"
+      "Back is consumed without effect in CameraX, scene review and render overlays"
     ],
     "routes": {
       "s-result": "s-sector, creation, answers, takes and video preserved",
-      "s-loading": "scene 4 preview, render continues",
       "s-montre": "models of the selected sector",
       "s-questions": "s-montre, answers preserved",
-      "CameraX": "guide of the same scene, other takes preserved"
+      "s-capture, s-film-intro, s-review, s-loading, CameraX": "blocked, same screen; no Back button. Only « Refaire » on a scene review films that scene again"
     },
-    "never": "a blocking or impossible screen"
+    "never": "a blocking or impossible screen",
+    "authority": "founder decision 2026-12-23 (V4.3)"
   },
   "display_contract": {
     "files": [
@@ -1760,6 +1781,11 @@
       "topic": "restart_and_model_choice",
       "decision": "Only the restart button of the final preview erases everything. Choosing a model never opens a confirmation dialog.",
       "authority": "founder decision 2026-12-23 (third message)"
+    },
+    {
+      "topic": "resume_drafts_scene_back_test_point",
+      "decision": "Exact resume on every screen; one kept draft per template; no Back during the scenes except « Refaire »; temporary end-of-subscription point.",
+      "authority": "founder decision 2026-12-23 (V4.3)"
     }
   ]
 }

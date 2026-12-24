@@ -43,7 +43,10 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Champs obligatoires | Maquette, page du produit et 11 paquets ZIP. Huit ZIP corrigés avec leurs empreintes ; `tools/enforce_required_questions.py --check` le vérifie. |
 | Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
 | « Recommencer » | Aperçu final : tout est effacé, puis modèles du même secteur. Abonnement, fin de Pass et offres : mêmes modèles, rien n'est effacé. |
-| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : nouvelle création. |
+| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : le brouillon quitté est gardé, celui du modèle choisi est rouvert. |
+| Reprise | Tous les écrans, caméra comprise, après fermeture complète. |
+| Retour pendant les scènes | Aucun bouton ; Retour Android bloqué. Seul « Refaire » relance la scène regardée. |
+| Point « Fin d'abonnement » | Test temporaire, visible avec un Pass simulé actif. |
 | Pont, régression corrigée | Depuis la fusion des ponts (`16092aa`), toucher un modèle provoquait une erreur dans le produit et n'ouvrait rien. Corrigé et couvert par un test. |
 | Fin d'un Pass payé | `renouvellement/` copié dans le produit. Jamais ouvert après les trois vidéos gratuites. |
 | Écran complet et décor | Décor fixe en haut à droite, sans bande de défilement, dans la maquette et le produit. |
@@ -59,9 +62,9 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 
 1. **Beauté T1** : la prestation est demandée et transmise au montage. Décision du fondateur : elle ne s'affiche pas dans la vidéo.
 2. **Fin d'un Pass** : Android doit encore envoyer `paid_pass_expired` (APK-002).
-3. **Retour Android 13 à 15 et plus** : la fonction unique existe dans le pont. `MainActivity.kt` et le manifeste ne la respectent pas encore entièrement (APK-003).
+3. **Retour Android 13 à 15 et plus** : la fonction unique existe dans le pont. `MainActivity.kt` l'appelle hors des scènes ; à prouver sur téléphone (APK-003).
 4. **Bord à bord** : pages prêtes, preuve sur téléphone et écrans natifs restants (APK-013).
-5. **Relance du montage en arrière-plan** et reprise après fermeture : non réalisées (APK-005, 011).
+5. **Relance du montage en arrière-plan** et reprise après fermeture : code écrit, règles testées en JVM avec des substituts de JUnit et org.json ; non compilé avec Gradle, non prouvé sur téléphone (APK-005, 011).
 6. Exécution sur appareil, quatre prises CameraX, rendu Media3, contrôle du MP4.
 7. Rendu réel des 20 cibles, des neuf alias Beauté et des 240 variantes.
 8. Mixage audio (OD-018).
@@ -88,7 +91,9 @@ Navigateur Chromium, hors ligne, 1440 × 1000, 1440 × 900 et 390 × 844. **Aucu
 |---|---|
 | Ouverture des treize sections, deux tailles | Aucune erreur, aucun débordement |
 | 29 écrans, deux langues | Aucune image manquante, aucun débordement |
-| Contrôles d'interaction | 77 sur 77 |
+| Contrôles d'interaction | 123 sur 123 |
+| Reprise dans le pont | 30 écrans, deux fermetures de suite chacun |
+| Tests JVM (sans Gradle) | 99 sur 99 |
 | dont parcours complets jusqu'à l'enregistrement | 34 sur 34 : 17 vidéos en français, 17 en anglais |
 | Fichiers de voix lisibles | 140 sur 140 |
 | Tests du pont `tools/test_v17_*.js` (phase1, phase2, remediation, visibility, restart_and_display) | 5 sur 5 |

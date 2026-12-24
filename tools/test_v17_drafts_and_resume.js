@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// Contrat fondateur V4.3 : reprise de tous les écrans, un brouillon par modèle,
+// aucun retour pendant les scènes, point de test « Fin d'abonnement ».
+'use strict';
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const { JSDOM } = require('jsdom');
+const root = path.resolve(__dirname, '..');
+const app = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
+const kotlin = path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app');
+const bridge = fs.readFileSync(path.join(app, 'android-v17-bridge.js'), 'utf8')
+  .replace(/location\.replace\((target|targetUrl)\)/g, 'window.__went.push($1)');
+const ORIGIN = 'https://appassets.vitrinevideo.local/mockup/v17/';
+const ID = '11111111-2222-4333-8444-555555555555', OTHER = '22222222-2222-4333-8444-555555555555';
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const CAPTURES = [1, 2, 3, 4].map(scene => ({ requestId: `restored-S${scene}`, creationId: ID, scene, validated: true, videoId: `prise-${scene}-test`, videoUri: `${ORIGIN}${scene}.mp4` }));
+
+function open(page, session = {}, native, body = '<main class="screen"></main>') {
+  const dom = new JSDOM(`<!doctype html><html><head></head><body>${body}</body></html>`, { url: ORIGIN + page, runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window; w.__went = [];
+  Object.entries(session).forEach(([key, value]) => w.sessionStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)));
+  if (native) w.VitrineAndroid = native;
+  w.eval(bridge);
+  return w;
+}
+const dump = w => Object.fromEntries(Object.keys(w.sessionStorage).map(key => [key, w.sessionStorage.getItem(key)]));
+const send = (w, type, detail) => w.document.querySelector('main').dispatchEvent(new w.CustomEvent(type, { bubbles: true, cancelable: true, detail }));
+const formats = (w, format) => send(w, 'vitrine:formats-action', { action: 'select', sector: 'commerce', format });
+const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
+
+(async () => {
+  // 1. Chaque écran connu d'Android est rouvert par le pont, deux fermetures de suite comprises.
+  const lifecycle = fs.readFileSync(path.join(kotlin, 'flow/SessionLifecycleManager.kt'), 'utf8');
+  const block = lifecycle.slice(lifecycle.indexOf('RESTORABLE_UI_SCREENS')).match(/setOf\(([\s\S]*?)\)/)[1];
+  const screens = [...block.matchAll(/"(s-[a-z-]+)"/g)].map(m => m[1]);
+  assert.ok(screens.length >= 25, `screens: ${screens.length}`);
+  for (const screenId of screens) {
+    let ui = JSON.stringify({ screenId, templateId: 'COMMERCE-T1', language: 'en', country: 'CI', sector: 'commerce', format: 't1', offerOrigin: 'renouvellement', sceneIndex: 1, inputs: { 'q-nom': 'Chez Awa' }, answers: { nom: 'Chez Awa' } });
+    let first = null;
+    for (let death = 0; death < 2; death += 1) {
+      const w = open('etapes/index.html?ecran=accueil');
+      const back = w.VitrineNativeCallback.restoreSessionUi(JSON.stringify({ protocolVersion: 1, screenId, creationId: ID, sceneIndex: 1, templateId: 'COMMERCE-T1', language: 'en', responses: { nom: 'Chez Awa' }, uiStateJson: ui, validatedCaptures: CAPTURES.slice(0, 1) }));
+      assert.ok(back, screenId);
+      const saved = JSON.parse(back);
+      assert.strictEqual(saved.screenId, screenId);
+      assert.strictEqual(saved.answers.nom, 'Chez Awa', screenId);
+      assert.strictEqual(saved.language, 'en', screenId);
+      assert.strictEqual(saved.country, 'CI', screenId);
+      assert.strictEqual(saved.offerOrigin, 'renouvellement', screenId);
+      assert.strictEqual(saved.inputs['q-nom'], 'Chez Awa', screenId);
+      assert.strictEqual(saved.opensAnotherPage, w.__went.length > 0, screenId);
+      const target = w.__went.pop() || '';
+      if (first === null) first = target; else assert.strictEqual(target, first, screenId);
+      const file = new URL(target || ORIGIN + 'etapes/index.html').pathname.replace('/mockup/v17/', '');
+      assert.ok(fs.existsSync(path.join(app, file)), `${screenId} -> ${file}`);
+      ui = back; w.close();
+    }
+  }
+
+  // 2. Navigateur seul : t1 -> t2 -> t1 garde les réponses et les prises de chacun.
+  const start = {
+    'vitrine-lot17-state': { language: 'fr', sector: 'commerce', format: 't1', scene: 2, creationId: ID, answers: { nom: 'Chez Awa' } },
+    'vitrine-lot17-native-template-v1': 'COMMERCE-T1', 'vitrine-preview-answers-t1': { 'q-nom': 'Chez Awa' },
+    'vitrine-lot17-capture-refs-v1': { version: 1, captures: CAPTURES }
+  };
+  let w = open('formats/index.html?secteur=commerce', start);
+  formats(w, 't2');
+  assert.deepStrictEqual(json(w, 'vitrine-lot17-state').answers, {});
+  assert.strictEqual(w.sessionStorage.getItem('vitrine-preview-answers-t1'), null);
+  let kept = dump(w); w.close();
+  w = open('formats/index.html?secteur=commerce', kept);
+  formats(w, 't1');
+  assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Chez Awa');
+  assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, ID);
+  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 4);
+  assert.strictEqual(json(w, 'vitrine-preview-answers-t1')['q-nom'], 'Chez Awa');
+  w.close();
+
+  // 3. Android fait foi : rien ne s'ouvre avant sa réponse, puis son brouillon s'affiche.
+  const asked = [];
+  w = open('formats/index.html?secteur=commerce', start, { openTemplateDraft: id => asked.push(id) });
+  formats(w, 't3');
+  assert.deepStrictEqual(asked, ['COMMERCE-T3']);
+  assert.strictEqual(w.__went.length, 0);
+  const reply = { protocolVersion: 1, templateId: 'COMMERCE-T2', creationId: OTHER, sceneIndex: 1, responses: { nom: 'Kandi' }, captures: [{ ...CAPTURES[0], creationId: OTHER }, { ...CAPTURES[1], creationId: OTHER, validated: false }] };
+  assert.strictEqual(w.VitrineNativeCallback.onTemplateDraft(JSON.stringify(reply)), false, 'late answer for another template');
+  w.VitrineNativeCallback.onTemplateDraft(JSON.stringify({ ...reply, templateId: 'COMMERCE-T3' }));
+  assert.ok(w.__went.pop().includes('format=t3'));
+  assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Kandi');
+  kept = dump(w); w.close();
+
+  // 4. Après les questions, la reprise va à la scène qui reste à faire, jamais à une scène déjà validée.
+  const afterQuestions = (captures, native) => {
+    const x = open('suite/index.html?ecran=questions&format=t1', { ...start, 'vitrine-lot17-capture-refs-v1': { version: 1, captures } }, native);
+    send(x, 'vitrine:suite-action', { screen: 'questions', action: 'next' });
+    const url = x.__went.pop() || ''; x.close(); return url;
+  };
+  assert.ok(afterQuestions([]).includes('avant-tournage/guide-intro.html'));
+  assert.ok(/scenes\/guide\.html.*scene=3/.test(afterQuestions(CAPTURES.slice(0, 2))));
+  assert.ok(/previsualisation\/vue\.html.*scene=2/.test(afterQuestions([CAPTURES[0], { ...CAPTURES[1], validated: false }])));
+  const reviews = [];
+  assert.strictEqual(afterQuestions(CAPTURES, { openSceneReview: i => reviews.push(i) }), '');
+  assert.deepStrictEqual(reviews, [3]);
+
+  // 5. Pendant les scènes, le Retour ne fait rien. « Refaire » ne touche que sa scène.
+  for (const page of ['scenes/guide.html?scene=2', 'avant-tournage/parle-fort.html?scene=2', 'previsualisation/vue.html?scene=2', 'suite/index.html?ecran=chargement']) {
+    w = open(page, start);
+    assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED', page);
+    assert.strictEqual(w.__went.length, 0, page);
+    w.close();
+  }
+  for (const [file, id] of [['scenes/guide.html', 'flow-back'], ['scenes/guide.js', 'flow-back'], ['avant-tournage/parle-fort.html', 'film-intro-back']]) {
+    assert.ok(!fs.readFileSync(path.join(app, file), 'utf8').includes(id), file);
+  }
+  w = open('previsualisation/vue.html?scene=2&format=t1', start);
+  send(w, 'vitrine:review-action', { action: 'back' });
+  assert.strictEqual(w.__went.length, 0);
+  send(w, 'vitrine:review-action', { action: 'retake', scene: 2 });
+  assert.ok(/scenes\/guide\.html.*scene=2/.test(w.__went.pop()));
+  assert.deepStrictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.map(c => c.scene), [1, 3, 4]);
+  w.close();
+  // Ailleurs, le Retour revient normalement.
+  for (const [page, target] of [['suite/index.html?ecran=questions&format=t1', 'index.html'], ['formats/index.html?secteur=commerce', 'presentations/index.html'], ['pass/index.html', 'pays/index.html']]) {
+    w = open(page, start);
+    w.VitrineNativeCallback.handleAndroidBack();
+    assert.ok((w.__went.pop() || '').includes(target), page);
+    w.close();
+  }
+
+  // 6. Le point de test n'existe que dans la version de test et avec un Pass simulé actif.
+  let ended = 0;
+  const host = { isCandidateTestBuild: () => true, expireTestPass: () => { ended += 1; }, startNewSessionFromUi() {} };
+  const badge = '<main class="screen"><button data-choice="express">x</button></main>';
+  const point = async (native, entitlement) => {
+    const x = open('pass/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } }, native, badge);
+    x.VitrineNativeCallback.onEntitlementChanged(JSON.stringify(entitlement));
+    await wait(400);
+    return { x, p: x.document.getElementById('vitrine-lot17-test-pass-end') };
+  };
+  let t = await point(host, { pass: 'express', creditsRemaining: 0 });
+  assert.ok(t.p && t.p.textContent.includes('Fin d’abonnement'));
+  t.p.click(); assert.strictEqual(ended, 1);
+  t.x.VitrineNativeCallback.onOutputResult(JSON.stringify({ status: 'paid_pass_expired', creationId: OTHER }));
+  assert.ok((t.x.__went.pop() || '').includes('renouvellement/index.html')); t.x.close();
+  t = await point(host, { pass: null, creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
+  t = await point({ ...host, isCandidateTestBuild: () => false }, { pass: 'express', creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
+
+  console.log(`PASS V17 drafts and resume: ${screens.length} screens restored twice, one draft per template, no Back during scenes, test-only Pass end.`);
+})().catch(error => { console.error(error); process.exit(1); });

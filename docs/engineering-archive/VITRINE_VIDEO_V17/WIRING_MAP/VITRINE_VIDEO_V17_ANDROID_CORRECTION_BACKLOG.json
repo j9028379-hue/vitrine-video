@@ -44,14 +44,14 @@
       "status": "A_CORRIGER",
       "area": "Android Back, one handler",
       "source": "founder directive fixed rule + resultat/index.html",
-      "required_change": "Remove RESULT_BACK_HANDLED/RENDERING blocking branches in MainActivity.handleOnBackPressed. System Back and the mockup Back button call the same bridge function handleBack(). Never show a blocking or impossible state: preview -> formats of the selected sector, montage -> scene 4 review (render continues), result -> sectors with everything preserved. Android 13 to 15+: enableOnBackInvokedCallback=\"true\", OnBackPressedDispatcher only; the predictive gesture reaches the same handler.",
+      "required_change": "WRITTEN, not built: outside the scenes, system Back and the mockup Back button call handleBack(). In CameraX, scene review and render, Back is consumed without effect and no Back button exists. REMAINING: android:enableOnBackInvokedCallback=\"true\" and device proof.",
       "acceptance": [
         "RETURN_TO_SECTOR deterministic",
         "no deletion",
         "state restored on return",
         "same destination for system Back and mockup Back on every screen",
-        "Back during montage leaves the render running",
-        "predictive Back gesture on Android 15: same destination as the mockup Back button"
+        "predictive Back gesture on Android 15: same destination as the mockup Back button",
+        "Back has no effect during the scene journey"
       ],
       "proof": "device back/gesture test with state assertions"
     },
@@ -166,12 +166,14 @@
       "status": "BLOQUANT_APK",
       "area": "Session lifecycle",
       "source": "SessionLifecycleManager + checkpoint store",
-      "required_change": "Persist and restore creationId, target/package, language, answers, captures, render state, videoId and return context through lifecycle/process recreation. Reopen the exact screen and scene. Missing answer or take returns to that field or scene.",
+      "required_change": "WRITTEN, not built; rules covered by JVM tests: every screen, native surface, answer, take and draft per template is saved and reopened after process death. REMAINING: device proof.",
       "acceptance": [
         "render retry preserves data",
         "Back preserves result",
         "new creation only explicit",
-        "no cross-session data"
+        "no cross-session data",
+        "one draft per template",
+        "camera, review and render reopened after process death"
       ],
       "proof": "process-death/cold-start test"
     },

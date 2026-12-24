@@ -289,6 +289,17 @@ class CaptureProgressionStateMachine(
         }
     }
 
+    /** Restores a filmed take the merchant had not validated yet; it still needs an explicit accept. */
+    fun restorePendingTake(take: CapturedSceneTake) {
+        if (executionMode == AppExecutionMode.REAL_APPLICATION && take.source != CaptureSource.CAMERAX_REAL) return
+        if (take.sceneIndex !in sceneIds.indices || take.sceneId != sceneIds[take.sceneIndex]) return
+        if (!canOpenSceneCamera(take.sceneIndex)) return
+        pendingTakes[take.sceneId] = take.copy(validatedByMerchant = false)
+    }
+
+    /** Filmed takes still waiting for the merchant's decision on the scene review. */
+    fun allPendingTakes(): List<CapturedSceneTake> = sceneIds.mapNotNull { pendingTakes[it] }
+
     fun hasValidatedScene(sceneIndex: Int): Boolean {
         val id = sceneIds.getOrNull(sceneIndex) ?: return false
         return takes[id]?.validatedByMerchant == true

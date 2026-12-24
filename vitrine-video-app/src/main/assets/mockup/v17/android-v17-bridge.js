@@ -22,6 +22,8 @@
   // Références de prises rendues par Android (ni fichier vidéo, ni validation).
   const CAPTURE_REFS_KEY = 'vitrine-lot17-capture-refs-v1';
   const SELECTED_TEMPLATE_KEY = 'vitrine-lot17-native-template-v1';
+  // Sans hôte Android (navigateur) : un brouillon gardé par modèle.
+  const DRAFTS_KEY = 'vitrine-lot17-drafts-v1';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -41,8 +43,12 @@
     's-lang', 's-intro', 's-sector', 's-specialty',
     's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
-    's-guide-intro', 's-film-intro', 's-capture', 's-loading', 's-result'
+    's-guide-intro', 's-film-intro', 's-capture', 's-review', 's-loading',
+    's-result', 's-result-express', 's-result-pro', 's-abonnement', 's-pays', 's-abo-choix', 's-payer',
+    's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash'
   ]);
+  // Parcours des scènes : on avance seulement en validant, sans aucun retour.
+  const NO_BACK_SCREENS = new Set(['s-capture', 's-film-intro', 's-review', 's-loading']);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
   let captureRecords = Object.create(null);
@@ -274,7 +280,8 @@
         scene,
         videoId: input.videoId,
         videoUri: input.videoUri,
-        posterUri: input.posterUri || null
+        posterUri: input.posterUri || null,
+        validated: false
       };
       persistCaptureRefs();
       state.scene = scene - 1;
@@ -512,6 +519,67 @@
     captureRecords = refs;
   }
 
+  const previewAnswerKeys = () => Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-'));
+
+  // Changer de modèle ne supprime rien : le brouillon quitté est rangé, celui du
+  // modèle choisi est rouvert avec ses réponses et ses prises.
+  function parkDraft(templateId) {
+    if (!templateId) return;
+    const drafts = readJson(DRAFTS_KEY, {});
+    const typed = {};
+    try { previewAnswerKeys().forEach(key => { typed[key] = sessionStorage.getItem(key); }); } catch (_) {}
+    drafts[templateId] = { creationId: state.creationId, answers: state.answers, scene: state.scene, captures: Object.values(captureRecords), typed };
+    writeJson(DRAFTS_KEY, drafts);
+  }
+
+  function reopenDraft(templateId) {
+    const drafts = readJson(DRAFTS_KEY, {});
+    const draft = drafts[templateId];
+    openDraft(draft || {});
+    if (!draft) return;
+    try { Object.entries(draft.typed || {}).forEach(([key, value]) => sessionStorage.setItem(key, value)); } catch (_) {}
+    delete drafts[templateId];
+    writeJson(DRAFTS_KEY, drafts);
+  }
+
+  // La vidéo déjà terminée reste gardée : seul « Recommencer » du résultat la quitte.
+  function openDraft(draft) {
+    state.creationId = safeCreationId(draft.creationId) ? draft.creationId : null;
+    state.answers = draft.answers && typeof draft.answers === 'object' ? draft.answers : {};
+    state.__lastAnswers = '';
+    state.scene = Math.max(0, Math.min(3, Number(draft.scene) || 0));
+    restoredUi = {};
+    restoredCanonicalResponses = state.answers;
+    captureRecords = Object.create(null);
+    (Array.isArray(draft.captures) ? draft.captures : []).forEach(item => {
+      const scene = Number(item && item.scene);
+      if (Number.isInteger(scene) && scene >= 1 && scene <= 4 && safeVideoId(item.videoId) && absoluteMediaUri(item.videoUri)) {
+        captureRecords[String(scene)] = { ...item, scene, creationId: item.creationId || state.creationId };
+      }
+    });
+    hostPending.capture = null;
+    hostPending.render = null;
+    renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+    clearPendingRender();
+    try { previewAnswerKeys().forEach(key => sessionStorage.removeItem(key)); } catch (_) {}
+    persistCaptureRefs();
+  }
+
+  // Après les questions : première scène qui reste à faire. Les prises gardées ne
+  // sont jamais refilmées sans « Refaire ».
+  function continueScenes() {
+    const common = { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined };
+    const waiting = [1, 2, 3, 4].find(scene => !captureRecords[scene] || captureRecords[scene].validated === false);
+    const scene = waiting || 4;
+    state.scene = scene - 1;
+    if (captureRecords[scene]) {
+      if (hasNative('openSceneReview')) { persistState(); callNative('openSceneReview', scene - 1); return true; }
+      return navigate('previsualisation/vue.html', { ...common, scene });
+    }
+    if (scene === 1) return navigate('avant-tournage/guide-intro.html', { ...common, scene });
+    return navigate('scenes/guide.html', { ...common, scene });
+  }
+
   function resetCreationState() {
     state.answers = {};
     state.__lastAnswers = '';
@@ -526,7 +594,7 @@
     renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
     try {
       [RESULT_KEY, CAPTURE_REFS_KEY, SELECTED_TEMPLATE_KEY].forEach(key => sessionStorage.removeItem(key));
-      Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-')).forEach(key => sessionStorage.removeItem(key));
+      previewAnswerKeys().forEach(key => sessionStorage.removeItem(key));
     } catch (_) {}
     clearPendingRender();
   }
@@ -569,6 +637,8 @@
   };
   loadCaptureRefs(state.creationId);
   const storedResult = readJson(RESULT_KEY, {});
+  // L'écran du résultat parle toujours de la vidéo terminée, pas du brouillon ouvert.
+  if (/\/resultat\/(?:index\.html)?$/.test(location.pathname) && safeCreationId(storedResult.creationId)) state.creationId = storedResult.creationId;
   if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
       (storedResult.creationId == null ||
         (safeCreationId(storedResult.creationId) && (!state.creationId || state.creationId === storedResult.creationId)))) {
@@ -905,6 +975,8 @@
     persistState();
     callNative('setLanguage', state.language);
     callNative('onScreenChanged', next);
+    // Langue, secteur, modèle et pays suivent chaque écran dans la sauvegarde.
+    schedulePersistCheckpoint();
     requestNativeFormMetadata();
     reportLoadedResources();
     scheduleTestBadge();
@@ -956,9 +1028,15 @@
       templateId: selectedTemplateId(),
       country: state.country,
       sceneIndex: state.scene,
+      offerOrigin: state.offerOrigin,
       inputs,
       answers: state.answers
     };
+  }
+
+  // Après le remplissage des champs : ne jamais enregistrer un formulaire encore vide.
+  function schedulePersistCheckpoint() {
+    window.setTimeout(persistUiCheckpoint, 60);
   }
 
   function persistUiCheckpoint() {
@@ -990,10 +1068,28 @@
     }
     badge.textContent = label;
     badge.hidden = false;
+    syncTestPassEnd(data, badge);
     if (window.vitrineResultat && typeof window.vitrineResultat.setState === 'function') {
       try { window.vitrineResultat.setState({ language: state.language, credits: Number.isFinite(credits) ? credits : null }); } catch (_) {}
     }
     return data;
+  }
+
+  // TEST_ONLY, à retirer avec le serveur : le point « Fin d'abonnement » termine le
+  // Pass simulé pour voir l'écran suivant du cycle. Absent sans Pass actif.
+  function syncTestPassEnd(data, badge) {
+    let point = document.getElementById('vitrine-lot17-test-pass-end');
+    const shown = !!data.pass && hasNative('expireTestPass') && callNative('isCandidateTestBuild') === true;
+    if (!shown) { point?.remove(); return; }
+    if (!point) {
+      point = document.createElement('button');
+      point.id = 'vitrine-lot17-test-pass-end';
+      point.type = 'button';
+      point.style.cssText = 'display:block;min-height:48px;margin:0 auto 10px;padding:0 14px;border:0;background:transparent;color:#071558;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline;cursor:pointer;';
+      point.addEventListener('click', () => callNative('expireTestPass'));
+    }
+    point.textContent = state.language === 'en' ? '● End of subscription (test)' : '● Fin d’abonnement (test)';
+    badge.after(point);
   }
 
   function scheduleTestBadge(raw) {
@@ -1039,6 +1135,7 @@
       return 'HANDLED';
     }
     const current = state.screenId || screenForLocation();
+    if (NO_BACK_SCREENS.has(current)) return 'HANDLED';
     // Résultat : retour aux secteurs. Création, vidéo, réponses et prises restent.
     if (current === 's-result' || pageName() === 'resultat/index.html') {
       navigate('parcours/index.html', { ecran: 'secteurs' });
@@ -1066,13 +1163,6 @@
         : ['formats/index.html', { secteur: state.sector || 'commerce' }],
       's-questions': ['index.html', common],
       's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
-      's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
-      's-capture': state.scene === 0
-        ? ['avant-tournage/guide-intro.html', { ...common, scene: 1 }]
-        : ['previsualisation/vue.html', { ...common, scene: state.scene }],
-      's-review': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
-      // Le montage continue en arrière-plan ; le retour montre la scène 4 gardée.
-      's-loading': ['previsualisation/vue.html', { ...common, scene: 4 }],
       's-pays': state.offerOrigin === 'renouvellement'
         ? ['renouvellement/index.html', {}]
         : ['etapes/index.html', { ecran: 'abonnement' }],
@@ -1084,12 +1174,23 @@
     return 'HANDLED';
   }
 
-  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation.
-  // Même modèle : la création continue. Autre modèle : nouvelle création, car
-  // les réponses et les prises appartiennent au modèle qui les a demandées.
+  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation et sans
+  // rien supprimer. Chaque modèle garde son propre brouillon ; ses réponses et ses
+  // prises n'apparaissent jamais dans un autre modèle.
   function chooseTemplate(sector, format, specialty) {
     const templateId = selectedTemplateId(format, sector, specialty);
     if (!templateId) return;
+    const open = () => {
+      state.sector = sector; state.format = format; state.specialty = specialty || null;
+      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
+      return navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
+    };
+    // Android range et rouvre les brouillons, puis répond par onTemplateDraft.
+    if (hasNative('openTemplateDraft')) {
+      pendingTemplate = { templateId, open };
+      callNative('openTemplateDraft', templateId);
+      return true;
+    }
     if (native() && !hasNative('onTemplateSelected')) {
       showStatus('onTemplateSelected unavailable');
       return;
@@ -1097,12 +1198,23 @@
     let known = '';
     try { known = sessionStorage.getItem(SELECTED_TEMPLATE_KEY) || ''; } catch (_) {}
     if (known !== templateId) {
-      resetCreationState();
+      parkDraft(known);
+      reopenDraft(templateId);
       callNative('onTemplateSelected', templateId);
-      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
     }
-    state.sector = sector; state.format = format; state.specialty = specialty || null;
-    navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
+    return open();
+  }
+  let pendingTemplate = null;
+
+  function onTemplateDraft(raw) {
+    const draft = protocolObject(raw);
+    const pending = pendingTemplate;
+    if (!pending || !draft || Number(draft.protocolVersion) !== HOST_PROTOCOL_VERSION ||
+        draft.templateId !== pending.templateId || !safeCreationId(draft.creationId)) return false;
+    pendingTemplate = null;
+    openDraft({ creationId: draft.creationId, answers: parseJson(draft.responses, {}), scene: draft.sceneIndex, captures: draft.captures });
+    pending.open();
+    return true;
   }
 
   function dispatchRoute(event) {
@@ -1198,8 +1310,7 @@
         state.answers = submittedAnswers;
         state.__lastAnswers = '';
         persistQuestions();
-        state.scene = 0;
-        return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+        return continueScenes();
       }
       return;
     }
@@ -1268,7 +1379,10 @@
       state.format = detail.format || state.format;
       state.specialty = detail.specialty || state.specialty;
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
-      if (action === 'back' || action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      // « Refaire » : seul retour permis, pour cette scène uniquement.
+      if (action === 'retake') invalidateCapture(state.scene + 1);
+      else if (['next-scene', 'editing'].includes(action) && captureRecords[String(state.scene + 1)]) { captureRecords[String(state.scene + 1)].validated = true; persistCaptureRefs(); }
+      if (action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       if (action === 'next-scene') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 2 });
       if (action === 'editing') return requestRender();
       return;
@@ -1299,7 +1413,9 @@
     put('q-nom', 'nom', 'commerce', 'salon');
     put('q-produit', 'produit', 'offre', 'prestation');
     put('q-prix', 'prix', 'habituel');
-    put('q-accroche', 'accroche', 'demonstration', 'contenu', 'promo');
+    put('q-accroche', 'accroche', 'demonstration', 'contenu');
+    put('q-promo', 'promo');
+    put('q-fin', 'fin');
     put('q-quartier', 'quartier', 'localisation', 'ville');
     put('q-whatsapp', 'whatsapp', 'contact');
     if (restoredUi.inputs && typeof restoredUi.inputs === 'object') {
@@ -1335,7 +1451,8 @@
     if (pageName() === 'suite/index.html') {
       window.setTimeout(() => {
         restoredUi.__applying = true;
-        applyAnswerMap(restoredCanonicalResponses);
+        // Chaque page est un nouveau document : les réponses gardées reviennent de l'état commun.
+        applyAnswerMap({ ...state.answers, ...restoredCanonicalResponses });
         restoredUi.__applying = false;
         syncLoadingSurface();
       }, 0);
@@ -1402,17 +1519,17 @@
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
     const candidateCaptures = Object.create(null);
     const nativeCaptures = Array.isArray(saved.validatedCaptures) ? saved.validatedCaptures : [];
-    let expectedCaptureScene = 1;
+    let lastCaptureScene = 0;
     for (const item of nativeCaptures) {
       const scene = Number(item && item.scene);
       const captureCreationId = item.creationId || saved.creationId || state.creationId || null;
-      if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+      if (scene <= lastCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
           (captureCreationId != null && !safeCreationId(captureCreationId)) ||
           (saved.creationId && captureCreationId !== saved.creationId) ||
           !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
         throw Error('État natif de prise invalide ou hors ordre');
       }
-      expectedCaptureScene += 1;
+      lastCaptureScene = scene;
       if (item.posterUri != null && !absoluteMediaUri(item.posterUri)) throw Error('URI poster native invalide');
       if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
       candidateCaptures[String(scene)] = {
@@ -1421,7 +1538,8 @@
         scene,
         videoId: item.videoId,
         videoUri: item.videoUri,
-        posterUri: item.posterUri || null
+        posterUri: item.posterUri || null,
+        validated: item.validated !== false
       };
     }
     // Validate the complete snapshot before changing the live controller state.
@@ -1450,9 +1568,11 @@
       specialty: fromUi.specialty || saved.specialty || fromTemplate.specialty || state.specialty,
       format: fromUi.format || saved.format || fromTemplate.format || state.format,
       country: fromUi.country || saved.country || state.country,
+      offerOrigin: fromUi.offerOrigin === 'renouvellement' ? 'renouvellement' : state.offerOrigin,
       scene: candidateScene,
       creationId: saved.creationId || fromUi.creationId || state.creationId || null
     });
+    if (saved.responses && typeof saved.responses === 'object') restoredCanonicalResponses = state.answers = saved.responses;
     captureRecords = candidateCaptures;
     persistCaptureRefs();
     // Reprise après fermeture : le modèle en cours reste reconnu comme le même.
@@ -1470,12 +1590,14 @@
     const targetUrl = route(target[0], target[1]);
     try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
     persistState();
-    if (location.href !== targetUrl) location.replace(targetUrl);
+    const opensAnotherPage = location.href !== targetUrl;
+    if (opensAnotherPage) location.replace(targetUrl);
     else {
       notifyScreen(savedScreen);
       applyRestoredPageState();
     }
-    return JSON.stringify({ screenId: savedScreen, sceneIndex: state.scene, templateId: selectedTemplateId() });
+    // État complet : une seconde fermeture juste après la reprise ne perd rien non plus.
+    return JSON.stringify({ ...currentUiCheckpoint(), screenId: savedScreen, inputs: fromUi.inputs || {}, opensAnotherPage });
   }
 
   function showFinalResult(raw) {
@@ -1575,11 +1697,13 @@
 
   function onOutputResult(raw) {
     const result = parseJson(raw, {});
+    // La réponse peut parler de la vidéo terminée alors qu'un autre brouillon est ouvert.
+    const finished = result.creationId != null && readJson(RESULT_KEY, {}).creationId === result.creationId;
     if ((result.creationId != null && (!safeCreationId(result.creationId) ||
-        (state.creationId && state.creationId !== result.creationId))) ||
+        (!finished && state.creationId && state.creationId !== result.creationId))) ||
         (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId) ||
         (result.operationId != null && !safeId(result.operationId))) return false;
-    if (!adoptCreationId(result.creationId)) return false;
+    if (!finished && !adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
     if (result.status === 'paid_pass_expired') return navigate('renouvellement/index.html');
@@ -1624,6 +1748,7 @@
     markNativeRestoreComplete: () => {
       nativeRestoreComplete = true;
       window.__vitrineNativeRestoreComplete = true;
+      schedulePersistCheckpoint();
     },
     applySystemInsets: (top, right, bottom, left, keyboard) => {
       const insets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
@@ -1636,8 +1761,12 @@
     onOutputResult,
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
+    onTemplateDraft,
     goToSceneGuide: sceneIndex => {
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
+      // Android n'ouvre la scène suivante qu'après la validation de la précédente.
+      for (let scene = 1; scene <= state.scene; scene += 1) if (captureRecords[scene]) captureRecords[scene].validated = true;
+      persistCaptureRefs();
       navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
     },
     setBeautyCaptureComplete: () => navigate('resultat/index.html'),

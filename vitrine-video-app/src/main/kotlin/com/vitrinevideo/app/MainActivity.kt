@@ -60,6 +60,7 @@ import com.vitrinevideo.app.flow.LocalInstallEventStore
 import com.vitrinevideo.app.flow.LocalTestEntitlementStore
 import com.vitrinevideo.app.flow.MockupResponseMapper
 import com.vitrinevideo.app.flow.RealSessionViolationException
+import com.vitrinevideo.app.flow.NativeSurface
 import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.app.flow.TemplatePackageRepository
@@ -80,6 +81,11 @@ import kotlin.math.roundToInt
 class MainActivity : AppCompatActivity() {
 
     companion object {
+        /** Screens opened from a finished video: they are restored with that video. */
+        private val RESULT_FAMILY_SCREENS = setOf(
+            "s-result", "s-result-express", "s-result-pro", "s-abonnement", "s-pays", "s-abo-choix", "s-payer",
+            "s-active-express", "s-active-pro", "s-renouvellement", "s-echec", "s-no-network"
+        )
         private const val ACTION_SHARE_CHOSEN = "com.vitrinevideo.app.action.SHARE_CHOSEN"
         private const val EXTRA_SHARE_OPERATION_ID = "share_operation_id"
         const val EXTRA_TEST_STORAGE_SLOT = "com.vitrinevideo.app.TEST_STORAGE_SLOT"
@@ -115,11 +121,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var camProgressBar: ProgressBar
     private lateinit var camRecIndicator: TextView
     private lateinit var camActionBtn: Button
-    private lateinit var camBackBtn: Button
     private lateinit var camPermissionPanel: LinearLayout
     private lateinit var camPermissionMsg: TextView
     private lateinit var camPermissionAllowBtn: Button
-    private lateinit var camPermissionBackBtn: Button
 
     // Review overlay views
     private lateinit var revHeaderTitle: TextView
@@ -164,6 +168,10 @@ class MainActivity : AppCompatActivity() {
     // WebView notifications are ignored until Android has read and applied the prior UI checkpoint.
     private var webScreenPersistenceEnabled: Boolean = false
     private var webRestoreStarted: Boolean = false
+    // Native surface to reopen once the restored page is displayed.
+    private var surfaceToReopen: NativeSurface = NativeSurface.NONE
+    private var restoreOpensAnotherPage: Boolean = false
+    private var restoredPageReady: Boolean = false
     private var webRestoreErrorDialog: android.app.AlertDialog? = null
     private var sessionInitializationFailure: Throwable? = null
     private var activeSceneIndex: Int = 0
@@ -354,16 +362,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun fr(): Boolean = currentLang != "en"
 
-    /** Map only unfinished Lot 17 screens into the durable draft checkpoint contract. */
-    private fun sessionScreenCheckpointId(screenId: String): String? = when (screenId) {
-        "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats-commerce", "s-formats-resto",
-        "s-presentation-commerce", "s-presentation-resto", "s-presentation-beaute", "s-formats-beaute",
-        "s-montre", "s-questions", "s-guide-intro", "s-film-intro", "s-capture" -> screenId
-        // Native camera/review is restored to the official scene guide, never into an
-        // active recording or a synthetic visual substitute.
-        "s-review" -> "s-capture"
-        else -> null
-    }
+    /** Every official screen is restorable; an unknown identifier is never written to the checkpoint. */
+    private fun sessionScreenCheckpointId(screenId: String): String? =
+        screenId.takeIf { it in SessionLifecycleManager.RESTORABLE_UI_SCREENS }
 
     private fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
@@ -504,13 +505,6 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        camBackBtn = Button(this).apply {
-            text = "←"
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#222636")
-            setOnClickListener { handleCameraBackClick() }
-        }
         camSceneBadge = TextView(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
@@ -526,7 +520,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(10), dp(6), dp(10), dp(6))
             text = "CAMÉRA PRÊTE"
         }
-        topBar.addView(camBackBtn, LinearLayout.LayoutParams(dp(46), dp(42)))
+        // No Back control while filming: the merchant only moves forward by validating a scene.
         topBar.addView(camSceneBadge, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         topBar.addView(camRecIndicator, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         camRootCol.addView(topBar)
@@ -631,17 +625,8 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#FF5F00")
             isAllCaps = false
         }
-        camPermissionBackBtn = Button(this).apply {
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF")
-            isAllCaps = false
-            setOnClickListener { returnToGuideFromCamera() }
-        }
         camPermissionPanel.addView(camPermissionMsg)
         camPermissionPanel.addView(camPermissionAllowBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(18) })
-        camPermissionPanel.addView(camPermissionBackBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
         container.addView(camPermissionPanel)
 
         return container
@@ -664,13 +649,6 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(8))
         }
-        val backBtn = Button(this).apply {
-            text = "←"
-            textSize = 18f
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF", "#EADCD3")
-            setOnClickListener { handleReviewBack() }
-        }
         revHeaderTitle = TextView(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
@@ -684,7 +662,6 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#FFE6D2")
             setPadding(dp(12), dp(6), dp(12), dp(6))
         }
-        revHeaderContainer.addView(backBtn, LinearLayout.LayoutParams(dp(42), dp(42)))
         revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         revHeaderContainer.addView(revHeaderBadge)
         root.addView(revHeaderContainer)
@@ -975,7 +952,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0A1550"))
             background = pillDrawable("#FFFFFF", "#D8CFC9")
             isAllCaps = false
-            setOnClickListener { returnToSceneGuide(3) }
+            setOnClickListener { openSceneReview(3) }
         }
         rndErrorBox.addView(rndErrorDetails)
         rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
@@ -1064,7 +1041,7 @@ class MainActivity : AppCompatActivity() {
             val latestResult = latestPrivateVideoStore.latest()
                 ?.takeIf { it.file.isFile && it.file.length() > 0L }
             val latestVideo = latestResult?.file ?: lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-            val savedUiJson = if (hasDraft) {
+            val sessionUiJson = if (hasDraft) {
                 v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
             } else if (latestVideo != null) {
                 v10UiCheckpointStore.latestStateJson()
@@ -1073,7 +1050,13 @@ class MainActivity : AppCompatActivity() {
             }
             // A present but malformed checkpoint is a restoration failure, not an invitation
             // to discard the user's state or continue at the introduction.
-            val savedUi = savedUiJson?.let(::JSONObject)
+            val savedUi = sessionUiJson?.let(::JSONObject)
+            // The language belongs to the merchant, not to one creation.
+            val savedLanguage = (savedUi ?: v10UiCheckpointStore.latestStateJson()?.let(::JSONObject))
+                ?.let { ui -> ui.optString("language").ifBlank { ui.optString("lang") } }
+                ?.takeIf { it == "fr" || it == "en" }
+            savedLanguage?.let { currentLang = it }
+            surfaceToReopen = if (hasDraft && hostRenderRequestId == null) sessionManager.lastNativeSurface else NativeSurface.NONE
             val savedScreen = if (hostRenderRequestId != null) {
                 // A WebView navigation during an active native render must reopen the
                 // official loading surface; the request correlation and native progress
@@ -1081,11 +1064,27 @@ class MainActivity : AppCompatActivity() {
                 "s-loading"
             } else if (hasDraft) {
                 val persistedScreen = v10UiCheckpointStore.screenForSession(sessionManager.creationId)
+                    ?.takeIf { it in SessionLifecycleManager.RESTORABLE_UI_SCREENS }
                     ?: sessionManager.lastUiScreenId
-                // A review overlay is never restored as an active player; the
-                // native capture state remains the source of truth and reopens
-                // the corresponding official scene guide.
-                if (persistedScreen == "s-review") "s-capture" else persistedScreen
+                when {
+                    // The camera and the scene review are native: the scene guide only sits behind them.
+                    surfaceToReopen == NativeSurface.CAMERA || surfaceToReopen == NativeSurface.REVIEW -> "s-capture"
+                    // A render cut by Android starts again from the four validated scenes.
+                    surfaceToReopen == NativeSurface.RENDERING || persistedScreen == "s-loading" ->
+                        if (sessionManager.progression.isAllScenesValidated()) {
+                            surfaceToReopen = NativeSurface.RENDERING
+                            "s-loading"
+                        } else {
+                            surfaceToReopen = NativeSurface.NONE
+                            "s-capture"
+                        }
+                    persistedScreen == "s-review" -> {
+                        surfaceToReopen = NativeSurface.REVIEW
+                        "s-capture"
+                    }
+                    persistedScreen in RESULT_FAMILY_SCREENS && latestVideo == null -> "s-sector"
+                    else -> persistedScreen
+                }
             } else {
                 savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
             }
@@ -1094,34 +1093,24 @@ class MainActivity : AppCompatActivity() {
                 return
             }
             val resultCreationId = latestVideo?.let { outputCreationId(it) }
+            // Result, credits and subscription screens all show the finished video, never the open draft.
+            val showsResult = latestVideo != null && (!hasDraft || savedScreen in RESULT_FAMILY_SCREENS)
+            if (surfaceToReopen != NativeSurface.NONE) savedUi?.put("sceneIndex", sessionManager.lastSceneIndex)
+            val savedUiJson = savedUi?.toString()
             val state = JSONObject().apply {
                 put("screenId", savedScreen)
-                put("creationId", if (!hasDraft && resultCreationId != null) resultCreationId else sessionManager.creationId)
+                put("creationId", if (showsResult && resultCreationId != null) resultCreationId else sessionManager.creationId)
                 put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
                 put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
-                    ?: latestResult?.templateId ?: sessionManager.templateId)
+                    ?: latestResult?.templateId?.takeIf { showsResult } ?: sessionManager.templateId)
+                savedLanguage?.let { put("language", it) }
                 put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
                 put("responses", JSONObject(sessionManager.responses as Map<*, *>))
                 put("uiStateJson", savedUiJson ?: "")
                 put("protocolVersion", 1)
-                put("restoreLatestResult", !hasDraft && latestVideo != null)
-                put("validatedCaptures", org.json.JSONArray().apply {
-                    sessionManager.progression.allValidatedTakes().forEach { take ->
-                        val file = File(take.filePath)
-                        val uri = privateContentUri(file)
-                        require(uri != null && file.isFile && file.length() > 0L) {
-                            "Validated capture ${take.sceneId} is no longer readable"
-                        }
-                        put(JSONObject().apply {
-                            put("requestId", "restored-${take.sceneId}")
-                            put("creationId", sessionManager.creationId)
-                            put("scene", take.sceneIndex + 1)
-                            put("videoId", captureVideoId(take))
-                            put("videoUri", uri.toString())
-                        })
-                    }
-                })
-                if (!hasDraft && latestVideo != null) {
+                put("restoreLatestResult", showsResult)
+                put("validatedCaptures", if (showsResult) org.json.JSONArray() else knownCapturesJson())
+                if (showsResult && latestVideo != null) {
                     put("videoUrl", privateContentUri(latestVideo)?.toString()
                         ?: error("Could not create a private restore URI"))
                     put("videoId", outputVideoId(latestVideo))
@@ -1149,6 +1138,7 @@ class MainActivity : AppCompatActivity() {
                 // start screen events queued during page boot are still blocked at this point.
                 v10UiCheckpointStore.recordState(sessionManager.creationId, stateJson)
                 sessionManager.markUiRestoreComplete()
+                restoreOpensAnotherPage = restored.optBoolean("opensAnotherPage", false)
                 if (sessionManager.hasRestorableUiState) {
                     sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
                     if (screenId == "s-capture") sessionManager.recordUiScene(restored.optInt("sceneIndex", sessionManager.lastSceneIndex))
@@ -1159,9 +1149,79 @@ class MainActivity : AppCompatActivity() {
                     if (hostRenderProgress >= 0) sendHostRenderProgress(requestId, hostRenderProgress)
                 }
                 webView.visibility = View.VISIBLE
+                reopenNativeSurface()
             } catch (failure: Throwable) {
                 showWebRestoreFailure(failure)
             }
+        }
+    }
+
+    /**
+     * Reopens the camera, the scene review or the interrupted render over the restored page. Runs once, after
+     * the page is displayed and after the package is loaded (same single background thread).
+     */
+    private fun reopenNativeSurface() {
+        if (surfaceToReopen == NativeSurface.NONE || !webScreenPersistenceEnabled ||
+            (restoreOpensAnotherPage && !restoredPageReady)) return
+        val surface = surfaceToReopen
+        surfaceToReopen = NativeSurface.NONE
+        val scene = sessionManager.lastSceneIndex
+        ioExec.execute {
+            mainHandler.post {
+                if (isFinishing || isDestroyed) return@post
+                when (surface) {
+                    NativeSurface.CAMERA -> openSceneCamera(scene)
+                    NativeSurface.REVIEW -> openSceneReview(scene)
+                    NativeSurface.RENDERING -> webView.evaluateJavascript(
+                        "window.vitrineParcours && window.vitrineParcours.requestRender();", null
+                    )
+                    NativeSurface.NONE -> Unit
+                }
+            }
+        }
+    }
+
+    /** Takes known by the page, in scene order. `validated` is false for a take still under review. */
+    private fun knownCapturesJson(): org.json.JSONArray = org.json.JSONArray().apply {
+        (0..3).mapNotNull { sessionManager.progression.getReviewableTake(it) }.forEach { take ->
+            val file = File(take.filePath)
+            val uri = privateContentUri(file)
+            require(uri != null && file.isFile && file.length() > 0L) {
+                "Saved capture ${take.sceneId} is no longer readable"
+            }
+            put(JSONObject().apply {
+                put("requestId", "restored-${take.sceneId}")
+                put("creationId", sessionManager.creationId)
+                put("scene", take.sceneIndex + 1)
+                put("validated", take.validatedByMerchant)
+                put("videoId", captureVideoId(take))
+                put("videoUri", uri.toString())
+            })
+        }
+    }
+
+    /** Opens the draft of a template: its answers and scenes come back, the other drafts stay untouched. */
+    private fun openTemplateDraft(templateId: String) {
+        if (!TemplateCatalogue.isSupported(templateId)) return
+        try {
+            sessionManager.selectTemplate(templateId)
+            loadedPackage = null
+            preloadTemplatePackage(templateId)
+            val draft = JSONObject().apply {
+                put("protocolVersion", 1)
+                put("templateId", sessionManager.templateId)
+                put("creationId", sessionManager.creationId)
+                put("sceneIndex", sessionManager.lastSceneIndex)
+                put("responses", JSONObject(sessionManager.responses as Map<*, *>))
+                put("captures", knownCapturesJson())
+            }
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.onTemplateDraft(${JSONObject.quote(draft.toString())});",
+                null
+            )
+        } catch (failure: Throwable) {
+            // Nothing was erased: the merchant stays on the template list and can touch the card again.
+            android.util.Log.e("VitrineSession", "Could not open the template draft; every draft is retained", failure)
         }
     }
 
@@ -1245,6 +1305,12 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
         renderOverlay.visibility = if (target == OverlayState.RENDERING) View.VISIBLE else View.GONE
+        sessionManager.recordNativeSurface(when (target) {
+            OverlayState.NONE -> NativeSurface.NONE
+            OverlayState.CAMERA -> NativeSurface.CAMERA
+            OverlayState.REVIEW -> NativeSurface.REVIEW
+            OverlayState.RENDERING -> NativeSurface.RENDERING
+        })
         updateSystemBarsAppearance()
     }
 
@@ -1418,32 +1484,10 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun handleCameraBackClick() {
-        if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) {
-            recordingCountdown.cancel()
-            camActionBtn.isEnabled = true
-            camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
-            camRecIndicator.background = pillDrawable("#2D3347")
-            return
-        }
-        if (isRecordingNow) {
-            cameraRecorder.cancelActiveRecording()
-            return
-        }
-        returnToGuideFromCamera()
-    }
-
-    private fun returnToGuideFromCamera() {
-        cancelHostCapture()
-        cameraRecorder.unbind()
-        returnToSceneGuide(activeSceneIndex)
-    }
-
     private fun showPermissionError(message: String) {
         camPermissionPanel.visibility = View.VISIBLE
         camPermissionMsg.text = message
         camPermissionAllowBtn.text = if (fr()) "AUTORISER CAMÉRA & MICRO" else "ALLOW CAMERA & MIC"
-        camPermissionBackBtn.text = if (fr()) "RETOUR AU GUIDE" else "BACK TO GUIDE"
         camPermissionAllowBtn.setOnClickListener {
             val permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) &&
                 !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
@@ -1462,7 +1506,6 @@ class MainActivity : AppCompatActivity() {
         camPermissionPanel.visibility = View.VISIBLE
         camPermissionMsg.text = message
         camPermissionAllowBtn.text = if (fr()) "RÉESSAYER LA CAMÉRA" else "RETRY CAMERA"
-        camPermissionBackBtn.text = if (fr()) "RETOUR AU GUIDE" else "BACK TO GUIDE"
         camPermissionAllowBtn.setOnClickListener {
             camPermissionPanel.visibility = View.GONE
             if (cameraRecorder.hasPermissions()) {
@@ -1627,11 +1670,6 @@ class MainActivity : AppCompatActivity() {
         if (Looper.myLooper() == Looper.getMainLooper()) update() else mainHandler.post { update() }
     }
 
-    private fun handleReviewBack() {
-        mediaPlayer.release()
-        returnToSceneGuide(activeSceneIndex)
-    }
-
     private fun onRetakeCurrentScene() {
         mediaPlayer.release()
         sessionManager.retakeScene(activeSceneIndex)
@@ -1706,7 +1744,7 @@ class MainActivity : AppCompatActivity() {
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
         rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
-        rndBackScenesBtn.text = if (fr()) "RETOUR AUX SCÈNES" else "BACK TO SCENES"
+        rndBackScenesBtn.text = if (fr()) "VOIR LA SCÈNE 4" else "SEE SCENE 4"
 
         ioExec.execute {
             try {
@@ -1971,8 +2009,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun notifyWebOutputResult(status: String, extra: JSONObject = JSONObject()) {
+        // The paid-Pass-ended screen follows a paid Pass only; the free videos lead to the subscription screen.
+        val shownStatus = if (status == "no_credit" && localTestEntitlements.snapshot().expiredPass != null) {
+            "paid_pass_expired"
+        } else {
+            status
+        }
         val result = JSONObject(extra.toString()).apply {
-            put("status", status)
+            put("status", shownStatus)
             val output = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
             val creationId = output?.let { outputCreationId(it) }
             put("creationId", creationId ?: JSONObject.NULL)
@@ -2662,11 +2706,9 @@ class MainActivity : AppCompatActivity() {
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
-        // If user starts fresh from an incomplete draft, wipe draft temp files cleanly;
-        // if coming from COMPLETED_CLEANED, sessionManager already rotated to a blank creation_id.
-        if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
-            sessionManager.startNewBlankSession()
-        }
+        // Only "Recommencer gratuitement" on the final preview reaches this point: erase this creation's
+        // answers and scenes. The drafts of the other templates are kept.
+        sessionManager.startNewBlankSession()
         // An explicit Start over is a user decision to leave the previous result;
         // keep its private bytes but do not restore that result on the next launch.
         latestPrivateVideoStore.clearLatestPointer()
@@ -2685,13 +2727,8 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (overlayState) {
-                    OverlayState.CAMERA -> handleCameraBackClick()
-                    OverlayState.REVIEW -> handleReviewBack()
-                    OverlayState.RENDERING -> {
-                        if (rndErrorBox.visibility == View.VISIBLE) {
-                            returnToSceneGuide(3)
-                        }
-                    }
+                    // Scene journey: Back is blocked. Only "Refaire" on a scene review films it again.
+                    OverlayState.CAMERA, OverlayState.REVIEW, OverlayState.RENDERING -> Unit
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
                             "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP';"
@@ -2787,6 +2824,12 @@ class MainActivity : AppCompatActivity() {
                     // document before the first evaluateJavascript callback returned.
                     // The new document is already restored by its sessionStorage marker.
                     webView.visibility = View.VISIBLE
+                    restoredPageReady = true
+                    if (webScreenPersistenceEnabled) {
+                        // Every page is a new document: allow it to save its own state.
+                        webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();", null)
+                    }
+                    reopenNativeSurface()
                     return@post
                 }
                 webRestoreStarted = true
@@ -2893,6 +2936,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** TEST_ONLY "Fin d'abonnement" point, removed when the server decides the end of a Pass. */
+        @JavascriptInterface
+        fun expireTestPass() {
+            mainHandler.post {
+                if (!this@MainActivity.isCandidateTestBuild()) return@post
+                localTestEntitlements.expirePass()
+                recordLocalEvent("test.pass_expired")
+                notifyWebOutputResult("paid_pass_expired")
+            }
+        }
+
         @JavascriptInterface
         fun recordUiScene(sceneIndex: Int) {
             mainHandler.post { sessionManager.recordUiScene(sceneIndex) }
@@ -2936,6 +2990,11 @@ class MainActivity : AppCompatActivity() {
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }
+        }
+
+        @JavascriptInterface
+        fun openTemplateDraft(templateId: String) {
+            mainHandler.post { this@MainActivity.openTemplateDraft(templateId) }
         }
 
         /** Resource evidence emitted by the separate Lot 17 Android binding. */

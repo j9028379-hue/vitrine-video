@@ -183,25 +183,26 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun explicitBeautyFormatSelectionStartsFreshEvenWhenTheSameTemplateWasPreviouslyUsed() {
+    fun beautyFormatSelectionKeepsOneDraftPerTemplateAndNeverMixesAnswers() {
         val manager = SessionLifecycleManager(tempFolder.newFolder("beauty-session-lifecycle"))
         manager.initialize()
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        val previousCreationId = manager.creationId
+        val firstDraftId = manager.creationId
         manager.updateResponses(mapOf("salon" to "Ancien salon", "ville" to "Kandi", "contact" to "+229 01 00 00 00"))
 
+        // Touching the same card again continues the same creation.
         manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        assertEquals(firstDraftId, manager.creationId)
+        assertEquals("Ancien salon", manager.responses["salon"])
 
-        assertEquals(TemplateCatalogue.BEAUTY_COIFFEUR_T1, manager.templateId)
-        assertTrue(previousCreationId != manager.creationId)
+        // The same model for another specialty owns another draft, and never shows the first answers.
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUSE_T1)
+        assertTrue(firstDraftId != manager.creationId)
         assertTrue(manager.responses.isEmpty())
 
-        manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
-        val adaptedCreationId = manager.creationId
-        manager.updateResponses(mapOf("salon" to "Nouveau salon", "ville" to "Kandi", "contact" to "+229 01 00 00 00"))
-        manager.selectTemplate(TemplateCatalogue.BEAUTY_T1_PACKAGE_ID)
-        assertTrue(adaptedCreationId != manager.creationId)
-        assertTrue(manager.responses.isEmpty())
+        manager.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        assertEquals(firstDraftId, manager.creationId)
+        assertEquals("Ancien salon", manager.responses["salon"])
     }
 
     @Test
