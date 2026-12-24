@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44308553 octets, utilisable hors ligne.
-- SHA-256 : `4eee16bb1e766a9ef2f0941468adaf0a7e6b31161cada48c243711ff980244a9`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44773322 octets, utilisable hors ligne.
+- SHA-256 : `ae845cf0d4db084f319fbd3e6b329d4410dc2e0b895dc8dcba401dbb4bad33c6`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `1ff768b09106ec784335884d4c82ccfb185e3ee42335f8cd9cd5a828429691dd`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
