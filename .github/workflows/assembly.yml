@@ -122,3 +122,27 @@ jobs:
           path: device-report/
           if-no-files-found: warn
           retention-days: 14
+
+  publish:
+    name: 4. Lien de téléchargement
+    needs: device
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vitrine-video-test-${{ github.sha }}
+          path: delivery
+      - name: Publish the exact APK that was checked
+        run: |
+          set -euo pipefail
+          cd delivery
+          sha256sum -c SHA256SUMS.txt
+          gh release create "test-${GITHUB_SHA::7}" VitrineVideo-test.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Vitrine Vidéo, APK de test ${GITHUB_SHA::7}" \
+            --notes "APK de test. Vraie caméra, aucune scène fournie. Pass et paiements simulés, aucun serveur."

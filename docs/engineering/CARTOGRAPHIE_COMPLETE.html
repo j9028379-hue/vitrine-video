@@ -268,6 +268,8 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 <li>Le moteur lit le téléphone, puis Media3 produit la vidéo à 30 images par seconde (tableau ci-dessous).</li>
 <li>La vidéo est contrôlée avant d&#39;apparaître. En cas d&#39;échec, les quatre prises restent.</li>
 </ol>
+<h3>Lot de 4 scènes, seulement dans l&#39;APK de test</h3>
+<p>Le testeur filme ses 4 scènes avec la vraie caméra, puis les garde (<code>flow/TestSceneLot.kt</code>). Il peut relancer un montage sans refilmer, après avoir choisi un modèle ou depuis le résultat. Aucune scène n&#39;est fournie. Un modèle qui demande une scène plus longue la refuse et donne la durée nécessaire. Les points de test n&#39;apparaissent pas dans l&#39;APK commerciale.</p>
 <h3>Une seule APK, un moteur qui s&#39;adapte seul</h3>
 <div class="t"><table>
 <thead>
@@ -531,6 +533,11 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 <td>5. Émulateur</td>
 <td>Même APK, code gardé lisible pour l&#39;essai : 11 modèles chargés, parcours Commerce jusqu&#39;à « Écoute bien »</td>
 <td>Un échec</td>
+</tr>
+<tr>
+<td>6. Lien</td>
+<td>Publie le même APK en téléchargement direct (préversion GitHub)</td>
+<td>Une étape précédente en échec</td>
 </tr>
 <tr>
 <td>6. Montage réel (à écrire)</td>

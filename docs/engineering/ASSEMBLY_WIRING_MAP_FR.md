@@ -131,6 +131,10 @@ La même liste existe dans la page `suite/devise.js` et dans le moteur `PriceCur
 5. Le moteur lit le téléphone, puis Media3 produit la vidéo à 30 images par seconde (tableau ci-dessous).
 6. La vidéo est contrôlée avant d'apparaître. En cas d'échec, les quatre prises restent.
 
+### Lot de 4 scènes, seulement dans l'APK de test
+
+Le testeur filme ses 4 scènes avec la vraie caméra, puis les garde (`flow/TestSceneLot.kt`). Il peut relancer un montage sans refilmer, après avoir choisi un modèle ou depuis le résultat. Aucune scène n'est fournie. Un modèle qui demande une scène plus longue la refuse et donne la durée nécessaire. Les points de test n'apparaissent pas dans l'APK commerciale.
+
 ### Une seule APK, un moteur qui s'adapte seul
 
 | Téléphone | Vidéo produite | Débit vidéo maximal |
@@ -236,6 +240,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | 3. Assemblage | APK de test une seule fois | Erreur de compilation |
 | 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute**, ou un type de téléphone n'est pas couvert |
 | 5. Émulateur | Même APK, code gardé lisible pour l'essai : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |
+| 6. Lien | Publie le même APK en téléchargement direct (préversion GitHub) | Une étape précédente en échec |
 | 6. Montage réel (à écrire) | Vidéos produites par Media3 sur émulateur | Une vidéo refusée par le contrôle |
 | 7. Téléphone | Caméra, son, partage, enregistrement | Ton avis |
 

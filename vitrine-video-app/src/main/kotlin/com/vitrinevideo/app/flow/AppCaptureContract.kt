@@ -208,6 +208,13 @@ class CaptureProgressionStateMachine(
         SceneCaptureValidator.validate(take.snapshot(), requiredUs, allowFreeze) != null
     }
 
+    /** First scene shorter than this template needs, with the seconds it needs. */
+    fun firstTooShort(lot: List<CapturedSceneTake>): Pair<CapturedSceneTake, Int>? = lot.firstNotNullOfOrNull { take ->
+        val (requiredUs, allowFreeze) = sceneRequirements[take.sceneId] ?: return@firstNotNullOfOrNull null
+        if (allowFreeze || take.durationUs + CaptureDurationPolicy.DURATION_TOLERANCE_US >= requiredUs) null
+        else take to ((requiredUs + 999_999L) / 1_000_000L).toInt()
+    }
+
     fun canOpenSceneCamera(sceneIndex: Int): Boolean {
         if (sceneIndex !in sceneIds.indices) return false
         if (sceneIndex == 0) return true

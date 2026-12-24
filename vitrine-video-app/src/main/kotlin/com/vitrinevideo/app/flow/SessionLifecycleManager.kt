@@ -242,6 +242,29 @@ class SessionLifecycleManager(
         persistActiveCheckpoint()
     }
 
+    /**
+     * TEST_ONLY: puts the kept test lot in this creation as its four accepted scenes. The files are copied, so
+     * every other rule of a real creation still applies. Returns false when this template refuses a scene.
+     */
+    fun installTestLot(lot: List<CapturedSceneTake>): Boolean {
+        if (lot.size != 4 || progression.firstTooShort(lot) != null) return false
+        val folder = currentSessionCaptureDir()
+        val copies = lot.map { take ->
+            val file = File(folder, "${take.sceneId}_lot_${UUID.randomUUID()}.mp4")
+            File(take.filePath).copyTo(file)
+            take.copy(filePath = file.path, validatedByMerchant = true)
+        }
+        consumedCaptureHashes -= lot.map { it.sha256.lowercase() }.toSet()
+        trimAndSaveClosedRegistry()
+        progression.clearAll()
+        copies.forEach(progression::restoreValidatedTake)
+        folder.listFiles().orEmpty().filter { file -> copies.none { it.filePath == file.path } }.forEach { it.delete() }
+        val ready = progression.isAllScenesValidated()
+        status = if (ready) CreationSessionStatus.READY_FOR_RENDER else CreationSessionStatus.RECORDING
+        persistActiveCheckpoint()
+        return ready
+    }
+
     fun buildVerifiedRenderInputs(pkg: LoadedTemplatePackage): VerifiedSessionRenderInputs {
         if (creationId in closedSessionIds) {
             throw RealSessionViolationException(

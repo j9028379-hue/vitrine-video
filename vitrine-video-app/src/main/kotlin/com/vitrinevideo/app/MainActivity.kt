@@ -104,6 +104,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val ioExec = Executors.newSingleThreadExecutor()
+    private val testSceneLot by lazy { com.vitrinevideo.app.flow.TestSceneLot(activityFilesDir) }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var rootContainer: FrameLayout
@@ -151,6 +152,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
+    private lateinit var revTestLotBtn: Button
 
     // Render overlay views
     private lateinit var rndTitle: TextView
@@ -1004,6 +1006,15 @@ class MainActivity : AppCompatActivity() {
         }
         revFooterContainer.addView(revRedoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         revFooterContainer.addView(revNextBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(10) })
+        revTestLotBtn = Button(this).apply {
+            textSize = 13f
+            setTextColor(Color.parseColor("#071558"))
+            setBackgroundColor(Color.TRANSPARENT)
+            isAllCaps = false
+            visibility = View.GONE
+            setOnClickListener { saveTestLot() }
+        }
+        revFooterContainer.addView(revTestLotBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
         root.addView(revFooterContainer)
 
         return root
@@ -1730,6 +1741,10 @@ class MainActivity : AppCompatActivity() {
         } else {
             if (fr()) "SCÈNE SUIVANTE →" else "NEXT SCENE →"
         }
+
+        revTestLotBtn.visibility = if (isLast && isCandidateTestBuild()) View.VISIBLE else View.GONE
+        revTestLotBtn.isEnabled = true
+        revTestLotBtn.text = if (fr()) "● Garder mes 4 scènes (test)" else "● Keep my 4 scenes (test)"
 
         mediaPlayer.playFile(
             file = File(take.filePath),
@@ -2543,6 +2558,67 @@ class MainActivity : AppCompatActivity() {
 
     private fun actualCaptureVideoIds(): Map<Int, String> =
         sessionManager.progression.allValidatedTakes().associate { it.sceneIndex + 1 to captureVideoId(it) }
+
+    private fun sendTestLotStatus(status: String, extra: JSONObject = JSONObject()) {
+        val payload = JSONObject.quote(extra.put("status", status).toString())
+        mainHandler.post {
+            if (status == "saved" || status == "error") {
+                revTestLotBtn.isEnabled = true
+                revTestLotBtn.text = when {
+                    status == "saved" -> if (fr()) "✓ 4 scènes gardées (test)" else "✓ 4 scenes kept (test)"
+                    fr() -> "Scènes non gardées. Réessaie."
+                    else -> "Scenes not kept. Try again."
+                }
+            }
+            webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.onTestLot($payload);", null)
+        }
+    }
+
+    /** TEST_ONLY: copies the four filmed scenes aside. Nothing in the creation changes. */
+    private fun saveTestLot() {
+        if (!isCandidateTestBuild()) return
+        revTestLotBtn.isEnabled = false
+        val takes = (0..3).mapNotNull { sessionManager.progression.getReviewableTake(it) }
+        ioExec.execute {
+            runCatching { testSceneLot.save(takes) }
+                .onSuccess { sendTestLotStatus("saved") }
+                .onFailure {
+                    android.util.Log.e("VitrineTestLot", "Could not keep the scenes", it)
+                    sendTestLotStatus("error")
+                }
+        }
+    }
+
+    /** TEST_ONLY: the kept scenes become those of this creation; the page then asks for the usual render. */
+    private fun useTestLot() {
+        if (!isCandidateTestBuild() || overlayState != OverlayState.NONE) return
+        val templateId = sessionManager.templateId
+        ioExec.execute {
+            runCatching {
+                val lot = testSceneLot.load()
+                check(lot.isNotEmpty()) { "No kept scenes" }
+                val pkg = TemplatePackageRepository.ensureLoaded(applicationContext, templateId)
+                check(sessionManager.templateId == templateId) { "The template changed" }
+                loadedPackage = pkg
+                synchronized(sessionManager) {
+                    sessionManager.configureForPackage(pkg)
+                    val short = sessionManager.progression.firstTooShort(lot)
+                    if (short != null) {
+                        sendTestLotStatus("short", JSONObject().put("scene", short.first.sceneIndex + 1).put("seconds", short.second))
+                    } else {
+                        check(sessionManager.installTestLot(lot)) { "The kept scenes are not usable" }
+                        sendTestLotStatus("ready", JSONObject().apply {
+                            put("creationId", sessionManager.creationId)
+                            put("captures", knownCapturesJson())
+                        })
+                    }
+                }
+            }.onFailure {
+                android.util.Log.e("VitrineTestLot", "Could not use the kept scenes", it)
+                sendTestLotStatus("error")
+            }
+        }
+    }
 
     private fun processHostCameraRequest(payload: JSONObject) {
         val requestId = payload.optString("requestId", "")
@@ -3408,6 +3484,20 @@ class MainActivity : AppCompatActivity() {
                 recordLocalEvent("test.pass_expired")
                 notifyWebOutputResult("paid_pass_expired")
             }
+        }
+
+        /** TEST_ONLY lot of four scenes filmed by the tester. */
+        @JavascriptInterface
+        fun hasTestLot(): Boolean = this@MainActivity.isCandidateTestBuild() && testSceneLot.load().isNotEmpty()
+
+        @JavascriptInterface
+        fun saveTestLot() {
+            mainHandler.post { this@MainActivity.saveTestLot() }
+        }
+
+        @JavascriptInterface
+        fun useTestLot() {
+            mainHandler.post { this@MainActivity.useTestLot() }
         }
 
         @JavascriptInterface
