@@ -14,8 +14,6 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -56,7 +54,6 @@ import com.vitrinevideo.app.camera.CameraXSceneRecorder
 import com.vitrinevideo.app.camera.RecordingCountdown
 import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.LatestPrivateVideoStore
-import com.vitrinevideo.app.flow.LocalInstallEventStore
 import com.vitrinevideo.app.flow.LocalTestEntitlementStore
 import com.vitrinevideo.app.flow.MockupResponseMapper
 import com.vitrinevideo.app.flow.RealSessionViolationException
@@ -65,6 +62,8 @@ import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.app.flow.TemplatePackageRepository
 import com.vitrinevideo.app.flow.V10UiCheckpointStore
+import com.vitrinevideo.app.foundation.LocalFoundations
+import com.vitrinevideo.app.foundation.connectivity.AndroidConnectivityProbe
 import com.vitrinevideo.app.player.VitrineMediaPlayer
 import com.vitrinevideo.engine.api.RenderListener
 import com.vitrinevideo.engine.api.RenderOutcome
@@ -168,7 +167,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var guideAudioPlayer: GuideAudioPlayer
     private lateinit var sessionManager: SessionLifecycleManager
     private lateinit var localTestEntitlements: LocalTestEntitlementStore
-    private lateinit var localInstallEvents: LocalInstallEventStore
+    private lateinit var foundations: LocalFoundations
+    private val connectivity by lazy { AndroidConnectivityProbe(applicationContext) }
     private lateinit var latestPrivateVideoStore: LatestPrivateVideoStore
     private lateinit var v10UiCheckpointStore: V10UiCheckpointStore
     private var renderEngine: VitrineRenderEngine? = null
@@ -285,9 +285,8 @@ class MainActivity : AppCompatActivity() {
         }
         localTestEntitlements = LocalTestEntitlementStore(File(activityFilesDir, "local_test/entitlements.properties"))
         localTestEntitlements.releaseAllPending()
-        localInstallEvents = LocalInstallEventStore(activityFilesDir)
-        runCatching { localInstallEvents.installId() }
-            .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not initialize local install ID", it) }
+        foundations = LocalFoundations.get(activityFilesDir, appVersionName())
+        foundations.prepare { android.util.Log.w("VitrineLocalEvents", "Could not prepare the local identity", it) }
         recordLocalEvent("app.opened")
         // Internal storage only: work files and results are never visible to a gallery or a file explorer.
         latestPrivateVideoStore = LatestPrivateVideoStore(activityFilesDir)
@@ -1348,6 +1347,7 @@ class MainActivity : AppCompatActivity() {
             discardPreviousVideo()
             loadedPackage = null
             preloadTemplatePackage(templateId)
+            recordTemplateSelected()
             val opened = JSONObject().apply {
                 put("protocolVersion", 1)
                 put("templateId", sessionManager.templateId)
@@ -2001,6 +2001,7 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         cameraRecorder.unbind()
         cancelHostCapture()
+        recordLocalEvent("creation.quit", attributes = creationDetails())
         sessionManager.quitTemplate()
         activeSceneIndex = 0
         showOverlay(OverlayState.NONE)
@@ -2013,7 +2014,12 @@ class MainActivity : AppCompatActivity() {
     private fun onAcceptCurrentScene() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
-        sessionManager.acceptScene(activeSceneIndex)
+        val acceptedTake = sessionManager.acceptScene(activeSceneIndex)
+        recordLocalEvent(
+            "scene.accepted",
+            attributes = creationDetails() + ("scene" to (activeSceneIndex + 1).toString()),
+            dedupeKey = "${sessionManager.creationId}|$activeSceneIndex|${acceptedTake.sha256}"
+        )
         if (activeSceneIndex < 3) {
             returnToSceneGuide(activeSceneIndex + 1)
         } else if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
@@ -2090,6 +2096,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
                 val renderSessionId = verifiedInputs.creationId
+                recordLocalEvent("render.requested", attributes = creationDetails(renderSessionId, selectedTemplate))
 
                 // Keep the canonical result in internal app-private storage. It remains
                 // available for offline preview and across app updates, and is not indexed
@@ -2143,6 +2150,11 @@ class MainActivity : AppCompatActivity() {
                             // Confirmed Media3 success + verified MP4 + durable app-private file:
                             // close the capture session but retain the final video for offline use.
                             val completedCreationId = sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
+                            recordLocalEvent(
+                                "video.rendered",
+                                attributes = creationDetails(completedCreationId, selectedTemplate),
+                                dedupeKey = completedCreationId
+                            )
                             lastRenderedCreationId = completedCreationId
                             val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File, completedCreationId) }
                             runOnUiThread {
@@ -2156,6 +2168,7 @@ class MainActivity : AppCompatActivity() {
 
                         override fun onFailed(error: RenderOutcome.Failure) {
                             sessionManager.onRenderFailed()
+                            recordLocalEvent("render.failed", attributes = creationDetails(renderSessionId, selectedTemplate))
                             hostRequestId?.let { sendHostRenderError(it, error.error.message) }
                             runOnUiThread {
                                 // Internal stage/code stays in the diagnostics log.
@@ -2181,6 +2194,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: RealSessionViolationException) {
                 sessionManager.onRenderFailed()
+                recordLocalEvent("render.failed", attributes = creationDetails(templateId = selectedTemplate))
                 hostRequestId?.let { sendHostRenderError(it, e.message.orEmpty()) }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
@@ -2188,6 +2202,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (t: Throwable) {
                 sessionManager.onRenderFailed()
+                recordLocalEvent("render.failed", attributes = creationDetails(templateId = selectedTemplate))
                 hostRequestId?.let { sendHostRenderError(it, t.message ?: "Rendering failed") }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "unexpected render failure", t)
@@ -2282,10 +2297,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun recordLocalEvent(eventType: String, operationId: String? = null) {
-        runCatching { localInstallEvents.appendEvent(eventType, operationId) }
-            .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not append local event '$eventType'", it) }
+    /** Kept on the phone only: nothing is sent anywhere. */
+    private fun recordLocalEvent(
+        eventType: String,
+        operationId: String? = null,
+        attributes: Map<String, String> = emptyMap(),
+        dedupeKey: String? = operationId
+    ) = foundations.record(eventType, operationId, attributes, dedupeKey) {
+        android.util.Log.w("VitrineLocalEvents", "Could not record local event '$eventType'", it)
     }
+
+    private fun creationDetails(
+        creationId: String = sessionManager.creationId,
+        templateId: String = sessionManager.templateId
+    ): Map<String, String> = mapOf("creation_id" to creationId, "template_id" to templateId)
+
+    private fun recordTemplateSelected() = recordLocalEvent(
+        "template.selected",
+        attributes = creationDetails(),
+        dedupeKey = "${sessionManager.creationId}|${sessionManager.templateId}"
+    )
+
+    private fun appVersionName(): String =
+        runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "unknown"
 
     private fun failOutputOperation(operationId: String) {
         runCatching { localTestEntitlements.finishOperation(operationId, success = false) }
@@ -2319,13 +2353,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun hasValidatedNetwork(): Boolean {
-        val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        val network = manager.activeNetwork ?: return false
-        val caps = manager.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    }
+    private fun hasValidatedNetwork(): Boolean = connectivity.isOnline()
 
     private fun isCandidateTestBuild(): Boolean =
         (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -2350,6 +2378,14 @@ class MainActivity : AppCompatActivity() {
             "paid_pass_expired"
         } else {
             status
+        }
+        // A blocked tap is only a fact in the journal: it is never replayed later.
+        if (status == "offline" || status == "no_credit") {
+            recordLocalEvent(
+                "output.blocked",
+                lastOutputOperationId,
+                mapOf("reason" to status) + lastRenderedMp4?.let { mapOf("video_id" to outputVideoId(it)) }.orEmpty()
+            )
         }
         val result = JSONObject(extra.toString()).apply {
             put("status", shownStatus)
@@ -2735,7 +2771,7 @@ class MainActivity : AppCompatActivity() {
         hostPaymentPass = pass
         runCatching {
             localTestEntitlements.activatePass(pass)
-            recordLocalEvent("test.pass_activated", hostPaymentOperationId)
+            recordLocalEvent("test.pass_activated", hostPaymentOperationId, mapOf("pass" to pass))
             notifyWebEntitlements()
             sendHostPaymentResponse(requestId, "success")
         }.onFailure {
@@ -3084,6 +3120,7 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         // Only "Recommencer gratuitement" on the final preview reaches this point: the scenes, the
         // video and the answers are deleted.
+        recordLocalEvent("creation.restarted", attributes = creationDetails())
         sessionManager.quitTemplate(keepResponses = false)
         discardPreviousVideo()
         hostOperationIds.clear()
@@ -3318,7 +3355,7 @@ class MainActivity : AppCompatActivity() {
             mainHandler.post {
                 if (!this@MainActivity.isCandidateTestBuild() || pass !in setOf("express", "pro")) return@post
                 localTestEntitlements.activatePass(pass)
-                recordLocalEvent("test.pass_activated")
+                recordLocalEvent("test.pass_activated", attributes = mapOf("pass" to pass))
                 notifyWebEntitlements()
             }
         }
@@ -3377,6 +3414,7 @@ class MainActivity : AppCompatActivity() {
                 discardPreviousVideo()
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
+                recordTemplateSelected()
             }
         }
 

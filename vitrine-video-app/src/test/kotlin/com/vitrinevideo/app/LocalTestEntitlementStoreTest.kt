@@ -1,10 +1,8 @@
 package com.vitrinevideo.app
 
-import com.vitrinevideo.app.flow.LocalInstallEventStore
 import com.vitrinevideo.app.flow.LocalTestEntitlementStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
@@ -164,24 +162,5 @@ class LocalTestEntitlementStoreTest {
         assertEquals(4, reset.expressOperationsRemaining)
         assertEquals("already_completed", store.beginOperation(op).status)
         assertEquals(3, store.snapshot().creditsRemaining)
-    }
-
-    @Test
-    fun installIdIsPersistentRandomAndEventsRemainLocalWithoutHardwareIds() {
-        val dir = Files.createTempDirectory("vitrine-install").toFile()
-        var now = 50L
-        val first = LocalInstallEventStore(dir) { now }
-        val id = first.installId()
-        assertTrue(id.matches(Regex("[0-9a-fA-F-]{36}")))
-        assertEquals(id, LocalInstallEventStore(dir).installId())
-        first.appendEvent("video.rendered", "render-op-0001")
-        now++
-        first.appendEvent("video.saved", "save-op-000001")
-        val rows = first.readLocalEvents()
-        assertEquals(2, rows.size)
-        assertNotEquals(rows[0].getString("event_id"), rows[1].getString("event_id"))
-        assertEquals(id, rows[0].getString("install_id"))
-        assertFalse(rows.any { it.has("android_id") || it.has("imei") || it.has("advertising_id") })
-        assertTrue(dir.resolve("local_identity/events.jsonl").isFile)
     }
 }
