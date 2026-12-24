@@ -130,6 +130,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revHeaderTitle: TextView
     private lateinit var revHeaderBadge: TextView
     private lateinit var revQuitBtn: Button
+    private lateinit var revPlayerFrame: FrameLayout
+    private lateinit var revOpenFullBtn: Button
+    private lateinit var revCloseFullBtn: Button
+    private var reviewFullscreenRestore: (() -> Unit)? = null
     private lateinit var revMainTitle: TextView
     private lateinit var revSummaryText: TextView
     private lateinit var revTextureView: TextureView
@@ -835,6 +839,47 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
+        // Laid over the video, so no other button moves.
+        revOpenFullBtn = Button(this).apply {
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#F95C0F", radiusDp = 14)
+            isAllCaps = false
+            maxLines = 2
+            minWidth = 0
+            minimumWidth = 0
+            compoundDrawablePadding = dp(5)
+            setPadding(dp(8), 0, dp(8), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_expand, 0, 0, 0)
+            setOnClickListener { openReviewFullscreen() }
+        }
+        playerFrame.addView(
+            revOpenFullBtn,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                topMargin = dp(8)
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
+        )
+        revCloseFullBtn = Button(this).apply {
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#042459"))
+            background = pillDrawable("#FFFFFF", radiusDp = 14)
+            isAllCaps = false
+            compoundDrawablePadding = dp(8)
+            setPadding(dp(13), 0, dp(18), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_back, 0, 0, 0)
+            visibility = View.GONE
+            setOnClickListener { closeReviewFullscreen() }
+        }
+        playerFrame.addView(
+            revCloseFullBtn,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.TOP or Gravity.START)
+        )
+        revPlayerFrame = playerFrame
+
         revRecapBtn = Button(this).apply {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
@@ -1357,6 +1402,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showOverlay(target: OverlayState) {
+        closeReviewFullscreen()
         overlayState = target
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
@@ -1597,6 +1643,8 @@ class MainActivity : AppCompatActivity() {
         revHeaderTitle.text = if (fr()) "Scène ${sceneIndex + 1}" else "Scene ${sceneIndex + 1}"
         revHeaderBadge.text = if (fr()) "VÉRIFICATION" else "REVIEW"
         revQuitBtn.text = if (fr()) "Quitter" else "Leave"
+        revOpenFullBtn.text = if (fr()) "Voir en grand" else "Watch full screen"
+        revCloseFullBtn.text = if (fr()) "Retour" else "Back"
         revMainTitle.text = if (fr()) "Regarde ta vidéo" else "Watch your video"
         val durSec = (take.durationUs / 1_000_000.0)
         revSummaryText.text = if (fr()) {
@@ -1651,6 +1699,75 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
+    }
+
+    /**
+     * Full screen for the scene under review. The player stays in the same parent, so its surface and the playback
+     * are kept: everything around it is hidden, then put back exactly as it was.
+     */
+    private fun openReviewFullscreen() {
+        if (overlayState != OverlayState.REVIEW || reviewFullscreenRestore != null) return
+        val body = revPlayerFrame.parent as? LinearLayout ?: return
+        val scroll = body.parent as? ScrollView ?: return
+        val hidden = ((0 until body.childCount).map { body.getChildAt(it) }.filter { it !== revPlayerFrame } +
+            listOf(revHeaderContainer, revFooterContainer, revOpenFullBtn)).map { it to it.visibility }
+        val frameParams = revPlayerFrame.layoutParams
+        val frameBackground = revPlayerFrame.background
+        val textureParams = revTextureView.layoutParams
+        val padding = listOf(body.paddingLeft, body.paddingTop, body.paddingRight, body.paddingBottom)
+        val scrollY = scroll.scrollY
+        // The whole 9:16 take stays visible, never stretched.
+        val fit = View.OnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
+            val width = minOf(right - left, (bottom - top) * 9 / 16)
+            val height = width * 16 / 9
+            if (width > 0 && (revTextureView.layoutParams.width != width || revTextureView.layoutParams.height != height)) {
+                revTextureView.post {
+                    if (reviewFullscreenRestore != null) {
+                        revTextureView.layoutParams = FrameLayout.LayoutParams(width, height, Gravity.CENTER)
+                    }
+                }
+            }
+        }
+        reviewFullscreenRestore = {
+            revPlayerFrame.removeOnLayoutChangeListener(fit)
+            hidden.forEach { (view, visibility) -> view.visibility = visibility }
+            body.setPadding(padding[0], padding[1], padding[2], padding[3])
+            scroll.isFillViewport = false
+            revPlayerFrame.background = frameBackground
+            revPlayerFrame.layoutParams = frameParams
+            revTextureView.layoutParams = textureParams
+            revCloseFullBtn.visibility = View.GONE
+            scroll.post { scroll.scrollTo(0, scrollY) }
+        }
+        val margin = dp(14)
+        val density = resources.displayMetrics.density
+        (revCloseFullBtn.layoutParams as FrameLayout.LayoutParams).setMargins(
+            margin + (insetLeftCss * density).toInt(), margin + (insetTopCss * density).toInt(), 0, 0
+        )
+        guideAudioPlayer.pause()
+        hidden.forEach { (view, _) -> view.visibility = View.GONE }
+        body.setPadding(0, 0, 0, 0)
+        scroll.isFillViewport = true
+        revPlayerFrame.background = pillDrawable("#000000", radiusDp = 0)
+        revPlayerFrame.addOnLayoutChangeListener(fit)
+        revPlayerFrame.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        revCloseFullBtn.visibility = View.VISIBLE
+        setSystemBarsHidden(true)
+    }
+
+    /** Returns false when the scene was not in full screen. Nothing is validated, retaken or deleted. */
+    private fun closeReviewFullscreen(): Boolean {
+        val restore = reviewFullscreenRestore ?: return false
+        reviewFullscreenRestore = null
+        restore()
+        setSystemBarsHidden(false)
+        return true
+    }
+
+    private fun setSystemBarsHidden(hidden: Boolean) {
+        val bars = WindowInsetsControllerCompat(window, rootContainer)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (hidden) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
     }
 
     private fun toggleReviewPlayPause() {
@@ -2899,9 +3016,9 @@ class MainActivity : AppCompatActivity() {
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
-        // Only "Recommencer gratuitement" on the final preview reaches this point: everything done so
-        // far is erased, answers, scenes and saved state.
-        sessionManager.startNewBlankSession()
+        // Only "Recommencer gratuitement" on the final preview reaches this point: the scenes and the video are
+        // deleted, the answers already written stay in the form, exactly like "Quitter".
+        sessionManager.quitTemplate()
         discardPreviousVideo()
         hostOperationIds.clear()
         showOverlay(OverlayState.NONE)
@@ -2920,8 +3037,9 @@ class MainActivity : AppCompatActivity() {
                     OverlayState.CAMERA -> if (!isRecordingNow && sessionManager.progression.getReviewableTake(0) == null) {
                         exitFromSceneOneCamera()
                     }
-                    // Only "Refaire" on a scene review films it again.
-                    OverlayState.REVIEW, OverlayState.RENDERING -> Unit
+                    // Back only closes the full-screen scene. "Refaire" alone films it again.
+                    OverlayState.REVIEW -> closeReviewFullscreen()
+                    OverlayState.RENDERING -> Unit
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
                             "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'HANDLED';"
@@ -3192,11 +3310,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun setVideoFullscreen(open: Boolean) {
-            mainHandler.post {
-                val bars = WindowInsetsControllerCompat(window, rootContainer)
-                bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (open) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
-            }
+            mainHandler.post { setSystemBarsHidden(open) }
         }
 
         @JavascriptInterface

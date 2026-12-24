@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -707,7 +707,7 @@
       "from": [
         "s-result #result-restart"
       ],
-      "effect": "answers, four takes, draft, render state, selected template and current result are erased; the native session is reset by startNewSessionFromUi",
+      "effect": "private video and four takes deleted; the answers stay in the form (like « Quitter »); native reset by startNewSessionFromUi",
       "destination": "models screen of the same sector: commerce, restauration, or beaute with the same specialty; sectors only when no sector is known",
       "credits": "unchanged",
       "not_concerned": "s-echec « Continuer gratuitement / Continue for free » keeps the current video",
@@ -717,7 +717,7 @@
           "s-renouvellement #restart",
           "s-abo-choix [data-action=restart]"
         ],
-        "effect": "open the models of the same sector; nothing is erased"
+        "effect": "open the final preview; nothing is erased (sector models only when no video exists)"
       }
     },
     "purchase_not_confirmed": "#echec-retry opens s-abo-choix directly, never the country screen",
@@ -1387,7 +1387,7 @@
     "authority": "founder decision 2026-12-23 (V4.4)",
     "scope": "every screen, including the native camera, the scene review and an interrupted render, after a full process death",
     "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one active creation",
-    "erasure": "#result-restart (final preview) erases everything done so far",
+    "erasure": "#result-restart (final preview) deletes the video and the scenes; the answers stay",
     "not_resumed": "a take that was still being recorded when Android closed the app: the camera reopens on the same scene"
   },
   "bridge_contract": {
@@ -1735,7 +1735,8 @@
       "CameraX scene 1": "system Back: s-guide-intro only when idle and without a take, otherwise nothing; the visible Back button also deletes the scene 1 take",
       "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation",
       "s-active-express, s-active-pro, s-echec, s-no-network": "no Back button: nothing happens, no message",
-      "s-result, full-screen video": "closes the full-screen video and stays on the final preview"
+      "s-result, full-screen video": "closes the full-screen video and stays on the final preview",
+      "scene review, full-screen video": "closes the full-screen video and stays on the scene review"
     },
     "never": "a blocking or impossible screen",
     "authority": "founder decision 2026-12-23 (V4.5)"
@@ -1853,7 +1854,17 @@
     {
       "topic": "final_preview_is_kept",
       "decision": "System Back never leaves the final preview and is never linked to « Recommencer gratuitement ». After a save, a share or a subscription the video and the final preview stay. System Back never destroys anything, in the scenes either.",
-      "pending": "« Recommencer gratuitement » will ask « Êtes-vous sûr de vouloir recommencer ? » (Rester / Recommencer). Visual proposal in PROPOSITION_RECOMMENCER, waiting for the founder before any propagation."
+      "pending": "« Recommencer » will ask « Es-tu sûr de vouloir recommencer ? Ta vidéo et tes scènes seront supprimées. » (Rester / Recommencer), on the final preview only. Preview in PROPOSITION_RECOMMENCER, waiting for the founder before any propagation."
+    },
+    {
+      "topic": "scene_full_screen",
+      "decision": "« Voir en grand » and « Retour » on the four scene reviews, laid over the video: « Quitter », « Refaire » and « Continuer » do not move.",
+      "web": "previsualisation/vue.*",
+      "native": "openReviewFullscreen / closeReviewFullscreen"
+    },
+    {
+      "topic": "restart_only_deletes_on_final_preview",
+      "decision": "Only « Recommencer » of the final preview deletes (video and scenes, answers kept). Every other « Recommencer » opens the final preview and erases nothing."
     }
   ]
 }

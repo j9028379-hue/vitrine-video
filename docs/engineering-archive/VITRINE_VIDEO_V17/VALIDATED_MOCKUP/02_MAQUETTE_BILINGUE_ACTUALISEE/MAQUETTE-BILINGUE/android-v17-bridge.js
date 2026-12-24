@@ -578,10 +578,10 @@
     clearPendingRender();
   }
 
-  // Autres boutons « Recommencer » (abonnement, fin de Pass, offres) : mêmes
-  // modèles, mais rien n'est effacé.
-  function openSectorModels() {
-    return navigate(...sectorModelsRoute());
+  // Autres boutons « Recommencer » (abonnement, fin de Pass, offres) : retour à la
+  // prévisualisation finale, rien n'est effacé. Sans vidéo, les modèles du secteur.
+  function returnToFinalPreview() {
+    return hasStoredResult() ? navigate('resultat/index.html') : navigate(...sectorModelsRoute());
   }
 
   // Réservé au bouton « Recommencer » de la prévisualisation finale.
@@ -594,11 +594,10 @@
       return true;
     }
     pendingRestart = false;
-    resetCreationState();
-    return navigate(...sectorModelsRoute());
+    return exitToTemplates();
   }
 
-  // « Quitter » confirmé : toutes les prises sont supprimées, les réponses restent écrites.
+  // « Quitter » ou « Recommencer » : toutes les prises sont supprimées, la vidéo aussi ; les réponses restent écrites.
   function exitToTemplates() {
     const answers = state.answers;
     resetCreationState();
@@ -1111,7 +1110,7 @@
       return 'HANDLED';
     }
     // Vidéo en grand : Retour ramène à la prévisualisation.
-    if (window.vitrineResultat?.closeFullscreen?.()) return 'HANDLED';
+    if (window.vitrineResultat?.closeFullscreen?.() || window.vitrineReview?.closeFullscreen?.()) return 'HANDLED';
     const current = state.screenId || screenForLocation();
     if (NO_BACK_SCREENS.has(current)) return 'HANDLED';
     // Prévisualisation finale : le retour Android ne quitte jamais cet écran et n'efface rien.
@@ -1225,7 +1224,7 @@
         return navigate('pays/index.html');
       }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
-      if (action === 'restart') return openSectorModels();
+      if (action === 'restart') return returnToFinalPreview();
       if (action === 'continue' || action === 'retry') return continueToExistingResult();
       return;
     }
@@ -1281,7 +1280,7 @@
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
       // Paiement non confirmé : « Continuer gratuitement » garde la vidéo en cours.
-      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : openSectorModels();
+      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : returnToFinalPreview();
       // Réessayer après un achat non confirmé ouvre directement les offres.
       if (action === 'retry') return navigate('pass/index.html', { country: state.country || undefined });
       if (action === 'next' && detail.screen === 'questions') {
@@ -1321,7 +1320,7 @@
         persistState();
         return navigate('pays/index.html');
       }
-      if (action === 'restart') return openSectorModels();
+      if (action === 'restart') return returnToFinalPreview();
       return;
     }
 
@@ -1335,7 +1334,7 @@
 
     if (event.type === 'vitrine:pass-action') {
       if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
-      if (action === 'restart') return openSectorModels();
+      if (action === 'restart') return returnToFinalPreview();
       // La maquette confirme dans sa propre fenêtre ; l'ancienne page du produit
       // passe encore par la surface « payer ». Même contrat pour les deux.
       if (action === 'choose' && detail.pass && detail.screen == null) return requestPayment(detail.pass);
@@ -1773,10 +1772,10 @@
     },
     setBeautyCaptureComplete: () => navigate('resultat/index.html'),
     resetSessionToBlank: screen => {
-      resetCreationState();
       const restarting = pendingRestart;
       pendingRestart = false;
-      if (restarting) return navigate(...sectorModelsRoute());
+      if (restarting) return exitToTemplates();
+      resetCreationState();
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
     // Bouton Retour de la maquette et retour Android : un seul gestionnaire.
@@ -1794,7 +1793,7 @@
   document.addEventListener('vitrine:pass-action', dispatchRoute, true);
   document.addEventListener('vitrine:renouvellement-action', dispatchRoute, true);
   document.addEventListener('vitrine:result-action', dispatchRoute, true);
-  document.addEventListener('vitrine:result-fullscreen', event => {
+  for (const type of ['vitrine:result-fullscreen', 'vitrine:review-fullscreen']) document.addEventListener(type, event => {
     if (hasNative('setVideoFullscreen')) callNative('setVideoFullscreen', !!event.detail?.open);
   });
   window.addEventListener('vitrine:scene-action', dispatchRoute, true);

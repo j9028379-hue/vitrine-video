@@ -51,17 +51,18 @@ let n = 0;
 for (const native of [true, false]) for (const [state, target] of sectors) for (const [page, type, detail] of restarts) {
   const r = run(page, state, send(type, detail), native);
   const label = `${type} ${state.sector} native=${native}`;
-  assert.strictEqual(r.url, ORIGIN + target, label);
   if (type === 'vitrine:result-action') {
-    // Aperçu final : tout est effacé.
-    assert.deepStrictEqual(r.state.answers, {}, label);
+    // Aperçu final : vidéo et scènes supprimées, réponses gardées, modèles du même secteur.
+    assert.strictEqual(r.url, ORIGIN + target, label);
+    assert.deepStrictEqual(r.state.answers, DRAFT.answers, label);
     assert.strictEqual(r.state.creationId, null, label);
     assert.strictEqual(r.result, null, label);
     assert.strictEqual(r.typed, null, label);
     assert.strictEqual(r.refs, 0, label);
     assert.strictEqual(r.calls.length, native ? 1 : 0, label);
   } else {
-    // Même libellé ailleurs : rien n'est effacé.
+    // Même libellé ailleurs : prévisualisation finale, rien n'est effacé.
+    assert.ok(r.url.startsWith(ORIGIN + 'resultat/index.html'), label);
     assert.deepStrictEqual(r.state.answers, DRAFT.answers, label);
     assert.strictEqual(r.state.creationId, DRAFT.creationId, label);
     assert.ok(r.result && r.typed, label);
