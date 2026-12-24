@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1814,6 +1814,19 @@
       "native_review": "same button and dialog in MainActivity.buildReviewOverlay / showQuitDialog",
       "authority": "founder validation 2026-12-24 (V4.8)",
       "not_proven": "Gradle build and device rendering"
+    },
+    {
+      "topic": "single_restart_button_design",
+      "decision": "Every « Recommencer » button uses the design of the ended-Pass screen (renouvellement #restart): white, 1.5px #F95C0F border, 14px radius, Poppins 16px bold, no icon. Actions unchanged.",
+      "rule": "assets/style-global-vitrine.css, button[data-action=restart]",
+      "screens": [
+        "s-result",
+        "s-result-express",
+        "s-result-pro",
+        "s-abonnement",
+        "s-abo-choix"
+      ],
+      "authority": "founder decision 2026-12-24"
     }
   ]
 }

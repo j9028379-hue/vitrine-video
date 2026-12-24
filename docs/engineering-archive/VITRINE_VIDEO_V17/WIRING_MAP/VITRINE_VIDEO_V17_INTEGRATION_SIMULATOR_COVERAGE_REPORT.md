@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44314731 octets, utilisable hors ligne.
-- SHA-256 : `dc445ea41bc745fa8ec634c2515e389c2fbc37d3787dca576bef21f5ac0948dd`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44389267 octets, utilisable hors ligne.
+- SHA-256 : `e9786400fb85d9a1992c9a77816d0ec773ddfba9a6c96cd35c49e05fc2b5f9f4`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `f5d10c2e6592551361f053abee82565f17a0d9d907790dd29105945c61c4449d`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -117,3 +117,9 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Maquette : 146 contrôles sur 146, en français et en anglais, à 320, 360 et 412 px.
 - Suppression, réponses et réouverture vérifiées par un test JVM ; aller-retour avec Android simulé sur les quatre scènes.
 - L'écran natif n'a été ni compilé avec Gradle ni affiché : son rendu reste à vérifier sur téléphone.
+
+## Boutons « Recommencer » : un seul design
+
+- Modèle : l'écran « Bravo ! Tu as terminé ton pass ». Règle unique dans `assets/style-global-vitrine.css`.
+- Appliqué à l'aperçu final, à l'abonnement et aux offres, dans la maquette et le produit. Les actions ne changent pas.
+- Contrôlé en français et en anglais, à 320, 360, 390 et 412 px, sans débordement. Captures du simulateur refaites.
