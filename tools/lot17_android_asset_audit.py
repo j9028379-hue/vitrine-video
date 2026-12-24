@@ -74,23 +74,11 @@ def source_files() -> list[Path]:
 
 
 def v17_delivery_files() -> list[Path]:
-    return sorted(
-        path
-        for path in V17.rglob("*")
-        if path.is_file()
-        and path.relative_to(V17).as_posix() not in EXCLUDED_V17_RELATIVE
-        and path.suffix.lower() != ".webm"
-    )
+    return [path for path in delivery_source_files() if V17 in path.parents]
 
 
 def delivery_source_files() -> list[Path]:
-    return sorted(
-        [
-            *v17_delivery_files(),
-            *(path for path in (ASSETS / "packages").glob("*") if path.is_file()),
-            *(path for path in (ASSETS / "music").rglob("*") if path.is_file()),
-        ]
-    )
+    return [path for path in source_files() if classify_excluded_source(path) is None]
 
 
 def classify_excluded_source(path: Path) -> str | None:
