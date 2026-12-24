@@ -21,7 +21,7 @@ const sources = {
   'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
   'etapes/etapes.css': '0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719',
   'etapes/etapes.js': 'b12ee2e50c7ef4c1a1ae10d7e107f5a8588d070fa301e5d19448bee780e613e3',
-  'parcours/index.html': '17e6588b1d5cb91edf5ffcf7dcaa8d309e212fa8cc1f850f93dace6f2cd4e891',
+  'parcours/index.html': '09fa30d11491be7c9ddf0dbc7e95d6eaa953ea91e182271fa7e0736a5dbe03d5',
   'parcours/parcours.css': 'f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9',
   'parcours/parcours.js': 'feaaaf2bec61fa377d176feb818b62557686e79981ed9140e0cfa1203c9c1e94',
   'presentations/index.html': '40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4',

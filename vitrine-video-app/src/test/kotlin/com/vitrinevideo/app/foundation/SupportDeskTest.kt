@@ -64,6 +64,16 @@ class SupportDeskTest {
     }
 
     @Test
+    fun thePhraseFollowsCloudflareAndStaysOptional() {
+        server = { answer("22900000001") }
+        desk().refresh()
+        assertEquals(emptyMap<String, String>(), desk().saved()?.promise)
+        server = { """{"contract":"1.2","support":{"revision":2,"kind":"whatsapp","url":"https://wa.me/22900000001","promise":{"fr":"Bonjour","en":"Hello"}}}""" }
+        desk().refresh()
+        assertEquals("Bonjour", desk().saved()?.promise?.get("fr"))
+    }
+
+    @Test
     fun onlyExpectedLinksAreAccepted() {
         assertTrue(SupportKind.WHATSAPP.accepts("https://wa.me/22900000001?text=Bonjour%2C%20j'ai"))
         assertTrue(SupportKind.LINK.accepts("https://m.me/vitrine.example"))

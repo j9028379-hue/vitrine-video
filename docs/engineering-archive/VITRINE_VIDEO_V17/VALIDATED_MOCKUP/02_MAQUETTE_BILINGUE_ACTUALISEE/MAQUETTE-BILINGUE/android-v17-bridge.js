@@ -1102,7 +1102,26 @@
 
   // The native dispatcher already handles CameraX/review overlays before
   // calling this same controller. All visible web back actions enter here too.
+  // Support client : le téléphone connaît le lien et l'ouvre ; la page ne le voit jamais.
+  let supportAnswer = null;
+  const answerSupport = status => {
+    const answer = supportAnswer;
+    supportAnswer = null;
+    if (answer) answer(status);
+  };
+  window.vitrineSupport = {
+    isOnline: () => callNative('getValidatedNetwork') === true,
+    promise: lang => callNative('getSupportPromise', lang) || '',
+    contact: () => new Promise(resolve => {
+      if (!hasNative('requestSupportContact')) { resolve('unavailable'); return; }
+      supportAnswer = resolve;
+      callNative('requestSupportContact');
+      window.setTimeout(() => { if (supportAnswer === resolve) answerSupport('unavailable'); }, 15000);
+    })
+  };
+
   function handleBack() {
+    if (window.vitrineSupportPanel?.close()) return 'HANDLED';
     const dialog = Array.from(document.querySelectorAll('dialog[open]')).pop();
     if (dialog) {
       if (typeof dialog.close === 'function') dialog.close();
@@ -1751,6 +1770,7 @@
     onGuideAudioState: () => {},
     onEntitlementChanged: raw => entitlementFrom(raw),
     onOutputResult,
+    onSupportResult: status => answerSupport(status),
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
     onTemplateOpened,

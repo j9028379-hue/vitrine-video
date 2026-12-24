@@ -1,4 +1,4 @@
-/* PROPOSITION, non intégrée. Bouton de support de l'écran des secteurs. */
+/* Support client de l'écran des secteurs, validé par le fondateur. */
 .support-button {position:fixed;z-index:20;right:max(20px,env(safe-area-inset-right),calc(50vw - 220px));bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:56px;height:56px;padding:0;border:2px solid #FFFFFF;border-radius:50%;background:#25D366;color:#042459;font:700 11px/1.1 'Poppins VV','Poppins secteur',sans-serif;box-shadow:0 5px 16px rgba(4,36,89,.38);cursor:pointer;transition:transform .2s ease,opacity .15s ease}
 .support-button svg {width:24px;height:24px;fill:#FFFFFF}
 @media (max-width:349px) {.support-button {right:14px;width:50px;height:50px;font-size:10px}}

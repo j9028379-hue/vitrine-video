@@ -21,7 +21,8 @@ enum class SupportKind(val wire: String, private val shape: Regex) {
     private companion object { const val MAX_URL = 3000 }
 }
 
-data class SupportLink(val revision: Long, val kind: SupportKind, val url: String)
+/** [promise] replaces the sentence of the app, by language ("fr", "en"). Empty: the app keeps its own. */
+data class SupportLink(val revision: Long, val kind: SupportKind, val url: String, val promise: Map<String, String> = emptyMap())
 
 /** Reads GET /v2/support. No connection exists yet: null means no answer. Must give up after a few seconds. */
 fun interface SupportSource {
@@ -37,7 +38,8 @@ sealed class SupportResult {
 }
 
 /**
- * Support link decided by Cloudflare, with the last valid one kept on the phone. PREPARED: nothing calls it yet.
+ * Support link decided by Cloudflare, with the last valid one kept on the phone. Called by MainActivity.
+ * The server is not online yet: its source answers nothing, so the merchant reads "temporarily unavailable".
  * No number or link is written in the app. Call it outside the main thread.
  */
 class SupportDesk(filesDir: File, private val connectivity: ConnectivityProbe, private val source: SupportSource) {
@@ -73,6 +75,8 @@ class SupportDesk(filesDir: File, private val connectivity: ConnectivityProbe, p
         val kind = SupportKind.values().first { it.wire == name }
         val url = row.getString("url")
         require(kind.accepts(url))
-        Answer(SupportLink(row.getLong("revision"), kind, url))
+        val promise = row.optJSONObject("promise")?.let { texts -> listOf("fr", "en").associateWith { texts.getString(it) } }.orEmpty()
+        require(promise.values.all { it.isNotBlank() && it.length <= 160 })
+        Answer(SupportLink(row.getLong("revision"), kind, url, promise))
     }.getOrNull()
 }

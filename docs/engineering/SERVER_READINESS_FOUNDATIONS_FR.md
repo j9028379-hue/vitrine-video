@@ -25,7 +25,7 @@ Fondations écrites le 23 décembre 2026. **Aucun serveur en ligne, aucun envoi,
 | Code partenaire, prix, moyens de paiement, transactions, activation du Pass | **Écrit et testé sur ordinateur** avec un prestataire de test | Choisir et brancher les prestataires |
 | Étapes d'achat lues par l'application | **Préparé** : lecture testée, rien ne l'appelle | Créer les écrans |
 | Marque du téléphone contre les réinstallations | **Préparé** : calcul testé, identifiant Android non lu | Le lire à l'enregistrement, et l'annoncer dans la politique de confidentialité |
-| Lien du support client | **Préparé et testé** : adresse serveur, copie locale, contrôle du lien | Valider le modèle visuel, puis brancher |
+| Support client de l'écran des secteurs | **Intégré** dans la maquette et l'application, pas essayé sur téléphone | Mettre le serveur en ligne et écrire la lecture de `GET /v2/support` |
 | Simulation actuelle des Pass | **Inchangée** | La remplacer au branchement du serveur |
 | Écran de diagnostic | **Non ajouté**, comme demandé | À demander avec l'APK de test |
 
@@ -239,7 +239,9 @@ Limites : une remise à zéro du téléphone ou une application modifiée peut c
 
 ## 14. Support client
 
-**Rien n'est visible dans l'application.** Le modèle visuel attend la validation du fondateur : `docs/engineering/proposals/SUPPORT_CLIENT/PROPOSITION_SUPPORT_CLIENT.html`.
+Écran validé par le fondateur le 24 décembre 2026 et intégré : bouton vert « Aide » en bas à droite de l'écran des secteurs. Fichiers `parcours/support.css` et `parcours/support.js` de la maquette, copiés dans l'application.
+
+**Aujourd'hui**, le serveur n'est pas en ligne : aucun lien n'est connu. Avec Internet, « Parler au support » affiche donc « Le support est momentanément indisponible ». Aucun faux numéro n'est écrit dans l'application.
 
 ### Réglages dans Cloudflare
 
@@ -252,6 +254,8 @@ Table `support_settings`. La dernière ligne ajoutée est utilisée, les ancienn
 | `phone` | Numéro international, chiffres seulement | Le clavier d'appel, numéro déjà écrit |
 | `email` | Adresse e-mail | Un nouvel e-mail |
 | `off` | Vide | Message « support momentanément indisponible » |
+
+La phrase « L'application n°1 des commerçants en Afrique ne vous laisse pas seul. » peut aussi être remplacée : `promise_fr` et `promise_en`, 160 caractères au plus, toujours les deux ensemble. Vide : l'application garde la sienne.
 
 Changer de numéro : `INSERT INTO support_settings (kind, target) VALUES ('whatsapp', '…');`. Aucune nouvelle APK. Une faute de frappe courante (espace, `+`, lettre) est refusée par la base.
 
@@ -268,6 +272,9 @@ Changer de numéro : `INSERT INTO support_settings (kind, target) VALUES ('whats
 | Internet, Cloudflare en panne ou réponse incorrecte | Dernier lien valide |
 | Internet, mais aucun lien jamais reçu, ou support fermé | « Le support est momentanément indisponible » |
 
-### À faire après validation du modèle
+### Reste à faire, à la mise en ligne du serveur
 
-Reprendre `support.css` et `support.js` dans la maquette source, synchroniser, puis relier `SupportDesk` au pont. Ajouter la lecture HTTPS avec un délai court et l'écoute du retour d'Internet (`registerNetworkCallback`). La permission `INTERNET` est nécessaire. Faire fermer la fenêtre par le bouton Retour d'Android. Si le type n'est pas `whatsapp`, afficher une icône de discussion neutre et retirer « envoyez un vocal ».
+1. Ajouter la permission `INTERNET`.
+2. Dans `MainActivity`, remplacer la source vide de `supportDesk` par la lecture HTTPS de `GET /v2/support`, avec un délai court (moins de 10 secondes).
+3. Appeler `supportDesk.refresh()` hors du fil principal à l'ouverture et au retour d'Internet (`registerNetworkCallback`). Le clic sur « Parler au support » demande déjà la dernière version.
+4. Si le type choisi n'est pas `whatsapp`, prévoir une icône de discussion neutre et retirer « envoyez un vocal ».

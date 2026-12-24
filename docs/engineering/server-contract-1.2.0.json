@@ -661,7 +661,8 @@
       "support": {
         "revision": 1,
         "kind": "whatsapp",
-        "url": "https://wa.me/22900000000"
+        "url": "https://wa.me/22900000000",
+        "promise": null
       }
     },
     "example_note": "Not a real number.",
@@ -685,7 +686,8 @@
       "Every link is checked again by the phone; an unknown kind or an unexpected link is refused.",
       "A valid link replaces the saved one. support: null erases it. Any failure or refusal keeps the last valid one.",
       "Offline: the small support message only, never the export connection screen.",
-      "The link is opened by Android outside the WebView, only after the merchant taps Contact us."
-    ]
+      "The link is opened by Android outside the WebView, only after the merchant taps the contact button."
+    ],
+    "promise": "null, or {\"fr\",\"en\"} of 1 to 160 characters: replaces the sentence of the app. Shown as plain text."
   }
 }

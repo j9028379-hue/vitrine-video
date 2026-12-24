@@ -64,6 +64,10 @@ import com.vitrinevideo.app.flow.TemplatePackageRepository
 import com.vitrinevideo.app.flow.V10UiCheckpointStore
 import com.vitrinevideo.app.foundation.LocalFoundations
 import com.vitrinevideo.app.foundation.connectivity.AndroidConnectivityProbe
+import com.vitrinevideo.app.foundation.support.SupportDesk
+import com.vitrinevideo.app.foundation.support.SupportKind
+import com.vitrinevideo.app.foundation.support.SupportLink
+import com.vitrinevideo.app.foundation.support.SupportResult
 import com.vitrinevideo.app.player.VitrineMediaPlayer
 import com.vitrinevideo.engine.api.RenderListener
 import com.vitrinevideo.engine.api.RenderOutcome
@@ -169,6 +173,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var localTestEntitlements: LocalTestEntitlementStore
     private lateinit var foundations: LocalFoundations
     private val connectivity by lazy { AndroidConnectivityProbe(applicationContext) }
+    // The Cloudflare server is not online yet: this source answers nothing. GET CloudContract.SUPPORT_PATH goes here.
+    private val supportDesk by lazy { SupportDesk(filesDir, connectivity) { null } }
     private lateinit var latestPrivateVideoStore: LatestPrivateVideoStore
     private lateinit var v10UiCheckpointStore: V10UiCheckpointStore
     private var renderEngine: VitrineRenderEngine? = null
@@ -2355,6 +2361,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun hasValidatedNetwork(): Boolean = connectivity.isOnline()
 
+    /** Support button of the sector screen. The link comes from the phone's own copy, never from the page. */
+    private fun requestSupportContact() {
+        Thread({
+            val result = runCatching { supportDesk.contact() }.getOrDefault(SupportResult.Unavailable)
+            mainHandler.post {
+                val status = when (result) {
+                    is SupportResult.Open -> if (openSupport(result.link)) "opened" else "unavailable"
+                    SupportResult.Offline -> "offline"
+                    SupportResult.Unavailable -> "unavailable"
+                }
+                webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.onSupportResult('$status');", null)
+            }
+        }, "vitrine-support").apply { isDaemon = true }.start()
+    }
+
+    private fun openSupport(link: SupportLink): Boolean {
+        if (!activityResumed) return false
+        val action = when (link.kind) {
+            SupportKind.PHONE -> Intent.ACTION_DIAL
+            SupportKind.EMAIL -> Intent.ACTION_SENDTO
+            SupportKind.WHATSAPP, SupportKind.LINK -> Intent.ACTION_VIEW
+        }
+        return runCatching { startActivity(Intent(action, Uri.parse(link.url))) }.isSuccess
+    }
+
     private fun isCandidateTestBuild(): Boolean =
         (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -3334,6 +3365,14 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getValidatedNetwork(): Boolean = this@MainActivity.hasValidatedNetwork()
+
+        @JavascriptInterface
+        fun getSupportPromise(lang: String): String = supportDesk.saved()?.promise?.get(lang).orEmpty()
+
+        @JavascriptInterface
+        fun requestSupportContact() {
+            mainHandler.post { this@MainActivity.requestSupportContact() }
+        }
 
         @JavascriptInterface
         fun getTestEntitlementJson(): String = this@MainActivity.entitlementJson().toString()

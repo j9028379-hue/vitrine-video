@@ -24,5 +24,6 @@ export async function readSupport(db) {
   if (setting.kind === "off") return { support: null };
   const url = linkOf(setting);
   check(url, "support_misconfigured", 503);
-  return { support: { revision: setting.revision, kind: setting.kind, url } };
+  const promise = setting.promise_fr ? { fr: setting.promise_fr, en: setting.promise_en } : null;
+  return { support: { revision: setting.revision, kind: setting.kind, url, promise } };
 }

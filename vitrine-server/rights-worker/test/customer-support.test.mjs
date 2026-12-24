@@ -16,7 +16,7 @@ function desk() {
 test("a new line changes the support at once, without identity, and keeps the history", async () => {
   const { set, read, sqlite } = desk();
   set("whatsapp", "22900000001");
-  assert.deepEqual((await read()).body.support, { revision: 1, kind: "whatsapp", url: "https://wa.me/22900000001" });
+  assert.deepEqual((await read()).body.support, { revision: 1, kind: "whatsapp", url: "https://wa.me/22900000001", promise: null });
   set("whatsapp", "22900000002", "Bonjour, j'ai une question & un problème");
   const url = new URL((await read()).body.support.url);
   assert.deepEqual([url.pathname, url.searchParams.get("text")], ["/22900000002", "Bonjour, j'ai une question & un problème"]);
@@ -43,6 +43,15 @@ test("typing mistakes are refused by the database, the rest is never sent to pho
   assert.throws(() => set("phone", "22900000001", "message"), /constraint/i);
   set("link", "https://example.com:8443/");
   assert.deepEqual([(await read()).status, (await read()).body.error], [503, "support_misconfigured"]);
+});
+
+test("the phrase can be changed, in both languages together", async () => {
+  const { sqlite, read } = desk();
+  const add = sqlite.prepare("INSERT INTO support_settings (kind, target, promise_fr, promise_en) VALUES ('whatsapp', '22900000001', ?, ?)");
+  add.run("Nouvelle phrase", "New phrase");
+  assert.deepEqual((await read()).body.support.promise, { fr: "Nouvelle phrase", en: "New phrase" });
+  assert.throws(() => add.run("Une seule", null), /constraint/i);
+  assert.throws(() => add.run("x".repeat(161), "ok"), /constraint/i);
 });
 
 test("support message matches the document", async () => {
