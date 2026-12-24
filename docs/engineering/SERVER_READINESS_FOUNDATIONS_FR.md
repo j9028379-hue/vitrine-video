@@ -245,7 +245,7 @@ Limites : une remise à zéro du téléphone ou une application modifiée peut c
 
 Table `support_settings`. La dernière ligne ajoutée est utilisée, les anciennes restent comme historique.
 
-| `kind` | `target` | Au clic sur « Nous contacter » |
+| `kind` | `target` | Au clic sur « Parler au support » |
 |---|---|---|
 | `whatsapp` | Numéro international, chiffres seulement | Conversation WhatsApp. `first_message` peut préparer le premier message |
 | `link` | Adresse `https://` | Messenger, Telegram, page d'aide… |
@@ -257,7 +257,7 @@ Changer de numéro : `INSERT INTO support_settings (kind, target) VALUES ('whats
 
 ### Récupération et copie locale
 
-1. À l'ouverture, à chaque retour d'Internet et au clic sur « Nous contacter », l'application demande `GET /v2/support`. Aucun identifiant n'est envoyé.
+1. À l'ouverture, à chaque retour d'Internet et au clic sur « Parler au support », l'application demande `GET /v2/support`. Aucun identifiant n'est envoyé.
 2. Elle contrôle le type et le lien, puis remplace sa copie locale.
 3. Elle ouvre le lien avec Android, hors de la WebView.
 
@@ -270,4 +270,4 @@ Changer de numéro : `INSERT INTO support_settings (kind, target) VALUES ('whats
 
 ### À faire après validation du modèle
 
-Reprendre `support.css` et `support.js` dans la maquette source, synchroniser, puis relier `SupportDesk` au pont. Ajouter la lecture HTTPS avec un délai court et l'écoute du retour d'Internet (`registerNetworkCallback`). La permission `INTERNET` est nécessaire. Faire fermer la fenêtre par le bouton Retour d'Android. Si le type n'est pas `whatsapp`, afficher une icône de discussion neutre.
+Reprendre `support.css` et `support.js` dans la maquette source, synchroniser, puis relier `SupportDesk` au pont. Ajouter la lecture HTTPS avec un délai court et l'écoute du retour d'Internet (`registerNetworkCallback`). La permission `INTERNET` est nécessaire. Faire fermer la fenêtre par le bouton Retour d'Android. Si le type n'est pas `whatsapp`, afficher une icône de discussion neutre et retirer « envoyez un vocal ».

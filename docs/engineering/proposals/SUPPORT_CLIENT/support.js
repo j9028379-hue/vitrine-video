@@ -51,14 +51,17 @@
     layer.querySelector('.support-close').addEventListener('click', close);
     layer.querySelector('button').focus({ preventScroll: true });
   }
-  const message = (icon, text) => show('message', `<i class="support-disc">${icon}</i><p id="support-title">${text}</p><button type="button" class="support-main support-close">OK</button>`);
+  const title = `<h2 id="support-title">${t('Un souci ? On est là.', 'A problem? We’re here.')}</h2>`;
+  const promise = `<p class="support-promise">${t('L’application n°1 des commerçants en Afrique ne vous laisse pas seul.', 'The no. 1 app for merchants in Africa never leaves you alone.')}</p>`;
+  const message = (icon, text) => show('message', `<i class="support-disc">${icon}</i>${title}${promise}<p class="support-connect">${text}</p><button type="button" class="support-main support-close">OK</button>`);
   const offline = () => message(noNetwork, t('Veuillez vous connecter à Internet pour nous contacter.', 'Please connect to the Internet to contact us.'));
-  const unavailable = () => message(whatsapp, t('Le support est momentanément indisponible. Réessaie dans un instant.', 'Support is temporarily unavailable. Try again in a moment.'));
+  const unavailable = () => message(whatsapp, t('Le support est momentanément indisponible. Réessayez dans un instant.', 'Support is temporarily unavailable. Try again in a moment.'));
 
   function help() {
-    show('help', `<i class="support-disc">${whatsapp}</i><h2 id="support-title">${t('Besoin d’aide ?', 'Need help?')}</h2>
-      <p>${t('Une question ? Contacte-nous, nous sommes là pour t’aider.', 'Any question? Contact us, we are here to help you.')}</p>
-      <button type="button" class="support-main support-contact">${whatsapp}<span>${t('Nous contacter', 'Contact us')}</span></button>
+    show('help', `<i class="support-disc">${whatsapp}</i>${title}${promise}
+      <p>${t('Une vidéo qui ne sort pas, un son qui bloque, une question ? Dites-le-nous, on vous aide.', 'A video that won’t export, a sound that gets stuck, a question? Tell us, we’ll help you.')}</p>
+      <button type="button" class="support-main support-contact">${whatsapp}<span>${t('Parler au support', 'Talk to support')}</span></button>
+      <p class="support-hint">${t('Écrivez-nous ou envoyez un vocal', 'Write to us or send a voice message')}</p>
       <button type="button" class="support-back support-close">${t('Retour', 'Back')}</button>`);
     const contact = layer.querySelector('.support-contact');
     contact.addEventListener('click', async () => {
