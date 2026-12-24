@@ -85,6 +85,7 @@ data class AnswerSlotMap(
                 reliefColorHex = donor.reliefColorHex,
                 sourceMotionName = donor.sourceMotionName,
                 motionGroupId = group?.id.orEmpty(),
+                scrimId = donor.scrimId,
                 overrideStyle = TextStyleSpec(
                     fontSizePx = slot.fontSizePx, maxWidthPx = slot.maxWidthPx,
                     lineSpacingPx = slot.fontSizePx * LINE_STEP, twoLineBaseY = slot.y,

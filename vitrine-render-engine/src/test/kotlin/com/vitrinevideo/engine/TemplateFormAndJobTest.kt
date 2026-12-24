@@ -169,6 +169,7 @@ class TemplateFormAndJobTest {
                     "produit" to "Sac",
                     "demonstration" to "Solidité du cuir.",
                     "quartier" to "Kandi",
+                    "prix" to "8 000 FCFA",
                     "whatsapp" to "+229 00"
                 ),
                 captures = duplicateDescriptors,

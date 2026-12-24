@@ -100,7 +100,7 @@ data class InternalMontageRecipe(
             return (INTERNAL_FIRST_POSITION..INTERNAL_LAST_POSITION).map { position ->
                 val plan = buildPlan(target.renderPlan, position)
                 val canonical = "${ID}|${VERSION}|$position|${plan.templateId}|${plan.fps}|${plan.width}|${plan.height}|" +
-                    "${plan.totalFrames}|${plan.scenes}|${plan.transitions}|${plan.textOverlay}|${plan.visualEffects}"
+                    "${plan.totalFrames}|${plan.scenes}|${plan.transitions}|${plan.textOverlay}|${plan.visualEffects}|${plan.look}"
                 MontageProfileDraft(
                     recipe = InternalMontageRecipe(ID, VERSION, MANIFEST_PATH, CREATIVE_DIRECTION, position),
                     plan = plan,
@@ -204,6 +204,7 @@ internal object EffectivePlanFingerprint {
             append(targetTemplateId).append('|').append(plan.version).append('|')
             append(plan.fps).append('|').append(plan.width).append('|').append(plan.height).append('|').append(plan.totalFrames)
             append("|color:").append(plan.colorMode).append(':').append(plan.colorGrading)
+                .append(':').append(plan.look).append(':').append(plan.stableTailStartFrame)
             append("|cut:").append(plan.cutMode)
             plan.frameStyleCuts.forEach { cut -> append("|frameStyle:").append(cut) }
             plan.scenes.forEach { scene ->
@@ -231,6 +232,7 @@ internal object EffectivePlanFingerprint {
                     .append(':').append(overlay.caseMode).append(':').append(overlay.strikethroughWidthPx).append(':').append(overlay.conditionOnlyIfNonEmpty)
                 overlay.motionGroups.forEach { group -> append("|motion:").append(group) }
                 overlay.decorations.forEach { decoration -> append("|decoration:").append(decoration) }
+                overlay.scrims.forEach { scrim -> append("|scrim:").append(scrim) }
             }
             append("|audio:").append(plan.audioProfileId).append('|').append(plan.includeCaptureAudio)
             append("|capabilities:").append(plan.requiredCapabilities.map { it.wireName }.sorted())
@@ -258,7 +260,8 @@ object CreativePlanFingerprint {
                         .append(':').append(shot.motion.startPanX).append(':').append(shot.motion.endPanX)
                         .append(':').append(shot.motion.startPanY).append(':').append(shot.motion.endPanY)
                         .append(':').append(shot.motion.startAngleDeg).append(':').append(shot.motion.endAngleDeg)
-                        .append(':').append(shot.motion.easing)
+                        .append(':').append(shot.motion.easing).append(':').append(shot.motion.panOfMargin)
+                        .append(':').append(shot.motion.holdAfter)
                     append("|keyframes:")
                     shot.viewportKeyframes.forEach { keyframe ->
                         append(keyframe.progress).append(':').append(keyframe.cx).append(':').append(keyframe.cy).append(';')
@@ -291,6 +294,7 @@ object CreativePlanFingerprint {
                     .append(':').append(effect.visibilityRampFrames).append(':').append(effect.stage.wireName)
             }
             plan.cutImpacts.forEach { impact -> append("|impact:").append(impact.copy(id = "")) }
+            append("|look:").append(plan.look)
         }
         return MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
     }
@@ -781,8 +785,11 @@ object UniversalMontageAdapter {
             scenes = scenes,
             transitions = transitions,
             textOverlay = sourcePlan.textOverlay?.let { slotMap?.apply(it, targetPlan.textOverlay) },
-            colorMode = targetPlan.colorMode,
-            colorGrading = targetPlan.colorGrading,
+            // The grading belongs to the montage, like its cuts and its transitions.
+            colorMode = sourcePlan.colorMode,
+            colorGrading = sourcePlan.colorGrading,
+            look = sourcePlan.look,
+            stableTailStartFrame = sourcePlan.stableTailStartFrame?.let(::absoluteFrame),
             audioProfileId = targetPlan.audioProfileId,
             requiredCapabilities = sourcePlan.requiredCapabilities,
             unknownCapabilities = sourcePlan.unknownCapabilities,

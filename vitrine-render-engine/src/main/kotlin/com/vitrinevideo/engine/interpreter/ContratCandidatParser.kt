@@ -17,6 +17,10 @@ object ContratCandidatParser {
         val height = json.optInt("hauteur", 1280)
         val totalFrames = (json.optDouble("duree_s", 30.0) * fps).roundToInt()
         val scenesJson = json.getJSONArray("scenes")
+        val look = RestaurationOriginals.look(json.getString("template_id"))
+        // COMMERCE-T1 keeps its validated framing. Every other montage without `plans` keeps the
+        // camera of its original engine, or a still frame: nothing is added on its behalf.
+        val keepsPhasedPush = json.getString("template_id") == "COMMERCE-T1"
         val required = mutableSetOf(
             CapabilityId.VIDEO_SCENE_TRIM,
             CapabilityId.VIDEO_CROP_ZOOM,
@@ -90,6 +94,13 @@ object ContratCandidatParser {
                     )
                 }
                 require(shots.isNotEmpty()) { "Scène $id sans plans explicites" }
+            } else if (!keepsPhasedPush) {
+                shots += CutSegmentSpec(
+                    shotId = "${id}_P1", sceneId = id,
+                    sourceInFrame = srcIn, sourceOutFrame = srcIn + (end - start),
+                    outStartFrame = start, outEndFrameExcluded = end,
+                    motion = RestaurationOriginals.camera(look, i, end - start) ?: MotionSpec("none")
+                )
             } else {
                 val duration = end - start
                 val split = if (i < 3) start + (duration * 0.55).roundToInt() else end
@@ -134,8 +145,13 @@ object ContratCandidatParser {
             val effect = effects.getJSONObject(i)
             val motif = effect.optString("motif")
             val interval = effect.getJSONArray("sortie_s")
-            val start = (interval.getDouble(0) * fps).roundToInt()
-            val end = (interval.getDouble(1) * fps).roundToInt()
+            val named = NamedTransitionShape.fromEffectName(effect.optString("effet"))
+            val exactStart = interval.getDouble(0) * fps
+            val exactEnd = interval.getDouble(1) * fps
+            // The original tests `start <= n / fps < end`: every frame inside the declared seconds.
+            fun firstFrameFrom(value: Double) = kotlin.math.ceil(value - 1e-6).toInt()
+            val start = if (named != null) firstFrameFrom(exactStart) else exactStart.roundToInt()
+            val end = if (named != null) firstFrameFrom(exactEnd) else exactEnd.roundToInt()
             // The contract may name the engine primitive itself; the motif letter is only its rank.
             val declaredType = effect.optString("transition_moteur").trim()
             val type = if (declaredType.isNotEmpty()) {
@@ -177,9 +193,9 @@ object ContratCandidatParser {
                 // everything else keeps its current mask geometry.
                 slideWhip = effect.optBoolean("full_frame_travel", false),
                 whipBlurPx = effect.optDouble("motion_blur_px", 5.0),
-                sourceFamily = effect.optString("source_family", "").ifBlank {
-                    NamedTransitionShape.fromEffectName(effect.optString("effet"))?.family.orEmpty()
-                },
+                sourceFamily = effect.optString("source_family", "").ifBlank { named?.family.orEmpty() },
+                exactDurationFrames = if (named != null) exactEnd - exactStart else 0.0,
+                exactLeadFrames = if (named != null) start - exactStart else 0.0,
                 sourceVariant = effect.optString("source_variant", effect.optString("source_id", "")),
                 sourceProfile = effect.optString("source_profile", ""),
                 sourceScene = effect.optString("source_scene", ""),
@@ -352,6 +368,7 @@ object ContratCandidatParser {
                 minFontSizePx = layer.optDouble("taille_min_px", 0.0).takeIf { it > 0.0 },
                 sourceMotionName = sourceMotionName,
                 motionGroupId = layer.optString("motion_group_id", ""),
+                scrimId = RestaurationOriginals.scrimId(look, layer.optString("motion_group_id", layer.optString("bloc", ""))),
                 overrideStyle = TextStyleSpec(
                     fontSizePx = layer.optDouble("taille_px", 60.0),
                     maxWidthPx = layer.optDouble("largeur_max", 606.0),
@@ -405,7 +422,8 @@ object ContratCandidatParser {
             ),
             wave = null, fieldBindings = fieldBindings, maxLinesByField = emptyMap(), windows = textWindows,
             fadeFrames = json.optInt("fade_frames", 0),
-            motionGroups = motionGroups, decorations = decorations
+            motionGroups = motionGroups, decorations = decorations,
+            scrims = RestaurationOriginals.scrims(look)
         )
 
         val audioProfile = json.optString("audio_profile", "")
@@ -416,7 +434,11 @@ object ContratCandidatParser {
         require(cursor == totalFrames) { "Durée des scènes ($cursor images) != durée totale ($totalFrames)" }
         val visualEffects = parseVisualEffects(json.optJSONArray("visual_effects"))
         visualEffects.forEach { required += it.kind.capability }
-        val cutImpacts = parseCutImpacts(json.optJSONArray("source_effect_events"), totalFrames)
+        val cutImpacts = parseCutImpacts(json.optJSONArray("source_effect_events"), totalFrames).map { impact ->
+            // The contract states the colour of the flash in the veil it derives from the same event.
+            val veil = visualEffects.firstOrNull { it.kind == EffectKind.VEIL && it.startFrame == impact.startFrame }
+            impact.copy(flashColorHex = veil?.colorHex.orEmpty())
+        }
         if (cutImpacts.isNotEmpty()) required += CapabilityId.VIDEO_EFFECT_CUT_IMPACT
         return RenderPlan(
             templateId = json.getString("template_id"), version = json.optString("version", "1.0.0"),
@@ -424,7 +446,7 @@ object ContratCandidatParser {
             totalFrames = totalFrames, scenes = scenes, transitions = transitions.sortedBy { it.startFrame }, textOverlay = textSpec,
             colorMode = "source_native", audioProfileId = audioProfile,
             requiredCapabilities = required, unknownCapabilities = emptyList(), visualEffects = visualEffects,
-            cutImpacts = cutImpacts
+            cutImpacts = cutImpacts, look = look, stableTailStartFrame = RestaurationOriginals.stableTailStart(look)
         )
     }
 
@@ -438,8 +460,8 @@ object ContratCandidatParser {
             val id = event.getString("name")
             val cut = event.getInt("cut_f")
             val start = cut - event.getInt("pre_frames")
-            val end = cut + event.getInt("post_frames") + 1
-            require(start in 0..cut && end in (cut + 1)..totalFrames) { "Fenêtre d'accent invalide: $id" }
+            val end = cut + event.getInt("post_frames")
+            require(start in 0..cut && end in cut..totalFrames) { "Fenêtre d'accent invalide: $id" }
             val orientation = event.optString("sweep_orientation")
             require(orientation in sweepOrientations) { "Orientation de lumière inconnue: $orientation" }
             CutImpactSpec(
@@ -451,7 +473,9 @@ object ContratCandidatParser {
                 chromaticShiftPx = event.optDouble("chromatic_shift_px_max", 0.0),
                 bloomAlpha = event.optDouble("highlight_bloom_alpha_max", 0.0),
                 sweepAlpha = event.optDouble("gold_light_sweep_alpha_max", 0.0),
-                sweepOrientation = orientation
+                sweepOrientation = orientation,
+                softnessPx = event.optDouble("gaussian_softness_px_max", 0.0),
+                flashAlpha = event.optDouble("warm_flash_alpha_max", 0.0)
             )
         }
     }

@@ -3165,6 +3165,7 @@ class MainActivity : AppCompatActivity() {
             // Leaving during 3-2-1 must never start a take behind another app.
             recordingCountdown.cancel()
             camActionBtn.isEnabled = true
+            camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
         }
         guideAudioPlayer.onHostPause()
         mediaPlayer.pause()

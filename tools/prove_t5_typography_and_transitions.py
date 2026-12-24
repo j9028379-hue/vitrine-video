@@ -37,7 +37,7 @@ ENGINE_SOURCES = [
     ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextTypefaceRequest.kt",
     ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/ContratCandidatParser.kt",
     ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt",
-    ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt",
+    ROOT / "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/MontageLookShaders.kt",
 ]
 OUT = ROOT / "docs/restauration_t5/proofs"
 MERCHANT = {
@@ -221,8 +221,8 @@ def main():
             ok_geometry = False
     check("travel starts and ends clean on the declared endpoints", ok_geometry)
     check("engine renders the travel as a real sliding whip, not a generic fade",
-          "uTransMode == 12" in ENGINE_SOURCES[4].read_text()
-          and "sampleScenePixel(inUv)" in ENGINE_SOURCES[4].read_text())
+          "const val WHIP" in ENGINE_SOURCES[4].read_text()
+          and "VitrineWhipGlEffect(" in (ENGINE_SOURCES[4].parent.parent / "export/MontageVideoEffects.kt").read_text())
     check("no generic crossfade is declared for T5",
           all(e["transition_moteur"] == "wipe_directionnel" for e in transitions))
     lines += [

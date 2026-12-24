@@ -34,9 +34,11 @@ class MontageEffectsFidelityTest {
                 assertEquals(13, plan.cutImpacts.size)
                 assertOnCuts(pkg.templateId, plan)
                 val whip = plan.cutImpacts.single { it.id == "golden_whip_reveal" }
-                assertEquals(1.0, whip.envelopeAt(whip.cutFrame), 0.0)
-                assertEquals(0.0, whip.envelopeAt(whip.startFrame), 0.0)
-                assertEquals(0.0, whip.envelopeAt(whip.endFrameExcluded - 1), 0.0)
+                // special_menu_style.py, impact_transition_state: full at the cut, never null inside the window.
+                assertEquals(1.0, whip.intensityAt(whip.cutFrame), 0.0)
+                assertEquals(1.0, whip.intensityAt(whip.cutFrame - 1), 0.0)
+                assertEquals(1.0 / (whip.cutFrame - whip.startFrame), whip.intensityAt(whip.startFrame), 1e-9)
+                assertEquals(1.0 / (whip.endFrameExcluded - whip.cutFrame), whip.intensityAt(whip.endFrameExcluded - 1), 1e-9)
                 assertEquals(listOf(14.0, 10.0, 3.0, 0.22, 0.08, 0.082),
                     listOf(whip.directionalBlurPx, whip.translationPx, whip.chromaticShiftPx, whip.sweepAlpha, whip.bloomAlpha, whip.zoomExtra))
                 assertEquals("diagonal_forward", whip.sweepOrientation)

@@ -82,7 +82,7 @@ class RestaurationT2PackageTest {
         assertEquals(6, plan.transitions.size)
         assertEquals(listOf("A", "B", "C", "D", "E", "F"), plan.transitions.map { it.motifId })
         assertEquals(
-            listOf(0, 13, 174, 186, 294, 306, 414, 426, 519, 531, 624, 636),
+            listOf(0, 13, 174, 187, 294, 307, 414, 427, 519, 532, 624, 637),
             plan.transitions.flatMap { listOf(it.startFrame, it.startFrame + it.durationFrames) }
         )
         assertTrue(plan.unknownCapabilities.isEmpty())

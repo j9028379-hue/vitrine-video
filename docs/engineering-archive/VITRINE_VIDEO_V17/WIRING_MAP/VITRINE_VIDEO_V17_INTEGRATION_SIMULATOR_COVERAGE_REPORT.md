@@ -186,4 +186,17 @@ Moteur seulement ; le simulateur ne change pas.
 - Image figée d'une transition : même zoom, déplacement et angle que l'image affichée.
 - Voix : `VoiceCleaner` sur les prises de tous les modèles. Essai synthétique : rapport voix/bruit de 3 à 12,5 dB.
 - `PREUVE_EFFETS/effets-moteur.jpg` : shader du moteur exécuté sous WebGL. Media3, CameraX et l'écoute sur téléphone restent à valider.
-- Non appliqué : `look_pipeline` de RESTAURATION-T1 (étalonnage, vignette, grain) ; le plan livré déclare `source_native`.
+- `look_pipeline` de RESTAURATION-T1 : appliqué depuis le contrat 1.17.0.
+
+## Contrat 1.17.0
+
+Moteur seulement ; le simulateur ne change pas.
+
+- RESTAURATION-T1, T2, T3, T5 : transitions, caméra, étalonnage, vignette, voiles sous texte et fins repris du JSON livré, puis du moteur Python d'origine quand le JSON ne dit rien.
+- Shaders de T1, T2, T5 et étalonnages exécutés sous WebGL et comparés aux Python d'origine : écart moyen inférieur à 1 niveau sur 255.
+- Les transitions de RESTAURATION-T3 dessinées par le shader de scène ont été rendues sous WebGL et contrôlées à l'œil face au JSON. La grille d'ouverture, le multi-panneaux (`Canvas` Android) et le fondu doux n'ont été contrôlés qu'à la lecture.
+- Aucun zoom ajouté aux modèles sans `plans`, sauf COMMERCE-T1, inchangé.
+- Voix : une coupe d'image dans une même prise continue ne coupe plus le son.
+- JSON et Python d'origine divergent ; le JSON est gardé : couleur du flash T1, textes T2, durée de la scène 4 de T5, profils T3.
+- Tests JVM : moteur 153 réussis, 1 non exécutable ici (pilote SQLite absent) ; application 102 réussis. Types vérifiés avec Media3 1.5.1.
+- Non prouvé : Gradle, MP4 réel, CameraX, écoute, téléphone.

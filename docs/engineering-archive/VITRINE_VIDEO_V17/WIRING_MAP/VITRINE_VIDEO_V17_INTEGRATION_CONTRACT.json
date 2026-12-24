@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1940,6 +1940,17 @@
       "topic": "camera_interruptions",
       "status": "implemented_not_device_tested",
       "rule": "Leaving the app during 3-2-1 cancels the countdown. A 480x720 take is accepted on phones without HD."
+    },
+    {
+      "topic": "restauration_original_montage",
+      "status": "implemented_not_device_tested",
+      "rule": "RESTAURATION-T1, T2, T3 and T5 follow the delivered JSON, then the original Python engine for a value the JSON leaves out. No angle, strip count, flash colour or camera move is added. COMMERCE-T1 is unchanged.",
+      "source_conflicts_json_kept": [
+        "T1 flash colour: package #F2B65E, original engine (255,174,58)",
+        "T2 text motion and sizes: package differs from the original engine",
+        "T5 scene 4 length: package 9 s, original 6 s then last picture held",
+        "T3 transition profiles: package differs from the original engine"
+      ]
     }
   ]
 }

@@ -278,6 +278,13 @@ class VitrineBitmapTextOverlay(
         return bandBitmap
     }
 
+    /** Copy of the text drawn at [frame] and its top edge in pixels; null when nothing is on screen. */
+    fun textAt(frame: Int): Pair<Bitmap, Int>? {
+        val drawn = getBitmap(timeline.frameToUs(frame))
+        if (drawn === emptyBitmap) return null
+        return drawn.copy(Bitmap.Config.ARGB_8888, false) to bandTopPx
+    }
+
     private fun drawResolvedWindow(rw: ResolvedTextWindow, frame: Int) {
         val window = rw.spec
         val sourceMotionGroup = window.motionGroupId.takeIf { it.isNotBlank() }

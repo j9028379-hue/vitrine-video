@@ -70,11 +70,28 @@ internal object BeautyT1CaptureAudioComposer {
                 VoiceWindow(shot.sceneId, shot.sourceInFrame, shot.sourceOutFrame,
                     shot.outStartFrame, shot.outEndFrameExcluded)
             }
-            writeVoiceWavFromPcm(output, plan.fps, plan.totalFrames, windows, rawByScene, sampleRateHz)
+            writeVoiceWavFromPcm(output, plan.fps, plan.totalFrames, joinContinuous(windows), rawByScene, sampleRateHz)
         } finally {
             rawByScene.values.forEach { it.delete() }
         }
     }
+
+    /** A picture cut inside one continuous take must not cut the voice: such windows become one. */
+    internal fun joinContinuous(windows: List<VoiceWindow>): List<VoiceWindow> =
+        windows.fold(mutableListOf<VoiceWindow>()) { joined, next ->
+            val last = joined.lastOrNull()
+            // Source frames are whole numbers, so a slowed take can differ by one at a cut.
+            if (last != null && last.sceneId == next.sceneId &&
+                last.outputEndFrameExclusive == next.outputStartFrame &&
+                kotlin.math.abs(last.sourceOutFrameExclusive - next.sourceInFrame) <= 1
+            ) {
+                joined[joined.size - 1] = last.copy(
+                    sourceOutFrameExclusive = next.sourceOutFrameExclusive,
+                    outputEndFrameExclusive = next.outputEndFrameExclusive
+                )
+            } else joined += next
+            joined
+        }
 
     /** Pure PCM entry point for deterministic placement/silence/pitch regression tests. */
     internal fun writeVoiceWavFromPcm(

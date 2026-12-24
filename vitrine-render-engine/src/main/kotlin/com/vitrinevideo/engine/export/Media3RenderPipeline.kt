@@ -23,6 +23,8 @@ import com.vitrinevideo.engine.audio.BeautyT1CaptureAudioComposer
 import com.vitrinevideo.engine.audio.AudioMixTelemetry
 import com.vitrinevideo.engine.audio.LayeredCaptureAudioComposer
 import com.vitrinevideo.engine.audio.UniversalCaptureAudioComposer
+import com.vitrinevideo.engine.graphics.CaptureSource
+import com.vitrinevideo.engine.graphics.MontageStills
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
 import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
@@ -32,7 +34,6 @@ import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.timeline.PreFlightReport
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import com.vitrinevideo.engine.video.LowRamEncoderFactory
-import com.vitrinevideo.engine.video.VitrineSceneGlEffect
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -173,14 +174,12 @@ class Media3RenderPipeline(
             } == 1) { "La composition doit avoir une seule séquence audio propriétaire" }
         }
 
-        val videoEffects = mutableListOf<Effect>(
-            VitrineSceneGlEffect(plan)
-        )
-        VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { videoEffects += it }
-        plan.textOverlay?.let { textSpec ->
-            videoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir)
-        }
-        VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { videoEffects += it }
+        val sources = preFlight.captureSources()
+        val stills = MontageStills.load(plan, sources)
+        val videoEffects = MontageVideoEffects.build(
+            plan = plan, stills = stills, responses = responses, resourcesDir = resourcesDir,
+            temporalLayers = VitrineTemporalFrameOverlay.createEffect(plan, sources)
+        ).effects
 
         val mixer = VitrineAudioProcessor(
             musicPcmFile,
@@ -432,7 +431,7 @@ class Media3RenderPipeline(
         )
         val audioProcessors = listOf<AudioProcessor>(mixer)
         val compositionVideoEffects = mutableListOf<Effect>()
-        VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { compositionVideoEffects += it }
+        VitrineTemporalFrameOverlay.createEffect(plan, preFlight.captureSources())?.let { compositionVideoEffects += it }
         plan.textOverlay?.let { textSpec ->
             compositionVideoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir)
         }
@@ -501,3 +500,6 @@ class Media3RenderPipeline(
         }
     }
 }
+
+private fun PreFlightReport.captureSources(): Map<String, CaptureSource> =
+    validatedCaptures.mapValues { (_, capture) -> CaptureSource(capture.file, capture.durationUs) }
