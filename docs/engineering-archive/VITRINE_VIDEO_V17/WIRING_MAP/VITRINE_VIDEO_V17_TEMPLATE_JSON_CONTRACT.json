@@ -80,7 +80,7 @@
         },
         "package_file_flags": "ALL_REQUIRED"
       },
-      "package_sha256": "c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1"
+      "package_sha256": "e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4"
     },
     {
       "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
@@ -116,7 +116,7 @@
         },
         "package_file_flags": "ALL_REQUIRED"
       },
-      "package_sha256": "ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92"
+      "package_sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b"
     },
     {
       "package_file": "COMMERCE-T1-2.0.0.zip",
@@ -574,11 +574,11 @@
       },
       "BEAUTE-T2-3.0.0.zip": {
         "before": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
-        "after": "c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1"
+        "after": "e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4"
       },
       "BEAUTE-T4-ADAPTE-1.0.0.zip": {
         "before": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
-        "after": "ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92"
+        "after": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b"
       },
       "COMMERCE-T3-1.0.0.zip": {
         "before": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",

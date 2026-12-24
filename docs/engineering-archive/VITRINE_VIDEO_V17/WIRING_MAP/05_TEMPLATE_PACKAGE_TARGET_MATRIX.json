@@ -53,7 +53,7 @@
     },
     {
       "package_file": "BEAUTE-T2-3.0.0.zip",
-      "sha256": "c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1",
+      "sha256": "e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4",
       "size_bytes": 468874,
       "package_id": "BEAUTE-T2-3.0.0",
       "template_id": "BEAUTE-T2",
@@ -96,7 +96,7 @@
     },
     {
       "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
-      "sha256": "ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92",
+      "sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b",
       "size_bytes": 432895,
       "package_id": "BEAUTE-T4-ADAPTE-1.0.0",
       "template_id": "BEAUTE-T4-ADAPTE",

@@ -289,8 +289,8 @@ ba27c8893b9f3bfae5042fc0ada5e6b4cc679c9beefcb0fdc4eeac864e15e06b  vitrine-video-
 a08b3383935a24f4152ebd245f110988cf66b874b6e7159f1f4592180c9cf14c  vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/library.json
 def2158270823ac7d26891a2818c9c90e58c09c674e6b538df80c027a6f9e7fe  vitrine-video-app/src/main/assets/music/global-catalog.json
 79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427  vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip
-c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
-ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92  vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip
+e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
+3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b  vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip
 e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24  vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip
 2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
 ac0d97567d84e9318cd06220082482a799bfd5f746c8fc8a5e89d267127873d2  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip

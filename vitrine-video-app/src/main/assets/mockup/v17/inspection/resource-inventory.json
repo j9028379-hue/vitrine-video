@@ -5208,8 +5208,8 @@
     {
       "archive": "BEAUTE-T2-3.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip",
-      "bytes": 472157,
-      "sha256": "c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1",
+      "bytes": 469097,
+      "sha256": "e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4",
       "member_count": 33,
       "declared_member_count": 32,
       "audio_members": [],
@@ -5225,8 +5225,8 @@
     {
       "archive": "BEAUTE-T4-ADAPTE-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip",
-      "bytes": 435814,
-      "sha256": "ba5dbe6d6f3d56e30ece02030cc371b2b67118442785a40377e1af645e08ae92",
+      "bytes": 433021,
+      "sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b",
       "member_count": 15,
       "declared_member_count": 14,
       "audio_members": [],

@@ -4,6 +4,7 @@
 The protected Restauration T3 package and its music vaults are read-only inputs. T3 music is
 verified/decrypted only in memory and resealed under the independent BEAUTE-T2/3.0.0 KDF namespace.
 No plaintext music is written to the repository.
+Then run tools/sequence_beauty_endings.py: the answers of scene 4 follow each other.
 """
 from __future__ import annotations
 

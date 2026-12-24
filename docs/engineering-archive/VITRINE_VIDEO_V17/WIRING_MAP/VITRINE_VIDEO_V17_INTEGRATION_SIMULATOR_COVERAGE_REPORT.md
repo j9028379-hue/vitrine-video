@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45144750 octets, utilisable hors ligne.
-- SHA-256 : `261c3d214af8011ccc5cf60fe42f1e78b1de1b94aaffc1ca1c57f330f9870008`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45146346 octets, utilisable hors ligne.
+- SHA-256 : `e8b6fbfd86758d7b84581de1ff6da1b66d8e2b382f77f9bcfb09a2aedaccd715`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -227,7 +227,7 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 
 ### Carte des moteurs (code du moteur inchangé)
 
-Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.4.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.5.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
 
 - **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
 - **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
@@ -253,3 +253,14 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 - `BorrowedMontageCarriesNoTextTest` : 110 couples ; un texte étranger est placé dans chaque emplacement de texte du montage emprunté, le plan de la vidéo reste identique.
 - Les JSON d'origine ne sont pas modifiés : chaque modèle garde ses mots fixes dans son propre montage.
 - Preuves sur ordinateur : moteur 154 OK, 1 test SQLite non exécutable ici ; application 103 OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**
+
+## Contrat 1.17.5
+
+**Fins de Beauté T2 et T4 : une réponse après l'autre, contact en dernier** (décision du fondateur), dans leur propre montage et dans leurs deux cadrages internes.
+
+- Beauté T2 : salon 21 à 23 s, ville 23 à 25 s, prix 25 à 27 s, contact 27 à 30 s. La ville était écrite deux fois sur cette fin : une seule est gardée.
+- Beauté T4 : salon 24,1 à 26,6 s, contact 26,6 à 29,6 s.
+- Contact agrandi (36 et 34 px vers 66 px), comme dans les montages empruntés. Polices, couleurs, mouvements et réponses inchangés.
+- Modifié dans `montage/contrat-candidat.json` des deux paquets par `tools/sequence_beauty_endings.py` ; empreintes et correspondances des autres modèles recalculées. Test : `BeautyEndingSequenceTest`.
+- **Fins natives encore groupées, non modifiées, à trancher par le fondateur** : Restauration T1, T2, T3 et T4 affiché (`RESTAURATION-T5`), Commerce T1 et T2, Beauté T1.
+- Preuves sur ordinateur : moteur 155 OK, 1 test SQLite non exécutable ici ; application 103 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**

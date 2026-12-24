@@ -7,5 +7,5 @@ e316027b7199518c2c32f860065e85d7c409c22ba8f00fd7d3fb480e2b92dfb5  vitrine-video-
 87a9a15db17eca32252ed367f387fd550e7950fab6488f8f442401b15f1ec953  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
 6a886216d33642dd38e98fce228d3b036ccb544c08de3e4c4782afc11b29e471  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
 6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a  vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip
-c345fc6d3ed680aafb412d794d6cb100311c2a054618415e8c7b9f374140eee1  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
+e9e87efb74e1704bd2b6aece33f350537c2e6e837d90a337e5da9825c82022b4  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
 6d94ce4b9892468b055b2123701b6832fd23a0e3143741e3238097b2124cb668  vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip

@@ -926,7 +926,7 @@ jobs:
               assert len(decoded) == t2["shot_count"] and all(f["width"] > 0 and f["height"] > 0 and f.get("decoded_image") for f in decoded), f"decoded shot midpoint proof incomplete: {len(decoded)} of {t2['shot_count']}"
               assert all((proof_dir / row["decoded_image"]).is_file() for row in decoded), "T2 decoded MP4 midpoint PNGs missing"
               audit = json.loads((Path("ci-artifacts/android-t1/android_evidence/beauty-t2") / t2["timeline_audit"]).read_text())
-              assert audit["plan_source"] == "BEAUTE-T2-3.0.0-adapted-contract" and audit["source_plan_sha256"] == "c87b364a5be320c6089fb220f421c032aeb588862547fa2f1f848efe088cf57c" and len(audit["scenes"]) == 4, "T2 decoded MP4 scene timeline audit mismatch"
+              assert audit["plan_source"] == "BEAUTE-T2-3.0.0-adapted-contract" and audit["source_plan_sha256"] == "9eb847da8b3b5592ba54b96f4e98fb687cd58672664d44bf4b3c982e691b0907" and len(audit["scenes"]) == 4, "T2 decoded MP4 scene timeline audit mismatch"
               assert audit["legacy_layered_montage"] is False and audit["global_impacts"] == [], "T2 timeline unexpectedly uses the legacy layered montage"
               captures = t2["capture_metadata"]
               assert len(captures) == 4 and all(c["duration_us"] >= c["contract_minimum_duration_us"] for c in captures), "T2 capture duration contract failed"

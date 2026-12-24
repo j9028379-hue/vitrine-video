@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.17.4",
+  "version": "1.17.5",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1766,6 +1766,11 @@
   },
   "founder_decisions": [
     {
+      "topic": "beauty_t2_t4_ending",
+      "decision": "Own montage, scene 4: answers follow each other and the contact closes alone. Beauty T2: salon, city, price, contact at frames 630, 690, 750, 810 to 900. Beauty T4: salon 724 to 797, contact 797 to 887. Contact size 66 px, as in borrowed montages. The city was written twice in the T2 ending: one copy kept. Answers unchanged. Applied in the package JSON, not run on a device.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
       "topic": "borrowed_montage_style_only",
       "decision": "A borrowed montage brings only its structure, font, colours and transitions. Its fixed words, examples, form examples, labels and raw JSON never reach the video plan; every word shown comes from the merchant answers or the chosen template. AnswerSlotMap.foreignWording refuses a montage that breaks this. Applied in code, not run on a device.",
       "authority": "founder decision 2026-12-23"
@@ -1973,7 +1978,7 @@
       "topic": "engine_step_map",
       "status": "DOCUMENTED_FROM_ENGINE_CODE_NOT_RUN_ON_DEVICE",
       "rule": "The simulator section 'Le moteur, étape par étape' shows data written by the shared Kotlin code on a computer: intake, rotation, montage plans, voice cleaning and music ducking. Positions 1 to 12 now follow the engine: RESTAURATION-T1, RESTAURATION-T3 and BEAUTE-T2 were missing from the published order since 1.17.0.",
-      "evidence": "PREUVE_MOTEURS/engine-map-1.17.4.json"
+      "evidence": "PREUVE_MOTEURS/engine-map-1.17.5.json"
     }
   ]
 }

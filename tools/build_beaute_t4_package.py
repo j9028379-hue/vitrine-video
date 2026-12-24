@@ -150,8 +150,8 @@ def main():
         {"id":"B4_ACTIVITY","motion":"left_to_right_mask_plus_soft_rise","start_f":20,"reveal_end_f":40,"end_f_exclusive":150},
         {"id":"B4_STARTING_PRICE","motion":"left_to_right_mask_plus_soft_rise","start_f":185,"reveal_end_f":215,"end_f_exclusive":480},
         {"id":"B4_CITY","motion":"left_to_right_mask_plus_soft_rise","start_f":540,"reveal_end_f":560,"end_f_exclusive":700},
-        {"id":"B4_BUSINESS","motion":"left_to_right_mask_plus_soft_rise","start_f":740,"reveal_end_f":760,"end_f_exclusive":887},
-        {"id":"B4_CONTACT","motion":"left_to_right_mask_plus_soft_rise","start_f":740,"reveal_end_f":760,"end_f_exclusive":887}],"legibility":{"scrims":{}}}
+        {"id":"B4_BUSINESS","motion":"left_to_right_mask_plus_soft_rise","start_f":724,"reveal_end_f":744,"end_f_exclusive":797},
+        {"id":"B4_CONTACT","motion":"left_to_right_mask_plus_soft_rise","start_f":797,"reveal_end_f":817,"end_f_exclusive":887}],"legibility":{"scrims":{}}}
     # Reusable typography and measured font hashes remain from the source; only dynamic text
     # bindings are rebuilt to exclude restaurant fields and empty optional contact/price values.
     layers=[]
@@ -166,8 +166,11 @@ def main():
     layer("S2", 185, 480, "B4_STARTING_PRICE", "{prix}", 810, 84)
     layers[-1]["first_non_empty_binding"]=True
     layer("S3", 540, 700, "B4_CITY", "{ville}", 930, 52, "#FBF7EE", "display_serif", 1)
-    layer("S4", 740, 887, "B4_BUSINESS", "{salon}", 800, 60)
-    layer("S4", 740, 887, "B4_CONTACT", "{contact}", 910, 34, "#FBF7EE", "light_sans", 2)
+    # One answer at a time; the contact closes the video, alone and large.
+    layer("S4", 724, 797, "B4_BUSINESS", "{salon}", 800, 60)
+    layers[-1]["entree"]=20
+    layer("S4", 797, 887, "B4_CONTACT", "{contact}", 910, 66, "#FBF7EE", "light_sans", 1)
+    layers[-1].update(entree=20, maxHeightPx=81.6, taille_min_px=24)
     layers[-1]["sans_prefixe_whatsapp"]=True
     c["calques"] = layers
     c["capture_stable_screens"] = []
