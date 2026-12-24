@@ -344,9 +344,9 @@ class VitrineBitmapTextOverlay(
         rw.lines.forEachIndexed { li, line ->
             val priceSettle = if (window.fieldKey == "prix") sourceMotion?.priceSettleOffsetPx ?: 0f else 0f
             val y = (rw.baseY - bandTopPx.toFloat()) + (li - centerOffsetLines) * lineStep + entryShiftY + priceSettle
-            val currency = window.appendCurrencyWhenAbsent?.takeIf {
-                window.fieldKey == "prix" && window.priceCurrencyFontRelativePath != null && line.endsWith(it)
-            }
+            val currency = if (window.fieldKey == "prix" && window.priceCurrencyFontRelativePath != null) {
+                PriceCurrency.atEnd(line) ?: window.appendCurrencyWhenAbsent?.takeIf { line.endsWith(it) }
+            } else null
             val priceAmount = currency?.let { line.removeSuffix(it).trimEnd() }
             val amountWidth = priceAmount?.let { fillPaint.measureText(it) }
             val currencyFont = window.priceCurrencyFontRelativePath?.let { path ->

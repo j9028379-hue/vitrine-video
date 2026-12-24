@@ -295,9 +295,9 @@ f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1  vitrine-video-
 cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
 fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip
 7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98  vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip
-4ff18a4f1f1ec6f5f57f2da01afab40e192de34f004d914bf7508a686e2b4549  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
-d263ca878550f3d2436524bbb40d22ef9889af766fd1c400495c0d2501ceb873  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
-54e68db4046e9cea5b706ed0b7d7f45d148e5a917d11722502ee70eac0bf8eb5  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
+33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
+76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
+ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
 c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e  vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip
 83e9b0b4ccd193be780a0e3e3b00d3af1d782f4fcc60f5a2a21d2f46a0cd69a7  vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/audio/GuideAudioPlayer.kt
 59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27  vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt

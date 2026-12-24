@@ -191,7 +191,7 @@ def main() -> int:
         digest,size=audit(raw)
         if SOURCE.is_file():
             source_sha=sha(SOURCE.read_bytes())
-            if source_sha != "4ff18a4f1f1ec6f5f57f2da01afab40e192de34f004d914bf7508a686e2b4549":
+            if source_sha != "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd":
                 raise ValueError("reference Restauration T1 source package changed")
         else:
             raise ValueError("verified Restauration T1 reference package is missing")

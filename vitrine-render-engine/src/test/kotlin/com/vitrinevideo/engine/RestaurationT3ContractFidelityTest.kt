@@ -48,10 +48,10 @@ class RestaurationT3ContractFidelityTest {
                 "left_to_right_mask_plus_soft_rise",
                 "split_reveal_with_price_settle",
                 "center_bloom_and_signature"
-            ) + List(5) { "sequential_identity_contact_lockup" },
+            ) + List(3) { "sequential_identity_contact_lockup" },
             plan.textOverlay!!.motionGroups.map { it.motionName }
         )
-        assertEquals(listOf(18.0, 14.0, 16.0) + List(5) { 12.0 }, plan.textOverlay!!.motionGroups.map { it.risePx })
+        assertEquals(listOf(18.0, 14.0, 16.0) + List(3) { 12.0 }, plan.textOverlay!!.motionGroups.map { it.risePx })
         assertEquals(18.0, plan.textOverlay!!.motionGroups[1].priceRisePx, 0.0001)
         assertEquals(0.66, plan.textOverlay!!.motionGroups[0].scrimTop, 0.0001)
         assertEquals(0.8, plan.textOverlay!!.motionGroups[3].scrimBottom, 0.0001)
@@ -108,7 +108,7 @@ class RestaurationT3ContractFidelityTest {
         assertEquals(0.5f, hookMid.progress, 0.0001f)
         assertEquals(8f, hookMid.riseOffsetPx, 0.0001f)
         val final = overlay.motionGroups.last()
-        val finalMid = TextMotionEvaluator.evaluate(final, 827, plan.width, plan.totalFrames)!!
+        val finalMid = TextMotionEvaluator.evaluate(final, 788, plan.width, plan.totalFrames)!!
         assertEquals(0.5f, finalMid.progress, 0.0001f)
         assertEquals(6f, finalMid.riseOffsetPx, 0.0001f)
         val finalEnd = TextMotionEvaluator.evaluate(final, 899, plan.width, plan.totalFrames)!!

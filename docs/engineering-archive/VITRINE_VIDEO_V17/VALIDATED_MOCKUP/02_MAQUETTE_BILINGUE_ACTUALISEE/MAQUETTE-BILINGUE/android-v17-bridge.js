@@ -594,12 +594,12 @@
       return true;
     }
     pendingRestart = false;
-    return exitToTemplates();
+    return exitToTemplates(false);
   }
 
-  // « Quitter » ou « Recommencer » : toutes les prises sont supprimées, la vidéo aussi ; les réponses restent écrites.
-  function exitToTemplates() {
-    const answers = state.answers;
+  // Prises et vidéo supprimées. « Quitter » garde les réponses écrites ; « Recommencer » les efface aussi.
+  function exitToTemplates(keepAnswers = true) {
+    const answers = keepAnswers ? state.answers : {};
     resetCreationState();
     state.answers = answers;
     persistState();
@@ -1774,7 +1774,7 @@
     resetSessionToBlank: screen => {
       const restarting = pendingRestart;
       pendingRestart = false;
-      if (restarting) return exitToTemplates();
+      if (restarting) return exitToTemplates(false);
       resetCreationState();
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },

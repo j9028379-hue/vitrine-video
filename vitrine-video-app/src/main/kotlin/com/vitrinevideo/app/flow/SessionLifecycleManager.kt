@@ -347,9 +347,10 @@ class SessionLifecycleManager(
     /**
      * "Quitter" on a scene review, confirmed by the merchant: every take of this journey is deleted, whatever the
      * scene. The answers already written stay in the form and the template list of the sector is the next screen.
+     * "Recommencer gratuitement" on the final preview also erases the answers: [keepResponses] is then false.
      */
-    fun quitTemplate() {
-        val keptResponses = responses.toMap()
+    fun quitTemplate(keepResponses: Boolean = true) {
+        val keptResponses = if (keepResponses) responses.toMap() else emptyMap()
         val currentTemplate = templateId
         startNewBlankSession(currentTemplate)
         responses.putAll(keptResponses)

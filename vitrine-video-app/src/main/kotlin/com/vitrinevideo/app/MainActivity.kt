@@ -3082,9 +3082,9 @@ class MainActivity : AppCompatActivity() {
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
-        // Only "Recommencer gratuitement" on the final preview reaches this point: the scenes and the video are
-        // deleted, the answers already written stay in the form, exactly like "Quitter".
-        sessionManager.quitTemplate()
+        // Only "Recommencer gratuitement" on the final preview reaches this point: the scenes, the
+        // video and the answers are deleted.
+        sessionManager.quitTemplate(keepResponses = false)
         discardPreviousVideo()
         hostOperationIds.clear()
         showOverlay(OverlayState.NONE)

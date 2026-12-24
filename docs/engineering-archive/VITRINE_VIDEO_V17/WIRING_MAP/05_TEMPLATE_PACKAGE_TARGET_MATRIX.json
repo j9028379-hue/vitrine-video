@@ -291,8 +291,8 @@
     },
     {
       "package_file": "RESTAURATION-T1-1.0.0.zip",
-      "sha256": "4ff18a4f1f1ec6f5f57f2da01afab40e192de34f004d914bf7508a686e2b4549",
-      "size_bytes": 486911,
+      "sha256": "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd",
+      "size_bytes": 486804,
       "package_id": "RESTAURATION-T1-1.0.0",
       "template_id": "RESTAURATION-T1",
       "compatible_template_ids": [],
@@ -334,8 +334,8 @@
     },
     {
       "package_file": "RESTAURATION-T2-1.0.0.zip",
-      "sha256": "d263ca878550f3d2436524bbb40d22ef9889af766fd1c400495c0d2501ceb873",
-      "size_bytes": 1945627,
+      "sha256": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2",
+      "size_bytes": 1945579,
       "package_id": "RESTAURATION-T2-1.0.0",
       "template_id": "RESTAURATION-T2",
       "compatible_template_ids": [],
@@ -377,8 +377,8 @@
     },
     {
       "package_file": "RESTAURATION-T3-1.0.0.zip",
-      "sha256": "54e68db4046e9cea5b706ed0b7d7f45d148e5a917d11722502ee70eac0bf8eb5",
-      "size_bytes": 469865,
+      "sha256": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50",
+      "size_bytes": 469735,
       "package_id": "RESTAURATION-T3-1.0.0",
       "template_id": "RESTAURATION-T3",
       "compatible_template_ids": [],

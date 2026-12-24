@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -707,7 +707,7 @@
       "from": [
         "s-result #result-restart"
       ],
-      "effect": "private video and four takes deleted; the answers stay in the form (like « Quitter »); native reset by startNewSessionFromUi",
+      "effect": "private video, four takes and answers deleted; native reset by startNewSessionFromUi",
       "destination": "models screen of the same sector: commerce, restauration, or beaute with the same specialty; sectors only when no sector is known",
       "credits": "unchanged",
       "not_concerned": "s-echec « Continuer gratuitement / Continue for free » keeps the current video",
@@ -1387,7 +1387,7 @@
     "authority": "founder decision 2026-12-23 (V4.4)",
     "scope": "every screen, including the native camera, the scene review and an interrupted render, after a full process death",
     "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one active creation",
-    "erasure": "#result-restart (final preview) deletes the video and the scenes; the answers stay",
+    "erasure": "#result-restart (final preview) deletes the video, the scenes and the answers",
     "not_resumed": "a take that was still being recorded when Android closed the app: the camera reopens on the same scene"
   },
   "bridge_contract": {
@@ -1766,6 +1766,21 @@
   },
   "founder_decisions": [
     {
+      "topic": "price_currency_picker",
+      "decision": "Every price field has a currency picker beside the amount: XOF (default), XAF, NGN, GHS, GNF, KES, RWF, UGX, TZS, ZAR, ZMW. The currency is part of the same answer ('2 500 NGN'), so no JSON key is added. The engine shows it once, after the amount, with the montage's font and movement; FCFA of Restauration T1 is only used for an amount written alone. Two price fields share one currency. Not run on a device.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
+      "topic": "restauration_t1_t2_t3_ending",
+      "decision": "Own montage, scene 4: no name and no product. Price, area, then WhatsApp from 26.1 s to 30 s. Same JSON structure. Not run on a device.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
+      "topic": "restart_erases_answers",
+      "decision": "Recommencer gratuitement on the final preview also erases the answers. Quitter on a scene review deletes the scenes and keeps the answers.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
       "topic": "every_ending_one_answer_at_a_time",
       "decision": "Own montage of the eleven templates, scene 4: one answer at a time, the contact closes. Fixed calls such as COMMANDER MAINTENANT stay with the contact. The name written twice in scene 4 of Restauration T1 is kept once. Texts now alone on screen are at least 44 px, the contact 66 px where it was smaller; Commerce T2 and Beauty T1 keep a 48 px contact. Applied in the packages by tools/sequence_endings.py. Not run on a device.",
       "authority": "founder decision 2026-12-23"
@@ -1878,7 +1893,7 @@
     },
     {
       "topic": "restart_only_deletes_on_final_preview",
-      "decision": "Only « Recommencer » of the final preview deletes (video and scenes, answers kept). Every other « Recommencer » opens the final preview and erases nothing."
+      "decision": "Only « Recommencer » of the final preview deletes (video, scenes and answers). Every other « Recommencer » opens the final preview and erases nothing."
     },
     {
       "topic": "restart_confirmation",
@@ -1983,7 +1998,7 @@
       "topic": "engine_step_map",
       "status": "DOCUMENTED_FROM_ENGINE_CODE_NOT_RUN_ON_DEVICE",
       "rule": "The simulator section 'Le moteur, étape par étape' shows data written by the shared Kotlin code on a computer: intake, rotation, montage plans, voice cleaning and music ducking. Positions 1 to 12 now follow the engine: RESTAURATION-T1, RESTAURATION-T3 and BEAUTE-T2 were missing from the published order since 1.17.0.",
-      "evidence": "PREUVE_MOTEURS/engine-map-1.18.0.json"
+      "evidence": "PREUVE_MOTEURS/engine-map-1.19.0.json"
     }
   ]
 }

@@ -131,6 +131,22 @@ class SingleCreationAndFullRestoreTest {
     }
 
     @Test
+    fun startOverFromTheFinalPreviewAlsoErasesTheAnswers() {
+        val dir = folder()
+        val manager = SessionLifecycleManager(dir).apply { initialize() }
+        manager.selectTemplate("RESTAURATION-T2")
+        manager.updateResponses(mapOf("nom" to "Chez Awa", "prix" to "2 500 NGN"))
+        val takes = (0..3).map { film(manager, it, "over").also { _ -> manager.acceptScene(it) } }
+
+        manager.quitTemplate(keepResponses = false)
+
+        assertTrue(takes.none { it.exists() })
+        val reopened = reopen(dir)
+        assertTrue(reopened.responses.isEmpty())
+        assertEquals("s-formats-resto", reopened.lastUiScreenId)
+    }
+
+    @Test
     fun startOverErasesEverythingDoneSoFar() {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }

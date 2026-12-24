@@ -26,7 +26,7 @@ class T3AndroidEvaluatorTraceTest {
             val contract = zip.getInputStream(entry).bufferedReader().use { JSONObject(it.readText()) }
             val plan = ContratCandidatParser.parse(contract)
             assertEquals(17, plan.transitions.size)
-            assertEquals(8, plan.textOverlay!!.motionGroups.size)
+            assertEquals(6, plan.textOverlay!!.motionGroups.size)
 
             for ((index, spec) in plan.transitions.withIndex()) {
                 assertTrue("Source parameters must remain available", spec.sourceParametersJson.isNotBlank())
@@ -126,7 +126,7 @@ class T3AndroidEvaluatorTraceTest {
             }
         }
         assertEquals(17, traceTransitions.length())
-        assertEquals(8, traceGroups.length())
+        assertEquals(6, traceGroups.length())
         val dir = File("build/outputs/render-validation").apply { mkdirs() }
         val report = JSONObject().apply {
             put("template_id", "RESTAURATION-T3")

@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45154680 octets, utilisable hors ligne.
-- SHA-256 : `9ca1a565b578b4c1edc870680a834c2d807941ec0e52222914b545dd7274c650`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45161243 octets, utilisable hors ligne.
+- SHA-256 : `f804013215cc3fc13e3afb359e275d96fc52f0bb391a749a04c7ae6585b70d2b`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
+- Pont unique, maquette et produit, SHA-256 : `1ab5071e8dc06e5c86da9f17e213ec06e38e1ef4db040bfd3ae4c7520218a860`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -142,7 +142,7 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 
 - « Voir en grand » et « Retour » sur les quatre scènes, maquette, produit et écran natif Android. Le bouton est posé sur la vidéo.
 - Position de « Quitter », « Refaire » et « Continuer » identique avant et après : 64 cas, 8 tailles, deux langues (320 contrôles sur 320).
-- « Recommencer » de la prévisualisation finale : vidéo et scènes supprimées, réponses gardées. Ailleurs : retour à la prévisualisation finale, rien d'effacé.
+- « Recommencer » de la prévisualisation finale : vidéo, scènes et réponses supprimées. Ailleurs : retour à la prévisualisation finale, rien d'effacé.
 - Confirmation : toujours une proposition, pas encore appliquée. Écran natif ni compilé avec Gradle ni affiché.
 
 ## Confirmation « Recommencer » : validée et appliquée
@@ -227,7 +227,7 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 
 ### Carte des moteurs (code du moteur inchangé)
 
-Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.18.0.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.19.0.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
 
 - **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
 - **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
@@ -288,3 +288,26 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 - **Limite** : Restauration T1, T2 et T3 ont cinq réponses en 9 secondes, soit environ 1,5 seconde pour chacune des quatre premières et 2,5 secondes pour le contact.
 - Moteur : `RenderScriptTextLayoutParser` lit plus de deux étapes par scène ; `MontageLook.scrimId` garde l'assombrissement sous chaque réponse de Restauration T1 ; `GoldenParityVerifier` accepte un champ écrit à deux moments.
 - `tools/sequence_endings.py` applique la règle aux paquets, `--check` la contrôle ; `EndingSequenceTest` la vérifie image par image avec le vrai lecteur de plans.
+
+## Contrat 1.19.0
+
+**Devise à côté du prix**, dans les 11 formulaires : XOF par défaut, XAF, NGN, GHS, GNF, KES, RWF, UGX, TZS, ZAR, ZMW.
+
+- `suite/devise.js` : la liste montre qu'elle continue (ligne coupée, fondu, « Fais défiler »). Prix habituel et prix en promotion gardent la même devise.
+- La devise part dans la même réponse (« 2 500 NGN »). Aucune clé ajoutée, aucun JSON modifié pour elle.
+- Moteur : `PriceCurrency` reconnaît la devise. Elle garde la police et le mouvement du montage. Le « FCFA » de Restauration T1 ne sert plus que pour un montant écrit seul.
+- `PriceCurrencyTest` : 11 devises, tous les couples modèle et montage livrés, une seule devise affichée, jamais doublée.
+- Une devise tapée à la main règle le sélecteur. « FCFA » ou « F » tapé après le montant est remplacé par le code choisi, XOF ou XAF. Un prix sans chiffre ne reçoit pas de devise.
+
+**Fins de Restauration T1, T2 et T3** (remplace le tableau 1.18.0) : ni nom ni produit.
+
+| Modèle | Prix | Quartier | WhatsApp |
+|---|---|---|---|
+| Restauration T1 | 634 à 708 | 708 à 782 | 782 à 900 |
+| Restauration T2, T3 | 630 à 706 | 706 à 782 | 782 à 900 |
+
+- **Limite** : dans son propre montage, Restauration T1 n'écrit plus le nom qu'au début, en 12 px pendant 2 secondes. Il est presque illisible.
+
+**« Recommencer gratuitement »** à l'aperçu final efface aussi les réponses. « Quitter » supprime les scènes et garde les réponses.
+
+- Preuves sur ordinateur : moteur 157 OK, 1 test SQLite non exécutable ici ; application 104 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**

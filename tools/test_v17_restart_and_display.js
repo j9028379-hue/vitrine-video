@@ -52,9 +52,9 @@ for (const native of [true, false]) for (const [state, target] of sectors) for (
   const r = run(page, state, send(type, detail), native);
   const label = `${type} ${state.sector} native=${native}`;
   if (type === 'vitrine:result-action') {
-    // Aperçu final : vidéo et scènes supprimées, réponses gardées, modèles du même secteur.
+    // Aperçu final : vidéo, scènes et réponses supprimées, modèles du même secteur.
     assert.strictEqual(r.url, ORIGIN + target, label);
-    assert.deepStrictEqual(r.state.answers, DRAFT.answers, label);
+    assert.deepStrictEqual(r.state.answers, {}, label);
     assert.strictEqual(r.state.creationId, null, label);
     assert.strictEqual(r.result, null, label);
     assert.strictEqual(r.typed, null, label);

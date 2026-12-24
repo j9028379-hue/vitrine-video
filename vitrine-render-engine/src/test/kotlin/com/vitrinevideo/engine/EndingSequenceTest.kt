@@ -18,9 +18,9 @@ class EndingSequenceTest {
         "COMMERCE-T2" to listOf("nom", "quartier", "whatsapp"),
         "COMMERCE-T3" to listOf("prix", "nom", "quartier", "whatsapp"),
         "COMMERCE-T4" to listOf("commerce", "localisation", "whatsapp"),
-        "RESTAURATION-T1" to listOf("nom", "quartier", "produit", "prix", "whatsapp"),
-        "RESTAURATION-T2" to listOf("nom", "produit", "prix", "quartier", "whatsapp"),
-        "RESTAURATION-T3" to listOf("nom", "produit", "prix", "quartier", "whatsapp"),
+        "RESTAURATION-T1" to listOf("prix", "quartier", "whatsapp"),
+        "RESTAURATION-T2" to listOf("prix", "quartier", "whatsapp"),
+        "RESTAURATION-T3" to listOf("prix", "quartier", "whatsapp"),
         "RESTAURATION-T5" to listOf("nom", "quartier", "whatsapp")
     )
 

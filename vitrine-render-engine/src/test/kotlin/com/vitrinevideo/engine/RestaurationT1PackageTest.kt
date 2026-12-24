@@ -82,7 +82,7 @@ class RestaurationT1PackageTest {
         assertEquals("2\u00a0500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
         assertEquals("2500",values["prix"])
         values["prix"]="2 500 FCFA"
-        assertEquals("2 500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
+        assertEquals("2\u00a0500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
         values["prix"]="Prix sur demande"
         assertEquals("Prix sur demande FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
     }

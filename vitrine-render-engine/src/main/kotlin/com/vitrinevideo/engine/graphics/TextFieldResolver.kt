@@ -79,9 +79,12 @@ object TextFieldResolver {
         var value = raw?.trim().orEmpty()
         if (key == "prix" && window.groupNumericPrice && value.isNotEmpty()) {
             val groupedInteger = Regex("^[0-9]+$|^[0-9]{1,3}(?:[ \u00A0,.'’][0-9]{3})+$")
-            if (groupedInteger.matches(value)) {
-                val digits = value.replace(Regex("[ \u00A0,.'’]"), "")
-                value = digits.reversed().chunked(3).joinToString("\u00A0").reversed()
+            val currency = PriceCurrency.atEnd(value)
+            val amount = value.removeSuffix(currency.orEmpty()).trimEnd(' ', '\u00A0')
+            if (groupedInteger.matches(amount)) {
+                val digits = amount.replace(Regex("[ \u00A0,.'’]"), "")
+                value = digits.reversed().chunked(3).joinToString("\u00A0").reversed() +
+                    currency?.let { " $it" }.orEmpty()
             }
         }
         val prefix = window.pricePrefixWhenAbsent
@@ -92,7 +95,7 @@ object TextFieldResolver {
         }
         val currency = window.appendCurrencyWhenAbsent
         if (key == "prix" && currency != null && value.isNotEmpty() &&
-            !value.contains(currency, ignoreCase = true)
+            !value.contains(currency, ignoreCase = true) && !PriceCurrency.isWritten(value)
         ) {
             value = "$value $currency"
         }

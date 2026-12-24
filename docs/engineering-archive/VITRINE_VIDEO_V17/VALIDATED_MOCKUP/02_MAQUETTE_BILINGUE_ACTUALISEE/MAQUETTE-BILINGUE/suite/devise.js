@@ -1,0 +1,59 @@
+/* Devise du prix. Le champ garde seulement le montant ; `input.value` rend le montant avec sa devise.
+   Ainsi le pont Android, la reprise et la vidéo reçoivent un seul texte, dans la même réponse qu'avant. */
+(()=>{'use strict';
+const LIST=[
+ ['XOF','Bénin, Togo, Sénégal, Côte d’Ivoire…','Benin, Togo, Senegal, Ivory Coast…'],
+ ['XAF','Cameroun, Gabon, Congo, Tchad…','Cameroon, Gabon, Congo, Chad…'],
+ ['NGN','Nigeria','Nigeria'],['GHS','Ghana','Ghana'],['GNF','Guinée','Guinea'],['KES','Kenya','Kenya'],
+ ['RWF','Rwanda','Rwanda'],['UGX','Ouganda','Uganda'],['TZS','Tanzanie','Tanzania'],
+ ['ZAR','Afrique du Sud','South Africa'],['ZMW','Zambie','Zambia']
+];
+const CODES=LIST.map(x=>x[0]),FRANC=['XOF','XAF'];
+const AFTER=new RegExp('(\\d)(\\s*)(F\\s?CFA|CFA|F|'+CODES.join('|')+')(?![A-Za-zÀ-ÿ])','i');
+/* Devise déjà écrite après un nombre : un des codes, 'CFA' pour F, CFA et FCFA, ou rien. */
+function written(text){const m=AFTER.exec(text);return m?(CODES.includes(m[3].toUpperCase())?m[3].toUpperCase():'CFA'):null}
+const bare=text=>text.replace(new RegExp(AFTER.source,'gi'),'$1').trim();
+/* Le prix est le plus grand nombre : « 5 000 les 2 » devient « 5 000 XOF les 2 ». */
+function insert(text,code){
+ let end=-1,best=-1;for(const m of text.matchAll(/\d(?:[\d\s.,]*\d)?/g)){const n=Number(m[0].replace(/\D/g,''));if(n>=best){best=n;end=m.index+m[0].length}}
+ return text.slice(0,end)+' '+code+text.slice(end);
+}
+function compose(text,code){
+ const value=String(text||'').trim();if(!/\d/.test(value))return value;
+ const found=written(value);
+ if(found&&found!=='CFA')return value;
+ return insert(bare(value),code);
+}
+function attach(input,{en=false,onChange=()=>{}}={}){
+ const raw=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),t=(fr,eng)=>en?eng:fr,id=input.id+'-devise';
+ let code='XOF';
+ const row=document.createElement('div');row.className='price-row';input.replaceWith(row);
+ const button=document.createElement('button');button.type='button';button.className='currency';button.id=id;
+ button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',id+'-liste');
+ button.innerHTML='<span></span><svg viewBox="0 0 16 24" aria-hidden="true"><path d="m3 9 5-5 5 5M3 15l5 5 5-5"/></svg>';
+ const panel=document.createElement('div');panel.className='currency-panel';panel.hidden=true;
+ panel.innerHTML=`<div class="currency-list" id="${id}-liste" role="listbox" tabindex="0" aria-label="${t('Choisis ta devise','Choose your currency')}">${LIST.map(([c,fr,eng])=>`<div role="option" id="${id}-${c}" data-code="${c}"><b>${c}</b><span>${t(fr,eng)}</span></div>`).join('')}</div><div class="currency-more" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 5v13m0 0 6-6m-6 6-6-6"/></svg>${t('Fais défiler','Scroll')}</span></div>`;
+ row.append(input,button);row.after(panel);
+ const list=panel.firstChild,more=panel.lastChild;let active=0;
+ const cue=()=>{more.classList.toggle('is-end',list.scrollTop+list.clientHeight>=list.scrollHeight-6)};
+ const mark=i=>{active=Math.max(0,Math.min(LIST.length-1,i));list.setAttribute('aria-activedescendant',`${id}-${CODES[active]}`);[...list.children].forEach((o,n)=>o.classList.toggle('is-active',n===active));const o=list.children[active];if(o.offsetTop<list.scrollTop)list.scrollTop=o.offsetTop;else if(o.offsetTop+o.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=o.offsetTop+o.offsetHeight-list.clientHeight;cue()};
+ const show=()=>{button.firstChild.textContent=code;button.setAttribute('aria-label',t('Devise : ','Currency: ')+code);[...list.children].forEach(o=>o.setAttribute('aria-selected',String(o.dataset.code===code)))};
+ const open=on=>{panel.hidden=!on;button.setAttribute('aria-expanded',String(on));if(on){mark(CODES.indexOf(code));list.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})}};
+ function set(next,silent){
+  if(!CODES.includes(next))return;code=next;const text=raw.get.call(input),found=written(text);
+  if(found)raw.set.call(input,bare(text));
+  show();if(!silent){onChange(code);input.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ /* Un code tapé dans le champ, ou une réponse reprise, règle le sélecteur. */
+ const absorb=()=>{const found=written(raw.get.call(input));if(!found)return;set(found!=='CFA'?found:FRANC.includes(code)?code:'XOF')};
+ Object.defineProperty(input,'value',{configurable:true,get(){return compose(raw.get.call(input),code)},set(v){raw.set.call(input,v);const found=written(String(v||''));if(found){code=found!=='CFA'?found:FRANC.includes(code)?code:'XOF';raw.set.call(input,bare(String(v)))}show()}});
+ input.placeholder=bare(input.placeholder);input.addEventListener('change',absorb);
+ button.addEventListener('click',()=>open(panel.hidden));
+ list.addEventListener('scroll',cue,{passive:true});
+ list.addEventListener('click',e=>{const o=e.target.closest('[data-code]');if(o){set(o.dataset.code);open(false);button.focus({preventScroll:true})}});
+ list.addEventListener('keydown',e=>{const step={ArrowDown:1,ArrowUp:-1,Home:-99,End:99}[e.key];if(step){e.preventDefault();mark(active+step)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();set(CODES[active]);open(false);button.focus()}else if(e.key==='Escape'){open(false);button.focus()}});
+ document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))open(false)});
+ show();return{set:c=>set(c,true)};
+}
+window.vitrineDevise={codes:CODES,compose,written,attach};
+})();

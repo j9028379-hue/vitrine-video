@@ -31,28 +31,23 @@ ENDINGS = {
         "B4_BUSINESS": ("B4_BUSINESS", 724, 797, 744, {}),
         "B4_CONTACT": ("B4_CONTACT", 797, 887, 817, {}),
     }),
-    "RESTAURATION-T1-1.0.0.zip": (PLAN.format("restauration/restauration-t1"), ("T1_G05_NAME",), {
-        "T1_G04_NOM": ("G04_LOCATION", 634, 682, 644, {}),
-        "T1_G04_QUARTIER": ("G04_LOCATION_QUARTIER", 682, 728, 692, {"taille_px": ALONE_SIZE, "taille_min_px": 24}),
-        "T1_G05_PRODUCT": ("G05_CTA_PRODUIT", 728, 780, 738, {}),
-        "T1_G05_PRICE": ("G05_CTA_PRIX", 780, 824, 790, {"taille_px": 58, "taille_min_px": 26}),
-        "T1_G05_FIXED_CTA": ("G05_CTA", 824, 900, 836, {}),
-        "T1_G05_PHONE": ("G05_CTA", 824, 900, 836, {"taille_min_px": 34}),
+    # Founder decision, 2026-12-23: no name and no product at the end of Restauration T1, T2 and T3.
+    "RESTAURATION-T1-1.0.0.zip": (PLAN.format("restauration/restauration-t1"), ("T1_G05_NAME", "T1_G04_NOM", "T1_G05_PRODUCT"), {
+        "T1_G05_PRICE": ("G05_CTA_PRIX", 634, 708, 646, {"taille_px": 58, "taille_min_px": 26}),
+        "T1_G04_QUARTIER": ("G04_LOCATION_QUARTIER", 708, 782, 720, {"taille_px": ALONE_SIZE, "taille_min_px": 24}),
+        "T1_G05_FIXED_CTA": ("G05_CTA", 782, 900, 796, {}),
+        "T1_G05_PHONE": ("G05_CTA", 782, 900, 796, {"taille_min_px": 34}),
     }),
-    "RESTAURATION-T2-1.0.0.zip": (PLAN.format("restauration/restauration-t2"), (), {
-        "T2_G04_FINAL_nom": ("", 630, 676, 640, {}),
-        "T2_G04_FINAL_produit": ("", 676, 730, 686, {}),
-        "T2_G04_FINAL_prix": ("", 730, 776, 740, {}),
-        "T2_G04_FINAL_quartier": ("", 776, 822, 786, {}),
-        "T2_G04_FINAL_whatsapp": ("", 822, 900, 834, {}),
+    "RESTAURATION-T2-1.0.0.zip": (PLAN.format("restauration/restauration-t2"), ("T2_G04_FINAL_nom", "T2_G04_FINAL_produit"), {
+        "T2_G04_FINAL_prix": ("", 630, 706, 642, {}),
+        "T2_G04_FINAL_quartier": ("", 706, 782, 718, {}),
+        "T2_G04_FINAL_whatsapp": ("", 782, 900, 796, {}),
     }),
-    "RESTAURATION-T3-1.0.0.zip": (PLAN.format("restauration/restauration-t3"), (), {
-        "T3_S4_nom": ("T3_G04_FINAL_NOM", 630, 676, 640, {"taille_px": ALONE_SIZE}),
-        "T3_S4_produit": ("T3_G04_FINAL_PRODUIT", 676, 730, 686, {}),
-        "T3_S4_prix": ("T3_G04_FINAL_PRIX", 730, 776, 740, {}),
-        "T3_S4_quartier": ("T3_G04_FINAL_QUARTIER", 776, 822, 786, {"taille_px": ALONE_SIZE}),
-        "T3_S4_cta": ("T3_G04_FINAL", 822, 900, 834, {}),
-        "T3_S4_whatsapp": ("T3_G04_FINAL", 822, 900, 834, {}),
+    "RESTAURATION-T3-1.0.0.zip": (PLAN.format("restauration/restauration-t3"), ("T3_S4_nom", "T3_S4_produit"), {
+        "T3_S4_prix": ("T3_G04_FINAL_PRIX", 630, 706, 642, {}),
+        "T3_S4_quartier": ("T3_G04_FINAL_QUARTIER", 706, 782, 718, {"taille_px": ALONE_SIZE}),
+        "T3_S4_cta": ("T3_G04_FINAL", 782, 900, 796, {}),
+        "T3_S4_whatsapp": ("T3_G04_FINAL", 782, 900, 796, {}),
     }),
     # Shown to merchants as "Restauration T4".
     "RESTAURATION-T5-1.0.0.zip": (PLAN.format("restauration/restauration-t5"), (), {
@@ -119,6 +114,7 @@ def dump(value, like: bytes) -> bytes:
 
 
 def sequence(plan: dict, removed: tuple, ending: dict) -> dict:
+    left = {x.get("motion_group_id") for x in plan["calques"] if x["id"] in removed}
     plan["calques"] = [x for x in plan["calques"] if x["id"] not in removed]
     motion = plan.get("text_motion_source", {})
     scrims = motion.get("legibility", {}).get("scrims", {})
@@ -158,6 +154,9 @@ def sequence(plan: dict, removed: tuple, ending: dict) -> dict:
     if moved:
         motion["graphics"] = [g for g in motion["graphics"] if g["id"] not in old_ids | set(moved)] + sorted(moved.values(), key=lambda g: g["start_f"])
         for gone in old_ids - set(moved):
+            scrims.pop(gone, None)
+        for gone in left - {x.get("motion_group_id") for x in plan["calques"]}:
+            motion["graphics"] = [g for g in motion["graphics"] if g["id"] != gone]
             scrims.pop(gone, None)
     return plan
 
