@@ -71,7 +71,14 @@ De l'écran jusqu'à la vidéo privée, rien ne dépend du serveur.
 
 ## 4. Les 11 modèles
 
-Chaque modèle fait 30 secondes et 4 scènes. Il a 12 positions de montage : le sien aux positions 1 et 12, puis les 10 autres.
+Chaque modèle fait 30 secondes et 4 scènes. Il a 12 montages, dans cet ordre :
+
+- position 1 : le sien ;
+- positions 2 à 10 : neuf montages empruntés aux autres modèles ;
+- positions 11 et 12 : deux variantes internes, avec ses propres textes ;
+- puis il revient à la position 1.
+
+Il emprunte neuf montages et non dix, car Beauté T1 et Commerce T2 ont le même montage : la rotation ne le montre pas deux fois.
 
 | Modèle | Réponses demandées | Règle particulière |
 |---|---|---|
@@ -92,7 +99,7 @@ Les trois modèles Beauté servent aux trois métiers : coiffeur, coiffeuse, est
 **JSON croisés**
 
 - Un modèle qui emprunte un montage prend sa structure, sa police, ses couleurs et ses transitions. **Jamais ses textes ni ses exemples.**
-- Les 110 croisements sont contrôlés : toutes les réponses apparaissent, sauf la prestation de Beauté T1.
+- Les 110 croisements possibles entre modèles sont contrôlés : toutes les réponses apparaissent, sauf la prestation de Beauté T1.
 - Fin de vidéo : une réponse à la fois, le contact en dernier.
 - Musique : 30 titres, sans répétition avant la fin de la liste. Un montage raté ne fait avancer ni le montage ni la musique.
 - « Recommencer » n'efface pas cette mémoire de rotation.
