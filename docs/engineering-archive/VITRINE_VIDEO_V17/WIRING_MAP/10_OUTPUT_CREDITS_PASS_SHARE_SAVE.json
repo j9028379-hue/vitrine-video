@@ -45,7 +45,7 @@
     "share_unknown"
   ],
   "double_debit_rule": "Save et Share d’un même videoId partagent l’unlock; le ledger est idempotent par videoId/operationId.",
-  "actual_source_discrepancy": "The current native source contradicts Phase 1: network gating and eager acceptOutput. Phase 1 target above is authoritative for future approved integration, not an as-built claim.",
+  "actual_source_discrepancy": "The current native source still contradicts Phase 1 on network gating. Eager acceptOutput was replaced in V4.5 by beginOutput, then finishOperation after success (not built). Phase 1 target above is authoritative for future approved integration, not an as-built claim.",
   "source_documents": [
     {
       "evidence_id": "EV003",
@@ -116,9 +116,9 @@
       "report hand-off only, not downstream delivery"
     ],
     "key_defects": [
-      "MainActivity calls acceptOutput(operationId, videoId) before local output completes.",
+      "V4.5: MainActivity calls beginOutput before the output and finishOperation(true) only after a verified copy or a chosen share app.",
       "Both Save and Share then enforce hasValidatedNetwork(), violating founder Phase 1.",
-      "acceptOutput marks completed; finishOperation(false) cannot roll back an already-completed operation, so later failures/cancel can leave a debit."
+      "V4.5: a failure or a cancelled share calls finishOperation(false) and releases the reservation without debit."
     ],
     "proven_source_behaviour": "MediaStore/SAF byte verification and Content URI/ACTION_SEND chooser are statically present; chooser callback identifies chosen app only. Device execution unverified."
   },

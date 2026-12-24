@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44304640 octets, utilisable hors ligne.
-- SHA-256 : `a175203390d17975a4ca3f022f0f582cf8716c17168af5cbba7e2939be5d5ae2`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44308539 octets, utilisable hors ligne.
+- SHA-256 : `dbf2d193b4d474e64e7506cc32cc7dae4f1e888d2dce81c4f578382dce942dd4`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `9535b84c6b8b27a725684452a3542cc0eed837d68aaa30d352caee78589c6a4e`
+- Pont unique, maquette et produit, SHA-256 : `9ca8f1771069b5e736cccf1835c4164b723c5b43e09c7268242b233332febaac`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -43,9 +43,11 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Champs obligatoires | Maquette, page du produit et 11 paquets ZIP. Huit ZIP corrigés avec leurs empreintes ; `tools/enforce_required_questions.py --check` le vérifie. |
 | Commerce T1 à T4 | 6, 6, 6 et 7 questions. Plans `COMMERCE-T1` à `COMMERCE-T4`. |
 | « Recommencer » | Aperçu final : tout est effacé, puis modèles du même secteur. Abonnement, fin de Pass et offres : mêmes modèles, rien n'est effacé. |
-| Choix du modèle | Aucune fenêtre de confirmation. Même modèle : la création continue. Autre modèle : les réponses restent écrites, quatre nouvelles scènes. Une seule création, aucun stockage par modèle. |
+| Choix du modèle | Aucune fenêtre de confirmation. Avant la première scène, les réponses restent écrites. Une scène filmée n'est jamais remplacée : si la vidéo attend, l'aperçu final se rouvre. |
 | Reprise | Tous les écrans, caméra comprise, après fermeture complète. |
-| Retour pendant les scènes | Aucun bouton ; Retour Android bloqué. Seul « Refaire » relance la scène regardée. |
+| Retour pendant les scènes | Caméra 1 seulement : la prise est supprimée et on sort. Ensuite, aucun retour ; « Refaire » rouvre directement la caméra de la scène regardée. |
+| Nettoyage du parcours | Après une copie vérifiée ou au retour du partage, jamais à l'ouverture du menu. Android indique l'application choisie, pas l'envoi réel. |
+| Stockage | Prises, montage et vidéo dans l'espace privé de l'application. Copie vers la galerie seulement avec « Enregistrer ». |
 | Point « Fin d'abonnement » | Test temporaire, visible avec un Pass simulé actif. |
 | Pont, régression corrigée | Depuis la fusion des ponts (`16092aa`), toucher un modèle provoquait une erreur dans le produit et n'ouvrait rien. Corrigé et couvert par un test. |
 | Fin d'un Pass payé | `renouvellement/` copié dans le produit. Jamais ouvert après les trois vidéos gratuites. |

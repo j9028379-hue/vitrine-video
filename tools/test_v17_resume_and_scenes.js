@@ -56,13 +56,14 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     }
   }
 
-  // 2. Une seule création : autre modèle = réponses gardées, scènes neuves, aucun stockage par modèle.
+  // 2. Une seule création : avant la première scène, un autre modèle garde les réponses.
   const start = {
     'vitrine-lot17-state': { language: 'fr', sector: 'commerce', format: 't1', scene: 2, creationId: ID, answers: { nom: 'Chez Awa' } },
     'vitrine-lot17-native-template-v1': 'COMMERCE-T1', 'vitrine-preview-answers-t1': { 'q-nom': 'Chez Awa' },
     'vitrine-lot17-capture-refs-v1': { version: 1, captures: CAPTURES }
   };
-  let w = open('formats/index.html?secteur=commerce', start);
+  const noScene = { ...start, 'vitrine-lot17-capture-refs-v1': { version: 1, captures: [] } };
+  let w = open('formats/index.html?secteur=commerce', noScene);
   formats(w, 't2');
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Chez Awa');
   assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, null);
@@ -115,8 +116,35 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   send(w, 'vitrine:review-action', { action: 'back' });
   assert.strictEqual(w.__went.length, 0);
   send(w, 'vitrine:review-action', { action: 'retake', scene: 2 });
-  assert.ok(/scenes\/guide\.html.*scene=2/.test(w.__went.pop()));
+  assert.strictEqual(w.__went.length, 0);
   assert.deepStrictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.map(c => c.scene), [1, 3, 4]);
+  w.close();
+  // « Refaire » demande tout de suite la caméra de la même scène.
+  const cams = [];
+  w = open('previsualisation/vue.html?scene=1&format=t1', start, { handleHostRequest: raw => cams.push(JSON.parse(raw)) });
+  send(w, 'vitrine:review-action', { action: 'retake', scene: 1 });
+  assert.ok(cams.some(r => /camera/.test(JSON.stringify(r)) && JSON.stringify(r).includes('"scene":1')), JSON.stringify(cams));
+  assert.strictEqual(w.__went.length, 0);
+  // Retour depuis la caméra 1 : la prise est supprimée et on sort des scènes.
+  w.VitrineNativeCallback.exitSceneJourney();
+  assert.ok(w.__went.pop().includes('avant-tournage/guide-intro.html'));
+  assert.ok(!json(w, 'vitrine-lot17-capture-refs-v1').captures.some(c => c.scene === 1));
+  w.close();
+
+  // 5 bis. Le parcours est nettoyé seulement après une sauvegarde ou un partage confirmés.
+  for (const [status, cleaned] of [['share_opening', false], ['share_unknown', false], ['failed', false], ['saved', true], ['share_selected', true]]) {
+    w = open('resultat/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
+    w.VitrineNativeCallback.onOutputResult(JSON.stringify({ status, creationId: OTHER }));
+    const refs = json(w, 'vitrine-lot17-capture-refs-v1');
+    assert.strictEqual(!refs || !refs.captures.length, cleaned, status);
+    assert.ok(json(w, 'vitrine-lot17-result').videoId, status);
+    w.close();
+  }
+  // Avant l'export, toucher un modèle rouvre l'aperçu final sans rien remplacer.
+  w = open('formats/index.html?secteur=commerce', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
+  formats(w, 't4');
+  assert.ok((w.__went.pop() || '').includes('resultat/index.html'));
+  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 4);
   w.close();
   // Ailleurs, le Retour revient normalement.
   for (const [page, target] of [['suite/index.html?ecran=questions&format=t1', 'index.html'], ['formats/index.html?secteur=commerce', 'presentations/index.html'], ['pass/index.html', 'pays/index.html']]) {

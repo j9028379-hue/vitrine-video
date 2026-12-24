@@ -44,14 +44,14 @@
       "status": "A_CORRIGER",
       "area": "Android Back, one handler",
       "source": "founder directive fixed rule + resultat/index.html",
-      "required_change": "WRITTEN, not built: outside the scenes, system Back and the mockup Back button call handleBack(). In CameraX, scene review and render, Back is consumed without effect and no Back button exists. REMAINING: android:enableOnBackInvokedCallback=\"true\" and device proof.",
+      "required_change": "WRITTEN, not built: outside the scenes, system Back and the mockup Back button call handleBack(). Camera 1 has a Back button: it deletes the take and leaves the scenes. In the other cameras, scene review and render, Back is consumed without effect. REMAINING: android:enableOnBackInvokedCallback=\"true\" and device proof.",
       "acceptance": [
         "RETURN_TO_SECTOR deterministic",
         "no deletion",
         "state restored on return",
         "same destination for system Back and mockup Back on every screen",
         "predictive Back gesture on Android 15: same destination as the mockup Back button",
-        "Back has no effect during the scene journey"
+        "during the scenes, Back works only from Camera 1"
       ],
       "proof": "device back/gesture test with state assertions"
     },
@@ -120,7 +120,7 @@
       "status": "A_CORRIGER",
       "area": "Save Phase 1",
       "source": "resultat/index.html + MainActivity output path",
-      "required_change": "Write exact MP4 locally through MediaStore/SAF, read back size/readability, then commit success; no network gate or upload.",
+      "required_change": "Write exact MP4 locally through MediaStore/SAF, read back size/readability, then commit success; no network gate or upload. WRITTEN, not built: reserve first, debit and clean the journey only after the verified copy; an empty or partial destination is deleted. REMAINING: remove the network gate.",
       "acceptance": [
         "durable file exists before success",
         "failure cleans pending row/rolls back",
@@ -135,7 +135,7 @@
       "status": "A_CORRIGER",
       "area": "Share Phase 1",
       "source": "resultat/index.html + Android Sharesheet",
-      "required_change": "Share local Content URI with ClipData and read permission; report OS handoff only, not downstream delivery.",
+      "required_change": "Share local Content URI with ClipData and read permission; report OS handoff only, not downstream delivery. WRITTEN, not built: reserve first, debit when an app is chosen, clean the journey on return; closing the menu keeps everything. REMAINING: remove the network gate.",
       "acceptance": [
         "URI readable by chooser",
         "cancel/failure rollback",

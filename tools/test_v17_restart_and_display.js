@@ -12,6 +12,7 @@ const ORIGIN = 'https://appassets.vitrinevideo.local/mockup/v17/';
 const DRAFT = { language: 'fr', format: 't1', scene: 4, creationId: '11111111-2222-4333-8444-555555555555', answers: { nom: 'Chez Awa' } };
 const RESULT = { videoId: 'video-test-0001', videoUrl: ORIGIN + 'scenes/x.mp4', creationId: '11111111-2222-4333-8444-555555555555' };
 
+let withScenes = true;
 function run(page, state, act, native) {
   const calls = [];
   // jsdom ne navigue pas : on observe l'adresse demandée par le pont.
@@ -24,7 +25,7 @@ function run(page, state, act, native) {
   w.sessionStorage.setItem('vitrine-lot17-result', JSON.stringify(RESULT));
   w.sessionStorage.setItem('vitrine-preview-answers-t1', JSON.stringify({ 'q-nom': 'Chez Awa' }));
   w.sessionStorage.setItem('vitrine-lot17-native-template-v1', 'COMMERCE-T1');
-  w.sessionStorage.setItem('vitrine-lot17-capture-refs-v1', JSON.stringify({ version: 1, captures: [1, 2, 3, 4].map(scene => ({ scene, creationId: DRAFT.creationId, videoId: 'prise-' + scene, videoUri: ORIGIN + scene + '.mp4' })) }));
+  if (withScenes) w.sessionStorage.setItem('vitrine-lot17-capture-refs-v1', JSON.stringify({ version: 1, captures: [1, 2, 3, 4].map(scene => ({ scene, creationId: DRAFT.creationId, videoId: 'prise-' + scene, videoUri: ORIGIN + scene + '.mp4' })) }));
   dom.virtualConsole.removeAllListeners('jsdomError');
   dom.virtualConsole.on('jsdomError', e => { throw e.detail || e; });
   if (native) w.VitrineAndroid = { startNewSessionFromUi() { calls.push('reset'); w.VitrineNativeCallback.resetSessionToBlank('s-intro'); }, onTemplateSelected(id) { calls.push(id); } };
@@ -69,7 +70,8 @@ for (const native of [true, false]) for (const [state, target] of sectors) for (
   }
   n++;
 }
-// Choix du modèle : la suite s'ouvre toujours, sans fenêtre.
+// Choix du modèle, sans scène filmée : la suite s'ouvre toujours, sans fenêtre.
+withScenes = false;
 let m = 0;
 const pick = (page, state, type, detail, native, target, id) => {
   const r = run(page, state, send(type, detail), native), same = id === 'COMMERCE-T1';
@@ -77,7 +79,7 @@ const pick = (page, state, type, detail, native, target, id) => {
   assert.strictEqual(r.dialog, false, id);
   assert.deepStrictEqual(r.calls, native && !same ? [id] : [], id);
   assert.deepStrictEqual(r.state.answers, DRAFT.answers, id);
-  assert.strictEqual(r.refs, same ? 4 : 0, id);
+  assert.strictEqual(r.refs, 0, id);
   m++;
 };
 for (const native of [true, false]) {
@@ -86,6 +88,7 @@ for (const native of [true, false]) {
   for (const s of ['coiffeur', 'coiffeuse', 'estheticienne']) for (const f of ['b1', 'b2', 'b4']) pick('parcours/index.html?ecran=formats-beaute', { sector: 'beaute', specialty: s }, 'vitrine:parcours-action', { screen: 'formats-beaute', action: 'select', choice: f, specialty: s }, native, `index.html?lang=fr&format=${f}&specialite=${s}`, `BEAUTE-${s.toUpperCase()}-T${f[1]}`);
 }
 assert.ok(!bridge.includes('vitrine-template-confirm'));
+withScenes = true;
 // Retour depuis le résultat : secteurs, tout est gardé.
 let r = run('resultat/index.html', sectors[0][0], w => assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED'), true);
 assert.strictEqual(r.url, ORIGIN + 'parcours/index.html?lang=fr&ecran=secteurs');

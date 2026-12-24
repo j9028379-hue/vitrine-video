@@ -31,21 +31,40 @@ class LatestPrivateVideoStoreTest {
     }
 
     @Test
-    fun upgradeKeepsLegacyExternalPrivateVideoInPlaceAndMakesItRecoverable() {
-        val files = Files.createTempDirectory("vitrine-upgrade").toFile()
-        val legacy = files.resolve("external/vitrine_exports").apply { mkdirs() }
-        val oldVideo = legacy.resolve("legacy-session-0001/Film.mp4").apply {
-            parentFile!!.mkdirs()
-            writeBytes(byteArrayOf(4, 3, 2, 1))
-        }
-        val store = LatestPrivateVideoStore(files, legacy)
-        val latest = store.latest()
-        assertNotNull(latest)
-        assertEquals(oldVideo.canonicalFile, latest!!.file.canonicalFile)
-        assertEquals("LEGACY-UNKNOWN", latest.templateId)
-        assertTrue(oldVideo.exists())
-        assertEquals(4L, oldVideo.length())
-        assertEquals(oldVideo.canonicalFile, LatestPrivateVideoStore(files, legacy).latest()!!.file.canonicalFile)
+    fun startOverRemovesTheVideoAndItNeverComesBack() {
+        val files = Files.createTempDirectory("vitrine-discard").toFile()
+        fun film(id: String) = files.resolve("vitrine_exports/$id/Film.mp4").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(1, 2)) }
+        val older = film("session-00000001")
+        val current = film("session-00000002")
+        val store = LatestPrivateVideoStore(files)
+        store.record(current, "session-00000002", "COMMERCE-T1")
+
+        store.discardLatest(current, deleteNow = true)
+        assertFalse(current.exists())
+        assertNull("An older video must not reappear", LatestPrivateVideoStore(files).latest())
+        LatestPrivateVideoStore(files).purgeDiscarded()
+        assertFalse(older.exists())
+
+        val next = film("session-00000003").apply { setLastModified(System.currentTimeMillis() + 5_000L) }
+        assertEquals(next.canonicalFile, LatestPrivateVideoStore(files).latest()!!.file)
+    }
+
+    @Test
+    fun aSharedVideoStaysReadableUntilTheNextStart() {
+        val files = Files.createTempDirectory("vitrine-shared").toFile()
+        val shared = files.resolve("vitrine_exports/session-00000001/Film.mp4").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(1, 2)) }
+        val work = shared.resolveSibling("work.tmp").apply { writeText("x") }
+        val store = LatestPrivateVideoStore(files)
+        store.record(shared, "session-00000001", "COMMERCE-T1")
+        store.clearWorkFiles(shared)
+        assertFalse(work.exists())
+        assertTrue(shared.isFile)
+
+        store.discardLatest(shared, deleteNow = false)
+        assertTrue(shared.isFile)
+        assertNull(store.latest())
+        LatestPrivateVideoStore(files).purgeDiscarded()
+        assertFalse(shared.exists())
     }
 
     @Test

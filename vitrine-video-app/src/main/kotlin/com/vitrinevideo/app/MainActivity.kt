@@ -115,6 +115,7 @@ class MainActivity : AppCompatActivity() {
 
     // Camera overlay views
     private lateinit var camPreviewView: PreviewView
+    private lateinit var camBackBtn: Button
     private lateinit var camSceneBadge: TextView
     private lateinit var camPromptText: TextView
     private lateinit var camTimerText: TextView
@@ -181,6 +182,11 @@ class MainActivity : AppCompatActivity() {
     private var lastRenderedCreationId: String? = null
     private var lastOutputOperationId: String? = null
     private var pendingShareOperationId: String? = null
+    /** An app was chosen in the share menu; the share is finished once the merchant is back here. */
+    private var chosenShareOperationId: String? = null
+    private var chosenShareLabel: String = ""
+    private var sharedResultPath: String? = null
+    private var activityResumed: Boolean = false
     @Volatile private var pendingSaveOperationId: String? = null
     private var shareChooserReceiver: BroadcastReceiver? = null
     private var shareChooserReceiverRegistered: Boolean = false
@@ -272,8 +278,9 @@ class MainActivity : AppCompatActivity() {
         runCatching { localInstallEvents.installId() }
             .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not initialize local install ID", it) }
         recordLocalEvent("app.opened")
-        val legacyVideoRoot = if (activityFilesDir == filesDir) getExternalFilesDir("vitrine_exports") else null
-        latestPrivateVideoStore = LatestPrivateVideoStore(activityFilesDir, legacyVideoRoot)
+        // Internal storage only: work files and results are never visible to a gallery or a file explorer.
+        latestPrivateVideoStore = LatestPrivateVideoStore(activityFilesDir)
+        runCatching { latestPrivateVideoStore.purgeDiscarded() }
         v10UiCheckpointStore = V10UiCheckpointStore(activityFilesDir)
         // WebView persistence stays disabled until onWebReady has read and applied the prior
         // checkpoint. Startup screen notifications must never be allowed to replace it.
@@ -520,7 +527,16 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(10), dp(6), dp(10), dp(6))
             text = "CAMÉRA PRÊTE"
         }
-        // No Back control while filming: the merchant only moves forward by validating a scene.
+        // Scene 1 only: leaving Camera 1 deletes its take. No Back control on the next scenes.
+        camBackBtn = Button(this).apply {
+            text = "←"
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#2D3347")
+            setPadding(0, 0, 0, 0)
+            setOnClickListener { exitFromSceneOneCamera() }
+        }
+        topBar.addView(camBackBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
         topBar.addView(camSceneBadge, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         topBar.addView(camRecIndicator, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         camRootCol.addView(topBar)
@@ -1204,7 +1220,11 @@ class MainActivity : AppCompatActivity() {
     private fun openTemplate(templateId: String) {
         if (!TemplateCatalogue.isSupported(templateId)) return
         try {
-            sessionManager.selectTemplate(templateId)
+            if (!sessionManager.selectTemplate(templateId)) {
+                // The current journey still holds its scenes: go back to it, never replace them.
+                resumeCurrentJourney()
+                return
+            }
             loadedPackage = null
             preloadTemplatePackage(templateId)
             val opened = JSONObject().apply {
@@ -1223,6 +1243,16 @@ class MainActivity : AppCompatActivity() {
             // The merchant stays on the template list and can touch the card again.
             android.util.Log.e("VitrineSession", "Could not open the template", failure)
         }
+    }
+
+    private fun resumeCurrentJourney() {
+        if (sessionManager.hasFinishedVideoAwaitingExport &&
+            lastRenderedMp4?.let { it.isFile && it.length() > 0L } == true) {
+            openFinalPreviewFromWeb()
+            return
+        }
+        val next = (0..3).firstOrNull { !sessionManager.progression.hasValidatedScene(it) } ?: 3
+        if (sessionManager.progression.getReviewableTake(next) != null) openSceneReview(next) else returnToSceneGuide(next)
     }
 
     private fun showWebRestoreFailure(failure: Throwable) {
@@ -1326,6 +1356,8 @@ class MainActivity : AppCompatActivity() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         showOverlay(OverlayState.CAMERA)
+        camBackBtn.visibility = if (sceneIndex == 0) View.VISIBLE else View.GONE
+        camBackBtn.contentDescription = if (fr()) "Retour" else "Back"
 
         val spec = getSceneGuideSpec(sceneIndex)
         camSceneBadge.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
@@ -1460,6 +1492,11 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onRecordingFinished(take: CapturedSceneTake) {
                     isRecordingNow = false
+                    if (overlayState != OverlayState.CAMERA) {
+                        // The merchant left Camera 1 while the take was being closed: it is not kept.
+                        File(take.filePath).delete()
+                        return
+                    }
                     sessionManager.onSceneRecordingCompleted(take)
                     completeHostCapture(take)
                     cameraRecorder.unbind()
@@ -1679,7 +1716,23 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         }
-        returnToSceneGuide(activeSceneIndex)
+        // "Refaire" goes straight back to the camera of this scene.
+        openSceneCamera(activeSceneIndex)
+    }
+
+    /** Back from Camera 1: leave the scenes and delete the scene 1 take. Other cameras have no Back. */
+    private fun exitFromSceneOneCamera() {
+        if (overlayState != OverlayState.CAMERA || activeSceneIndex != 0) return
+        if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
+        cameraRecorder.unbind()
+        isRecordingNow = false
+        cancelHostCapture()
+        sessionManager.retakeScene(0)
+        showOverlay(OverlayState.NONE)
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.exitSceneJourney();",
+            null
+        )
     }
 
     private fun onAcceptCurrentScene() {
@@ -2427,7 +2480,17 @@ class MainActivity : AppCompatActivity() {
         hostRequest?.let { sendHostActionResponse(it, "error") }
     }
 
-    private fun markAccepted(operationId: String) {
+    /**
+     * The only place where an exported journey is cleaned: after a verified save, or after the return from a
+     * share where an app was chosen. Never when a menu opens, is cancelled, or when a copy fails.
+     */
+    private fun completeOutput(operationId: String) {
+        val video = lastRenderedMp4
+        lastRenderedCreationId?.let { exportedId ->
+            runCatching {
+                if (sessionManager.clearExportedJourney(exportedId) && video != null) latestPrivateVideoStore.clearWorkFiles(video)
+            }.onFailure { android.util.Log.e("VitrineExport", "Exported journey was not cleaned", it) }
+        }
         refreshFinalCreditLabel()
         notifyWebEntitlements()
         recordLocalEvent("output.accepted", operationId)
@@ -2456,10 +2519,9 @@ class MainActivity : AppCompatActivity() {
         val operationId = UUID.randomUUID().toString()
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
+        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
-        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        markAccepted(operationId)
+        if (reservation.status != "reserved") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
         if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         pendingSaveOperationId = operationId
@@ -2502,6 +2564,10 @@ class MainActivity : AppCompatActivity() {
                 source.inputStream().use { input -> input.copyTo(out, 32 * 1024) }
             } ?: error("Cannot open MediaStore output")
             check(copied == source.length()) { "MediaStore copy length mismatch" }
+            val privateCopyBytes = contentResolver.openInputStream(insertedUri)?.use(::countStreamBytes)
+                ?: error("Saved video could not be read back")
+            check(privateCopyBytes == source.length()) { "MediaStore read-back mismatch" }
+            // Visible in the gallery only from here, once the whole copy is verified.
             val publish = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
             check(contentResolver.update(insertedUri, publish, null, null) > 0) { "MediaStore publish failed" }
             val visible = contentResolver.query(insertedUri, arrayOf(MediaStore.Video.Media.SIZE), null, null, null)?.use { cursor ->
@@ -2512,8 +2578,8 @@ class MainActivity : AppCompatActivity() {
             recordLocalEvent("video.saved", operationId)
             pendingSaveOperationId = null
             runOnUiThread {
+                completeOutput(operationId)
                 hostSaveRequest?.let { sendHostActionResponse(it, "success") }
-                refreshFinalCreditLabel()
                 notifyWebOutputResult("saved")
             }
         } catch (t: Throwable) {
@@ -2533,6 +2599,7 @@ class MainActivity : AppCompatActivity() {
         pendingLegacySaveOperationId = null
         val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
         if (uri == null || source == null) {
+            uri?.let { runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, it) } }
             pendingSaveOperationId = null
             failOutputOperation(operationId)
             hostSaveRequest?.let { sendHostActionResponse(it, "error") }
@@ -2553,11 +2620,13 @@ class MainActivity : AppCompatActivity() {
                     recordLocalEvent("video.saved", operationId)
                     pendingSaveOperationId = null
                     runOnUiThread {
+                        completeOutput(operationId)
                         hostSaveRequest?.let { sendHostActionResponse(it, "success") }
-                        refreshFinalCreditLabel()
                         notifyWebOutputResult("saved")
                     }
                 } catch (t: Throwable) {
+                    // Never leave an empty or partial document behind.
+                    runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
                     failOutputOperation(operationId)
                     pendingSaveOperationId = null
                     android.util.Log.e("VitrineExport", "Explicit document save failed", t)
@@ -2579,7 +2648,7 @@ class MainActivity : AppCompatActivity() {
     private fun requestVideoShare() = requestVideoShareForHost(null)
 
     private fun requestVideoShareForHost(hostRequest: HostActionRequest?) {
-        if (pendingShareOperationId != null) {
+        if (pendingShareOperationId != null || chosenShareOperationId != null) {
             hostRequest?.let { sendHostActionResponse(it, "error") }
             return
         }
@@ -2597,10 +2666,9 @@ class MainActivity : AppCompatActivity() {
         val operationId = UUID.randomUUID().toString()
         lastOutputOperationId = operationId
         if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
+        val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
-        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        markAccepted(operationId)
+        if (reservation.status != "reserved") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
         if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         try {
@@ -2637,6 +2705,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Back from the chosen app. Android does not tell whether the message was really sent. */
+    private fun finishShareAfterReturn() {
+        val operationId = chosenShareOperationId ?: return
+        chosenShareOperationId = null
+        completeOutput(operationId)
+        hostShareRequest?.let { sendHostActionResponse(it, "success") }
+        notifyWebOutputResult("share_selected", JSONObject().put("appLabel", chosenShareLabel))
+    }
+
     private fun registerShareChooserReceiver() {
         if (shareChooserReceiverRegistered) return
         val receiver = object : BroadcastReceiver() {
@@ -2659,15 +2736,17 @@ class MainActivity : AppCompatActivity() {
                     return
                 }
                 localTestEntitlements.finishOperation(operationId, success = true)
-                hostRequest?.let { sendHostActionResponse(it, "success") }
-                refreshFinalCreditLabel()
                 recordLocalEvent("video.share_target_selected", operationId)
                 // Android reports which target the user selected, not whether that app
                 // ultimately delivered the video. Treat this only as a hand-off signal.
                 val label = runCatching {
                     packageManager.getApplicationLabel(packageManager.getApplicationInfo(chosen.packageName, 0)).toString()
                 }.getOrDefault(if (fr()) "l’application choisie" else "the selected app")
-                notifyWebOutputResult("share_selected", JSONObject().put("appLabel", label))
+                chosenShareLabel = label
+                chosenShareOperationId = operationId
+                sharedResultPath = lastRenderedMp4?.path
+                // Usually this activity is hidden by the chosen app and onResume finishes the share.
+                mainHandler.postDelayed({ if (activityResumed) finishShareAfterReturn() }, 2_500L)
             }
         }
         shareChooserReceiver = receiver
@@ -2709,9 +2788,13 @@ class MainActivity : AppCompatActivity() {
         // Only "Recommencer gratuitement" on the final preview reaches this point: everything done so
         // far is erased, answers, scenes and saved state.
         sessionManager.startNewBlankSession()
-        // An explicit Start over is a user decision to leave the previous result;
-        // keep its private bytes but do not restore that result on the next launch.
-        latestPrivateVideoStore.clearLatestPointer()
+        // The finished video of this journey goes too. A copy already saved in the gallery is not touched.
+        // A file handed to another app is removed on the next start, so that app never reads an empty file.
+        val previousResult = lastRenderedMp4
+        runCatching {
+            val stillRead = pendingSaveOperationId != null || previousResult?.path == sharedResultPath
+            latestPrivateVideoStore.discardLatest(previousResult, deleteNow = !stillRead)
+        }
         lastRenderedMp4 = null
         lastRenderedCreationId = null
         lastOutputOperationId = null
@@ -2727,8 +2810,10 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (overlayState) {
-                    // Scene journey: Back is blocked. Only "Refaire" on a scene review films it again.
-                    OverlayState.CAMERA, OverlayState.REVIEW, OverlayState.RENDERING -> Unit
+                    // Camera 1: exit and delete its take. Next cameras: no effect.
+                    OverlayState.CAMERA -> exitFromSceneOneCamera()
+                    // Only "Refaire" on a scene review films it again.
+                    OverlayState.REVIEW, OverlayState.RENDERING -> Unit
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
                             "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP';"
@@ -2761,6 +2846,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        activityResumed = true
+        finishShareAfterReturn()
         if (::webView.isInitialized) {
             webView.onResume()
         }
@@ -2783,6 +2870,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        activityResumed = false
         if (isRecordingNow) {
             cameraRecorder.cancelActiveRecording()
         }
@@ -2986,7 +3074,7 @@ class MainActivity : AppCompatActivity() {
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
-                sessionManager.selectTemplate(templateId)
+                if (!sessionManager.selectTemplate(templateId)) return@post
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }

@@ -139,6 +139,11 @@ function hostProtocolSmoke(bridgeSource) {
     assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess, videoId: 'different-video' }), false, 'mismatched action is rejected');
     assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess }), true, 'duplicate action terminal is idempotent');
     assert.equal(actionStates.at(-1).status, 'success');
+    // A confirmed output cleans the exported journey: the next render needs four new takes.
+    for (let scene = 1; scene <= 4; scene += 1) {
+      const requestId = dom.window.vitrineParcours.requestCapture(scene);
+      assert.equal(dom.window.vitrineParcours.receiveCapture({ requestId, scene, status: 'success', videoId: `second-capture-${scene}`, videoUri: `content://app/captures/second-${scene}.mp4` }), true);
+    }
     const renderId = dom.window.vitrineParcours.requestRender();
     assert.equal(requests.at(-1).action, 'render.prepare');
     assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 20 }), true);

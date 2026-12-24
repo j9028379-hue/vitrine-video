@@ -38,10 +38,9 @@ data class VerifiedSessionRenderInputs(
  *
  * Guarantees:
  * 1. Every new video creation gets an isolated UUID `creation_id` and private temp folder `sessions_tmp/<creation_id>/captures/`.
- * 2. Confirmed Media3 render + verified final MP4 + permanent save closes the `creation_id` only. The merchant's
- *    answers and four scenes stay in the single creation under a new `creation_id`; nothing is erased.
- *    Only an explicit start over from the final preview (`startNewBlankSession`) erases them.
- * 3. Permanent published MP4s (`vitrine_exports/<creation_id>/Film.mp4` and `Movies/VitrineVideo/<file>.mp4`) are NEVER deleted.
+ * 2. A verified render closes the `creation_id` only. Answers and scenes stay until the export is confirmed
+ *    (`clearExportedJourney`) or the merchant starts over (`startNewBlankSession`).
+ * 3. This class never deletes a final MP4, private or published.
  * 4. Failed renders preserve the current `creation_id`, S1..S4 clips, and merchant responses for immediate or post-restart retry.
  * 5. Closed session IDs and consumed capture SHA-256 hashes are tracked so old captures can never leak into a new creation.
  * 6. One creation at a time, in a linear flow. Nothing is stored per template.
@@ -138,22 +137,42 @@ class SessionLifecycleManager(
         uiRestorePending = false
     }
 
+    /** True from the verified render until its export is confirmed or the merchant starts over. */
+    val hasFinishedVideoAwaitingExport: Boolean get() = storageId in closedSessionIds
+
     /**
-     * There is one creation at a time and no per-template storage. The same template continues it. Another
-     * template starts new scenes under a new `creation_id`; the answers already written stay in the form.
-     * Back is blocked during the scenes, so takes only exist here once their video is finished and saved.
+     * There is one journey at a time. Scenes are never carried to, or replaced by, another template: while the
+     * journey holds any take this returns false and changes nothing. Before the first scene, only the answers
+     * already written stay in the form.
      */
-    fun selectTemplate(newTemplateId: String) {
+    fun selectTemplate(newTemplateId: String): Boolean {
         require(TemplateCatalogue.isSupported(newTemplateId)) { "Gabarit non pris en charge: $newTemplateId" }
-        if (templateId == newTemplateId) return
+        if (hasTakes()) return false
+        if (templateId == newTemplateId) return true
         val keptResponses = responses.toMap()
-        val replacedFolder = storageId
+        val emptyFolder = storageId
         resetInMemory(newTemplateId)
         responses.putAll(keptResponses)
         lastUiScreenId = "s-montre"
         hasRestorableUiState = true
-        // The previous scenes go away only once the new state is safely on disk.
-        if (persistActiveCheckpoint()) File(sessionsRootDir, replacedFolder).deleteRecursively()
+        if (persistActiveCheckpoint()) File(sessionsRootDir, emptyFolder).deleteRecursively()
+        return true
+    }
+
+    private fun hasTakes(): Boolean =
+        progression.allValidatedTakes().isNotEmpty() || progression.allPendingTakes().isNotEmpty()
+
+    /**
+     * Cleans the finished journey (answers, takes, work files). Call it ONLY after a verified save or after the
+     * return from a completed share, never when a menu opens. The private final MP4 is not touched, so the
+     * second output of the same video stays possible. The result screen stays the restored screen.
+     */
+    fun clearExportedJourney(exportedCreationId: String): Boolean {
+        if (!hasFinishedVideoAwaitingExport || exportedCreationId !in closedSessionIds) return false
+        startNewBlankSession()
+        lastUiScreenId = "s-result"
+        hasRestorableUiState = true
+        return persistActiveCheckpoint()
     }
 
     /**
@@ -354,7 +373,7 @@ class SessionLifecycleManager(
     }
 
     private fun hasWork(): Boolean = responses.values.any { it.isNotBlank() } ||
-        progression.allValidatedTakes().isNotEmpty() || progression.allPendingTakes().isNotEmpty()
+        hasTakes()
 
     /** Returns false when the disk refused the write; the previous state file is then still intact. */
     fun persistActiveCheckpoint(): Boolean {

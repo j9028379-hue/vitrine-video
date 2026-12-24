@@ -373,6 +373,7 @@
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
+    if (input.status === 'success') clearExportedJourney();
     if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
       try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
     }
@@ -555,6 +556,22 @@
     }
     if (scene === 1) return navigate('avant-tournage/guide-intro.html', { ...common, scene });
     return navigate('scenes/guide.html', { ...common, scene });
+  }
+
+  // Export confirmé (sauvegarde vérifiée ou retour du partage) : réponses et scènes sont
+  // nettoyées. La vidéo reste sur cet écran pour l'autre sortie, gratuite.
+  function clearExportedJourney() {
+    state.answers = {};
+    state.__lastAnswers = '';
+    state.scene = 0;
+    restoredUi = {};
+    restoredCanonicalResponses = {};
+    captureRecords = Object.create(null);
+    try {
+      [CAPTURE_REFS_KEY, SELECTED_TEMPLATE_KEY, ...previewAnswerKeys()].forEach(key => sessionStorage.removeItem(key));
+    } catch (_) {}
+    persistState();
+    schedulePersistCheckpoint();
   }
 
   function resetCreationState() {
@@ -1151,9 +1168,8 @@
     return 'HANDLED';
   }
 
-  // Toucher un modèle ouvre toujours la suite, sans fenêtre de confirmation. Il n'y a
-  // qu'une création à la fois : le même modèle la continue ; un autre modèle garde
-  // les réponses déjà écrites et part sur quatre nouvelles scènes.
+  // Toucher un modèle n'ouvre aucune fenêtre. Un seul parcours à la fois : tant qu'il
+  // contient des scènes, on y revient ; elles ne passent jamais dans un autre modèle.
   function chooseTemplate(sector, format, specialty) {
     const templateId = selectedTemplateId(format, sector, specialty);
     if (!templateId) return;
@@ -1172,6 +1188,10 @@
       showStatus('onTemplateSelected unavailable');
       return;
     }
+    if (Object.keys(captureRecords).length) {
+      keepCurrentJourney();
+      return hasStoredResult() ? navigate('resultat/index.html') : continueScenes();
+    }
     let known = '';
     try { known = sessionStorage.getItem(SELECTED_TEMPLATE_KEY) || ''; } catch (_) {}
     if (known !== templateId) {
@@ -1181,6 +1201,12 @@
     return open();
   }
   let pendingTemplate = null;
+
+  // Le parcours en cours continue : on reprend aussi son secteur et son modèle, pas celui touché.
+  function keepCurrentJourney() {
+    pendingTemplate = null;
+    try { Object.assign(state, selectionFromTemplate(sessionStorage.getItem(SELECTED_TEMPLATE_KEY))); } catch (_) {}
+  }
 
   function onTemplateOpened(raw) {
     const opened = protocolObject(raw);
@@ -1358,7 +1384,7 @@
       // « Refaire » : seul retour permis, pour cette scène uniquement.
       if (action === 'retake') invalidateCapture(state.scene + 1);
       else if (['next-scene', 'editing'].includes(action) && captureRecords[String(state.scene + 1)]) { captureRecords[String(state.scene + 1)].validated = true; persistCaptureRefs(); }
-      if (action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      if (action === 'retake') return requestCapture(state.scene + 1);
       if (action === 'next-scene') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 2 });
       if (action === 'editing') return requestRender();
       return;
@@ -1587,6 +1613,8 @@
       showStatus(state.language === 'en' ? 'The verified video is not available.' : 'La vidéo vérifiée n’est pas disponible.');
       return false;
     }
+    // Un modèle touché alors que la vidéo attend encore : Android rouvre l'aperçu final.
+    if (pendingTemplate) { keepCurrentJourney(); state.creationId = creationId; }
     if (creationId != null && !adoptCreationId(creationId)) return false;
     const storedResult = readJson(RESULT_KEY, {});
     const sameStoredVideo = storedResult.videoId === data.videoId && storedResult.videoUrl === videoUrl;
@@ -1692,6 +1720,7 @@
       share_selected: english ? 'The selected app accepted the video hand-off. Delivery is not confirmed.' : 'L’application choisie a accepté le transfert. La livraison n’est pas confirmée.',
       share_unknown: english ? 'The share result is unknown. No delivery is claimed.' : 'Le résultat du partage est inconnu. Aucune livraison n’est affirmée.'
     };
+    if (['saved', 'share_selected'].includes(result.status)) clearExportedJourney();
     if (messages[result.status]) showStatus(messages[result.status]);
   }
 
@@ -1738,7 +1767,15 @@
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
     onTemplateOpened,
+    // Retour depuis la caméra de la scène 1 : la prise est supprimée, on sort des scènes.
+    exitSceneJourney: () => {
+      hostPending.capture = null;
+      state.scene = 0;
+      invalidateCapture(1);
+      navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+    },
     goToSceneGuide: sceneIndex => {
+      if (pendingTemplate) keepCurrentJourney();
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
       // Android n'ouvre la scène suivante qu'après la validation de la précédente.
       for (let scene = 1; scene <= state.scene; scene += 1) if (captureRecords[scene]) captureRecords[scene].validated = true;
