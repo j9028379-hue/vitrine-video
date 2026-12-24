@@ -253,7 +253,7 @@ class VitrineBitmapTextOverlay(
                         (resolved.spec.exitFadeFrames <= 0 || resolved.spec.endFrameExcluded - frame > resolved.spec.exitFadeFrames))
                 )
         }
-        val key = if (isStatic) "V${appliedVersion}_STATIC_${active.joinToString("_") { it.spec.fieldKey }}_${activeDecorations.joinToString("_") { it.id }}" else "V${appliedVersion}_FRAME_$frame"
+        val key = if (isStatic) "V${appliedVersion}_STATIC_${active.joinToString("_") { "${it.spec.fieldKey}@${it.spec.startFrame}" }}_${activeDecorations.joinToString("_") { it.id }}" else "V${appliedVersion}_FRAME_$frame"
 
         if (key == lastRenderedKey) return bandBitmap
         lastRenderedKey = key

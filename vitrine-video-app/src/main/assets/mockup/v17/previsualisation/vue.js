@@ -15,11 +15,11 @@ $('review-hint').hidden=example;$('review-hint').textContent=example?'':(fr?'Ta 
 $('redo-label').textContent=fr?'REFAIRE LA SCÈNE':'RETAKE THE SCENE';$('next-label').textContent=fr?'VALIDER ET CONTINUER':'CONFIRM AND CONTINUE';
 $('sound-label').textContent=fr?'Revoir avec le son':'Watch with sound';seek.setAttribute('aria-label',fr?'Position de lecture':'Playback position');$('open-full-label').textContent=fr?'Voir en grand':'Watch full screen';$('close-full-label').textContent=fr?'Retour':'Back';
 $('recap-label').textContent=fr?'ÉCOUTE L’AUDIO':'LISTEN TO THE AUDIO';
-const audioBank=format==='b4'?'commun':format==='b1'&&spec==='estheticienne'?'estheticienne':'coiffeur',audioKey=format+(format.startsWith('b')?'|'+audioBank:'');
-const guideAudio=data.audios[audioKey]?.[String(scene)]?.[lang];
-$('recap').hidden=demo&&scene!==1;recap.src=scene===1?(fr?'audio/vo-recap-scene1.mp3':'audio/en/vo-recap-scene1.mp3'):(guideAudio?'../scenes/'+guideAudio:'');recapBtn.disabled=!recap.getAttribute('src');recapBtn.setAttribute('aria-label',fr?'Écoute l’audio':'Listen to the audio');
+// Le guide audio n'existe que sur la prévisualisation de la scène 1.
+const hasGuide=scene===1;recapBtn.hidden=!hasGuide;
+if(hasGuide)recap.src=fr?'audio/vo-recap-scene1.mp3':'audio/en/vo-recap-scene1.mp3';recapBtn.disabled=!hasGuide;recapBtn.setAttribute('aria-label',fr?'Écoute l’audio':'Listen to the audio');
 const rawInstruction=entry.instruction,reviewInstruction=lang==='en'&&format.startsWith('b')?'':(rawInstruction&&!rawInstruction.includes('{')?rawInstruction:entry.title||'');
-$('review-instruction').textContent=reviewInstruction;$('review-instruction').hidden=!reviewInstruction;
+$('review-instruction').textContent=reviewInstruction;$('review-instruction').hidden=!reviewInstruction;$('recap').hidden=!hasGuide&&(demo||!reviewInstruction);
 const time=n=>{n=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function showStatus(text){$('review-media-status').textContent=text}
 function syncSummary(){const seconds=ready&&Number.isFinite(video.duration)?Math.round(video.duration):entry.dur;$('summary').textContent=(fr?'Scène ':'Scene ')+scene+' : '+entry.title+(exampleActive?(fr?' · Exemple : ':' · Example: '):(fr?' · Durée : ':' · Duration: '))+seconds+(fr?' s':' sec')}

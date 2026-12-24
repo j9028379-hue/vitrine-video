@@ -151,6 +151,9 @@ class MainActivity : AppCompatActivity() {
 
     // Render overlay views
     private lateinit var rndTitle: TextView
+    private lateinit var rndStayAlert: LinearLayout
+    private lateinit var rndStayTitle: TextView
+    private lateinit var rndStayText: TextView
     private lateinit var rndStageText: TextView
     private lateinit var rndProgressRing: RenderProgressRingView
     private lateinit var rndPercentText: TextView
@@ -1083,6 +1086,29 @@ class MainActivity : AppCompatActivity() {
         root.addView(rndTitle)
         root.addView(ringFrame)
         root.addView(rndStageText)
+        rndStayTitle = TextView(this).apply {
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        }
+        rndStayText = TextView(this).apply {
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        }
+        // "Attention" stands on its own line, clearly apart from the sentence.
+        rndStayAlert = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = pillDrawable("#F95C0F", radiusDp = 16)
+            setPadding(dp(18), dp(14), dp(18), dp(16))
+            addView(rndStayTitle)
+            addView(rndStayText, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) })
+        }
+        root.addView(rndStayAlert, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12) })
         root.addView(rndErrorBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return root
     }
@@ -1430,6 +1456,7 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
         renderOverlay.visibility = if (target == OverlayState.RENDERING) View.VISIBLE else View.GONE
+        if (target != OverlayState.RENDERING) renderOverlay.keepScreenOn = false
         sessionManager.recordNativeSurface(when (target) {
             OverlayState.NONE -> NativeSurface.NONE
             OverlayState.CAMERA -> NativeSurface.CAMERA
@@ -2031,6 +2058,12 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         cameraRecorder.unbind()
         showOverlay(OverlayState.RENDERING)
+        // Only while a video is really being created: released on success, failure and exit.
+        renderOverlay.keepScreenOn = true
+        rndStayTitle.text = if (fr()) "Attention" else "Careful"
+        rndStayText.text = if (fr()) "Ne sors pas de l’application pendant la création de la vidéo."
+            else "Don’t leave the app while your video is being created."
+        rndStayAlert.visibility = View.VISIBLE
 
         val selectedTemplate = sessionManager.templateId
         val selectedTemplateName = TemplateCatalogue.displayName(selectedTemplate, fr())
@@ -2196,6 +2229,8 @@ class MainActivity : AppCompatActivity() {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
         rndErrorDetails.text = details
         rndErrorBox.visibility = View.VISIBLE
+        rndStayAlert.visibility = View.GONE
+        renderOverlay.keepScreenOn = false
     }
 
     /**

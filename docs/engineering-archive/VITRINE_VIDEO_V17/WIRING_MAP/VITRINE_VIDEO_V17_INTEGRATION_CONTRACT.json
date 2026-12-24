@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1887,14 +1887,29 @@
       "rule": "When a song cannot be read, the next readable song of the 1-30 cycle is used and the cursor resumes after it."
     },
     {
-      "topic": "internal_rotation_integrity",
-      "status": "fixed",
-      "rule": "Positions 2-12 keep the target texts, fonts, cuts, speeds and transitions. Only framing and motion change. Donor templates are never scheduled."
+      "topic": "borrowed_montage",
+      "status": "implemented_not_device_tested",
+      "rule": "Position 1 is the original. Next come the other templates' montages, then internal framings up to twelve. The chosen template keeps its questions, answers, fonts, four scenes, voice and music rotation. Texts fill the montage's slots in order; the last two answers and the contact close the video. No answer is dropped."
     },
     {
       "topic": "render_stay_warning",
-      "status": "proposal",
-      "rule": "Orange message on the montage screen, see PROPOSITION_CHARGEMENT. Not applied before founder approval."
+      "status": "validated",
+      "rule": "Orange message on the montage screen, FR and EN, title and sentence on separate lines. Hidden when the montage fails."
+    },
+    {
+      "topic": "render_keeps_screen_on",
+      "status": "implemented_not_device_tested",
+      "rule": "The screen stays on only while a video is being created, then is released on success, failure or exit."
+    },
+    {
+      "topic": "scene_review_audio",
+      "status": "validated",
+      "rule": "The audio guide exists only on the scene 1 review. Scenes 2, 3 and 4 have no button and no audio source."
+    },
+    {
+      "topic": "guide_audio_button",
+      "status": "validated",
+      "rule": "The listen button before filming is solid orange, dark blue while playing."
     }
   ]
 }

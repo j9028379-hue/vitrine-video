@@ -278,13 +278,18 @@ class VitrineTemporalFrameOverlay private constructor(
                 ?: error("Scène source absente pour ${transition.sourceFamily}: ${transition.sourceScene}")
             val capture = preFlight.validatedCaptures[scene.id]
                 ?: error("Capture source absente pour ${transition.sourceFamily}: ${scene.id}")
+            val sourceDurationFrames = (capture.durationUs * plan.fps / 1_000_000L).toInt()
             val frameMap = Array(transition.durationFrames) { local ->
                 val outputFrame = transition.startFrame + local
                 val shot = scene.shots.firstOrNull {
                     outputFrame in it.outStartFrame until it.outEndFrameExcluded
                 } ?: error("Aucun segment source pour ${scene.id} à la frame $outputFrame")
-                val currentSourceFrame = shot.sourceInFrame + outputFrame - shot.outStartFrame
-                IntArray(offsets.size) { index -> currentSourceFrame + offsets[index] }
+                val currentSourceFrame = shot.sourceFrameAtOutputFrame(outputFrame)
+                // Borrowed on another template's rhythm, a delayed panel may look past the end of
+                // the take: it then holds the first or last real image instead of failing.
+                IntArray(offsets.size) { index ->
+                    (currentSourceFrame + offsets[index]).coerceIn(0, max(0, sourceDurationFrames - 1))
+                }
             }
 
             val wantedFrames = frameMap.flatMap { it.toList() }.toSortedSet()
@@ -302,7 +307,6 @@ class VitrineTemporalFrameOverlay private constructor(
             require(estimatedBytes <= MAX_CACHE_BYTES) {
                 "Cache frames décalées trop volumineux: ${estimatedBytes / (1024 * 1024)} MiB"
             }
-            val sourceDurationFrames = (capture.durationUs * plan.fps / 1_000_000L).toInt()
             wantedFrames.forEach { sourceFrame ->
                 require(sourceFrame >= 0 && sourceFrame < sourceDurationFrames) {
                     "Frame décalée hors capture ${scene.id}: $sourceFrame / $sourceDurationFrames"

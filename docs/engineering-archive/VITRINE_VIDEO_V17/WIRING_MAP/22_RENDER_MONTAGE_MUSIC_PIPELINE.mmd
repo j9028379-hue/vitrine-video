@@ -4,8 +4,8 @@ flowchart TD
   B -- "Yes" --> C["RenderRequest<br/>creationId + new requestId + targetId"]
   C --> D["TemplateJobAssembler<br/>conditional payload + form contract"]
   D --> E["Package RenderPlan slot 1"]
-  D --> F["12-position montage plan<br/>slots 2-12 INTERNAL-V17-CREATIVE"]
-  E --> G["Preserve S1-S4 order, boundaries,<br/>source ranges, transitions, overlays and fonts"]
+  D --> F["12-position montage plan<br/>slots 2-12: other templates montages,<br/>then INTERNAL-V17-CREATIVE"]
+  E --> G["Preserve S1-S4 order, boundaries,<br/>source ranges, answers, fonts and voice;<br/>AnswerSlotDistributor fills the donor text slots"]
   F --> G
   G --> H["RenderRotationCoordinator.reserve(targetId)"]
   H --> I["Choose one stableTrackId from 30 music tracks"]

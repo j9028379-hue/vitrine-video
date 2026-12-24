@@ -14,3 +14,8 @@
 /* La vidéo pédagogique n'est jamais la caméra réelle. */
 .guide-scene-image{position:relative}
 .guide-example-label{position:absolute;top:9px;right:9px;z-index:1;padding:6px 9px;border-radius:8px;background:#071558;color:#FFFFFF;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.02em;pointer-events:none}
+
+/* « Écouter les consignes » : même orange que « Écoute l'audio » ; bleu nuit pendant la lecture. */
+.guide-readable .guide-audio-button{background:#F95C0F!important;color:#FFFFFF!important;border:0!important;box-shadow:0 6px 16px #F95C0F40}
+.guide-readable .guide-audio-button :is(span,svg){color:#FFFFFF!important}
+.guide-readable .guide-audio-button.is-playing{background:#042459!important}

@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44402983 octets, utilisable hors ligne.
-- SHA-256 : `636eacbfb37b6f4fa10a2723c46f45a0848e93615c4b1ed48e50ce05b06ca9d5`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44408175 octets, utilisable hors ligne.
+- SHA-256 : `29adbd8007715695404986584014a10de18adaad7cfcd8f08a8e31b0620a1a39`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -157,5 +157,13 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Bug corrigé : l'adaptation des montages plantait avant tout rendu.
 - Bug corrigé : les positions 2 à 12 perdaient des textes, et deux modèles étaient bloqués. Les 11 modèles ont maintenant 12 positions avec leurs textes, coupes, vitesses et transitions.
 - Musique illisible : passage au titre lisible suivant du cycle.
-- Message orange de l'écran de montage : proposition dans `PROPOSITION_CHARGEMENT`, pas encore appliquée.
+- Message orange de l'écran de montage : validé et appliqué en 1.14.0.
 - Contrôles faits sur les plans de montage, sans produire de MP4. Ni compilation Gradle, ni téléphone.
+
+## Montages d'un autre modèle, audio et chargement (1.14.0)
+
+- Rotation : position 1 originale, puis 7 à 9 montages d'autres modèles selon le modèle, puis des cadrages internes jusqu'à 12. Deux montages visuellement identiques comptent une seule fois.
+- Les réponses remplissent les emplacements de texte dans l'ordre ; les deux dernières et le contact sont dans la dernière scène. Aucune réponse perdue sur les 11 modèles et leurs montages empruntés.
+- La prise et la voix sont lues au même rythme que dans le montage original.
+- « Écoute l'audio » seulement après la scène 1 ; « ÉCOUTER LES CONSIGNES » orange plein ; message orange de montage ; écran allumé pendant le rendu seulement.
+- Contrôles sur les plans, sans MP4. Ni compilation Gradle, ni téléphone.
