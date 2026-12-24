@@ -1,5 +1,6 @@
 package com.vitrinevideo.engine.graphics
 
+import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
 import java.io.File
@@ -9,6 +10,17 @@ import java.io.File
  * 600 use the packaged file verbatim) while honoring declared Black/900 for T4.
  */
 object EngineTypefaceFactory {
+    private val bundled = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
+
+    /** The reference scripts write with DejaVu; a phone's own "serif" and "sans" have other shapes and widths. */
+    fun loadBundled(context: Context) {
+        for ((family, path) in listOf("serif" to "fonts/DejaVuSerif.ttf", "sans" to "fonts/DejaVuSans.ttf")) {
+            if (!bundled.containsKey(family)) bundled[family] = Typeface.createFromAsset(context.assets, path)
+        }
+    }
+
+    fun named(family: String): Typeface = bundled[family] ?: Typeface.create(family, Typeface.NORMAL)
+
     fun create(request: TextTypefaceRequest, fontFile: File?): Typeface {
         val available = fontFile != null && fontFile.exists() && fontFile.length() > 0L
         if (!available) {

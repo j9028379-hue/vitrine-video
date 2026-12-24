@@ -352,7 +352,8 @@ object PartitionV1Parser {
         } else {
             TextReliefSpec(
                 "rgba(0,0,0,0.45)", 0.0, t.optDouble("ombre_px", 3.0), 0.0,
-                t.optString("contour", "rgba(0,0,0,0)"), t.optDouble("trait_px", 0.0)
+                t.optString("contour", "rgba(0,0,0,0)"), t.optDouble("trait_px", 0.0),
+                solidOutline = t.has("trait_px")
             )
         }
 

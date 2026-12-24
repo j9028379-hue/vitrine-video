@@ -1405,7 +1405,7 @@ class MainActivity : AppCompatActivity() {
         val beautyT4 = com.vitrinevideo.app.flow.TemplateCatalogue.resolvesToBeautyT4(sessionManager.templateId)
         val fallbackDurs = when {
             beautyT4 -> listOf(5, 12, 7, 6)
-            beautyCaptureOnly -> listOf(6, 7, 7, 7)
+            beautyCaptureOnly && !sessionManager.templateId.endsWith("-T2") -> listOf(6, 7, 7, 7)
             sessionManager.templateId == "COMMERCE-T1" -> listOf(8, 10, 9, 11)
             else -> listOf(6, 8, 7, 9)
         }

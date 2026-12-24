@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44955106 octets, utilisable hors ligne.
-- SHA-256 : `37fab4c4e2be3531bec91ea76c06cfe2e3b7358999b9a0f914bf560779794840`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44965139 octets, utilisable hors ligne.
+- SHA-256 : `e48ba47cf1ccdf1e2f38eecd87973565053700d9e930a89a6297ef2d3cbb7b55`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -200,3 +200,15 @@ Moteur seulement ; le simulateur ne change pas.
 - JSON et Python d'origine divergent ; le JSON est gardé : couleur du flash T1, textes T2, durée de la scène 4 de T5, profils T3.
 - Tests JVM : moteur 153 réussis, 1 non exécutable ici (pilote SQLite absent) ; application 102 réussis. Types vérifiés avec Media3 1.5.1.
 - Non prouvé : Gradle, MP4 réel, CameraX, écoute, téléphone.
+
+## Contrat 1.17.1
+
+- **Quatre formats par secteur, T1 à T4.** Aucun écran n'affiche plus « T5 ». `RESTAURATION-T5` reste le nom interne du paquet du 4e format Restauration.
+- **Quatre arbitrages Restauration** : le JSON est gardé, dont la scène 4 du 4e format à 9 secondes.
+- **Marchand qui ne parle pas** : le contrôle du mix ne fait plus échouer la vidéo.
+- **Beauté T2** : les consignes de tournage suivent les durées du montage, 6-8-7-9 secondes.
+- **Commerce T2, comparé à `commerce-t2-nouvel-arrivage`** : polices DejaVu embarquées, position des textes, épaisseur du contour, flou gaussien de 6 px. Une réponse ne passe plus à deux lignes quand un autre texte est juste dessous.
+- **Commerce T4, comparé à `commerce-t4-promotion`** : position et tailles des textes, coupures de ligne, dernier mot du produit en couleur, contour de 5 px visible, ombre pleine, prix barré avec son contour. Écart gardé : dans l'original, un mot accentué descend par rapport à son voisin ; ici les deux restent alignés.
+- **Commerce T3, comparé à `commerce-t3-regarde-comment-ca-marche`** : rien à corriger.
+- **Export** : l'attente sans image écrite passe de 10 à 60 secondes, à cause d'un échec `EXPORT_7002` relevé dans les archives. Sa cause première n'est pas établie.
+- Preuves : moteur 153 OK, 1 test SQLite non exécutable ici ; types Media3 sans erreur ; shader compilé dans un navigateur. **Aucun MP4 ni téléphone.**

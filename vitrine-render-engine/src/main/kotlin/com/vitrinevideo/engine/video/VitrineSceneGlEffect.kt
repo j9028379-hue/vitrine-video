@@ -1503,20 +1503,19 @@ private class VitrineSceneShaderProgram(
                     composed.rgb = mix(composed.rgb, screened, glow);
                 }
                 if (uBlurOverlay.w > 0.0) {
-                    vec4 duplicate = sampleCropped(
-                        topDownUv, uMainCrop.x, uMainCrop.y,
-                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale
-                    );
-                    vec2 radius = uBlurOverlay.yz;
-                    vec4 blurred = duplicate * 0.36;
-                    blurred += sampleCropped(topDownUv + vec2(radius.x, 0.0), uMainCrop.x, uMainCrop.y,
-                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
-                    blurred += sampleCropped(topDownUv - vec2(radius.x, 0.0), uMainCrop.x, uMainCrop.y,
-                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
-                    blurred += sampleCropped(topDownUv + vec2(0.0, radius.y), uMainCrop.x, uMainCrop.y,
-                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
-                    blurred += sampleCropped(topDownUv - vec2(0.0, radius.y), uMainCrop.x, uMainCrop.y,
-                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
+                    // Gaussian of the declared sigma, read every 0.8 sigma up to 2.4 sigma on each axis.
+                    vec4 blurred = vec4(0.0);
+                    float blurWeight = 0.0;
+                    for (int by = -3; by <= 3; by++) {
+                        for (int bx = -3; bx <= 3; bx++) {
+                            vec2 tap = 0.8 * vec2(float(bx), float(by));
+                            float weight = exp(-0.5 * dot(tap, tap));
+                            blurred += weight * sampleCropped(topDownUv + tap * uBlurOverlay.yz, uMainCrop.x, uMainCrop.y,
+                                uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale);
+                            blurWeight += weight;
+                        }
+                    }
+                    blurred /= blurWeight;
                     composed.rgb = mix(composed.rgb, blurred.rgb, clamp(uBlurOverlay.w, 0.0, 1.0));
                 }
                 if (uScrim.w > 0.0) {

@@ -744,8 +744,8 @@ window.vitrineSceneData = {
         },
         {
           "title": "GESTE",
-          "dur": 7,
-          "pub": 7,
+          "dur": 8,
+          "pub": 8,
           "instruction": "Filme un seul geste que l’on peut bien suivre.",
           "needed": [
             "Garde le geste ou le détail au milieu de l’image.",
@@ -776,8 +776,8 @@ window.vitrineSceneData = {
         },
         {
           "title": "RÉSULTAT",
-          "dur": 7,
-          "pub": 7,
+          "dur": 9,
+          "pub": 9,
           "instruction": "Montre le résultat sur la même personne et la même zone.",
           "needed": [
             "Garde le sujet au milieu et un peu de place en bas pour le texte.",
@@ -810,8 +810,8 @@ window.vitrineSceneData = {
         },
         {
           "title": "ACTION",
-          "dur": 7,
-          "pub": 7,
+          "dur": 8,
+          "pub": 8,
           "instruction": "Film one action that is easy to follow.",
           "needed": [
             "Keep the action or detail in the middle of the image.",
@@ -842,8 +842,8 @@ window.vitrineSceneData = {
         },
         {
           "title": "RESULT",
-          "dur": 7,
-          "pub": 7,
+          "dur": 9,
+          "pub": 9,
           "instruction": "Show the result on the same person and the same area.",
           "needed": [
             "Keep the subject in the middle and leave a little space at the bottom for text.",

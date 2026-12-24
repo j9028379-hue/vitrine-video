@@ -113,6 +113,8 @@ object PreviewTimelineMapper {
  */
 @OptIn(UnstableApi::class)
 class VitrinePreviewController(private val context: Context) {
+    init { com.vitrinevideo.engine.graphics.EngineTypefaceFactory.loadBundled(context) }
+
 
     private var player: ExoPlayer? = null
     private var currentPlan: RenderPlan? = null

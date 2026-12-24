@@ -266,7 +266,9 @@ data class TextReliefSpec(
     val shadowDyPx: Double,
     val shadowBlurPx: Double,
     val strokeColorRgba: String,
-    val strokeWidthPx: Double
+    val strokeWidthPx: Double,
+    /** The declared width is the part visible around the letter, and an unblurred shadow is a solid copy. */
+    val solidOutline: Boolean = false
 )
 
 data class WaveKeyframe(

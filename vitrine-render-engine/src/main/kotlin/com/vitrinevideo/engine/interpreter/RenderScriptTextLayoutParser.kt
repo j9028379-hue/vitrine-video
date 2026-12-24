@@ -1,5 +1,7 @@
 package com.vitrinevideo.engine.interpreter
 
+import kotlin.math.ceil
+
 /**
  * Converts the fixed lettrage of a package's own reference render script into
  * declarative text windows. Only field names, fixed labels, geometry, colours,
@@ -7,6 +9,8 @@ package com.vitrinevideo.engine.interpreter
  * comes from the merchant's form answers at render time.
  */
 object RenderScriptTextLayoutParser {
+
+    private const val DEJAVU_ASCENT = 0.928
 
     private data class TextCall(
         val x: Int,
@@ -40,6 +44,9 @@ object RenderScriptTextLayoutParser {
         groups.forEachIndexed { gi, group ->
             val range = frames[gi] ?: return@forEachIndexed
             group.calls.forEach { call ->
+                val baseline = baselineOf(call)
+                // A second line is only possible when no other answer of the group sits right below.
+                val hasNeighbourBelow = group.calls.any { it.y > call.y && it.y < call.y + call.size * 2.3 }
                 val family = if (call.face.equals("serif", ignoreCase = true)) "serif" else "sans"
                 val key = call.fieldKey ?: "__label_" + call.fixedLabel!!.replace(Regex("[^A-Za-z0-9]+"), "_").lowercase()
                 windows += TextWindowSpec(
@@ -50,18 +57,18 @@ object RenderScriptTextLayoutParser {
                     entryAnim = TextEntryAnim.FONDU,
                     exitFadeFrames = 8,
                     enterFrames = 8,
-                    customY = call.y.toDouble() + call.size.toDouble() * 0.80,
+                    customY = baseline,
                     leftXPx = call.x.toDouble(),
                     fontFamilyOverride = family,
                     inkColorHex = colors[call.colorName] ?: "#FFFFFF",
                     skipAutoWhatsappPrefix = call.fieldKey == "whatsapp" || call.fixedLabel?.contains("WhatsApp") == true,
-                    maxLines = 2,
+                    maxLines = if (hasNeighbourBelow) 1 else 2,
                     overrideStyle = TextStyleSpec(
                         fontSizePx = call.size.toDouble(),
                         maxWidthPx = 624.0,
                         lineSpacingPx = call.size * 1.15,
-                        twoLineBaseY = call.y + call.size * 0.80,
-                        singleLineBaseY = call.y + call.size * 0.80,
+                        twoLineBaseY = baseline,
+                        singleLineBaseY = baseline,
                         emRefPx = call.size.toDouble()
                     )
                 )
@@ -84,7 +91,8 @@ object RenderScriptTextLayoutParser {
                 shadowDyPx = 0.0,
                 shadowBlurPx = 0.0,
                 strokeColorRgba = "rgba(38,27,17,130)",
-                strokeWidthPx = 1.0
+                strokeWidthPx = 1.0,
+                solidOutline = true
             ),
             wave = null,
             fieldBindings = emptyMap(),
@@ -119,6 +127,9 @@ object RenderScriptTextLayoutParser {
         }
         return result
     }
+
+    /** The script places the top of the DejaVu ascender on y (anchor `la`). */
+    private fun baselineOf(call: TextCall): Double = call.y + ceil(call.size * DEJAVU_ASCENT)
 
     /** Window pairs are read in source order from `a,b=(...)` in the reference script. */
     private fun parseWindows(script: String, groups: List<TextGroup>): Map<Int, Pair<Int, Int>> {

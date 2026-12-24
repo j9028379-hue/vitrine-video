@@ -101,7 +101,8 @@ class VitrineBitmapTextOverlay(
         this.typeface = this@VitrineBitmapTextOverlay.typeface
         color = parseColor(spec.relief.strokeColorRgba, Color.argb(204, 0, 0, 0))
         style = Paint.Style.STROKE
-        strokeWidth = spec.relief.strokeWidthPx.toFloat()
+        // Paint centres the stroke on the letter's edge: half of it is hidden under the fill.
+        strokeWidth = (spec.relief.strokeWidthPx * if (spec.relief.solidOutline) 2.0 else 1.0).toFloat()
         strokeJoin = Paint.Join.ROUND
         textAlign = Paint.Align.LEFT
     }
@@ -114,7 +115,7 @@ class VitrineBitmapTextOverlay(
         val family = window.fontFamilyOverride
         if (!family.isNullOrBlank()) {
             return systemTypefaces.getOrPut(family.lowercase(Locale.ROOT)) {
-                Typeface.create(family, Typeface.NORMAL)
+                EngineTypefaceFactory.named(family.lowercase(Locale.ROOT))
             }
         }
         val weight = window.declaredWeight
@@ -443,6 +444,7 @@ class VitrineBitmapTextOverlay(
                     strokePaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
                 } else {
                     if (spec.relief.strokeWidthPx > 0.0) {
+                        drawSolidShadow(line, startX, y)
                         bandCanvas.drawText(line, startX, y, strokePaint)
                     }
                     bandCanvas.drawText(line, startX, y, fillPaint)
@@ -458,6 +460,13 @@ class VitrineBitmapTextOverlay(
     }
 
 
+    /** Paint draws no shadow at all when its blur is zero; the promotion montage declares a solid one. */
+    private fun drawSolidShadow(text: String, x: Float, y: Float) {
+        if (!spec.relief.solidOutline || spec.relief.shadowBlurPx > 0.0 || spec.relief.shadowDyPx <= 0.0) return
+        bandCanvas.drawText(text, x + 1f, y + spec.relief.shadowDyPx.toFloat(), strokePaint)
+    }
+
+    /** Same layout as the reference `overlay` of the promotion montage: sizes, line breaks, outline and struck price. */
     private fun drawT4Window(window: com.vitrinevideo.engine.interpreter.TextWindowSpec, alpha: Float) {
         val applyCase: (String) -> String = if (spec.caseMode.equals("majuscules", ignoreCase = true)) {
             { it.uppercase(Locale.ROOT) }
@@ -469,8 +478,8 @@ class VitrineBitmapTextOverlay(
                 responses[m.groupValues[1]]?.trim().orEmpty()
             }.trim()
         )
-        val white = resolve(window.whiteTextTemplate)
-        val accent = resolve(window.accentTextTemplate)
+        var white = resolve(window.whiteTextTemplate)
+        var accent = resolve(window.accentTextTemplate)
         val accentColor = parseColor(window.accentColorHex ?: spec.accentColorHex ?: "#6C87FF", Color.BLUE)
         val whiteColor = parseColor(window.whiteColorHex ?: "#FFFFFF", Color.WHITE)
         val outline = parseColor(spec.outlineColorHex ?: spec.relief.strokeColorRgba, Color.BLACK)
@@ -478,6 +487,12 @@ class VitrineBitmapTextOverlay(
         val initialBase = (spec.defaultTextY ?: (spec.defaultStyle.singleLineBaseY - spec.defaultStyle.fontSizePx)).toFloat()
         var cursorTop = initialBase - bandTopPx.toFloat()
 
+        fun capHeight(size: Float): Float {
+            fillPaint.textSize = size
+            val bounds = android.graphics.Rect()
+            fillPaint.getTextBounds("H", 0, 1, bounds)
+            return bounds.height().toFloat()
+        }
         fun drawText(text: String, x: Float, baseline: Float, color: Int, size: Float, strike: Boolean = false) {
             if (text.isBlank()) return
             fillPaint.textSize = size
@@ -489,20 +504,28 @@ class VitrineBitmapTextOverlay(
                 spec.shadowOffsetYPx?.toFloat() ?: spec.relief.shadowDyPx.toFloat(),
                 parseColor(spec.relief.shadowColorRgba, Color.BLACK))
             strokePaint.style = Paint.Style.STROKE
-            strokePaint.strokeWidth = (spec.outlineWidthPx ?: spec.relief.strokeWidthPx).toFloat()
+            val outlinePx = (spec.outlineWidthPx ?: spec.relief.strokeWidthPx).toFloat()
+            strokePaint.strokeWidth = outlinePx * 2f
             strokePaint.strokeJoin = Paint.Join.ROUND
             strokePaint.color = outline
             strokePaint.alpha = (Color.alpha(outline) * alpha).roundToInt().coerceIn(0, 255)
-            if (strokePaint.strokeWidth > 0f) bandCanvas.drawText(text, x, baseline, strokePaint)
+            if (outlinePx > 0f) {
+                drawSolidShadow(text, x, baseline)
+                bandCanvas.drawText(text, x, baseline, strokePaint)
+            }
             bandCanvas.drawText(text, x, baseline, fillPaint)
             if (strike) {
-                val y = baseline - size * 0.34f
+                val y = baseline - capHeight(size) * 0.5f
                 val w = fillPaint.measureText(text)
                 val strikePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-                strikePaint.color = accentColor
-                strikePaint.strokeWidth = TextDecorationGeometry.strikethroughWidthPx(size, spec.strikethroughWidthPx)
-                strikePaint.setAlpha((255f * alpha).roundToInt().coerceIn(0, 255))
-                bandCanvas.drawLine(x - 7f, y, x + w + 7f, y, strikePaint)
+                val width = TextDecorationGeometry.strikethroughWidthPx(size, spec.strikethroughWidthPx)
+                val reach = 7f + outlinePx
+                for ((lineColor, lineWidth) in listOf(outline to width + 4f, accentColor to width)) {
+                    strikePaint.color = lineColor
+                    strikePaint.strokeWidth = lineWidth
+                    strikePaint.alpha = (255f * alpha).roundToInt().coerceIn(0, 255)
+                    bandCanvas.drawLine(x - reach, y, x + w + reach, y, strikePaint)
+                }
             }
         }
         fun wrap(text: String, size: Float): List<String> {
@@ -520,13 +543,13 @@ class VitrineBitmapTextOverlay(
         fun block(text: String, color: Int, size: Float, strike: Boolean = false) {
             var fontSize = size
             var lines = wrap(text, fontSize)
-            while (fontSize > 24f && lines.any { fillPaint.measureText(it) > maxWidth }) {
+            while (fontSize > 22f && (lines.size > 2 || lines.any { fillPaint.measureText(it) > maxWidth })) {
                 fontSize -= 1f; lines = wrap(text, fontSize)
             }
             lines.forEach { line ->
                 fillPaint.textSize = fontSize
                 val x = (bandBitmap.width - fillPaint.measureText(line)) * 0.5f
-                val baseline = cursorTop + fontSize
+                val baseline = cursorTop + capHeight(fontSize)
                 drawText(line, x, baseline, color, fontSize, strike)
                 cursorTop += fontSize * 1.18f
             }
@@ -541,17 +564,29 @@ class VitrineBitmapTextOverlay(
             }
             return
         }
-        if (white.isBlank()) { block(accent, accentColor, spec.defaultStyle.fontSizePx.toFloat()); return }
-        if (accent.isBlank()) { block(white, whiteColor, spec.defaultStyle.fontSizePx.toFloat()); return }
-        val size = spec.defaultStyle.fontSizePx.toFloat()
+        val declared = spec.defaultStyle.fontSizePx.toFloat()
+        if (window.textKind !in setOf("annonce", "detail", "produit")) {
+            block(white, whiteColor, declared - 5f)
+            block(accent, accentColor, declared - 4f)
+            return
+        }
+        if (white.isBlank() && ' ' in accent) {
+            white = accent.substringBeforeLast(' ').trim()
+            accent = accent.substringAfterLast(' ')
+        }
+        val sentence = "$white $accent".trim()
+        var size = declared
         fillPaint.textSize = size
-        val gap = fillPaint.measureText(" ")
-        val combinedWidth = fillPaint.measureText(white) + gap + fillPaint.measureText(accent)
-        if (combinedWidth <= maxWidth) {
-            val x = (bandBitmap.width - combinedWidth) * 0.5f
-            val baseline = cursorTop + size
+        while (size > 34f && fillPaint.measureText(sentence) > maxWidth) {
+            size -= 1f
+            fillPaint.textSize = size
+        }
+        if (white.isNotBlank() && fillPaint.measureText(sentence) <= maxWidth) {
+            val x = (bandBitmap.width - fillPaint.measureText(sentence)) * 0.5f
+            val accentX = x + fillPaint.measureText("$white ")
+            val baseline = cursorTop + capHeight(size)
             drawText(white, x, baseline, whiteColor, size)
-            drawText(accent, x + fillPaint.measureText(white) + gap, baseline, accentColor, size)
+            drawText(accent, accentX, baseline, accentColor, size)
         } else {
             block(white, whiteColor, size)
             block(accent, accentColor, size)

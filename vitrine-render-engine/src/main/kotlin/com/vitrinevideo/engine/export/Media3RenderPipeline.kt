@@ -39,6 +39,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
+/** Media3 gives up after 10 s without a written image: too short for an entry-level phone (EXPORT_7002 in an earlier version). */
+private const val MAX_SILENCE_BETWEEN_SAMPLES_MS = 60_000L
+
 /**
  * Orchestrates Media3 Transformer with a single EditedMediaItemSequence (1 hardware decoder at a time):
  * - Builds per-shot EditedMediaItems from `sc.shots` (supporting multi-plan T1/T5 and 1-shot T3/T4)
@@ -209,6 +212,7 @@ class Media3RenderPipeline(
                 .setEncoderFactory(encoderFactory)
                 .setPortraitEncodingEnabled(plan.height > plan.width)
                 .experimentalSetMaxFramesInEncoder(4)
+                .setMaxDelayBetweenMuxerSamplesMs(MAX_SILENCE_BETWEEN_SAMPLES_MS)
                 .addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                         latch.countDown()
@@ -265,7 +269,7 @@ class Media3RenderPipeline(
                 val telemetry = mixer.telemetrySnapshot()
                     ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
                 require(telemetry.sampleRateHz == 48_000 && telemetry.channels == 2 &&
-                    telemetry.totalDuckingHops > 0L && telemetry.activeDuckingHops > 0L) {
+                    telemetry.totalDuckingHops > 0L) { // A merchant may film without speaking.
                     "Métriques de mix Beauté T2 incomplètes"
                 }
                 lastAudioMixTelemetry = telemetry
@@ -455,6 +459,7 @@ class Media3RenderPipeline(
                 .setEncoderFactory(encoderFactory)
                 .setPortraitEncodingEnabled(plan.height > plan.width)
                 .experimentalSetMaxFramesInEncoder(4)
+                .setMaxDelayBetweenMuxerSamplesMs(MAX_SILENCE_BETWEEN_SAMPLES_MS)
                 .addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                         latch.countDown()

@@ -228,6 +228,7 @@ class VitrineRenderEngine(
         var rotationCommitted = false
 
         try {
+            com.vitrinevideo.engine.graphics.EngineTypefaceFactory.loadBundled(context)
             listener?.onProgress(RenderProgress(RenderStage.INTERPRETER, 5, "Interprétation de la partition JSON"))
             val nativePlan = request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
             val founderApprovalJson = runCatching {
@@ -482,7 +483,7 @@ class VitrineRenderEngine(
                 val telemetry = pipeline.lastAudioMixTelemetry
                     ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
                 require(telemetry.sampleRateHz == 48_000 && telemetry.channels == 2 &&
-                    telemetry.totalDuckingHops > 0L && telemetry.activeDuckingHops > 0L) {
+                    telemetry.totalDuckingHops > 0L) { // A merchant may film without speaking.
                     "Métriques de mix Beauté T2 incomplètes"
                 }
                 File(effectiveRequest.outputDir, "audio-mix-telemetry.json").writeText(telemetry.toJson().toString(2))

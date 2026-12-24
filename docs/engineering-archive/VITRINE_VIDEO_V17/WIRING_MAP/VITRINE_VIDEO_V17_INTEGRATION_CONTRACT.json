@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1948,9 +1948,16 @@
       "source_conflicts_json_kept": [
         "T1 flash colour: package #F2B65E, original engine (255,174,58)",
         "T2 text motion and sizes: package differs from the original engine",
-        "T5 scene 4 length: package 9 s, original 6 s then last picture held",
+        "T5 scene 4: package 9 s filmed (kept), original 6 s then last picture held",
         "T3 transition profiles: package differs from the original engine"
-      ]
+      ],
+      "founder_confirmation": "2026-12-23: the JSON is kept for the four conflicts; scene 4 of the fourth Restauration format is filmed for 9 seconds.",
+      "public_name": "Four Restauration formats are shown, T1 to T4. RESTAURATION-T5 is only the internal package id of the fourth one."
+    },
+    {
+      "topic": "commerce_original_engines",
+      "status": "APPLIED_IN_CODE_NOT_RUN_ON_DEVICE",
+      "rule": "Commerce T2, T3 and T4 follow the reference render scripts of their original repositories. T3 needed no change. T2: DejaVu fonts, text position, outline and gaussian blur. T4: text position, sizes, line breaks, outline, solid shadow and struck price. The export waits 60 seconds without a written image before giving up."
     }
   ]
 }
