@@ -38,7 +38,8 @@ data class AnswerSlotMap(
     /** Null when the map fits this exact form and montage; otherwise the reason to refuse it. */
     fun refusal(planSha256: String, formKeys: List<String>, donorWindowCount: Int, totalFrames: Int): String? = when {
         planSha256 != montagePlanSha256 -> "prepared text map belongs to another version of the montage"
-        formKeys != answerKeys -> "prepared text map belongs to another version of the form"
+        // Same questions, whatever order the JSON reader lists them in; the slots carry the display order.
+        formKeys.size != answerKeys.size || formKeys.toSet() != answerKeys.toSet() -> "prepared text map belongs to another version of the form"
         !answerKeys.containsAll(notShownKeys) -> "prepared text map hides an unknown answer"
         slots.map { it.answerKey }.toSet() != shownKeys.toSet() -> "prepared text map does not place every shown answer"
         slots.any { it.donorWindow !in 0 until donorWindowCount } -> "prepared text map names an unknown slot"

@@ -40,16 +40,23 @@ class MontageRotationKeepsAnswersTest {
     private fun verify(packages: List<LoadedTemplatePackage>) {
         assertEquals(11, packages.size)
         val sources = MontageProfileRegistry.fromPackages(packages).profiles
+        val file = File(TestAssetLocator.projectFile("vitrine-render-engine/src/main/assets/rotation"), "answer-slot-maps-1.0.0.json")
+        val writing = System.getenv("WRITE_SLOT_MAPS") == "1"
+        val delivered = if (writing) null else AnswerSlotMaps.parse(file.readText())
+        // The desktop JSON library forgets the order of the questions, Android keeps it: compare in the delivered order.
+        fun questions(target: LoadedTemplatePackage, montage: String): List<String> {
+            val keys = target.formSpec.questions.map { it.key }.distinct()
+            return delivered?.find(target.templateId, montage)?.answerKeys?.takeIf { it.toSet() == keys.toSet() } ?: keys
+        }
         val generated = AnswerSlotMapGenerator.toJson(packages.flatMap { target ->
             sources.filter { it.sourceStyleTemplateId != target.templateId }.map { montage ->
                 AnswerSlotMapGenerator.generate(
-                    target.templateId, target.formSpec.questions.map { it.key }.distinct(), target.renderPlan,
+                    target.templateId, questions(target, montage.sourceStyleTemplateId), target.renderPlan,
                     montage.sourceStyleTemplateId, montage.sourcePlan, montage.sourcePlanHash
                 )
             }
         })
-        val file = File(TestAssetLocator.projectFile("vitrine-render-engine/src/main/assets/rotation"), "answer-slot-maps-1.0.0.json")
-        if (System.getenv("WRITE_SLOT_MAPS") == "1") file.writeText(generated)
+        if (writing) file.writeText(generated)
         assertEquals("Le mappage livré doit être celui préparé pour ces paquets", generated, file.readText())
         val maps = AnswerSlotMaps.parse(file.readText())
         for (target in packages) {
@@ -84,7 +91,8 @@ class MontageRotationKeepsAnswersTest {
                     assertEquals(name, native.visualEffects, plan.visualEffects)
                 } else {
                     borrowed++
-                    verifyBorrowed(name, keys - hidden.toSet(), plan, sources.single { it.sourceStyleTemplateId == profile.sourceStyleTemplateId })
+                    val ordered = maps.find(target.templateId, profile.sourceStyleTemplateId)!!.answerKeys
+                    verifyBorrowed(name, ordered - hidden.toSet(), plan, sources.single { it.sourceStyleTemplateId == profile.sourceStyleTemplateId })
                 }
             }
             assertTrue(target.templateId, borrowed >= 7)
