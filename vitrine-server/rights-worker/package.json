@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/rights.test.mjs"
+    "test": "node --test test/rights.test.mjs test/checkout.test.mjs"
   }
 }

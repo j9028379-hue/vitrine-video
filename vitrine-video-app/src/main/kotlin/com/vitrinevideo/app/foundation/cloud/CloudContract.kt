@@ -17,31 +17,36 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Messages agreed with the future Cloudflare server (docs/engineering/server-contract-1.1.0.json).
+ * Messages agreed with the future Cloudflare server (docs/engineering/server-contract-1.2.0.json).
  * These paths do not exist yet and nothing here opens a connection.
  */
 object CloudContract {
-    const val VERSION = "1.1"
+    const val VERSION = "1.2"
     const val REGISTER_PATH = "/v2/installations"
     const val EVENTS_PATH = "/v2/events/batch"
     const val RIGHTS_PATH = "/v2/rights"
     const val AUTHORIZE_PATH = "/v2/outputs/authorize"
     const val MAX_DECISION_MS = 5L * 60L * 1000L
 
+    enum class FreeOffer(val wire: String) { GRANTED("granted"), ALREADY_USED("already_used"), UNAVAILABLE("unavailable") }
+    data class Registration(val userId: String, val freeOffer: FreeOffer)
+
     private val ID = Regex("[A-Za-z0-9_-]{8,80}")
     private val CODE = Regex("[a-z][a-z_]{1,39}")
 
-    fun registrationRequest(identity: LocalIdentity, appVersion: String): JSONObject = envelope(identity)
+    fun registrationRequest(identity: LocalIdentity, appVersion: String, deviceMark: String?): JSONObject = envelope(identity)
         .put("app_version", appVersion)
+        .put("device_mark", deviceMark ?: JSONObject.NULL)
 
     /**
      * Official user_id. The reply holds no secret: the phone creates its own (32 random bytes), keeps it in the
      * Android Keystore and sends it as "Authorization: Bearer", so a lost reply can simply be asked again.
      */
-    fun parseRegistration(raw: String, identity: LocalIdentity): String? = runCatching {
+    fun parseRegistration(raw: String, identity: LocalIdentity): Registration? = runCatching {
         val json = answer(raw)
         require(json.getString("installation_id") == identity.installationId)
-        id(json, "user_id")
+        val offer = json.getString("free_offer")
+        Registration(id(json, "user_id"), FreeOffer.values().first { it.wire == offer })
     }.getOrNull()
 
     fun eventsRequest(identity: LocalIdentity, batch: SyncBatch): JSONObject = envelope(identity)

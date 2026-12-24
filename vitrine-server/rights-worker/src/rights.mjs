@@ -3,7 +3,7 @@
 
 export const RESERVATION_MS = 30 * 60 * 1000;
 export const START_WINDOW_MS = 2 * 60 * 1000;
-const PASSES = {
+export const PASSES = {
   express: { videosLimit: 6, durationMs: 24 * 60 * 60 * 1000 },
   pro: { videosLimit: null, durationMs: 30 * 24 * 60 * 60 * 1000 },
 };
@@ -103,14 +103,15 @@ export async function rightsOf(db, userId, now) {
   const credit = await db.prepare(`WITH ${AVAILABLE} SELECT free, (SELECT COUNT(*) FROM others WHERE source = 'credit') AS reserved FROM credit`)
     .bind(userId, "", now).first();
   const pass = await db.prepare(`WITH ${AVAILABLE}
-      SELECT kind, expires_at_ms, videos_limit - (SELECT COUNT(*) FROM charges c WHERE c.pass_id = p.pass_id) AS videos_left
+      SELECT kind, CASE WHEN kind = 'pro' THEN (SELECT MAX(expires_at_ms) FROM passes WHERE user_id = ?1 AND kind = 'pro') ELSE expires_at_ms END AS ends_at_ms,
+        videos_limit - (SELECT COUNT(*) FROM charges c WHERE c.pass_id = p.pass_id) AS videos_left
       FROM pass_room p WHERE ?2 = '' AND starts_at_ms <= ?3 AND expires_at_ms > ?3
       ORDER BY kind = 'pro' DESC, has_room DESC, expires_at_ms LIMIT 1`).bind(userId, "", now).first();
   return {
     credits_remaining: credit.free + credit.reserved,
     credits_reserved: credit.reserved,
     pass: pass?.kind ?? null,
-    pass_expires_at_ms: pass?.expires_at_ms ?? null,
+    pass_expires_at_ms: pass?.ends_at_ms ?? null,
     pass_videos_remaining: pass?.videos_left ?? null,
   };
 }
@@ -118,19 +119,4 @@ export async function rightsOf(db, userId, now) {
 export async function hasEndedPass(db, userId, now) {
   const row = await db.prepare("SELECT MAX(expires_at_ms) AS last FROM passes WHERE user_id = ?1").bind(userId).first();
   return row?.last != null && row.last <= now;
-}
-
-/**
- * For the future verified payment webhook. No route calls it: nobody can obtain a Pass over the network today.
- * The same payment reference never gives two Passes.
- */
-export async function activatePaidPass(db, { userId, kind, paymentReference, now }) {
-  const rule = PASSES[kind];
-  if (!rule || !paymentReference) throw new Error("invalid_pass");
-  await db.prepare(`INSERT INTO passes (pass_id, user_id, kind, videos_limit, starts_at_ms, expires_at_ms, payment_reference)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (payment_reference) DO NOTHING`)
-    .bind(crypto.randomUUID(), userId, kind, rule.videosLimit, now, now + rule.durationMs, paymentReference).run();
-  const pass = await db.prepare("SELECT pass_id, user_id, kind FROM passes WHERE payment_reference = ?1").bind(paymentReference).first();
-  if (pass.user_id !== userId || pass.kind !== kind) throw new Error("payment_conflict");
-  return pass.pass_id;
 }

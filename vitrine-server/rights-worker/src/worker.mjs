@@ -1,20 +1,15 @@
 // Rights server of VITRINE VIDÉO. NOT DEPLOYED: no app calls it yet.
 // It never receives a video, a scene or a merchant answer.
 import { eventProblem, patterns } from "./catalogue.mjs";
+import * as checkout from "./checkout.mjs";
+import { check, CONTRACT, isObject, readText, Refusal, reply } from "./http.mjs";
+import { inheritPartner } from "./partners.mjs";
+import { followUpPayments, readPayment, verifyPayment } from "./payments.mjs";
+import { providers as installedProviders } from "./providers.mjs";
 import { hasEndedPass, reserve, rightsOf, settlement, START_WINDOW_MS } from "./rights.mjs";
 
-const CONTRACT = "1.1";
-const MAX_BODY_BYTES = 256 * 1024;
 const MAX_EVENTS = 100;
-
-class Refusal extends Error {
-  constructor(status, code) { super(code); this.status = status; this.code = code; }
-}
-const reply = (body, status = 200) => new Response(JSON.stringify({ contract: CONTRACT, ...body }), {
-  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-});
-const check = (condition, code = "invalid_request", status = 400) => { if (!condition) throw new Refusal(status, code); };
-const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const MARK = /^[0-9a-f]{64}$/;
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -29,9 +24,7 @@ function canonical(value) {
 }
 
 async function readBody(request) {
-  check(Number(request.headers.get("content-length") ?? 0) <= MAX_BODY_BYTES, "too_large", 413);
-  const text = await request.text();
-  check(new TextEncoder().encode(text).length <= MAX_BODY_BYTES, "too_large", 413);
+  const text = await readText(request);
   let body = null;
   try { body = JSON.parse(text); } catch { /* refused below */ }
   check(isObject(body));
@@ -56,31 +49,39 @@ async function authenticate(request, env, body = null) {
 }
 
 /**
- * The phone creates its secret and sends it here once. Repeating the call after a lost reply returns the
- * same user. A new installation is always a new user: nothing links it to an old one, by founder decision.
+ * The phone creates its secret and sends it here. Repeating the call after a lost reply returns the same user.
+ * A new installation is always a new user: credits and Passes of an old one never come back, by founder decision.
+ * The phone mark only stops the three free videos and the partner discount from being given again.
  */
 async function register(request, env, now) {
   const body = await readBody(request);
-  check(patterns.version.test(body.app_version));
+  check(patterns.version.test(body.app_version) && (body.device_mark === null || MARK.test(body.device_mark)));
   const hash = await tokenHash(request);
   const welcome = Number(env.WELCOME_CREDITS);
   check(Number.isInteger(welcome) && welcome >= 0 && welcome <= 100, "server_not_configured", 500);
-  const statements = [env.DB.prepare(`INSERT INTO installations
-      (installation_id, user_id, local_user_id, token_hash, app_version, created_at_ms)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT DO NOTHING`)
-    .bind(body.installation_id, crypto.randomUUID(), body.local_user_id, hash, body.app_version, now)];
+  const statements = [
+    env.DB.prepare(`INSERT INTO installations
+        (installation_id, user_id, local_user_id, token_hash, app_version, created_at_ms, device_mark)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING`)
+      .bind(body.installation_id, crypto.randomUUID(), body.local_user_id, hash, body.app_version, now, body.device_mark),
+    inheritPartner(env.DB, { installationId: body.installation_id, tokenHash: hash, now }),
+  ];
   if (welcome > 0) {
-    // Only for an installation created at this instant by this secret, and once per installation.
+    // Once per phone, and once per local profile if its files were copied elsewhere.
     statements.push(env.DB.prepare(`INSERT INTO credit_grants (grant_id, user_id, credits, reason, reference, created_at_ms)
-        SELECT ?1, user_id, ?2, 'welcome', installation_id, ?3 FROM installations
-        WHERE installation_id = ?4 AND token_hash = ?5 AND created_at_ms = ?3 ON CONFLICT DO NOTHING`)
-      .bind(crypto.randomUUID(), welcome, now, body.installation_id, hash));
+        SELECT ?1, me.user_id, ?2, 'welcome', me.device_mark, ?3 FROM installations me
+        WHERE me.installation_id = ?4 AND me.token_hash = ?5 AND me.device_mark IS NOT NULL AND NOT EXISTS (
+          SELECT 1 FROM installations other JOIN credit_grants g ON g.user_id = other.user_id AND g.reason = 'welcome'
+          WHERE other.local_user_id = me.local_user_id)
+        ON CONFLICT DO NOTHING`).bind(crypto.randomUUID(), welcome, now, body.installation_id, hash));
   }
   await env.DB.batch(statements);
-  const installation = await env.DB.prepare("SELECT * FROM installations WHERE installation_id = ?1").bind(body.installation_id).first();
+  const installation = await env.DB.prepare(`SELECT i.*, EXISTS (SELECT 1 FROM credit_grants g WHERE g.user_id = i.user_id AND g.reason = 'welcome') AS welcomed
+      FROM installations i WHERE installation_id = ?1`).bind(body.installation_id).first();
   check(installation?.token_hash === hash && installation.local_user_id === body.local_user_id, "already_registered", 409);
   check(installation.status === "active", "installation_blocked", 403);
-  return reply({ installation_id: installation.installation_id, user_id: installation.user_id });
+  const freeOffer = installation.welcomed ? "granted" : installation.device_mark && welcome > 0 ? "already_used" : "unavailable";
+  return reply({ installation_id: installation.installation_id, user_id: installation.user_id, free_offer: freeOffer });
 }
 
 async function authorize(request, env, now) {
@@ -154,13 +155,40 @@ async function receiveEvents(request, env, now) {
   return reply({ batch_id: body.batch_id, receipts });
 }
 
-export async function handle(request, env, now = Date.now()) {
+async function purchase(action, request, context) {
+  const body = await readBody(request);
+  const { user_id: userId } = await authenticate(request, context.env, body);
+  return reply(await action(context, userId, body));
+}
+
+/** The message is only a signal: the provider is asked for the official state before anything changes. */
+async function paymentWebhook(name, request, context) {
+  const adapter = Object.hasOwn(context.providers, name) ? context.providers[name] : null;
+  check(adapter, "not_found", 404);
+  const signal = await adapter.readWebhook({ headers: request.headers, body: await readText(request) }, context.env);
+  check(signal, "unauthorized", 401);
+  const payment = await readPayment(context.db, signal.paymentId ?? "");
+  // A failure here returns 500, so the provider sends its message again.
+  if (payment?.provider === name) await verifyPayment(context, payment);
+  return reply({ received: true });
+}
+
+export async function handle(request, env, now = Date.now(), providers = installedProviders) {
+  const context = { db: env.DB, env, providers, now };
   try {
-    switch (`${request.method} ${new URL(request.url).pathname}`) {
+    const route = `${request.method} ${new URL(request.url).pathname}`;
+    const webhook = /^POST \/v2\/payments\/webhook\/([a-z0-9_]{1,40})$/.exec(route);
+    if (webhook) return await paymentWebhook(webhook[1], request, context);
+    switch (route) {
       case "POST /v2/installations": return await register(request, env, now);
       case "POST /v2/outputs/authorize": return await authorize(request, env, now);
       case "POST /v2/events/batch": return await receiveEvents(request, env, now);
       case "GET /v2/rights": return reply({ rights: await rightsOf(env.DB, (await authenticate(request, env)).user_id, now) });
+      case "POST /v2/checkouts/start": return await purchase(checkout.start, request, context);
+      case "POST /v2/checkouts/partner-code": return await purchase(checkout.partnerCode, request, context);
+      case "POST /v2/checkouts/continue": return await purchase(checkout.next, request, context);
+      case "POST /v2/checkouts/pay": return await purchase(checkout.pay, request, context);
+      case "POST /v2/checkouts/status": return await purchase(checkout.status, request, context);
       default: return reply({ error: "not_found" }, 404);
     }
   } catch (failure) {
@@ -170,4 +198,7 @@ export async function handle(request, env, now = Date.now()) {
   }
 }
 
-export default { fetch: (request, env) => handle(request, env) };
+export default {
+  fetch: (request, env) => handle(request, env),
+  scheduled: (event, env) => followUpPayments({ db: env.DB, env, providers: installedProviders, now: Date.now() }),
+};

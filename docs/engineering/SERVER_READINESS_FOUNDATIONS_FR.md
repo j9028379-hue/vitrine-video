@@ -5,7 +5,7 @@ Fondations écrites le 23 décembre 2026. **Aucun serveur en ligne, aucun envoi,
 **Qui contrôle aujourd'hui :** l'application, avec ses crédits fictifs, comme avant. Cloudflare prendra le contrôle de Partager et Enregistrer seulement le jour où le serveur sera installé et branché.
 
 - Code : `vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/`
-- Messages prévus avec le serveur : `docs/engineering/server-contract-1.1.0.json`
+- Messages prévus avec le serveur : `docs/engineering/server-contract-1.2.0.json`
 - Serveur, non déployé : `vitrine-server/rights-worker/`
 - Tests du téléphone : `vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/`
 
@@ -22,7 +22,10 @@ Fondations écrites le 23 décembre 2026. **Aucun serveur en ligne, aucun envoi,
 | Actions et écrans envoyés par le serveur | **Préparé** : liste fermée | Brancher, ajouter les textes d'erreur dans l'interface |
 | Serveur : installations, crédits, Pass, réservations, événements | **Écrit et testé sur ordinateur**, non déployé | Créer la base D1, déployer, essayer en vrai |
 | `user_id` officiel et secret d'installation | **Préparé** : lecture de la réponse, contrôle côté serveur | Créer le secret sur le téléphone et le garder dans Android Keystore |
-| Paiement réel d'un Pass | **À faire** | Choisir le prestataire. Le serveur sait activer un Pass payé, mais aucune adresse en ligne ne permet de le demander |
+| Code partenaire, prix, moyens de paiement, transactions, activation du Pass | **Écrit et testé sur ordinateur** avec un prestataire de test | Choisir et brancher les prestataires |
+| Étapes d'achat lues par l'application | **Préparé** : lecture testée, rien ne l'appelle | Créer les écrans |
+| Marque du téléphone contre les réinstallations | **Préparé** : calcul testé, identifiant Android non lu | Le lire à l'enregistrement, et l'annoncer dans la politique de confidentialité |
+| Simulation actuelle des Pass | **Inchangée** | La remplacer au branchement du serveur |
 | Écran de diagnostic | **Non ajouté**, comme demandé | À demander avec l'APK de test |
 
 ## 2. Modules
@@ -152,11 +155,16 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 - Crédit réservé par le serveur, libéré automatiquement sans résultat, consommé en cas de réussite.
 - Téléphone perdu ou application désinstallée : les crédits et abonnements sont perdus. Ni Gmail, ni mot de passe, ni numéro obligatoire, ni SMS, ni code de récupération.
 - Création, tournage, montage et prévisualisation ne dépendent jamais de Cloudflare.
+- 3 vidéos gratuites, une seule fois par téléphone, même après une réinstallation.
+- Code partenaire enregistré définitivement, réduction sur le premier mois seulement.
+- Cloudflare coordonne les paiements. Les écrans seront créés à l'intégration réelle.
 
 **À prendre avant le déploiement**
-- Une réinstallation crée une nouvelle installation, donc elle redonnerait les vidéos gratuites. Les garder, les réduire ou les supprimer ? Réglage `WELCOME_CREDITS`, à 3 comme le prototype.
 - Combien de temps garder les événements déjà synchronisés ?
-- Quel prestataire de paiement ?
+- Quel prestataire de paiement pour chaque pays ?
+- La réduction du premier mois concerne-t-elle seulement le Pass Pro ? C'est construit ainsi.
+- Quel pourcentage de réduction pour les codes partenaires ?
+- Quelles règles de remboursement ?
 
 ## 11. Le serveur `rights-worker`
 
@@ -166,9 +174,62 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 | `POST /v2/outputs/authorize` | Vérifie les droits, réserve, répond |
 | `POST /v2/events/batch` | Reçoit les événements et les résultats |
 | `GET /v2/rights` | Donne les droits à afficher |
+| `POST /v2/checkouts/start` | Pays et Pass choisis |
+| `POST /v2/checkouts/partner-code` | Code saisi, ou suite sans code |
+| `POST /v2/checkouts/continue` | Étape suivante, ou nouvel essai |
+| `POST /v2/checkouts/pay` | Moyen de paiement choisi |
+| `POST /v2/checkouts/status` | Où en est l'achat |
+| `POST /v2/payments/webhook/{prestataire}` | Signal du prestataire |
 
 - Il ne reçoit aucune vidéo, aucune scène, aucune réponse du commerçant.
 - Tests : `cd vitrine-server/rights-worker && npm test`. Ils utilisent une vraie base SQLite en mémoire, pas Cloudflare.
 - `wrangler.example.toml` est un exemple, sans vraie base. Rien n'est déployable par accident.
 - À ajouter au déploiement : limite du nombre d'enregistrements par adresse, sauvegarde de la base, alertes.
 - `vitrine-server/cloudflare-worker/` est l'ancien prototype. Il identifie le téléphone par un simple `device_id`, sans preuve : ne pas l'utiliser pour les droits.
+
+## 12. Vidéos gratuites et réinstallation
+
+Désinstaller efface `installation_id` et `local_user_id`. Ils ne suffisent donc pas à reconnaître une réinstallation. Le serveur utilise aussi une **marque du téléphone** : une empreinte de l'identifiant qu'Android donne à cette application, sans permission.
+
+| Situation | 3 vidéos gratuites | Crédits et Pass anciens | Partenaire | Réduction du premier mois |
+|---|---|---|---|---|
+| Première installation | Données | Aucun | Aucun | Possible |
+| Réinstallation, même téléphone | Non redonnées | **Perdus** | Gardé | Pas redonnée si déjà utilisée |
+| Autre téléphone, ou remis à zéro | Données | Perdus | Aucun | Possible |
+| Marque absente (rare) | Non données | Perdus | Aucun | Possible |
+
+Limites : une remise à zéro du téléphone ou une application modifiée peut contourner la règle. La marque est un identifiant durable : à annoncer dans la politique de confidentialité.
+
+## 13. Parcours d'achat piloté par le serveur
+
+| Étape envoyée | Ce que l'écran devra montrer |
+|---|---|
+| `partner_code_entry` | Saisir un code, ou continuer sans code |
+| `partner_code_accepted` | Code enregistré. Réduction accordée si `discount_available` est vrai |
+| `partner_code_rejected` | Code non reconnu : corriger, ou continuer sans code |
+| `payment_methods` | Prix, réduction, montant à payer, moyens de paiement du pays |
+| `payment_pending` | Paiement en attente de confirmation |
+| `payment_succeeded` | Paiement confirmé, Pass activé |
+| `payment_failed` | Échec ou absence de réponse, réessayer |
+| `payment_under_review` | Montant ou référence incohérents : vérification par l'équipe, ne pas repayer |
+| `payment_unavailable` | Aucun moyen de paiement disponible pour ce pays |
+
+**Code partenaire**
+- Lié pour toujours au `user_id` et au `partner_id`. La base refuse de le modifier ou de l'effacer.
+- Une correction exceptionnelle passe par `correctPartner`, qui garde l'ancien code, le nouveau, la raison et l'auteur. Aucune adresse en ligne n'y donne accès.
+- Une fois lié, l'écran du code ne revient plus. Sans code enregistré, il revient au prochain achat.
+- 10 erreurs par heure au maximum.
+- Chaque paiement garde le `partner_id` et le montant payé : la Partie B pourra calculer les commissions.
+
+**Paiement**
+- Prix, pays et prestataires sont dans la base : les changer ne demande pas de mise à jour de l'application.
+- Un seul paiement en cours par commerçant. Deux appuis ne font pas deux paiements.
+- Le message du prestataire ne suffit jamais. Le serveur lui redemande l'état officiel et compare la référence, le montant et la devise.
+- La confirmation et le Pass sont écrits ensemble, une seule fois.
+- Sans réponse après 15 minutes, le commerçant peut réessayer. Si le premier paiement arrive quand même, son Pass est donné aussi : l'argent n'est jamais perdu.
+- Un Pass Pro acheté en avance commence à la fin du précédent.
+- Le numéro de téléphone va au prestataire. Le serveur ne le garde pas.
+
+**Brancher un prestataire** : écrire les 4 fonctions décrites dans `src/providers.mjs`, mettre ses clés dans les secrets Cloudflare, puis ajouter ses pays dans `payment_routes`. Aujourd'hui la liste est vide : **aucun paiement n'est possible**.
+
+**Avant l'ouverture** : charger les prix de la grille `pays/prices.js` après validation, et les codes des partenaires.

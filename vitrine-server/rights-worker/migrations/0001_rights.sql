@@ -7,17 +7,22 @@ CREATE TABLE installations (
     user_id         TEXT NOT NULL UNIQUE,
     local_user_id   TEXT NOT NULL,
     token_hash      TEXT NOT NULL UNIQUE,      -- SHA-256 of the secret kept by the phone, never the secret
+    -- Hash of the identifier Android gives to this app on this phone. It survives a reinstall and serves only to
+    -- avoid giving the free offers twice. It never gives back credits or Passes. NULL when Android has none.
+    device_mark     TEXT,
     app_version     TEXT NOT NULL,
     status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'blocked')),
     created_at_ms   INTEGER NOT NULL
 );
+CREATE INDEX idx_installations_mark ON installations(device_mark);
+CREATE INDEX idx_installations_local_user ON installations(local_user_id);
 
 CREATE TABLE credit_grants (
     grant_id      TEXT PRIMARY KEY,
     user_id       TEXT NOT NULL REFERENCES installations(user_id),
     credits       INTEGER NOT NULL CHECK (credits > 0),
     reason        TEXT NOT NULL,
-    reference     TEXT NOT NULL,               -- installation or payment: the same one never grants twice
+    reference     TEXT NOT NULL,               -- phone mark for the welcome offer: the same one never grants twice
     created_at_ms INTEGER NOT NULL,
     UNIQUE (reason, reference)
 );

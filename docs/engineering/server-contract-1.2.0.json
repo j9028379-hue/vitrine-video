@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_SERVER_CONTRACT",
-  "contract": "1.1",
+  "contract": "1.2",
   "status": "SERVER_WRITTEN_AND_TESTED_LOCALLY_NOT_DEPLOYED",
   "warning": "No endpoint below is online and the app does not call any of them. Code: vitrine-server/rights-worker. The older vitrine-server/cloudflare-worker uses other paths (/v1) and must not be used for rights.",
   "transport": {
@@ -23,33 +23,42 @@
       "method": "POST",
       "path": "/v2/installations",
       "request": {
-        "contract": "1.1",
+        "contract": "1.2",
         "installation_id": "11111111-1111-4111-8111-111111111111",
         "local_user_id": "22222222-2222-4222-8222-222222222222",
-        "app_version": "1.0.0"
+        "app_version": "1.0.0",
+        "device_mark": "0000000000000000000000000000000000000000000000000000000000000000"
       },
       "response": {
-        "contract": "1.1",
+        "contract": "1.2",
         "installation_id": "11111111-1111-4111-8111-111111111111",
-        "user_id": "user_00000001"
+        "user_id": "user_00000001",
+        "free_offer": "granted"
       },
       "server_rules": [
         "Same installation_id and same secret: same user_id, nothing granted again.",
         "Same installation_id with another secret: 409 already_registered.",
         "A new installation is a new user_id. No credit, Pass or subscription is ever recovered from an older installation.",
-        "Welcome credits are granted once per installation (WELCOME_CREDITS)."
+        "The three free videos (WELCOME_CREDITS) are given once per device_mark and once per local_user_id.",
+        "Same device_mark: the partner link is copied to the new user_id. The first month discount is not given again."
       ],
       "refusals": {
         "401": "unauthorized",
         "403": "installation_blocked",
         "409": "already_registered"
+      },
+      "device_mark": "SHA-256 of a fixed text plus the identifier Android gives to this app on this phone (Settings.Secure.ANDROID_ID). It survives a reinstall and changes after a factory reset. null when Android has none. It is a persistent identifier: mention it in the privacy policy.",
+      "free_offer": {
+        "granted": "the three free videos belong to this installation",
+        "already_used": "this phone or local profile already received them",
+        "unavailable": "no phone mark: not given"
       }
     },
     "send_events": {
       "method": "POST",
       "path": "/v2/events/batch",
       "request": {
-        "contract": "1.1",
+        "contract": "1.2",
         "installation_id": "11111111-1111-4111-8111-111111111111",
         "local_user_id": "22222222-2222-4222-8222-222222222222",
         "batch_id": "33333333-3333-4333-8333-333333333333",
@@ -70,7 +79,7 @@
         ]
       },
       "response": {
-        "contract": "1.1",
+        "contract": "1.2",
         "batch_id": "33333333-3333-4333-8333-333333333333",
         "receipts": [
           {
@@ -103,7 +112,7 @@
       "method": "POST",
       "path": "/v2/outputs/authorize",
       "request": {
-        "contract": "1.1",
+        "contract": "1.2",
         "installation_id": "11111111-1111-4111-8111-111111111111",
         "local_user_id": "22222222-2222-4222-8222-222222222222",
         "operation_id": "55555555-5555-4555-8555-555555555555",
@@ -112,7 +121,7 @@
       },
       "responses": {
         "allowed": {
-          "contract": "1.1",
+          "contract": "1.2",
           "operation_id": "55555555-5555-4555-8555-555555555555",
           "video_id": "66666666-6666-4666-8666-666666666666",
           "output": "save",
@@ -130,7 +139,7 @@
           "transaction_id": "77777777-7777-4777-8777-777777777777"
         },
         "no_rights": {
-          "contract": "1.1",
+          "contract": "1.2",
           "operation_id": "55555555-5555-4555-8555-555555555555",
           "video_id": "66666666-6666-4666-8666-666666666666",
           "output": "save",
@@ -148,7 +157,7 @@
           "transaction_id": null
         },
         "pass_ended": {
-          "contract": "1.1",
+          "contract": "1.2",
           "operation_id": "55555555-5555-4555-8555-555555555555",
           "video_id": "66666666-6666-4666-8666-666666666666",
           "output": "save",
@@ -166,7 +175,7 @@
           }
         },
         "later": {
-          "contract": "1.1",
+          "contract": "1.2",
           "operation_id": "55555555-5555-4555-8555-555555555555",
           "video_id": "66666666-6666-4666-8666-666666666666",
           "output": "save",
@@ -208,7 +217,7 @@
       "method": "GET",
       "path": "/v2/rights",
       "response": {
-        "contract": "1.1",
+        "contract": "1.2",
         "rights": {
           "credits_remaining": 3,
           "credits_reserved": 1,
@@ -220,9 +229,12 @@
     }
   },
   "open_decisions": [
-    "Reinstalling gives a new installation, so it would also give the welcome credits again: keep, reduce or remove them.",
+    "Payment providers per country: none is installed.",
+    "Does the first month discount concern Pass Pro only? Built so, because Express lasts 24 hours.",
+    "Discount percentage of the partner codes.",
+    "What to show for a provider that forces its own page.",
     "How long events stay on the phone and on the server.",
-    "Payment provider and its verified webhook: no route grants a Pass today."
+    "Refunds."
   ],
   "events": {
     "app.opened": {
@@ -376,6 +388,268 @@
   "decided": {
     "interrupted_operation": "Server reservation of 30 minutes, then the credit is released automatically (founder decision 2026-12-23).",
     "lost_phone": "No recovery of credits or subscriptions: no Gmail, password, phone number, SMS or recovery code (founder decision 2026-12-23).",
-    "local_functions": "Creation, filming, editing and preview never depend on Cloudflare."
+    "local_functions": "Creation, filming, editing and preview never depend on Cloudflare.",
+    "free_videos": "Three, once per phone, not after each reinstall (founder decision 2026-12-23).",
+    "partner_code": "Permanent link merchant-partner; discount on the first month only; correction by the central system only (founder decision 2026-12-23).",
+    "payments": "Cloudflare coordinates the providers; purchase stays inside the app when the provider allows it (founder decision 2026-12-23)."
+  },
+  "purchase": {
+    "principle": "The server returns one known step. The app shows its own screen for that step; it never receives a page, code or link. Unknown step: general error with retry.",
+    "known_steps": [
+      "partner_code_entry",
+      "partner_code_accepted",
+      "partner_code_rejected",
+      "payment_methods",
+      "payment_pending",
+      "payment_succeeded",
+      "payment_failed",
+      "payment_under_review",
+      "payment_unavailable"
+    ],
+    "routes": {
+      "POST /v2/checkouts/start": "country and Pass chosen; checkout_id created by the phone",
+      "POST /v2/checkouts/partner-code": "code typed, or null to continue without",
+      "POST /v2/checkouts/continue": "after the accepted code, or try again after a failure",
+      "POST /v2/checkouts/pay": "method chosen; attempt_id created by the phone, kept when the reply was lost",
+      "POST /v2/checkouts/status": "after a restart, a lost reply, or while waiting",
+      "POST /v2/payments/webhook/{provider}": "signal from the provider; the official state is then asked to the provider"
+    },
+    "merchant_fields": [
+      "phone",
+      "otp"
+    ],
+    "examples": [
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/start",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_entry",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 0,
+            "amount_due": 3000
+          },
+          "partner": null,
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/partner-code",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "code": "WRONG1"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_rejected",
+          "reason": "unknown_code",
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 0,
+            "amount_due": 3000
+          },
+          "partner": null,
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/partner-code",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "code": "AWA2026"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_accepted",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/continue",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_methods",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [
+            {
+              "method_id": "alpha.mobile",
+              "label": "Mobile Money",
+              "fields": [
+                "phone"
+              ]
+            },
+            {
+              "method_id": "alpha.otp_wallet",
+              "label": "Portefeuille",
+              "fields": [
+                "phone",
+                "otp"
+              ]
+            }
+          ],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/pay",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "attempt_id": "77777777-7777-4777-8777-777777777777",
+          "method_id": "alpha.mobile",
+          "expected_amount": 2400,
+          "fields": {
+            "phone": "+22900000000"
+          }
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_pending",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": {
+            "payment_id": "99999999-9999-4999-8999-999999999999",
+            "state": "pending",
+            "amount": 2400
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/status",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_pending",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": {
+            "payment_id": "99999999-9999-4999-8999-999999999999",
+            "state": "pending",
+            "amount": 2400
+          }
+        }
+      }
+    ],
+    "example_note": "Provider alpha, code AWA2026 and 20 % exist in tests only.",
+    "rules": [
+      "A linked merchant never sees partner_code_entry again.",
+      "The link is permanent: the database refuses update and delete without a logged correction.",
+      "The discount applies to the first confirmed Pass Pro only, once per merchant and per phone.",
+      "The amount seen must equal the amount charged, otherwise payment_methods returns with price_changed.",
+      "One running payment per merchant; the same attempt_id never sends twice.",
+      "A running payment from another purchase is returned first: the app adopts the checkout_id of the answer.",
+      "Confirmed only when the provider answers with our payment_id, the exact amount and currency, and a reference never used before. Otherwise payment_under_review, no Pass.",
+      "The payment confirmation and the Pass are written in one D1 batch.",
+      "No answer after 15 minutes: payment_failed / no_answer. A late confirmation still gives the Pass.",
+      "The phone number and one-time code go to the provider only; the server neither stores nor logs them."
+    ]
   }
 }

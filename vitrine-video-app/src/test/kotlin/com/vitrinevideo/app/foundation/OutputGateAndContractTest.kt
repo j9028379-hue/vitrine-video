@@ -3,6 +3,9 @@ package com.vitrinevideo.app.foundation
 import com.vitrinevideo.app.foundation.cloud.CloudContract
 import com.vitrinevideo.app.foundation.events.EventCatalogue
 import com.vitrinevideo.app.foundation.events.LocalEventLog
+import com.vitrinevideo.app.foundation.cloud.PurchaseContract
+import com.vitrinevideo.app.foundation.cloud.PurchaseStep
+import com.vitrinevideo.app.foundation.identity.DeviceMark
 import com.vitrinevideo.app.foundation.identity.LocalIdentity
 import com.vitrinevideo.app.foundation.output.AuthorizationResult
 import com.vitrinevideo.app.foundation.output.GateResult
@@ -35,7 +38,7 @@ class OutputGateAndContractTest {
     private val video = "66666666-6666-4666-8666-666666666666"
     private val log = LocalEventLog(Files.createTempDirectory("gate-").toFile(), { identity }, "1.0.0")
     private val contract = listOf(File("docs"), File("../docs")).first { it.isDirectory }
-        .resolve("engineering/server-contract-1.1.0.json").let { JSONObject(it.readText()) }
+        .resolve("engineering/server-contract-1.2.0.json").let { JSONObject(it.readText()) }
     private val asked = mutableListOf<OutputRequest>()
     private var online = true
     private var elapsed = 0L
@@ -168,7 +171,7 @@ class OutputGateAndContractTest {
         assertEquals(CloudContract.AUTHORIZE_PATH, authorize.getString("path"))
         val register = endpoints.getJSONObject("register_installation")
         assertEquals(CloudContract.REGISTER_PATH, register.getString("path"))
-        assertEquals(register.getJSONObject("request").fields(), CloudContract.registrationRequest(identity, "1.0.0").fields())
+        assertEquals(register.getJSONObject("request").fields(), CloudContract.registrationRequest(identity, "1.0.0", DeviceMark.of("a1b2c3d4e5f60718")).fields())
         assertNotNull(CloudContract.parseRegistration(register.getJSONObject("response").toString(), identity))
         assertNull(CloudContract.parseRegistration(register.getJSONObject("response").toString(), identity.copy(installationId = video)))
         val rights = endpoints.getJSONObject("read_rights")
@@ -183,5 +186,34 @@ class OutputGateAndContractTest {
         }
         val local = log.record("test.pass_expired")
         assertTrue(runCatching { CloudContract.eventsRequest(identity, SyncBatch("batch-0001", listOf(local))) }.isFailure)
+    }
+
+    @Test
+    fun phoneMarkIsStableHashedAndAbsentOnFaultyPhones() {
+        val mark = DeviceMark.of("a1b2c3d4e5f60718")
+        assertEquals(mark, DeviceMark.of("A1B2C3D4E5F60718"))
+        assertTrue(Regex("[0-9a-f]{64}").matches(requireNotNull(mark)))
+        assertNotEquals(mark, DeviceMark.of("a1b2c3d4e5f60719"))
+        listOf(null, "", "   ", "9774d56d682e549c").forEach { assertNull(DeviceMark.of(it)) }
+    }
+
+    @Test
+    fun purchaseStepsMatchTheDocumentAndUnknownOnesAreRefused() {
+        val purchase = contract.getJSONObject("purchase")
+        assertEquals(PurchaseStep.values().map { it.wire }, purchase.getJSONArray("known_steps").texts())
+        assertEquals(PurchaseContract.MERCHANT_FIELDS, purchase.getJSONArray("merchant_fields").texts().toSet())
+        val examples = purchase.getJSONArray("examples")
+        val replies = (0 until examples.length()).map { examples.getJSONObject(it).getJSONObject("response") }
+        replies.forEach { assertEquals(it.getString("step"), PurchaseContract.parse(it.toString())?.step?.wire) }
+        val offer = replies.first { it.getString("step") == "payment_methods" }
+        assertEquals(2400L, PurchaseContract.parse(offer.toString())?.quote?.amountDue)
+        fun refused(from: JSONObject, change: JSONObject.() -> Unit) =
+            assertNull(PurchaseContract.parse(JSONObject(from.toString()).apply(change).toString()))
+        refused(offer) { put("step", "open_link") }
+        refused(offer) { put("methods", JSONArray()) }
+        refused(offer) { getJSONObject("quote").put("amount_due", 1) }
+        refused(offer) { getJSONArray("methods").getJSONObject(0).put("fields", JSONArray().put("card")) }
+        // A success is never shown while the payment is still pending.
+        refused(replies.last()) { put("step", "payment_succeeded") }
     }
 }

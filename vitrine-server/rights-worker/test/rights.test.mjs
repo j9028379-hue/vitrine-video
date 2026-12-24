@@ -1,77 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 
-import { handle } from "../src/worker.mjs";
 import { eventAttributes } from "../src/catalogue.mjs";
-import { activatePaidPass, RESERVATION_MS, START_WINDOW_MS } from "../src/rights.mjs";
-
-const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
-const migration = read("../migrations/0001_rights.sql");
-const contract = JSON.parse(read("../../../docs/engineering/server-contract-1.1.0.json"));
-const DAY = 24 * 60 * 60 * 1000;
-
-/** Real SQLite behind the D1 calls used by the worker. batch() is one transaction, as on D1. */
-function fakeD1() {
-  const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec("PRAGMA foreign_keys = ON;" + migration);
-  const pause = () => new Promise((resolve) => setImmediate(resolve));
-  const prepare = (sql) => {
-    const make = (values) => ({
-      sql, values,
-      bind: (...next) => make(next),
-      first: async () => { await pause(); return sqlite.prepare(sql).get(...values) ?? null; },
-      run: async () => { await pause(); return sqlite.prepare(sql).run(...values); },
-    });
-    return make([]);
-  };
-  return {
-    sqlite, prepare,
-    async batch(statements) {
-      await pause();
-      sqlite.exec("BEGIN");
-      try {
-        const results = statements.map((statement) => sqlite.prepare(statement.sql).run(...statement.values));
-        sqlite.exec("COMMIT");
-        return results;
-      } catch (failure) { sqlite.exec("ROLLBACK"); throw failure; }
-    },
-  };
-}
-
-function server({ credits = 3 } = {}) {
-  const env = { DB: fakeD1(), WELCOME_CREDITS: String(credits) };
-  const clock = { now: 1_800_000_000_000 };
-  const call = async (method, path, token, body) => {
-    const response = await handle(new Request(`https://rights.invalid${path}`, {
-      method, headers: token ? { authorization: `Bearer ${token}` } : {}, body: body && JSON.stringify(body),
-    }), env, clock.now);
-    return { status: response.status, body: await response.json() };
-  };
-  return { env, clock, call };
-}
-
-async function phone(host) {
-  const token = "k".repeat(11) + crypto.randomUUID().replaceAll("-", "");
-  const base = { contract: "1.1", installation_id: crypto.randomUUID(), local_user_id: crypto.randomUUID() };
-  const register = (secret = token) => host.call("POST", "/v2/installations", secret, { ...base, app_version: "1.0.0" });
-  const registered = await register();
-  assert.equal(registered.status, 200);
-  let sequence = 0;
-  const event = (type, operationId = null, attributes = {}, source = "server") => ({
-    event_id: crypto.randomUUID(), event_type: type, category: "remote_attempt", sequence: ++sequence, occurred_at_ms: host.clock.now,
-    installation_id: base.installation_id, local_user_id: base.local_user_id, app_version: "1.0.0", rights_source: source,
-    operation_id: operationId, attributes,
-  });
-  const send = async (...events) => (await host.call("POST", "/v2/events/batch", token, { ...base, batch_id: crypto.randomUUID(), events })).body.receipts;
-  const ask = async (videoId, output = "save", operationId = crypto.randomUUID()) =>
-    (await host.call("POST", "/v2/outputs/authorize", token, { ...base, operation_id: operationId, video_id: videoId, output })).body;
-  const outcome = (decision, success = true) => event(success ? "output.completed" : "output.not_completed", decision.operation_id,
-    { output: decision.output, video_id: decision.video_id, transaction_id: decision.transaction_id });
-  const rights = async () => (await host.call("GET", "/v2/rights", token)).body.rights;
-  return { token, base, userId: registered.body.user_id, register, event, send, ask, outcome, rights };
-}
+import { RESERVATION_MS, START_WINDOW_MS } from "../src/rights.mjs";
+import { contract, DAY, givePass, newMark, phone, server } from "./support.mjs";
 
 const chargesOf = (host, user) => host.env.DB.sqlite.prepare("SELECT COUNT(*) n FROM charges WHERE user_id = ?").get(user.userId).n;
 
@@ -185,7 +117,7 @@ test("twenty simultaneous requests cannot share the last credits", async () => {
 test("a new installation starts from zero and cannot reach the old rights", async () => {
   const host = server({ credits: 0 });
   const old = await phone(host);
-  await activatePaidPass(host.env.DB, { userId: old.userId, kind: "pro", paymentReference: "payment-1", now: host.clock.now });
+  givePass(host, old, "pro", "payment-1");
   const fresh = await phone(host);
   assert.notEqual(fresh.userId, old.userId);
   assert.deepEqual([(await old.rights()).pass, (await fresh.rights()).pass], ["pro", null]);
@@ -207,17 +139,33 @@ test("registering again never grants the welcome credits twice", async () => {
   assert.equal((await user.rights()).credits_remaining, 3);
 });
 
+test("reinstalling on the same phone does not give the three free videos again", async () => {
+  const host = server();
+  const mark = newMark();
+  const first = await phone(host, mark);
+  assert.equal(first.freeOffer, "granted");
+  const again = await Promise.all([phone(host, mark), phone(host, mark)]);
+  assert.deepEqual(again.map((user) => user.freeOffer), ["already_used", "already_used"]);
+  assert.equal((await again[0].rights()).credits_remaining, 0);
+  assert.equal((await first.rights()).credits_remaining, 3);
+  assert.equal((await phone(host)).freeOffer, "granted");
+  assert.equal((await phone(host, null)).freeOffer, "unavailable");
+  // Files of a phone copied to another one: same local profile, other phone.
+  const copied = await host.call("POST", "/v2/installations", "c".repeat(43),
+    { ...first.base, installation_id: crypto.randomUUID(), app_version: "1.0.0", device_mark: newMark() });
+  assert.equal(copied.body.free_offer, "already_used");
+});
+
 test("Pass Express covers six videos, Pro has no limit, and credits come after", async () => {
   const host = server({ credits: 1 });
   const user = await phone(host);
-  const buy = (kind, reference) => activatePaidPass(host.env.DB, { userId: user.userId, kind, paymentReference: reference, now: host.clock.now });
-  assert.equal(await buy("express", "payment-1"), await buy("express", "payment-1"));
+  givePass(host, user, "express", "payment-1");
   for (let index = 0; index < 7; index++) await user.send(user.outcome(await user.ask(crypto.randomUUID())));
   assert.deepEqual([(await user.rights()).pass_videos_remaining, (await user.rights()).credits_remaining], [0, 0]);
   assert.equal((await user.ask(crypto.randomUUID())).screen, "subscription");
   host.clock.now += DAY;
   assert.equal((await user.ask(crypto.randomUUID())).screen, "pass_ended");
-  await buy("pro", "payment-2");
+  givePass(host, user, "pro", "payment-2");
   const inTime = await user.ask(crypto.randomUUID());
   for (let index = 0; index < 10; index++) await user.send(user.outcome(await user.ask(crypto.randomUUID())));
   // Authorised during the Pass, confirmed after its end: still covered.

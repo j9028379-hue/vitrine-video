@@ -11,6 +11,9 @@ database_name = "vitrine_rights"
 database_id = "TO_CREATE"
 migrations_dir = "migrations"
 
+[triggers]
+crons = ["*/5 * * * *"]   # payments whose result was never received
+
 [vars]
-# Free videos of a new installation, same number as the current prototype. To confirm before deployment.
+# Free videos, once per phone (founder decision 2026-12-23).
 WELCOME_CREDITS = "3"
