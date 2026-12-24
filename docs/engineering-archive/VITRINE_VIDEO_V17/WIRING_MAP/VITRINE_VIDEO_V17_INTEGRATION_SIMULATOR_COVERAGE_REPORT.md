@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44314476 octets, utilisable hors ligne.
-- SHA-256 : `e3185a9dbf35bef78f745292ed3c4d260d4b7d5e118e48fc633addf1d712abd9`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44314731 octets, utilisable hors ligne.
+- SHA-256 : `dc445ea41bc745fa8ec634c2515e389c2fbc37d3787dca576bef21f5ac0948dd`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `1ff768b09106ec784335884d4c82ccfb185e3ee42335f8cd9cd5a828429691dd`
+- Pont unique, maquette et produit, SHA-256 : `f5d10c2e6592551361f053abee82565f17a0d9d907790dd29105945c61c4449d`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -110,8 +110,10 @@ Ces contrôles valident le simulateur et le pont dans un navigateur simulé, pas
 
 Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stade.
 
-## Bouton « Quitter » : en attente de validation
+## Bouton « Quitter » : validé et appliqué
 
-- Présent et cliquable dans la maquette, sur la prévisualisation des quatre scènes (`previsualisation/vue.*`).
-- Contrôlé en français et en anglais, à 320, 360 et 412 px : 146 contrôles sur 146.
-- Pas encore recopié dans le produit, le pont ni l'écran natif Android. `sync_mockup_to_product.py --check` signale donc cet écart jusqu'à la validation.
+- Validé par le fondateur dans la maquette, puis appliqué au produit, au pont et à l'écran natif de vérification Android.
+- Quitter supprime toutes les prises, garde les réponses et ouvre les modèles du même secteur.
+- Maquette : 146 contrôles sur 146, en français et en anglais, à 320, 360 et 412 px.
+- Suppression, réponses et réouverture vérifiées par un test JVM ; aller-retour avec Android simulé sur les quatre scènes.
+- L'écran natif n'a été ni compilé avec Gradle ni affiché : son rendu reste à vérifier sur téléphone.

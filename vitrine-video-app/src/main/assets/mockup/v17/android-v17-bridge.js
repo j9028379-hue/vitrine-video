@@ -615,6 +615,15 @@
     return navigate(...sectorModelsRoute());
   }
 
+  // « Quitter » confirmé : toutes les prises sont supprimées, les réponses restent écrites.
+  function exitToTemplates() {
+    const answers = state.answers;
+    resetCreationState();
+    state.answers = answers;
+    persistState();
+    return navigate(...sectorModelsRoute());
+  }
+
   const langOf = value => value === 'en' ? 'en' : 'fr';
   const params = new URLSearchParams(location.search);
   const stored = readJson(STATE_KEY);
@@ -1383,6 +1392,11 @@
       state.format = detail.format || state.format;
       state.specialty = detail.specialty || state.specialty;
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
+      if (action === 'quit') {
+        // Android supprime les prises, puis rappelle exitToTemplates.
+        if (hasNative('quitTemplateFromUi')) { callNative('quitTemplateFromUi'); return true; }
+        return exitToTemplates();
+      }
       // « Refaire » : seul retour permis, pour cette scène uniquement.
       if (action === 'retake') invalidateCapture(state.scene + 1);
       else if (['next-scene', 'editing'].includes(action) && captureRecords[String(state.scene + 1)]) { captureRecords[String(state.scene + 1)].validated = true; persistCaptureRefs(); }
@@ -1776,6 +1790,7 @@
       invalidateCapture(1);
       navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
     },
+    exitToTemplates,
     goToSceneGuide: sceneIndex => {
       if (pendingTemplate) keepCurrentJourney();
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));

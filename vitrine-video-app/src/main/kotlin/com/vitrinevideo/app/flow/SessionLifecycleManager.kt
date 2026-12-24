@@ -357,6 +357,24 @@ class SessionLifecycleManager(
         resetInMemory(newTemplateId)
     }
 
+    /**
+     * "Quitter" on a scene review, confirmed by the merchant: every take of this journey is deleted, whatever the
+     * scene. The answers already written stay in the form and the template list of the sector is the next screen.
+     */
+    fun quitTemplate() {
+        val keptResponses = responses.toMap()
+        val currentTemplate = templateId
+        startNewBlankSession(currentTemplate)
+        responses.putAll(keptResponses)
+        lastUiScreenId = when {
+            currentTemplate.startsWith("RESTAURATION") -> "s-formats-resto"
+            currentTemplate.startsWith("BEAUTE") -> "s-formats-beaute"
+            else -> "s-formats-commerce"
+        }
+        hasRestorableUiState = true
+        persistActiveCheckpoint()
+    }
+
     private fun resetInMemory(newTemplateId: String) {
         progression.clearAll()
         progression.clearRequirements()

@@ -129,6 +129,7 @@ class MainActivity : AppCompatActivity() {
     // Review overlay views
     private lateinit var revHeaderTitle: TextView
     private lateinit var revHeaderBadge: TextView
+    private lateinit var revQuitBtn: Button
     private lateinit var revMainTitle: TextView
     private lateinit var revSummaryText: TextView
     private lateinit var revTextureView: TextureView
@@ -174,6 +175,7 @@ class MainActivity : AppCompatActivity() {
     private var restoreOpensAnotherPage: Boolean = false
     private var restoredPageReady: Boolean = false
     private var webRestoreErrorDialog: android.app.AlertDialog? = null
+    private var quitDialog: android.app.Dialog? = null
     private var sessionInitializationFailure: Throwable? = null
     private var activeSceneIndex: Int = 0
     private var overlayState: OverlayState = OverlayState.NONE
@@ -666,20 +668,44 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(14), dp(16), dp(8))
         }
         revHeaderTitle = TextView(this).apply {
-            textSize = 16f
+            textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#0A1550"))
-            gravity = Gravity.CENTER
+            maxLines = 1
         }
         revHeaderBadge = TextView(this).apply {
-            textSize = 13f
+            textSize = 11f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#D94C00"))
             background = pillDrawable("#FFE6D2")
-            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setPadding(dp(8), dp(6), dp(8), dp(6))
         }
-        revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        revHeaderContainer.addView(revHeaderBadge)
+        // Same place as the approved mockup: top right, away from "Refaire" and "Continuer".
+        revQuitBtn = Button(this).apply {
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#042459"))
+            background = pillDrawable("#FFFFFF", "#F95C0F")
+            isAllCaps = false
+            maxLines = 1
+            minWidth = 0
+            minimumWidth = 0
+            compoundDrawablePadding = dp(8)
+            setPadding(dp(8), 0, dp(14), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_quit, 0, 0, 0)
+            setOnClickListener { showQuitDialog() }
+        }
+        val badgeSlot = FrameLayout(this).apply {
+            addView(revHeaderBadge, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        }
+        revHeaderContainer.addView(revHeaderTitle)
+        revHeaderContainer.addView(badgeSlot, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = dp(8)
+            marginEnd = dp(8)
+        })
+        revHeaderContainer.addView(revQuitBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)))
         root.addView(revHeaderContainer)
 
         val scroll = ScrollView(this).apply {
@@ -1568,8 +1594,9 @@ class MainActivity : AppCompatActivity() {
 
         val spec = getSceneGuideSpec(sceneIndex)
         val isLast = sceneIndex == 3
-        revHeaderTitle.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
-        revHeaderBadge.text = if (fr()) "Vérification" else "Review"
+        revHeaderTitle.text = if (fr()) "Scène ${sceneIndex + 1}" else "Scene ${sceneIndex + 1}"
+        revHeaderBadge.text = if (fr()) "VÉRIFICATION" else "REVIEW"
+        revQuitBtn.text = if (fr()) "Quitter" else "Leave"
         revMainTitle.text = if (fr()) "Regarde ta vidéo" else "Watch your video"
         val durSec = (take.durationUs / 1_000_000.0)
         revSummaryText.text = if (fr()) {
@@ -1731,6 +1758,79 @@ class MainActivity : AppCompatActivity() {
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.exitSceneJourney();",
+            null
+        )
+    }
+
+    /** Nothing is deleted here: the merchant first chooses "Rester" or "Quitter". */
+    private fun showQuitDialog() {
+        if (overlayState != OverlayState.REVIEW || isFinishing || isDestroyed || quitDialog?.isShowing == true) return
+        guideAudioPlayer.pause()
+        mediaPlayer.pause()
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = pillDrawable("#FFFFFF", "#EEF0F5", radiusDp = 22)
+            setPadding(dp(20), dp(24), dp(20), dp(20))
+        }
+        card.addView(TextView(this).apply {
+            text = if (fr()) "Quitter ce modèle ?" else "Leave this template?"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#042459"))
+            gravity = Gravity.CENTER
+        })
+        card.addView(TextView(this).apply {
+            text = if (fr()) "Les scènes déjà filmées seront supprimées." else "The scenes already filmed will be deleted."
+            textSize = 15f
+            setTextColor(Color.parseColor("#42597C"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(20))
+        })
+        fun choice(label: String, textHex: String, fillHex: String, strokeHex: String, onChoice: () -> Unit) =
+            Button(this).apply {
+                text = label
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(textHex))
+                background = pillDrawable(fillHex, strokeHex)
+                isAllCaps = false
+                setOnClickListener {
+                    dialog.dismiss()
+                    onChoice()
+                }
+            }
+        val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        choices.addView(
+            choice(if (fr()) "Rester" else "Stay", "#FFFFFF", "#F95C0F", "#F95C0F") {},
+            LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginEnd = dp(5) }
+        )
+        choices.addView(
+            choice(if (fr()) "Quitter" else "Leave", "#A62A20", "#FFFFFF", "#BDCCE3") { quitTemplate() },
+            LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(5) }
+        )
+        card.addView(choices)
+        dialog.setContentView(card)
+        dialog.setOnDismissListener { quitDialog = null }
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        quitDialog = dialog
+        dialog.show()
+        val width = minOf(resources.displayMetrics.widthPixels - dp(40), dp(340))
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    /** Confirmed "Quitter": every take is deleted, then the template list of the same sector opens. */
+    private fun quitTemplate() {
+        guideAudioPlayer.stopAndReset()
+        mediaPlayer.release()
+        cameraRecorder.unbind()
+        cancelHostCapture()
+        sessionManager.quitTemplate()
+        activeSceneIndex = 0
+        showOverlay(OverlayState.NONE)
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.exitToTemplates();",
             null
         )
     }
@@ -2896,6 +2996,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        quitDialog?.dismiss()
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         if (shareChooserReceiverRegistered) {
             shareChooserReceiver?.let { runCatching { unregisterReceiver(it) } }
@@ -3090,6 +3191,11 @@ class MainActivity : AppCompatActivity() {
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }
+        }
+
+        @JavascriptInterface
+        fun quitTemplateFromUi() {
+            mainHandler.post { this@MainActivity.quitTemplate() }
         }
 
         @JavascriptInterface

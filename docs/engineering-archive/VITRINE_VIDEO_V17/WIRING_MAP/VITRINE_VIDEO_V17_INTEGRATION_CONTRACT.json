@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1733,7 +1733,7 @@
       "s-montre": "models of the selected sector",
       "s-questions": "s-montre, answers preserved",
       "CameraX scene 1": "s-guide-intro; the scene 1 take is deleted",
-      "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene"
+      "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation"
     },
     "never": "a blocking or impossible screen",
     "authority": "founder decision 2026-12-23 (V4.5)"
@@ -1800,6 +1800,20 @@
       "platform_limit": "Android reports the chosen app, not the real sending.",
       "after_export": "The private MP4 stays so the second output of the same video is free. It is deleted by « Recommencer gratuitement » or as soon as a template is chosen for a new creation. A file still read by another app is deleted on the next start.",
       "authority": "founder decision 2026-12-23 (V4.5)"
+    },
+    {
+      "topic": "quit_button_on_scene_reviews",
+      "decision": "« Quitter » is visible at the top right of the four scene reviews. It asks « Quitter ce modèle ? Les scènes déjà filmées seront supprimées. » (Rester / Quitter). Quitter deletes every take of the journey and opens the models of the same sector, whatever the scene.",
+      "answers": "kept, as simulated in the approved mockup",
+      "controls": [
+        "#flow-quit",
+        "#quit-stay",
+        "#quit-leave"
+      ],
+      "bridge": "vitrine:review-action {action: quit} -> VitrineNative.quitTemplateFromUi() -> SessionLifecycleManager.quitTemplate() -> VitrineNativeCallback.exitToTemplates()",
+      "native_review": "same button and dialog in MainActivity.buildReviewOverlay / showQuitDialog",
+      "authority": "founder validation 2026-12-24 (V4.8)",
+      "not_proven": "Gradle build and device rendering"
     }
   ]
 }

@@ -111,6 +111,32 @@ class SingleCreationAndFullRestoreTest {
     }
 
     @Test
+    fun quitDeletesEveryTakeAndKeepsTheAnswers() {
+        for ((template, screen) in listOf(
+            "COMMERCE-T1" to "s-formats-commerce", "RESTAURATION-T2" to "s-formats-resto"
+        )) for (last in 0..3) {
+            val dir = folder()
+            val manager = SessionLifecycleManager(dir).apply { initialize() }
+            manager.selectTemplate(template)
+            manager.updateResponses(mapOf("nom" to "Chez Awa"))
+            val takes = (0..last).map { film(manager, it, "quit").also { _ -> if (it < last) manager.acceptScene(it) } }
+            manager.recordNativeSurface(NativeSurface.REVIEW)
+            val id = manager.creationId
+
+            manager.quitTemplate()
+
+            assertTrue(takes.none { it.exists() })
+            assertTrue(id != manager.creationId)
+            val reopened = reopen(dir)
+            assertEquals(screen, reopened.lastUiScreenId)
+            assertEquals(NativeSurface.NONE, reopened.lastNativeSurface)
+            assertEquals("Chez Awa", reopened.responses["nom"])
+            assertTrue(reopened.progression.allValidatedTakes().isEmpty() && reopened.progression.allPendingTakes().isEmpty())
+            assertTrue(reopened.selectTemplate("COMMERCE-T2"))
+        }
+    }
+
+    @Test
     fun startOverErasesEverythingDoneSoFar() {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }

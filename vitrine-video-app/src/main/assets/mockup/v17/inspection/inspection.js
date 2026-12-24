@@ -250,6 +250,7 @@
     }
 
     if (type === 'vitrine:review-action') {
+      if (action === 'quit') return { id: 's-sector' };
       if (action === 'retake') return { id: 's-capture' };
       if (action === 'next-scene') return { id: 's-capture', scene: Math.min(4, state.selections.scene + 1) };
       if (action === 'editing') return { id: 's-loading', boundary: 'Le montage réel Media3/OpenGL et sa progression nécessitent Android.' };

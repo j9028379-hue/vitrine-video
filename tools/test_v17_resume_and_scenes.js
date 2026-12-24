@@ -132,6 +132,28 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   assert.ok(!json(w, 'vitrine-lot17-capture-refs-v1').captures.some(c => c.scene === 1));
   w.close();
 
+  // « Quitter », quelle que soit la scène : prises supprimées, réponses gardées, modèles du secteur.
+  for (let scene = 1; scene <= 4; scene += 1) {
+    const cleared = x => {
+      const refs = json(x, 'vitrine-lot17-capture-refs-v1');
+      assert.ok(!refs || !refs.captures.length, 'no take left, scene ' + scene);
+      assert.deepStrictEqual(json(x, 'vitrine-lot17-state').answers, start['vitrine-lot17-state'].answers);
+      assert.ok((x.__went.pop() || '').includes('formats/index.html'));
+      x.close();
+    };
+    const page = 'previsualisation/vue.html?format=t1&scene=' + scene;
+    w = open(page, start);
+    send(w, 'vitrine:review-action', { action: 'quit', scene });
+    cleared(w);
+    let asked = 0;
+    w = open(page, start, { quitTemplateFromUi: () => { asked += 1; } });
+    send(w, 'vitrine:review-action', { action: 'quit', scene });
+    assert.strictEqual(asked, 1);
+    assert.strictEqual(w.__went.length, 0, 'Android deletes first');
+    w.VitrineNativeCallback.exitToTemplates();
+    cleared(w);
+  }
+
   // 5 bis. Le parcours est nettoyé seulement après une sauvegarde ou un partage confirmés.
   for (const [status, cleaned] of [['share_opening', false], ['share_unknown', false], ['failed', false], ['saved', true], ['share_selected', true]]) {
     w = open('resultat/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
