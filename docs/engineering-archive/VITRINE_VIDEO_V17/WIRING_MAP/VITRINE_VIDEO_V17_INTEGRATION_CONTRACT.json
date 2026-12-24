@@ -1963,6 +1963,12 @@
       "topic": "beauty_compared_with_d26889f",
       "status": "APPLIED_IN_CODE_NOT_RUN_ON_DEVICE",
       "rule": "Beauty T1, T2 and T4 were compared with commit d26889f. Declared effects, scene times and audio profiles are identical. The Beauty T1 camera sentence names the service typed by the merchant again; the service is still not displayed in the video. No Restaurant colour grading is applied to Beauty."
+    },
+    {
+      "topic": "engine_step_map",
+      "status": "DOCUMENTED_FROM_ENGINE_CODE_NOT_RUN_ON_DEVICE",
+      "rule": "The simulator section 'Le moteur, étape par étape' shows data written by the shared Kotlin code on a computer: intake, rotation, montage plans, voice cleaning and music ducking. Positions 1 to 12 now follow the engine: RESTAURATION-T1, RESTAURATION-T3 and BEAUTE-T2 were missing from the published order since 1.17.0.",
+      "evidence": "PREUVE_MOTEURS/engine-map-1.17.2.json"
     }
   ]
 }

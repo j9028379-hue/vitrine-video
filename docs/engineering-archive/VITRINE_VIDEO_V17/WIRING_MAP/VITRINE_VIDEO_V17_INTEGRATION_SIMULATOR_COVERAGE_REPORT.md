@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44965139 octets, utilisable hors ligne.
-- SHA-256 : `45f0a98be400984a47486326191afe576ef85d67d0a68138a58e209d2778b769`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45142819 octets, utilisable hors ligne.
+- SHA-256 : `1a673739643ed8d495eb94df1ac15cfe46805519efed068d630ba5c63aeba01f`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -224,3 +224,13 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 - **Couleurs** : aucun étalonnage Restauration sur Beauté, comme avant.
 - **Limite** : au commit `d26889f`, le test Android de l'ancien Beauté T1 échouait (`EXPORT_7002`). Aucun document ne détaille une validation sur téléphone par modèle.
 - Preuves : application 103 OK, types Media3 sans erreur, six `test_v17_*` réussis. **Aucun MP4 ni téléphone.**
+
+### Carte des moteurs (code du moteur inchangé)
+
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.2.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+
+- **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
+- **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
+- **Beauté T1** : son montage d'origine ne montre pas la prestation, ses neuf montages empruntés la montrent. À trancher par le fondateur.
+- **Bruit fort (essai synthétique)** : l'écart voix et bruit passe de 3,7 à 14 dB, mais le bruit restant dépasse le seuil de voix de -38 dB et la musique reste souvent basse entre les phrases. Seuil non modifié.
+- **Non exécuté** : caméra, SQLite, Media3, contrôle du MP4, téléphone.

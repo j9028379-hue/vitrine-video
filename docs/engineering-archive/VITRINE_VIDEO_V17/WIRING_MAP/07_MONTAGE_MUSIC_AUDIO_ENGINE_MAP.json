@@ -43,10 +43,10 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "BEAUTE-T2": [
         "BEAUTE-T2",
@@ -57,10 +57,10 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "BEAUTE-T4-ADAPTE": [
         "BEAUTE-T4-ADAPTE",
@@ -69,12 +69,12 @@
         "COMMERCE-T1",
         "COMMERCE-T3",
         "COMMERCE-T4",
+        "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4",
-        "RECETTE-5"
+        "RECETTE-3"
       ],
       "COMMERCE-T1": [
         "COMMERCE-T1",
@@ -85,10 +85,10 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "COMMERCE-T2": [
         "COMMERCE-T2",
@@ -99,10 +99,10 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "COMMERCE-T3": [
         "COMMERCE-T3",
@@ -113,10 +113,10 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "COMMERCE-T4": [
         "COMMERCE-T4",
@@ -127,10 +127,10 @@
         "COMMERCE-T3",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "RESTAURATION-T1": [
         "RESTAURATION-T1",
@@ -141,10 +141,10 @@
         "COMMERCE-T3",
         "COMMERCE-T4",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "RESTAURATION-T2": [
         "RESTAURATION-T2",
@@ -155,14 +155,15 @@
         "COMMERCE-T3",
         "COMMERCE-T4",
         "RESTAURATION-T1",
+        "RESTAURATION-T3",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "RESTAURATION-T3": [
         "RESTAURATION-T3",
         "BEAUTE-T1-ADAPTE",
+        "BEAUTE-T2",
         "BEAUTE-T4-ADAPTE",
         "COMMERCE-T1",
         "COMMERCE-T3",
@@ -171,8 +172,7 @@
         "RESTAURATION-T2",
         "RESTAURATION-T5",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ],
       "RESTAURATION-T5": [
         "RESTAURATION-T5",
@@ -184,12 +184,13 @@
         "COMMERCE-T4",
         "RESTAURATION-T1",
         "RESTAURATION-T2",
+        "RESTAURATION-T3",
         "RECETTE-2",
-        "RECETTE-3",
-        "RECETTE-4"
+        "RECETTE-3"
       ]
     },
-    "borrowed_montage_rule": "AnswerSlotMaps (rotation/answer-slot-maps-1.0.0.json, prepared before the build): the borrowed montage keeps its cuts, transitions, effects, motion, colours and its own package fonts. The target keeps questions, answers, four takes and voice timing. One answer at a time; the last two, then the contact, follow each other in the last scene. A pair without a valid map is never scheduled."
+    "borrowed_montage_rule": "AnswerSlotMaps (rotation/answer-slot-maps-1.0.0.json, prepared before the build): the borrowed montage keeps its cuts, transitions, effects, motion, colours and its own package fonts. The target keeps questions, answers, four takes and voice timing. One answer at a time; the last two, then the contact, follow each other in the last scene. A pair without a valid map is never scheduled.",
+    "positions_source": "PREUVE_MOTEURS/engine-map-1.17.2.json, written by TemplateMontageCompatibilityRegistry.evaluate on the 11 shipped packages"
   },
   "music": {
     "catalog_tracks": 30,

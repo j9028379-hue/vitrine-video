@@ -1,0 +1,174 @@
+package com.vitrinevideo.engine
+import com.vitrinevideo.engine.audio.*
+import com.vitrinevideo.engine.capture.*
+import com.vitrinevideo.engine.form.*
+import com.vitrinevideo.engine.graphics.TextFieldResolver
+import com.vitrinevideo.engine.interpreter.RenderPlan
+import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
+import com.vitrinevideo.engine.rotation.*
+import com.vitrinevideo.engine.timeline.PreFlightValidator
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Test
+import java.io.File
+import java.security.MessageDigest
+import kotlin.math.*
+
+class EngineMapTest {
+    private fun h(x: Any) = MessageDigest.getInstance("SHA-256").digest(x.toString().toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
+    private val awkward = mapOf("prix" to "8 000 FCFA", "habituel" to "12 000 FCFA", "fin" to "Jusqu’au samedi 24 décembre à 18 h", "whatsapp" to "+229 01 97 00 00 00", "contact" to "+229 01 97 00 00 00")
+    private fun answers(p: LoadedTemplatePackage) = (p.formSpec.keys() + (p.jobSchemaConstraints?.requiredResponses.orEmpty())).distinct().associateWith { k ->
+        awkward[k] ?: "Réponse « $k » écrite par le commerçant, gardée entière, même longue ❤" }
+
+    @Test fun dump() {
+        val work = File.createTempFile("map", "").apply { delete(); mkdirs() }
+        val out = JSONObject()
+        try {
+            val pk = loadShippedPackages(work)
+            val maps = AnswerSlotMaps.parse(File(TestAssetLocator.projectFile("vitrine-render-engine/src/main/assets/rotation"), "answer-slot-maps-1.0.0.json").readText())
+            val before = pk.associate { it.templateId to h(it.renderPlan) }
+            val zipBefore = pk.associate { it.templateId to PreFlightValidator.sha256File(it.partitionFile) }
+            val t = JSONObject()
+            for (p in pk) {
+                val j = JSONObject(); val given = answers(p)
+                j.put("intake", intake(p, given, work))
+                val reg = MontageProfileRegistry.fromPackages(pk, internalRecipes = InternalMontageRecipe.fromTargetVariants(p))
+                val rep = TemplateMontageCompatibilityRegistry(reg, maps).evaluate(p.templateId, p, given)
+                check(rep.status == "READY" && rep.validProfiles.size == 12)
+                val a = JSONArray()
+                rep.validProfiles.forEachIndexed { i, m -> a.put(profile(p, m, i + 1, given)) }
+                j.put("pos", a)
+                j.put("refused", JSONObject().apply { rep.matrix.filter { !it.compatible }.forEach { put(it.sourceStyleTemplateId, it.reasons.joinToString(" ; ")) } })
+                j.put("voice", voice(p))
+                t.put(p.templateId, j)
+            }
+            // Same objects and same files after 132 adaptations: nothing was written back.
+            val after = pk.all { h(it.renderPlan) == before[it.templateId] && PreFlightValidator.sha256File(it.partitionFile) == zipBefore[it.templateId] }
+            check(after)
+            out.put("t", t).put("plans", JSONObject(before)).put("unchanged", after).put("rot", rotation())
+            File("/tmp/t/engine_map.json").writeText(out.toString())
+            println("OK " + File("/tmp/t/engine_map.json").length())
+        } finally { work.deleteRecursively() }
+    }
+
+    private fun intake(p: LoadedTemplatePackage, given: Map<String, String>, work: File): JSONObject {
+        val dir = File(work, "cap-${p.templateId}").apply { mkdirs() }
+        val caps = p.renderPlan.scenes.mapIndexed { i, s ->
+            val f = File(dir, "${s.id}.mp4").apply { writeBytes(ByteArray(4000) { b -> (b * (i + 3) + i).toByte() }) }
+            SceneCaptureDescriptor("sess", p.templateId, p.version, s.id, f.path, CaptureDurationPolicy.requiredDurationUs(s, p.renderPlan.fps), 720, 1280, 0, true, PreFlightValidator.sha256File(f))
+        }
+        val sha = caps.map { it.sha256 }
+        fun run(r: Map<String, String> = given, c: List<SceneCaptureDescriptor> = caps, sess: String = "sess") =
+            TemplateJobAssembler.assemble(pkg = p, sessionId = sess, rawResponses = r, captures = c, outputDir = File(dir, "out").apply { mkdirs() }, rotationDbFile = File(dir, "r.db"))
+        val ok = run()
+        val key = p.jobSchemaConstraints?.responsePayloadKey ?: "reponses"
+        val kept = ok.jobJson.getJSONObject(key)
+        check(given.all { kept.getString(it.key) == it.value }) { p.templateId }
+        check(caps.map { PreFlightValidator.sha256File(File(it.localVideoPath)) } == sha)
+        fun code(f: () -> Unit): String = try { f(); "ACCEPTÉ" } catch (e: TemplateFormValidationException) { e.code }
+        val req = given.keys.first()
+        val ref = JSONObject()
+        ref.put("Une réponse obligatoire vide", code { run(r = given + (req to " ")) })
+        var extra = ""
+        ref.put("Une réponse inventée", code { extra = run(r = given + ("champ_invente" to "x")).jobJson.toString(); check("champ_invente" !in extra) })
+        if (extra.isNotEmpty()) ref.put("Une réponse inventée", "IGNORÉE")
+        ref.put("Une scène manquante", code { run(c = caps.dropLast(1)) })
+        ref.put("Une scène non validée", code { run(c = caps.mapIndexed { i, c -> if (i == 1) c.copy(validatedByMerchant = false) else c }) })
+        ref.put("Une scène d’une autre création", code { run(c = caps.mapIndexed { i, c -> if (i == 1) c.copy(sessionId = "autre") else c }) })
+        ref.put("La même vidéo pour deux scènes", code { run(c = caps.mapIndexed { i, c -> if (i == 1) c.copy(localVideoPath = caps[0].localVideoPath, sha256 = caps[0].sha256) else c }) })
+        ref.put("Une scène trop courte", code { run(c = caps.mapIndexed { i, c -> if (i == 1) c.copy(durationUs = 2_000_000) else c }) })
+        ref.put("Un fichier modifié après la prise", code { File(caps[1].localVideoPath).appendBytes(byteArrayOf(1)); run() })
+        return JSONObject().put("keys", JSONArray(given.keys.toList())).put("same", true).put("payload", key).put("refus", ref)
+            .put("req", JSONArray(p.renderPlan.scenes.map { CaptureDurationPolicy.requiredDurationUs(it, p.renderPlan.fps) / 1e6 }))
+    }
+
+    private fun reading(plan: RenderPlan) = plan.scenes.flatMap { s -> s.shots.sortedBy { it.outStartFrame }.flatMap { x -> (x.outStartFrame until x.outEndFrameExcluded).map(x::sourceFrameAtOutputFrame) } }
+
+    private fun profile(p: LoadedTemplatePackage, m: AdaptedMontageProfile, pos: Int, given: Map<String, String>): JSONObject {
+        val x = m.adaptedPlan; val o = x.textOverlay!!; val n = p.renderPlan
+        val shown = o.windows.joinToString("\n") { TextFieldResolver.resolveFieldText(it, o, given) }
+        fun norm(s: String) = s.uppercase(java.util.Locale.ROOT).replace(Regex("[\\s\\u00A0]+"), "")
+        val display = given.filterKeys { it in o.windows.map { w -> w.fieldKey } || o.fieldBindings.values.any { b -> it in b } || norm(shown).contains(norm(given.getValue(it))) }
+        val lost = display.filterValues { !norm(shown).contains(norm(it)) }.keys
+        val s0 = x.scenes[0].shots[0]
+        return JSONObject().put("p", pos).put("src", m.sourceStyleTemplateId).put("ad", m.adapterId.substringBefore("_"))
+            .put("ir", m.recipePosition ?: JSONObject.NULL)
+            .put("cuts", JSONArray(x.scenes.flatMap { it.shots }.map { it.outStartFrame }.sorted()))
+            .put("sc", JSONArray(x.scenes.map { it.startFrame })).put("tot", x.totalFrames)
+            .put("tr", JSONArray(x.transitions.map { JSONArray(listOf(it.sourceFamily.ifBlank { it.motifId }.ifBlank { it.type.name }, it.startFrame, it.durationFrames)) }))
+            .put("fx", x.visualEffects.size).put("im", x.cutImpacts.size)
+            .put("fonts", JSONArray((listOf(o.fontRelativePath) + o.extraFontPaths.values + o.windows.mapNotNull { it.fontRelativePath }).filter { it.isNotBlank() }.map { it.substringAfterLast('/') }.distinct()))
+            .put("sys", if (o.fontRelativePath.isBlank()) o.fontFamily else "")
+            .put("tx", JSONArray(o.windows.map { JSONArray(listOf(it.fieldKey, it.startFrame, it.endFrameExcluded)) }))
+            .put("frame", JSONArray(listOf(s0.viewport.toString(), s0.motion.toString())))
+            .put("views", x.scenes.flatMap { it.shots }.map { it.viewport.toString() }.distinct().size)
+            .put("shown", display.size).put("lost", JSONArray(lost.toList()))
+            .put("hid", JSONArray((given.keys - display.keys).toList()))
+            .put("read", reading(n).zip(reading(x)).maxOf { (a, b) -> abs(a - b) })
+            .put("aud", x.includeCaptureAudio == n.includeCaptureAudio && x.audioProfileId == n.audioProfileId)
+            .put("own", o == n.textOverlay && x.transitions == n.transitions && x.visualEffects == n.visualEffects)
+            .put("h", h(x))
+    }
+
+    private val rate = 48_000
+    private fun db(x: Double) = 20 * log10(max(x, 1e-6))
+    private fun voice(p: LoadedTemplatePackage): JSONObject {
+        val cfg = (p.audioProfile!!.mix).copy(sourceMusicLufs = null, sourceMusicTruePeakDbtp = null, targetLufs = -16.0, musicFadeInMs = 0, musicFadeOutMs = 0)
+        val rnd = java.util.Random(7); var low = 0.0
+        val raw = ArrayList<Short>(); val clean = ArrayList<Short>(); val said = JSONArray()
+        var same = true
+        for (s in p.renderPlan.scenes) {
+            val n = (s.endFrameExcluded - s.startFrame) * rate / 30; val talkTo = n - rate * 3 / 2
+            said.put(JSONArray(listOf(s.startFrame / 30.0 + .8, s.startFrame / 30.0 + talkTo.toDouble() / rate)))
+            var ph = 0.0
+            val pcm = ShortArray(n * 2)
+            for (i in 0 until n) {
+                ph += 2 * PI * (130 + 30 * sin(2 * PI * i / (rate * 1.7))) / rate
+                val at = i % (rate * 2 / 5); val syl = rate * 3 / 10
+                val v = if (i >= rate * 8 / 10 && i < talkTo && at < syl) .05 * sin(PI * at / syl) * (1..22).sumOf { k -> sin(ph * k) / (1 + .35 * k) } else 0.0
+                low = .93 * low + .07 * rnd.nextGaussian()
+                val q = ((v + .03 * (low * 4 + .25 * rnd.nextGaussian() + .5 * sin(2 * PI * 45 * i / rate))) * 32767).toInt().coerceIn(-32768, 32767).toShort()
+                pcm[i * 2] = q; pcm[i * 2 + 1] = q
+            }
+            val c = VoiceCleaner.cleanStereo(pcm, rate); same = same && c.size == pcm.size
+            raw.addAll(pcm.toList()); clean.addAll(c.toList())
+        }
+        fun rms(x: List<Short>, from: Int, to: Int): Double { var a = 0.0; for (i in from until to) a += (x[i * 2] / 32768.0).pow(2); return sqrt(a / (to - from)) }
+        val end1 = (p.renderPlan.scenes[0].endFrameExcluded / 30.0 * rate).toInt()
+        val quiet = end1 - rate * 12 / 10 to end1 - rate * 2 / 10; val talk = rate to rate * 3
+        // Voice on the left, constant music alone on the right: the right output is the real applied music level.
+        fun duck(v: List<Short>): List<Double> {
+            val e = AudioDuckingEngine(rate, 2, cfg); val hop = rate / 100; val r = ArrayList<Double>(); val frames = v.size / 2
+            for (k in 0 until frames / hop) {
+                val a = ShortArray(hop * 2) { if (it % 2 == 0) v[(k * hop + it / 2) * 2] else 0 }; val b = ShortArray(hop * 2) { if (it % 2 == 1) 3277 else 0 }; val o = ShortArray(hop * 2)
+                e.processInterleavedPcm16(a, b, hop, o); r.add(db(o[hop + 1].toDouble() / 3277.0))
+            }
+            return r
+        }
+        val g = duck(clean); val g0 = duck(raw)
+        fun r1(x: Double) = round(x * 10) / 10
+        return JSONObject().put("said", said).put("same", same).put("c", JSONArray(g.filterIndexed { i, _ -> i % 10 == 0 }.map(::r1))).put("c0", JSONArray(g0.filterIndexed { i, _ -> i % 10 == 0 }.map(::r1)))
+            .put("noise", JSONArray(listOf(r1(db(rms(raw, quiet.first, quiet.second))), r1(db(rms(clean, quiet.first, quiet.second))))))
+            .put("talk", JSONArray(listOf(r1(db(rms(raw, talk.first, talk.second))), r1(db(rms(clean, talk.first, talk.second))))))
+            .put("cfg", JSONObject().put("open", cfg.bgGainDb).put("duck", r1(AudioDuckingEngine(rate, 2, cfg).effectiveDuckGainDb)).put("at", cfg.attackMs).put("re", cfg.releaseMs).put("vad", cfg.voiceVadThresholdDbfs ?: -38.0).put("hold", cfg.voiceHoldMs ?: 80).put("lufs", p.audioProfile!!.mix.targetLufs).put("peak", cfg.truePeakMaxDbtp ?: cfg.peakLimitDb).put("id", p.audioProfile!!.id))
+    }
+
+    private fun song(n: Int): MusicTrackSelection {
+        val sha = n.toString().padStart(64, '0')
+        val v = GlobalMusicCatalog.Version("fixture", sha, 0.0, 0.0, 30.0, 30.0, null, null, null, null, 0, 0, JSONObject().put("kind", "vault"))
+        return MusicTrackSelection("$n", n, "t", "c", "https://l", sha, "fixture", GlobalMusicCatalog.Track(n, "$n", "t", "a", "c", "https://l", listOf(v)), v, n, listOf(v), "$n")
+    }
+    /** 40 real steps, song 5 unreadable, video 8 fails: nothing moves. */
+    private fun rotation(): JSONArray {
+        val M = (1..12).map { "$it" }; val S = (1..30).map { "$it" }; val pool = (1..30).map(::song)
+        var m = RotationCycle(); var s = RotationCycle(); val a = JSONArray()
+        for (k in 1..40) {
+            val mm = m.next(M); val reserved = s.next(S)
+            val got = MusicSongFallback.firstPlayable(pool, reserved) { x -> if (x.key == "5") throw MusicAlternativeExhaustedException("5", listOf(MusicAlternativeAttempt(x.assetSha256, true, false, "damaged"))); x.key }.value
+            val ok = k != 8
+            if (ok) { m = m.afterVerifiedVideo(M, mm); s = s.afterVerifiedVideo(S, got, RotationCycle.passedOver(S, reserved, got)) }
+            a.put(JSONArray(listOf(mm.toInt(), got.toInt(), if (ok) 1 else 0, m.number, s.number)))
+        }
+        return a
+    }
+}
