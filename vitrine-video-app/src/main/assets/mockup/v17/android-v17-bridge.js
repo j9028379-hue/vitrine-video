@@ -522,6 +522,8 @@
 
   // La vidéo déjà terminée reste gardée : seul « Recommencer » du résultat la quitte.
   function openCreation(saved) {
+    // Nouvelle création : l'ancienne vidéo, déjà enregistrée ou partagée, quitte l'application.
+    try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
     state.creationId = safeCreationId(saved.creationId) ? saved.creationId : null;
     state.answers = saved.answers && typeof saved.answers === 'object' ? saved.answers : {};
     state.__lastAnswers = '';

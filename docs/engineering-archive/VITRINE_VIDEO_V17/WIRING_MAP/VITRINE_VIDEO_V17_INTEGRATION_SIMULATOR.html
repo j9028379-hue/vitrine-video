@@ -235,7 +235,7 @@ const presScr=()=>LV.sector==='beaute'?'s-presentation-beaute':LV.sector==='rest
 const loopOf=t=>LV.loops[t]??={n:0,mus:0};
 function choose(f,spec){const t=targetOf(f,spec||'coiffeur'),go=()=>{LV.fmt=f;if(spec)LV.spec=spec;loopOf(t);nav('s-montre',`Le modèle ${t} est choisi. L’aperçu du modèle s’ouvre.`,csv(fmtScr(),`[data-format=${f}]`))};
  if(LV.takes.some(Boolean)){if(LV.video&&!LV.dirty)return nav('s-result','Sa vidéo l’attend encore. Il l’enregistre, la partage ou recommence. Rien n’est remplacé.');return goScene()}
- if(LV.tgt!==t){if(LV.tgt)swap(f);LV.tgt=t}go()}
+ LV.video=null;if(LV.tgt!==t){if(LV.tgt)swap(f);LV.tgt=t}go()}
 // Après une sauvegarde vérifiée ou le retour du partage : réponses et scènes nettoyées, vidéo gardée pour l’autre bouton.
 const cleaned=()=>{const v=LV.video;resetDraft();LV.video=v;LV.dirty=false};
 // Seul « Recommencer » de l’aperçu final efface tout. Les autres boutons du même nom ouvrent les modèles sans rien effacer.

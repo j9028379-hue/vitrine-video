@@ -63,8 +63,9 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     'vitrine-lot17-capture-refs-v1': { version: 1, captures: CAPTURES }
   };
   const noScene = { ...start, 'vitrine-lot17-capture-refs-v1': { version: 1, captures: [] } };
-  let w = open('formats/index.html?secteur=commerce', noScene);
+  let w = open('formats/index.html?secteur=commerce', { ...noScene, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
   formats(w, 't2');
+  assert.ok(!/video-test-0001/.test(w.sessionStorage.getItem('vitrine-lot17-result') || ''), 'exported video leaves with the new creation');
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Chez Awa');
   assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, null);
   assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 0);

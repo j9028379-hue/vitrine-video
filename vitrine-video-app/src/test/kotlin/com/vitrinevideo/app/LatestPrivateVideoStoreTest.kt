@@ -42,8 +42,7 @@ class LatestPrivateVideoStoreTest {
         store.discardLatest(current, deleteNow = true)
         assertFalse(current.exists())
         assertNull("An older video must not reappear", LatestPrivateVideoStore(files).latest())
-        LatestPrivateVideoStore(files).purgeDiscarded()
-        assertFalse(older.exists())
+        assertFalse("Storage never fills with older videos", older.exists())
 
         val next = film("session-00000003").apply { setLastModified(System.currentTimeMillis() + 5_000L) }
         assertEquals(next.canonicalFile, LatestPrivateVideoStore(files).latest()!!.file)

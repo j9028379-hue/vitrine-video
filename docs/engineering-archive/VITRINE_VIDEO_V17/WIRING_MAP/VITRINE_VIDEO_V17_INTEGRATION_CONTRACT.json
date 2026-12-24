@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1798,7 +1798,7 @@
       "topic": "export_cleanup_and_private_storage",
       "decision": "No scene is ever replaced by another template. The journey is cleaned only after a verified save or the return from a completed share, never when the menu opens. Work videos stay in filesDir; only the explicit save copies the MP4 out. Restart from the final preview also deletes the private video.",
       "platform_limit": "Android reports the chosen app, not the real sending.",
-      "after_export": "The private MP4 stays so the second output of the same video is still possible.",
+      "after_export": "The private MP4 stays so the second output of the same video is free. It is deleted by « Recommencer gratuitement » or as soon as a template is chosen for a new creation. A file still read by another app is deleted on the next start.",
       "authority": "founder decision 2026-12-23 (V4.5)"
     }
   ]

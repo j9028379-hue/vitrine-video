@@ -2,10 +2,10 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44308539 octets, utilisable hors ligne.
-- SHA-256 : `dbf2d193b4d474e64e7506cc32cc7dae4f1e888d2dce81c4f578382dce942dd4`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44308553 octets, utilisable hors ligne.
+- SHA-256 : `4eee16bb1e766a9ef2f0941468adaf0a7e6b31161cada48c243711ff980244a9`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
-- Pont unique, maquette et produit, SHA-256 : `9ca8f1771069b5e736cccf1835c4164b723c5b43e09c7268242b233332febaac`
+- Pont unique, maquette et produit, SHA-256 : `1ff768b09106ec784335884d4c82ccfb185e3ee42335f8cd9cd5a828429691dd`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
 - Statut CONFORME attribué : **0**.
 
@@ -47,7 +47,7 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 | Reprise | Tous les écrans, caméra comprise, après fermeture complète. |
 | Retour pendant les scènes | Caméra 1 seulement : la prise est supprimée et on sort. Ensuite, aucun retour ; « Refaire » rouvre directement la caméra de la scène regardée. |
 | Nettoyage du parcours | Après une copie vérifiée ou au retour du partage, jamais à l'ouverture du menu. Android indique l'application choisie, pas l'envoi réel. |
-| Stockage | Prises, montage et vidéo dans l'espace privé de l'application. Copie vers la galerie seulement avec « Enregistrer ». |
+| Stockage | Prises, montage et vidéo dans l'espace privé de l'application. Copie vers la galerie seulement avec « Enregistrer ». Après une sortie, la vidéo privée reste pour l'autre bouton ; elle est supprimée par « Recommencer gratuitement » ou dès qu'un modèle est choisi pour une nouvelle création. |
 | Point « Fin d'abonnement » | Test temporaire, visible avec un Pass simulé actif. |
 | Pont, régression corrigée | Depuis la fusion des ponts (`16092aa`), toucher un modèle provoquait une erreur dans le produit et n'ouvrait rien. Corrigé et couvert par un test. |
 | Fin d'un Pass payé | `renouvellement/` copié dans le produit. Jamais ouvert après les trois vidéos gratuites. |

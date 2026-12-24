@@ -1220,11 +1220,12 @@ class MainActivity : AppCompatActivity() {
     private fun openTemplate(templateId: String) {
         if (!TemplateCatalogue.isSupported(templateId)) return
         try {
-            if (!sessionManager.selectTemplate(templateId)) {
+            if (finishedVideoIsWaiting() || !sessionManager.selectTemplate(templateId)) {
                 // The current journey still holds its scenes: go back to it, never replace them.
                 resumeCurrentJourney()
                 return
             }
+            discardPreviousVideo()
             loadedPackage = null
             preloadTemplatePackage(templateId)
             val opened = JSONObject().apply {
@@ -1246,8 +1247,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun resumeCurrentJourney() {
-        if (sessionManager.hasFinishedVideoAwaitingExport &&
-            lastRenderedMp4?.let { it.isFile && it.length() > 0L } == true) {
+        if (finishedVideoIsWaiting()) {
             openFinalPreviewFromWeb()
             return
         }
@@ -2782,14 +2782,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startFreshSession() {
-        guideAudioPlayer.stopAndReset()
-        mediaPlayer.release()
-        // Only "Recommencer gratuitement" on the final preview reaches this point: everything done so
-        // far is erased, answers, scenes and saved state.
-        sessionManager.startNewBlankSession()
-        // The finished video of this journey goes too. A copy already saved in the gallery is not touched.
-        // A file handed to another app is removed on the next start, so that app never reads an empty file.
+    /**
+     * Start over, or the choice of a template after a confirmed export: the previous video leaves the private
+     * storage. A copy already saved in the gallery is not touched. A file still being copied or handed to
+     * another app is removed on the next start, so nobody reads a missing file.
+     */
+    private fun discardPreviousVideo() {
         val previousResult = lastRenderedMp4
         runCatching {
             val stillRead = pendingSaveOperationId != null || previousResult?.path == sharedResultPath
@@ -2798,6 +2796,19 @@ class MainActivity : AppCompatActivity() {
         lastRenderedMp4 = null
         lastRenderedCreationId = null
         lastOutputOperationId = null
+    }
+
+    /** A finished video that was neither saved nor shared is never deleted by touching a template. */
+    private fun finishedVideoIsWaiting(): Boolean =
+        sessionManager.hasFinishedVideoAwaitingExport && lastRenderedMp4?.let { it.isFile && it.length() > 0L } == true
+
+    private fun startFreshSession() {
+        guideAudioPlayer.stopAndReset()
+        mediaPlayer.release()
+        // Only "Recommencer gratuitement" on the final preview reaches this point: everything done so
+        // far is erased, answers, scenes and saved state.
+        sessionManager.startNewBlankSession()
+        discardPreviousVideo()
         hostOperationIds.clear()
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
@@ -3074,7 +3085,8 @@ class MainActivity : AppCompatActivity() {
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
-                if (!sessionManager.selectTemplate(templateId)) return@post
+                if (finishedVideoIsWaiting() || !sessionManager.selectTemplate(templateId)) return@post
+                discardPreviousVideo()
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }

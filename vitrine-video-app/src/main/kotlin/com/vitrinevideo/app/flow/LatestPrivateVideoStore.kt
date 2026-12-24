@@ -33,6 +33,10 @@ class LatestPrivateVideoStore(
         root.mkdirs()
         discardMarker.writeText(maxOf(System.currentTimeMillis(), file?.lastModified() ?: 0L).toString())
         index.delete()
+        // Older videos are never needed again: at most one shared file can wait for the next start.
+        val kept = file?.canonicalFile
+        root.walkTopDown().filter { it.isFile && it.name == "Film.mp4" }.toList()
+            .filter { it.canonicalFile != kept }.forEach(::deleteResultFolder)
         if (deleteNow && file != null) deleteResultFolder(file)
     }
 
