@@ -33,7 +33,7 @@ object RenderScriptTextLayoutParser {
         """text\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(ans\['([^']+)'\]|'([^']+)')\s*,\s*(\d+)\s*,\s*'([^']+)'\s*(?:,\s*([A-Za-z_]+))?\s*\)"""
     )
     private val sceneLine = Regex("""(?:if|elif)\s+j==(\d+)\s*:""")
-    private val phaseZero = Regex("""if\s+phase==0\s*:""")
+    private val phaseTest = Regex("""(?:if|elif)\s+phase==(\d+)\s*:""")
     private val pairPattern = Regex("""\((\d+)\s*,\s*(\d+)\)""")
 
     fun parseTextOverlay(script: String, scenes: List<SceneSpec>, width: Int, height: Int): TextOverlaySpec? {
@@ -148,8 +148,9 @@ object RenderScriptTextLayoutParser {
         var phase = 0
         for (line in script.lineSequence()) {
             sceneLine.find(line)?.let { sceneIndex = it.groupValues[1].toInt() }
-            if (phaseZero.containsMatchIn(line)) phase = 0
-            else if (line.trimStart().startsWith("else:text(")) phase = 1
+            val stated = phaseTest.find(line)
+            if (stated != null) phase = stated.groupValues[1].toInt()
+            else if (line.trimStart().startsWith("else:text(")) phase += 1
             val calls = textCall.findAll(line).map { m ->
                 TextCall(
                     x = m.groupValues[1].toInt(),

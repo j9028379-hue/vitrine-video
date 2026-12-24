@@ -84,7 +84,7 @@ class T2PackageIntegrationTest {
         assertTrue(plan.transitions.any {
             it.startFrame == 420 && it.durationFrames == 24 && it.motifId == "double"
         })
-        assertEquals(5, plan.visualEffects.count { it.kind == EffectKind.SCRIM })
+        assertEquals(6, plan.visualEffects.count { it.kind == EffectKind.SCRIM })
     }
 
     @Test

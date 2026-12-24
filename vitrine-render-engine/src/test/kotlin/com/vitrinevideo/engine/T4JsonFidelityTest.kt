@@ -54,10 +54,10 @@ class T4JsonFidelityTest {
             assertEquals(636.0, overlay.defaultStyle.maxWidthPx, 0.0001)
             assertEquals(895.0, overlay.defaultTextY!!, 0.0001)
 
-            assertEquals(listOf(0, 66, 180, 275, 420, 630, 756), overlay.windows.map { it.startFrame })
-            assertEquals(listOf(66, 180, 275, 420, 630, 756, 900), overlay.windows.map { it.endFrameExcluded })
+            assertEquals(listOf(0, 66, 180, 275, 420, 630, 693, 756), overlay.windows.map { it.startFrame })
+            assertEquals(listOf(66, 180, 275, 420, 630, 693, 756, 900), overlay.windows.map { it.endFrameExcluded })
             assertEquals(
-                listOf("annonce", "produit", "detail", "produit", "prix", "adresse", "contact"),
+                listOf("annonce", "produit", "detail", "produit", "prix", "adresse", "adresse", "contact"),
                 overlay.windows.map { it.textKind }
             )
             assertEquals("EN", overlay.windows[0].whiteTextTemplate)

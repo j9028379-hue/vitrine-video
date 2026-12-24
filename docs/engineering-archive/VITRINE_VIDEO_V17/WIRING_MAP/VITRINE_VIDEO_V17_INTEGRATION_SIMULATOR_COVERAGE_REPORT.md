@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45146346 octets, utilisable hors ligne.
-- SHA-256 : `e8b6fbfd86758d7b84581de1ff6da1b66d8e2b382f77f9bcfb09a2aedaccd715`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45154680 octets, utilisable hors ligne.
+- SHA-256 : `9ca1a565b578b4c1edc870680a834c2d807941ec0e52222914b545dd7274c650`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -227,7 +227,7 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 
 ### Carte des moteurs (code du moteur inchangé)
 
-Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.5.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.18.0.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
 
 - **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
 - **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
@@ -261,6 +261,30 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 - Beauté T2 : salon 21 à 23 s, ville 23 à 25 s, prix 25 à 27 s, contact 27 à 30 s. La ville était écrite deux fois sur cette fin : une seule est gardée.
 - Beauté T4 : salon 24,1 à 26,6 s, contact 26,6 à 29,6 s.
 - Contact agrandi (36 et 34 px vers 66 px), comme dans les montages empruntés. Polices, couleurs, mouvements et réponses inchangés.
-- Modifié dans `montage/contrat-candidat.json` des deux paquets par `tools/sequence_beauty_endings.py` ; empreintes et correspondances des autres modèles recalculées. Test : `BeautyEndingSequenceTest`.
-- **Fins natives encore groupées, non modifiées, à trancher par le fondateur** : Restauration T1, T2, T3 et T4 affiché (`RESTAURATION-T5`), Commerce T1 et T2, Beauté T1.
+- Modifié dans `montage/contrat-candidat.json` des deux paquets par `tools/sequence_endings.py` ; empreintes et correspondances des autres modèles recalculées. Test : `EndingSequenceTest`.
+- Les autres modèles ont suivi dans le contrat 1.18.0.
 - Preuves sur ordinateur : moteur 155 OK, 1 test SQLite non exécutable ici ; application 103 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**
+
+## Contrat 1.18.0
+
+**La règle vaut pour les 11 modèles : dans leur propre montage, une réponse à la fois en scène 4, le contact ferme la vidéo.** Les montages empruntés la suivaient déjà.
+
+| Modèle | Ordre et début de chaque réponse (images, 30 par seconde) |
+|---|---|
+| Restauration T1 | nom 634, quartier 682, produit 728, prix 780, WhatsApp 824 à 900 |
+| Restauration T2, T3 | nom 630, produit 676, prix 730, quartier 776, WhatsApp 822 à 900 |
+| Restauration T4 affiché (`RESTAURATION-T5`) | nom 642, quartier 704, WhatsApp 766 à 900 |
+| Commerce T1 | nom 640, quartier 702, WhatsApp 777 à 879 |
+| Commerce T2 | nom 643, quartier 699, WhatsApp 755 à 878 |
+| Commerce T3 | prix 635, nom 693, quartier 748, WhatsApp 803 à 900 |
+| Commerce T4 | commerce 630, localisation 693, WhatsApp 756 à 900 |
+| Beauté T1 | salon 643, ville 699, contact 755 à 878 |
+| Beauté T2 | salon 630, ville 690, prix 750, contact 810 à 900 |
+| Beauté T4 | salon 724, contact 797 à 887 |
+
+- Commerce T3 et T4 écrivaient le nom et le lieu dans un même texte : ils sont maintenant séparés.
+- Restauration T1 écrivait le nom deux fois en scène 4 : une seule fois est gardée. Les appels fixes (« COMMANDER MAINTENANT », « Écris-nous sur WhatsApp ») restent avec le contact.
+- Textes trop petits une fois seuls : agrandis à 44 px au moins, prix de Restauration T1 à 58 px, contact de Restauration T1 et T3 à 66 px. Polices, couleurs, mouvements et réponses inchangés.
+- **Limite** : Restauration T1, T2 et T3 ont cinq réponses en 9 secondes, soit environ 1,5 seconde pour chacune des quatre premières et 2,5 secondes pour le contact.
+- Moteur : `RenderScriptTextLayoutParser` lit plus de deux étapes par scène ; `MontageLook.scrimId` garde l'assombrissement sous chaque réponse de Restauration T1 ; `GoldenParityVerifier` accepte un champ écrit à deux moments.
+- `tools/sequence_endings.py` applique la règle aux paquets, `--check` la contrôle ; `EndingSequenceTest` la vérifie image par image avec le vrai lecteur de plans.

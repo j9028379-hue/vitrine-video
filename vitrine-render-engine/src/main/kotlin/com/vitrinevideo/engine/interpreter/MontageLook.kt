@@ -75,8 +75,9 @@ internal object RestaurationOriginals {
     fun scrimId(look: MontageLook, block: String): String = when (look) {
         MontageLook.RESTAURATION_T1 -> when (block) {
             "G01_HERO", "G01_LABEL" -> "G01"
-            "G02_PRICE", "G03_HOOK", "G04_LOCATION", "G05_CTA" -> block
-            else -> ""
+            "G02_PRICE", "G03_HOOK" -> block
+            // Each answer of the ending has its own group: `G05_CTA_PRIX` keeps the darkening of `G05_CTA`.
+            else -> listOf("G04_LOCATION", "G05_CTA").firstOrNull { block == it || block.startsWith("${it}_") }.orEmpty()
         }
         MontageLook.RESTAURATION_T2 -> block
         else -> ""

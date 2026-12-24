@@ -140,7 +140,7 @@ object GoldenParityVerifier {
                 val expValeur = proofObj.optString("valeur", "")
                 val actualText = TextFieldResolver.resolveFieldText(w, overlay, responses)
                 val decodedFrame = proofObj.optInt("image_decodee", -1)
-                if (actualText == expValeur && decodedFrame in w.startFrame until w.endFrameExcluded) {
+                if (actualText == expValeur && overlay.windows.any { it.fieldKey == w.fieldKey && decodedFrame in it.startFrame until it.endFrameExcluded }) {
                     checked += "preuve[${w.fieldKey}]@$decodedFrame"
                 } else {
                     mismatches += "preuve[${w.fieldKey}]: text='$actualText' vs '$expValeur', frame=$decodedFrame not in ${w.startFrame}..${w.endFrameExcluded}"
