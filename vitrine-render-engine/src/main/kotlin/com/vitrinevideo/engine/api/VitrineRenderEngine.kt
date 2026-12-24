@@ -37,6 +37,9 @@ import com.vitrinevideo.engine.rotation.MusicPoolBlockedException
 import com.vitrinevideo.engine.rotation.RotationAssignment
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
+import com.vitrinevideo.engine.video.RenderProfileMemory
+import com.vitrinevideo.engine.video.RenderProfileRetry
+import com.vitrinevideo.engine.video.RenderProfileSelector
 import java.io.File
 import java.util.UUID
 import org.json.JSONArray
@@ -51,6 +54,7 @@ class VitrineRenderEngine(
     private val config: EngineConfig = EngineConfig()
 ) {
     private var activePipeline: Media3RenderPipeline? = null
+    private val profileMemory = RenderProfileMemory(File(context.filesDir, "engine/render-profile.properties"))
 
     fun supportedCapabilities(): List<Pair<String, String>> = EngineCapabilities.catalogSummary()
 
@@ -453,32 +457,46 @@ class VitrineRenderEngine(
             val pipeline = Media3RenderPipeline(context, config)
             activePipeline = pipeline
             listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, 30, "Rendu vidéo Media3 en cours"))
-            val usedHardware = pipeline.execute(
-                plan = plan,
-                preFlight = preFlight,
-                responses = effectiveRequest.responses,
-                resourcesDir = effectiveRequest.montageFontsDir,
-                musicPcmFile = musicPcmFile,
-                mixConfig = mixConfig,
-                tempMp4Out = tempMp4,
-                onProgressPercent = { pct ->
-                    val scaled = 30 + (pct * 58) / 100
-                    listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, scaled, "Encodage MP4 ($pct%)"))
-                },
-                layeredMontageSpec = effectiveRequest.layeredMontageSpec
-            )
+            val device = RenderProfileSelector.readDevice(context, plan.width, plan.height, plan.fps)
+            val chosenProfile = RenderProfileSelector.select(device, config.lowRamThresholdMb)
+            var lastPercent = 30
+            val report = RenderProfileRetry.run(
+                start = profileMemory.begin(chosenProfile),
+                canRetry = { !pipeline.wasCancelled && isTechnicalRenderFailure(it) },
+                onRetry = profileMemory::retry
+            ) { profile ->
+                tempMp4.delete()
+                val usedHardware = pipeline.execute(
+                    plan = plan,
+                    preFlight = preFlight,
+                    responses = effectiveRequest.responses,
+                    resourcesDir = effectiveRequest.montageFontsDir,
+                    musicPcmFile = musicPcmFile,
+                    mixConfig = mixConfig,
+                    tempMp4Out = tempMp4,
+                    onProgressPercent = { pct ->
+                        // A second attempt never makes the merchant's progress go backwards.
+                        lastPercent = maxOf(lastPercent, 30 + (pct * 58) / 100)
+                        listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, lastPercent, "Encodage MP4 ($pct%)"))
+                    },
+                    layeredMontageSpec = effectiveRequest.layeredMontageSpec,
+                    profile = profile
+                )
 
-            listener?.onProgress(RenderProgress(RenderStage.POST_VERIFY, 90, "Vérification du MP4 produit"))
-            val priceDisplayed = !effectiveRequest.responses["prix"].isNullOrBlank()
-            val report = PostRenderVerifier.verifyAndBuildReport(
-                mp4File = tempMp4,
-                plan = plan,
-                preFlight = preFlight,
-                config = config,
-                priceDisplayed = priceDisplayed,
-                usedHardwareEncoder = usedHardware,
-                renderDurationMs = System.currentTimeMillis() - startMs
-            )
+                listener?.onProgress(RenderProgress(RenderStage.POST_VERIFY, maxOf(lastPercent, 88), "Vérification du MP4 produit"))
+                lastPercent = maxOf(lastPercent, 88)
+                PostRenderVerifier.verifyAndBuildReport(
+                    mp4File = tempMp4,
+                    plan = plan,
+                    preFlight = preFlight,
+                    config = config,
+                    priceDisplayed = !effectiveRequest.responses["prix"].isNullOrBlank(),
+                    usedHardwareEncoder = usedHardware,
+                    renderDurationMs = System.currentTimeMillis() - startMs,
+                    profile = profile
+                )
+            }
+            profileMemory.succeeded(chosenProfile)
             if (effectiveRequest.templateId == "BEAUTE-T2") {
                 val telemetry = pipeline.lastAudioMixTelemetry
                     ?: throw IllegalStateException("Beauté T2 ne dispose pas des métriques du mix voix/musique")
@@ -615,6 +633,7 @@ class VitrineRenderEngine(
             legacyMusicStore?.close()
             rotationCoordinator?.close()
             activePipeline = null
+            profileMemory.end()
             workDir.deleteRecursively()
         }
     }
@@ -642,6 +661,10 @@ class VitrineRenderEngine(
             File(outputDir, "music-alternative-attempts.json").writeText(json.toString(2))
         }
     }
+
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private fun isTechnicalRenderFailure(failure: Throwable): Boolean =
+        failure is ExportException || failure is ExportVerificationException || failure is OutOfMemoryError
 
     @androidx.annotation.OptIn(UnstableApi::class)
     private fun failFromThrowable(

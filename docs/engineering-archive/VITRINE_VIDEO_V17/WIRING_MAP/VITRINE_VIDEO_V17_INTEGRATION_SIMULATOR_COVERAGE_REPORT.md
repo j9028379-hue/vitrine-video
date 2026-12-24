@@ -2,7 +2,7 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45205626 octets, utilisable hors ligne.
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45245881 octets, utilisable hors ligne.
 - SHA-256 : `7680d76afdb4d5ac970da03a437bd48e5b8920e25c4e2ea502439b4a295a2688`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `2bd69096275016d518b9a60a2da54bb685be21ca01795de501a1b92b102dd50b`
@@ -338,3 +338,10 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 - WhatsApp est simulé : aucun numéro, aucun lien ouvert, rien n'est envoyé.
 - Sans Internet, « Enregistrer » et « Partager » ouvrent l'écran de connexion prévu, sans crédit utilisé, comme dans l'application.
 - Le bouton n'a pas de ligne dans le CSV : les 156 contrôles historiques ne changent pas.
+
+## Mode « Lecture du système »
+
+- 38 étapes au total : 36 au parcours normal, 38 avec un nouvel essai d'encodage.
+- Les 29 branchements de `docs/engineering/assembly-wiring-map.json` 1.2.0 sont parcourus.
+- Fichiers, lignes, états et seuils viennent du dépôt. Mise à jour : `python3 tools/build_play_mode.py`. Contrôle : `--check`.
+- Le serveur reste affiché « pas en ligne ». Aucune confirmation n'est simulée.

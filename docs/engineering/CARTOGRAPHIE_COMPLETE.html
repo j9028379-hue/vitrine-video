@@ -7,7 +7,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 .flow{margin:16px 0}.flow ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.flow li{counter-increment:n;background:var(--soft);border-radius:8px;padding:12px}.flow li b,.flow li span{display:block}.flow li b:before{content:counter(n) ". ";color:var(--green)}.flow li span{font-size:14px;color:var(--dim)}
 .srv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.srv p{margin:0;padding:12px;border-radius:8px;background:var(--soft);font-size:14px}.srv b{display:block;font-size:16px}.srv .off{background:#fff;border:1px dashed var(--dim)}
 @media(max-width:640px){.flow ol{grid-template-columns:1fr 1fr}.srv{grid-template-columns:1fr}h1{font-size:25px}.t table{min-width:480px}}
-</style><main><h1>VITRINE VIDÉO : cartographie d&#39;assemblage 1.1.0</h1><nav><a href="#p0">1. État</a><a href="#p1">2. Vue d'ensemble</a><a href="#p2">3. Écrans et logique</a><a href="#p3">4. Les 11 modèles</a><a href="#p4">5. Devises</a><a href="#p5">6. Caméra et montage, sans Internet 📱</a><a href="#p6">7. Partager et Enregistrer</a><a href="#p7">8. Serveur</a><a href="#p8">9. Ce qui bloque</a><a href="#p9">10. Pipeline</a><a href="#p10">11. Temps sur GitHub Actions</a><a href="#p11">12. Ordre conseillé</a></nav>
+</style><main><h1>VITRINE VIDÉO : cartographie d&#39;assemblage 1.2.0</h1><nav><a href="#p0">1. État</a><a href="#p1">2. Vue d'ensemble</a><a href="#p2">3. Écrans et logique</a><a href="#p3">4. Les 11 modèles</a><a href="#p4">5. Devises</a><a href="#p5">6. Caméra et montage, sans Internet 📱</a><a href="#p6">7. Partager et Enregistrer</a><a href="#p7">8. Serveur</a><a href="#p8">9. Ce qui bloque</a><a href="#p9">10. Pipeline</a><a href="#p10">11. Temps sur GitHub Actions</a><a href="#p11">12. Ordre conseillé</a></nav>
 <p>24 décembre 2026. Contrat d&#39;intégration 1.19.1, contrat serveur 1.2.0.</p>
 <p><strong>Rôle : cette carte est la référence du pipeline GitHub Actions.</strong> L&#39;APK doit contenir exactement ce qui est validé ici.</p>
 <div class="t"><table>
@@ -32,7 +32,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </tbody></table></div>
 <p><strong>Règle d&#39;assemblage : le pipeline copie les fichiers validés. Il ne reconstruit jamais un modèle, une page ou une musique.</strong></p>
 <h2 id="p0">1. État</h2>
-<p>Vérifié sur ordinateur : 28 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.</p>
+<p>Vérifié sur ordinateur : 29 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.</p>
 <p><strong>Contrôle du code Android</strong> (sans produire d&#39;APK) :</p>
 <div class="t"><table>
 <thead>
@@ -47,7 +47,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </tr>
 <tr>
 <td>Tests du moteur</td>
-<td>✅ 169 réussis sur 170 ; le dernier demande un composant SQLite présent sur GitHub</td>
+<td>✅ 161 réussis sur les 162 relancés après l&#39;ajout du moteur adaptatif ; 12 autres, inchangés, seront relancés sur GitHub ; celui en échec demande un composant SQLite présent sur GitHub</td>
 </tr>
 <tr>
 <td>Tests de l&#39;application</td>
@@ -265,9 +265,43 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 <li>Décompte, prise, vérification. « Refaire » remplace seulement cette scène.</li>
 <li>Quatre prises validées, sinon le montage ne part pas.</li>
 <li>Le moteur assemble les prises, les réponses, le montage et la musique du tour.</li>
-<li>Media3 produit une vidéo 720 × 1280 à 30 images par seconde.</li>
+<li>Le moteur lit le téléphone, puis Media3 produit la vidéo à 30 images par seconde (tableau ci-dessous).</li>
 <li>La vidéo est contrôlée avant d&#39;apparaître. En cas d&#39;échec, les quatre prises restent.</li>
 </ol>
+<h3>Une seule APK, un moteur qui s&#39;adapte seul</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Téléphone</th>
+<th>Vidéo produite</th>
+<th>Débit vidéo maximal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bon téléphone</td>
+<td>720 × 1280</td>
+<td>4 Mb/s, comme avant</td>
+</tr>
+<tr>
+<td>2 Go ou moins, 4 cœurs ou moins, mémoire presque pleine, ou encodeur trop faible</td>
+<td>576 × 1024</td>
+<td>2,6 Mb/s</td>
+</tr>
+<tr>
+<td>1,2 Go ou moins</td>
+<td>432 × 768</td>
+<td>1,6 Mb/s</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Le choix se fait au moment du montage. Il ne dépend pas de « 32 bits » ou « 64 bits », mais des capacités réelles.</li>
+<li>Montage, textes, effets, musique et voix restent identiques. Seule l&#39;image finie est réduite, à la fin.</li>
+<li>Si une étape technique échoue, le moteur recommence seul avec un profil plus léger.</li>
+<li>Si Android arrête l&#39;application pendant le montage, l&#39;essai suivant commence plus léger. Après deux arrêts sans réussite normale entre les deux, le téléphone garde ce profil.</li>
+<li>La vidéo est contrôlée à la taille choisie. Rotation et crédit gardent les mêmes règles.</li>
+<li>Limite : les effets sont encore calculés en 720 × 1280. Un petit téléphone gagne sur l&#39;encodage, pas sur ce calcul. Durée et mémoire sont à mesurer sur un vrai modèle.</li>
+</ul>
+<p>Code : <code>video/RenderProfile.kt</code>, <code>api/VitrineRenderEngine.kt</code>, <code>export/Media3RenderPipeline.kt</code>, <code>export/PostRenderVerifier.kt</code>. Branchement <code>ADAPT-1</code>.</p>
 <h2 id="p6">7. Partager et Enregistrer</h2>
 <div class="t"><table>
 <thead>
@@ -450,7 +484,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </ul>
 <h3>Risques qui restent</h3>
 <ul>
-<li><strong>Téléphones 32 bits</strong> : maintenant acceptés, à partir d&#39;Android 6. Beaucoup ont peu de mémoire : le montage doit être essayé sur un vrai modèle 32 bits, car l&#39;émulateur de GitHub est en 64 bits.</li>
+<li><strong>Téléphones 32 bits</strong> : maintenant acceptés, à partir d&#39;Android 6. Beaucoup ont peu de mémoire : le moteur allège maintenant la vidéo, mais le montage doit être essayé sur un vrai modèle 32 bits, car l&#39;émulateur de GitHub est en 64 bits.</li>
 <li>Le code est contrôlé, mais pas encore l&#39;assemblage Gradle, la réduction R8, ni le démarrage sur Android.</li>
 <li>L&#39;essai sur émulateur suit seulement Commerce jusqu&#39;à « Écoute bien ». <strong>Il ne prouve ni la caméra ni le montage.</strong></li>
 <li>L&#39;empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.</li>
@@ -472,7 +506,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 24px}a{color:var(--green
 </tr>
 <tr>
 <td>2. Tests</td>
-<td>170 tests du moteur, 136 de l&#39;application, 39 du serveur</td>
+<td>174 tests du moteur, 136 de l&#39;application, 39 du serveur</td>
 <td>Un échec</td>
 </tr>
 <tr>

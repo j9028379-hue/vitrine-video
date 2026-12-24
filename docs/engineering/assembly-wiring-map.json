@@ -1,6 +1,6 @@
 {
  "document_id": "VITRINE_VIDEO_ASSEMBLY_WIRING_MAP",
- "version": "1.1.0",
+ "version": "1.2.0",
  "date": "2026-12-24",
  "integration_contract": "1.19.1",
  "server_contract": "1.2.0",
@@ -1002,6 +1002,46 @@
      "has": [
       "refuse_overwrite("
      ]
+    }
+   ]
+  },
+  {
+   "id": "ADAPT-1",
+   "area": "render",
+   "link": "One APK: the engine reads the phone, picks the file size, and retries lighter; the montage never changes",
+   "state": "WIRED_DEVICE_PROOF_MISSING",
+   "checks": [
+    {
+     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/RenderProfile.kt",
+     "has": [
+      "object RenderProfileSelector",
+      "object RenderProfileRetry",
+      "class RenderProfileMemory"
+     ]
+    },
+    {
+     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+     "has": [
+      "RenderProfileSelector.readDevice(context, plan.width, plan.height, plan.fps)",
+      "RenderProfileRetry.run(",
+      "profileMemory.end()"
+     ]
+    },
+    {
+     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+     "has": [
+      "outputResize(plan, profile)",
+      "config.forProfile(profile)"
+     ]
+    },
+    {
+     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+     "has": [
+      "profile.outputSize(plan.width, plan.height)"
+     ]
+    },
+    {
+     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RenderProfileTest.kt"
     }
    ]
   },

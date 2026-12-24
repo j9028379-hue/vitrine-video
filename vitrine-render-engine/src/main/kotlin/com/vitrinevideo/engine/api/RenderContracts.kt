@@ -79,12 +79,15 @@ data class RenderReport(
     val peakHeapMb: Long,
     val colorMode: String = "source_native",
     val addedTintApplied: Boolean = false,
-    val decorativeBorderApplied: Boolean = false
+    val decorativeBorderApplied: Boolean = false,
+    /** NORMAL, LIGHT or ESSENTIAL: chosen from the phone, never from the template. */
+    val renderProfile: String = "NORMAL"
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("template_id", templateId)
         put("template_version", templateVersion)
         put("dimensions", JSONArray(listOf(width, height)))
+        put("profil_rendu", renderProfile)
         put("fps", fps)
         put("frames", frames)
         put("duree_s", durationSec)

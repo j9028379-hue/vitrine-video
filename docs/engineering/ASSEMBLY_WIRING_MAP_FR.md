@@ -1,4 +1,4 @@
-# VITRINE VIDÉO : cartographie d'assemblage 1.1.0
+# VITRINE VIDÉO : cartographie d'assemblage 1.2.0
 
 24 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0.
 
@@ -14,14 +14,14 @@
 
 ## 1. État
 
-Vérifié sur ordinateur : 28 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
+Vérifié sur ordinateur : 29 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
 
 **Contrôle du code Android** (sans produire d'APK) :
 
 | Contrôle | Résultat |
 |---|---|
 | Moteur, application et tous leurs tests, avec Kotlin 2.0.21 et les sources Media3 1.5.1 | ✅ Aucune erreur |
-| Tests du moteur | ✅ 169 réussis sur 170 ; le dernier demande un composant SQLite présent sur GitHub |
+| Tests du moteur | ✅ 161 réussis sur les 162 relancés après l'ajout du moteur adaptatif ; 12 autres, inchangés, seront relancés sur GitHub ; celui en échec demande un composant SQLite présent sur GitHub |
 | Tests de l'application | ✅ 136 sur 136 |
 | Tests du serveur | ✅ 39 sur 39 |
 | 20 appels des pages vers Android, 18 retours d'Android vers les pages | ✅ Tous reliés |
@@ -128,8 +128,25 @@ La même liste existe dans la page `suite/devise.js` et dans le moteur `PriceCur
 2. Décompte, prise, vérification. « Refaire » remplace seulement cette scène.
 3. Quatre prises validées, sinon le montage ne part pas.
 4. Le moteur assemble les prises, les réponses, le montage et la musique du tour.
-5. Media3 produit une vidéo 720 × 1280 à 30 images par seconde.
+5. Le moteur lit le téléphone, puis Media3 produit la vidéo à 30 images par seconde (tableau ci-dessous).
 6. La vidéo est contrôlée avant d'apparaître. En cas d'échec, les quatre prises restent.
+
+### Une seule APK, un moteur qui s'adapte seul
+
+| Téléphone | Vidéo produite | Débit vidéo maximal |
+|---|---|---|
+| Bon téléphone | 720 × 1280 | 4 Mb/s, comme avant |
+| 2 Go ou moins, 4 cœurs ou moins, mémoire presque pleine, ou encodeur trop faible | 576 × 1024 | 2,6 Mb/s |
+| 1,2 Go ou moins | 432 × 768 | 1,6 Mb/s |
+
+- Le choix se fait au moment du montage. Il ne dépend pas de « 32 bits » ou « 64 bits », mais des capacités réelles.
+- Montage, textes, effets, musique et voix restent identiques. Seule l'image finie est réduite, à la fin.
+- Si une étape technique échoue, le moteur recommence seul avec un profil plus léger.
+- Si Android arrête l'application pendant le montage, l'essai suivant commence plus léger. Après deux arrêts sans réussite normale entre les deux, le téléphone garde ce profil.
+- La vidéo est contrôlée à la taille choisie. Rotation et crédit gardent les mêmes règles.
+- Limite : les effets sont encore calculés en 720 × 1280. Un petit téléphone gagne sur l'encodage, pas sur ce calcul. Durée et mémoire sont à mesurer sur un vrai modèle.
+
+Code : `video/RenderProfile.kt`, `api/VitrineRenderEngine.kt`, `export/Media3RenderPipeline.kt`, `export/PostRenderVerifier.kt`. Branchement `ADAPT-1`.
 
 ## 7. Partager et Enregistrer
 
@@ -202,7 +219,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 
 ### Risques qui restent
 
-- **Téléphones 32 bits** : maintenant acceptés, à partir d'Android 6. Beaucoup ont peu de mémoire : le montage doit être essayé sur un vrai modèle 32 bits, car l'émulateur de GitHub est en 64 bits.
+- **Téléphones 32 bits** : maintenant acceptés, à partir d'Android 6. Beaucoup ont peu de mémoire : le moteur allège maintenant la vidéo, mais le montage doit être essayé sur un vrai modèle 32 bits, car l'émulateur de GitHub est en 64 bits.
 - Le code est contrôlé, mais pas encore l'assemblage Gradle, la réduction R8, ni le démarrage sur Android.
 - L'essai sur émulateur suit seulement Commerce jusqu'à « Écoute bien ». **Il ne prouve ni la caméra ni le montage.**
 - L'empreinte « noyau protégé » de la phase 1 est ancienne : quatre fichiers ont changé depuis avec les demandes validées. Elle est à renouveler, pas à utiliser comme blocage.
@@ -213,7 +230,7 @@ La langue choisie n'est pas collectée. Rien n'est envoyé tant que le serveur n
 | Étape | Travail | Arrêt si |
 |---|---|---|
 | 1. Carte | `verify_assembly_map.py --ready test` | Un branchement, une empreinte ou un test diffère |
-| 2. Tests | 170 tests du moteur, 136 de l'application, 39 du serveur | Un échec |
+| 2. Tests | 174 tests du moteur, 136 de l'application, 39 du serveur | Un échec |
 | 3. Assemblage | APK de test une seule fois | Erreur de compilation |
 | 4. Fidélité | `verify_assembly_map.py --links-only --apk <APK>` | **Un seul fichier manque, change ou s'ajoute**, ou un type de téléphone n'est pas couvert |
 | 5. Émulateur | Même APK, code gardé lisible pour l'essai : 11 modèles chargés, parcours Commerce jusqu'à « Écoute bien » | Un échec |

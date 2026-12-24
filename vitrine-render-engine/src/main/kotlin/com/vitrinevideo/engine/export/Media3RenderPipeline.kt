@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.Presentation
 import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.transformer.*
 import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
@@ -34,6 +35,7 @@ import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.timeline.PreFlightReport
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import com.vitrinevideo.engine.video.LowRamEncoderFactory
+import com.vitrinevideo.engine.video.RenderProfile
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -60,6 +62,8 @@ class Media3RenderPipeline(
     @Volatile var lastAudioMixTelemetry: AudioMixTelemetry? = null
         private set
 
+    val wasCancelled: Boolean get() = cancelled.get()
+
     fun cancel() {
         cancelled.set(true)
         val t = activeTransformer.get()
@@ -77,14 +81,15 @@ class Media3RenderPipeline(
         mixConfig: AudioMixConfig,
         tempMp4Out: File,
         onProgressPercent: (Int) -> Unit,
-        layeredMontageSpec: LayeredMontageSpec? = null
+        layeredMontageSpec: LayeredMontageSpec? = null,
+        profile: RenderProfile = RenderProfile.NORMAL
     ): Boolean {
         cancelled.set(false)
         lastAudioMixTelemetry = null
         if (layeredMontageSpec != null) {
             return executeLayered(
                 plan, preFlight, responses, resourcesDir, layeredMontageSpec,
-                musicPcmFile, mixConfig, tempMp4Out, onProgressPercent
+                musicPcmFile, mixConfig, tempMp4Out, onProgressPercent, profile
             )
         }
         val isBeautyT2 = plan.templateId == "BEAUTE-T2"
@@ -182,7 +187,7 @@ class Media3RenderPipeline(
         val videoEffects = MontageVideoEffects.build(
             plan = plan, stills = stills, responses = responses, resourcesDir = resourcesDir,
             temporalLayers = VitrineTemporalFrameOverlay.createEffect(plan, sources)
-        ).effects
+        ).effects + outputResize(plan, profile)
 
         val mixer = VitrineAudioProcessor(
             musicPcmFile,
@@ -204,7 +209,7 @@ class Media3RenderPipeline(
         val fallbackUsed = AtomicBoolean(false)
 
         try {
-            val encoderFactory = LowRamEncoderFactory.create(context, config, requireAacLc = isBeautyT2)
+            val encoderFactory = LowRamEncoderFactory.create(context, config.forProfile(profile), requireAacLc = isBeautyT2)
             val transformer = Transformer.Builder(context)
                 .setLooper(looper)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -292,7 +297,8 @@ class Media3RenderPipeline(
         musicPcmFile: File?,
         mixConfig: AudioMixConfig,
         tempMp4Out: File,
-        onProgressPercent: (Int) -> Unit
+        onProgressPercent: (Int) -> Unit,
+        profile: RenderProfile
     ): Boolean {
         require(layeredSpec.width == plan.width && layeredSpec.height == plan.height &&
             layeredSpec.fps == plan.fps && layeredSpec.totalFrames == plan.totalFrames) {
@@ -440,6 +446,7 @@ class Media3RenderPipeline(
             compositionVideoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir)
         }
         VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { compositionVideoEffects += it }
+        compositionVideoEffects += outputResize(plan, profile)
         val compositionBuilder = Composition.Builder(compositionSequences)
             .setVideoCompositorSettings(LayeredVideoCompositorSettings(schedule))
             .setEffects(Effects(audioProcessors, compositionVideoEffects))
@@ -451,7 +458,7 @@ class Media3RenderPipeline(
         val errorRef = AtomicReference<Throwable?>(null)
         val fallbackUsed = AtomicBoolean(false)
         try {
-            val encoderFactory = LowRamEncoderFactory.create(context, config, requireAacLc = isBeautyT2)
+            val encoderFactory = LowRamEncoderFactory.create(context, config.forProfile(profile), requireAacLc = isBeautyT2)
             val transformer = Transformer.Builder(context)
                 .setLooper(thread.looper)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -505,6 +512,17 @@ class Media3RenderPipeline(
         }
     }
 }
+
+/** Always last: every text and effect is already drawn at the plan size. */
+@OptIn(UnstableApi::class)
+private fun outputResize(plan: RenderPlan, profile: RenderProfile): List<Effect> {
+    if (profile == RenderProfile.NORMAL) return emptyList()
+    val (width, height) = profile.outputSize(plan.width, plan.height)
+    return listOf(Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT))
+}
+
+private fun EngineConfig.forProfile(profile: RenderProfile) =
+    copy(videoBitrateBps = minOf(videoBitrateBps, profile.maxVideoBitrateBps))
 
 private fun PreFlightReport.captureSources(): Map<String, CaptureSource> =
     validatedCaptures.mapValues { (_, capture) -> CaptureSource(capture.file, capture.durationUs) }

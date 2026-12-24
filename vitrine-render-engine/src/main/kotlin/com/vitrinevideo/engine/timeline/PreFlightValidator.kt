@@ -67,7 +67,7 @@ object PreFlightValidator {
             )
         }
 
-        // 2. RAM guard (monitoring only; never degrades JSON quality)
+        // 2. RAM guard (monitoring only: RenderProfileSelector picks the output size, the montage never changes)
         var availRamMb = 0L
         var lowRam = false
         if (context != null) {
