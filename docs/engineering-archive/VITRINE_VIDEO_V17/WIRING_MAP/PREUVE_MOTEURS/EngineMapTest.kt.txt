@@ -86,7 +86,7 @@ class EngineMapTest {
 
     private fun profile(p: LoadedTemplatePackage, m: AdaptedMontageProfile, pos: Int, given: Map<String, String>): JSONObject {
         val x = m.adaptedPlan; val o = x.textOverlay!!; val n = p.renderPlan
-        val shown = o.windows.joinToString("\n") { TextFieldResolver.resolveFieldText(it, o, given) }
+        val shown = o.windows.joinToString("\n") { TextFieldResolver.resolveFieldText(it, o, given) + "\n" + it.conditionTextTemplate.orEmpty().replace(Regex("\\{(\\w+)\\}")) { m -> given[m.groupValues[1]].orEmpty() } }
         fun norm(s: String) = s.uppercase(java.util.Locale.ROOT).replace(Regex("[\\s\\u00A0]+"), "")
         val display = given.filterKeys { it in o.windows.map { w -> w.fieldKey } || o.fieldBindings.values.any { b -> it in b } || norm(shown).contains(norm(given.getValue(it))) }
         val lost = display.filterValues { !norm(shown).contains(norm(it)) }.keys

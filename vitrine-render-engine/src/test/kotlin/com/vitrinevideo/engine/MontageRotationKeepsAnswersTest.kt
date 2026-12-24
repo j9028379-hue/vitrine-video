@@ -67,6 +67,12 @@ class MontageRotationKeepsAnswersTest {
             for (profile in report.validProfiles) {
                 val plan = profile.adaptedPlan
                 val name = "${target.templateId} <- ${profile.sourceStyleTemplateId} ${profile.recipePosition}"
+                val hidden = AnswerSlotMapGenerator.NOT_SHOWN[target.templateId].orEmpty()
+                val overlay = plan.textOverlay!!
+                val written = overlay.windows.joinToString("\n") {
+                    TextFieldResolver.resolveFieldText(it, overlay, keys.associateWith { key -> "valeur-$key" }) + it.conditionTextTemplate.orEmpty()
+                }
+                hidden.forEach { assertTrue("$name montre $it", !written.contains(it, ignoreCase = true)) }
                 assertEquals(name, native.templateId, plan.templateId)
                 assertEquals(name, native.totalFrames, plan.totalFrames)
                 assertEquals(name, native.includeCaptureAudio, plan.includeCaptureAudio)
@@ -78,7 +84,7 @@ class MontageRotationKeepsAnswersTest {
                     assertEquals(name, native.visualEffects, plan.visualEffects)
                 } else {
                     borrowed++
-                    verifyBorrowed(name, keys, plan, sources.single { it.sourceStyleTemplateId == profile.sourceStyleTemplateId })
+                    verifyBorrowed(name, keys - hidden.toSet(), plan, sources.single { it.sourceStyleTemplateId == profile.sourceStyleTemplateId })
                 }
             }
             assertTrue(target.templateId, borrowed >= 7)

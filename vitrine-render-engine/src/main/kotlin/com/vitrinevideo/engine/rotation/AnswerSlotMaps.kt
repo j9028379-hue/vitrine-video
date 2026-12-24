@@ -29,13 +29,18 @@ data class AnswerSlotMap(
     val montageTemplateId: String,
     val montagePlanSha256: String,
     val answerKeys: List<String>,
-    val slots: List<AnswerSlot>
+    val slots: List<AnswerSlot>,
+    /** Answers the template collects but never writes on the video, whatever the montage. */
+    val notShownKeys: List<String> = emptyList()
 ) {
+    private val shownKeys: List<String> get() = answerKeys - notShownKeys.toSet()
+
     /** Null when the map fits this exact form and montage; otherwise the reason to refuse it. */
     fun refusal(planSha256: String, formKeys: List<String>, donorWindowCount: Int, totalFrames: Int): String? = when {
         planSha256 != montagePlanSha256 -> "prepared text map belongs to another version of the montage"
         formKeys != answerKeys -> "prepared text map belongs to another version of the form"
-        slots.map { it.answerKey }.toSet() != formKeys.toSet() -> "prepared text map does not place every answer"
+        !answerKeys.containsAll(notShownKeys) -> "prepared text map hides an unknown answer"
+        slots.map { it.answerKey }.toSet() != shownKeys.toSet() -> "prepared text map does not place every shown answer"
         slots.any { it.donorWindow !in 0 until donorWindowCount } -> "prepared text map names an unknown slot"
         slots.any { it.startFrame < 0 || it.endFrameExcluded > totalFrames || it.startFrame >= it.endFrameExcluded } ->
             "prepared text map leaves the video"
@@ -105,7 +110,7 @@ data class AnswerSlotMap(
         return montage.copy(
             endSectionStyle = null,
             endSectionStartFrame = null,
-            fieldBindings = answerKeys.associateWith { listOf(it) },
+            fieldBindings = shownKeys.associateWith { listOf(it) },
             maxLinesByField = emptyMap(),
             windows = windows,
             motionGroups = groups,
@@ -165,7 +170,10 @@ class AnswerSlotMaps(maps: List<AnswerSlotMap>) {
                             revealFrames = if (text.has("reveal")) text.getInt("reveal") else null,
                             exitFrames = text.getInt("exit")
                         )
-                    }
+                    },
+                    notShownKeys = row.optJSONArray("not_shown")?.let { hidden ->
+                        (0 until hidden.length()).map { hidden.getString(it) }
+                    }.orEmpty()
                 )
             })
         }

@@ -31,6 +31,9 @@ internal object AnswerSlotMapGenerator {
     private val prices = setOf("prix", "habituel", "promo")
     private val longAnswers = setOf("accroche", "demonstration", "contenu")
 
+    /** Founder decision, 2026-12-23: Beauty T1 asks for the service but no video ever shows it. */
+    val NOT_SHOWN = mapOf("BEAUTE-T1-ADAPTE" to listOf("prestation"))
+
     private data class Beat(val key: String, val slot: Int, var start: Int, var end: Int)
 
     fun split(keys: List<String>): Pair<List<String>, List<String>> {
@@ -52,7 +55,8 @@ internal object AnswerSlotMapGenerator {
         val usable = all.filterNot { fixedWording(overlay.windows[it]) }.ifEmpty { all }
             .sortedBy { overlay.windows[it].startFrame }
         val lastScene = target.scenes.last().startFrame
-        val (opening, closing) = split(keys)
+        val notShown = NOT_SHOWN[targetId].orEmpty()
+        val (opening, closing) = split(keys - notShown.toSet())
 
         // The montage's own rhythm: slots that appear together form one moment.
         val moments = mutableListOf<MutableList<Int>>()
@@ -96,7 +100,7 @@ internal object AnswerSlotMapGenerator {
             overlay.defaultStyle.maxWidthPx, overlay.defaultStyle.singleLineBaseY,
             overlay.motionGroups.firstOrNull { it.id == overlay.windows[beat.slot].motionGroupId }
                 ?.let { mapped(it.revealEndFrame) - mapped(it.startFrame) } ?: overlay.windows[beat.slot].enterFrames) }
-        return AnswerSlotMap(targetId, montageId, sha, keys, slots)
+        return AnswerSlotMap(targetId, montageId, sha, keys, slots, notShown)
     }
 
     /** The montage's slot for the same kind of answer lends its look; otherwise the slot of that moment. */
@@ -165,7 +169,8 @@ internal object AnswerSlotMapGenerator {
         append(maps.joinToString(",\n") { map ->
             "    {\"template\": \"${map.targetTemplateId}\", \"montage\": \"${map.montageTemplateId}\", " +
                 "\"montage_plan_sha256\": \"${map.montagePlanSha256}\",\n     \"answers\": [" +
-                map.answerKeys.joinToString(", ") { "\"$it\"" } + "],\n     \"texts\": [\n" +
+                map.answerKeys.joinToString(", ") { "\"$it\"" } + "],\n" +
+                (if (map.notShownKeys.isEmpty()) "" else "     \"not_shown\": [" + map.notShownKeys.joinToString(", ") { "\"$it\"" } + "],\n") + "     \"texts\": [\n" +
                 map.slots.joinToString(",\n") { s ->
                     "      {\"answer\": \"${s.answerKey}\", \"slot\": ${s.donorWindow}, \"start\": ${s.startFrame}, \"end\": ${s.endFrameExcluded}, " +
                         "\"y\": ${s.y}, " + (s.centerX?.let { "\"center_x\": $it, " } ?: "") + (s.leftX?.let { "\"left_x\": $it, " } ?: "") +

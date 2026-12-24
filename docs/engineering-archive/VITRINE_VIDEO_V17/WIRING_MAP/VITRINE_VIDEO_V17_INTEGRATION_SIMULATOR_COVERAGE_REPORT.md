@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45142819 octets, utilisable hors ligne.
-- SHA-256 : `1a673739643ed8d495eb94df1ac15cfe46805519efed068d630ba5c63aeba01f`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45143110 octets, utilisable hors ligne.
+- SHA-256 : `148dc33de4e19035b61f265fc224996df64304209c2a325c6ade41b40a9bb3f6`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -62,7 +62,7 @@ Date : 2026-12-23. Version 4, après les décisions et les corrections du fondat
 
 ## 3. Non terminé ou non prouvé
 
-1. **Beauté T1** : la prestation est demandée et transmise au montage. Décision du fondateur : elle ne s'affiche pas dans la vidéo.
+1. **Beauté T1** : la prestation est demandée et transmise au montage. Décision du fondateur : elle ne s'affiche sur aucune des 12 vidéos, montages empruntés compris.
 2. **Fin d'un Pass** : Android doit encore envoyer `paid_pass_expired` (APK-002).
 3. **Retour Android 13 à 15 et plus** : la fonction unique existe dans le pont. `MainActivity.kt` l'appelle hors des scènes ; à prouver sur téléphone (APK-003).
 4. **Bord à bord** : pages prêtes, preuve sur téléphone et écrans natifs restants (APK-013).
@@ -227,10 +227,18 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 
 ### Carte des moteurs (code du moteur inchangé)
 
-Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.2.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.17.3.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
 
 - **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
 - **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
-- **Beauté T1** : son montage d'origine ne montre pas la prestation, ses neuf montages empruntés la montrent. À trancher par le fondateur.
+- **Beauté T1** : son montage d'origine ne montre pas la prestation, ses neuf montages empruntés la montraient. Tranché par le fondateur : voir 1.17.3.
 - **Bruit fort (essai synthétique)** : l'écart voix et bruit passe de 3,7 à 14 dB, mais le bruit restant dépasse le seuil de voix de -38 dB et la musique reste souvent basse entre les phrases. Seuil non modifié.
 - **Non exécuté** : caméra, SQLite, Media3, contrôle du MP4, téléphone.
+
+## Contrat 1.17.3
+
+**Beauté T1 : la prestation n'apparaît sur aucune des 12 vidéos** (décision du fondateur). Elle reste demandée, gardée dans `job.json` et reprise dans la phrase de la caméra.
+
+- `answer-slot-maps-1.0.0.json` : les dix correspondances de Beauté T1 déclarent `not_shown: ["prestation"]` ; les 100 autres sont identiques.
+- `AnswerSlotMaps.kt` : une correspondance qui afficherait une réponse masquée est refusée. Le nom du salon occupe la place libérée.
+- Preuves sur ordinateur : moteur 153 OK, 1 test SQLite non exécutable ici ; application 103 OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**
