@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1766,8 +1766,13 @@
   },
   "founder_decisions": [
     {
+      "topic": "restauration_t1_opening_name",
+      "decision": "Own montage of Restauration T1: the business name of the opening goes from 12 to 56 px (34 px at least for a long name), one line, same place, font, colour and times. Texts of the opening and middle of every other template stay as in their JSON.",
+      "authority": "founder decision 2026-12-23"
+    },
+    {
       "topic": "price_currency_picker",
-      "decision": "Every price field has a currency picker beside the amount: XOF (default), XAF, NGN, GHS, GNF, KES, RWF, UGX, TZS, ZAR, ZMW. The currency is part of the same answer ('2 500 NGN'), so no JSON key is added. The engine shows it once, after the amount, with the montage's font and movement; FCFA of Restauration T1 is only used for an amount written alone. Two price fields share one currency. Not run on a device.",
+      "decision": "Every price field has a currency picker beside the amount: FCFA (default, both CFA zones), Naira, Cedi, Francs (Guinea, Rwanda), Shillings (Kenya, Uganda, Tanzania), Rand, Kwacha. Names only, never a code, in the picker and on the video. The currency is part of the same answer ('2 500 Naira'), so no JSON key is added. The engine shows it once, after the amount, with the montage's font and movement; FCFA of Restauration T1 is only used for an amount written alone. Two price fields share one currency. Not run on a device.",
       "authority": "founder decision 2026-12-23"
     },
     {
@@ -1777,7 +1782,7 @@
     },
     {
       "topic": "restart_erases_answers",
-      "decision": "Recommencer gratuitement on the final preview also erases the answers. Quitter on a scene review deletes the scenes and keeps the answers.",
+      "decision": "Recommencer gratuitement on the final preview also erases the answers. Quitter on a scene review deletes the scenes and keeps the answers, confirmed by the founder.",
       "authority": "founder decision 2026-12-23"
     },
     {
@@ -1998,7 +2003,7 @@
       "topic": "engine_step_map",
       "status": "DOCUMENTED_FROM_ENGINE_CODE_NOT_RUN_ON_DEVICE",
       "rule": "The simulator section 'Le moteur, étape par étape' shows data written by the shared Kotlin code on a computer: intake, rotation, montage plans, voice cleaning and music ducking. Positions 1 to 12 now follow the engine: RESTAURATION-T1, RESTAURATION-T3 and BEAUTE-T2 were missing from the published order since 1.17.0.",
-      "evidence": "PREUVE_MOTEURS/engine-map-1.19.0.json"
+      "evidence": "PREUVE_MOTEURS/engine-map-1.19.1.json"
     }
   ]
 }

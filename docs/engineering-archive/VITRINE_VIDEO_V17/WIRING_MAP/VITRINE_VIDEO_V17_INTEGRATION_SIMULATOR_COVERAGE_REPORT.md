@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45161243 octets, utilisable hors ligne.
-- SHA-256 : `f804013215cc3fc13e3afb359e275d96fc52f0bb391a749a04c7ae6585b70d2b`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45161794 octets, utilisable hors ligne.
+- SHA-256 : `22f3e4ae8eb0895cc28511b52d0ec94ecac2d0759638d6c79cf6494125a5b105`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `1ab5071e8dc06e5c86da9f17e213ec06e38e1ef4db040bfd3ae4c7520218a860`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -227,7 +227,7 @@ Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets
 
 ### Carte des moteurs (code du moteur inchangé)
 
-Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.19.0.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
+Section « Le moteur, étape par étape » du simulateur. Données écrites par le code Kotlin partagé, exécuté sur ordinateur : `PREUVE_MOTEURS/engine-map-1.19.1.json`, produites par `PREUVE_MOTEURS/EngineMapTest.kt.txt`. Numéros de ligne relevés à la construction du simulateur.
 
 - **11 modèles × 12 montages** : aucune réponse perdue dans un montage emprunté, prises lues au même moment à une image près, plans et fichiers d'origine inchangés.
 - **Corrigé dans le simulateur** : l'ordre des 12 positions n'était plus celui du moteur depuis la 1.17.0. Restauration T3 manquait dans dix modèles, Restauration T1 dans Beauté T4 et Beauté T2 dans Restauration T3 ; il reste donc deux cadrages internes par modèle.
@@ -310,4 +310,23 @@ Section « Le moteur, étape par étape » du simulateur. Données écrites par 
 
 **« Recommencer gratuitement »** à l'aperçu final efface aussi les réponses. « Quitter » supprime les scènes et garde les réponses.
 
+- Preuves sur ordinateur : moteur 157 OK, 1 test SQLite non exécutable ici ; application 104 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**
+
+## Contrat 1.19.1
+
+**Noms de devises à la place des codes**, dans le sélecteur et sur la vidéo. Remplace la liste 1.19.0.
+
+| Affiché | Pays | Codes couverts |
+|---|---|---|
+| FCFA (par défaut) | Afrique de l'Ouest et centrale | XOF, XAF |
+| Naira | Nigeria | NGN |
+| Cedi | Ghana | GHS |
+| Francs | Guinée, Rwanda | GNF, RWF |
+| Shillings | Kenya, Ouganda, Tanzanie | KES, UGX, TZS |
+| Rand | Afrique du Sud | ZAR |
+| Kwacha | Zambie | ZMW |
+
+- Un code, « F » ou « francs CFA » tapé après le montant est remplacé par le nom. Aucune clé JSON ajoutée.
+- **Restauration T1** : nom du début agrandi de 12 à 56 px (34 px au moins si le nom est long), même place, même durée de 2 secondes.
+- **Inchangés, décision du fondateur** : textes du début et du milieu des autres modèles ; « Quitter » garde les réponses.
 - Preuves sur ordinateur : moteur 157 OK, 1 test SQLite non exécutable ici ; application 104 OK ; six contrats JavaScript OK ; types Media3 sans erreur. **Aucun MP4 ni téléphone.**

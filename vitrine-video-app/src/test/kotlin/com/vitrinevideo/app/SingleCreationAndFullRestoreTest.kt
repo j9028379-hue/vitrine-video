@@ -135,7 +135,7 @@ class SingleCreationAndFullRestoreTest {
         val dir = folder()
         val manager = SessionLifecycleManager(dir).apply { initialize() }
         manager.selectTemplate("RESTAURATION-T2")
-        manager.updateResponses(mapOf("nom" to "Chez Awa", "prix" to "2 500 NGN"))
+        manager.updateResponses(mapOf("nom" to "Chez Awa", "prix" to "2 500 Naira"))
         val takes = (0..3).map { film(manager, it, "over").also { _ -> manager.acceptScene(it) } }
 
         manager.quitTemplate(keepResponses = false)

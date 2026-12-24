@@ -60,6 +60,10 @@ class EndingSequenceTest {
                     }
                     assertTrue("$id ${window.fieldKey} $readable", readable >= 29)
                 }
+                if (id == "RESTAURATION-T1") overlay.windows.single { it.fieldKey == "nom" }.let {
+                    assertEquals(56, it.overrideStyle!!.fontSizePx.toInt())
+                    assertEquals(0 to 60, it.startFrame to it.endFrameExcluded)
+                }
                 if (id == "RESTAURATION-T1" || id == "RESTAURATION-T2") overlay.windows.filter { it.startFrame >= closing.first }
                     .forEach { assertEquals("$id ${it.fieldKey}", 1, ActiveScrims.at(overlay, it.startFrame + 1).size) }
             }

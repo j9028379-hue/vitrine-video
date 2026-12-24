@@ -5317,8 +5317,8 @@
     {
       "archive": "RESTAURATION-T1-1.0.0.zip",
       "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
-      "bytes": 486804,
-      "sha256": "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd",
+      "bytes": 486801,
+      "sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890",
       "member_count": 22,
       "declared_member_count": 21,
       "audio_members": [],

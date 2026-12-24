@@ -295,7 +295,7 @@ f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1  vitrine-video-
 cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
 fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip
 7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98  vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip
-33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
+51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
 76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
 ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
 c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e  vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip

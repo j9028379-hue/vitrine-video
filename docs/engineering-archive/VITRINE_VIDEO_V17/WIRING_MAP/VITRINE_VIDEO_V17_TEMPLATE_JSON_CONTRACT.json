@@ -302,7 +302,7 @@
         },
         "package_file_flags": "ALL_REQUIRED"
       },
-      "package_sha256": "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd"
+      "package_sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890"
     },
     {
       "package_file": "RESTAURATION-T2-1.0.0.zip",
@@ -590,7 +590,7 @@
       },
       "RESTAURATION-T1-1.0.0.zip": {
         "before": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
-        "after": "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd"
+        "after": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890"
       },
       "RESTAURATION-T2-1.0.0.zip": {
         "before": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",

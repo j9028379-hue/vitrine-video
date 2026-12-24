@@ -60,6 +60,8 @@ ENDINGS = {
         "lieu": ("", 702, 763, 715, {}),
     }),
 }
+# Founder decision, 2026-12-23: the name left the ending of Restauration T1, so its opening line is made readable.
+OPENINGS = {"T1_G01_MICRO": {"taille_px": 56, "taille_min_px": 34, "largeur_max": 620}}
 # Packages whose texts are written in their reference render script: exact line changes.
 SCRIPTS = {
     "BEAUTE-T1-ADAPTE-1.0.0.zip": (
@@ -121,6 +123,7 @@ def sequence(plan: dict, removed: tuple, ending: dict) -> dict:
     old_groups = {g["id"]: g for g in motion.get("graphics", [])}
     moved, old_ids = {}, set()
     for layer in plan["calques"]:
+        layer.update(OPENINGS.get(layer["id"], {}))
         if layer["id"] not in ending:
             continue
         group_id, start, end, reveal, values = ending[layer["id"]]

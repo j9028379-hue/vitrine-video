@@ -62,12 +62,12 @@
       {"answer": "prix", "slot": 4, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 1},
       {"answer": "contact", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "BEAUTE-T1-ADAPTE", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "BEAUTE-T1-ADAPTE", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["salon", "prestation", "ville", "contact", "prix"],
      "not_shown": ["prestation"],
      "texts": [
-      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
-      {"answer": "salon", "slot": 2, "start": 184, "end": 250, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 184, "end": 250, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "ville", "slot": 5, "start": 304, "end": 370, "y": 386.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 576.0, "max_lines": 2, "reveal": 12},
       {"answer": "prix", "slot": 7, "start": 634, "end": 743, "y": 844.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 590.0, "max_lines": 1, "reveal": 12},
       {"answer": "contact", "slot": 8, "start": 747, "end": 900, "y": 883.0, "center_x": 360.0, "exit": 0, "size": 66.0, "max_width": 590.0, "max_lines": 1, "reveal": 14}
@@ -158,11 +158,11 @@
       {"answer": "prix", "slot": 4, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 1},
       {"answer": "contact", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "BEAUTE-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "BEAUTE-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["salon", "ville", "contact", "prix"],
      "texts": [
-      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
-      {"answer": "salon", "slot": 2, "start": 184, "end": 250, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 184, "end": 250, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "ville", "slot": 5, "start": 304, "end": 370, "y": 386.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 576.0, "max_lines": 2, "reveal": 12},
       {"answer": "prix", "slot": 7, "start": 634, "end": 743, "y": 844.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 590.0, "max_lines": 1, "reveal": 12},
       {"answer": "contact", "slot": 8, "start": 747, "end": 900, "y": 883.0, "center_x": 360.0, "exit": 0, "size": 66.0, "max_width": 590.0, "max_lines": 1, "reveal": 14}
@@ -249,11 +249,11 @@
       {"answer": "prix", "slot": 4, "start": 720, "end": 793, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 1},
       {"answer": "contact", "slot": 7, "start": 797, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "BEAUTE-T4-ADAPTE", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "BEAUTE-T4-ADAPTE", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["salon", "ville", "contact", "prix"],
      "texts": [
-      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
-      {"answer": "salon", "slot": 2, "start": 156, "end": 240, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
+      {"answer": "salon", "slot": 2, "start": 156, "end": 240, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "ville", "slot": 5, "start": 336, "end": 420, "y": 386.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 576.0, "max_lines": 2, "reveal": 8},
       {"answer": "prix", "slot": 7, "start": 723, "end": 794, "y": 844.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 590.0, "max_lines": 1, "reveal": 8},
       {"answer": "contact", "slot": 8, "start": 798, "end": 900, "y": 883.0, "center_x": 360.0, "exit": 0, "size": 66.0, "max_width": 590.0, "max_lines": 1, "reveal": 10}
@@ -347,10 +347,10 @@
       {"answer": "quartier", "slot": 6, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 2},
       {"answer": "whatsapp", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "COMMERCE-T1", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "COMMERCE-T1", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "produit", "prix", "accroche", "quartier", "whatsapp"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 156, "end": 309, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 20},
       {"answer": "prix", "slot": 3, "start": 313, "end": 465, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},
       {"answer": "accroche", "slot": 4, "start": 469, "end": 622, "y": 314.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 561.0, "max_lines": 3, "reveal": 20},
@@ -448,10 +448,10 @@
       {"answer": "quartier", "slot": 6, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 2},
       {"answer": "whatsapp", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "COMMERCE-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "COMMERCE-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "produit", "prix", "accroche", "quartier", "whatsapp"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 156, "end": 309, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 20},
       {"answer": "prix", "slot": 3, "start": 313, "end": 465, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},
       {"answer": "accroche", "slot": 4, "start": 469, "end": 622, "y": 314.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 561.0, "max_lines": 3, "reveal": 20},
@@ -549,10 +549,10 @@
       {"answer": "quartier", "slot": 6, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 2},
       {"answer": "whatsapp", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "COMMERCE-T3", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "COMMERCE-T3", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "produit", "prix", "demonstration", "quartier", "whatsapp"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 156, "end": 309, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 20},
       {"answer": "prix", "slot": 3, "start": 313, "end": 465, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},
       {"answer": "demonstration", "slot": 4, "start": 469, "end": 622, "y": 314.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 561.0, "max_lines": 3, "reveal": 20},
@@ -656,10 +656,10 @@
       {"answer": "localisation", "slot": 5, "start": 635, "end": 744, "y": 660.0, "exit": 0, "size": 75.0, "max_width": 640.0, "max_lines": 2},
       {"answer": "whatsapp", "slot": 6, "start": 748, "end": 900, "y": 660.0, "exit": 0, "size": 75.0, "max_width": 640.0, "max_lines": 1}
      ]},
-    {"template": "COMMERCE-T4", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "COMMERCE-T4", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["commerce", "produit", "habituel", "promo", "fin", "localisation", "whatsapp"],
      "texts": [
-      {"answer": "commerce", "slot": 2, "start": 0, "end": 121, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "commerce", "slot": 2, "start": 0, "end": 121, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 125, "end": 246, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 20},
       {"answer": "habituel", "slot": 3, "start": 250, "end": 371, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},
       {"answer": "promo", "slot": 3, "start": 375, "end": 496, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},
@@ -872,10 +872,10 @@
       {"answer": "accroche", "slot": 5, "start": 711, "end": 787, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 3},
       {"answer": "whatsapp", "slot": 7, "start": 791, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "RESTAURATION-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "RESTAURATION-T2", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "produit", "prix", "whatsapp", "quartier", "accroche"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 184, "end": 250, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 16},
       {"answer": "prix", "slot": 3, "start": 304, "end": 370, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 16},
       {"answer": "quartier", "slot": 5, "start": 634, "end": 709, "y": 386.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 576.0, "max_lines": 2, "reveal": 12},
@@ -974,10 +974,10 @@
       {"answer": "accroche", "slot": 5, "start": 711, "end": 787, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 3},
       {"answer": "whatsapp", "slot": 7, "start": 791, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "RESTAURATION-T3", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "RESTAURATION-T3", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "produit", "prix", "whatsapp", "quartier", "accroche"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 66, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "produit", "slot": 0, "start": 184, "end": 250, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 16},
       {"answer": "prix", "slot": 3, "start": 304, "end": 370, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 16},
       {"answer": "quartier", "slot": 5, "start": 634, "end": 709, "y": 386.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 576.0, "max_lines": 2, "reveal": 12},
@@ -1076,10 +1076,10 @@
       {"answer": "quartier", "slot": 6, "start": 630, "end": 741, "y": 951.0, "exit": 0, "size": 56.0, "max_width": 636.0, "max_lines": 2},
       {"answer": "whatsapp", "slot": 7, "start": 745, "end": 900, "y": 951.0, "exit": 0, "size": 66.0, "max_width": 636.0, "max_lines": 1}
      ]},
-    {"template": "RESTAURATION-T5", "montage": "RESTAURATION-T1", "montage_plan_sha256": "cbc0d001b373aac52649238dc6872760d75f1c487b1fe671e7e1f18a2b990126",
+    {"template": "RESTAURATION-T5", "montage": "RESTAURATION-T1", "montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
      "answers": ["nom", "offre", "contenu", "prix", "whatsapp", "quartier"],
      "texts": [
-      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 44.0, "max_width": 560.0, "max_lines": 2, "reveal": 1},
+      {"answer": "nom", "slot": 2, "start": 0, "end": 152, "y": 1081.0, "center_x": 360.0, "exit": 0, "size": 56.0, "max_width": 620.0, "max_lines": 2, "reveal": 1},
       {"answer": "offre", "slot": 0, "start": 156, "end": 309, "y": 382.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 561.0, "max_lines": 2, "reveal": 20},
       {"answer": "contenu", "slot": 4, "start": 313, "end": 465, "y": 314.0, "center_x": 360.0, "exit": 0, "size": 58.0, "max_width": 561.0, "max_lines": 3, "reveal": 20},
       {"answer": "prix", "slot": 3, "start": 469, "end": 622, "y": 921.0, "center_x": 360.0, "exit": 0, "size": 84.0, "max_width": 560.0, "max_lines": 1, "reveal": 20},

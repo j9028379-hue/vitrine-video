@@ -291,8 +291,8 @@
     },
     {
       "package_file": "RESTAURATION-T1-1.0.0.zip",
-      "sha256": "33d2b6e20a30dc3203c4d89cf94c4ba94a8890972cc665428411a122d4370cfd",
-      "size_bytes": 486804,
+      "sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890",
+      "size_bytes": 486801,
       "package_id": "RESTAURATION-T1-1.0.0",
       "template_id": "RESTAURATION-T1",
       "compatible_template_ids": [],

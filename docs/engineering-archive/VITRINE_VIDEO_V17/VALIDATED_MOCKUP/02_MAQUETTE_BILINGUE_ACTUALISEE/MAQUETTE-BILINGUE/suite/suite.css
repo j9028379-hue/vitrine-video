@@ -69,12 +69,12 @@
 
 /* Prix : la devise est juste à côté du montant. La liste montre qu'elle continue : ligne coupée, fondu et flèche. */
 .price-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.currency{display:flex;align-items:center;justify-content:center;gap:8px;min-width:92px;min-height:50px;padding:0 12px;border:1.5px solid #BDCCE3;border-radius:12px;background:#FFF4E6;color:#071558;font-size:16px;font-weight:700;line-height:1}
+.currency{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:104px;min-height:50px;padding:0 12px;border:1.5px solid #BDCCE3;border-radius:12px;background:#FFF4E6;color:#071558;font-size:16px;font-weight:700;line-height:1}
 .currency svg{flex:none;width:14px;height:22px;fill:none;stroke:#A83200;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .currency[aria-expanded="true"]{border-color:#F14700}
 .currency-panel{position:relative;border:1.5px solid #BDCCE3;border-radius:12px;background:#FFFFFF;overflow:hidden}
 .currency-list{position:relative;max-height:228px;overflow-y:auto;overscroll-behavior:contain;outline-offset:-3px}
-.currency-list [role="option"]{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;min-height:48px;padding:6px 14px;color:#071558;cursor:pointer;-webkit-user-select:none;user-select:none}
+.currency-list [role="option"]{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:10px;min-height:48px;padding:6px 14px;color:#071558;cursor:pointer;-webkit-user-select:none;user-select:none}
 .currency-list [role="option"]+[role="option"]{border-top:1px solid #F2F6FC}
 .currency-list b{font-size:16px;font-weight:700}
 .currency-list span{color:#3F5175;font-size:14px;line-height:1.3}
