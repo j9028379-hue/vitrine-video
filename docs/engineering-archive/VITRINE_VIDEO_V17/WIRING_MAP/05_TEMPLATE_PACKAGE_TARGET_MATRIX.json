@@ -10,8 +10,8 @@
   "packages": [
     {
       "package_file": "BEAUTE-T1-ADAPTE-1.0.0.zip",
-      "sha256": "cc639fd5dbc05d8078deb201ef6d33b06c291003b12dcbbaa32f17c6ea47b3e7",
-      "size_bytes": 210655,
+      "sha256": "6d94ce4b9892468b055b2123701b6832fd23a0e3143741e3238097b2124cb668",
+      "size_bytes": 210404,
       "package_id": "BEAUTE-T1-ADAPTE-1.0.0",
       "template_id": "BEAUTE-T1-ADAPTE",
       "compatible_template_ids": [

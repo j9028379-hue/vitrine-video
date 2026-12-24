@@ -109,7 +109,7 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
         # The effective schema/job schema below are rewritten from this exact four-field contract.
         def scrub_legacy_placeholders(value):
             if isinstance(value, str):
-                return value.replace("{service}", "ce que tu montres")
+                return value.replace("{service}", "{prestation}")
             if isinstance(value, list):
                 return [scrub_legacy_placeholders(item) for item in value]
             if isinstance(value, dict):

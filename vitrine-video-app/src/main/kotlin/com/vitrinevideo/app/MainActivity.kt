@@ -1399,7 +1399,12 @@ class MainActivity : AppCompatActivity() {
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
         val pkg = loadedPackage
         if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
-            return pkg.captureGuides[sceneIndex]
+            val guide = pkg.captureGuides[sceneIndex]
+            return guide.copy(
+                onScreenPrompt = com.vitrinevideo.app.flow.MockupResponseMapper.fillGuideSentence(
+                    guide.onScreenPrompt, sessionManager.responses, sessionManager.templateId
+                )
+            )
         }
         val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
         val beautyT4 = com.vitrinevideo.app.flow.TemplateCatalogue.resolvesToBeautyT4(sessionManager.templateId)

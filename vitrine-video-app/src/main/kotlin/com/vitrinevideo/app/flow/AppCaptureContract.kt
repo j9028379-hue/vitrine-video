@@ -159,6 +159,15 @@ object MockupResponseMapper {
         return out
     }
 
+    /** Puts the merchant's own answers in a guide sentence, e.g. `{prestation}`; "ton travail" is the original wording. */
+    fun fillGuideSentence(text: String, responses: Map<String, String>, templateId: String): String {
+        if ('{' !in text) return text
+        val answers = normalizeRawResponses(responses, templateId)
+        return Regex("\\{([a-z_]+)\\}").replace(text) { match ->
+            answers[match.groupValues[1]]?.trim().orEmpty().ifEmpty { "ton travail" }
+        }
+    }
+
     fun validateAgainstPackage(pkg: LoadedTemplatePackage, responses: Map<String, String>): Map<String, String> {
         return TemplateJobAssembler.validateResponses(pkg, responses)
     }

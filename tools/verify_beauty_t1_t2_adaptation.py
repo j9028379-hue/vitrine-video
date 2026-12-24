@@ -58,6 +58,8 @@ def verify_package() -> tuple[str, dict]:
         assert "service" not in job_schema["properties"]["merchant_payload"]["properties"]
         assert "service" not in contract.get("field_bindings", {})
         assert all("{service}" not in json.dumps(row, ensure_ascii=False) for row in guide)
+        # Every guide sentence names the service the merchant typed, as in the founder's original guide.
+        assert all("{prestation}" in row["indication"] for row in guide)
         catalogue = json.loads(z.read("audio/catalogue.json"))
         voices = json.loads(z.read("audio/voix.json"))
         library = json.loads(z.read(f"music/{ID}/{VERSION}/library.json"))

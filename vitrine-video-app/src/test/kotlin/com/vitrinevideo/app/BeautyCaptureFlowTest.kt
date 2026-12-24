@@ -101,6 +101,17 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
+    fun beautyT1CameraSentenceNamesTheServiceTypedByTheMerchant() {
+        val template = "Filme tes mains pendant la prestation : {prestation}."
+        fun fill(answers: Map<String, String>) =
+            MockupResponseMapper.fillGuideSentence(template, answers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        assertEquals("Filme tes mains pendant la prestation : Coupe homme.", fill(mapOf("prestation" to " Coupe homme ")))
+        assertEquals("Filme tes mains pendant la prestation : Tresses.", fill(mapOf("produit" to "Tresses")))
+        assertEquals("Filme tes mains pendant la prestation : ton travail.", fill(emptyMap()))
+        assertEquals("Reste stable.", MockupResponseMapper.fillGuideSentence("Reste stable.", emptyMap(), "BEAUTE-T2"))
+    }
+
+    @Test
     fun beautyT4KeepsOnlyItsFourFounderApprovedFormAnswers() {
         val response = MockupResponseMapper.normalizeRawResponses(
             linkedMapOf("salon" to "Atelier", "ville" to "Kandi", "contact" to "+229 01 00 00 00", "prix" to "", "service" to "", "whatsapp" to "ignored"),

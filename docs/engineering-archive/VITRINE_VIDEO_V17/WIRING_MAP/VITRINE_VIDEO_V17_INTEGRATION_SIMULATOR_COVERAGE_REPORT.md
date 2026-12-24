@@ -3,7 +3,7 @@
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
 - Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44965139 octets, utilisable hors ligne.
-- SHA-256 : `e48ba47cf1ccdf1e2f38eecd87973565053700d9e930a89a6297ef2d3cbb7b55`
+- SHA-256 : `45f0a98be400984a47486326191afe576ef85d67d0a68138a58e209d2778b769`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -212,3 +212,15 @@ Moteur seulement ; le simulateur ne change pas.
 - **Commerce T3, comparé à `commerce-t3-regarde-comment-ca-marche`** : rien à corriger.
 - **Export** : l'attente sans image écrite passe de 10 à 60 secondes, à cause d'un échec `EXPORT_7002` relevé dans les archives. Sa cause première n'est pas établie.
 - Preuves : moteur 153 OK, 1 test SQLite non exécutable ici ; types Media3 sans erreur ; shader compilé dans un navigateur. **Aucun MP4 ni téléphone.**
+
+## Contrat 1.17.2
+
+Beauté T1, T2 et T4 comparés au commit `d26889f` du 7 décembre 2026 : paquets fichier par fichier, puis plan lu par l'ancien moteur et par l'actuel.
+
+- **Identique** : effets et transitions des JSON, durées des scènes, quatre musiques et réglages du mix de chaque modèle.
+- **Beauté T1, corrigé** : la phrase de la caméra reprend la prestation saisie (« Filme tes mains pendant la prestation : Coupe homme. »). Elle affichait « ce que tu montres » depuis le commit `a60fac2`. La prestation reste absente de la vidéo, selon la décision du fondateur.
+- **Beauté T2, écart gardé** : l'ancien moteur ajoutait un zoom de 5 % et un recadrage par scène, absents du JSON et du Python d'origine. Retirés en 1.17.0.
+- **Beauté T4, écart gardé** : les 13 accents du JSON sont maintenant dessinés en entier ; l'ancien moteur n'en dessinait que le zoom, le voile et le flou.
+- **Couleurs** : aucun étalonnage Restauration sur Beauté, comme avant.
+- **Limite** : au commit `d26889f`, le test Android de l'ancien Beauté T1 échouait (`EXPORT_7002`). Aucun document ne détaille une validation sur téléphone par modèle.
+- Preuves : application 103 OK, types Media3 sans erreur, six `test_v17_*` réussis. **Aucun MP4 ni téléphone.**
