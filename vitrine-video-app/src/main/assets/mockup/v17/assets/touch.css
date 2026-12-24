@@ -1,4 +1,6 @@
-/* Interactions seulement : les champs et les textes courants restent sélectionnables. */
+/* Application, pas document : aucun texte ne se sélectionne, sauf dans les champs à remplir. */
+html,html * {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html :is(img,a) {-webkit-user-drag:none}
 button,[role="button"],a,.interactive,.interactive-card {
   -webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;
@@ -7,7 +9,7 @@ button,[role="button"],a,.interactive,.interactive-card {
 button *,[role="button"] *,a *, .interactive-card img,.card img { -webkit-user-select:none;user-select:none;-webkit-touch-callout:none }
 button:not(:disabled):active,[role="button"]:active,.interactive-card:active { filter:brightness(.94) }
 button:focus-visible,[role="button"]:focus-visible,a:focus-visible {outline:3px solid #123575;outline-offset:3px}
-input,textarea,[contenteditable="true"] {-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html :is(input,textarea,[contenteditable="true"]) {-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 button[hidden]{display:none!important}
 

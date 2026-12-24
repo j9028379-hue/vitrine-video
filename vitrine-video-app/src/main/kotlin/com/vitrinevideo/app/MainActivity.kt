@@ -152,7 +152,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
-    private lateinit var revTestLotBtn: Button
 
     // Render overlay views
     private lateinit var rndTitle: TextView
@@ -165,7 +164,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rndErrorBox: LinearLayout
     private lateinit var rndErrorDetails: TextView
     private lateinit var rndRetryBtn: Button
-    private lateinit var rndBackScenesBtn: Button
 
     private lateinit var cameraRecorder: CameraXSceneRecorder
     private lateinit var recordingCountdown: RecordingCountdown
@@ -387,6 +385,25 @@ class MainActivity : AppCompatActivity() {
 
     private fun fr(): Boolean = currentLang != "en"
 
+    private val poppinsRegular by lazy { Typeface.createFromAsset(assets, "fonts/vitrine-poppins-400.ttf") }
+    private val poppinsBold by lazy { Typeface.createFromAsset(assets, "fonts/vitrine-poppins-700.ttf") }
+
+    /** Same letters as the approved pages; this file also holds the arrow that some phones draw as "'n". */
+    private fun usePoppins(view: View) {
+        if (view is TextView) {
+            view.typeface = if (view.typeface?.isBold == true) poppinsBold else poppinsRegular
+            val size = view.layoutParams
+            if (view is Button && size != null && size.height > 0 && size.width != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                // A long label gets smaller instead of being cut.
+                val largest = (view.textSize / resources.displayMetrics.scaledDensity).toInt().coerceAtLeast(12)
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    view, 11, largest, 1, TypedValue.COMPLEX_UNIT_SP
+                )
+            }
+        }
+        if (view is ViewGroup) for (index in 0 until view.childCount) usePoppins(view.getChildAt(index))
+    }
+
     /** Every official screen is restorable; an unknown identifier is never written to the checkpoint. */
     private fun sessionScreenCheckpointId(screenId: String): String? =
         screenId.takeIf { it in SessionLifecycleManager.RESTORABLE_UI_SCREENS }
@@ -452,6 +469,7 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(cameraOverlay)
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
+        listOf(cameraOverlay, reviewOverlay, renderOverlay).forEach(::usePoppins)
 
         setContentView(rootContainer)
     }
@@ -1006,15 +1024,6 @@ class MainActivity : AppCompatActivity() {
         }
         revFooterContainer.addView(revRedoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         revFooterContainer.addView(revNextBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(10) })
-        revTestLotBtn = Button(this).apply {
-            textSize = 13f
-            setTextColor(Color.parseColor("#071558"))
-            setBackgroundColor(Color.TRANSPARENT)
-            isAllCaps = false
-            visibility = View.GONE
-            setOnClickListener { saveTestLot() }
-        }
-        revFooterContainer.addView(revTestLotBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
         root.addView(revFooterContainer)
 
         return root
@@ -1075,17 +1084,8 @@ class MainActivity : AppCompatActivity() {
             isAllCaps = false
             setOnClickListener { onRenderRetryClick() }
         }
-        rndBackScenesBtn = Button(this).apply {
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF", "#D8CFC9")
-            isAllCaps = false
-            setOnClickListener { openSceneReview(3) }
-        }
         rndErrorBox.addView(rndErrorDetails)
         rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
-        rndErrorBox.addView(rndBackScenesBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
         val ringFrame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(224), dp(224)).apply {
@@ -1478,7 +1478,7 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
         renderOverlay.visibility = if (target == OverlayState.RENDERING) View.VISIBLE else View.GONE
-        if (target != OverlayState.RENDERING) renderOverlay.keepScreenOn = false
+        if (target != OverlayState.RENDERING) rootContainer.keepScreenOn = false
         sessionManager.recordNativeSurface(when (target) {
             OverlayState.NONE -> NativeSurface.NONE
             OverlayState.CAMERA -> NativeSurface.CAMERA
@@ -1742,10 +1742,6 @@ class MainActivity : AppCompatActivity() {
             if (fr()) "SCÈNE SUIVANTE →" else "NEXT SCENE →"
         }
 
-        revTestLotBtn.visibility = if (isLast && isCandidateTestBuild()) View.VISIBLE else View.GONE
-        revTestLotBtn.isEnabled = true
-        revTestLotBtn.text = if (fr()) "● Garder mes 4 scènes (test)" else "● Keep my 4 scenes (test)"
-
         mediaPlayer.playFile(
             file = File(take.filePath),
             textureView = revTextureView,
@@ -2007,6 +2003,7 @@ class MainActivity : AppCompatActivity() {
             LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(5) }
         )
         card.addView(choices)
+        usePoppins(card)
         dialog.setContentView(card)
         dialog.setOnDismissListener { quitDialog = null }
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
@@ -2052,6 +2049,7 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         } else {
+            saveTestLot()
             // The render request is created by the parent controller only after
             // all four native accepts; Android then validates its requestId and
             // launches the existing Media3/OpenGL engine once.
@@ -2091,10 +2089,10 @@ class MainActivity : AppCompatActivity() {
         cameraRecorder.unbind()
         showOverlay(OverlayState.RENDERING)
         // Only while a video is really being created: released on success, failure and exit.
-        renderOverlay.keepScreenOn = true
+        rootContainer.keepScreenOn = true
         rndStayTitle.text = if (fr()) "Attention" else "Careful"
-        rndStayText.text = if (fr()) "Ne sors pas de l’application pendant la création de la vidéo."
-            else "Don’t leave the app while your video is being created."
+        rndStayText.text = if (fr()) "N’éteins pas ton écran et ne sors pas de l’application pendant la création de la vidéo."
+            else "Don’t turn off your screen or leave the app while your video is being created."
         rndStayAlert.visibility = View.VISIBLE
 
         val selectedTemplate = sessionManager.templateId
@@ -2105,7 +2103,6 @@ class MainActivity : AppCompatActivity() {
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
         rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
-        rndBackScenesBtn.text = if (fr()) "VOIR LA SCÈNE 4" else "SEE SCENE 4"
 
         ioExec.execute {
             try {
@@ -2258,7 +2255,7 @@ class MainActivity : AppCompatActivity() {
     private fun onRenderRetryClick() {
         if (::webView.isInitialized) {
             webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.requestRenderRetry();",
+                "window.vitrineParcours && window.vitrineParcours.requestRenderRetry(true);",
                 null
             )
         } else {
@@ -2268,10 +2265,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun showRenderError(details: String) {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
-        rndErrorDetails.text = details
+        // The technical reason stays in the log; the merchant only needs to know that nothing is lost.
+        android.util.Log.e("VitrineRender", "render_error $details")
+        rndErrorDetails.text = if (fr()) "Tes 4 scènes et tes réponses sont gardées. Relance le montage."
+            else "Your 4 scenes and your answers are kept. Start the editing again."
         rndErrorBox.visibility = View.VISIBLE
         rndStayAlert.visibility = View.GONE
-        renderOverlay.keepScreenOn = false
+        renderOverlay.visibility = View.VISIBLE
+        rootContainer.keepScreenOn = false
     }
 
     /**
@@ -2562,22 +2563,13 @@ class MainActivity : AppCompatActivity() {
     private fun sendTestLotStatus(status: String, extra: JSONObject = JSONObject()) {
         val payload = JSONObject.quote(extra.put("status", status).toString())
         mainHandler.post {
-            if (status == "saved" || status == "error") {
-                revTestLotBtn.isEnabled = true
-                revTestLotBtn.text = when {
-                    status == "saved" -> if (fr()) "✓ 4 scènes gardées (test)" else "✓ 4 scenes kept (test)"
-                    fr() -> "Scènes non gardées. Réessaie."
-                    else -> "Scenes not kept. Try again."
-                }
-            }
             webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.onTestLot($payload);", null)
         }
     }
 
-    /** TEST_ONLY: copies the four filmed scenes aside. Nothing in the creation changes. */
+    /** TEST_ONLY: on the way to the editing, copies the four filmed scenes aside. Nothing in the creation changes. */
     private fun saveTestLot() {
         if (!isCandidateTestBuild()) return
-        revTestLotBtn.isEnabled = false
         val takes = (0..3).mapNotNull { sessionManager.progression.getReviewableTake(it) }
         ioExec.execute {
             runCatching { testSceneLot.save(takes) }
@@ -3378,6 +3370,10 @@ class MainActivity : AppCompatActivity() {
         fun onScreenChanged(screenId: String) {
             mainHandler.post {
                 currentWebScreenId = screenId
+                // The approved editing page takes over as soon as it is displayed; this overlay only covers its loading.
+                if (screenId == "s-loading" && overlayState == OverlayState.RENDERING && rndErrorBox.visibility != View.VISIBLE) {
+                    renderOverlay.visibility = View.GONE
+                }
                 if (webScreenPersistenceEnabled) {
                     v10UiCheckpointStore.record(sessionManager.creationId, screenId)
                     sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
@@ -3490,10 +3486,6 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun hasTestLot(): Boolean = this@MainActivity.isCandidateTestBuild() && testSceneLot.load().isNotEmpty()
 
-        @JavascriptInterface
-        fun saveTestLot() {
-            mainHandler.post { this@MainActivity.saveTestLot() }
-        }
 
         @JavascriptInterface
         fun useTestLot() {
@@ -3594,7 +3586,9 @@ class MainActivity : AppCompatActivity() {
         /** Form structure only: group/order/late metadata, never merchant answers or donor fields. */
         @JavascriptInterface
         fun getTemplateFormJson(): String =
-            loadedPackage?.formSpec?.toDisplayJson()?.toString()
+            loadedPackage?.takeIf {
+                it.templateId == sessionManager.templateId || it.acceptsSessionTemplateId(sessionManager.templateId)
+            }?.formSpec?.toDisplayJson()?.toString()
                 ?: JSONObject().put("status", "NOT_READY").toString()
 
         @JavascriptInterface

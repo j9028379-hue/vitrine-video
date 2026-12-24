@@ -1160,6 +1160,12 @@
   {
    "run": [
     "node",
+    "tools/test_v17_answers_reach_engine.js"
+   ]
+  },
+  {
+   "run": [
+    "node",
     "tools/test_v17_restart_and_display.js"
    ]
   },

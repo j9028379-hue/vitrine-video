@@ -185,6 +185,8 @@ class SessionLifecycleManager(
         File(currentSessionCaptureDir(), "${sceneId}_${System.currentTimeMillis()}.mp4")
 
     fun updateResponses(newResponses: Map<String, String>) {
+        // A page without its form reads only blanks: that never erases what the merchant wrote.
+        if (newResponses.values.all { it.isBlank() } && responses.values.any { it.isNotBlank() }) return
         responses.clear()
         responses.putAll(newResponses)
         if (status == CreationSessionStatus.COMPLETED_CLEANED) {

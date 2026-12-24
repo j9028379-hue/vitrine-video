@@ -163,8 +163,25 @@
     return scenes;
   }
 
+  // Dernier contrôle avant la caméra ou le montage : l'application possède toutes les réponses.
+  function openMissingAnswers() {
+    if (!hasNative('getSavedResponsesJson')) return false;
+    const complete = answers => {
+      const values = Object.values(answers && typeof answers === 'object' ? answers : {});
+      return values.length > 0 && values.every(value => String(value == null ? '' : value).trim());
+    };
+    if (complete(parseJson(callNative('getSavedResponsesJson'), {}))) return false;
+    if (complete(state.answers)) {
+      callNative('saveResponses', JSON.stringify(state.answers));
+      return false;
+    }
+    navigate('suite/index.html', { ecran: 'questions', format: state.format });
+    return true;
+  }
+
   function requestRender() {
     if (hostPending.render) return hostPending.render.requestId;
+    if (openMissingAnswers()) return null;
     const scenes = renderPayload();
     if (!scenes) {
       // Une prise manque : ouvrir directement son guide, sans message bloquant.
@@ -208,7 +225,9 @@
     return request;
   }
 
-  function requestRenderRetry() {
+  function requestRenderRetry(nativeFailed) {
+    // L'hôte a déjà signalé l'échec, même si cette page se chargeait à ce moment-là.
+    if (nativeFailed === true) hostPending.render = null;
     if (hostPending.render) return hostPending.render.requestId;
     if (renderState.renderStatus !== 'error') return requestRender();
     return requestRender();
@@ -811,7 +830,8 @@
     if (nativeFormContract && Array.isArray(nativeFormContract.questions)) {
       nativeFormContract.questions.forEach(question => {
         const input = inputForContractKey(question.key);
-        if (input && (Object.prototype.hasOwnProperty.call(answers, question.key) || explicit == null)) {
+        // Le champ visible fait foi : la page nomme ses réponses « q-nom », le modèle « nom ».
+        if (input) {
           answers[question.key] = String(input.value || '').trim();
         }
       });
@@ -895,6 +915,7 @@
     const answers = answerSnapshot(explicitAnswers);
     const missing = (nativeFormContract.questions || [])
       .filter(question => audit.questionVisibility[question.key] && question.required === true &&
+        inputForContractKey(question.key) &&
         !String(answers[question.key] == null ? '' : answers[question.key]).trim())
       .map(question => question.key);
     if (missing.length) {
@@ -988,6 +1009,8 @@
   }
 
   function persistQuestions() {
+    // Sans formulaire à l'écran, relire les champs effacerait toutes les réponses.
+    if (!document.querySelector('#form, #s-questions')) return;
     const raw = collectRawAnswers();
     evaluateNativeFormVisibility(raw);
     state.answers = raw;
@@ -1083,7 +1106,6 @@
       point.addEventListener('click', () => { box.querySelectorAll('button').forEach(item => { item.disabled = true; }); callNative(method); });
       box.append(point);
     };
-    if (screen === 's-result') add(fr ? '● Garder mes 4 scènes (test)' : '● Keep my 4 scenes (test)', 'saveTestLot');
     if (ready) add(screen === 's-result' ? (fr ? '● Refaire un montage (test)' : '● Edit again (test)')
       : (fr ? '● Utiliser mes 4 scènes (test)' : '● Use my 4 scenes (test)'), 'useTestLot');
     const texts = { saved: fr ? '✓ Tes 4 scènes sont gardées.' : '✓ Your 4 scenes are kept.',
@@ -1365,7 +1387,7 @@
           if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       } else if (screen === 'parle-fort') {
           if (action === 'start') {
-          persistQuestions();
+          if (openMissingAnswers()) return;
           return requestCapture(state.scene + 1);
         }
       }
@@ -1862,6 +1884,7 @@
 
   document.addEventListener('input', event => {
     if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      event.target.setCustomValidity?.('');
       evaluateNativeFormVisibility();
       window.setTimeout(persistQuestions, 100);
     }
