@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "status": "FOUNDER_DIRECTIVE_NORMATIVE_CONTRACT",
   "mandate": {
     "document_id": "VITRINE_VIDEO_V17_FOUNDER_DIRECTIVE_INTEGRATION_CONTRACT",
@@ -1870,6 +1870,31 @@
       "decision": "« Recommencer » of the final preview asks « Es-tu sûr de vouloir recommencer ? Ta vidéo et tes scènes seront supprimées. » (Rester / Recommencer). Nothing is deleted before « Recommencer »; Rester and Back only close the window.",
       "status": "validated by the founder and applied",
       "where": "resultat/index.html, resultat.css, resultat.js"
+    },
+    {
+      "topic": "camera_and_audio_button",
+      "status": "validated",
+      "rule": "Scene 1 review listen button is solid orange. The native camera uses the framed night-blue design with the real 3-2-1 and filming cue; the simulator shows the same countdown."
+    },
+    {
+      "topic": "commerce_t1_montage",
+      "status": "validated",
+      "rule": "The Commerce T1 montage stays unchanged. No extra message."
+    },
+    {
+      "topic": "music_fallback",
+      "status": "validated",
+      "rule": "When a song cannot be read, the next readable song of the 1-30 cycle is used and the cursor resumes after it."
+    },
+    {
+      "topic": "internal_rotation_integrity",
+      "status": "fixed",
+      "rule": "Positions 2-12 keep the target texts, fonts, cuts, speeds and transitions. Only framing and motion change. Donor templates are never scheduled."
+    },
+    {
+      "topic": "render_stay_warning",
+      "status": "proposal",
+      "rule": "Orange message on the montage screen, see PROPOSITION_CHARGEMENT. Not applied before founder approval."
     }
   ]
 }

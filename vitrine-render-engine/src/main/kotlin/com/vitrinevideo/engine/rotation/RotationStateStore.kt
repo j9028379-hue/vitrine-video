@@ -62,6 +62,14 @@ interface RotationStateStore : AutoCloseable {
     )
 
     fun release(reservation: StoredRotationReservation)
+
+    /** Moves a pending music reservation to the song really used, so the cursor resumes after it. */
+    fun reassignMusic(
+        reservation: StoredRotationReservation,
+        trackKey: String,
+        rotationSlot: Int
+    ): StoredRotationReservation = reservation.copy(selectedId = trackKey, rotationSlot = rotationSlot)
+
     override fun close()
 }
 
@@ -460,6 +468,28 @@ class AndroidRotationStateStore(
                 arrayOf(reservation.reservationId, reservation.targetTemplateId, reservation.creationId, ownerToken)
             )
         }
+    }
+
+    @Synchronized
+    override fun reassignMusic(
+        reservation: StoredRotationReservation,
+        trackKey: String,
+        rotationSlot: Int
+    ): StoredRotationReservation {
+        // A committed delivery is history: its stored song is never rewritten.
+        if (reservation.alreadyCommitted) return reservation
+        val values = android.content.ContentValues().apply {
+            put("track_key", trackKey)
+            put("rotation_slot", rotationSlot)
+        }
+        val updated = writableDatabase.update(
+            "vv_music_rotation_reservation",
+            values,
+            "reservation_id=? AND target_template_id=? AND creation_id=? AND owner=?",
+            arrayOf(reservation.reservationId, reservation.targetTemplateId, reservation.creationId, ownerToken)
+        )
+        check(updated == 1) { "Réservation musicale absente: ${reservation.reservationId}" }
+        return reservation.copy(selectedId = trackKey, rotationSlot = rotationSlot)
     }
 
     fun releaseMontage(reservation: StoredRotationReservation) {

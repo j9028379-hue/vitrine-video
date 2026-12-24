@@ -1,0 +1,20 @@
+/* Message orange sous le cercle : visible pendant tout le montage. */
+.screen[data-view="chargement"] .content{flex-direction:column;gap:28px}
+.stay-alert{
+  display:flex;align-items:center;gap:14px;
+  width:min(100%,340px);margin:0;padding:16px 18px;box-sizing:border-box;
+  background:#F95C0F;color:#FFFFFF;border-radius:16px;
+  font-size:16px;font-weight:600;line-height:1.4;text-align:left;text-wrap:balance;
+  box-shadow:0 8px 20px #F95C0F40;
+}
+.stay-alert svg{flex:none;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stay-alert strong{display:block;font-size:18px;font-weight:800}
+@media (max-height:620px){
+  .screen[data-view="chargement"] .content{gap:16px;padding-top:8px;padding-bottom:20px}
+  .screen[data-view="chargement"] .loading-ring{width:min(230px,72vw);margin:auto}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+  .screen[data-view="chargement"] .content{flex-direction:row;gap:28px}
+  .screen[data-view="chargement"] .loading-stage{width:auto}
+  .screen[data-view="chargement"] .loading-ring{width:min(230px,calc(100dvh - 100px))}
+}

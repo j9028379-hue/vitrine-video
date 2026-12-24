@@ -2,8 +2,8 @@
 
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
-- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44401712 octets, utilisable hors ligne.
-- SHA-256 : `71a5cbb500c09c217b553658a31a3938fae1ba1e1ccde30c8871fb72d3f5d15a`
+- Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 44402983 octets, utilisable hors ligne.
+- SHA-256 : `636eacbfb37b6f4fa10a2723c46f45a0848e93615c4b1ed48e50ce05b06ca9d5`
 - Base : `architecture/v17-wiring-map` @ `3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f`
 - Pont unique, maquette et produit, SHA-256 : `30e4c3c26bca0d9a5d3ed1504dccc96d0b796f56cf2a2cabab750ef3f779b535`
 - Compilation, test de l'application, exécution sur appareil : **aucun**.
@@ -150,3 +150,12 @@ Version approuvée par le fondateur le 2026-12-23. Aucun APK compilé à ce stad
 - Maquette, produit et simulateur. Rien n'est supprimé avant le bouton « Recommencer » de la fenêtre.
 - Rester, Échap et le retour Android ferment seulement la fenêtre : 72 contrôles sur 72, 6 tailles, deux langues. Simulateur : 139 sur 139.
 - Aucun essai sur téléphone.
+
+## Bouton audio, caméra et moteur de montage (1.13.0)
+
+- « ÉCOUTE L'AUDIO » orange plein sur la scène 1 ; caméra native bleu nuit encadrée ; 3-2-1 et « ON FILME ! » aussi dans le simulateur (140 contrôles sur 140).
+- Bug corrigé : l'adaptation des montages plantait avant tout rendu.
+- Bug corrigé : les positions 2 à 12 perdaient des textes, et deux modèles étaient bloqués. Les 11 modèles ont maintenant 12 positions avec leurs textes, coupes, vitesses et transitions.
+- Musique illisible : passage au titre lisible suivant du cycle.
+- Message orange de l'écran de montage : proposition dans `PROPOSITION_CHARGEMENT`, pas encore appliquée.
+- Contrôles faits sur les plans de montage, sans produire de MP4. Ni compilation Gradle, ni téléphone.

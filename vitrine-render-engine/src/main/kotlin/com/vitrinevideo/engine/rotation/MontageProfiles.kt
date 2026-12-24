@@ -596,7 +596,11 @@ object UniversalMontageAdapter {
             )
         }
 
-        val targetOverlay = adaptedOverlay?.let { overlay ->
+        // An internal position is the target's own plan with another framing. Its texts, fonts,
+        // cuts, speeds and transitions are kept exactly: only a real donor needs translation.
+        val ownRecipe = source.recipePosition != null
+        if (ownRecipe) omitted.clear()
+        val targetOverlay = if (ownRecipe) targetPackage.renderPlan.textOverlay else adaptedOverlay?.let { overlay ->
             remapOverlayFonts(overlay, targetPackage)
                 ?: run {
                     // A donor overlay is optional only when its target package can supply a
@@ -607,7 +611,12 @@ object UniversalMontageAdapter {
                 }
         }
         if (normalizationDiffers) omitted += "source_timeline_normalized_to_target_contract"
-        val adaptedPlan = rebindPlanToTarget(
+        val adaptedPlan = if (ownRecipe) source.sourcePlan.copy(
+            // Same identity as the native slot, so template-specific voice handling still applies.
+            templateId = targetPackage.renderPlan.templateId,
+            version = targetPackage.renderPlan.version,
+            textOverlay = targetOverlay
+        ) else rebindPlanToTarget(
             sourcePlan = source.sourcePlan,
             targetPlan = targetPackage.renderPlan,
             targetTemplateId = targetTemplateId,
@@ -698,7 +707,8 @@ object UniversalMontageAdapter {
                         .roundToInt().coerceIn(0, targetDuration - 1)
                 val outEnd = targetScene.startFrame +
                     (sourceLocalEnd.toDouble() * targetDuration / sourceDuration)
-                        .roundToInt().coerceIn(outStart + 1, targetDuration)
+                        // Scene-local bounds: outStart is absolute and overflowed from scene 2 on.
+                        .roundToInt().coerceIn(outStart - targetScene.startFrame + 1, targetDuration)
                 val sourceIn = (shot.sourceInFrame.toDouble() * targetCaptureLimit / sourceCaptureLimit)
                     .floorToInt().coerceAtLeast(0)
                 val sourceOut = (shot.sourceOutFrame.toDouble() * targetCaptureLimit / sourceCaptureLimit)

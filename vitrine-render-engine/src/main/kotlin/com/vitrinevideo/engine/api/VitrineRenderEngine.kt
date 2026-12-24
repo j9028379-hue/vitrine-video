@@ -293,15 +293,17 @@ class VitrineRenderEngine(
                 require(takeIds.size == 4 && takeIds.distinct().size == 4) {
                     "Le RenderJob doit porter exactement quatre prises validées distinctes"
                 }
-                selectedTrackNumber = assignment.music.catalogueNumber
-                selectedTrackCredit = assignment.music.credit
-                selectedMusicTrackFile = File(workDir, "global_music")
+                val musicWorkDir = File(workDir, "global_music")
                 val fallbackRoot = GlobalMusicCatalog.findFallbackAssetRoot(request.resourcesDir)
-                val decodedMusic = globalCatalog.materializeAndDecodeWithAlternatives(
+                // A damaged song never stops the merchant's video: the next readable song of the
+                // same cycle is used, and the cursor will resume after the song really used.
+                val playable = com.vitrinevideo.engine.rotation.MusicSongFallback.firstPlayable(
+                    assignment.musicPool, assignment.music.key
+                ) { song -> globalCatalog.materializeAndDecodeWithAlternatives(
                     context = context,
-                    track = assignment.music.track,
-                    versions = assignment.music.eligibleVersions,
-                    workDir = selectedMusicTrackFile,
+                    track = song.track,
+                    versions = song.eligibleVersions,
+                    workDir = musicWorkDir,
                     pcmWorkDir = File(workDir, "global_music_pcm"),
                     requiredDurationSec = nativePlan.durationSec,
                     fallbackAssetRoot = fallbackRoot
@@ -314,7 +316,12 @@ class VitrineRenderEngine(
                         targetChannels = config.audioChannels,
                         maxDurationSec = plan.durationSec + 2.0
                     )
-                }
+                } }
+                val decodedMusic = playable.value
+                assignment = rotationCoordinator.useMusic(assignment, playable.song)
+                rotationAssignment = assignment
+                selectedTrackNumber = assignment.music.catalogueNumber
+                selectedTrackCredit = assignment.music.credit
                 val usedVersion = decodedMusic.version
                 if (!usedVersion.sha256.equals(assignment.music.version.sha256, ignoreCase = true)) {
                     // The stable song reservation remains unchanged; only the verified audio
@@ -329,7 +336,7 @@ class VitrineRenderEngine(
                 }
                 selectedMusicTrackFile = decodedMusic.sourceFile
                 musicPcmFile = decodedMusic.pcmFile
-                musicAlternativeAttempts = decodedMusic.attempts
+                musicAlternativeAttempts = playable.skippedAttempts + decodedMusic.attempts
                 rotationAssignment = assignment
                 mixConfig = mixConfig.copy(
                     sourceMusicLufs = usedVersion.lufs ?: mixConfig.sourceMusicLufs,

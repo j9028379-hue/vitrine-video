@@ -98,3 +98,8 @@
 .leave-big{position:absolute;z-index:3;left:calc(14px + var(--vv-l,0px));top:calc(14px + var(--vv-t,0px));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px 8px 13px;border:0;border-radius:14px;background:#FFFFFF;color:#042459;font:700 16px/1.2 Poppins,Arial,sans-serif;box-shadow:0 4px 16px #00000066;cursor:pointer}
 .leave-big svg{width:22px;height:22px}
 html.video-full,html.video-full body{overflow:hidden}
+
+/* « Écoute l'audio » : même orange que les boutons principaux, impossible à rater. Bleu nuit pendant la lecture. */
+.review .recap-button{background:#F95C0F!important;color:#FFFFFF!important;border:0!important;box-shadow:0 6px 16px #F95C0F40}
+.review .recap-button :is(span,svg){color:#FFFFFF!important}
+.review .recap-button.is-playing{background:#042459!important}

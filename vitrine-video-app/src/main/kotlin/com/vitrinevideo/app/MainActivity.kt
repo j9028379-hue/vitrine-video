@@ -118,6 +118,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var camBackBtn: Button
     private lateinit var camSceneBadge: TextView
     private lateinit var camPromptText: TextView
+    private lateinit var camTitleText: TextView
+    private lateinit var camRatioBadge: TextView
     private lateinit var camTimerText: TextView
     private lateinit var camProgressBar: ProgressBar
     private lateinit var camRecIndicator: TextView
@@ -497,7 +499,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildCameraOverlay(): FrameLayout {
         val container = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#050505"))
+            setBackgroundColor(Color.parseColor("#071558"))
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -522,14 +524,14 @@ class MainActivity : AppCompatActivity() {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             text = "Scène 1 / 4"
         }
         camRecIndicator = TextView(this).apply {
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = pillDrawable("#2D3347")
+            background = pillDrawable("#1FFFFFFF", radiusDp = 8)
             setPadding(dp(10), dp(6), dp(10), dp(6))
             text = "CAMÉRA PRÊTE"
         }
@@ -538,27 +540,35 @@ class MainActivity : AppCompatActivity() {
             text = "←"
             textSize = 20f
             setTextColor(Color.WHITE)
-            background = pillDrawable("#2D3347")
+            background = pillDrawable("#2D3347", radiusDp = 12)
             setPadding(0, 0, 0, 0)
             setOnClickListener { exitFromSceneOneCamera() }
         }
-        topBar.addView(camBackBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
+        topBar.addView(camBackBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(10) })
         topBar.addView(camSceneBadge, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         topBar.addView(camRecIndicator, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         camRootCol.addView(topBar)
 
-        camPromptText = TextView(this).apply {
-            textSize = 15f
+        camTitleText = TextView(this).apply {
+            textSize = 18f
             setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            maxLines = 2
+            setPadding(0, dp(8), 0, 0)
+        }
+        camRootCol.addView(camTitleText)
+        // The filming instruction of the template stays above the picture.
+        camPromptText = TextView(this).apply {
+            textSize = 14f
             setTextColor(Color.parseColor("#FFF4E6"))
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
+            maxLines = 3
+            setPadding(0, dp(2), 0, dp(6))
         }
         camRootCol.addView(camPromptText)
 
         // Centered 9:16 portrait PreviewView container
         val previewBox = FrameLayout(this).apply {
-            background = pillDrawable("#FFF9F6", "#330A1550", radiusDp = 18)
+            background = pillDrawable("#000000", radiusDp = 16)
             clipToOutline = true
         }
         camPreviewView = PreviewView(this).apply {
@@ -570,19 +580,19 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
 
-        val ratioBadge = TextView(this).apply {
+        camRatioBadge = TextView(this).apply {
             text = "9:16 · Micro ouvert"
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = pillDrawable("#80000000")
-            setPadding(dp(10), dp(5), dp(10), dp(5))
+            background = pillDrawable("#CC071558", radiusDp = 7)
+            setPadding(dp(9), dp(4), dp(9), dp(4))
         }
         previewBox.addView(
-            ratioBadge,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-                topMargin = dp(12)
-                marginEnd = dp(12)
+            camRatioBadge,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
+                bottomMargin = dp(10)
+                marginStart = dp(10)
             }
         )
 
@@ -593,7 +603,7 @@ class MainActivity : AppCompatActivity() {
         camRootCol.addView(previewBox, previewLp)
 
         camTimerText = TextView(this).apply {
-            textSize = 21f
+            textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -603,21 +613,34 @@ class MainActivity : AppCompatActivity() {
 
         camProgressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 1000
+            progressDrawable = android.graphics.drawable.LayerDrawable(
+                arrayOf(
+                    pillDrawable("#2BFFFFFF", radiusDp = 4),
+                    android.graphics.drawable.ClipDrawable(
+                        pillDrawable("#FF5F00", radiusDp = 4),
+                        Gravity.START,
+                        android.graphics.drawable.ClipDrawable.HORIZONTAL
+                    )
+                )
+            ).apply {
+                setId(0, android.R.id.background)
+                setId(1, android.R.id.progress)
+            }
             progress = 0
         }
         camRootCol.addView(
             camProgressBar,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10)).apply {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)).apply {
                 topMargin = dp(6)
                 bottomMargin = dp(10)
             }
         )
 
         camActionBtn = Button(this).apply {
-            textSize = 15.5f
+            textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = pillDrawable("#FF5F00")
+            background = pillDrawable("#FF5F00", radiusDp = 14)
             isAllCaps = false
             setPadding(dp(16), dp(12), dp(16), dp(12))
             setOnClickListener { onCameraActionClick() }
@@ -630,7 +653,7 @@ class MainActivity : AppCompatActivity() {
         camPermissionPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#E60A1550"))
+            setBackgroundColor(Color.parseColor("#E6071558"))
             setPadding(dp(28), dp(28), dp(28), dp(28))
             visibility = View.GONE
             isClickable = true
@@ -881,13 +904,13 @@ class MainActivity : AppCompatActivity() {
         revPlayerFrame = playerFrame
 
         revRecapBtn = Button(this).apply {
-            textSize = 15f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = gradientPillDrawable("#FE8A03", "#FD4101")
+            background = pillDrawable("#F95C0F")
             isAllCaps = false
             gravity = Gravity.CENTER
-            text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+            text = if (fr()) "ÉCOUTE L’AUDIO" else "LISTEN TO THE AUDIO"
             setOnClickListener { playSceneOneRecap() }
             visibility = View.GONE
         }
@@ -1433,13 +1456,16 @@ class MainActivity : AppCompatActivity() {
 
         val spec = getSceneGuideSpec(sceneIndex)
         camSceneBadge.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
+        camTitleText.text = spec.title
         camPromptText.text = spec.onScreenPrompt
+        camPromptText.visibility = if (spec.onScreenPrompt.isBlank() || spec.onScreenPrompt == spec.title) View.GONE else View.VISIBLE
+        camRatioBadge.text = if (fr()) "9:16 · Micro ouvert" else "9:16 · Mic on"
         camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
         camProgressBar.progress = 0
         camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
-        camRecIndicator.background = pillDrawable("#2D3347")
+        camRecIndicator.background = pillDrawable("#1FFFFFFF", radiusDp = 8)
         camActionBtn.isEnabled = true
-        camActionBtn.background = pillDrawable("#FF5F00")
+        camActionBtn.background = pillDrawable("#FF5F00", radiusDp = 14)
         camActionBtn.text = if (fr()) {
             "DÉMARRER L'ENREGISTREMENT (${spec.durationSec} s)"
         } else {
@@ -1492,11 +1518,11 @@ class MainActivity : AppCompatActivity() {
                 cancelHostCapture()
                 val spec = getSceneGuideSpec(activeSceneIndex)
                 camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
-                camRecIndicator.background = pillDrawable("#2D3347")
+                camRecIndicator.background = pillDrawable("#1FFFFFFF", radiusDp = 8)
                 camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
                 camProgressBar.progress = 0
                 camActionBtn.isEnabled = true
-                camActionBtn.background = pillDrawable("#FF5F00")
+                camActionBtn.background = pillDrawable("#FF5F00", radiusDp = 14)
                 camActionBtn.text = if (fr()) {
                     "DÉMARRER L'ENREGISTREMENT (${spec.durationSec} s)"
                 } else {
@@ -1526,7 +1552,7 @@ class MainActivity : AppCompatActivity() {
         if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) return
         camActionBtn.isEnabled = false
         camRecIndicator.text = if (fr()) "PRÊT ?" else "READY?"
-        camRecIndicator.background = pillDrawable("#2D3347")
+        camRecIndicator.background = pillDrawable("#1FFFFFFF", radiusDp = 8)
         recordingCountdown.start { beginCameraRecording() }
     }
 
@@ -1537,8 +1563,8 @@ class MainActivity : AppCompatActivity() {
         isRecordingNow = true
         camActionBtn.isEnabled = true
         camRecIndicator.text = if (fr()) "● ON FILME" else "● FILMING"
-        camRecIndicator.background = pillDrawable("#D92D20")
-        camActionBtn.background = pillDrawable("#3A4571")
+        camRecIndicator.background = pillDrawable("#D92D20", radiusDp = 8)
+        camActionBtn.background = pillDrawable("#3A4571", radiusDp = 14)
         camActionBtn.text = if (fr()) "ANNULER LA PRISE" else "CANCEL TAKE"
 
         cameraRecorder.startRecording(
@@ -1579,10 +1605,10 @@ class MainActivity : AppCompatActivity() {
                     isRecordingNow = false
                     cancelHostCapture()
                     camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
-                    camRecIndicator.background = pillDrawable("#2D3347")
+                    camRecIndicator.background = pillDrawable("#1FFFFFFF", radiusDp = 8)
                     camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
                     camProgressBar.progress = 0
-                    camActionBtn.background = pillDrawable("#FF5F00")
+                    camActionBtn.background = pillDrawable("#FF5F00", radiusDp = 14)
                     camActionBtn.text = if (fr()) {
                         "DÉMARRER L'ENREGISTREMENT (${spec.durationSec} s)"
                     } else {
@@ -1655,7 +1681,7 @@ class MainActivity : AppCompatActivity() {
         revSoundBtn.text = if (fr()) "Revoir avec le son" else "Watch with sound"
         revPauseBtn.text = if (fr()) "Pause" else "Pause"
         revRecapBtn.visibility = if (sceneIndex == 0) View.VISIBLE else View.GONE
-        revRecapBtn.text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+        revRecapBtn.text = if (fr()) "ÉCOUTE L’AUDIO" else "LISTEN TO THE AUDIO"
         revValidationNote.text = ""
         revValidationNote.visibility = View.GONE
         revRedoBtn.text = if (fr()) "REFAIRE" else "RETAKE"
@@ -1830,13 +1856,13 @@ class MainActivity : AppCompatActivity() {
                 val isRecap = state.assetPath == recapPath
                 revRecapBtn.text = when {
                     isRecap && state.isPlaying -> if (fr()) "PAUSE" else "PAUSE"
-                    isRecap && state.isEnded -> if (fr()) "REJOUER LA CONSIGNE" else "REPLAY INSTRUCTION"
-                    else -> if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
+                    isRecap && state.isEnded -> if (fr()) "RÉÉCOUTER L’AUDIO" else "LISTEN AGAIN"
+                    else -> if (fr()) "ÉCOUTE L’AUDIO" else "LISTEN TO THE AUDIO"
                 }
                 revRecapBtn.background = if (isRecap && state.isPlaying) {
-                    gradientPillDrawable("#0B1650", "#14265D")
+                    pillDrawable("#042459")
                 } else {
-                    gradientPillDrawable("#FE8A03", "#FD4101")
+                    pillDrawable("#F95C0F")
                 }
                 if (state.errorMessage != null) {
                     revValidationNote.text = if (fr()) {

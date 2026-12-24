@@ -85,7 +85,7 @@ class RecordingCountdown(
             letterSpacing = 0.04f
             setShadowLayer(6f * density, 0f, 2f * density, Color.argb(120, 0, 0, 0))
             background = GradientDrawable().apply {
-                setColor(Color.argb(140, 10, 21, 80))
+                setColor(Color.argb(140, 7, 21, 88))
             }
             isClickable = false
             isFocusable = false

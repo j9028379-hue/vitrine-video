@@ -17,7 +17,8 @@ data class RotationAssignment(
     val montageCatalogueVersion: String,
     val musicCatalogueVersion: String,
     val montageProfileIds: List<String>,
-    val musicTrackKeys: List<String>
+    val musicTrackKeys: List<String>,
+    val musicPool: List<MusicTrackSelection> = listOf(music)
 ) {
     val effectivePlan: RenderPlan get() = montage.adaptedPlan
 
@@ -123,12 +124,24 @@ class RenderRotationCoordinator(
                 montageCatalogueVersion = compatibilityRegistry.catalogueVersion,
                 musicCatalogueVersion = musicReport.catalogueVersion,
                 montageProfileIds = montageIds,
-                musicTrackKeys = musicKeys
+                musicTrackKeys = musicKeys,
+                musicPool = musicReport.eligible
             )
         } catch (failure: Throwable) {
             release(montageReservation, musicReservation)
             throw failure
         }
+    }
+
+    /** Records the song really used when the reserved one could not be read. */
+    fun useMusic(assignment: RotationAssignment, song: MusicTrackSelection): RotationAssignment {
+        if (song.key == assignment.music.key) return assignment
+        val slot = assignment.musicTrackKeys.indexOf(song.key) + 1
+        require(slot > 0) { "Piste de repli absente du pool musical" }
+        return assignment.copy(
+            music = song,
+            musicReservation = stateStore.reassignMusic(assignment.musicReservation, song.key, slot)
+        )
     }
 
     /** Releases pending rows only; committed deliveries are deliberately untouched. */
