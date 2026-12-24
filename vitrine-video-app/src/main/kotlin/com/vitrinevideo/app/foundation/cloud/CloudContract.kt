@@ -25,6 +25,7 @@ object CloudContract {
     const val REGISTER_PATH = "/v2/installations"
     const val EVENTS_PATH = "/v2/events/batch"
     const val RIGHTS_PATH = "/v2/rights"
+    const val SUPPORT_PATH = "/v2/support"
     const val AUTHORIZE_PATH = "/v2/outputs/authorize"
     const val MAX_DECISION_MS = 5L * 60L * 1000L
 

@@ -229,12 +229,10 @@
     }
   },
   "open_decisions": [
-    "Payment providers per country: none is installed.",
-    "Does the first month discount concern Pass Pro only? Built so, because Express lasts 24 hours.",
-    "Discount percentage of the partner codes.",
+    "Payment providers and priority countries: chosen when payments are connected. None is installed.",
     "What to show for a provider that forces its own page.",
     "How long events stay on the phone and on the server.",
-    "Refunds."
+    "Support number or link."
   ],
   "events": {
     "app.opened": {
@@ -391,7 +389,9 @@
     "local_functions": "Creation, filming, editing and preview never depend on Cloudflare.",
     "free_videos": "Three, once per phone, not after each reinstall (founder decision 2026-12-23).",
     "partner_code": "Permanent link merchant-partner; discount on the first month only; correction by the central system only (founder decision 2026-12-23).",
-    "payments": "Cloudflare coordinates the providers; purchase stays inside the app when the provider allows it (founder decision 2026-12-23)."
+    "payments": "Cloudflare coordinates the providers; purchase stays inside the app when the provider allows it (founder decision 2026-12-23).",
+    "first_month_discount": "Pass Pro only. A code typed for Pass Express is recorded, without discount on that purchase. The percentage belongs to each code; no general value (founder decision 2026-12-23).",
+    "refunds": "None. A Pass starts only after a fully confirmed payment (founder decision 2026-12-23)."
   },
   "purchase": {
     "principle": "The server returns one known step. The app shows its own screen for that step; it never receives a page, code or link. Unknown step: general error with retry.",
@@ -650,6 +650,42 @@
       "The payment confirmation and the Pass are written in one D1 batch.",
       "No answer after 15 minutes: payment_failed / no_answer. A late confirmation still gives the Pass.",
       "The phone number and one-time code go to the provider only; the server neither stores nor logs them."
+    ]
+  },
+  "support": {
+    "method": "GET",
+    "path": "/v2/support",
+    "authentication": "none: public, no identifier sent",
+    "response": {
+      "contract": "1.2",
+      "support": {
+        "revision": 1,
+        "kind": "whatsapp",
+        "url": "https://wa.me/22900000000"
+      }
+    },
+    "example_note": "Not a real number.",
+    "kinds": {
+      "whatsapp": "https://wa.me/<digits>, optional ?text=",
+      "link": "https:// address, any other support",
+      "phone": "tel:+<digits>, opens the dialler",
+      "email": "mailto:<address>"
+    },
+    "closed": {
+      "contract": "1.2",
+      "support": null
+    },
+    "refusals": {
+      "503": [
+        "support_not_configured",
+        "support_misconfigured"
+      ]
+    },
+    "phone_rules": [
+      "Every link is checked again by the phone; an unknown kind or an unexpected link is refused.",
+      "A valid link replaces the saved one. support: null erases it. Any failure or refusal keeps the last valid one.",
+      "Offline: the small support message only, never the export connection screen.",
+      "The link is opened by Android outside the WebView, only after the merchant taps Contact us."
     ]
   }
 }

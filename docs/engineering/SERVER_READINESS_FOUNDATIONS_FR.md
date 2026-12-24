@@ -25,6 +25,7 @@ Fondations écrites le 23 décembre 2026. **Aucun serveur en ligne, aucun envoi,
 | Code partenaire, prix, moyens de paiement, transactions, activation du Pass | **Écrit et testé sur ordinateur** avec un prestataire de test | Choisir et brancher les prestataires |
 | Étapes d'achat lues par l'application | **Préparé** : lecture testée, rien ne l'appelle | Créer les écrans |
 | Marque du téléphone contre les réinstallations | **Préparé** : calcul testé, identifiant Android non lu | Le lire à l'enregistrement, et l'annoncer dans la politique de confidentialité |
+| Lien du support client | **Préparé et testé** : adresse serveur, copie locale, contrôle du lien | Valider le modèle visuel, puis brancher |
 | Simulation actuelle des Pass | **Inchangée** | La remplacer au branchement du serveur |
 | Écran de diagnostic | **Non ajouté**, comme demandé | À demander avec l'APK de test |
 
@@ -157,14 +158,15 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 - Création, tournage, montage et prévisualisation ne dépendent jamais de Cloudflare.
 - 3 vidéos gratuites, une seule fois par téléphone, même après une réinstallation.
 - Code partenaire enregistré définitivement, réduction sur le premier mois seulement.
+- La réduction concerne le Pass Pro seulement. Un code saisi pour un Pass Express est enregistré, sans réduction sur cet achat.
+- Le pourcentage appartient à chaque code. Aucun pourcentage général.
+- Aucun remboursement. Le Pass n'est activé qu'après un paiement confirmé à 100 %.
 - Cloudflare coordonne les paiements. Les écrans seront créés à l'intégration réelle.
 
 **À prendre avant le déploiement**
 - Combien de temps garder les événements déjà synchronisés ?
-- Quel prestataire de paiement pour chaque pays ?
-- La réduction du premier mois concerne-t-elle seulement le Pass Pro ? C'est construit ainsi.
-- Quel pourcentage de réduction pour les codes partenaires ?
-- Quelles règles de remboursement ?
+- Prestataires et pays prioritaires : choisis au branchement réel des paiements. Le serveur accepte déjà plusieurs prestataires et plusieurs pays.
+- Numéro ou lien du support client.
 
 ## 11. Le serveur `rights-worker`
 
@@ -174,6 +176,7 @@ Rien n'est effacé pour l'instant, même après synchronisation. La durée de co
 | `POST /v2/outputs/authorize` | Vérifie les droits, réserve, répond |
 | `POST /v2/events/batch` | Reçoit les événements et les résultats |
 | `GET /v2/rights` | Donne les droits à afficher |
+| `GET /v2/support` | Lien du support client |
 | `POST /v2/checkouts/start` | Pays et Pass choisis |
 | `POST /v2/checkouts/partner-code` | Code saisi, ou suite sans code |
 | `POST /v2/checkouts/continue` | Étape suivante, ou nouvel essai |
@@ -205,7 +208,7 @@ Limites : une remise à zéro du téléphone ou une application modifiée peut c
 | Étape envoyée | Ce que l'écran devra montrer |
 |---|---|
 | `partner_code_entry` | Saisir un code, ou continuer sans code |
-| `partner_code_accepted` | Code enregistré. Réduction accordée si `discount_available` est vrai |
+| `partner_code_accepted` | Code enregistré. Annoncer une réduction seulement si `quote.discount` est supérieur à 0 : jamais pour un Pass Express |
 | `partner_code_rejected` | Code non reconnu : corriger, ou continuer sans code |
 | `payment_methods` | Prix, réduction, montant à payer, moyens de paiement du pays |
 | `payment_pending` | Paiement en attente de confirmation |
@@ -233,3 +236,38 @@ Limites : une remise à zéro du téléphone ou une application modifiée peut c
 **Brancher un prestataire** : écrire les 4 fonctions décrites dans `src/providers.mjs`, mettre ses clés dans les secrets Cloudflare, puis ajouter ses pays dans `payment_routes`. Aujourd'hui la liste est vide : **aucun paiement n'est possible**.
 
 **Avant l'ouverture** : charger les prix de la grille `pays/prices.js` après validation, et les codes des partenaires.
+
+## 14. Support client
+
+**Rien n'est visible dans l'application.** Le modèle visuel attend la validation du fondateur : `docs/engineering/proposals/SUPPORT_CLIENT/PROPOSITION_SUPPORT_CLIENT.html`.
+
+### Réglages dans Cloudflare
+
+Table `support_settings`. La dernière ligne ajoutée est utilisée, les anciennes restent comme historique.
+
+| `kind` | `target` | Au clic sur « Nous contacter » |
+|---|---|---|
+| `whatsapp` | Numéro international, chiffres seulement | Conversation WhatsApp. `first_message` peut préparer le premier message |
+| `link` | Adresse `https://` | Messenger, Telegram, page d'aide… |
+| `phone` | Numéro international, chiffres seulement | Le clavier d'appel, numéro déjà écrit |
+| `email` | Adresse e-mail | Un nouvel e-mail |
+| `off` | Vide | Message « support momentanément indisponible » |
+
+Changer de numéro : `INSERT INTO support_settings (kind, target) VALUES ('whatsapp', '…');`. Aucune nouvelle APK. Une faute de frappe courante (espace, `+`, lettre) est refusée par la base.
+
+### Récupération et copie locale
+
+1. À l'ouverture, à chaque retour d'Internet et au clic sur « Nous contacter », l'application demande `GET /v2/support`. Aucun identifiant n'est envoyé.
+2. Elle contrôle le type et le lien, puis remplace sa copie locale.
+3. Elle ouvre le lien avec Android, hors de la WebView.
+
+| Situation | Résultat |
+|---|---|
+| Pas d'Internet | Petite fenêtre du support avec « OK ». La copie locale est gardée |
+| Internet, Cloudflare répond | Nouveau lien ouvert et enregistré |
+| Internet, Cloudflare en panne ou réponse incorrecte | Dernier lien valide |
+| Internet, mais aucun lien jamais reçu, ou support fermé | « Le support est momentanément indisponible » |
+
+### À faire après validation du modèle
+
+Reprendre `support.css` et `support.js` dans la maquette source, synchroniser, puis relier `SupportDesk` au pont. Ajouter la lecture HTTPS avec un délai court et l'écoute du retour d'Internet (`registerNetworkCallback`). La permission `INTERNET` est nécessaire. Faire fermer la fenêtre par le bouton Retour d'Android. Si le type n'est pas `whatsapp`, afficher une icône de discussion neutre.

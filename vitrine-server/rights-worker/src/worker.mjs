@@ -6,6 +6,7 @@ import { check, CONTRACT, isObject, readText, Refusal, reply } from "./http.mjs"
 import { inheritPartner } from "./partners.mjs";
 import { followUpPayments, readPayment, verifyPayment } from "./payments.mjs";
 import { providers as installedProviders } from "./providers.mjs";
+import { readSupport } from "./support.mjs";
 import { hasEndedPass, reserve, rightsOf, settlement, START_WINDOW_MS } from "./rights.mjs";
 
 const MAX_EVENTS = 100;
@@ -183,6 +184,7 @@ export async function handle(request, env, now = Date.now(), providers = install
       case "POST /v2/installations": return await register(request, env, now);
       case "POST /v2/outputs/authorize": return await authorize(request, env, now);
       case "POST /v2/events/batch": return await receiveEvents(request, env, now);
+      case "GET /v2/support": return reply(await readSupport(env.DB));
       case "GET /v2/rights": return reply({ rights: await rightsOf(env.DB, (await authenticate(request, env)).user_id, now) });
       case "POST /v2/checkouts/start": return await purchase(checkout.start, request, context);
       case "POST /v2/checkouts/partner-code": return await purchase(checkout.partnerCode, request, context);

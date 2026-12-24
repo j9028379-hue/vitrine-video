@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { handle } from "../src/worker.mjs";
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
-const migrations = read("../migrations/0001_rights.sql") + read("../migrations/0002_commerce.sql");
+const migrations = read("../migrations/0001_rights.sql") + read("../migrations/0002_commerce.sql") + read("../migrations/0003_support.sql");
 export const contract = JSON.parse(read("../../../docs/engineering/server-contract-1.2.0.json"));
 export const DAY = 24 * 60 * 60 * 1000;
 export const newMark = () => (crypto.randomUUID() + crypto.randomUUID()).replaceAll("-", "");

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposition : support client</title>
+<style>
+body{margin:0;background:#EAF0F8;color:#042459;font:16px/1.5 system-ui,'Open Sans',sans-serif}
+header{padding:28px 20px 4px;max-width:1180px;margin:auto}h1{margin:0 0 6px;font-size:26px;line-height:1.25}header p{margin:0;max-width:720px}
+main{display:flex;flex-wrap:wrap;gap:36px 32px;justify-content:center;padding:24px 0 48px}
+figure{margin:0;width:360px;max-width:100vw}figcaption{min-height:76px;padding:0 6px}figcaption b{display:block;font-size:17px}
+iframe{display:block;width:100%;height:780px;border:0;border-radius:26px;background:#fff;box-shadow:0 10px 34px rgba(4,36,89,.2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.tools label{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:#fff}select{font:inherit;color:inherit;border:1px solid #BDCCE3;border-radius:8px;padding:6px;background:#fff;max-width:100%}
+</style></head><body>
+<header><h1>Bouton de support client</h1><p>Proposition à valider. L’écran officiel n’est pas modifié. Le premier téléphone répond aux clics ; aucun vrai lien n’est ouvert.</p>
+<div class="tools"><label>Situation <select id="net"><option value="opened">Avec Internet</option><option value="offline">Sans Internet</option><option value="unavailable">Internet, mais aucun lien connu</option></select></label><label>Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label></div></header>
+<main id="phones"></main>
+<script>
+const PAGE = __PAGE__;
+const click = "document.querySelector('.support-button').click();";
+const views = [
+  ['1. À essayer', 'Bouton en bas à gauche, fixe. Il couvre une photo, jamais un texte ni « Choisir ».', '', null],
+  ['2. Bas de page', 'Fin du défilement : les trois secteurs sont entièrement dégagés.', "document.fonts.ready.then(()=>scrollTo(0,9999));", 'opened'],
+  ['3. Interface de support', 'S’ouvre au clic. « Retour » ferme et laisse l’écran des secteurs en place.', click, 'opened'],
+  ['4. Sans Internet', 'Petite fenêtre propre au support. « OK » la ferme.', click, 'offline'],
+  ['5. Secours', 'Internet marche, mais le serveur ne répond pas et aucun lien n’a encore été enregistré.', click + "document.querySelector('.support-contact').click();", 'unavailable'],
+];
+const net = document.querySelector('#net'), lang = document.querySelector('#lang'), phones = document.querySelector('#phones');
+function draw() {
+  phones.replaceChildren(...views.map(([title, text, after, state]) => {
+    const figure = document.createElement('figure'), caption = document.createElement('figcaption'), name = document.createElement('b'), frame = document.createElement('iframe');
+    const result = state ?? net.value;
+    const wait = state ? 0 : 700;
+    const opened = state ? '' : "if(r==='opened')alert(document.documentElement.lang==='en'?'Here the app opens the WhatsApp link set in Cloudflare.':'Ici, l’application ouvre le lien WhatsApp réglé dans Cloudflare.');";
+    const host = `{isOnline:()=>${result !== 'offline'},contact:()=>new Promise(ok=>setTimeout(()=>{const r='${result}';${opened}ok(r)},${wait}))}`;
+    name.textContent = title; caption.append(name, text); frame.title = title;
+    frame.srcdoc = PAGE.replace('__LANG__', lang.value).replace('__HOST__', () => host).replace('__AFTER__', () => after);
+    figure.append(caption, frame); return figure;
+  }));
+}
+net.onchange = lang.onchange = draw; draw();
+</script></body></html>
