@@ -4,6 +4,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Demo iterations must reach the browser immediately: never cache.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def send_head(self):
         if self.path in ("/", ""):
             self.send_response(302)
