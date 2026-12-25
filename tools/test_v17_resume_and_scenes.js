@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Contrat fondateur V4.4 : reprise de tous les écrans, une seule création,
-// aucun retour pendant les scènes, point de test « Fin d'abonnement ».
+// retour autorisé sur le guide de scène et l'écran avant caméra (décision
+// 2026-12-24), point de test « Fin d'abonnement ».
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { JSDOM } = require('jsdom');
@@ -103,16 +104,34 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   assert.strictEqual(afterQuestions(CAPTURES, { openSceneReview: i => reviews.push(i) }), '');
   assert.deepStrictEqual(reviews, [3]);
 
-  // 5. Pendant les scènes, le Retour ne fait rien. « Refaire » ne touche que sa scène.
-  for (const page of ['scenes/guide.html?scene=2', 'avant-tournage/parle-fort.html?scene=2', 'previsualisation/vue.html?scene=2', 'suite/index.html?ecran=chargement']) {
+  // 5. Retour autorisé sur le guide de scène et l'écran avant caméra : bouton visible,
+  // même gestionnaire que le Retour Android, prises gardées. Revue et chargement : aucun retour.
+  // « Refaire » ne touche que sa scène.
+  for (const page of ['previsualisation/vue.html?scene=2', 'suite/index.html?ecran=chargement']) {
     w = open(page, start);
     assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED', page);
     assert.strictEqual(w.__went.length, 0, page);
     w.close();
   }
-  for (const [file, id] of [['scenes/guide.html', 'flow-back'], ['scenes/guide.js', 'flow-back'], ['avant-tournage/parle-fort.html', 'film-intro-back']]) {
-    assert.ok(!fs.readFileSync(path.join(app, file), 'utf8').includes(id), file);
-  }
+  // Guide scène 2 -> guide scène 1 ; guide scène 1 -> « écoute d'abord ».
+  w = open('scenes/guide.html?scene=2&format=t1', start);
+  assert.strictEqual(w.VitrineNativeCallback.handleAndroidBack(), 'HANDLED');
+  assert.ok(/scenes\/guide\.html.*scene=1/.test(w.__went.pop() || ''), 'guide scène 2 -> guide scène 1');
+  w.close();
+  w = open('scenes/guide.html?scene=1&format=t1', start);
+  w.VitrineNativeCallback.handleAndroidBack();
+  assert.ok((w.__went.pop() || '').includes('avant-tournage/guide-intro.html'), 'guide scène 1 -> guide-intro');
+  w.close();
+  // « Parle fort » -> guide de la même scène.
+  w = open('avant-tournage/parle-fort.html?scene=2&format=t1', start);
+  w.VitrineNativeCallback.handleAndroidBack();
+  assert.ok(/scenes\/guide\.html.*scene=2/.test(w.__went.pop() || ''), 'parle-fort -> guide même scène');
+  w.close();
+  // Boutons visibles et branchés sur les deux écrans.
+  assert.ok(fs.readFileSync(path.join(app, 'scenes/guide.html'), 'utf8').includes('id="guide-back"'), 'bouton retour guide');
+  assert.ok(fs.readFileSync(path.join(app, 'scenes/guide.js'), 'utf8').includes("getElementById('guide-back')") || fs.readFileSync(path.join(app, 'scenes/guide.js'), 'utf8').includes("byId('guide-back')"), 'branchement guide');
+  assert.ok(fs.readFileSync(path.join(app, 'avant-tournage/parle-fort.html'), 'utf8').includes('id="film-intro-back"'), 'bouton retour parle-fort');
+  assert.ok(fs.readFileSync(path.join(app, 'avant-tournage/avant-tournage.js'), 'utf8').includes("getElementById('film-intro-back')"), 'branchement parle-fort');
   w = open('previsualisation/vue.html?scene=2&format=t1', start);
   send(w, 'vitrine:review-action', { action: 'back' });
   assert.strictEqual(w.__went.length, 0);
@@ -195,5 +214,5 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   t = await point(host, { pass: null, creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
   t = await point({ ...host, isCandidateTestBuild: () => false }, { pass: 'express', creditsRemaining: 0 }); assert.strictEqual(t.p, null); t.x.close();
 
-  console.log(`PASS V17 resume and scenes: ${screens.length} screens restored twice, one linear creation, no Back during scenes, test-only Pass end.`);
+  console.log(`PASS V17 resume and scenes: ${screens.length} screens restored twice, one linear creation, Back on scene guide and pre-camera screen, test-only Pass end.`);
 })().catch(error => { console.error(error); process.exit(1); });

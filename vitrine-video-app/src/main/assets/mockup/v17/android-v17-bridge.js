@@ -45,8 +45,9 @@
     's-result', 's-result-express', 's-result-pro', 's-abonnement', 's-pays', 's-abo-choix', 's-payer',
     's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash'
   ]);
-  // Parcours des scènes : on avance seulement en validant, sans aucun retour.
-  const NO_BACK_SCREENS = new Set(['s-capture', 's-film-intro', 's-review', 's-loading']);
+  // Guide de scène et écran avant caméra : bouton Retour visible, autorisé.
+  // Revue et chargement : aucun retour (les prises ne se perdent jamais).
+  const NO_BACK_SCREENS = new Set(['s-review', 's-loading']);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
   let captureRecords = Object.create(null);
@@ -1219,6 +1220,10 @@
         : ['formats/index.html', { secteur: state.sector || 'commerce' }],
       's-questions': ['index.html', common],
       's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
+      's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
+      's-capture': state.scene > 0
+        ? ['scenes/guide.html', { ...common, scene: state.scene }]
+        : ['avant-tournage/guide-intro.html', { ...common, scene: 1 }],
       's-pays': state.offerOrigin === 'renouvellement'
         ? ['renouvellement/index.html', {}]
         : ['etapes/index.html', { ecran: 'abonnement' }],
