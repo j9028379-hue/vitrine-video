@@ -128,8 +128,20 @@ body * { font-family: var(--vv-font); }
   --vv-text: #042459;
   --vv-text-2: #42597C;
 }
-.vv-screen[data-variant="white"] .vv-card-title { color: #FFFFFF; }
-.vv-screen[data-variant="white"] .vv-card-desc { color: #E8ECFA; }
+.vv-screen[data-variant="white"] .vv-photo-card {
+  background: #FFFFFF; height: auto; border: 1px solid #E3EAF6;
+  box-shadow: 0 10px 26px rgba(4, 36, 89, .12);
+}
+.vv-screen[data-variant="white"] .vv-photo-card img { position: relative; height: 118px; }
+.vv-screen[data-variant="white"] .vv-grad {
+  background: linear-gradient(to top, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, 0) 55%);
+  height: 118px; bottom: auto;
+}
+.vv-screen[data-variant="white"] .vv-card-text {
+  position: relative; left: 0; right: 0; bottom: auto;
+  padding: 12px 72px 16px 16px;
+}
+.vv-screen[data-variant="white"] .vv-card-arrow { bottom: 14px; right: 14px; }
 
 /* ---------- Autres écrans : mêmes couleurs, coins, boutons ---------- */
 .vv-field-label { display: block; font-size: 15px; font-weight: 700; color: var(--vv-text-2); margin: 0 0 7px; }
