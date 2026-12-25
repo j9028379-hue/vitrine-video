@@ -544,3 +544,68 @@ photos exclues de l'APK (garde-fou `REQUIRED_ASSETS`), aperçu `content://` illi
 (contrat phase2 mis à jour vers `webVideoUri`), progression perdue au changement d'écran
 (0 % immédiat + persistance). Si l'une réapparaît, `verify_assembly_map.py` et la CI
 GitHub échouent **avant** livraison — ce n'est plus une promesse, c'est un verrouillage.
+
+## 18. Fluidité du défilement — ingénierie appliquée le 25/12/2026 (sans compilation)
+
+Suite du diagnostic §17, sur accord explicite du fondateur : « la meilleure ingénierie
+possible, qualité des écrans inchangée, cartographier et mettre en place — pas de
+compilation pour l'instant ». Le téléphone du fondateur reste le juge (P1 §17) ;
+en attendant son verdict sur la prochaine APK, voici ce qui est en place dans le code.
+
+### Principe : le repos ne change pas, le geste est allégé
+
+Le défilement se fait dans la WebView (corps de page). Sur téléphone d'entrée de gamme,
+le coût par image vient de la **peinture** (ombres floues, filtres, dégradés repeints
+quand de nouvelles tuiles entrent à l'écran) et du **décodage synchrone** des images.
+Les mesures ci-dessous n'enlèvent rien au design au repos : elles suspendent le coûteux
+**uniquement pendant le geste de défilement**, ou déplacent le travail hors du thread
+principal.
+
+### Mesures appliquées
+
+1. **Suspension des peintures pendant le geste** (`assets/touch.css` + pont) :
+   à chaque événement `scroll` (écoute **passive**, jamais bloquante), le pont ajoute
+   `vv-scrolling` sur `<html>` et la retire 140 ms après le dernier événement.
+   Pendant ce temps : `box-shadow:none`, `filter:none`,
+   `animation-play-state:paused` (sélecteur à triple classe pour dépasser en
+   spécificité les ombres `!important` des cartes secteurs/pass, sans toucher à
+   leurs règles). Au repos (140 ms après l'arrêt), le design complet revient.
+2. **Décodage d'images hors thread principal** (pont, au chargement de chaque page) :
+   `decoding="async"` sur toutes les images ; `loading="lazy"` seulement pour celles
+   situées **sous** 1,5 écran — l'image du haut de chaque écran reste immédiate.
+3. **Priorité à l'image du haut** : la photo de présentation
+   (`presentations/presentation.js` : `fetchPriority="high"` + `loading="eager"` avant
+   l'affectation du `src`) et la photo « Écoute bien » (`index.html` :
+   `decoding="async" fetchpriority="high"`) se chargent en premier, décodées en
+   arrière-plan. Règle du fondateur respectée : l'image vient avec l'écran.
+4. **Rendu sauté hors écran** (`touch.css`) : `content-visibility:auto` +
+   `contain-intrinsic-size:auto …` sur `.cards > *` (240px), `.vv-cards > *` (190px),
+   `.currency-list > *` (64px). Le navigateur ne peint ni ne décode ces cartes avant
+   qu'elles approchent ; `auto` mémorise leur vraie hauteur après premier rendu,
+   donc pas de saut de barre de défilement durable.
+5. **Accélération matérielle explicite** : `android:hardwareAccelerated="true"` ajouté
+   dans `AndroidManifest.xml` (elle était déjà active par défaut ; on la fige contre
+   tout réglage constructeur).
+
+### Ce qui n'a volontairement pas été fait
+
+- Aucune optimisation qui change le rendu au repos (ombres, dégradés, décor fixe en
+  `clip-path` : inchangés — leur coût est payé une fois à la peinture initiale).
+- Pas de listes natives Android (P2 §17) : changement majeur, hors accord actuel.
+- Aucun écouteur de scroll non passif, aucun `requestAnimationFrame` permanent.
+
+### Validation attendue (P1)
+
+Sur la prochaine APK (sur le « go » du fondateur), comparer sur **son** téléphone,
+avant/après, le défilement de : secteurs, formats, pass, questions, pays.
+Critère : geste « iPhone/Samsung » perçu, sans aucun changement visuel à l'arrêt.
+Retour arrière trivial si besoin : retirer le bloc §18 de `touch.css` et le bloc
+fluidité du pont (aucune donnée, aucun écran n'en dépend).
+
+### Bouton de test « montage »
+
+Rappel strict (§16) : l'injection « Refaire un montage (test) » /
+« Utiliser mes 4 scènes (test) » a été **retirée du pont** ; `syncTestLot` ne fait que
+nettoyer d'éventuels restes. Aucun bouton de réessai n'existe sur les écrans du
+commerçant ; le seul bouton conservé est « Fin d'abonnement (test) », demandé
+explicitement par le fondateur pour tester vite (< serveur).

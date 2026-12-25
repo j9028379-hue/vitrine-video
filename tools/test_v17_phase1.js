@@ -26,11 +26,11 @@ const sources = {
   'parcours/parcours.js': 'feaaaf2bec61fa377d176feb818b62557686e79981ed9140e0cfa1203c9c1e94',
   'presentations/index.html': 'b8aa9e272b99deaa4e1b68ca08278d7b44fd3341dc002296fdcc6188c54e86f6',
   'presentations/presentation.css': '3836e1042cef78ca367e2bde275dbcff449cab1e4f7c5babf0f3ccca4794e0da',
-  'presentations/presentation.js': 'fa07ba4d748825a91556d3abddef2ba1135ca2e5bfdcf5adfd28ae951aec5081',
+  'presentations/presentation.js': '0c9a704a40e43087c9974d4bbe882660062dacb11d1048b4f93c08da932bc6e8',
   'formats/index.html': '05a9d14c569bb8d96db492896cd75bdfb7a0b520469a87bdc7b2781475946194',
   'formats/formats.css': 'aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692',
   'formats/formats.js': '44ce1100f62cf924868a59e18b07183fa202f677e61344af8d9ec0d72da7dd1a',
-  'index.html': 'fdef1657b00557297c7c3ad7a8774774ef7dece4000ebc0e86acfdf9cd2f13e7',
+  'index.html': 'eb7af03f01a4909a0290d6277822db18d4293b1d2594c4bc7a86ac453e2c3ee5',
   'style.css': 'aa2006129684b062740a144446a4215e3373820abc962a5b3f8ab004e436c7c7',
   'preview.js': 'ca62b25f10fa053bdeba57a88953bba6995e269b23710846855ccc8c8e6f3cf5',
 };

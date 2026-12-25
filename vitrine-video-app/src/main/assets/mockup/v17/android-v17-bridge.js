@@ -1884,6 +1884,32 @@
     }
   }, true);
 
+  // Fluidité (25/12, §18) : décodage des images hors thread principal, chargement
+  // paresseux seulement sous le premier écran (l'image du haut reste immédiate et
+  // prioritaire), et classe .vv-scrolling pendant le geste de défilement — retirée
+  // 140 ms après le dernier événement, écoute passive pour ne jamais retarder le scroll.
+  try {
+    document.querySelectorAll('img').forEach(img => {
+      if (!img.hasAttribute('decoding')) img.decoding = 'async';
+      const hero = img.classList.contains('vv-photo') || img.classList.contains('ecoute-photo');
+      if (hero) {
+        img.loading = 'eager';
+        if ('fetchPriority' in img) img.fetchPriority = 'high';
+        return;
+      }
+      if (!img.hasAttribute('loading') && img.getBoundingClientRect().top > window.innerHeight * 1.5) {
+        img.loading = 'lazy';
+      }
+    });
+  } catch (_) {}
+  let vvScrollTimer = null;
+  window.addEventListener('scroll', () => {
+    const rootEl = document.documentElement;
+    if (!rootEl.classList.contains('vv-scrolling')) rootEl.classList.add('vv-scrolling');
+    if (vvScrollTimer) clearTimeout(vvScrollTimer);
+    vvScrollTimer = setTimeout(() => rootEl.classList.remove('vv-scrolling'), 140);
+  }, { passive: true });
+
   updateStateFromLocation();
   state.screenId = screenForLocation();
   notifyScreen(state.screenId);

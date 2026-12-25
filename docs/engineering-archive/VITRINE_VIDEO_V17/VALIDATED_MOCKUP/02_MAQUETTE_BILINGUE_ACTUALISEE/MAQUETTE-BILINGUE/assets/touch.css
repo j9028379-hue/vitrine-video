@@ -81,3 +81,16 @@ html .screen > .content > :is(.actions,.state-actions):last-child {margin-top:au
   html #pass-screen > .content {flex:1;display:flex;flex-direction:column;justify-content:space-between}
 }
 html #price-country {align-self:center}
+
+/* ===== FLUIDITÉ DU DÉFILEMENT (25/12/2026, cartographie §18) =====
+   Pendant le défilement du doigt seulement, on suspend les peintures coûteuses
+   (ombres floues, filtres, animations décoratives) qui font chuter les images
+   par seconde sur téléphone d'entrée de gamme. Au repos, le design est inchangé
+   au pixel près. La triple classe donne une spécificité supérieure aux ombres
+   en !important des cartes (secteurs, pass) sans modifier leurs règles.
+   Les cartes hors écran ne sont ni peintes ni décodées avant d'approcher :
+   contain-intrinsic-size "auto" mémorise la vraie hauteur après premier rendu. */
+html.vv-scrolling.vv-scrolling.vv-scrolling *,html.vv-scrolling.vv-scrolling.vv-scrolling *::before,html.vv-scrolling.vv-scrolling.vv-scrolling *::after{box-shadow:none!important;filter:none!important;animation-play-state:paused!important}
+.cards>*{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.vv-cards>*{content-visibility:auto;contain-intrinsic-size:auto 190px}
+.currency-list>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
