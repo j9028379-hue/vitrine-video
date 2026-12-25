@@ -528,7 +528,7 @@ class AssetWebViewClient(
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
         android.util.Log.e(
             "VitrineAssetWeb",
-            "Render process gone: rendererPriority=${detail?.rendererPriorityAtExit} processDied=${detail?.didCrash()}"
+            "Render process gone: rendererPriority=${detail?.rendererPriorityAtExit()} processDied=${detail?.didCrash()}"
         )
         (view?.context as? ComponentActivity)?.let { activity ->
             com.vitrinevideo.app.MainActivity.recreateWebView(activity)
