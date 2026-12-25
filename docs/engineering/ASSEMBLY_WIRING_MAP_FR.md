@@ -744,3 +744,37 @@ inoffensifs — cette décision « aucune illustration, ni personnage » est
 - Simulateur resynchronisé : blocs `etapes.js`/`etapes.css` réécrits + 3
   nouveaux blocs `vf` pour les WebP du personnage ; miniatures i299/i300 et
   `avant.accueil` recapturées.
+
+## 23. Personnage détouré, petit, boucle rapide de 4 s — 25/12/2026
+
+Retour fondateur sur la version §22 : enlever l’arrière-plan (blanc, comme la
+page), rétrécir le personnage et le poser sur la zone « Environ 1 minute »,
+animation rapide — en 3–4 secondes la scène est terminée (il cligne des yeux,
+il fait la main), fini l’attente.
+
+- **Trois nouveaux cadres générés** du même homme sur **fond blanc pur, sans
+  rambarde** : base (avant-bras croisés au bord inférieur du cadre), clignement
+  (yeux fermés), bienvenue (main levée, autre avant-bras au bord inférieur).
+  Détourage par clé de luminance sur le blanc (alpha adouci entre 205 et 246),
+  puis normalisation sur un canvas commun 1420×1007 **aligné sur le visage**
+  détecté (peau du haut du cadre, échelles ≈1,0) — les cadrages sources
+  diffèrent entre poses. WebP avec alpha : 75 622 / 69 954 / 80 032 o
+  (coins vérifiés à alpha=0).
+- **Affichage** : `.welcome-art` en `min(240px,64vw)` centrée, fond transparent
+  (= fond de page), `margin-bottom:-16px` pour que les avant-bras reposent sur
+  le bord supérieur de la pastille « Environ 1 minute » (z-index au-dessus).
+  Le grand bloc photo pleine largeur de §22 et son fondu inférieur sont
+  remplacés.
+- **Boucle rapide de 4 s** : apparition 0,55 s (une fois) ; clignement en fondu
+  entre 26 % et 34 % (≈1,2 s) ; signe de bienvenue entre 48 % et 94 %
+  (opacité pleine 54–86 %, ≈2,2–3,4 s), pendant lequel la couche de base passe
+  à opacité 0 — la pose tête inclinée prend le relais sans jamais montrer de
+  personnage dédoublé. La respiration lente de §22 est supprimée.
+  `prefers-reduced-motion` coupe toute la boucle avec une règle dédiée à la
+  couche de base (elle ne peut jamais disparaître seule).
+- **Preuves navigateur** : cycle sondé de 100 ms en 100 ms — clignement vu à
+  opacité >0,9 et bienvenue vue à opacité 1,00 dans le même cycle de 4 s ;
+  captures `accueil-personnage-2026-12-25.png` (base), `…-clignement-…`,
+  `…-bienvenue-…` régénérées, un seul personnage par capture.
+- Simulateur resynchronisé : `etapes.css` + les 3 WebP détourés (blocs
+  b398–b400) ; miniatures i299/i300 et `avant.accueil` recapturées.

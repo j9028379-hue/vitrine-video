@@ -459,3 +459,31 @@ html .screen[data-view="accueil"] #content p{font-size:20px!important;line-heigh
 .screen[data-view="accueil"] .intro-chip{font-size:17px}
 .screen[data-view="accueil"] .welcome-art{height:clamp(215px,55vw,252px)}
 .welcome-figure img{object-position:50% 28%}
+
+/* Personnage détouré (25/12, §23) : fond blanc uniquement (le fond de la
+   page), personnage rétréci posé juste au-dessus de la pastille « Environ
+   1 minute », avant-bras appuyés sur son bord supérieur. Boucle rapide de
+   4s : clignement vers 1,2s, petit signe de bienvenue vers 2,2-3,4s —
+   la scène est terminée en 4 secondes. */
+.screen[data-view="accueil"] .welcome-art{align-self:center;width:min(232px,62vw);height:auto;aspect-ratio:980/720;margin:4px auto -16px;background:transparent;border-radius:0;overflow:visible;z-index:2;animation:welcomeIn .55s ease both}
+.welcome-art::after{display:none}
+.welcome-figure{inset:0;animation:none}
+.welcome-figure img{object-fit:contain;object-position:center bottom}
+.welcome-blink{animation:welcomeBlink 4s linear infinite}
+.welcome-wave{animation:welcomeWave 4s linear infinite}
+@keyframes welcomeBlink{0%,26%{opacity:0}28.5%,31.5%{opacity:1}34%,100%{opacity:0}}
+@keyframes welcomeWave{0%,48%{opacity:0}54%,86%{opacity:1}94%,100%{opacity:0}}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .welcome-art{grid-column:1;grid-row:1/6;align-self:center;width:min(230px,32vw);height:auto;margin:0 auto -14px}}
+
+/* Cadres détourés alignés sur le visage (25/12, §23 suite) : les 3 images
+   sources ne partageaient pas le même cadrage — elles sont normalisées
+   sur la même taille de visage et le même centre, canvas commun 1420x1007,
+   pour que les fondus ne montrent jamais de « double » personnage. */
+.screen[data-view="accueil"] .welcome-art{width:min(240px,64vw);aspect-ratio:1420/1007;margin:4px auto -16px}
+
+/* Pendant le signe de bienvenue, la couche de base s'efface complètement :
+   la pose tête inclinée prend toute la place le temps du geste, jamais
+   de personnage dédoublé visible (boucle de 4s, §23). */
+.welcome-base{animation:welcomeBase 4s linear infinite}
+@keyframes welcomeBase{0%,48%{opacity:1}54%,86%{opacity:0}94%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.welcome-base{animation:none}}

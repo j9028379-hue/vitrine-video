@@ -19,7 +19,7 @@ const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
   'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
-  'etapes/etapes.css': 'cbf5ac6f34069a45c2c1f654d56c7715de9b3a06339e92dc8ed39790d80f7989',
+  'etapes/etapes.css': '7b6e65cc6e6a7be469a6cdbe3c488267829fd9c953e195e162d1adf21a196516',
   'etapes/etapes.js': 'a9dd4820780a3bb861c07397d5db361b4b8428c36762e09572c6259592df6f55',
   'parcours/index.html': '09fa30d11491be7c9ddf0dbc7e95d6eaa953ea91e182271fa7e0736a5dbe03d5',
   'parcours/parcours.css': '8d79f2daf557229f6c24f926f2b4f3657c73fd6507c7a13e44ec85c8a06e2eb6',
