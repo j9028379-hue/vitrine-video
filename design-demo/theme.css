@@ -119,6 +119,18 @@ body * { font-family: var(--vv-font); }
 .vv-screen[data-variant="c"] .vv-card-text { right: 18px; text-align: center; }
 .vv-screen[data-variant="c"] .vv-card-arrow { right: 50%; transform: translateX(50%); bottom: 64px; opacity: .92; }
 
+/* Variante D demandée : la même mise en page en blanc (thème clair).
+   Les textes SUR les cartes photo restent clairs : ils sont sur le dégradé sombre. */
+.vv-screen[data-variant="white"] {
+  --vv-bg: #FFFFFF;
+  --vv-surface: #F2F6FC;
+  --vv-border: #D7DFEF;
+  --vv-text: #042459;
+  --vv-text-2: #42597C;
+}
+.vv-screen[data-variant="white"] .vv-card-title { color: #FFFFFF; }
+.vv-screen[data-variant="white"] .vv-card-desc { color: #E8ECFA; }
+
 /* ---------- Autres écrans : mêmes couleurs, coins, boutons ---------- */
 .vv-field-label { display: block; font-size: 15px; font-weight: 700; color: var(--vv-text-2); margin: 0 0 7px; }
 .vv-input {
