@@ -229,14 +229,6 @@
     return request;
   }
 
-  function requestRenderRetry(nativeFailed) {
-    // L'hôte a déjà signalé l'échec, même si cette page se chargeait à ce moment-là.
-    if (nativeFailed === true) hostPending.render = null;
-    if (hostPending.render) return hostPending.render.requestId;
-    if (renderState.renderStatus !== 'error') return requestRender();
-    return requestRender();
-  }
-
   function requestOutputAction(action, videoId) {
     if (!['share', 'save'].includes(action) || !safeVideoId(videoId)) return null;
     const actionName = action === 'share' ? 'share.whatsapp' : 'export.save';
@@ -1452,7 +1444,6 @@
     if (event.type === 'vitrine:result-action') {
       if (action === 'share') return requestOutputAction('share', detail.videoId);
       if (action === 'save') return requestOutputAction('save', detail.videoId);
-      if (action === 'render-retry') return requestRenderRetry();
       if (action === 'restart') {
         return startNewCreation();
       }
@@ -1798,7 +1789,6 @@
     requestCapture,
     requestCaptureRetry: nativeCaptureRetry,
     requestRender,
-    requestRenderRetry,
     invalidateCapture,
     evaluateFormVisibility: answers => evaluateNativeFormVisibility(answers),
     getFormVisibilityAudit: () => lastFormVisibilityAudit ? { ...lastFormVisibilityAudit } : null,

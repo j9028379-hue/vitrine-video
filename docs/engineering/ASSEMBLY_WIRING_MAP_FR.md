@@ -1007,3 +1007,134 @@ audit complet en trois temps, documenté dans
   la règle Roboto (à trancher) ; FPS téléphone non mesurés ; artefacts
   GitHub illisibles depuis le sandbox. **Aucune compilation lancée** :
   la suite attend la méthode et le « go » du fondateur.
+
+## 29. Deuxième passe d’audit 25/12 : trajet complet de chaque vidéo, 222 contrôles paquets, résidus supprimés — aucune compilation
+
+À la demande du fondateur : revérification encore plus détaillée, sans
+compilation. Chaque vidéo reçue de la caméra a été retracée de bout en
+bout, le code a été relu contre la cartographie reverse, les écrans et
+boutons annulés encore présents ont été effacés, et les erreurs passées
+restent inscrites ci-dessous pour ne plus jamais se reproduire.
+
+- **Trajet caméra → montage → écran final (relu en entier)** :
+  `CameraXSceneRecorder` écrit `<sceneId>_take_<millis>.mp4` dans le
+  dossier de la session (arrêt auto à la durée cible plus marge
+  d’amorçage, garde-fou temps dépassé) → `onRecordingFinished` →
+  `SessionLifecycleManager.onSceneRecordingCompleted` (empreinte déjà
+  consommée refusée) → écran de vérification natif → validation par
+  `SceneCaptureValidator` (fichier réel, piste vidéo, durée ≥ requise
+  moins 150 ms de tolérance sauf queue gelée autorisée, géométrie
+  portrait 480/720 px et ratio 0,52–0,68) → `acceptScene` persiste
+  prise, durée, SHA-256 et identifiant
+  `capture-<création>-<scène>-<sha16>` dans le checkpoint →
+  `buildVerifiedRenderInputs` revérifie session, prises validées et
+  empreintes non consommées → rendu Media3/OpenGL →
+  `onRenderSucceededAndVerified` (fichier final existant et publié,
+  nouvelle identité de création) → vidéo servie en HTTPS local avec
+  plages 206 → `showFinalResult` acquitté avec réessais (§28) → écran
+  résultat avec la même `<video>` ; le bouton **agrandir** bascule
+  `.is-full` (CSS, aucune recharge) et émet
+  `vitrine:result-fullscreen` → `setVideoFullscreen` natif masque les
+  barres système. Même mécanisme côté vérification
+  (`vitrine:review-fullscreen`).
+- **Clic « Passer au montage »** : validation scène 4 → appel forcé
+  `requestRender(true)` (ignore un ancien rendu restauré) + garde-fou
+  natif 1,5 s qui lance le montage directement depuis la session
+  validée si la page cachée n’a rien démarré (§27) + acquittements
+  (§28). **Nouvelle sortie silencieuse trouvée et fermée ce lot** :
+  `acceptScene` lève quand le validateur refuse la prise ; le clic
+  attrapait l’exception nulle part et le lecteur était relâché avant
+  l’appel (plantage ou écran figé sans explication). Correctif :
+  lecteur relâché seulement après acceptation réussie ; sur refus,
+  message clair FR/EN selon le code (`CAPTURE_DURATION_TOO_SHORT`,
+  `INVALID_CAPTURE_GEOMETRY`, défaut) et retour possible à « Refaire »
+  pour la scène en cours. Même protection aux deux arrivées
+  `onRecordingFinished` (fichier supprimé, retour au guide de la
+  scène, aucun plantage). Le validateur lève avant toute mutation
+  d’état, donc la prise en attente reste intacte après un refus.
+- **Pourcentage exact** : progression poussée en continu par l’hôte ;
+  le pont refuse toute valeur inférieure à la précédente et tout
+  100 % pendant le rendu ; l’écran de montage affiche la vraie
+  progression puis l’écran résultat reçoit 100 % avec la vidéo — plus
+  aucun « — % » figé.
+- **Musique et montage, débits séparés par gabarit** (confirmés dans
+  le code) : montage par `targetTemplateId` uniquement (slot 1 natif,
+  plans donneurs dans l’ordre du registre, au moins 12 empreintes
+  distinctes exigées, commit atomique après rendu vérifié : SHA final
+  + 4 prises) ; musique par gabarit/paquet/durée via
+  `MusicCatalogueRegistry.eligiblePool` puis `reserveMusic` — pool
+  vide = blocage explicite interne, jamais une piste inventée.
+- **Paquets des 11 gabarits** : script de contrôle rejouant les
+  règles du chargeur réel (chemins par défaut et replis par gabarit :
+  contrat/`montage/partition.json`, formulaire, guide, schéma de
+  commande, audio, versions manifeste/catalogue/partition identiques,
+  4 scènes, couleurs hex ou rgb, effets ou étalonnage/raccords selon
+  le gabarit, polices présentes — forme fichier→SHA-256 ou rôle→
+  fichier — et éléments musique/audio). Résultat : **222 contrôles,
+  0 échec**. Le repli polices moteur (DejaVu embarqué) couvre le
+  gabarit dont le paquet ne contient pas de fichier de police
+  (Commerce T2, chemin de police vide côté chargeur). Le chargeur
+  réel a en outre été exercé sur émulateur GitHub (job appareils,
+  Essai 7e vert).
+- **Crédits / Pass / bouton de fin** : réservation par vidéo au
+  premier enregistrement ou partage, débit unique seulement à la
+  sortie confirmée (`finishOperation` idempotent), jamais au montage
+  ni à l’échec. Le bouton test « Fin d’abonnement » n’apparaît que
+  si un Pass est actif hors écran résultat et sur les builds de test
+  (`syncTestPassEnd` → `expireTestPass`) — conservé jusqu’au serveur
+  réel, comme demandé. **Lot de test** : aucun bouton visible ;
+  `syncTestLot` supprime même tout ancien élément, et les scènes du
+  testeur sont conservées automatiquement après la scène 4.
+- **Résidus annulés supprimés ce lot** : l’ancienne action interne
+  de réessai du montage (`requestRenderRetry`, action
+  `render-retry`, export public du pont) et ses trois sélecteurs CSS
+  morts `#render-retry` (palettes, style global, résultat) ont été
+  retirés de la source validée, de la copie produit (4 fichiers
+  resynchronisés) et du simulateur (3 blocs réécrits et vérifiés par
+  décodage). Le champ natif `rndRetryBtn` devient `rndQuitBtn` (il
+  affiche « Quitter » depuis §28). Les deux tests JS qui appelaient
+  encore l’ancienne API utilisent maintenant `requestRender(true)`
+  (la demande forcée déjà utilisée par le natif). Recherche finale :
+  aucun `requestRenderRetry`, `render-retry` ou `rndRetryBtn` dans la
+  source, le produit, le Kotlin ni les tests. Les archives
+  historiques et la copie de référence (non livrées dans l’APK) sont
+  inchangées : ce sont des archives, pas du code produit. Restent
+  légitimes et inchangés, car hors montage : « Réessayer » de la
+  reconnexion hors-ligne, de l’activation de paiement non confirmée,
+  de la lecture audio, du support indisponible, de la reprise
+  d’écran et de la permission caméra.
+- **Lisibilité native** : les phrases natives encore sous 16sp sont
+  relevées à 16sp (note de validation déjà corrigée, étape du montage,
+  détails de l’encadré d’erreur interne, résumé de vérification,
+  carte de confirmation de suppression). Les micro-libellés
+  (badges, chronomètres, ratio « 9:16 ») et les boutons en pastilles
+  fixes restent comme validés sur téléphone, même logique que les
+  micro-libellés exemptés au §25 côté Web.
+- **Erreurs passées — inscrites pour ne pas les refaire** : motif de
+  commit qui annule le run visé (jamais de `[skip ci]` ni d’étiquette
+  de version dans un commit de déclenchement) ; test d’émulateur au
+  sélecteur périmé (Essai 7 : resynchroniser les sélecteurs dans le
+  même lot que le visuel) ; rapports GitHub illisibles `EOF` (Essai
+  7b : annotations du workflow) ; renderer WebView tué (Essai 7c :
+  `onRenderProcessGone` + recréation) ; erreurs de compilation Kotlin
+  du correctif lui-même (Essai 7d : relecture des diffs, la première
+  compilation GitHub reste la preuve) ; regex de test fragile au nom
+  d’une fonction (§28 : relire les regex avant tout renommage) ;
+  confirmation « au point » sans preuve exacte interdite — chaque
+  affirmation cite fichier, test ou mesure. Artefact de harnais prouvé
+  : l’injection statique du pont dans la simulation ne s’exécute pas
+  sur la page présentation ; les simulations utilisent l’injection
+  dynamique, un clic sans effet dans le harnais n’est pas un défaut
+  produit.
+- **Preuves de ce lot** : simulation complète rejouée après retraits
+  (langue → accueil → secteurs → présentation → formats → Écoute bien,
+  audios réels, zéro erreur console) ; vérification officielle relancée
+  et **PASS** (tous les tests JS, `npm test`, synchronisation
+  maquette/produit, empreintes des paquets et catalogue musique ;
+  APK estimée 101 638 727 o < 110 000 000 ; seuls points ouverts :
+  SIGNING et INTERNET, assumés). **Aucune compilation lancée.**
+- **Restant avant le « go »** (inchangé) : trancher Poppins natif vs
+  Roboto partout ; compilation Kotlin non vérifiable dans cet
+  environnement ; FPS téléphone non mesurés. Au « go », chrono annoncé
+  en deux chiffres avant lancement : run réussi ≈ 12 min, relance
+  ≈ 10–12 min.

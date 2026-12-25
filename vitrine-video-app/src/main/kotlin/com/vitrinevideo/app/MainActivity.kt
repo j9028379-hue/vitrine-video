@@ -185,7 +185,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rndPercentText: TextView
     private lateinit var rndErrorBox: LinearLayout
     private lateinit var rndErrorDetails: TextView
-    private lateinit var rndRetryBtn: Button
+    private lateinit var rndQuitBtn: Button
 
     private lateinit var cameraRecorder: CameraXSceneRecorder
     private lateinit var recordingCountdown: RecordingCountdown
@@ -839,7 +839,7 @@ class MainActivity : AppCompatActivity() {
         }
         summaryRow.addView(summaryIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
         revSummaryText = TextView(this).apply {
-            textSize = 14f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#172153"))
             gravity = Gravity.CENTER_VERTICAL
@@ -1010,7 +1010,7 @@ class MainActivity : AppCompatActivity() {
         // Kept as an accessible, transient error/status surface. It is hidden in
         // the approved state and becomes visible only when real playback fails.
         revValidationNote = TextView(this).apply {
-            textSize = 13f
+            textSize = 16f
             setTextColor(Color.parseColor("#8A2911"))
             gravity = Gravity.CENTER
             setPadding(dp(6), dp(8), dp(6), dp(4))
@@ -1082,7 +1082,7 @@ class MainActivity : AppCompatActivity() {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         rndStageText = TextView(this).apply {
-            textSize = 15f
+            textSize = 16f
             setTextColor(Color.parseColor("#3A4571"))
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, dp(18))
@@ -1095,10 +1095,10 @@ class MainActivity : AppCompatActivity() {
             visibility = View.GONE
         }
         rndErrorDetails = TextView(this).apply {
-            textSize = 14f
+            textSize = 16f
             setTextColor(Color.parseColor("#8A1214"))
         }
-        rndRetryBtn = Button(this).apply {
+        rndQuitBtn = Button(this).apply {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
@@ -1107,7 +1107,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { onRenderErrorQuitClick() }
         }
         rndErrorBox.addView(rndErrorDetails)
-        rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
+        rndErrorBox.addView(rndQuitBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
 
         val ringFrame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(224), dp(224)).apply {
@@ -1584,7 +1584,17 @@ class MainActivity : AppCompatActivity() {
 
             override fun onRecordingFinished(take: CapturedSceneTake) {
                 isRecordingNow = false
-                sessionManager.onSceneRecordingCompleted(take)
+                try {
+                    sessionManager.onSceneRecordingCompleted(take)
+                } catch (failure: Throwable) {
+                    // Prise refusée par la session (ordre, empreinte déjà consommée…) :
+                    // on supprime le fichier et on revient au guide — jamais de plantage.
+                    android.util.Log.e("VitrineCapture", "Recorded take refused by session", failure)
+                    runCatching { File(take.filePath).delete() }
+                    cancelHostCapture()
+                    returnToSceneGuide(take.sceneIndex)
+                    return
+                }
                 completeHostCapture(take)
                 cameraRecorder.unbind()
                 openSceneReview(take.sceneIndex)
@@ -1672,7 +1682,15 @@ class MainActivity : AppCompatActivity() {
                         File(take.filePath).delete()
                         return
                     }
-                    sessionManager.onSceneRecordingCompleted(take)
+                    try {
+                        sessionManager.onSceneRecordingCompleted(take)
+                    } catch (failure: Throwable) {
+                        android.util.Log.e("VitrineCapture", "Recorded take refused by session", failure)
+                        runCatching { File(take.filePath).delete() }
+                        cancelHostCapture()
+                        returnToSceneGuide(take.sceneIndex)
+                        return
+                    }
                     completeHostCapture(take)
                     cameraRecorder.unbind()
                     openSceneReview(take.sceneIndex)
@@ -2003,7 +2021,7 @@ class MainActivity : AppCompatActivity() {
         })
         card.addView(TextView(this).apply {
             text = if (fr()) "Les scènes déjà filmées seront supprimées." else "The scenes already filmed will be deleted."
-            textSize = 15f
+            textSize = 16f
             setTextColor(Color.parseColor("#42597C"))
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(20))
@@ -2059,8 +2077,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun onAcceptCurrentScene() {
         guideAudioPlayer.stopAndReset()
+        val acceptedTake = try {
+            sessionManager.acceptScene(activeSceneIndex)
+        } catch (failure: Throwable) {
+            // La prise ne passe pas le contrôle (durée, orientation, fichier) : on
+            // reste sur la vérification, lecteur intact, message clair — jamais
+            // de plantage ni de vidéo figée sans explication.
+            android.util.Log.e("VitrineCapture", "Scene accept refused", failure)
+            val code = (failure as? RealSessionViolationException)?.code
+            revValidationNote.text = if (fr()) {
+                when (code) {
+                    "CAPTURE_DURATION_TOO_SHORT" -> "Cette prise est trop courte. Refais cette scène en la tenant jusqu’au bout du compte à rebours."
+                    "INVALID_CAPTURE_GEOMETRY" -> "Cette prise ne peut pas être gardée. Refais cette scène en tenant ton téléphone droit, à la verticale."
+                    else -> "Cette prise ne peut pas être gardée. Refais cette scène."
+                }
+            } else {
+                when (code) {
+                    "CAPTURE_DURATION_TOO_SHORT" -> "This take is too short. Film this scene again, holding it until the countdown ends."
+                    "INVALID_CAPTURE_GEOMETRY" -> "This take cannot be kept. Film this scene again, holding your phone upright."
+                    else -> "This take cannot be kept. Film this scene again."
+                }
+            }
+            revValidationNote.visibility = View.VISIBLE
+            return
+        }
         mediaPlayer.release()
-        val acceptedTake = sessionManager.acceptScene(activeSceneIndex)
         recordLocalEvent(
             "scene.accepted",
             attributes = creationDetails() + ("scene" to (activeSceneIndex + 1).toString()),
@@ -2140,7 +2181,7 @@ class MainActivity : AppCompatActivity() {
         rndProgressRing.setProgress(-1)
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
-        rndRetryBtn.text = if (fr()) "Quitter" else "Leave"
+        rndQuitBtn.text = if (fr()) "Quitter" else "Leave"
 
         ioExec.execute {
             try {

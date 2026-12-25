@@ -45,7 +45,7 @@ assert.equal(retryDom.window.vitrineParcours.receiveRender({
   renderStatus: 'error',
   errorMessage: 'blocked',
 }), true);
-assert.ok(retryDom.window.vitrineParcours.requestRenderRetry());
+assert.ok(retryDom.window.vitrineParcours.requestRender(true));
 retryDom.window.close();
 
 const suiteHtml = fs.readFileSync(path.join(root, 'suite/index.html'), 'utf8')
@@ -64,4 +64,4 @@ assert.equal(loadingDom.window.vitrineParcours.receiveRender({
 assert.equal(loadingDom.window.document.querySelector('.ring-value').textContent, '42 %');
 loadingDom.window.close();
 
-console.log('PASS V17 remediation contract: s-loading progress, correlated retry, four-scene render input');
+console.log('PASS V17 remediation contract: s-loading progress, forced new render request, four-scene render input');

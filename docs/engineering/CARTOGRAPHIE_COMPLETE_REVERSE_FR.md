@@ -348,3 +348,29 @@ mesurés séparément (§9, captures `apercus/*verrouillee*` et
       (run réussi ≈ 12 min ; coût d’une relance ≈ 10–12 min).
 - [ ] Après compilation : installation téléphone par le fondateur =
       seule preuve finale (montage complet, fluidité réelle, caméra).
+
+## 14. Deuxième passe (25/12) : trajet vidéo complet revérifié, résidus retirés
+
+Relecture encore plus détaillée demandée par le fondateur, toujours
+sans compilation (détail : historique §29) :
+
+- Trajet complet d’une vidéo retracé : caméra → fichier de session →
+  contrôle de prise (réelle, durée, géométrie) → checkpoint (SHA-256,
+  durée, identifiant par prise) → entrées vérifiées → montage →
+  fichier publié → HTTPS local 206 → écran final → agrandir → sorties
+  et crédits. Le clic « Passer au montage » ne peut plus mourir en
+  silence : demande forcée, garde-fou 1,5 s, acquittements, et refus
+  de validation rattrapé avec message clair (lecteur intact).
+- **222 contrôles sur les 11 paquets** (règles du chargeur : contrats,
+  formulaires, guides, schémas, audio, versions, 4 scènes, couleurs,
+  effets/étalonnage, polices, musique) : 0 échec.
+- Ancienne action interne de réessai du montage et ses sélecteurs CSS
+  morts : **supprimés** de la source, du produit et du simulateur ;
+  champ natif renommé pour son libellé « Quitter ». Aucun bouton de
+  réessai montage ne subsiste, visible ou interne, dans le livré.
+- Crédits, bouton test de fin d’abonnement et lot de test revérifiés :
+  débit uniquement à la sortie confirmée ; aucun bouton de lot visible.
+- Simulation complète rejouée après retraits : verte, zéro erreur
+  console. Vérification officielle : PASS (voir §13). Aucune
+  compilation lancée ; le prochain pas reste le « go » du fondateur
+  avec le chrono annoncé (§13).

@@ -58,7 +58,7 @@ def main() -> None:
         "web_shell": source(
             "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
             "WebView/native contract",
-            ["evaluateNativeFormVisibility", "validateNativeFormAnswers", "requestRender", "requestRenderRetry", "receiveRender", "restoreSessionUi"],
+            ["evaluateNativeFormVisibility", "validateNativeFormAnswers", "requestRender", "receiveRender", "restoreSessionUi"],
             "Keeps the existing V1.7 routes and controls, evaluates visible form questions, correlates render/capture callbacks, and restores pending UI state.",
         ),
         "activity": source(

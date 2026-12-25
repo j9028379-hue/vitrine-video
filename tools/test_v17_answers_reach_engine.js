@@ -71,8 +71,8 @@ const dump = w => Object.fromEntries(Object.keys(w.sessionStorage).map(key => [k
     assert.strictEqual(saved, typed, `${format}: réponses intactes au montage`);
     assert.ok(w.__went.some(url => /chargement/.test(url)), `${format}: écran de montage validé`);
 
-    // Échec signalé par Android : « Réessayer » crée une vraie nouvelle demande.
-    const before = requests.length; w.vitrineParcours.requestRenderRetry(true);
+    // Demande forcée par l'hôte : vraie nouvelle demande de montage.
+    const before = requests.length; w.vitrineParcours.requestRender(true);
     assert.strictEqual(requests.length, before + 1, `${format}: nouvelle demande de montage`);
 
     // Réponses déjà perdues par une ancienne version : retour au formulaire, jamais un montage vide.

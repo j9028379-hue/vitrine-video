@@ -26,7 +26,7 @@ h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0
 .page .card:focus-within,.vv-card:focus-within {outline:2px solid #042459;outline-offset:2px}
 /* Action principale, puis actions d'écoute et choix secondaires. */
 .btn:not(.ghost),.vv-next,.guide-intro-continue,.start,.guide-readable-start,.review .next,
-.hero-new+.actions .next,.action.whatsapp,.action.save,#render-retry,form[action="vue.html"] button,
+.hero-new+.actions .next,.action.whatsapp,.action.save,form[action="vue.html"] button,
 .pass .choose,.card.pro .choose {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
 .btn:not(.ghost) span,.vv-next span,.guide-intro-continue span,.guide-readable-start span,.review .next span,
 .action.whatsapp span,.action.save span {color:inherit!important}
