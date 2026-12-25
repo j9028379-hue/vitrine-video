@@ -1221,3 +1221,20 @@ plus d'ici là. Le garde `hasValidatedNetwork()` + `finishOffline` est donc rest
 dans `requestVideoSaveForHost` et `requestVideoShareForHost` (diff vide par rapport à `95b6a23`),
 OUT-1 et les versions de carte (1.3.0 / 1.19.1) sont restaurés. Cela remplace l'interprétation du
 §31 ; le reste de la batterie passe 4 (325 contrôles) demeure valable. Aucune compilation.
+
+---
+
+## §33 — Garde-fou vision anti-erreur branché dans la vérification officielle
+
+Nouveau gate `python3 tools/verify_vision_guardrails.py` ajouté aux `gate_commands` (13 commandes) :
+chaque contrôle correspond à une erreur réelle rapportée au téléphone (registre E-01…E-17 dans
+`GARDE_FOU_VISION_ANTI_ERREUR_FR.md`) — photos livrées, progression dès 0 % monotone, vidéo en
+HTTPS local, aucun bouton réessai/réessai-test, lancement montage forcé + watchdog 1,5 s +
+acquittements, bande haute réelle, fit-lock, anti-sélection, recréation WebView si rendu tué,
+sélecteurs de tests à jour, aucun textSize natif < 16, aucune alerte « trop courte », verrou
+Internet des sorties restauré et gelé (×2, ordre crédit→réseau), déclenchement par
+`ASSEMBLY_REQUEST` seul, hors-parcours non livré, rotation par gabarit + vérification MP4 avant
+commit. Le script imprime aussi la liste NON PROUVÉ SUR TÉLÉPHONE RÉEL (UI-2, UI-3, CAM-1, CAM-2,
+OUT-1, OUT-2, SHOP-1, ADAPT-1) : toute annonce de fin doit la recopier. Règle permanente : nouvelle
+erreur téléphone → entrée registre + contrôle AVANT toute correction déclarée terminée. Aucune
+compilation (attente du « go »).

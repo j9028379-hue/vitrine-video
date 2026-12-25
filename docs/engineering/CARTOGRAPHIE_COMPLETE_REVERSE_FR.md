@@ -431,3 +431,18 @@ Document complet : `docs/engineering/TRACAGE_FLUX_DATA_FLOW_FR.md`.
 - Code restauré à l'identique de `95b6a23` pour les sorties (`finishOffline` + garde
   `hasValidatedNetwork()` dans les deux fonctions) ; carte OUT-1 restaurée. Remplace le §6.5 de
   `TRACAGE_FLUX_DATA_FLOW_FR.md` et le point « sorties » du §16 ci-dessus.
+
+---
+
+## §18 — Registre anti-erreur : les erreurs passées ne peuvent plus revenir en silence
+
+À la demande du fondateur (25/12) : analyse des causes pour lesquelles les erreurs n'étaient
+constatées qu'à son retour téléphone, et verrouillage permanent. Registre complet E-01…E-17
+(photos APK, « — % » figé, vidéo illisible, clic montage sans effet, haut qui traverse, scroll
+parasite, sélection bleue, renderer tué, Kotlin non compilable, sélecteur périmé, petit texte,
+confirmations sans preuve, alertes inventées, verrou Internet passe 4, [skip ci]) :
+`docs/engineering/GARDE_FOU_VISION_ANTI_ERREUR_FR.md`. Les 6 causes système y sont nommées
+(simulation ≠ téléphone, joints Web↔natif sans acquittement, affirmations sans mesure, tests sur
+ancien code, pas de compilation locale, ajouts « au cas où » déconnectés de la vision).
+Application : `tools/verify_vision_guardrails.py` (35 contrôles, dans la vérification officielle),
+déclaration de preuves obligatoire avec liste NON PROUVÉ SUR TÉLÉPHONE RÉEL, checklist pré-go.

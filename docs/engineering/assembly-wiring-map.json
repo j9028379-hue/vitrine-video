@@ -1112,6 +1112,12 @@
     {
       "run": [
         "python3",
+        "tools/verify_vision_guardrails.py"
+      ]
+    },
+    {
+      "run": [
+        "python3",
         "tools/sequence_endings.py",
         "--check"
       ]
