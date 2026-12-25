@@ -4,7 +4,8 @@
    entre les zones, photo entière, bouton orange pleine largeur.
    Les !important de ce bloc contrent uniquement le bloc « cartes » du CSS
    global, et seulement sur cet écran (data-sector="commerce"). */
-.vv-formats[data-sector="commerce"] {background:#F2F6FC}
+/* Fond blanc uniforme : l'image d'en-tête a un fond blanc incrusté. */
+.vv-formats[data-sector="commerce"] {background:#FFFFFF}
 .vv-formats[data-sector="commerce"] .vv-content {padding:0 20px 20px}
 .vv-formats[data-sector="commerce"] .vv-cards {flex:none;align-content:start;gap:30px!important;counter-reset:modele}
 html .vv-formats[data-sector="commerce"] .vv-card {display:block!important;grid-template-columns:none!important;position:relative;counter-increment:modele;border:2px solid #042459!important;border-radius:18px;background:#FFFFFF;min-height:0!important;padding:0!important;overflow:visible!important;box-shadow:0 10px 22px rgba(4,36,89,.16)}
