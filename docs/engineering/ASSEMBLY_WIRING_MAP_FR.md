@@ -1284,3 +1284,19 @@ verte de la passe 3 (`95b6a23`, diff vide) ; simulation non rejouable sur ce pos
 10:06 / 12:30 / 11:41 (≈12 min) ; inconnu nouveau = les 12 rendus du job device (plafond workflow
 30 min, jobs séquentiels 10/30/30/10) ; relance = retour à zéro +10–12 min hors rendus.
 `ASSEMBLY_REQUEST` non touché : l'Essai 8 sera inscrit au « go » explicite. Aucune compilation.
+
+---
+
+## §37 — Parenthèse design fermée par le fondateur : retour exact, rien n'a bougé
+
+Le 25/12, le fondateur a ouvert une parenthèse démo design (copie séparée `design-demo/`),
+puis l'a fermée lui-même : *« annulé… on garde exactement notre mode maquette comme ça et on
+continue là où on était »*. Preuve de non-éloignement : depuis le commit d'audit pré-go
+`88942d3`, seuls les 3 fichiers `design-demo/` ont changé ; le diff sur les assets livrés, le
+Kotlin, le moteur, les outils et le workflow est **vide**. Le dossier démo reste dans le dépôt
+comme copie inerte (non livré — la synchronisation le prouve) ; serveur démo arrêté.
+Revérification complète après fermeture : garde-fous vision **41/41**, vérification officielle
+**PASS** (13 gates, APK estimée 101 638 727 o, blockers assumés SIGNING + INTERNET).
+Chrono rappelé au fondateur : runs réussis mesurés 10:06 / 12:30 / 11:41 (≈12 min) ; les 12
+rendus du job device sont l'inconnu borné par le plafond workflow de 30 min ; relance = retour
+à zéro +10–12 min hors rendus. `ASSEMBLY_REQUEST` toujours intact : Essai 8 au « go » explicite.
