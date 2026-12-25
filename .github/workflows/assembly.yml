@@ -124,6 +124,15 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: bash tools/run_assembly_device_tests.sh delivery device-report
+      - name: Surface device failure details as annotations
+        if: failure()
+        run: |
+          for f in device-report/failure.txt device-report/result.txt; do
+            if [ -f "$f" ]; then
+              echo "::error title=$f::$(head -c 2800 "$f" | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
+            fi
+          done
+          true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

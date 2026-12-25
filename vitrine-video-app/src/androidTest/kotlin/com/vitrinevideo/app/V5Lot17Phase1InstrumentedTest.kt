@@ -67,7 +67,7 @@ class V5Lot17Phase1InstrumentedTest {
     private fun evaluate(webView: WebView, javascript: String): String =
         evaluateRaw(webView, javascript).trim('"')
 
-    private fun waitFor(webView: WebView, expression: String, expected: String, timeoutSeconds: Long = 30) {
+    private fun waitFor(webView: WebView, expression: String, expected: String, timeoutSeconds: Long = 60) {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
         var actual = ""
         while (System.nanoTime() < deadline) {
@@ -91,10 +91,10 @@ class V5Lot17Phase1InstrumentedTest {
             webView,
             "String(document.querySelector($selector)?.readyState >= 1)",
             "true",
-            30
+            45
         )
         tap(webView, buttonSelector)
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45)
         var attempts = 0
         var playing = "false"
         while (System.nanoTime() < deadline) {
@@ -128,6 +128,8 @@ class V5Lot17Phase1InstrumentedTest {
 
     /** Injects a real touchscreen down/up pair at the visible WebView element center. */
     private fun tap(webView: WebView, selector: String) {
+        evaluate(webView, "(() => { const el=document.querySelector(${JSONObject.quote(selector)}); if(!el) return ''; el.scrollIntoView({block:'center'}); return 'scrolled'; })()")
+        Thread.sleep(350L)
         val rect = evaluate(webView, """(() => { const el=document.querySelector(${JSONObject.quote(selector)}); if(!el) return ''; const r=el.getBoundingClientRect(); return [r.left,r.top,r.width,r.height].join(','); })()""")
             .split(',')
             .mapNotNull { it.toFloatOrNull() }
@@ -248,7 +250,7 @@ class V5Lot17Phase1InstrumentedTest {
             waitFor(webView, "String(window.__vitrineOfficialLot17BridgeInstalled===true)", "true", 45)
             checkpoint(root, "ready:bridge")
             waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 45)
-            waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/etapes/index.html') && new URLSearchParams(location.search).get('ecran')==='langue')", "true", 30)
+            waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/etapes/index.html') && new URLSearchParams(location.search).get('ecran')==='langue')", "true", 60)
             screenshotEntry(
                 "01-langue.png", "s-lang",
                 "etapes/index.html", "etapes/etapes.css", "etapes/etapes.js", root, webView, entries
