@@ -61,3 +61,15 @@
 .listen-playbar-track{flex:1;height:8px;border-radius:99px;background:#F3E2D3;overflow:hidden}
 #listen-playbar-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FF7A26,#F95C0F);transition:width .25s linear}
 .listen-playbar-time{font:700 13px Roboto,Arial,sans-serif;color:#16399B;min-width:76px;text-align:right}
+
+/* Écoute bien : Roboto + grosse police partout (25/12, retour fondateur).
+   Les anciennes règles de cet écran forçaient encore « Segoe UI »/Arial sur les
+   boutons : on impose la police globale de l'application, titres Bold 800,
+   textes Regular, boutons Bold, sans toucher aux couleurs ni à la mise en page. */
+.hero-new,.hero-new .hero-eyebrow,.hero-new h2,.hero-new #hero-description{font-family:'Roboto',Arial,sans-serif}
+.hero-new .hero-eyebrow{font-weight:700}
+.hero-new h2{font-weight:800}
+.hero-new #hero-description{font-weight:400}
+.hero-new+.actions .listen,.hero-new+.actions .next{font-family:'Roboto',Arial,sans-serif;font-weight:800}
+.hero-new+.actions .listen{font-size:20px}
+.hero-new+.actions .next{font-size:20px;min-height:58px}

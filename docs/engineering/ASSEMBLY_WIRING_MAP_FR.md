@@ -609,3 +609,27 @@ Rappel strict (§16) : l'injection « Refaire un montage (test) » /
 nettoyer d'éventuels restes. Aucun bouton de réessai n'existe sur les écrans du
 commerçant ; le seul bouton conservé est « Fin d'abonnement (test) », demandé
 explicitement par le fondateur pour tester vite (< serveur).
+
+## 19. Langage commerçant du moteur — correction du 25/12/2026 (aucun « réessai », aucun échec)
+
+Correction explicite du fondateur sur ma formulation précédente (« réessayer la même
+création redonne la même sélection ») : **chez nous, il n'y a pas de création à
+réessayer.** La logique exacte, telle qu'elle doit être décrite et vécue :
+
+- Tu prends un parcours, tu le termines → **ta vidéo est réussie et enregistrée**.
+  Elle ne revient plus te déranger.
+- Tu prends un **autre** parcours → l'algorithme enchaîne avec le **débit propre du
+  gabarit choisi** (§18 du 25/12 : compteur de montage et compteur de musique par
+  gabarit, indépendants).
+- Le temps de rendu dépend du téléphone : c'est lui qui donne le rendu final,
+  toujours terminé, toujours enregistré.
+- **Aucun échec n'est présenté au commerçant**, aucun bouton « réessaie » n'existe
+  sur ses écrans (le seul bouton de reprise est « Recommencer une nouvelle
+  publicité », une nouvelle création, pas une réparation).
+
+Les mots « échec technique → réessai automatique d'un palier plus léger » du §14
+décrivent une **protection interne invisible du moteur** (qualité adaptée si le
+téléphone étouffe, intégrité de la sélection si le processus est coupé) : elle ne
+produit jamais d'écran, de message ni de bouton pour le commerçant, et ne doit plus
+être présentée comme un « réessai ». Le vocabulaire officiel de la cartographie est
+celui ci-dessus : *parcours terminé → vidéo enregistrée → parcours suivant*.
