@@ -1,0 +1,161 @@
+/* ============================================================
+   DÉMO design premium sombre — copie séparée, hors produit.
+   Thème centralisé : TOUTES les couleurs et formes vivent ici,
+   en variables. La maquette officielle n'est pas touchée.
+   Police inchangée : Roboto (même pile que la maquette).
+   ============================================================ */
+:root {
+  --vv-bg: #0A1230;
+  --vv-surface: #14214A;
+  --vv-border: #34406E;
+  --vv-text: #FFFFFF;
+  --vv-text-2: #C8CFEA;
+  --vv-action: #C94608;
+  --vv-accent: #FF8A3D;
+  --vv-help: #25D366;
+  --vv-help-text: #062B14;
+  --vv-card-radius: 26px;
+  --vv-card-border: 1px solid rgba(255, 190, 120, .35);
+  --vv-card-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+  --vv-grad: linear-gradient(to top, rgba(7, 15, 40, .95) 0%, rgba(7, 15, 40, .7) 40%, rgba(7, 15, 40, 0) 75%);
+  --vv-margin: 20px;
+  --vv-gap: 14px;
+  --vv-card-h: 190px;
+  --vv-desc-size: 13px;
+  --vv-font: 'Roboto', Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--vv-font);
+  background: #05091F;
+  color: var(--vv-text);
+  -webkit-tap-highlight-color: transparent;
+}
+body * { font-family: var(--vv-font); }
+
+/* ---------- Barre de démo (hors écran téléphone) ---------- */
+.demo-bar {
+  max-width: 1100px; margin: 0 auto; padding: 22px var(--vv-margin) 6px;
+}
+.demo-bar h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.demo-bar p { color: var(--vv-text-2); font-size: 15px; line-height: 1.5; margin: 0 0 14px; max-width: 760px; }
+.demo-bar .tag {
+  display: inline-block; background: var(--vv-surface); border: 1px solid var(--vv-border);
+  color: var(--vv-accent); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.variant-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.variant-row span { color: var(--vv-text-2); font-size: 14px; font-weight: 700; }
+.variant-btn {
+  min-height: 44px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  background: var(--vv-surface); color: var(--vv-text); border: 1px solid var(--vv-border);
+  font-size: 15px; font-weight: 700;
+}
+.variant-btn[aria-pressed="true"] { background: var(--vv-action); border-color: var(--vv-action); color: #fff; }
+.demo-frames {
+  max-width: 1100px; margin: 0 auto; padding: 18px var(--vv-margin) 8px;
+  display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start;
+}
+.frame-label { font-size: 14px; font-weight: 700; color: var(--vv-accent); margin: 0 0 10px; }
+
+/* ---------- Écran téléphone (le style à valider) ---------- */
+.vv-screen {
+  width: min(430px, 100%);
+  background: var(--vv-bg);
+  border-radius: 34px;
+  border: 1px solid var(--vv-border);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .55);
+  padding: 18px var(--vv-margin) 26px;
+  overflow: hidden;
+}
+.vv-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 64px; }
+.vv-brand { font-size: 16px; font-weight: 700; color: var(--vv-text); padding-top: 10px; }
+.vv-brand small { display: block; color: var(--vv-text-2); font-size: 12px; font-weight: 400; margin-top: 2px; }
+.vv-help-btn {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 16px;
+  background: var(--vv-help); color: var(--vv-help-text); border: 0; border-radius: 999px;
+  font-size: 15px; font-weight: 700; cursor: pointer; flex: none;
+}
+.vv-help-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.vv-help-btn:active { transform: scale(.97); }
+.vv-title { font-size: 27px; font-weight: 700; line-height: 1.22; margin: 10px 0 8px; color: var(--vv-text); }
+.vv-title .hl { color: var(--vv-accent); }
+.vv-lead { font-size: 16px; line-height: 1.45; color: var(--vv-text-2); margin: 0 0 18px; }
+.vv-stack { display: grid; gap: var(--vv-gap); }
+
+/* ---------- Cartes photo immersives ---------- */
+.vv-photo-card {
+  position: relative; width: 100%; height: var(--vv-card-h); padding: 0;
+  border: var(--vv-card-border); border-radius: var(--vv-card-radius);
+  box-shadow: var(--vv-card-shadow); overflow: hidden; cursor: pointer;
+  background: var(--vv-surface); text-align: left;
+  transition: transform .12s ease;
+}
+.vv-photo-card:active { transform: scale(.97); }
+.vv-photo-card img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.vv-photo-card .vv-grad {
+  position: absolute; inset: 0; background: var(--vv-grad);
+}
+.vv-card-text { position: absolute; left: 18px; right: 78px; bottom: 15px; }
+.vv-card-title { display: block; font-size: 20px; font-weight: 700; color: var(--vv-text); line-height: 1.15; }
+.vv-card-desc {
+  display: block; font-size: var(--vv-desc-size); color: var(--vv-text-2); line-height: 1.35; margin-top: 4px;
+}
+.vv-card-arrow {
+  position: absolute; right: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--vv-action); display: grid; place-items: center;
+}
+.vv-card-arrow svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Variantes demandées en démo (comparaison, pas encore de règle) */
+.vv-screen[data-variant="b"] { --vv-card-h: 215px; --vv-desc-size: 14px; }
+.vv-screen[data-variant="b"] .vv-grad {
+  background: linear-gradient(to top, rgba(7, 15, 40, .98) 0%, rgba(7, 15, 40, .78) 45%, rgba(7, 15, 40, 0) 78%);
+}
+.vv-screen[data-variant="c"] .vv-card-text { right: 18px; text-align: center; }
+.vv-screen[data-variant="c"] .vv-card-arrow { right: 50%; transform: translateX(50%); bottom: 64px; opacity: .92; }
+
+/* ---------- Autres écrans : mêmes couleurs, coins, boutons ---------- */
+.vv-field-label { display: block; font-size: 15px; font-weight: 700; color: var(--vv-text-2); margin: 0 0 7px; }
+.vv-input {
+  width: 100%; min-height: 52px; border-radius: 16px; padding: 12px 16px; margin-bottom: 16px;
+  background: var(--vv-surface); border: 1px solid var(--vv-border); color: var(--vv-text);
+  font-size: 17px; outline: none;
+}
+.vv-input:focus { border-color: var(--vv-accent); }
+.vv-input::placeholder { color: #7E8AC0; }
+.vv-btn-primary {
+  width: 100%; min-height: 54px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--vv-action); color: #fff; font-size: 18px; font-weight: 700;
+}
+.vv-btn-primary:active { transform: scale(.97); }
+.vv-btn-ghost {
+  width: 100%; min-height: 52px; border-radius: 999px; cursor: pointer;
+  background: var(--vv-surface); border: 1px solid var(--vv-border); color: var(--vv-text);
+  font-size: 17px; font-weight: 700;
+}
+.vv-btn-ghost:active { transform: scale(.97); }
+.vv-btn-row { display: grid; gap: 12px; margin-top: 16px; }
+.vv-video-frame {
+  border-radius: var(--vv-card-radius); border: var(--vv-card-border);
+  box-shadow: var(--vv-card-shadow); overflow: hidden; background: #000;
+}
+.vv-video-frame video { display: block; width: 100%; height: 240px; object-fit: cover; }
+
+/* ---------- Toast démo + notes ---------- */
+.vv-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0;
+  background: var(--vv-surface); border: 1px solid var(--vv-border); color: var(--vv-text);
+  border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 700;
+  transition: all .18s ease; pointer-events: none; max-width: 92vw; text-align: center; z-index: 50;
+}
+.vv-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.demo-notes {
+  max-width: 1100px; margin: 0 auto; padding: 14px var(--vv-margin) 40px;
+  color: var(--vv-text-2); font-size: 14px; line-height: 1.6;
+}
+.demo-notes strong { color: var(--vv-text); }

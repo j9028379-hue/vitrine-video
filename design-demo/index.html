@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Démo design premium sombre — copie séparée, maquette officielle intacte</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body data-variant="a">
+
+<header class="demo-bar">
+  <span class="tag">DÉMO — copie séparée · la maquette officielle n'est pas touchée</span>
+  <h1>Nouveau style visuel : premium sombre, cartes immersives</h1>
+  <p>Couche de peinture uniquement : mêmes textes, même police (Roboto), mêmes écrans, même ordre,
+     même navigation. Aucun câblage réel ici — les cartes répondent juste pour montrer le toucher.
+     Choisis une variante, parcours, puis dis-moi : <strong>oui</strong> (j'applique à la maquette
+     officielle, écran par écran) ou <strong>non</strong> (on continue comme avant).</p>
+  <div class="variant-row" role="group" aria-label="Variantes de design">
+    <span>Variantes des cartes :</span>
+    <button type="button" class="variant-btn" data-set-variant="a" aria-pressed="true">A · Référence (capture)</button>
+    <button type="button" class="variant-btn" data-set-variant="b" aria-pressed="false">B · Plus immersif</button>
+    <button type="button" class="variant-btn" data-set-variant="c" aria-pressed="false">C · Texte centré</button>
+  </div>
+</header>
+
+<main class="demo-frames">
+
+  <!-- ============ ÉCRAN SECTEURS (le premier à valider) ============ -->
+  <section aria-label="Écran des secteurs">
+    <p class="frame-label">1 · Écran des secteurs — à valider en premier</p>
+    <div class="vv-screen" id="screen-sectors" data-variant="a">
+      <div class="vv-topbar">
+        <div class="vv-brand">Vitrine Vidéo<small>Ton commerce</small></div>
+        <button type="button" class="vv-help-btn" id="demo-help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.352-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262 1.413 2.006 1.413.074-.124.272-.198.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Aide
+        </button>
+      </div>
+      <h2 class="vv-title">Fais une vidéo et attire <span class="hl">plus de clients&nbsp;!</span></h2>
+      <p class="vv-lead">Choisis ton secteur. On te guide pas à pas pour faire ta vidéo.</p>
+      <div class="vv-stack">
+        <button type="button" class="vv-photo-card" data-sector="Commerce général">
+          <img src="../vitrine-video-app/src/main/assets/mockup/v17/parcours/assets/commerce.webp" alt="">
+          <span class="vv-grad"></span>
+          <span class="vv-card-text">
+            <span class="vv-card-title">Commerce général</span>
+            <span class="vv-card-desc">Vente de produits : sacs, vêtements, appareils…</span>
+          </span>
+          <span class="vv-card-arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+        </button>
+        <button type="button" class="vv-photo-card" data-sector="Coiffure &amp; Beauté">
+          <img src="../vitrine-video-app/src/main/assets/mockup/v17/parcours/assets/coiffure.webp" alt="">
+          <span class="vv-grad"></span>
+          <span class="vv-card-text">
+            <span class="vv-card-title">Coiffure &amp; Beauté</span>
+            <span class="vv-card-desc">Coiffure, tresses, soins de beauté…</span>
+          </span>
+          <span class="vv-card-arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+        </button>
+        <button type="button" class="vv-photo-card" data-sector="Restauration">
+          <img src="../vitrine-video-app/src/main/assets/mockup/v17/parcours/assets/resto.webp" alt="">
+          <span class="vv-grad"></span>
+          <span class="vv-card-text">
+            <span class="vv-card-title">Restauration</span>
+            <span class="vv-card-desc">Restaurant, maquis, plats, menus, boissons…</span>
+          </span>
+          <span class="vv-card-arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APERÇU FORMULAIRE (mêmes couleurs, pas de carte photo forcée) ============ -->
+  <section aria-label="Aperçu formulaire">
+    <p class="frame-label">2 · Aperçu — formulaire (questions)</p>
+    <div class="vv-screen" data-variant="a">
+      <div class="vv-topbar">
+        <div class="vv-brand">Vitrine Vidéo<small>Commerce général</small></div>
+        <button type="button" class="vv-help-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.352-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262 1.413 2.006 1.413.074-.124.272-.198.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Aide
+        </button>
+      </div>
+      <h2 class="vv-title">Tes informations</h2>
+      <p class="vv-lead">C'est ce qui s'écrit sur ta vidéo. (Exemple de style — textes réels à l'intégration.)</p>
+      <label class="vv-field-label" for="demo-nom">Nom de ta boutique</label>
+      <input class="vv-input" id="demo-nom" type="text" placeholder="Ex. : Chez Awa" autocomplete="off">
+      <label class="vv-field-label" for="demo-prix">Prix</label>
+      <input class="vv-input" id="demo-prix" type="text" placeholder="Ex. : 2 500 FCFA" autocomplete="off">
+      <button type="button" class="vv-btn-primary">Continuer</button>
+    </div>
+  </section>
+
+  <!-- ============ APERÇU PRÉVISUALISATION (vidéo sans aucun filtre) ============ -->
+  <section aria-label="Aperçu prévisualisation">
+    <p class="frame-label">3 · Aperçu — prévisualisation (vidéo brute, sans filtre)</p>
+    <div class="vv-screen" data-variant="a">
+      <h2 class="vv-title">Regarde ta prise</h2>
+      <p class="vv-lead">La vidéo garde exactement ses couleurs d'origine — la peinture ne touche que le cadre.</p>
+      <div class="vv-video-frame">
+        <video src="../vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1/S1.mp4" autoplay muted loop playsinline></video>
+      </div>
+      <div class="vv-btn-row">
+        <button type="button" class="vv-btn-ghost">Refaire</button>
+        <button type="button" class="vv-btn-primary">Continuer</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="demo-notes">
+  <strong>Règles respectées dans cette démo :</strong> police Roboto inchangée · textes officiels repris au mot près ·
+  parcours, ordre des écrans et navigation intacts · aucun câblage (les appuis affichent seulement un mot démo) ·
+  aucun filtre sur la caméra ni sur la vidéo · maquette officielle et produit intacts dans le dépôt.<br>
+  <strong>Point à trancher à la validation :</strong> la capture de référence met la description des cartes en 13 px ;
+  notre règle « grosse police partout » demande 16 px et plus. La variante B monte la description à 14 px —
+  dis-moi la taille que tu veux vraiment avant l'intégration.
+</footer>
+
+<div class="vv-toast" id="demo-toast" role="status"></div>
+
+<script>
+  const toast = document.getElementById('demo-toast');
+  let timer = null;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+  document.querySelectorAll('.vv-photo-card').forEach(card => {
+    card.addEventListener('click', () => {
+      showToast('Démo : « ' + card.dataset.sector + ' » — dans la vraie maquette, ce tap ouvre la présentation du secteur.');
+    });
+  });
+  document.querySelectorAll('button:not(.vv-photo-card):not(.variant-btn)').forEach(btn => {
+    if (btn.classList.contains('vv-help-btn')) {
+      btn.addEventListener('click', () => showToast('Démo : bouton Aide vert en haut à droite — aucun lien ici, maquette officielle intacte.'));
+    } else {
+      btn.addEventListener('click', () => showToast('Démo : aucun câblage, juste le style.'));
+    }
+  });
+  document.querySelectorAll('[data-set-variant]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.setVariant;
+      document.querySelectorAll('.vv-screen').forEach(s => s.dataset.variant = v);
+      document.querySelectorAll('[data-set-variant]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      showToast('Variante ' + v.toUpperCase() + ' appliquée à la démo.');
+    });
+  });
+</script>
+</body>
+</html>
