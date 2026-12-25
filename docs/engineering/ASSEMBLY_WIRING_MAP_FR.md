@@ -969,3 +969,41 @@ fondateur définira.
   inchangées, le viewport miniature 390×844 n'active pas les
   compressions). Empreintes des tests ré-épinglées (phase1 JS +
   androidTest). Vérification officielle complète relancée en local.
+
+## 28. Audit reverse complet 25/12 : cartographie vision, code relu, simulation rejouée — aucune compilation
+
+À la demande du fondateur (« pas de go compilation, d'abord le fond »),
+audit complet en trois temps, documenté dans
+`docs/engineering/CARTOGRAPHIE_COMPLETE_REVERSE_FR.md` :
+
+- **Cartographie reverse** : logique complète attendue (moteur, 4 scènes,
+  champs des 11 gabarits, parcours écran par écran, crédits, reprise,
+  serveur, design/fluidité) écrite depuis la vision, puis relue contre le
+  code actuel chemin par chemin.
+- **Audit GitHub croisé** : essai 6 annulé par motif de commit
+  (`[skip ci]` / étiquette) → règle de message écrite ; essai 7 sélecteur
+  périmé → sélecteurs revérifiés ; 7b rapport illisible (`EOF`) →
+  annotations job 3 ; 7c renderer tué → handler + recréation ; 7d mes
+  erreurs de compilation Kotlin → relecture de diffs + limite assumée
+  (pas de Java local) ; 7e succès. Chrono : run réussi ≈ 12 min, relance
+  ≈ 10–12 min — les deux chiffres seront toujours annoncés avant un go.
+- **Parités vérifiées ce jour** : champs des questions ↔ clés moteur pour
+  les 11 gabarits (alias compris, `questions-v10.js` vs
+  `answer-slot-maps` 110 entrées) ; Roboto calculé partout côté Web
+  (mesures navigateur) ; aucun appel réseau parasite (seul branchement
+  serveur futur : `GET /v2/support`) ; crédits débités à la sortie
+  confirmée uniquement, jamais à l’échec.
+- **Corrigé ce jour (local, aucune compilation)** : bouton natif
+  « Réessayer le montage » supprimé au profit de « Quitter » (retour à la
+  vérification scène 4, scènes gardées ; textes sans langage
+  d’échec/réessai ; le garde-fou de relance du §27 est retiré avec lui) ;
+  acquittements avec réessais sur les rappels Web critiques
+  (`goToSceneGuide`, fin de capture beauté, envoi du résultat final ×2
+  chemins). Simulation complète rejouée au navigateur (langue → accueil →
+  secteurs → présentation → formats → Écoute bien, audio réel, zéro erreur
+  console) avec les sélecteurs exacts du test instrumenté.
+- **Restant fragile assumé** (détail §11 de la cartographie reverse) :
+  compilation Kotlin non vérifiable ici ; écrans natifs en Poppins contre
+  la règle Roboto (à trancher) ; FPS téléphone non mesurés ; artefacts
+  GitHub illisibles depuis le sandbox. **Aucune compilation lancée** :
+  la suite attend la méthode et le « go » du fondateur.

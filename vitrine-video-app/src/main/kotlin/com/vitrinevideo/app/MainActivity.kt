@@ -1104,7 +1104,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             background = pillDrawable("#FF5F00")
             isAllCaps = false
-            setOnClickListener { onRenderRetryClick() }
+            setOnClickListener { onRenderErrorQuitClick() }
         }
         rndErrorBox.addView(rndErrorDetails)
         rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
@@ -2072,9 +2072,9 @@ class MainActivity : AppCompatActivity() {
             if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
             cameraRecorder.unbind()
             showOverlay(OverlayState.NONE)
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete();",
-                null
+            dispatchWebCallback(
+                "(function(){var cb=window.VitrineNativeCallback; if(!cb||typeof cb.setBeautyCaptureComplete!=='function') return 'missing'; cb.setBeautyCaptureComplete(); return 'done';})()",
+                3
             )
         } else {
             saveTestLot()
@@ -2111,9 +2111,9 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         cameraRecorder.unbind()
         showOverlay(OverlayState.NONE)
-        webView.evaluateJavascript(
-            "window.VitrineNativeCallback && window.VitrineNativeCallback.goToSceneGuide($sceneIndex);",
-            null
+        dispatchWebCallback(
+            "(function(){var cb=window.VitrineNativeCallback; if(!cb||typeof cb.goToSceneGuide!=='function') return 'missing'; cb.goToSceneGuide($sceneIndex); return 'done';})()",
+            3
         )
     }
 
@@ -2140,7 +2140,7 @@ class MainActivity : AppCompatActivity() {
         rndProgressRing.setProgress(-1)
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
-        rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
+        rndRetryBtn.text = if (fr()) "Quitter" else "Leave"
 
         ioExec.execute {
             try {
@@ -2290,31 +2290,25 @@ class MainActivity : AppCompatActivity() {
         notifyWebEntitlements()
     }
 
-    private fun onRenderRetryClick() {
-        if (::webView.isInitialized) {
-            webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.requestRenderRetry(true);",
-                null
-            )
-            // Même garde-fou que le lancement depuis la 4e scène : si la page ne
-            // prend pas le relais, le natif relance le montage directement.
-            mainHandler.postDelayed({
-                if (rndErrorBox.visibility == View.VISIBLE) {
-                    android.util.Log.e("VitrineRender", "Web render retry did not start; launching render natively")
-                    launchRealMontageRender(java.util.UUID.randomUUID().toString())
-                }
-            }, 1500L)
-        } else {
-            launchRealMontageRender()
+    /**
+     * Sortie de l'écran d'erreur interne (§19) : aucun bouton de réessai pour le
+     * commerçant. Les 4 scènes validées sont gardées ; quitter ramène à la
+     * vérification de la scène 4, d'où le parcours reprend normalement.
+     */
+    private fun onRenderErrorQuitClick() {
+        if (overlayState == OverlayState.RENDERING) {
+            rootContainer.keepScreenOn = false
+            showOverlay(OverlayState.NONE)
+            resumeCurrentJourney()
         }
     }
 
     private fun showRenderError(details: String) {
-        rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
+        rndStageText.text = if (fr()) "Ton montage est en pause." else "Your editing is paused."
         // The technical reason stays in the log; the merchant only needs to know that nothing is lost.
         android.util.Log.e("VitrineRender", "render_error $details")
-        rndErrorDetails.text = if (fr()) "Tes 4 scènes et tes réponses sont gardées. Relance le montage."
-            else "Your 4 scenes and your answers are kept. Start the editing again."
+        rndErrorDetails.text = if (fr()) "Tes 4 scènes et tes réponses sont gardées. Quitte cet écran, puis reprends ton parcours quand tu es prêt."
+            else "Your 4 scenes and your answers are kept. Leave this screen, then resume your journey when you are ready."
         rndErrorBox.visibility = View.VISIBLE
         rndStayAlert.visibility = View.GONE
         renderOverlay.visibility = View.VISIBLE
@@ -2350,10 +2344,7 @@ class MainActivity : AppCompatActivity() {
             }
             showOverlay(OverlayState.NONE)
             val quoted = JSONObject.quote(payload.toString())
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult($quoted);",
-                null
-            )
+            showFinalResultWithRetry(quoted, 6)
         } catch (failure: Throwable) {
             android.util.Log.e("VitrineResult", "Could not expose verified MP4 to the official result page", failure)
             showOverlay(OverlayState.RENDERING)
@@ -2362,6 +2353,33 @@ class MainActivity : AppCompatActivity() {
             } else {
                 "The video was created but its preview could not be opened."
             })
+        }
+    }
+
+    /**
+     * Appelle le pont Web avec accusé de réception : si la page n'est pas encore
+     * chargée (par ex. WebView recréé après la mort du renderer), le même appel
+     * est réessayé jusqu'à acquittement, au lieu d'être perdu en silence.
+     */
+    private fun dispatchWebCallback(js: String, attemptsLeft: Int) {
+        if (!::webView.isInitialized) return
+        webView.evaluateJavascript(js) { res ->
+            val ok = res?.trim()?.trim('"') == "done"
+            if (!ok && attemptsLeft > 0) {
+                mainHandler.postDelayed({ dispatchWebCallback(js, attemptsLeft - 1) }, 700L)
+            }
+        }
+    }
+
+    /** Même acquittement pour le résultat final : le pont répond true seulement quand l'écran résultat est ouvert. */
+    private fun showFinalResultWithRetry(quotedPayload: String, attemptsLeft: Int) {
+        if (!::webView.isInitialized) return
+        val js = "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult($quotedPayload);"
+        webView.evaluateJavascript(js) { res ->
+            val ok = res?.trim()?.trim('"') == "true"
+            if (!ok && attemptsLeft > 0) {
+                mainHandler.postDelayed({ showFinalResultWithRetry(quotedPayload, attemptsLeft - 1) }, 700L)
+            }
         }
     }
 
@@ -3260,10 +3278,7 @@ class MainActivity : AppCompatActivity() {
                 put("videoUrl", uri.toString())
             }
             showOverlay(OverlayState.NONE)
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult(${JSONObject.quote(payload.toString())});",
-                null
-            )
+            showFinalResultWithRetry(JSONObject.quote(payload.toString()), 6)
         }.onFailure {
             android.util.Log.e("VitrineResult", "Could not reopen the official Lot 17 result page", it)
         }
