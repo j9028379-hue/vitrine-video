@@ -19,3 +19,8 @@
 .guide-readable .guide-audio-button{background:#F95C0F!important;color:#FFFFFF!important;border:0!important;box-shadow:0 6px 16px #F95C0F40}
 .guide-readable .guide-audio-button :is(span,svg){color:#FFFFFF!important}
 .guide-readable .guide-audio-button.is-playing{background:#042459!important}
+
+/* Retour scène bien visible (25/12/2026) : orange plein, flèche blanche — jamais blanc sur blanc. */
+.guide-readable .guide-readable-back{width:44px!important;height:44px!important;background:#F95C0F!important;color:#FFFFFF!important;border:2px solid #FFFFFF!important;box-shadow:0 6px 16px rgba(249,92,15,.45)!important}
+.guide-readable .guide-readable-back svg{width:24px;height:24px}
+@media(max-height:820px){.guide-readable .guide-readable-back{width:38px!important;height:38px!important}}

@@ -1442,6 +1442,8 @@
         persistUiCheckpoint();
         return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       }
+      // Bouton Retour visible de la scène : même gestionnaire que le Retour Android.
+      if (action === 'back') return handleBack();
       return;
     }
 
