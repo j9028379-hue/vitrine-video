@@ -474,3 +474,73 @@ Retour terrain sur l'APK `test-d6bdd01` : design validé, quatre dysfonctionneme
 - Empreintes Lot 17 (`test_v17_phase1.js`) mises à jour pour les six fichiers modifiés
   (présentations ×3, index.html, style.css, preview.js) sur la copie produit.
   Vérification complète : `RESULT links=PASS`, APK estimée 101 398 730 o.
+
+## 17. Fluidité du défilement — diagnostic du 25/12/2026 (cartographié, non appliqué)
+
+Retour fondateur sur téléphone : application rapide dans l'ensemble, mais le
+**défilement** (scroll) manque de la fluidité d'une application native (iPhone/Samsung),
+avec une impression de « nonchalance ». Décision du fondateur : **identifier et
+cartographier d'abord**, agir ensuite. Aucun correctif de fluidité n'est appliqué dans
+ce lot ; cette section est le diagnostic vérifié dans le code.
+
+### Comment le défilement fonctionne chez nous
+
+- Les écrans défilent dans la **WebView** (`https://appassets…/mockup/v17/…`) : le corps
+  de page défile (`touch.css` : `html body > .screen {height:auto;overflow:visible}`,
+  `overscroll-behavior:none`), pas des listes natives Android.
+- Seuls deux conteneurs internes défilent : `.review-scroll` (avant-tournage/revue)
+  et `.currency-list` (pays). Tous les autres écrans défilent au niveau de la fenêtre.
+- L'accélération matérielle est **active** : aucun `android:hardwareAccelerated="false"`,
+  aucun `LAYER_TYPE_SOFTWARE` dans l'application (vérifié par recherche sur tout le code).
+- Le tactile ne bloque pas le défilement : `touch-action:manipulation` sur les boutons,
+  `touch.js` ne fait que le menu contextuel ; **aucun écouteur `scroll` ni
+  `requestAnimationFrame`** dans le pont ni dans `touch.js` (vérifié par recherche).
+- Aucun `backdrop-filter` (0 occurrence CSS).
+
+### Causes retenues (classées par impact probable sur téléphone d'entrée de gamme)
+
+1. **Coût de peinture à chaque image du défilement.** Le WebView repeint les tuiles
+   visibles pendant le scroll ; notre CSS contient **156 `box-shadow`** (dont de grands
+   flous colorés 18-35px sur cartes et boutons), **81 dégradés** (70 linéaires, 11 radiaux),
+   10 `filter:` (anneau de chargement, flèches), 6 `clip-path` (décor orange fixe),
+   un en-tête `sticky` avec ombre qui se repeint à chaque frame sous le contenu qui défile.
+   Sur un GPU mobile d'entrée de gamme, chaque frame de défilement coûte cher :
+   c'est la « nonchalance » ressentie, là où une liste native défile des textures déjà
+   rasterisées.
+2. **Décodage d'images synchrone pendant le scroll.** Aucun attribut `decoding=`
+   dans tout le SRC (0 occurrence) : les images 800-900px affichées à ~390px se décodent
+   au moment où elles entrent à l'écran, ce qui crée des micro-arrêts sur les pages
+   à images (secteurs, spécialités, formats, présentations).
+3. **Animations infinies localisées** (6) : anneau de chargement, coche de succès,
+   icône devise — et désormais les barres d'égalisation pendant une lecture audio.
+   Impact faible hors leurs écrans, à surveiller seulement.
+4. **Pages longues sans `content-visibility`** : le navigateur peint l'ensemble des
+   cartes même hors écran ; aucun saut de rendu n'est demandé (`content-visibility:auto`
+   absent du CSS).
+
+### Causes écartées (vérifiées, à ne pas poursuivre)
+
+- Accélération logicielle forcée : non (voir ci-dessus).
+- JavaScript qui écoute le scroll ou qui force des reflows : non.
+- `touch-action` ou le JS tactile qui retient le geste : non.
+- Images manquantes qui se rechargent en boucle pendant le scroll : non (corrigé §16).
+
+### Plan d'action proposé (NON appliqué — en attente d'accord du fondateur)
+
+- **P0 (sans changer le design visible)** : `decoding="async"` + dimensions explicites
+  sur les images d'écrans ; `content-visibility:auto` + `contain-intrinsic-size` sur les
+  longues listes de cartes ; alléger les flous d'ombre les plus lourds pendant le
+  défilement (rendu identique au repos) ; décor fixe en `border-radius` plutôt qu'en
+  `clip-path:circle` ; en-tête sticky sans ombre repaintée en continu.
+- **P1 (mesure)** : profil de rendu GPU/fluidité **sur le téléphone du fondateur**
+  avant/après P0 (secteurs, formats, pass, questions) — le seul juge accepté.
+- **P2 (si P0 insuffisant, changement majeur — accord explicite requis)** :
+  basculer les pages les plus longues en listes natives Android. Hors périmètre actuel.
+
+### Rappel moteur (demande du fondateur, 25/12)
+
+Les trois erreurs du build `test-d6bdd01` sont reconnues et bloquées par la vérification :
+photos exclues de l'APK (garde-fou `REQUIRED_ASSETS`), aperçu `content://` illisible
+(contrat phase2 mis à jour vers `webVideoUri`), progression perdue au changement d'écran
+(0 % immédiat + persistance). Si l'une réapparaît, `verify_assembly_map.py` et la CI
+GitHub échouent **avant** livraison — ce n'est plus une promesse, c'est un verrouillage.
