@@ -19,19 +19,19 @@ const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
   'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
-  'etapes/etapes.css': '0422583edd03fbee31b97eb5a69aaa7496b63ebca776f63ee9ec7212bf832719',
+  'etapes/etapes.css': '56622a644f0fcc2bd38115250376b5c2e4157645aa51c7fb524c98866838ce85',
   'etapes/etapes.js': 'b12ee2e50c7ef4c1a1ae10d7e107f5a8588d070fa301e5d19448bee780e613e3',
   'parcours/index.html': '09fa30d11491be7c9ddf0dbc7e95d6eaa953ea91e182271fa7e0736a5dbe03d5',
   'parcours/parcours.css': 'f86c59db8de443a8911dfd6fde989e644840903a4277b18335aebe0e472721a9',
   'parcours/parcours.js': 'feaaaf2bec61fa377d176feb818b62557686e79981ed9140e0cfa1203c9c1e94',
   'presentations/index.html': '40b6485b25caf76ce7d57f48174b00820c7bbaba9552f74f603949c886f828c4',
-  'presentations/presentation.css': 'ae9011e9894a213e814ab2b1debcde5b255bae1ccbcdd1f67711e0d905fddf3a',
+  'presentations/presentation.css': 'd390ebce3383e78ed3aa4e7ede5cf3c0196375d6b24c9ffb0fa7884d9e5afd2a',
   'presentations/presentation.js': '34f2a8d7ad31d9767356d7cf8177acfb060743fc1fb8ce128d994021f7df51f5',
   'formats/index.html': '05a9d14c569bb8d96db492896cd75bdfb7a0b520469a87bdc7b2781475946194',
   'formats/formats.css': 'aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692',
   'formats/formats.js': '44ce1100f62cf924868a59e18b07183fa202f677e61344af8d9ec0d72da7dd1a',
   'index.html': 'b6dc77824074ca818ed78cfabde04aefb5fb527b44dd575466c042c73a5985aa',
-  'style.css': '7f4dbfccd186de31525dc863e0e312bcffdfd68bc51c36c8527bee5b6cf990e4',
+  'style.css': '58bf5457cb5ec713edefaca403043475ebacc6a908422ebaa488be90790d587c',
   'preview.js': '6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e',
 };
 
