@@ -39,3 +39,7 @@
 .hero-new #hero-description{color:#2A4A8F;font-size:21px;line-height:1.4;margin:0 0 8px}
 .actions .listen{background:#FFF6EC!important;color:#16399B!important;border:2.5px solid #F6D9B8!important;box-shadow:0 8px 20px rgba(249,92,15,.18)}
 .actions .listen svg{color:#16399B}
+
+/* Bouton Écouter bien en orange vif (validé) */
+.actions .listen{background:linear-gradient(180deg,#FF7A26,#F95C0F)!important;color:#FFFFFF!important;border:2.5px solid #F95C0F!important;box-shadow:0 10px 24px rgba(249,92,15,.35)}
+.actions .listen svg{color:#FFFFFF}

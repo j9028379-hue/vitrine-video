@@ -32,3 +32,12 @@ html .vv-formats[data-sector] .vv-card > img {height:182px!important;object-fit:
 @media (max-height:800px) and (min-aspect-ratio:4/3) {
  html .vv-formats[data-sector] .vv-card > img {height:118px!important}
 }
+
+/* Même grosse police que le reste de l'app sur les modèles Commerce & Restauration */
+html .vv-content h1{font-size:32px!important;color:#16399B;font-weight:800;line-height:1.16}
+.vv-content h1::after{content:"";display:block;width:172px;max-width:60%;height:7px;border-radius:99px;background:linear-gradient(90deg,#F95C0F,#FF8A3D);margin:14px auto 2px}
+.vv-subtitle{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+.vv-status{font-size:16px!important}
+html .vv-formats[data-sector] .vv-card-title{font-size:24px!important;color:#16399B}
+html .vv-formats[data-sector] .vv-card-desc{font-size:18px!important;line-height:1.4}
+html .vv-formats[data-sector] .vv-choose{font-size:19px!important}

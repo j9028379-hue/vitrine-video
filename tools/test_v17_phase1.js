@@ -31,7 +31,7 @@ const sources = {
   'formats/formats.css': 'aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692',
   'formats/formats.js': '44ce1100f62cf924868a59e18b07183fa202f677e61344af8d9ec0d72da7dd1a',
   'index.html': 'c64184586ce665336eaf0dcc2f3453ddc570464b54e576323e3151e83e1ddf51',
-  'style.css': 'e1637e734ce81cb139ba838c733e593b344b60cd8050f4ba6be37a4723c23377',
+  'style.css': 'f3bbac249584b4c53cb830192815ee8ebf1fb8bd2df1e7b9f90fd901e1553333',
   'preview.js': '6765bc76f48c9a8d2826b94a89157a031b2c2157db2a35d35ec25dbbaf4e9b2e',
 };
 
