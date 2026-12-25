@@ -36,6 +36,16 @@ collect_diagnostics() {
     adb logcat -d -v threadtime > "$report/logcat.txt" 2>&1
   fi
   adb pull "/sdcard/Android/data/$package/files/engine-proof" "$report/engine-proof" || true
+  # Compare UiAutomation with the shell's independent SurfaceFlinger capture and
+  # preserve the window/compositor state at the failure point.
+  timeout 30 adb exec-out screencap -p > "$report/screencap.png" 2> "$report/screencap-error.txt" || true
+  if [ -s "$report/screencap.png" ]; then
+    printf 'screencap_bytes=%s\n' "$(wc -c < "$report/screencap.png")" > "$report/screencap-status.txt"
+  else
+    printf 'screencap_bytes=0\n' > "$report/screencap-status.txt"
+  fi
+  timeout 30 adb shell dumpsys window > "$report/window.txt" 2>&1 || true
+  timeout 30 adb shell dumpsys SurfaceFlinger > "$report/surfaceflinger.txt" 2>&1 || true
 
   # The Lot 17 test writes its stack trace and checkpoints in the app-private
   # cache. `adb pull` cannot read that cache; `run-as` can export just these
@@ -64,15 +74,19 @@ lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
 pattern = re.compile(
     r"FATAL EXCEPTION|AndroidRuntime|DEBUG|signal|backtrace|native crash|"
     r"Process crashed|RenderProcessGone|Render process gone|Vitrine|WebView|"
-    r"chromium|SIG(SEGV|ABRT)|EGL|glBind|GL_"
+    r"chromium|SIG(SEGV|ABRT)|ScreenCapture|SurfaceFlinger|RanchuHwc|"
+    r"screenshot|captureDisplay|presentDisplay|ColorBuffer|texture|"
+    r"EGL.*(error|fail)|glBind|GL_"
 )
-interesting = [line for line in lines if pattern.search(line)]
-selected = interesting[-100:]
+# SurfaceFlinger timeouts are the evidence we need for a null screenshot. Keep
+# them ahead of the generic EGL/network noise and the raw tail. The complete
+# logcat remains in device-report/logcat.txt; annotations are only a preview.
+critical = [line for line in lines if pattern.search(line)]
+selected = critical[-30:]
 if lines:
-    selected += ["--- raw logcat tail ---"] + lines[-100:]
-text = "\n".join(dict.fromkeys(selected))
-if len(text) > 12000:
-    text = text[:6000] + "\n--- middle omitted ---\n" + text[-6000:]
+    selected += ["--- raw logcat tail ---"] + lines[-20:]
+selected = [line[:600] for line in dict.fromkeys(selected)]
+text = "\n".join(selected)
 for offset in range(0, len(text), 1500):
     chunk = text[offset:offset + 1500]
     safe = chunk.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
@@ -85,6 +99,13 @@ PY
     fi
     if [ -s "$report/progress.log" ]; then
       tail -n 12 "$report/progress.log" | emit_annotation 'Android progress.log'
+    fi
+    if [ -s "$report/screencap-status.txt" ]; then
+      emit_annotation 'Android screencap status' < "$report/screencap-status.txt"
+    fi
+    if [ -s "$report/screencap-error.txt" ]; then
+      { head -n 4 "$report/screencap-error.txt"; echo '--- screencap error tail ---'; tail -n 4 "$report/screencap-error.txt"; } \
+        | emit_annotation 'Android screencap error'
     fi
   fi
   exit "$status"
