@@ -409,3 +409,21 @@ Le montage (textes, effets, coupes, son) est **toujours calculé sur le plan app
 Viewport + `100svh`, largeur max 480 px centrée, zones sûres (`env(safe-area-inset-*)`),
 hauteurs courtes/paysage traitées par media queries, aucun défilement horizontal
 (prouvé par `sel.mjs` : 17 écrans × 3 tailles sans débordement), plein écran géré par Android.
+
+## 15. Build du 25/12/2026 — rotation par gabarit, crédits, bouton fin (test)
+
+- **Rotation propre à chaque gabarit** (vérifié dans le code) : la boutique musicale
+  (`SharedMusicRotationStore`) réserve la piste suivante **par `targetTemplateId`** — chaque
+  JSON garde son curseur et son ordre ; utiliser Commerce T1 avance le compteur de T1
+  uniquement, les autres gabarits gardent leur état. Les plans de montage sont eux aussi
+  propres à chaque paire (110 cartes `answer-slot-maps`, identifiées par SHA-256).
+  Même logique pour les musiques : chacun a sa propre variance.
+- **Crédits (logique des 3)** : 3 crédits cadeau au départ ; Pass Express = 6 vidéos / 24 h ;
+  Pass Pro = illimité 30 jours (horloge locale simulée ×60 tant que le serveur n'est pas là).
+  Enregistrer et partager la **même** vidéo ne compte qu'un seul crédit (réservation idempotente par identifiant vidéo).
+- **Bouton « Fin d'abonnement (test) »** : déjà en place dans le pont (TEST_ONLY, visible
+  uniquement sur l'APK de test candidat, Pass actif) — il termine le Pass simulé et ouvre
+  immédiatement l'écran de fin d'abonnement pour tester le cycle sans attendre.
+  **Il disparaîtra quand le serveur décidera les fins de Pass.**
+- **Temps GitHub mesuré** : dernier run complet réussi = 10 min 06 s (24/12, 21:27→21:37 UTC).
+  Annonce pour ce build : **12 minutes maximum**, chrono suivi sur le run.

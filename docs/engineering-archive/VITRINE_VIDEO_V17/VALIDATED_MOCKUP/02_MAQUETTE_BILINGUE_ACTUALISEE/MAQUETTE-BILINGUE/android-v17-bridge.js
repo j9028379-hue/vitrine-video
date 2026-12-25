@@ -1084,7 +1084,7 @@
       point = document.createElement('button');
       point.id = 'vitrine-lot17-test-pass-end';
       point.type = 'button';
-      point.style.cssText = 'display:block;min-height:48px;margin:0 auto 10px;padding:0 14px;border:0;background:transparent;color:#071558;font:700 13px/1.3 Arial,sans-serif;text-decoration:underline;cursor:pointer;';
+      point.style.cssText = 'display:block;min-height:52px;margin:0 auto 10px;padding:8px 18px;border:2px solid #F95C0F;border-radius:999px;background:#FFF3EB;color:#B23A00;font:800 16px/1.3 Arial,sans-serif;cursor:pointer;';
       point.addEventListener('click', () => callNative('expireTestPass'));
     }
     point.textContent = state.language === 'en' ? '● End of subscription (test)' : '● Fin d’abonnement (test)';
