@@ -307,7 +307,7 @@ class GuideAudioAndAssetTest {
     }
 
     @Test
-    fun assetResponseBuilder_servesExactContentLengthAndRfc206RangesForMp3() {
+    fun assetResponseBuilder_servesMp3VoicesCompleteNever206() {
         val mp3Bytes = ByteArray(188_013) { idx -> ((idx * 31 + 7) and 0xFF).toByte() }
         val htmlBytes = "<html><body>ok</body></html>".toByteArray()
         val dataSource = object : AssetDataSource {
@@ -335,28 +335,34 @@ class GuideAudioAndAssetTest {
         assertEquals("no-transform", full.headers["Cache-Control"])
         assertArrayEquals(mp3Bytes, full.body.readBytes())
 
-        // 206 Partial Content across the 13-14s boundary (~55KB..100KB)
+        // Voices are NEVER served as 206: Android WebView's media pipeline rejects a
+        // valid 206 for bundled mp3 clips before reading the body (measured on device,
+        // commits 7fa7daf/92de205) and the merchant sees "La voix n'a pas pu être
+        // chargée." Any Range request must instead receive the complete 200 clip.
+        // Real WebView playback and seeking still require an Android device run.
         val rangeMid = builder.build("mockup/v17/previsualisation/audio/t3-scene1-guide.mp3", "GET", "bytes=55000-100000")
-        assertEquals(206, rangeMid.statusCode)
+        assertEquals(200, rangeMid.statusCode)
         assertNull(rangeMid.encoding)
-        assertEquals("bytes 55000-100000/188013", rangeMid.headers["Content-Range"])
-        assertEquals("45001", rangeMid.headers["Content-Length"])
-        assertArrayEquals(mp3Bytes.copyOfRange(55_000, 100_001), rangeMid.body.readBytes())
+        assertEquals("188013", rangeMid.headers["Content-Length"])
+        assertNull(rangeMid.headers["Content-Range"])
+        assertArrayEquals(mp3Bytes, rangeMid.body.readBytes())
 
-        // Suffix range bytes=-1024
+        // Suffix range bytes=-1024: same complete 200, never 206.
         val rangeSuffix = builder.build("mockup/v17/previsualisation/audio/t3-scene1-guide.mp3", "GET", "bytes=-1024")
-        assertEquals(206, rangeSuffix.statusCode)
-        assertEquals("bytes 186989-188012/188013", rangeSuffix.headers["Content-Range"])
-        assertEquals("1024", rangeSuffix.headers["Content-Length"])
-        assertArrayEquals(mp3Bytes.copyOfRange(186_989, 188_013), rangeSuffix.body.readBytes())
+        assertEquals(200, rangeSuffix.statusCode)
+        assertEquals("188013", rangeSuffix.headers["Content-Length"])
+        assertNull(rangeSuffix.headers["Content-Range"])
+        assertArrayEquals(mp3Bytes, rangeSuffix.body.readBytes())
 
-        // Out-of-bounds range returns 416
+        // Even an out-of-bounds range gets the complete 200 clip: no 206, no 416 for voices.
         val invalidRange = builder.build("mockup/v17/previsualisation/audio/t3-scene1-guide.mp3", "GET", "bytes=999999-")
-        assertEquals(416, invalidRange.statusCode)
-        assertEquals("bytes */188013", invalidRange.headers["Content-Range"])
+        assertEquals(200, invalidRange.statusCode)
+        assertEquals("188013", invalidRange.headers["Content-Length"])
+        assertNull(invalidRange.headers["Content-Range"])
+        assertArrayEquals(mp3Bytes, invalidRange.body.readBytes())
 
-        // HEAD returns empty body with exact Content-Length
-        val headResp = builder.build("mockup/v17/previsualisation/audio/t3-scene1-guide.mp3", "HEAD", null)
+        // HEAD with a Range header still answers 200 + exact Content-Length, empty body.
+        val headResp = builder.build("mockup/v17/previsualisation/audio/t3-scene1-guide.mp3", "HEAD", "bytes=55000-100000")
         assertEquals(200, headResp.statusCode)
         assertEquals("188013", headResp.headers["Content-Length"])
         assertEquals(0, headResp.body.readBytes().size)

@@ -129,6 +129,26 @@ récupère les variances dans l'artefact. Ce poste ne peut pas exécuter le mote
 (prouvé : ni Java, ni SDK, ni ffmpeg) — aucune sortie fabriquée, tout est dans
 `ENGINE_PROOF_FR.md`. Contrôle script E-19 (fixtures + harnais + récupération).
 
+### E-20 (bug voix « Écouter ») — Voix embarquées et chargement direct dans l’APK
+
+Le message « La voix n’a pas pu être chargée. » provenait du chemin média WebView :
+les fichiers MP3 étaient présents et livrés, mais les réponses de plage `206` étaient
+rejetées avant lecture du corps. Le contournement existant ne concernait que les deux
+guides de scène 1 (FR/EN). La correction généralise donc le comportement dans
+`AssetResponseBuilder` : pour tout `.mp3`, une requête `Range` entrante reçoit le clip
+complet en `200 OK` avec `Content-Length` exact ; les ranges `206` restent réservés aux
+vidéos (`.mp4`/`.webm`). Le contournement conditionnel au seul guide scène 1 est retiré,
+les diagnostics existants sont conservés.
+
+Le test `assetResponseBuilder_servesMp3VoicesCompleteNever206` couvre les plages milieu,
+suffixe, hors bornes et `HEAD` : tous ces cas mp3 reçoivent le fichier complet en `200`,
+jamais `206`/`416`. Le test MP4 avec ranges `206` est inchangé. Le contrôle script E-20
+a été prouvé par un test négatif (`FAIL E-20`, 43/44), puis la restauration a redonné
+44/44. **Limite de preuve** : ce poste n’a ni Java/Kotlin/Gradle ni SDK Android ; le test
+Kotlin n’a pas été exécuté ici. La lecture réelle, l’absence du message et le seek dans
+le lecteur WebView restent à vérifier sur appareil au prochain run, sans compilation
+lancée pendant cette correction.
+
 **Amendement E-13 (audit pré-go du 25/12)** : l'audit a trouvé l'angle mort du contrôle lui-même —
 l'ancienne regex ne voyait pas la forme `textSize = 15f`, et 9 textes natifs de visualisation/pause
 (11–15f) avaient survécu au lot « 16sp partout ». Corrigé des deux côtés : valeurs relevées à 16f

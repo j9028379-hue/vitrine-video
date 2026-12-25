@@ -170,6 +170,19 @@ _device = read("tools/run_assembly_device_tests.sh")
 check("E-19", "job device: classe moteur lancee et variances recuperees dans l'artefact",
       "EngineProofInstrumentedTest" in _device and "engine-proof" in _device)
 
+# E-20 Voix livrées dans l'APK, chargées directement (bug voix « Écouter ») : WebView rejette
+# un 206 valide pour les mp3 bundlés (mesuré appareil, commits 7fa7daf/92de205) -> le commerçant
+# voyait "La voix n'a pas pu être chargée." Les voix .mp3 sont TOUJOURS servies complètes (200),
+# jamais en 206 ; seul le vidéo (.mp4/.webm) garde les ranges. Aucun contournement par clip.
+_handler = read("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt")
+check("E-20", "voix mp3: jamais de 206 (ranges réservés au vidéo dans le builder)",
+      "val supportsByteRanges = isVideo" in _handler)
+check("E-20", "voix mp3: plus de contournement limité au seul guide scène 1",
+      "if (isSceneOneGuide) null else rangeHeader" not in _handler)
+_voice_test = read("vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt")
+check("E-20", "test: une voix demandée en Range reçoit le clip complet 200, jamais 206/416",
+      "assetResponseBuilder_servesMp3VoicesCompleteNever206" in _voice_test)
+
 # Hors-parcours : pages et dossiers atteints par aucun bouton ne sont pas livrés (passe 3).
 for rel in ("inspection", "suite/exemple-questions-orange.html", "scenes/index.html", "previsualisation/index.html"):
     check("HORS-PARCOURS", f"non livré: {rel}", not (PRODUCT / rel).exists())

@@ -77,15 +77,24 @@ internal class AssetResponseBuilder(
         val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
         val isVideo = assetPath.endsWith(".mp4", ignoreCase = true) ||
             assetPath.endsWith(".webm", ignoreCase = true)
-        val supportsByteRanges = isAudio || isVideo
+        val isMedia = isAudio || isVideo
+        // Bundled voices (.mp3, ~712 KB max shipped) are ALWAYS served as a complete
+        // 200 response, even when Chromium asks for a byte range: Android WebView's
+        // media pipeline rejects valid 206 responses for these clips before reading
+        // the body (measured on device during the scene-one guide investigation,
+        // commits 7fa7daf/92de205). The <audio> error event then shows the merchant
+        // "La voix n'a pas pu être chargée." The complete clip is read locally from
+        // the APK; playback and seeking remain to be verified on Android WebView.
+        // Only video (.mp4/.webm) keeps RFC 206 byte ranges.
+        val supportsByteRanges = isVideo
 
         if (!rangeHeader.isNullOrBlank() && supportsByteRanges) {
             return buildRangePayload(assetPath, mime, encoding, rangeHeader, isHead)
         }
 
-        val knownLength = if (supportsByteRanges) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
+        val knownLength = if (isMedia) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
         val headers = LinkedHashMap<String, String>()
-        if (supportsByteRanges) {
+        if (isMedia) {
             headers["Accept-Ranges"] = "bytes"
             headers["Cache-Control"] = "no-transform"
         }
@@ -343,7 +352,9 @@ private class GuideAudioDiagnosticInputStream(
 
 /**
  * Serves bundled mockup HTML/CSS/JS/WebP/MP3/MP4 assets securely over https://appassets.vitrinevideo.local/
- * with exact Content-Length on 200 OK, binary encoding=null for media, and RFC-compliant HTTP 206 Range support.
+ * with exact Content-Length on 200 OK, binary encoding=null for media, RFC-compliant
+ * HTTP 206 Range support for video, and bundled .mp3 voices always served complete
+ * (WebView's media pipeline rejects 206 for them — see AssetResponseBuilder).
  */
 class AssetWebViewClient(
     private val context: Context,
@@ -452,9 +463,11 @@ class AssetWebViewClient(
         return try {
             val isSceneOneGuide = assetPath.endsWith("/audio/scene1-guide.mp3") ||
                 assetPath.endsWith("/audio/en/scene1-guide.mp3")
-            // A valid later 206 range for this guide was rejected by Android WebView's media
-            // pipeline before it read the body. Serve this small clip as a complete 200 response.
-            val payload = responseBuilder.build(assetPath, method, if (isSceneOneGuide) null else rangeHeader)
+            // Bundled voices are served complete (200) by AssetResponseBuilder: WebView's
+            // media pipeline rejects valid 206 responses for these clips (first measured
+            // here on the scene-one guide). The Range header is passed through; the
+            // builder ignores it for .mp3 and only ranges video.
+            val payload = responseBuilder.build(assetPath, method, rangeHeader)
             if (isSceneOneGuide) {
                 val contentLength = payload.headers["Content-Length"]
                 val contentRange = payload.headers["Content-Range"]

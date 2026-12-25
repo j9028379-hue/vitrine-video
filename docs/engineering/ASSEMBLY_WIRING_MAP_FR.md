@@ -1300,3 +1300,30 @@ Revérification complète après fermeture : garde-fous vision **41/41**, vérif
 Chrono rappelé au fondateur : runs réussis mesurés 10:06 / 12:30 / 11:41 (≈12 min) ; les 12
 rendus du job device sont l'inconnu borné par le plafond workflow de 30 min ; relance = retour
 à zéro +10–12 min hors rendus. `ASSEMBLY_REQUEST` toujours intact : Essai 8 au « go » explicite.
+
+---
+
+## §38 — Correctif des voix embarquées : 200 complet pour tous les MP3
+
+Le bug « Écouter » a été localisé dans le chemin média WebView, pas dans les fichiers :
+les MP3 sont présents dans l'APK et le contournement existant ne servait en 200 complet
+que les deux guides de scène 1 (FR/EN). Dans `AssetResponseBuilder`, les ranges sont
+maintenant réservés aux vidéos (`.mp4`/`.webm`) ; tout `.mp3` reçoit le clip complet en
+`200 OK`, même si la requête entrante contient `Range`. Le contournement conditionnel
+`isSceneOneGuide` est retiré, les diagnostics existants sont conservés.
+
+Preuves locales : `assetResponseBuilder_servesMp3VoicesCompleteNever206` couvre les plages
+milieu, suffixe, hors bornes et `HEAD` (200 complet, jamais 206/416 pour un MP3) ; le test
+MP4 avec ranges 206 reste présent. Garde-fous vision **44/44 PASS**, dont les trois contrôles
+E-20 ; test négatif E-20 prouvé (`FAIL E-20`, 43/44) puis restauration byte-identique et
+retour 44/44. Vérification officielle relancée avec `NODE_PATH=/tmp/jt/node_modules` :
+**PASS**, 13 gates, `links=PASS open_blockers=2` (SIGNING + INTERNET assumés), APK estimée
+101 638 727 o. La première tentative sans ce `NODE_PATH` avait échoué sur `MODULE_NOT_FOUND`,
+cause d'environnement seulement.
+
+Limite honnête : aucune compilation Android ni test Kotlin n'a été exécuté sur ce poste
+(toolchain absent). La lecture réelle, l'absence du message « La voix n'a pas pu être
+chargée. » et le seek de la barre restent à prouver sur Android WebView au prochain run.
+Le critère de seek du §21 reste donc une validation appareil obligatoire, pas une affirmation
+fabriquée ici. Aucune compilation lancée ; `ASSEMBLY_REQUEST` et le verrou Internet des
+sorties sont inchangés.
