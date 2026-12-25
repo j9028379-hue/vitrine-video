@@ -73,3 +73,11 @@ html .page[data-view="secteurs"] .choose{font-size:19px!important}
 html .page[data-view="formats-beaute"] .card h2{font-size:23px!important;color:#16399B}
 .page[data-view="formats-beaute"] .card .info p{font-size:18px!important;line-height:1.4}
 html .page[data-view="formats-beaute"] .choose{font-size:19px!important}
+
+/* Secteurs alignés sur l'architecture titre générale (25/12) : pastille claire
+   avec icône, gros titre navy, mot-clé en bande orange, lead 19px (règle ci-dessus). */
+.page[data-view="secteurs"] .banner{display:inline-flex;align-items:center;gap:8px;background:#FFF1E3!important;color:#E85D04!important;border:2px solid #FFD9B8!important;border-radius:999px!important;padding:7px 16px!important;margin:0 0 10px;font-size:17px!important;font-weight:800}
+.page[data-view="secteurs"] .banner .banner-icon{width:20px;height:20px;flex:none}
+.page[data-view="secteurs"] .banner span{line-height:1.25}
+.page[data-view="secteurs"] h1{font-size:clamp(34px,9vw,42px);font-weight:800;color:#16399B;line-height:1.15}
+.page[data-view="secteurs"] h1 .highlight{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}

@@ -35,10 +35,10 @@
   }
   function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
   function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);}
-  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');syncPlayTime();}
+  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');syncPlayTime();}
   listen.addEventListener('click',async()=>{status.hidden=true;if(!track.paused&&!track.ended){track.pause();return;}try{playbar.hidden=false;await track.play();}catch(e){resetPlayer();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
-  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;syncPlayTime();});
-  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');syncPlayTime();});
+  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;syncPlayTime();});
+  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.classList.add('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');syncPlayTime();});
   track.addEventListener('loadedmetadata',syncPlayTime);
   track.addEventListener('timeupdate',syncPlayTime);
   track.addEventListener('ended',resetPlayer);

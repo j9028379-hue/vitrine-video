@@ -38,3 +38,11 @@
  .content{justify-content:flex-start}
  .cards{flex:1;align-content:space-evenly}
 }
+
+/* Architecture titre « motion » (25/12) : pastille claire avec icône boutique,
+   mot-clé en bande orange — la même grammaire que les présentations (.vv-hl)
+   et l'écran Écoute bien (.hero-title-hl). */
+.banner{display:inline-flex;align-items:center;gap:8px;background:#FFF1E3;color:#E85D04;border:2px solid #FFD9B8;font-weight:800}
+.banner .banner-icon{width:20px;height:20px;flex:none}
+.banner.blue{background:#EAF0FA;color:#16399B;border-color:#C4D4EE}
+.page h1 .highlight{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}

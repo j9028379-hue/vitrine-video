@@ -56,3 +56,11 @@
 #presentation-playbar-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FF7A26,#F95C0F);transition:width .25s linear}
 .vv-playbar-time{font:700 13px Roboto,Arial,sans-serif;color:#16399B;min-width:76px;text-align:right}
 .vv-art-orbit{display:none!important} /* le motif ne doit plus passer sur la photo */
+
+/* Icônes lecture/pause du bouton d'écoute (25/12) : pause pendant la lecture
+   (toucher pour arrêter), triangle quand on peut continuer, haut-parleur au repos. */
+.vv-listen .vv-icon-pause,.vv-listen .vv-icon-play{display:none}
+.vv-listen.is-playing .vv-icon-speak{display:none}
+.vv-listen.is-playing .vv-icon-pause{display:block}
+.vv-listen.is-paused .vv-icon-speak{display:none}
+.vv-listen.is-paused .vv-icon-play{display:block}

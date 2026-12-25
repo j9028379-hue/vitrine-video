@@ -633,3 +633,36 @@ téléphone étouffe, intégrité de la sélection si le processus est coupé) :
 produit jamais d'écran, de message ni de bouton pour le commerçant, et ne doit plus
 être présentée comme un « réessai ». Le vocabulaire officiel de la cartographie est
 celui ci-dessus : *parcours terminé → vidéo enregistrée → parcours suivant*.
+
+## 20. Architecture titre « motion » + icônes lecture/pause — 25/12/2026
+
+Retour fondateur sur captures annotées (écran « Écoute bien », en-tête des secteurs) :
+l’architecture graphique validée ensemble doit être **la même partout**, et le bouton
+d’écoute doit montrer **comment l’utiliser**.
+
+- **Grammaire titre unique** (référence fournie par le fondateur : pastille claire
+  orange avec icône, titre navy très gras, mot-clé en **bande orange** texte blanc) —
+  déjà en place sur les présentations (`.vv-hl`), maintenant généralisée :
+  - *Écoute bien* (`style.css` + `preview.js`) : pastille « TON MODÈLE » avec icône
+    casque, titre « Écoute **bien** » dont le mot-clé est en bande orange
+    (`.hero-title-hl`, même patron que `.vv-hl`), description en 22px Roboto 500
+    bleu `#16399B`.
+  - *Parcours* (`parcours.js` + `parcours.css` + `style-secteurs-proposition.css`) :
+    la pastille `#banner` affiche une icône boutique + le texte (rendu en
+    `innerHTML` contrôlé, textes internes uniquement), fond clair `#FFF1E3`,
+    bordure `#FFD9B8`, texte `#E85D04` — y compris sur les secteurs, où une
+    ancienne proposition l’avait réduite à un texte nu. Le mot-clé du titre
+    (`.highlight`) devient une bande orange texte blanc (spécificité `(0,2,1)` +
+    `!important` pour dépasser l’aplatissement historique de `style-global`),
+    titre secteurs en `clamp(34px,9vw,42px)` Roboto 800. Les variantes de la
+    pastille « blue » (spécialités) restent bleues en fond clair.
+- **Bouton d’écoute qui s’explique** (`preview.js`, `presentation.js`, CSS des deux
+  écrans) : au repos, icône haut-parleur ; **pendant la lecture, icône pause**
+  (deux barres — toucher pour arrêter) avec les barres animées et le libellé
+  « En écoute… » ; **en pause, triangle lecture** (toucher pour continuer) avec le
+  libellé « Continuer l’écoute ». Fin de lecture : retour à l’état initial.
+  Le geste est le même qu’avant (un appui lecture/pause), seule l’icône apprend
+  désormais l’action à l’utilisateur.
+- Simulateur resynchronisé (9 fichiers) ; miniatures recapturées : i0–i5
+  (formats beauté), i305/i306 (écoute), i317–i320 (secteurs/spécialités),
+  `avant.secteurs` et `avant.montre`.

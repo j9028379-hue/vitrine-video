@@ -73,3 +73,17 @@
 .hero-new+.actions .listen,.hero-new+.actions .next{font-family:'Roboto',Arial,sans-serif;font-weight:800}
 .hero-new+.actions .listen{font-size:20px}
 .hero-new+.actions .next{font-size:20px;min-height:58px}
+
+/* Architecture titre « motion » (25/12, retour fondateur) : pastille avec icône,
+   mot-clé en bande orange comme sur les écrans de présentation (.vv-hl),
+   description en grosse police colorée. Icônes du bouton d'écoute : pause
+   pendant la lecture (toucher pour arrêter), triangle quand on peut continuer. */
+.hero-new .hero-eyebrow{display:inline-flex;align-items:center;gap:8px}
+.hero-eyebrow-icon{width:20px;height:20px;flex:none}
+.hero-title-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero-new #hero-description{font-size:22px;font-weight:500;color:#16399B;line-height:1.45}
+.hero-new+.actions .listen .listen-icon-pause,.hero-new+.actions .listen .listen-icon-play{display:none}
+.hero-new+.actions .listen.is-playing .listen-icon-speak{display:none}
+.hero-new+.actions .listen.is-playing .listen-icon-pause{display:block}
+.hero-new+.actions .listen.is-paused .listen-icon-speak{display:none}
+.hero-new+.actions .listen.is-paused .listen-icon-play{display:block}
