@@ -52,14 +52,40 @@ collect_diagnostics() {
 
   if [ "$status" -ne 0 ]; then
     if [ -s "$report/logcat.txt" ]; then
-      grep -E 'FATAL EXCEPTION|AndroidRuntime|VitrineAssetWeb|VitrineUiCheckpoint|chromium|SIG(SEGV|ABRT)|WebView|Render process gone|Process crashed|INSTRUMENTATION_CODE|FAILURES' \
-        "$report/logcat.txt" | tail -n 60 | emit_annotation 'Android logcat'
+      # Keep the most relevant crash lines and a raw tail in bounded annotations.
+      # A native WebView crash can be visible only as DEBUG/signal/backtrace,
+      # without a Java FATAL EXCEPTION line.
+      python3 - "$report/logcat.txt" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
+pattern = re.compile(
+    r"FATAL EXCEPTION|AndroidRuntime|DEBUG|signal|backtrace|native crash|"
+    r"Process crashed|RenderProcessGone|Render process gone|Vitrine|WebView|"
+    r"chromium|SIG(SEGV|ABRT)|EGL|glBind|GL_"
+)
+interesting = [line for line in lines if pattern.search(line)]
+selected = interesting[-100:]
+if lines:
+    selected += ["--- raw logcat tail ---"] + lines[-100:]
+text = "\n".join(dict.fromkeys(selected))
+if len(text) > 12000:
+    text = text[:6000] + "\n--- middle omitted ---\n" + text[-6000:]
+for offset in range(0, len(text), 1500):
+    chunk = text[offset:offset + 1500]
+    safe = chunk.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+    print(f"::error title=Android logcat context {offset // 1500 + 1}::{safe}")
+PY
     fi
-    for name in failure.txt progress.log; do
-      if [ -s "$report/$name" ]; then
-        tail -n 80 "$report/$name" | emit_annotation "Android $name"
-      fi
-    done
+    if [ -s "$report/failure.txt" ]; then
+      { head -n 6 "$report/failure.txt"; echo '--- failure tail ---'; tail -n 6 "$report/failure.txt"; } \
+        | emit_annotation 'Android failure.txt'
+    fi
+    if [ -s "$report/progress.log" ]; then
+      tail -n 12 "$report/progress.log" | emit_annotation 'Android progress.log'
+    fi
   fi
   exit "$status"
 }
