@@ -899,3 +899,73 @@ lancement — compilation **non** déclenchée, en attente du « go » explicite
   = 12 min 30 s. Annonce au fondateur : **≈13 minutes maximum**.
   Déclenchement au « go » via `.github/ASSEMBLY_REQUEST` (push), comme les
   fois précédentes — jamais de push ordinaire.
+
+## 27. Retour téléphone 25/12 (APK d020f69) : diagnostic complet, corrections locales, aucune compilation
+
+Retour du fondateur après installation de l'APK `test-d020f69` : l'accueil
+animé est validé, mais trois défauts sont signalés (avec captures annotées).
+Consigne : **pas de compilation**, comprendre d'abord, corrections ensuite.
+Diagnostic prouvé dans le code + mesures navigateur (411×915, 411×800,
+360×740), correctifs appliqués en local, vérification complète relancée.
+**Aucune compilation lancée** : la suite se fera selon la méthode que le
+fondateur définira.
+
+- **« Passer au montage » sans effet, vidéo figée (critique)** — cause :
+  au clic sur la 4e scène, le natif arrêtait le lecteur puis demandait le
+  lancement à la page Web cachée derrière l'overlay
+  (`window.vitrineParcours.requestRender()` en JS). Cette chaîne avait
+  plusieurs sorties silencieuses sans aucun passage à l'écran de montage :
+  ancien rendu « en attente » restauré depuis l'essai précédent (le pont
+  renvoyait l'ancien identifiant sans rien émettre), réponses ou prises
+  jugées incomplètes (navigation de la page cachée), rejet natif sans
+  rappel visible. Correctifs : (1) le pont accepte un appel forcé
+  (`requestRender(true)`) qui ignore l'ancien rendu restauré ; (2) garde-fou
+  natif dans `MainActivity.onAcceptCurrentScene` — si l'overlay de
+  vérification est toujours affiché 1,5 s après l'appel, le natif lance
+  directement le montage depuis la session validée (le lancement direct
+  termine déjà jusqu'à l'écran résultat : `showFinalResult` sans
+  identifiant d'hôte est géré). Même garde-fou sur le bouton natif de
+  relance d'erreur de montage. Aucun crédit n'est réservé au démarrage du
+  montage (la réservation ne concerne que sauvegarde/partage), donc le
+  lancement direct ne change aucune règle métier.
+- **Haut d'écran qui « traverse » sous l'horloge (secteurs)** — cause : la
+  bande blanche au-dessus de l'en-tête collant était une ombre portée
+  (`box-shadow` négative dans `touch.css`) ; sur téléphone lent elle se
+  repeint en retard pendant le défilement, le contenu apparaît brièvement
+  dans la bande sous la barre d'état puis la zone se repeint (« trou »).
+  Correctif : vraie surface blanche en pseudo-élément `::before` liée à
+  l'en-tête collant (même géométrie, aucune ombre) ; l'ombre de l'écran de
+  chargement ne garde que son élévation. Le décor orange ancré en haut à
+  droite (design validé le 23/12) est inchangé. Mesuré navigateur : ombre
+  de bande = `none`, `::before` absolu blanc, en-tête toujours collé.
+- **Écrans qui défilent alors qu'ils tiennent (Écoute bien, présentation)**
+  — cause : débordements réels mesurés avant correctif (Écoute bien :
+  19 px à 411×800, 69 px à 360×740 ; présentation : 50 px à 360×740) et
+  aucun verrou : le moindre glissement déplaçait tout l'écran et cachait
+  les commandes audio. Correctifs : (1) `touch.js` pose `.vv-fit-locked`
+  (défilement document verrouillé) quand le débordement mesuré est ≤ 2 px,
+  revérifié au redimensionnement, à l'orientation, aux chargements, aux
+  touches et aux apparitions de contenu (barre audio) ; quand l'écran est
+  réellement trop court, le défilement revient. (2) Compression des écrans
+  audio sous 821 px de hauteur (photo en `clamp(...dvh)`, espacements
+  resserrés ; pastille de présentation recalée sur la photo compressée) —
+  inchangé dès 821 px, design validé préservé. Même traitement discret
+  pour langue/accueil. Mesuré après correctif : débordement 0 px et
+  verrouillé à 411×915, 411×800 et 360×740, **barre audio affichée
+  comprise** ; les listes longues (secteurs) restent défilantes.
+- **Sélection bleue au toucher long sur la barre audio** — cause : les
+  pistes de progression (divs `role=slider`) n'avaient ni
+  `-webkit-tap-highlight-color` ni protection propre ; le surlignage bleu
+  par défaut d'Android s'affichait pendant le glisser. Correctif dans
+  `touch.css` : surbrillance transparente, `user-select:none`,
+  `-webkit-touch-callout:none`, `touch-action:none` sur les barres audio,
+  et `::selection` transparent partout. Mesuré : surbrillance
+  `rgba(0,0,0,0)`, sélection `none`.
+- **Preuves** : `docs/engineering/apercus/{ecoute-bien,presentation}-
+  verrouillee-2026-12-25.png` (411×915, design inchangé) et
+  `...-hauteur-courte-2026-12-25.png` (360×740, tient avec barre audio).
+  Simulateur resynchronisé (blocs style.css, presentation.css,
+  etapes.css, touch.css, touch.js vérifiés par décodage ; miniatures
+  inchangées, le viewport miniature 390×844 n'active pas les
+  compressions). Empreintes des tests ré-épinglées (phase1 JS +
+  androidTest). Vérification officielle complète relancée en local.

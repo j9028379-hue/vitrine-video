@@ -35,19 +35,19 @@ class V5Lot17Phase1InstrumentedTest {
 
     private val sourceHashes = mapOf(
         "etapes/index.html" to "8be5a6cf6067ceed953f7e318bed0ffc0da1be85d99aac4d65eefbbbd393e286",
-        "etapes/etapes.css" to "b68dc41a3b31dae62c79105f4fd377d9630fb22b28103e928cc28d5c5a05da8a",
+        "etapes/etapes.css" to "64f99dd8155846f9a24ade6ae52f051acbed12a47abfb2d83a523164fc8491ee",
         "etapes/etapes.js" to "ea25369815307d4fb0de05f72ddcca15af683f0d227e4850ecaa58baed6174d3",
         "parcours/index.html" to "92739aeeeeaf39e5bb9eaa82c39b96afc143f0506240c599d8987964f5cc7747",
         "parcours/parcours.css" to "a594b1475f4a846201ca314ce9cdc8da5bd4b613c00a8ae723af3f02791d36f6",
         "parcours/parcours.js" to "149a1d8d1789e7ff27c857535aeef501537749c26dea6c02b5f2cda9bdab97f0",
         "presentations/index.html" to "bbc94112c83df59d6bf3fff3d9c6249725fce622dba3078dba8d80bf5145a7cd",
-        "presentations/presentation.css" to "fc0625b3253b742cb473ee466610f635840f226978e68aed40de72f108a60826",
+        "presentations/presentation.css" to "f98df579a1daaa237dfc779ca6a189c7623669831c9a67b8c8fdc32dd6af154b",
         "presentations/presentation.js" to "492919e7721e3034ad638d4141216ed0dc965aa134f3ae6b3da195d6cc28bce2",
         "formats/index.html" to "a49758e295d9114428f43fd11653aef05c3b317681396d3f4ef33511b5161374",
         "formats/formats.css" to "d32a6f7e4b3bdb6e839d36f5f92158a5e571a4def330f95f2052928186e22b63",
         "formats/formats.js" to "5970ad9888fba4e5052b8cf7e9e9983f2b7f966a9f032825aa1b05c78e65ed9a",
         "index.html" to "c1d8388361ec8de504fb2328ba24c0baab5f60a5fefda2cf3adad3f7d532511b",
-        "style.css" to "aa2b687ac3c7779c7a0cb6a5bda693149d3e3fae48995f8ead078d3d0525955a",
+        "style.css" to "ed9e24f7ed0c0b7a5100aa6eb3bb1db11c77b1eb7564e40125bb4e9284205618",
         "preview.js" to "c52cf2ff373f15083becbdc395b77d65c92230a671a444ccad85b0a1e7afaf7c"
     )
 

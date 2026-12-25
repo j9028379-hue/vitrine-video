@@ -75,3 +75,13 @@
 
 /* Horodatage du lecteur en 16px (25/12, §25) : aucun petit texte. */
 .vv-playbar-time{font-size:16px;min-width:88px}
+
+/* Hauteurs courtes (25/12) : la présentation tient sans défilement — la photo
+   compresse au lieu de déborder; inchangé dès 821px de hauteur (design validé). */
+@media (max-height:820px) and (orientation:portrait) {
+  .vv-art {min-height:0;padding:24px 24px 12px}
+  .vv-photo {height:clamp(130px,22dvh,250px)}
+  .vv-eyebrow {top:calc(clamp(130px,22dvh,250px) - 30px)}
+  .vv-art-copy {margin-top:8px}
+  .vv-controls {padding:6px 6% 10px}
+}

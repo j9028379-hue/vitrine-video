@@ -103,3 +103,14 @@
    en 16px : aucun petit texte dans l'app. */
 .hero-new p#hero-description{font-size:22px!important;font-weight:600!important;color:#16399B!important;line-height:1.45;max-width:340px}
 .listen-playbar-time{font-size:16px;min-width:88px}
+
+/* Hauteurs courtes (25/12) : l'écran Écoute bien tient sans défilement — la photo
+   compresse au lieu de déborder; inchangé dès 821px de hauteur (design validé). */
+@media (max-height:820px) and (orientation:portrait) {
+  .hero-new {padding:26px 24px 14px}
+  .hero-new .ecoute-photo {height:clamp(150px,26dvh,300px);margin-bottom:12px}
+  .hero-new .hero-eyebrow {margin:0 0 12px}
+  .hero-new h2 {margin:2px 0 6px}
+  .hero-new #hero-description {margin:0 0 2px}
+  .hero-new + .actions {padding-top:6px}
+}

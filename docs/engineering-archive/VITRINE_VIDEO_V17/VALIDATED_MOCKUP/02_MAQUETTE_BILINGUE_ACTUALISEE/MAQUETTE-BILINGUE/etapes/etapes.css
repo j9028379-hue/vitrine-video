@@ -496,3 +496,15 @@ html .screen[data-view="accueil"] #content p{font-size:20px!important;line-heigh
 .screen[data-view="abonnement"] .chip{font-size:14px}
 .info-card p{font-size:17px!important}
 .audio-error{font-size:16px}
+
+/* Hauteurs courtes (25/12) : langue et accueil tiennent sans défilement —
+   resserrements discrets sous 821px; inchangés dès 821px (design validé). */
+@media (max-height:820px) and (orientation:portrait) {
+  .screen[data-view="langue"] .language-icon {width:58px;height:58px}
+  .screen[data-view="langue"] .languages {gap:4px}
+  .screen[data-view="langue"] .language {min-height:50px}
+  .screen[data-view="accueil"] .intro-chip {margin-top:2px}
+  .screen[data-view="accueil"] h1 {margin-top:10px}
+  .screen[data-view="accueil"] .content > p {margin:8px auto 12px}
+  .screen[data-view="accueil"] .audio-card {margin-top:10px}
+}

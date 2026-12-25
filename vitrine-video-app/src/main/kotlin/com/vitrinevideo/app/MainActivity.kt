@@ -2083,9 +2083,19 @@ class MainActivity : AppCompatActivity() {
             // launches the existing Media3/OpenGL engine once.
             if (::webView.isInitialized) {
                 webView.evaluateJavascript(
-                    "window.vitrineParcours && window.vitrineParcours.requestRender();",
+                    "window.vitrineParcours && window.vitrineParcours.requestRender(true);",
                     null
                 )
+                // Garde-fou : si la page cachée ne démarre pas le montage (ancien rendu
+                // restauré, réponses/prises/identifiants en désaccord), l'écran de
+                // vérification resterait figé sans message. Le natif lance alors
+                // directement le montage depuis la session validée.
+                mainHandler.postDelayed({
+                    if (overlayState == OverlayState.REVIEW) {
+                        android.util.Log.e("VitrineRender", "Web render request did not start; launching render natively")
+                        launchRealMontageRender(java.util.UUID.randomUUID().toString())
+                    }
+                }, 1500L)
             } else {
                 launchRealMontageRender()
             }
@@ -2286,6 +2296,14 @@ class MainActivity : AppCompatActivity() {
                 "window.vitrineParcours && window.vitrineParcours.requestRenderRetry(true);",
                 null
             )
+            // Même garde-fou que le lancement depuis la 4e scène : si la page ne
+            // prend pas le relais, le natif relance le montage directement.
+            mainHandler.postDelayed({
+                if (rndErrorBox.visibility == View.VISIBLE) {
+                    android.util.Log.e("VitrineRender", "Web render retry did not start; launching render natively")
+                    launchRealMontageRender(java.util.UUID.randomUUID().toString())
+                }
+            }, 1500L)
         } else {
             launchRealMontageRender()
         }

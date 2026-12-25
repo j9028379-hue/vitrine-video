@@ -42,12 +42,19 @@ html body > .screen {height:auto;overflow:visible}
 /* En-tête fixe : le bouton Retour et le décor ne défilent plus avec le formulaire. */
 html body > :is(.screen,.page,.vv-formats,.vv-presentation,main:not([class])) > header {
   position:sticky;top:var(--vv-t);z-index:6;overflow:visible;padding-top:0;
-  background-color:#FFFFFF;box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF;
+  background-color:#FFFFFF;
 }
+/* La bande blanche au-dessus de l'en-tête collant est une vraie surface (pseudo-
+   élément), pas une ombre portée : une ombre se repeint en retard sur téléphone
+   lent et laissait le contenu fuiter sous la barre d'état avant repeinte (25/12). */
+html body > :is(.screen,.page,.vv-formats,.vv-presentation,main:not([class])) > header::before {
+  content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--vv-t));height:var(--vv-t);background:#FFFFFF;
+}
+html body > .screen[data-view^="actif-"] > header::before {display:none}
 html body > .screen[data-view^="actif-"] > header {background-color:transparent!important;box-shadow:none!important}
 html body > .screen[data-view="chargement"] {display:flex;flex-direction:column;padding-bottom:0}
 html body > .screen[data-view="chargement"] > .content {flex:1;min-height:0;padding-bottom:20px}
-html body > .screen[data-view="chargement"] > header {box-shadow:0 calc(-1 * var(--vv-t)) 0 #FFFFFF,0 7px 22px #2F5DA380}
+html body > .screen[data-view="chargement"] > header {box-shadow:0 7px 22px #2F5DA380}
 @media (max-height:700px) and (orientation:portrait) {
   html body > .review {height:auto;min-height:var(--vv-h)}
   html body > .review > .footer {position:static}
@@ -94,3 +101,18 @@ html.vv-scrolling.vv-scrolling.vv-scrolling *,html.vv-scrolling.vv-scrolling.vv-
 .cards>*{content-visibility:auto;contain-intrinsic-size:auto 240px}
 .vv-cards>*{content-visibility:auto;contain-intrinsic-size:auto 190px}
 .currency-list>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
+
+/* ===== ÉCRAN QUI TIENT SANS DÉFILEMENT : AUCUN GLISSEMENT PARASITE (25/12) =====
+   Quand le contenu tient dans la hauteur réelle, touch.js pose .vv-fit-locked :
+   pas de défilement, pas de rebond, les commandes audio restent en place.
+   Quand l'écran est réellement trop court, la classe tombe et le défilement
+   revient normalement. */
+html.vv-fit-locked,html.vv-fit-locked body {overflow:hidden}
+body {overscroll-behavior:none}
+
+/* ===== AUDIO : AUCUNE SÉLECTION NI SURBRILLANCE BLEUE AU TOUCHER LONG (25/12) ===== */
+html *::selection,html *::-moz-selection {background:transparent;color:inherit}
+.listen-playbar,.vv-playbar,.listen-playbar-track,.vv-playbar-track {
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.listen-playbar-track,.vv-playbar-track {touch-action:none}

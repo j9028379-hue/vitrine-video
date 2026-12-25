@@ -180,7 +180,10 @@
     return true;
   }
 
-  function requestRender() {
+  function requestRender(force) {
+    // Appel natif après validation de la 4e scène : un ancien rendu « en attente »
+    // restauré (essai précédent interrompu) ne doit jamais bloquer ce montage.
+    if (hostPending.render && force === true) hostPending.render = null;
     if (hostPending.render) return hostPending.render.requestId;
     if (openMissingAnswers()) return null;
     const scenes = renderPayload();
