@@ -84,6 +84,26 @@ import kotlin.math.roundToInt
 class MainActivity : AppCompatActivity() {
 
     companion object {
+        /** Recrée le WebView après la mort du processus de rendu (cf. AssetWebViewClient.onRenderProcessGone). */
+        fun recreateWebView(activity: ComponentActivity) {
+            val host = activity as? MainActivity ?: return
+            host.runOnUiThread {
+                runCatching {
+                    val old = host.webView
+                    (old.parent as? android.view.ViewGroup)?.removeView(old)
+                    try { old.destroy() } catch (_: Exception) {}
+                    host.webView = WebView(host).apply {
+                        layoutParams = android.widget.FrameLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                        visibility = android.view.View.INVISIBLE
+                    }
+                    host.rootContainer.addView(host.webView, 0)
+                    host.setupWebView()
+                }.onFailure { e -> android.util.Log.e("VitrineVideo", "recreateWebView failed", e) }
+            }
+        }
         /** Screens opened from a finished video: they are restored with that video. */
         private val RESULT_FAMILY_SCREENS = setOf(
             "s-result", "s-result-express", "s-result-pro", "s-abonnement", "s-pays", "s-abo-choix", "s-payer",
@@ -107,7 +127,7 @@ class MainActivity : AppCompatActivity() {
     private val testSceneLot by lazy { com.vitrinevideo.app.flow.TestSceneLot(activityFilesDir) }
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private lateinit var rootContainer: FrameLayout
+    internal lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private lateinit var activityFilesDir: File
     private lateinit var cameraOverlay: FrameLayout

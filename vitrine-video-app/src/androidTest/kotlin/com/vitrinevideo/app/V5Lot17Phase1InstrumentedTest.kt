@@ -239,7 +239,8 @@ class V5Lot17Phase1InstrumentedTest {
                 .putExtra(MainActivity.EXTRA_TEST_STORAGE_SLOT, slot)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ) as Activity
-        val webView = webView(activity)
+        var webView = webView(activity)
+        fun refreshWebView() { webView = webView(activity) }
         val root = File(context.cacheDir, "v5-lot17-phase1/captures")
         root.deleteRecursively()
         check(root.mkdirs() || root.isDirectory) { "Could not create Android evidence directory: $root" }
@@ -251,6 +252,7 @@ class V5Lot17Phase1InstrumentedTest {
             checkpoint(root, "ready:bridge")
             waitFor(webView, "String(window.__vitrineNativeRestoreComplete===true)", "true", 45)
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/etapes/index.html') && new URLSearchParams(location.search).get('ecran')==='langue')", "true", 60)
+            refreshWebView()
             screenshotEntry(
                 "01-langue.png", "s-lang",
                 "etapes/index.html", "etapes/etapes.css", "etapes/etapes.js", root, webView, entries
@@ -261,6 +263,7 @@ class V5Lot17Phase1InstrumentedTest {
             tap(webView, "[data-action='next']")
             checkpoint(root, "tap:lang-next:done")
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
+            refreshWebView()
             checkpoint(root, "route:accueil")
             waitFor(webView, "String(!!document.querySelector('.welcome-art .welcome-base'))", "true")
             playHtmlAudio(webView, "#listen", "#audio")
@@ -273,6 +276,7 @@ class V5Lot17Phase1InstrumentedTest {
 
             tap(webView, "[data-action='next']")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/parcours/index.html') && new URLSearchParams(location.search).get('ecran')==='secteurs')", "true")
+            refreshWebView()
             waitFor(webView, "String(document.querySelector('.card img')?.complete===true && document.querySelector('.card img')?.naturalWidth>0)", "true")
             screenshotEntry(
                 "03-secteur.png", "s-sector",
@@ -282,6 +286,7 @@ class V5Lot17Phase1InstrumentedTest {
 
             tap(webView, ".card:first-child .choose")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/presentations/index.html') && new URLSearchParams(location.search).get('ecran')==='commerce')", "true")
+            refreshWebView()
             waitFor(webView, "String((document.querySelector('#presentation-heading')?.textContent||'').trim().length>0)", "true")
             playHtmlAudio(webView, "#presentation-listen", "#presentation-track")
             evaluate(webView, "document.querySelector('#presentation-track').pause(); 'paused'")
@@ -293,6 +298,7 @@ class V5Lot17Phase1InstrumentedTest {
 
             tap(webView, "#presentation-next")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/formats/index.html') && new URLSearchParams(location.search).get('secteur')==='commerce')", "true")
+            refreshWebView()
             waitFor(webView, "String(document.querySelector('.vv-card img')?.complete===true && document.querySelector('.vv-card img')?.naturalWidth>0)", "true")
             screenshotEntry(
                 "05-modeles-commerce.png", "s-formats-commerce",
@@ -304,6 +310,7 @@ class V5Lot17Phase1InstrumentedTest {
             tap(webView, ".vv-card:first-child .vv-choose")
             checkpoint(root, "tap:format:done")
             waitFor(webView, "String(location.pathname.endsWith('/mockup/v17/index.html') && new URLSearchParams(location.search).get('format')==='t1')", "true")
+            refreshWebView()
             checkpoint(root, "route:montre")
             waitFor(webView, "String((document.querySelector('#hero-title')?.textContent||'').trim().length>0)", "true")
             playHtmlAudio(webView, "#listen", "#track")

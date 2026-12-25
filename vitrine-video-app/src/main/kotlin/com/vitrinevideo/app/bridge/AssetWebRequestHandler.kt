@@ -1,10 +1,13 @@
 package com.vitrinevideo.app.bridge
 
+import androidx.activity.ComponentActivity
+
 import android.content.Context
 import android.content.res.AssetManager
 import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
@@ -514,5 +517,22 @@ class AssetWebViewClient(
     override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
         onPageReady()
+    }
+
+    /**
+     * If the WebView renderer dies (low-memory kill, possible on constrained
+     * emulators), Android requires the dead WebView to be detached and
+     * destroyed; without this the app process is killed ("Process crashed").
+     * We recreate it through the host callback and reload the entry screen.
+     */
+    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+        android.util.Log.e(
+            "VitrineAssetWeb",
+            "Render process gone: rendererPriority=${detail?.rendererPriorityAtExit} processDied=${detail?.didCrash()}"
+        )
+        (view?.context as? ComponentActivity)?.let { activity ->
+            com.vitrinevideo.app.MainActivity.recreateWebView(activity)
+        }
+        return true
     }
 }
