@@ -10,3 +10,8 @@
 .country-list{grid-template-columns:minmax(0,1fr)}
 .country{min-width:0;gap:clamp(4px,2vw,12px);padding-inline:clamp(6px,3vw,14px)}
 .country>span:not(.flag):not(.next-arrow){min-width:0;overflow-wrap:anywhere}
+
+/* Gros caractères : sous-titre, régions et pays bien visibles */
+.content>p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+.region h2{font-size:19px!important;color:#16399B}
+.country{font-size:19px!important;min-height:56px}

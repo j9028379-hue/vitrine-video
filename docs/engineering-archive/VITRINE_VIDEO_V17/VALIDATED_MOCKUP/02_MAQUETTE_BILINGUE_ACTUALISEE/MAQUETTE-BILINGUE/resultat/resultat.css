@@ -56,3 +56,16 @@ video::-webkit-media-controls-fullscreen-button,video::-webkit-media-controls-ov
 .restart-confirm { border: 1.5px solid #BDCCE3; background: #FFFFFF; color: #A62A20; }
 .restart-choices button:focus-visible { outline: 3px solid #042459; outline-offset: 2px; }
 @media (max-width: 350px) { .restart-choices { grid-template-columns: 1fr; } }
+
+/* Gros caractères partout sur l'écran résultat */
+h1{font-size:32px!important}
+.intro{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+#action-status{font-size:17px!important}
+.unlimited,.balance{font-size:17px!important}
+.balance strong{font-size:20px!important}
+#render-placeholder{font-size:17px!important}
+.demo-banner{font-size:16px!important}
+.demo-message{font-size:17px!important}
+.action-copy small,.restart small{font-size:16px!important;line-height:1.35}
+.restart-dialog p{font-size:18px!important}
+.restart-choices button{font-size:18px!important}
