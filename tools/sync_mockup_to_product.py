@@ -15,7 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE"
 DST = ROOT / "vitrine-video-app/src/main/assets/mockup/v17"
-SKIP = {"assets/parcours-demo.js", "apercu-secteurs-corrige.png", "resultat/apercu.html", "resultat/apercu.js"}
+# Hors parcours (vision) : présents dans la maquette de validation du fondateur,
+# jamais livrés dans l'APK (aucun bouton, aucune navigation ne les atteint).
+SKIP = {"assets/parcours-demo.js", "apercu-secteurs-corrige.png", "resultat/apercu.html", "resultat/apercu.js",
+        "suite/exemple-questions-orange.html", "scenes/index.html", "previsualisation/index.html"}
 UUID = "/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/"
 
 
@@ -62,10 +65,30 @@ def expected() -> dict[str, bytes]:
     return out
 
 
+def extras(expected_rels: set[str]) -> list[str]:
+    """Fichiers présents dans le produit mais absents de la maquette source.
+
+    Un écran orphelin livré dans l'APK sans exister dans la source validée
+    (cas inspection/, retiré le 25/12) doit être signalé, jamais livré en silence.
+    Les .md sont ignorés comme dans expected().
+    """
+    found = []
+    for path in sorted(DST.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(DST).as_posix()
+        if rel.endswith(".md"):
+            continue
+        if rel not in expected_rels:
+            found.append(rel)
+    return found
+
+
 def main() -> None:
     check = "--check" in sys.argv
+    exp = expected()
     drift = []
-    for rel, data in expected().items():
+    for rel, data in exp.items():
         target = DST / rel
         if target.is_file() and target.read_bytes() == data:
             continue
@@ -73,9 +96,17 @@ def main() -> None:
         if not check:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
+    orphans = extras(set(exp))
     if check and drift:
         raise SystemExit("MOCKUP_PRODUCT_DRIFT:\n" + "\n".join(drift))
-    print(f"MOCKUP_PRODUCT_IDENTICAL: {len(expected())} files" + ("" if check else f", {len(drift)} updated"))
+    if check and orphans:
+        raise SystemExit("MOCKUP_PRODUCT_EXTRAS:\n" + "\n".join(orphans))
+    if not check and orphans:
+        for rel in orphans:
+            (DST / rel).unlink()
+        print(f"MOCKUP_PRODUCT_IDENTICAL: {len(exp)} files, {len(drift)} updated, {len(orphans)} orphans removed")
+        return
+    print(f"MOCKUP_PRODUCT_IDENTICAL: {len(exp)} files" + ("" if check else f", {len(drift)} updated"))
 
 
 if __name__ == "__main__":

@@ -1426,13 +1426,13 @@ class MainActivity : AppCompatActivity() {
         android.util.Log.e("VitrineUiCheckpoint", "Could not restore saved V10 UI; checkpoint retained", failure)
         if (isFinishing || isDestroyed || webRestoreErrorDialog?.isShowing == true) return
         webRestoreErrorDialog = android.app.AlertDialog.Builder(this)
-            .setTitle(if (fr()) "Reprise impossible" else "Could not restore")
+            .setTitle(if (fr()) "On reprend ton parcours" else "Resuming your journey")
             .setMessage(if (fr()) {
-                "La reprise de ta création a échoué. Tes réponses, scènes et vidéos sont conservées; rien n'a été effacé. Réessaie ou ferme l'application et contacte l'assistance."
+                "Tes réponses, scènes et vidéos sont conservées ; rien n'a été effacé. Touche « Reprendre » pour continuer là où tu étais, ou ferme l'application."
             } else {
-                "Your creation could not be restored. Your answers, scenes, and videos are retained; nothing was deleted. Retry or close the app and contact support."
+                "Your answers, scenes, and videos are kept; nothing was deleted. Tap \u201CResume\u201D to carry on where you were, or close the app."
             })
-            .setPositiveButton(if (fr()) "Réessayer" else "Retry") { _, _ ->
+            .setPositiveButton(if (fr()) "Reprendre" else "Resume") { _, _ ->
                 webRestoreErrorDialog = null
                 restoreSessionUiInWeb()
             }
@@ -2080,25 +2080,14 @@ class MainActivity : AppCompatActivity() {
         val acceptedTake = try {
             sessionManager.acceptScene(activeSceneIndex)
         } catch (failure: Throwable) {
-            // La prise ne passe pas le contrôle (durée, orientation, fichier) : on
-            // reste sur la vérification, lecteur intact, message clair — jamais
-            // de plantage ni de vidéo figée sans explication.
-            android.util.Log.e("VitrineCapture", "Scene accept refused", failure)
-            val code = (failure as? RealSessionViolationException)?.code
-            revValidationNote.text = if (fr()) {
-                when (code) {
-                    "CAPTURE_DURATION_TOO_SHORT" -> "Cette prise est trop courte. Refais cette scène en la tenant jusqu’au bout du compte à rebours."
-                    "INVALID_CAPTURE_GEOMETRY" -> "Cette prise ne peut pas être gardée. Refais cette scène en tenant ton téléphone droit, à la verticale."
-                    else -> "Cette prise ne peut pas être gardée. Refais cette scène."
-                }
-            } else {
-                when (code) {
-                    "CAPTURE_DURATION_TOO_SHORT" -> "This take is too short. Film this scene again, holding it until the countdown ends."
-                    "INVALID_CAPTURE_GEOMETRY" -> "This take cannot be kept. Film this scene again, holding your phone upright."
-                    else -> "This take cannot be kept. Film this scene again."
-                }
-            }
-            revValidationNote.visibility = View.VISIBLE
+            // Aucun message pour le commerçant : la caméra se coupe toute seule à la
+            // durée exacte du gabarit (alignement guide/partition vérifié au chargement
+            // du paquet), donc une prise conforme ne peut pas être refusée ici. Ce
+            // filet ne sert qu'à ne jamais planter ni figer : on repart au guide de
+            // la même scène, simplement, comme une prise annulée.
+            android.util.Log.e("VitrineCapture", "Scene accept refused; back to guide", failure)
+            runCatching { sessionManager.retakeScene(activeSceneIndex) }
+            returnToSceneGuide(activeSceneIndex)
             return
         }
         mediaPlayer.release()
@@ -2304,7 +2293,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "unexpected render failure", t)
                     showRenderError(
-                        t.message ?: if (fr()) "Le montage n'a pas pu aboutir. Réessaie." else "Rendering failed. Try again."
+                        t.message ?: if (fr()) "Ton montage est en pause." else "Your editing is paused."
                     )
                 }
             }

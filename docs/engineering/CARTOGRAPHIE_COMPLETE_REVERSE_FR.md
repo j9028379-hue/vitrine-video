@@ -374,3 +374,29 @@ sans compilation (détail : historique §29) :
   console. Vérification officielle : PASS (voir §13). Aucune
   compilation lancée ; le prochain pas reste le « go » du fondateur
   avec le chrono annoncé (§13).
+
+## 15. Traçage de flux et conformité (25/12, troisième passé)
+
+Document complet : `docs/engineering/TRACAGE_FLUX_DATA_FLOW_FR.md`.
+
+- Flux vidéo prouvé bout à bout (caméra → session → contrôle interne →
+  checkpoint → entrées vérifiées → assemblage → rotation montage et
+  musique par gabarit → pré-vol → audio → rendu → vérification →
+  commit atomique → HTTPS local → écran final → agrandir → sorties et
+  crédits). Chaque saut nomme son émetteur, son récepteur et son
+  exécutant ; aucun raccourci, aucun trou.
+- **Durées** : le chargeur refuse les paquets guide≠partition ; la
+  caméra arrête à la durée cible + 250 ms. Une « prise trop courte »
+  est impossible en parcours conforme — l’alerte inventée au §29 est
+  retirée (retour silencieux au guide si le filet interne se
+  déclenchait). Le commerçant ne voit ni pause ni alerte de durée.
+- **Boutons** : inventaire conforme écran par écran (§2 du traçage) ;
+  aucun bouton mort ; aucun réessai montage visible ou interne.
+- **Hors parcours** : `inspection/` orphelin supprimé du livré,
+  3 pages de proposition/index non livrées dans l’APK, garde-fou
+  anti-orphelins dans la synchronisation (456 fichiers livrés).
+- **Police des écrans natifs** : laissée telle quelle (décision du
+  fondateur) — le point ouvert du §11/§13 sur Poppins est clos.
+- Toujours sans compilation ; le « go » du fondateur reste le
+  prochain pas, avec le chrono annoncé (run réussi ≈ 12 min,
+  relance ≈ 10–12 min).

@@ -1138,3 +1138,55 @@ restent inscrites ci-dessous pour ne plus jamais se reproduire.
   environnement ; FPS téléphone non mesurés. Au « go », chrono annoncé
   en deux chiffres avant lancement : run réussi ≈ 12 min, relance
   ≈ 10–12 min.
+
+## 30. Traçage de flux complet et conformité bouton par bouton — 25/12/2026 (compilation non lancée)
+
+À la demande du fondateur : aller encore en profondeur, tracer le flux
+exact de la vidéo filmée (émetteur → récepteur → travailleur à chaque
+saut), vérifier chaque écran et chaque bouton contre la vision, et
+supprimer tout ce qui n’est pas dans le parcours — y compris les
+inventions de l’assistant. Document complet :
+`docs/engineering/TRACAGE_FLUX_DATA_FLOW_FR.md`.
+
+- **« Prise trop courte » : invention reconnue et retirée.** Le
+  fondateur : la caméra se coupe toute seule au temps prévu, il n’y a
+  pas d’alerte de durée pour le commerçant. Preuve d’alignement dans
+  les 11 paquets : le chargeur refuse tout paquet dont la durée du
+  guide diffère de la durée exigée par la partition
+  (`CAPTURE_GUIDE_DURATION_MISMATCH`) ; l’enregistreur arrête à
+  `cible + 250 ms` avec garde-fou à `cible + 3,5 s` ; tolérance codec
+  150 ms. Commerce T1 filme 8/10/9/11 s pour 6/8/7/9 s conservées :
+  jamais plus court. Les messages de validation ajoutés au §29 sont
+  retirés ; un refus interne (impossible en parcours conforme) repart
+  silencieusement au guide de la même scène. Le validateur moteur
+  reste une garde interne du contrat paquet, invisible du commerçant.
+- **Écrans caméra et police natifs : inchangés** (décision du
+  fondateur ce jour). La question Poppins/Roboto du §11 de la
+  cartographie est close : on laisse la police en place sur les
+  écrans natifs.
+- **Hors parcours supprimé du livré** : le dossier `inspection/`
+  (outillage de développement orphelin : présent dans le produit,
+  absent de la maquette source et du simulateur, atteint par aucun
+  bouton) est supprimé ; `suite/exemple-questions-orange.html`,
+  `scenes/index.html` et `previsualisation/index.html` (pages de
+  proposition/index de la maquette, atteintes par aucune navigation)
+  ne sont plus livrées dans l’APK (SKIP de synchronisation, comme
+  `parcours-demo`). Garde-fou : `sync_mockup_to_product.py --check`
+  signale désormais tout fichier livré absent de la source
+  (`MOCKUP_PRODUCT_EXTRAS`) et la synchronisation supprime les
+  orphelins. Livré : 456 fichiers, 0 orphelin, 0 manquant.
+- **Langage commerçant nettoyé** : dialogue de reprise reformulé
+  (« On reprend ton parcours… Reprendre », fini « a échoué /
+  Réessaie ») ; texte de repli du montage aligné sur « Ton montage
+  est en pause » (détails au journal seulement).
+- **Chaque bouton conforme** : inventaire complet émetteur →
+  récepteur → exécutant dans le traçage §2 (dispatch unique du pont,
+  requêtes hôte corrélées, écouteurs natifs un par un). Aucun bouton
+  mort dans le parcours ; les seuls « Réessayer » restants sont hors
+  montage et légitimes (permission caméra, reconnexion, paiement,
+  audio, reprise).
+- **Preuves** : simulation complète rejouée verte après retraits
+  (zéro erreur console) ; vérification officielle PASS (tous tests JS,
+  `npm test`, synchronisation avec garde-fou, empreintes paquets,
+  catalogue musique ; APK estimée 101 638 727 o ; blockers assumés
+  SIGNING + INTERNET). **Aucune compilation lancée.**
