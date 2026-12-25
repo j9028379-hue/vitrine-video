@@ -50,7 +50,7 @@ if(view==='langue'){
  <div class="actions">${button(t('Continuer →','Continue →'),'next')}</div>`;
 
 }else if(view==='accueil'){
- content.innerHTML=`<div class="intro-space" aria-hidden="true"></div>
+ content.innerHTML=`<div class="welcome-art" aria-hidden="true"><div class="welcome-figure"><img class="welcome-base" src="assets/welcome-man.webp" alt="" decoding="async"><img class="welcome-blink" src="assets/welcome-blink.webp" alt=""><img class="welcome-wave" src="assets/welcome-wave.webp" alt=""></div></div>
  <span class="intro-chip">${I.clock}${t('Environ 1 minute','About 1 minute')}</span>
  <h1>${t('Écoute d’abord','Listen to the')} <span class="grad-text">${t('la présentation','presentation')}</span>${lang==='en'?' first':''}</h1>
  <p>${t('Découvre comment Vitrine Vidéo peut t’aider.','Discover how Vitrine Vidéo can help you.')}</p>

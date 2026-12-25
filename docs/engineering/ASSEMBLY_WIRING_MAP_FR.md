@@ -704,3 +704,43 @@ en arrière) en touchant la barre.
   `docs/engineering/apercus/presentation-barre-cliquable-2026-12-25.png`.
 - Simulateur resynchronisé (6 blocs `vf`) ; 14 miniatures recapturées
   (i301/i302 langue, i313–i316 + i144–i149 présentations, i305/i306 écoute).
+
+## 22. Personnage d’accueil animé — 25/12/2026
+
+Retour fondateur (capture annotée : zone **vide** au-dessus du titre de
+l’écran « Écoute d’abord la présentation ») : mettre un personnage — un homme
+bien fait, professionnel, les mains sur la rambarde vers la partie écoute —
+avec une animation en boucle discrète qui impressionne le commerçant sans
+bouger les textes ni les boutons. Cause de la zone vide : l’écran ne contenait
+plus que `.intro-space{display:none!important}` (anciennes compositions
+retirées) ; les règles CSS `.intro-art*` historiques sont des vestiges
+inoffensifs — cette décision « aucune illustration, ni personnage » est
+**renversée sur instruction expresse du fondateur** ce jour.
+
+- **Choix technique (décidé ensemble)** : pas de Lottie (aucun asset vectoriel
+  fiable à produire) — **3 cadres photo réalistes générés du même homme**
+  (base : avant-bras et mains croisées sur la rambarde, sourire vers la
+  caméra ; clignement : yeux fermés ; bienvenue : une main levée ouverte,
+  tête légèrement inclinée), recadrés au même ratio 1.80 en WebP 1000px
+  (`etapes/assets/welcome-man.webp` 47 798 o, `welcome-blink.webp` 45 950 o,
+  `welcome-wave.webp` 45 140 o), superposés en couches et fondus en CSS.
+- **Boucle de 9 s** (`etapes/etapes.css`) : apparition en douceur (0,8 s),
+  respiration discrète ±4px (4,6 s alternée), clignements naturels vers
+  3,2 s et 6,3 s, signe de bienvenue en fondu vers 6,8–8,7 s. Le personnage
+  (`.welcome-art`, pleine largeur sous le logo) est un élément indépendant :
+  `.intro-chip`, le titre, le texte, la carte audio et les boutons sont hors
+  de son flux d’animation. `prefers-reduced-motion` coupe la boucle (image
+  de base seule), et la suspension d’animations pendant le défilement de §18
+  (`.vv-scrolling`, globale) s’applique aussi à lui.
+- **Alignement §20 sur le même écran** : le mot-clé « la présentation » du
+  titre devient une bande orange texte blanc (un `!important` ciblé remplace
+  l’aplatissement historique `h1 span` de `style-global` sur cet écran
+  seulement) et la pastille « Environ 1 minute » passe en 17px.
+- **Preuves navigateur mesurées** : clignement naturel atteint (opacité 1)
+  vers 2,9 s pendant un cycle complet sondé ; signe de bienvenue à opacité 1
+  en attente naturelle à 7,9 s. Captures `docs/engineering/apercus/`
+  `accueil-personnage-2026-12-25.png` (base), `…-clignement-…`, `…-bienvenue-…`.
+  Test phase1 mis à jour (assertions `.welcome-art` = 3 cadres).
+- Simulateur resynchronisé : blocs `etapes.js`/`etapes.css` réécrits + 3
+  nouveaux blocs `vf` pour les WebP du personnage ; miniatures i299/i300 et
+  `avant.accueil` recapturées.

@@ -19,8 +19,8 @@ const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
   'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
-  'etapes/etapes.css': 'bce30d5e069d8cf7c6454e848ca467408700affc39702f306818c8a98f9c0420',
-  'etapes/etapes.js': 'd177fdc0a3469d24e2214889956a19d3f365b06fb31813c084723326b587d9fd',
+  'etapes/etapes.css': 'cbf5ac6f34069a45c2c1f654d56c7715de9b3a06339e92dc8ed39790d80f7989',
+  'etapes/etapes.js': 'a9dd4820780a3bb861c07397d5db361b4b8428c36762e09572c6259592df6f55',
   'parcours/index.html': '09fa30d11491be7c9ddf0dbc7e95d6eaa953ea91e182271fa7e0736a5dbe03d5',
   'parcours/parcours.css': '8d79f2daf557229f6c24f926f2b4f3657c73fd6507c7a13e44ec85c8a06e2eb6',
   'parcours/parcours.js': '21aa668c5e93cdb619671328556ec0cee7189e9168eed2ad69163040c01bad9c',
@@ -259,7 +259,9 @@ async function main() {
     try {
       const audio = dom.window.document.querySelector('#audio');
       assert.ok(audio.src.endsWith('/mockup/v17/etapes/assets/vo-accueil-presentation.mp3'));
-      assert.ok(dom.window.document.querySelector('.intro-space'));
+      assert.ok(dom.window.document.querySelector('.welcome-art .welcome-figure'));
+      assert.equal(dom.window.document.querySelectorAll('.welcome-figure img').length, 3);
+      assert.ok(dom.window.document.querySelector('.welcome-base').src.endsWith('/mockup/v17/etapes/assets/welcome-man.webp'));
       assertNoRuntimeErrors(errors, 'etapes/index.html accueil');
     } finally { dom.window.close(); }
   }

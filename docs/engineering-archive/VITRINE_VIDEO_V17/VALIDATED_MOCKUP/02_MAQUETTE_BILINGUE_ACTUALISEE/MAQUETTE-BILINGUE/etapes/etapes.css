@@ -431,3 +431,31 @@ html .screen[data-view="accueil"] #content p{font-size:20px!important;line-heigh
    à 14px : !important la remplace ici, sur cet écran seulement. */
 .screen[data-view="langue"] .lang-note{font-size:22px!important;font-weight:600;line-height:1.45;color:#16399B;margin:8px 4px 6px}
 .lang-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Personnage d'accueil animé (25/12, §22) : élément indépendant en haut de
+   l'écran « Écoute d'abord » — apparition douce, respiration discrète,
+   clignement naturel (~3,2s et ~6,3s), inclinaison + petit signe de
+   bienvenue en fondu vers 7s, boucle de 9s. Aucun texte ni bouton ne bouge.
+   Le mot-clé du titre passe en bande orange, comme partout (§20). */
+.welcome-art{position:relative;width:calc(100% + 36px);margin:-10px -18px 16px;height:clamp(205px,56vw,250px);border-radius:0 0 26px 26px;overflow:hidden;background:#DCE8F8;animation:welcomeIn .8s ease .05s both}
+.welcome-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,#FFFFFF);pointer-events:none;z-index:3}
+.welcome-figure{position:absolute;left:0;right:0;top:-6px;bottom:-6px;animation:welcomeBob 4.6s ease-in-out infinite alternate}
+.welcome-figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.welcome-blink,.welcome-wave{opacity:0}
+.welcome-blink{animation:welcomeBlink 9s linear infinite}
+.welcome-wave{animation:welcomeWave 9s linear infinite}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes welcomeBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes welcomeBlink{0%,34%{opacity:0}35.6%,37.4%{opacity:1}39%,68%{opacity:0}69.6%,71.4%{opacity:1}73%,100%{opacity:0}}
+@keyframes welcomeWave{0%,75%{opacity:0}80%,92%{opacity:1}97%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.welcome-art,.welcome-figure{animation:none}.welcome-blink,.welcome-wave{display:none}}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .welcome-art{grid-column:1;grid-row:1/6;align-self:center;width:100%;margin:0;height:min(53svh,230px)}}
+.screen[data-view="accueil"] .grad-text{background:#F95C0F;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;-webkit-background-clip:border-box;background-clip:border-box;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Titre accueil : la règle globale aplatit les span des h1 en texte orange
+   nu (!important) — ici on impose la bande orange pleine, comme partout (§20).
+   Pastille durée en 17px. Cadrage personnage revu (tête entière + mains). */
+.screen[data-view="accueil"] .grad-text{background:#F95C0F!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;padding:2px 12px 5px!important;border-radius:10px!important;display:inline-block!important}
+.screen[data-view="accueil"] .intro-chip{font-size:17px}
+.screen[data-view="accueil"] .welcome-art{height:clamp(215px,55vw,252px)}
+.welcome-figure img{object-position:50% 28%}
