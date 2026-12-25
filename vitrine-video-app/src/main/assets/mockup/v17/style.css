@@ -87,3 +87,11 @@
 .hero-new+.actions .listen.is-playing .listen-icon-pause{display:block}
 .hero-new+.actions .listen.is-paused .listen-icon-speak{display:none}
 .hero-new+.actions .listen.is-paused .listen-icon-play{display:block}
+
+/* Barre de progression cliquable (25/12) : zone de toucher large de 28px,
+   barre visible inchangée (8px) — la personne avance et revient où elle veut. */
+.listen-playbar-track{height:28px;position:relative;background:none;cursor:pointer;touch-action:none}
+.listen-playbar-track::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:8px;border-radius:99px;background:#F3E2D3}
+#listen-playbar-fill{position:relative;top:50%;transform:translateY(-50%);height:8px}
+.listen-playbar-track.is-seeking #listen-playbar-fill{transition:none}
+.listen-playbar-track:focus-visible{outline:3px solid #16399B;outline-offset:2px;border-radius:99px}

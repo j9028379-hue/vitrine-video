@@ -424,3 +424,10 @@ html .screen[data-view="accueil"] main p{font-size:20px!important;line-height:1.
 html .screen[data-view="accueil"] #content p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
 .screen[data-view="accueil"] #content{display:flex;flex-direction:column;justify-content:center}
 .screen[data-view="accueil"] #content .actions{margin-top:22px!important}
+
+/* Écran langue : la première chose que voit la personne — aucun petit texte.
+   Phrase en grosse police Roboto bleu soutenu, mot-clé du titre en bande
+   orange (même grammaire que §20). L'ancienne règle globale l'écrasait
+   à 14px : !important la remplace ici, sur cet écran seulement. */
+.screen[data-view="langue"] .lang-note{font-size:22px!important;font-weight:600;line-height:1.45;color:#16399B;margin:8px 4px 6px}
+.lang-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}

@@ -34,13 +34,39 @@
     return mode==='playing'?'En écoute…':mode==='paused'?'Continuer l’écoute':'Écouter les<br>explications';
   }
   function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
-  function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);}
+  const playTrack=playFill.parentElement;playTrack.setAttribute('aria-label',en?'Go to a specific place in the audio':'Aller à un endroit précis de l’audio');
+  function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);playTrack.setAttribute('aria-valuenow',Math.round(d>0?c/d*100:0));playTrack.setAttribute('aria-valuetext',fmtTime(c)+' / '+fmtTime(d));}
   function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');syncPlayTime();}
   listen.addEventListener('click',async()=>{status.hidden=true;if(!track.paused&&!track.ended){track.pause();return;}try{playbar.hidden=false;await track.play();}catch(e){resetPlayer();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
   track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;syncPlayTime();});
   track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.classList.add('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');syncPlayTime();});
   track.addEventListener('loadedmetadata',syncPlayTime);
   track.addEventListener('timeupdate',syncPlayTime);
+  // Barre de progression cliquable (25/12) : toucher/glisser pour aller
+  // où l'on veut dans l'audio — vers l'avant, vers l'arrière — pendant la
+  // lecture comme en pause. Flèches clavier : ±5 s, Début/Fin.
+  function seekFromClientX(clientX){
+    const r=playTrack.getBoundingClientRect(),d=track.duration||0;
+    if(!r.width||!(d>0)||!Number.isFinite(d))return;
+    const ratio=Math.min(1,Math.max(0,(clientX-r.left)/r.width));
+    track.currentTime=ratio*d;syncPlayTime();
+  }
+  playTrack.setAttribute('role','slider');playTrack.setAttribute('aria-valuemin','0');playTrack.setAttribute('aria-valuemax','100');playTrack.tabIndex=0;
+  playTrack.addEventListener('pointerdown',event=>{
+    event.preventDefault();playTrack.classList.add('is-seeking');seekFromClientX(event.clientX);
+    const move=e=>seekFromClientX(e.clientX);
+    const stop=()=>{playTrack.classList.remove('is-seeking');window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);};
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+  });
+  playTrack.addEventListener('keydown',event=>{
+    const d=track.duration||0;if(!(d>0))return;
+    if(event.key==='ArrowRight'){track.currentTime=Math.min(d,track.currentTime+5);}
+    else if(event.key==='ArrowLeft'){track.currentTime=Math.max(0,track.currentTime-5);}
+    else if(event.key==='Home'){track.currentTime=0;}
+    else if(event.key==='End'){track.currentTime=d;}
+    else return;
+    event.preventDefault();syncPlayTime();
+  });
   track.addEventListener('ended',resetPlayer);
   track.addEventListener('error',()=>{resetPlayer();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
   function emit(action){const event=new CustomEvent('vitrine:presentation-action',{bubbles:true,cancelable:true,detail:{action,screen:requested}});root.dispatchEvent(event);}

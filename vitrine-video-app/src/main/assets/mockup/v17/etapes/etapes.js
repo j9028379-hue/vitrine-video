@@ -41,8 +41,8 @@ back.setAttribute('aria-label',t('Retour','Back'));back.hidden=['langue','hors-l
 
 if(view==='langue'){
  content.innerHTML=`<div class="language-icon" aria-hidden="true">Aあ</div>
- <h1>${t('Choisis ta langue','Choose your language')}</h1>
- <p>${t('Sélectionne la langue de l’application pour continuer.','Select the application language to continue.')}</p>
+ <h1>${t('Choisis <span class="lang-hl">ta langue</span>','Choose <span class="lang-hl">your language</span>')}</h1>
+ <p class="lang-note">${t('Sélectionne la langue de l’application pour continuer.','Select the application language to continue.')}</p>
  <div class="languages">
   <button class="language" type="button" data-lang="fr" aria-pressed="${lang==='fr'}"><span class="flag" aria-hidden="true"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="white"/><rect width="10" height="30" fill="#1a3192"/><rect x="20" width="10" height="30" fill="#e32938"/></svg></span><span>Français</span><span class="tick">${lang==='fr'?'✓':''}</span></button>
   <button class="language" type="button" data-lang="en" aria-pressed="${lang==='en'}"><span class="flag" aria-hidden="true"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#123274"/><path d="M0 0l30 30M30 0L0 30" stroke="white" stroke-width="7"/><path d="M0 0l30 30M30 0L0 30" stroke="#d42736" stroke-width="3"/><path d="M15 0v30M0 15h30" stroke="white" stroke-width="10"/><path d="M15 0v30M0 15h30" stroke="#d42736" stroke-width="5"/></svg></span><span>English</span><span class="tick">${lang==='en'?'✓':''}</span></button>

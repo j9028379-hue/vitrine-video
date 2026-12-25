@@ -64,3 +64,11 @@
 .vv-listen.is-playing .vv-icon-pause{display:block}
 .vv-listen.is-paused .vv-icon-speak{display:none}
 .vv-listen.is-paused .vv-icon-play{display:block}
+
+/* Barre de progression cliquable (25/12) : zone de toucher large de 28px,
+   barre visible inchangée (8px) — la personne avance et revient où elle veut. */
+.vv-playbar-track{height:28px;position:relative;background:none;cursor:pointer;touch-action:none}
+.vv-playbar-track::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:8px;border-radius:99px;background:#F3E2D3}
+#presentation-playbar-fill{position:relative;top:50%;transform:translateY(-50%);height:8px}
+.vv-playbar-track.is-seeking #presentation-playbar-fill{transition:none}
+.vv-playbar-track:focus-visible{outline:3px solid #16399B;outline-offset:2px;border-radius:99px}

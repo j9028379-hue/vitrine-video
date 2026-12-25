@@ -19,20 +19,20 @@ const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 
 const sources = {
   'etapes/index.html': 'e61ee1ebf106d5ae57d4e45d48fcefbfc9328da160fc0b9046fe026f36c554a6',
-  'etapes/etapes.css': '288e0bd195f00616c74d0bc6fbd7261f73ce1f69756c31cddfc89ed9702e353d',
-  'etapes/etapes.js': 'b12ee2e50c7ef4c1a1ae10d7e107f5a8588d070fa301e5d19448bee780e613e3',
+  'etapes/etapes.css': 'bce30d5e069d8cf7c6454e848ca467408700affc39702f306818c8a98f9c0420',
+  'etapes/etapes.js': 'd177fdc0a3469d24e2214889956a19d3f365b06fb31813c084723326b587d9fd',
   'parcours/index.html': '09fa30d11491be7c9ddf0dbc7e95d6eaa953ea91e182271fa7e0736a5dbe03d5',
   'parcours/parcours.css': '8d79f2daf557229f6c24f926f2b4f3657c73fd6507c7a13e44ec85c8a06e2eb6',
   'parcours/parcours.js': '21aa668c5e93cdb619671328556ec0cee7189e9168eed2ad69163040c01bad9c',
   'presentations/index.html': '2936e4d0efa198811707bc36d72ad0850faf54579a952d7fbbac3b050aa6930e',
-  'presentations/presentation.css': '40683a255433dd44e26d2fd0a73261abd542655b3a0785bebe16cd5e0d3961f5',
-  'presentations/presentation.js': '2320d19101fc0c4545c6ebc923491ab758a8d381f036c37ca038d6dadf608fc9',
+  'presentations/presentation.css': '92bc1d1ad3ae032b2d4995867bbd71e1e2837987bd57fcede7f26f29454b5431',
+  'presentations/presentation.js': '69c1394faf50894eae1da503cdf0450816635e7c8ee5308103dbbcb45d3a8d98',
   'formats/index.html': '05a9d14c569bb8d96db492896cd75bdfb7a0b520469a87bdc7b2781475946194',
   'formats/formats.css': 'aa6efa4b8851a25a7f99d9af6f176859df5680f6063f03ebc56df25ba4bd0692',
   'formats/formats.js': '44ce1100f62cf924868a59e18b07183fa202f677e61344af8d9ec0d72da7dd1a',
   'index.html': 'c3ecbf7edae6647e9c5e8495aa3f10fe0fd2db49f62c676d4200a2e10d3afbde',
-  'style.css': 'abc923a1e611cc48160b4ebf8fe2fef31c02e8510a3b79d91abc5b1da2672142',
-  'preview.js': 'cfa80ef88eb1680875674b75ec6436c944f66b799076ee90661459ff54e03020',
+  'style.css': '29423206d99effe1c1ac0f0d109e778d57df105a3be4b8f5338aa98879d85d8d',
+  'preview.js': '350b2b6a28deb251c9c298534d691ae45a1d8d345b5fc7d043b24b64bbde8f2d',
 };
 
 const dependencies = [

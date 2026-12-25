@@ -666,3 +666,41 @@ d’écoute doit montrer **comment l’utiliser**.
 - Simulateur resynchronisé (9 fichiers) ; miniatures recapturées : i0–i5
   (formats beauté), i305/i306 (écoute), i317–i320 (secteurs/spécialités),
   `avant.secteurs` et `avant.montre`.
+
+## 21. Écran langue en grosse police + barre audio cliquable — 25/12/2026
+
+Retour fondateur sur captures annotées (premier écran « Choisis ta langue »,
+présentation Commerce) : le petit texte de l’écran langue est « interdit » —
+c’est la première chose que la personne voit ; et sur le lecteur audio, la
+personne doit pouvoir **aller où elle veut** (avancer vers la fin, revenir
+en arrière) en touchant la barre.
+
+- **Cause prouvée du petit texte langue** : `assets/style-global-vitrine.css`
+  (`p{font-size:14px}`) est chargé **après** `etapes/etapes.css` et écrasait
+  le paragraphe à 14px.
+- **Correction langue** (`etapes/etapes.js` + `etapes/etapes.css`) : la phrase
+  devient `.lang-note` en Roboto **22px/600 bleu `#16399B`** (`!important`
+  ciblé sur `[data-view="langue"]` seulement), et le mot-clé du titre passe
+  en bande orange `.lang-hl` — même grammaire qu’en §20. Police calculée
+  vérifiée dans le navigateur : 22px/600, `rgb(22,57,155)`.
+- **Barre de progression cliquable** (les deux lecteurs sur mesure de la
+  maquette — vérifié par recherche `playFill`/`syncPlayTime` sur tout SRC :
+  `preview.js` « Écoute bien » et `presentations/presentation.js`) :
+  `pointerdown` + glisser (`pointermove`/`pointerup`) pose
+  `currentTime = ratio × duration`, pendant la lecture comme en pause ;
+  zone de toucher 28px, barre visible inchangée (8px) ; clavier : curseur
+  ARIA (`role=slider`), flèches ±5s, Début/Fin ; classe `is-seeking` coupe
+  la transition du remplissage pendant le glisser. Aucun autre lecteur
+  sur mesure n’existe dans la maquette.
+- **Prérequis serveur déjà en place dans l’application** : `AssetWebRequestHandler`
+  sert les MP3 en HTTP 206 avec plages d’octets (`isAudio → buildRangePayload`),
+  donc sauter dans l’audio fonctionne sur le téléphone. La preuve navigateur
+  a dû doter le serveur de test local du même comportement (206) : sans
+  plages, Chromium repart au début au lieu de sauter.
+- **Preuves navigateur mesurées** : présentation Commerce (41s) — clic à 75 %
+  → 31,7s, clic à 15 % → 6,8s (libellé `0:06 / 0:41`) ; « Écoute bien » —
+  clic à 60 % → 8,3s, clic à 20 % → 3,1s. Captures :
+  `docs/engineering/apercus/langue-grosse-police-2026-12-25.png`,
+  `docs/engineering/apercus/presentation-barre-cliquable-2026-12-25.png`.
+- Simulateur resynchronisé (6 blocs `vf`) ; 14 miniatures recapturées
+  (i301/i302 langue, i313–i316 + i144–i149 présentations, i305/i306 écoute).
