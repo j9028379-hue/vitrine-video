@@ -123,17 +123,18 @@ html .page .cards .card .choose,html .vv-cards .vv-card .vv-choose {
 html .screen[data-view="questions"] .fields {gap:14px}
 html .screen[data-view="questions"] .field {gap:10px;padding:14px;border:1.5px solid #EEF0F5;border-radius:20px;background:#FFFFFF;box-shadow:0 4px 14px rgba(4,36,89,.09);transition:border-color .15s ease,box-shadow .15s ease}
 html .screen[data-view="questions"] .field:focus-within {border-color:#F95C0F;box-shadow:0 6px 20px rgba(249,92,15,.2)}
-html .screen[data-view="questions"] .field label {padding:10px 12px 10px 18px;border-radius:10px;border:1.5px solid #F9A03F;background:linear-gradient(90deg,#FFDFB5,#FFF1DE);color:#042459;font-size:16px;font-weight:800;line-height:1.35}
+html .screen[data-view="questions"] .field label {padding:10px 12px 10px 18px;border-radius:10px;border:1.5px solid #F9A03F;background:linear-gradient(90deg,#FFDFB5,#FFF1DE);color:#042459;font-size:19px;font-weight:800;line-height:1.35}
 html .screen[data-view="questions"] .field label::before {content:"";position:absolute;left:0;top:6px;bottom:6px;width:7px;min-height:16px;border-radius:0 4px 4px 0;background:#F95C0F}
 html .screen[data-view="questions"] .field input {
- min-height:56px;padding:14px 46px 14px 16px;border:2px solid #D5DEEC;border-radius:14px;color:#042459;font-size:17px;font-weight:600;
+ min-height:62px;padding:15px 46px 15px 16px;border:2px solid #D5DEEC;border-radius:14px;color:#042459;font-size:19px;font-weight:600;
  background:#F8F9FC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F95C0F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'/%3E%3C/svg%3E") no-repeat right 14px center/22px;
 }
 html .screen[data-view="questions"] .field input:focus {outline:0;border-color:#F95C0F;background-color:#FFFFFF}
-html .screen[data-view="questions"] .field input::placeholder {color:#6B7C99;font-size:15px;font-weight:400;opacity:1}
+html .screen[data-view="questions"] .field input::placeholder {color:#6B7C99;font-size:17px;font-weight:400;opacity:1}
 html .screen[data-view="questions"] .field .currency {min-height:56px;border:2px solid #F95C0F;border-radius:14px;background:#FFF3EB}
 
 /* Roboto partout dans l'application : titres/boutons Bold, textes Regular, catégories Medium */
 html *{font-family:'Roboto',Arial,sans-serif!important}
 h1,h2,h3,h4{font-family:'Roboto',Arial,sans-serif;font-weight:700}
 button{font-weight:700}
+html .screen[data-view="questions"] .intro{font-size:19px;line-height:1.45}

@@ -19,3 +19,18 @@
 .vv-eyebrow{position:absolute;top:88px;left:27px;margin:0;background:#0B2A4A;color:#fff;font-family:'Roboto',Arial,sans-serif;font-size:14px;font-weight:500;letter-spacing:.02em;padding:8px 15px;border-radius:999px;box-shadow:0 4px 14px rgba(11,42,74,.35)}
 .vv-listen{font-family:'Roboto',Arial,sans-serif;font-weight:700}
 .vv-next{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+
+/* Design capture validée : couleurs vives, titre bleu + bande orange, pastille bas de photo, gros caractères */
+.vv-photo{height:250px;border-radius:24px}
+.vv-eyebrow{top:266px;left:27px;background:#FFFFFF;color:#173F9E;border:3px solid #F95C0F;font-size:17px;font-weight:700;padding:9px 18px;display:inline-flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(249,92,15,.28)}
+.vv-eyebrow svg{width:23px;height:23px;color:#F95C0F;flex:none}
+.vv-art h2{color:#173F9E;font-size:clamp(30px,8vw,38px);font-weight:800;max-width:350px}
+.vv-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vv-art h2::after{content:"";display:block;width:180px;height:7px;border-radius:99px;background:#F95C0F;margin:13px auto 0}
+.vv-art-copy{color:#173F9E;font-size:19px;font-weight:500;max-width:325px}
+.vv-art-orbit{display:block!important;position:absolute;top:50px;right:22px;width:62px;height:46px;background:repeating-linear-gradient(115deg,#F95C0F 0 9px,transparent 9px 22px);border:none;border-radius:8px}
+.vv-listen{font-size:21px}
+.vv-next{font-size:20px}
+.vv-presentation .vv-art h2{color:#16399B;font-size:clamp(31px,8.4vw,38px)}
+.vv-eyebrow{z-index:3}
+.vv-art-orbit{z-index:4}

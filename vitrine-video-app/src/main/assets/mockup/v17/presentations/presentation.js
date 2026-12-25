@@ -15,8 +15,9 @@
     estheticienne:{fr:'Esthéticienne',en:'Beautician',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<path d="M24 5l3.7 11.3L39 20l-11.3 3.7L24 35l-3.7-11.3L9 20l11.3-3.7L24 5Z"/>'}
   };
   const info=defs[requested];root.dataset.screen=requested;document.querySelector('#presentation-photo').src='assets/'+requested+'.webp';title.textContent=en?`${info.en} presentation`:`Présentation ${modes[requested]}`;
-  document.querySelector('#category-name').textContent=en?info.en:info.fr;
-  document.querySelector('#presentation-heading').textContent=info.headline[en?1:0];
+  document.querySelector('#category-name').innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+info.icon+'</svg><span>'+(en?info.en:info.fr)+'</span>';
+  const hw=info.headline[en?1:0].split(' '),hn=Math.ceil(hw.length/3),hr=hw.length-hn*2;
+  document.querySelector('#presentation-heading').innerHTML=hw.slice(0,hn).join(' ')+'<br><span class="vv-hl">'+hw.slice(hn,hn+hr).join(' ')+'</span><br>'+hw.slice(hn+hr).join(' ');
   document.querySelector('#presentation-copy').textContent=en?'Listen to the presentation to learn more.':'Écoute la présentation pour en savoir plus.';
   document.querySelector('#category-icon').innerHTML=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${info.icon}</svg>`;
   // T23 V10 originale Drive, vérifiée dans les archives des 13 et 14 décembre :
