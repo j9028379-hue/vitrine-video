@@ -1222,5 +1222,12 @@
       "preuve camera appareil reel",
       "taille APK a mesurer (limite 110 Mo)"
     ]
+  },
+  "fluidity_guardrails_2026_12_25": {
+    "anti_parasite_touch": "touch.css: user-select none hors champs, touch-callout none, tap-highlight transparent, touch-action manipulation; zoom WebView desactive",
+    "exact_resume": "V10UiCheckpointStore atomique (ecran + textes du formulaire), restauration avant tout signal; SessionLifecycleManager pour reponses/captures; tests resume+restart PASS",
+    "single_back_handler": "bouton ecran = retour systeme, meme gestionnaire; aucun retour apres validation d'une scene",
+    "adaptive_engine": "plan 720x1280 toujours; NORMAL x1.0 / LIGHT 576x1024 2.6Mb/s / ESSENTIAL 432x768 1.6Mb/s selon RAM, processeurs, encodeur H.264; retry plus leger automatique; memoire des arrets deux fois",
+    "screen_adaptivity_guardrails": "viewport, 100svh, max 480px, safe-area, media queries hauteur courte/paysage, aucun debordement horizontal (17 ecrans x 3 tailles)"
   }
 }

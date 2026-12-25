@@ -362,3 +362,50 @@ autres = 6/8/7/9 s. Résolution des spécialités : b1/b2/b4 + spécialité →
 - Preuve caméra sur appareil réel (l'émulateur restait bloqué à l'écran « Écoute bien »).
 - Taille de l'APK à mesurer au build (limite historique 110 Mo ; une seule APK avec adaptations 32/64 bits).
 - Cosmétique : libellé d'accessibilité « aperçu uniquement » sur l'écran s-montre (invisible à l'écran).
+
+## 14. Fluidité, reprise exacte et moteur adaptatif (vérifié le 25/12/2026)
+
+### Fluidité tactile — plus aucun geste parasite
+- `assets/touch.css` (chargé sur tous les écrans) : **aucun texte ne se sélectionne**
+  (`user-select:none`, `touch-callout:none`) sauf dans les champs à remplir ;
+  images non déplaçables ; surbrillance de tap supprimée ; `touch-action:manipulation`
+  (réponse immédiate, pas d'attente de double-tap) ; retour visuel à l'appui
+  (`brightness(.94)`) ; contour de focus visible au clavier.
+- WebView : zoom désactivé (`setSupportZoom(false)`, contrôles masqués) — pas de pincement parasite.
+
+### Retour et reprise — on revient exactement où on était, sans perdre de données
+- Un seul gestionnaire de retour pour tout (bouton écran = retour système) ;
+  le retour de la scène 1 passe par le même chemin (`vitrine:scene-action` → `back`).
+- Après validation d'une scène filmée : **aucun retour, aucune refonte** (règle fondateur) ;
+  le montage ne démarre qu'après la scène 4.
+- `V10UiCheckpointStore` : à chaque écran, le numéro de création + l'écran + l'état
+  du formulaire sont écrits **atomiquement** (fichier temporaire + renommage) ;
+  un identifiant d'écran inconnu n'est jamais écrit ; un checkpoint illisible échoue
+  explicitement (message), jamais par effacement silencieux.
+- Au démarrage, l'écran et les textes saisis sont restaurés **avant** tout nouveau signal ;
+  les réponses et captures relèvent de `SessionLifecycleManager` (durabilité séparée).
+- Prouvé par tests : `test_v17_resume_and_scenes` (30 écrans restaurés deux fois, création
+  linéaire unique, retour sur guide/pré-caméra) et `test_v17_restart_and_display`
+  (24 redémarrages, un seul gestionnaire Back, seul l'aperçu final efface).
+
+### Moteur adaptatif — la qualité suit la puissance du téléphone (« on l'avait dit »)
+Le montage (textes, effets, coupes, son) est **toujours calculé sur le plan approuvé
+720×1280** ; seul le poids du fichier exporté change (`RenderProfile`) :
+
+| Palier | Export | Débit vidéo max | Quand |
+|---|---|---|---|
+| NORMAL | 720×1280 (×1.0) | plan d'origine | Téléphone puissant |
+| LIGHT | 576×1024 (×0.8) | 2,6 Mb/s | RAM basse, ≤4 processeurs, mémoire courte, ou encodeur H.264 incapable du plan |
+| ESSENTIAL | 432×768 (×0.6) | 1,6 Mb/s | RAM totale ≤ 1,2 Go |
+
+- Choix fait **depuis le téléphone** (RAM totale, mode mémoire courte, processeurs,
+  capacité réelle de l'encodeur H.264), jamais depuis le gabarit.
+- Échec technique → **réessai automatiquement un palier plus léger** ; si Android arrête
+  un rendu sans prévenir deux fois de suite, le téléphone reste durablement sur le palier
+  inférieur ; un rendu réussi à pleine charge efface cet historique.
+- Résultat : même montage professionnel partout, fichier adapté à la machine — une seule APK.
+
+### Garde-fous d'adaptativité des écrans
+Viewport + `100svh`, largeur max 480 px centrée, zones sûres (`env(safe-area-inset-*)`),
+hauteurs courtes/paysage traitées par media queries, aucun défilement horizontal
+(prouvé par `sel.mjs` : 17 écrans × 3 tailles sans débordement), plein écran géré par Android.
