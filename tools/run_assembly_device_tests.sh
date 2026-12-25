@@ -14,12 +14,13 @@ mkdir -p "$report"
 # truncated annotation.
 emit_annotation() {
   local title=$1
-  local line safe
-  while IFS= read -r line; do
-    [ -n "$line" ] || continue
-    safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-    printf '::error title=%s::%s\n' "$title" "$safe"
-  done
+  local safe
+  # GitHub Actions keeps only 10 error annotations per step. Send one message
+  # per report instead of one annotation per line, escaping newlines for the
+  # workflow command parser.
+  safe=$(sed -e 's/%/%25/g' -e 's/\r//g' -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')
+  [ -n "$safe" ] || return 0
+  printf '::error title=%s::%s\n' "$title" "$safe"
 }
 
 # The emulator action can terminate as soon as this script returns. Collect the
@@ -79,13 +80,14 @@ pattern = re.compile(
     r"EGL.*(error|fail)|glBind|GL_"
 )
 # SurfaceFlinger timeouts are the evidence we need for a null screenshot. Keep
-# them ahead of the generic EGL/network noise and the raw tail. The complete
-# logcat remains in device-report/logcat.txt; annotations are only a preview.
+# both ends of the relevant lines ahead of generic EGL/network noise. The full
+# logcat remains in device-report/logcat.txt; this preview has four annotations
+# maximum so the screencap result is not lost to GitHub's ten-error limit.
 critical = [line for line in lines if pattern.search(line)]
-selected = critical[-30:]
+selected = critical[:6] + critical[-6:]
 if lines:
-    selected += ["--- raw logcat tail ---"] + lines[-20:]
-selected = [line[:600] for line in dict.fromkeys(selected)]
+    selected += ["--- raw logcat tail ---"] + lines[-6:]
+selected = [line[:300] for line in dict.fromkeys(selected)]
 text = "\n".join(selected)
 for offset in range(0, len(text), 1500):
     chunk = text[offset:offset + 1500]
