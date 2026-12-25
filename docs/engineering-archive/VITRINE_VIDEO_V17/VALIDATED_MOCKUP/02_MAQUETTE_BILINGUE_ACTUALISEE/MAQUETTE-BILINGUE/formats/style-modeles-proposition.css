@@ -41,3 +41,13 @@ html .vv-content h1{font-size:32px!important;color:#16399B;font-weight:800;line-
 html .vv-formats[data-sector] .vv-card-title{font-size:24px!important;color:#16399B}
 html .vv-formats[data-sector] .vv-card-desc{font-size:18px!important;line-height:1.4}
 html .vv-formats[data-sector] .vv-choose{font-size:19px!important}
+
+/* En-têtes formats harmonisés (25/12, §24) : mêmes couleurs et grosseur que
+   les secteurs — pastille claire avec icône boutique, mot-clé du titre en
+   bande orange pleine, sous-titre en grosse police colorée. La règle
+   globale aplatissait .vv-sector et le span du titre en texte orange nu. */
+html .vv-content .vv-sector{display:inline-flex;align-items:center;gap:8px;background:#FFF1E3!important;color:#E85D04!important;border:2px solid #FFD9B8!important;border-radius:999px!important;padding:7px 16px!important;margin:2px 5px 4px;font-size:18px!important;font-weight:800;line-height:1.25}
+.vv-sector .sector-icon{width:20px;height:20px;flex:none}
+html .vv-content h1 span{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px!important;padding:1px 12px 4px!important;display:inline-block!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html .vv-content .vv-subtitle{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+@media(max-height:800px) and (min-aspect-ratio:4/3){html .vv-content .vv-sector{justify-self:start}}

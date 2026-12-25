@@ -778,3 +778,44 @@ il fait la main), fini l’attente.
   `…-bienvenue-…` régénérées, un seul personnage par capture.
 - Simulateur resynchronisé : `etapes.css` + les 3 WebP détourés (blocs
   b398–b400) ; miniatures i299/i300 et `avant.accueil` recapturées.
+
+## 24. En-têtes formats/spécialités harmonisés — 25/12/2026
+
+Retour fondateur (captures annotées des écrans formats commerce/restauration
+et spécialités beauté) : la mise en page des secteurs validée (§20) doit être
+la même partout — couleurs, grosseur, jolie présentation. Diagnostic mesuré
+avant correction (`/tmp/diag24-*.png`, navigateur 390×844) :
+
+- **Spécialités / formats-beaute** (`parcours/`) : la pastille `#banner` était
+  une barre rectangulaire transparente à bordure fine — la règle globale
+  `.banner{background:transparent!important;padding:0!important}` +
+  `palette-vitrine` écrasaient la pastille §20 (chargée avant elles), ne
+  laissant que la bordure. Le titre des spécialités n’avait aucun mot-clé
+  (variable `highlight` absente pour cette vue).
+- **Formats commerce/restauration** (`formats/`, application distincte qui ne
+  charge pas `parcours.css`) : `.vv-sector` et le `span` du titre étaient
+  aplatis en texte orange nu 14px par `style-global` (chargé après
+  `formats.css`) ; le sous-titre `.vv-subtitle` était en ~14px.
+
+Corrections (même grammaire §20 partout) :
+
+- `parcours/parcours.css` : pastille imposée en `!important` à spécificité
+  supérieure (`.page[data-view] .banner`, variante `.blue` bleue claire pour
+  spécialités/formats-beaute), bande orange du mot-clé resserrée
+  (`display:inline-block!important`). Les secteurs gardent leurs règles
+  dédiées de `style-secteurs-proposition.css` (mêmes valeurs, chargées après).
+- `parcours/parcours.js` : la vue spécialités reçoit son mot-clé
+  (« spécialité ? » / « specialty? ») et l’espace avant le span
+  (`view!=='formats-beaute'` ; formats-beaute garde sa marge historique).
+- `formats/style-modeles-proposition.css` (chargé en dernier sur cet écran) :
+  pastille claire orange avec icône boutique (ajoutée dans `formats.js`,
+  même SVG que le parcours), bande orange pleine du mot-clé, sous-titre en
+  19px bleu `#2A4A8F`, pastille ancrée à gauche en paysage.
+- Les écrans de présentation (`.vv-hl`, pastille catégorie) étaient déjà la
+  référence et sont inchangés ; vérifiés par capture.
+
+Preuves : `docs/engineering/apercus/{specialites,formats-beaute,
+formats-commerce,formats-resto}-en-tete-harmonise-2026-12-25.png`.
+Simulateur resynchronisé (`parcours.css`, `parcours.js`, `formats.js`,
+`style-modeles-proposition.css`) ; 14 miniatures recapturées
+(i317–i320, i0–i5, i293–i296).

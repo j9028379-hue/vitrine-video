@@ -46,3 +46,12 @@
 .banner .banner-icon{width:20px;height:20px;flex:none}
 .banner.blue{background:#EAF0FA;color:#16399B;border-color:#C4D4EE}
 .page h1 .highlight{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* En-têtes parcours harmonisés (25/12, §24) : la règle globale aplatit
+   .banner (fond transparent, padding 0, rayon 0, tous en !important) —
+   elle laissait une barre rectangulaire vide sur spécialités et
+   formats-beaute. Ici la pastille §20 est imposée partout avec une
+   spécificité supérieure, et le mot-clé garde sa bande orange resserrée. */
+.page[data-view] .banner{display:inline-flex!important;align-items:center;gap:8px;background:#FFF1E3!important;color:#E85D04!important;border:2px solid #FFD9B8!important;border-radius:999px!important;padding:7px 16px!important;font-size:18px!important;font-weight:800}
+.page[data-view] .banner.blue{background:#EAF0FA!important;color:#16399B!important;border-color:#C4D4EE!important}
+.page[data-view] h1 .highlight{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px;padding:1px 12px 4px;display:inline-block!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
