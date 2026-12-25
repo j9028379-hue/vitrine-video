@@ -828,7 +828,7 @@ texte dans Vitrine Vidéo, partout**.
 
 - **Cause prouvée** : dans `style.css`, l’ancienne règle
   `.hero-new p#hero-description{font-size:15px}` (spécificité **1,1,1**) battait
-  les règles §20/ uppgifter Roboto `.hero-new #hero-description` (**1,1,0**),
+  les règles §20 et Roboto `.hero-new #hero-description` (**1,1,0**),
   quelle que soit leur position. La règle §20 (22px) ne s’appliquait donc
   jamais : police calculée mesurée à **15px/400 #071558** avant correction.
   Leçon appliquée : toute correction de police est désormais vérifiée par
