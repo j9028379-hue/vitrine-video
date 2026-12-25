@@ -1,6 +1,6 @@
 # VITRINE VIDÉO : cartographie d'assemblage 1.3.0
 
-25 décembre 2026. Contrat d'intégration 1.20.0, contrat serveur 1.2.0. §13 : vérification écran par écran après les mises à jour du 25/12 (photos métier, Roboto partout, voix Drive, miniatures de simulation régénérées).
+25 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0. §13 : vérification écran par écran après les mises à jour du 25/12 (photos métier, Roboto partout, voix Drive, miniatures de simulation régénérées).
 
 **Rôle : cette carte est la référence du pipeline GitHub Actions.** L'APK doit contenir exactement ce qui est validé ici.
 
@@ -1209,3 +1209,15 @@ Note passe 4 : `tools/test_v10_native_flow.js` échoue déjà sur le code d'orig
 périmées : ordre crédit/réseau devenu sans objet après le retrait du verrou réseau des sorties,
 et distance `privateContentUri`→`showFinalResult`) — signalé dans `TRACAGE_FLUX_DATA_FLOW_FR.md`
 §6.6, à réécrire au lot tests suivant, hors périmètre assemblage.
+
+---
+
+## §32 — Correction fondateur : verrou Internet des sorties restauré (OUT-1 d'origine)
+
+Décision du fondateur du 25/12, postérieure à `cf72100` : sans connexion Internet validée,
+Enregistrer et Partager ne démarrent pas du tout (vidéo non sortie, zéro crédit, réservation
+libérée) ; le serveur prendra le contrôle de ce verrou plus tard, et cette partie ne se modifie
+plus d'ici là. Le garde `hasValidatedNetwork()` + `finishOffline` est donc restauré à l'identique
+dans `requestVideoSaveForHost` et `requestVideoShareForHost` (diff vide par rapport à `95b6a23`),
+OUT-1 et les versions de carte (1.3.0 / 1.19.1) sont restaurés. Cela remplace l'interprétation du
+§31 ; le reste de la batterie passe 4 (325 contrôles) demeure valable. Aucune compilation.

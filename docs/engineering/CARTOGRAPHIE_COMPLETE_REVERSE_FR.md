@@ -419,3 +419,15 @@ Document complet : `docs/engineering/TRACAGE_FLUX_DATA_FLOW_FR.md`.
   confirmation ; annulation sans débit ; zéro sortie avant appui.
 - Détail : `TRACAGE_FLUX_DATA_FLOW_FR.md` §6. Preuve : 325 contrôles script 0 échec + lectures
   citées. Aucune compilation (règle « go » explicite).
+
+---
+
+## §17 — Décision fondateur 25/12 : Internet obligatoire pour Enregistrer et Partager
+
+- Sans connexion Internet validée : **aucun partage, aucun enregistrement** — la vidéo ne sort
+  pas du téléphone, aucun crédit n'est débité, la réservation est libérée.
+- Le serveur, quand il arrivera, prendra le contrôle de ce même verrou ; d'ici là, cette partie
+  ne se modifie pas.
+- Code restauré à l'identique de `95b6a23` pour les sorties (`finishOffline` + garde
+  `hasValidatedNetwork()` dans les deux fonctions) ; carte OUT-1 restaurée. Remplace le §6.5 de
+  `TRACAGE_FLUX_DATA_FLOW_FR.md` et le point « sorties » du §16 ci-dessus.

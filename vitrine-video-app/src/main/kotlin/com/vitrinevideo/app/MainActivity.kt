@@ -3031,6 +3031,10 @@ class MainActivity : AppCompatActivity() {
         recordLocalEvent("output.accepted", operationId)
     }
 
+    private fun finishOffline(operationId: String) {
+        localTestEntitlements.finishOperation(operationId, success = false)
+    }
+
     private fun requestVideoSaveForHost(hostRequest: HostActionRequest?) {
         if (pendingSaveOperationId != null) {
             hostRequest?.let { sendHostActionResponse(it, "error") }
@@ -3053,8 +3057,7 @@ class MainActivity : AppCompatActivity() {
         val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
         if (reservation.status != "reserved") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        // Aucun verrou de connexion devant Enregistrer : la copie galerie est locale et
-        // doit fonctionner dès l'appui, même hors-ligne. Le serveur réglementera plus tard.
+        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         pendingSaveOperationId = operationId
         recordLocalEvent("video.save_requested", operationId)
@@ -3201,8 +3204,7 @@ class MainActivity : AppCompatActivity() {
         val reservation = localTestEntitlements.beginOutput(operationId, sourceVideoId)
         if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
         if (reservation.status != "reserved") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        // Même règle que pour Enregistrer : pas de verrou de connexion devant Partager ;
-        // la feuille de partage s'ouvre dès l'appui (le serveur réglementera plus tard).
+        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
         if (hostRequest != null) sendHostActionPending(hostRequest)
         try {
             val uri = privateContentUri(file) ?: error("Could not create a private share URI")

@@ -388,3 +388,20 @@ l'autre chemin (vidéo déjà publiée) et la distance a grandi avec les lots §
 assertions doivent être réécrites au prochain lot tests, **après décision**, et ne prouvent
 aucun défaut du produit. Le test est donc signalé et non exécuté comme preuve dans ce lot ;
 `verify_assembly_map.py` exécute les tests du périmètre assemblage et fait foi pour ce lot.
+
+### 6.7. Correction du fondateur (25/12, après cf72100) — Internet obligatoire pour Enregistrer/Partager
+
+Décision explicite du fondateur, qui **remplace** l'interprétation du §6.5 ci-dessus : *« Quand tu
+n'as pas de connexion Internet, tu n'as pas le droit de faire de partage du tout. Il faut avoir la
+connexion Internet quand tu appuies sur partager ou enregistrer. Le serveur viendra seulement
+prendre le contrôle de cela. Il ne faut pas modifier cette partie-là. »*
+
+- Le verrou `hasValidatedNetwork()` devant `requestVideoSaveForHost` et
+  `requestVideoShareForHost` est **restauré à l'identique** (avec `finishOffline`) : sans connexion
+  validée, rien ne démarre, aucun crédit n'est utilisé, la vidéo ne sort pas du téléphone.
+- Fichiers restaurés au bit près par rapport à `95b6a23` : `MainActivity.kt` (diff vide) et
+  `assembly-wiring-map.json` OUT-1 (versions 1.3.0 / contrat 1.19.1 restaurées).
+- Conséquence pour §6.6 : l'assertion ordonnant le contrôle crédit avant le contrôle réseau dans
+  `test_v10_native_flow.js` redevient satisfaite par le code restauré ; seule l'assertion de
+  distance `privateContentUri`→`showFinalResult` reste à réécrire au lot tests.
+- Cette règle ne doit plus être modifiée : seul le serveur réel la reprendra plus tard.
