@@ -855,3 +855,47 @@ texte dans Vitrine Vidéo, partout**.
 - Simulateur resynchronisé (`style.css`, `presentations/presentation.css`,
   `etapes/etapes.css`) ; miniatures i305/i306, i280/i281 et `avant.montre`
   recapturées.
+
+## 26. Audit pré-compilation complet — 25/12/2026 (compilation non lancée)
+
+Après validation à 100 % du fondateur, vérification intégrale avant tout
+lancement — compilation **non** déclenchée, en attente du « go » explicite.
+
+- **Vérification officielle complète : PASS** — 29 liens / 29 écrans /
+  11 gabarits, tous les tests (phase1/2, remediation, visibility, resume &
+  scenes, answers, restart & display, `npm test`), APK estimée
+  101 637 302 o (< 110 000 000). Seuls points ouverts : SIGNING (production)
+  et INTERNET (serveur) — connus et assumés.
+- **Cohérence des copies** : SRC == produit (459 fichiers, 0 écart via
+  `sync_mockup_to_product.py`) ; simulateur == SRC (392 fichiers réels du
+  `vf`, 0 écart ; les 17 entrées `__final/*.mp4` sont les vidéos virtuelles
+  de la simulation). Aucun `[skip ci]` dans le commit de tête.
+- **Moteur revérifié dans le code** : rotation montage **et** musique par
+  gabarit (`RenderRotationCoordinator` par `targetTemplateId`, ≥12 empreintes
+  distinctes, slot 1 natif ; `SharedMusicCycle` par `target_template_id`) ;
+  commit atomique après rendu vérifié uniquement (SHA final + 4 prises) ;
+  crédits test `LocalTestEntitlementStore` (`flow/`, départ 3,
+  `resetGiftCredits`, `expirePass`) ; progression de rendu poussée en continu
+  au pont, vidéo résultat servie en HTTPS local avec plages d’octets 206 —
+  les trois défauts de `test-d6bdd01` restent corrigés (§16).
+- **Bouton test fin d’abonnement présent** (`syncTestPassEnd` du pont,
+  visible quand un Pass est actif hors écran résultat, `expirePass` natif) —
+  conservé jusqu’à l’arrivée du serveur réel, comme demandé.
+- **Audit langage commerçant (§19)** : trouvé et **retiré** le bouton
+  « Réessayer le montage » (`#render-retry`) des écrans résultat et aperçu
+  démo, ainsi que sa ligne dans `resultat.js` — il n’était visible que sur
+  l’état d’erreur interne, jamais sur un parcours réussi, mais sa présence
+  contredisait §19 ; le handler du pont devient inaccessible. Restent
+  légitimes et inchangés : « Réessayer » de l’écran hors-ligne (reconnexion)
+  et de l’écran d’activation non confirmée (paiement). Aucun
+  « Refaire un montage (test) » dans le produit.
+- **Corrections gardées revérifiées** : photos de présentation dans l’APK
+  (`REQUIRED_ASSETS` du vérifieur) ; lecteur sur mesure pause + barre
+  cliquable (§21) ; fluidité §18 (`hardwareAccelerated="true"`,
+  `.vv-scrolling`) ; personnage d’accueil (§§22–23) ; en-têtes harmonisés
+  (§24) ; aucun petit texte (§25, 22px mesuré).
+- **Compilation — chrono annoncé à partir de runs réels GitHub** :
+  `test-827649d` = 10 min 06 s ; `test-d6bdd01` (25/12, 09:28→09:40 UTC)
+  = 12 min 30 s. Annonce au fondateur : **≈13 minutes maximum**.
+  Déclenchement au « go » via `.github/ASSEMBLY_REQUEST` (push), comme les
+  fois précédentes — jamais de push ordinaire.

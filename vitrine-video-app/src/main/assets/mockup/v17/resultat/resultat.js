@@ -14,7 +14,6 @@ function renderUI(){
  let msg=mediaError?(en?'This video could not be opened. Check your creation.':'Cette vidéo ne peut pas être ouverte. Vérifie ta création.') : state==='error'?(en?'The video is unavailable. Check your creation.':'La vidéo est indisponible. Vérifie ta création.'):(en?'No video preview is available. Check your creation.':'Aucune vidéo à prévisualiser. Vérifie ta création.');
  if(state==='ready'&&!usable)msg=en?'Loading the video…':'Chargement de la vidéo…';$('render-message').textContent=msg;
  const p=$('render-progress');let n=current.progress;p.hidden=!(state==='rendering'&&Number.isFinite(n)&&n>=0&&n<100);if(!p.hidden){p.value=n;p.setAttribute('aria-label',en?'Render progress':'Progression du montage')}
- $('render-retry').hidden=state!=='error'||mediaError;$('render-retry').textContent=en?'Retry rendering':'Réessayer le montage';
  for(const [key,button] of [['share',share],['save',save]])button.disabled=!usable||actionStates[key]==='pending';root.querySelector('[data-action=restart]').disabled=!usable;
 }
 // Plein écran dans la page : la même vidéo continue, sans rechargement. L'hôte Android masque ses barres.
