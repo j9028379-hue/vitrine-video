@@ -139,6 +139,19 @@ check("E-18", "identity.json persiste device_mark (LocalIdentityStore)",
 check("E-18", "DeviceMark = SHA-256 sale (le brut n'est ni stocke ni envoye)",
       "SHA-256" in read("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/DeviceMark.kt"))
 
+# E-19 Preuve moteur ordonnee par le fondateur (25/12) : les 4 videos de la maquette
+# (parcours Beaute Coiffeur T1) sont dans le depot comme fixtures, le harnais instrumente
+# appelle le vrai moteur 12 fois, et le job device recupere les variances dans l'artefact.
+_fixtures = ROOT / "vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1"
+check("E-19", "les 4 videos fixtures de la preuve moteur sont dans le depot",
+      all((_fixtures / f"S{i}.mp4").is_file() and (_fixtures / f"S{i}.mp4").stat().st_size > 0 for i in range(1, 5)))
+_harness = read("vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/EngineProofInstrumentedTest.kt")
+check("E-19", "harnais: vrai moteur (renderPackage) appele pour les variances 1..12",
+      "renderPackage(" in _harness and "1..12" in _harness)
+_device = read("tools/run_assembly_device_tests.sh")
+check("E-19", "job device: classe moteur lancee et variances recuperees dans l'artefact",
+      "EngineProofInstrumentedTest" in _device and "engine-proof" in _device)
+
 # Hors-parcours : pages et dossiers atteints par aucun bouton ne sont pas livrés (passe 3).
 for rel in ("inspection", "suite/exemple-questions-orange.html", "scenes/index.html", "previsualisation/index.html"):
     check("HORS-PARCOURS", f"non livré: {rel}", not (PRODUCT / rel).exists())

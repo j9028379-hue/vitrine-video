@@ -459,5 +459,18 @@ déclaration de preuves obligatoire avec liste NON PROUVÉ SUR TÉLÉPHONE RÉEL
 - Le serveur (jalon M3) dédoublonne sur `installation_id` puis `device_mark` : prise unique,
   offre gratuite non redoublée après réinstallation. Événements déjà idempotents (`event_id` +
   accusés). Détail et jalons verticaux M0→M5 : `MILESTONES_VERTICAL_SLICES_FR.md`.
-- Garde-fou E-18 (38 contrôles) + test unitaire dédié. Règle anti-ajout du fondateur inscrite au
+- Garde-fou E-18 (41 contrôles) + test unitaire dédié. Règle anti-ajout du fondateur inscrite au
   plan : rien n'entre dans le code sans décision fondateur préalable.
+
+---
+
+## §20 — Preuve moteur : 4 vidéos de la maquette → 12 variances du vrai moteur (harnais prêt)
+
+Parcours Beauté Coiffeur T1 (`BEAUTE-T1-ADAPTE`) : fixtures S1–S4 copiées dans
+`androidTest/assets/engine-proof/beaute-t1/` (durées mesurées 8/7/8/8 s ≥ minimums 6/7/7/7 s,
+SHA-256 au dossier `ENGINE_PROOF_FR.md`). `EngineProofInstrumentedTest` rejoue le chemin réel
+(session → prises validées → `buildVerifiedRenderInputs` → `renderPackage` ×12), affirme
+12 vidéos distinctes, 12 profils de montage distincts, musique jamais répétée consécutivement ;
+les sorties sont récupérées dans l'artefact device-report. Non exécuté ici (pas de JVM/SDK sur
+ce poste — prouvé) : tournera au job device de l'assemblage, au « go ». Trajet caméra→moteur
+rappelé fichier par fichier au §4 du document de preuve.

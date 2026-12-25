@@ -5,7 +5,7 @@ compte. C'est après mon rapport que tu les as constatées. Tu trouves pourquoi.
 trouves une solution anti-erreur pour que ça ne s'éloigne plus jamais de la vision. »*
 
 Ce document est la **loi permanente du dépôt**. Le script `tools/verify_vision_guardrails.py`
-(38 contrôles) l'applique automatiquement et fait partie de la vérification officielle
+(41 contrôles) l'applique automatiquement et fait partie de la vérification officielle
 (`gate_commands` de `assembly-wiring-map.json`) : il tourne en local **et** dans chaque assemblage
 GitHub, avant toute compilation.
 
@@ -78,7 +78,7 @@ produit des erreurs réelles, listées au §2.
 ### Verrou 2 — Le script tourne partout, tout le temps
 `verify_vision_guardrails.py` est dans les `gate_commands` de la vérification officielle : il
 s'exécute en local avant chaque commit **et** dans chaque assemblage GitHub, avant compilation.
-38 contrôles aujourd'hui (E-01, E-03…E-17, hors-parcours, moteur). Un échec bloque tout.
+41 contrôles aujourd'hui (E-01, E-03…E-17, hors-parcours, moteur). Un échec bloque tout.
 
 ### Verrou 3 — Déclaration de preuves obligatoire
 Chaque message annonçant un état (« terminé », « prêt », « go possible ») doit contenir :
@@ -92,7 +92,7 @@ l'appui. La simulation prouve l'affichage ; elle ne prouve jamais le téléphone
 
 ### Checklist pré-compilation (avant tout « go »)
 1. `python3 tools/sync_mockup_to_product.py --check` vert (SRC = produit, 0 orphelin).
-2. `python3 tools/verify_vision_guardrails.py` vert (38/38) — nouveau contrôle présent pour
+2. `python3 tools/verify_vision_guardrails.py` vert (41/41) — nouveau contrôle présent pour
    toute erreur du lot.
 3. `NODE_PATH=… python3 tools/verify_assembly_map.py` → `links=PASS` (inclut le garde-fou).
 4. Diff complet relu ligne par ligne : imports Kotlin, signatures appelées, sélecteurs des tests
@@ -119,3 +119,12 @@ lancement, seul le hash est persisté avec les deux identités locales, restaur�
 transmis au serveur uniquement via `registrationRequest(..., device_mark)` au jalon serveur.
 Contrôle script E-18 (lecture + hachage dans MainActivity, persistance `device_mark`, SHA-256) ;
 test unitaire `deviceMarkIsStoredOnceWithTheIdentity`. Voir `MILESTONES_VERTICAL_SLICES_FR.md` (M1).
+
+### E-19 (ordre fondateur 25/12) — Preuve moteur sur vidéos réelles de la maquette
+
+Les 4 vidéos guides Beauté Coiffeur T1 (S1–S4) sont dans le dépôt comme fixtures
+(`androidTest/assets/engine-proof/beaute-t1/`), le harnais `EngineProofInstrumentedTest` les
+installe comme 4 prises validées et appelle le vrai `renderPackage` 12 fois ; le job device
+récupère les variances dans l'artefact. Ce poste ne peut pas exécuter le moteur Android
+(prouvé : ni Java, ni SDK, ni ffmpeg) — aucune sortie fabriquée, tout est dans
+`ENGINE_PROOF_FR.md`. Contrôle script E-19 (fixtures + harnais + récupération).

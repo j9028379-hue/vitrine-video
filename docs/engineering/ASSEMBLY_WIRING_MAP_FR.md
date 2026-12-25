@@ -1250,6 +1250,18 @@ preuves téléphone nommées. Lot M1 : `DeviceMark` enfin branché — `MainActi
 `Settings.Secure.ANDROID_ID` une fois, `LocalIdentityStore` persiste le SHA-256 (`device_mark`)
 dans `identity.json` avec les deux identités (génération unique, restauration backup, upgrade des
 anciens fichiers), `LocalFoundations.get` transmet le fournisseur. Aucune autre addition.
-Garde-fou E-18 (38/38), test unitaire `deviceMarkIsStoredOnceWithTheIdentity` (CI job 2 au « go »),
+Garde-fou E-18 (41/41), test unitaire `deviceMarkIsStoredOnceWithTheIdentity` (CI job 2 au « go »),
 diff Kotlin relu ligne par ligne (imports et API vérifiés un à un — leçon E-11), vérification
 officielle relancée. Aucune compilation (attente du « go »).
+
+---
+
+## §35 — Harnais preuve moteur E-19 : fixtures maquette + 12 rendus réels au job device
+
+Fixtures `engine-proof/beaute-t1/S1..S4.mp4` dans le dépôt ; `EngineProofInstrumentedTest`
+(installe les 4 prises via le chemin du lot de test, appelle `VitrineRenderEngine.renderPackage`
+12 fois avec la base de rotation partagée, exige 12 SHA-256 distincts + 12 profils distincts +
+musique non répétée) ajouté à la liste du script device, qui `adb pull` les variances dans
+l'artefact. Garde-fou E-19 (41 contrôles). Ce poste n'a ni Java ni SDK Android (mesuré) : aucune
+variance fabriquée localement ; exécution réelle au prochain assemblage (« go »), job 3
+émulateur. Détail : `ENGINE_PROOF_FR.md`. Aucune compilation lancée ce jour.

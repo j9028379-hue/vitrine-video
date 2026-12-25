@@ -31,7 +31,7 @@ qui n'ait été défini entre le fondateur et l'ingénierie**.
 
 ### M0 — Fondations locales (FAIT, prouvé sur ordinateur)
 Identités locales, journal d'événements, support prêt à brancher, contrats serveur écrits,
-garde-fou vision (38 contrôles). Porte : vérification officielle PASS.
+garde-fou vision (41 contrôles). Porte : vérification officielle PASS.
 
 ### M1 — Enregistrement local du commerçant à la première arrivée (ce lot, 25/12)
 *Décision fondateur : « lorsqu'il arrive à l'application pour la première fois, il s'est enregistré
@@ -62,7 +62,7 @@ pour ne pas profiter des crédits malhonnêtement. »*
     `installation_id`, puis sur `device_mark` — même téléphone réinstallé ⇒ même `user_id` rendu,
     offre gratuite **non redoublée**. Côté client, `registrationRequest(identité, version,
     device_mark)` existe déjà ; l'identité porte le mark depuis ce lot.
-- Porte : garde-fous **38/38** (nouveau contrôle E-18), vérification officielle PASS, test unitaire
+- Porte : garde-fous **41/41** (nouveau contrôle E-18), vérification officielle PASS, test unitaire
   `deviceMarkIsStoredOnceWithTheIdentity` (tourne au job 2 de l'assemblage, au « go »).
 
 ### M2 — APK test au « go » (Essai 8)
