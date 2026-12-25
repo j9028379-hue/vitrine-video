@@ -1,6 +1,9 @@
 name: Draft historical engine adaptation CI
 
 on:
+  push:
+    branches:
+      - arena/e215e9ae-vitrine-video
   workflow_dispatch:
 
 permissions:
