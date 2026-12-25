@@ -62,3 +62,14 @@ html .page[data-view="specialites"] .choose,html .page[data-view="formats-beaute
  html .page[data-view="specialites"] .card>img,html .page[data-view="formats-beaute"] .card>img{height:104px!important}
  .page[data-view="specialites"] .card:not(:last-child)::after,.page[data-view="formats-beaute"] .card:not(:last-child)::after{display:none}
 }
+
+/* Même grosse police que l'écran de présentation validé, partout sur ces écrans */
+.page[data-view="secteurs"] h1{font-size:32px!important;color:#16399B;font-weight:800}
+.page[data-view="secteurs"] .lead{font-size:19px!important;line-height:1.45}
+.page[data-view="secteurs"] .banner{font-size:16px!important}
+html .page[data-view="secteurs"] .card h2{font-size:24px!important;color:#16399B}
+.page[data-view="secteurs"] .card .info p{font-size:18px!important;line-height:1.4}
+html .page[data-view="secteurs"] .choose{font-size:19px!important}
+html .page[data-view="formats-beaute"] .card h2{font-size:23px!important;color:#16399B}
+.page[data-view="formats-beaute"] .card .info p{font-size:18px!important;line-height:1.4}
+html .page[data-view="formats-beaute"] .choose{font-size:19px!important}

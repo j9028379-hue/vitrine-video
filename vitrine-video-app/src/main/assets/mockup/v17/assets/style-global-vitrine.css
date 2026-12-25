@@ -138,3 +138,5 @@ html *{font-family:'Roboto',Arial,sans-serif!important}
 h1,h2,h3,h4{font-family:'Roboto',Arial,sans-serif;font-weight:700}
 button{font-weight:700}
 html .screen[data-view="questions"] .intro{font-size:19px;line-height:1.45}
+html .page[data-view="secteurs"] .choose,html .page[data-view="formats-beaute"] .choose,html .page[data-view="specialites"] .choose{font-size:19px!important}
+html .page[data-view="secteurs"] .card .choose,html .page[data-view="formats-beaute"] .card .choose,html .page[data-view="specialites"] .card .choose{font-size:19px!important}
