@@ -6,7 +6,7 @@
   document.documentElement.lang=lang;
   if (!Object.prototype.hasOwnProperty.call(modes, requested)) { location.replace('../parcours/index.html?ecran=secteurs&lang='+lang); return; }
   const root=document.querySelector('.vv-presentation');
-  const title=document.querySelector('#screen-title'), listen=document.querySelector('#presentation-listen'), track=document.querySelector('#presentation-track'), status=document.querySelector('#presentation-status');
+  const title=document.querySelector('#screen-title'), listen=document.querySelector('#presentation-listen'), track=document.querySelector('#presentation-track'), status=document.querySelector('#presentation-status'), playbar=document.querySelector('#presentation-playbar'), playFill=document.querySelector('#presentation-playbar-fill'), playTime=document.querySelector('#presentation-playbar-time'), listenLabel=listen.querySelector('.vv-listen-label');
   const defs={
     commerce:{fr:'Commerce général',en:'General retail',headline:['Fais connaître tes produits et augmente tes ventes !','Showcase your products and grow your sales!'],icon:'<path d="M6 12h36l-3 27H9L6 12Zm10 0a8 8 0 0 1 16 0"/>'},
     restauration:{fr:'Restauration',en:'Restaurant',headline:['Fais connaître tes plats et attire plus de clients !','Showcase your dishes and attract more customers!'],icon:'<path d="M6 32h36M9 30a15 15 0 0 1 30 0M24 12v3M5 37h38"/>'},
@@ -25,13 +25,24 @@
   const beauty=['coiffeur','coiffeuse','estheticienne'].includes(requested);
   const voiceEN={commerce:'vo-secteur-commerce',restauration:'vo-secteur-resto'};
   track.src=beauty?`../assets/audio/v10-reference/${lang}/vo-presentation-beaute.mp3`:en?`assets/v10-original/en/${voiceEN[requested]}.mp3`:`assets/${requested}.mp3`;
-  if(en){listen.querySelector('span').innerHTML='Listen to the<br>explanation';document.querySelector('#presentation-back').setAttribute('aria-label','Back');track.setAttribute('aria-label','Presentation audio player');document.querySelector('#presentation-next').firstChild.textContent='Next ';document.querySelector('.vv-controls').setAttribute('aria-label','Voice presentation');}
+  if(en){listen.querySelector('.vv-listen-label').innerHTML='Listen to the<br>explanation';document.querySelector('#presentation-back').setAttribute('aria-label','Back');track.setAttribute('aria-label','Presentation audio player');document.querySelector('#presentation-next').firstChild.textContent='Next ';document.querySelector('.vv-controls').setAttribute('aria-label','Voice presentation');}
 
-  let aborted=false;
-  function reset(){track.hidden=true;listen.hidden=false;}
-  listen.addEventListener('click',async()=>{status.hidden=true;listen.hidden=true;track.hidden=false;try{await track.play();}catch(e){reset();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
-  track.addEventListener('ended',reset);
-  track.addEventListener('error',()=>{reset();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
+  // Écoute dans le bouton (25/12) : jamais le lecteur Android par défaut.
+  // Le bouton devient pause pendant la lecture, avec barres animées et progression.
+  function listenText(mode){
+    if(en) return mode==='playing'?'Listening…':mode==='paused'?'Resume listening':'Listen to the<br>explanation';
+    return mode==='playing'?'En écoute…':mode==='paused'?'Continuer l’écoute':'Écouter les<br>explications';
+  }
+  function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+  function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);}
+  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');syncPlayTime();}
+  listen.addEventListener('click',async()=>{status.hidden=true;if(!track.paused&&!track.ended){track.pause();return;}try{playbar.hidden=false;await track.play();}catch(e){resetPlayer();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
+  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;syncPlayTime();});
+  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');syncPlayTime();});
+  track.addEventListener('loadedmetadata',syncPlayTime);
+  track.addEventListener('timeupdate',syncPlayTime);
+  track.addEventListener('ended',resetPlayer);
+  track.addEventListener('error',()=>{resetPlayer();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
   function emit(action){const event=new CustomEvent('vitrine:presentation-action',{bubbles:true,cancelable:true,detail:{action,screen:requested}});root.dispatchEvent(event);}
   document.querySelector('#presentation-back').addEventListener('click',()=>emit('back'));
   document.querySelector('#presentation-next').addEventListener('click',()=>emit('next'));

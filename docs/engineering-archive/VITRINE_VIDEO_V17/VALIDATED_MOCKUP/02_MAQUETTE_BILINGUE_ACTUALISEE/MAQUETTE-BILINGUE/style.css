@@ -43,3 +43,21 @@
 /* Bouton Écouter bien en orange vif (validé) */
 .actions .listen{background:linear-gradient(180deg,#FF7A26,#F95C0F)!important;color:#FFFFFF!important;border:2.5px solid #F95C0F!important;box-shadow:0 10px 24px rgba(249,92,15,.35)}
 .actions .listen svg{color:#FFFFFF}
+
+/* Correction 25/12 (retour terrain) : écoute dans le bouton, barres animées pendant
+   la lecture et barre de progression, sans le lecteur Android par défaut. */
+.actions .audio-slot{height:auto}
+.actions .listen{height:58px}
+.actions .listen .listen-eq{display:none;align-items:flex-end;gap:3px;height:20px;flex:none}
+.actions .listen .listen-eq i{display:block;width:4px;height:8px;border-radius:99px;background:#fff}
+.actions .listen.is-playing .listen-eq{display:inline-flex}
+.actions .listen.is-playing .listen-eq i{animation:listen-eq-bounce .6s ease-in-out infinite alternate}
+.actions .listen.is-playing .listen-eq i:nth-child(2){animation-delay:.15s}
+.actions .listen.is-playing .listen-eq i:nth-child(3){animation-delay:.3s}
+.actions .listen.is-playing .listen-eq i:nth-child(4){animation-delay:.45s}
+@keyframes listen-eq-bounce{from{height:5px}to{height:19px}}
+.actions .listen-playbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px}
+.actions .listen-playbar[hidden]{display:none}
+.listen-playbar-track{flex:1;height:8px;border-radius:99px;background:#F3E2D3;overflow:hidden}
+#listen-playbar-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FF7A26,#F95C0F);transition:width .25s linear}
+.listen-playbar-time{font:700 13px Roboto,Arial,sans-serif;color:#16399B;min-width:76px;text-align:right}

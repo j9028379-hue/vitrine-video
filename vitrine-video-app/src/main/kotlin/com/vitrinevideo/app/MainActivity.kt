@@ -1154,7 +1154,13 @@ class MainActivity : AppCompatActivity() {
         webView.isHorizontalScrollBarEnabled = false
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
-        webView.webViewClient = AssetWebViewClient(this) {
+        webView.webViewClient = AssetWebViewClient(
+            this,
+            localMediaRoots = mapOf(
+                "exports" to File(filesDir, "vitrine_exports"),
+                "captures" to File(filesDir, "captures")
+            )
+        ) {
             // The Lot 17 documents are loaded unchanged. The only injected code is the
             // separate Android binding, after the original page has finished executing.
             // Never push stale session answers here: that would overwrite typed UI state
@@ -1263,7 +1269,7 @@ class MainActivity : AppCompatActivity() {
                 put("restoreLatestResult", showsResult)
                 put("validatedCaptures", if (showsResult) org.json.JSONArray() else knownCapturesJson())
                 if (showsResult && latestVideo != null) {
-                    put("videoUrl", privateContentUri(latestVideo)?.toString()
+                    put("videoUrl", webVideoUri(latestVideo)?.toString()
                         ?: error("Could not create a private restore URI"))
                     put("videoId", outputVideoId(latestVideo))
                     put("renderStatus", "ready")
@@ -1337,7 +1343,7 @@ class MainActivity : AppCompatActivity() {
     private fun knownCapturesJson(): org.json.JSONArray = org.json.JSONArray().apply {
         (0..3).mapNotNull { sessionManager.progression.getReviewableTake(it) }.forEach { take ->
             val file = File(take.filePath)
-            val uri = privateContentUri(file)
+            val uri = webVideoUri(file)
             require(uri != null && file.isFile && file.length() > 0L) {
                 "Saved capture ${take.sceneId} is no longer readable"
             }
@@ -2288,7 +2294,7 @@ class MainActivity : AppCompatActivity() {
         creationId: String? = null
     ) {
         try {
-            val videoUri = privateContentUri(mp4File) ?: error("Could not create a private preview URI")
+            val videoUri = webVideoUri(mp4File) ?: error("Could not create a private preview URI")
             val resultCreationId = creationId ?: outputCreationId(mp4File)
             val videoId = hostVideoId ?: outputVideoId(mp4File)
             val payload = JSONObject().apply {
@@ -2513,6 +2519,33 @@ class MainActivity : AppCompatActivity() {
         }
     }.getOrNull()
 
+    /**
+     * HTTPS-local URL of a user video for the WebView <video> elements (final
+     * result and filmed-scene previews). AssetWebViewClient serves the file
+     * itself with byte ranges, exactly like the guide voices: a <video> element
+     * does not read the FileProvider content:// URIs kept for the share Intent.
+     */
+    private fun webVideoUri(file: File): Uri? {
+        val canonical = runCatching { file.canonicalFile }.getOrNull() ?: return null
+        val roots = listOf(
+            "exports" to File(filesDir, "vitrine_exports"),
+            "captures" to File(filesDir, "captures")
+        )
+        for ((key, root) in roots) {
+            val rootCanonical = runCatching { root.canonicalFile }.getOrNull() ?: continue
+            val prefix = rootCanonical.path + File.separator
+            if (canonical.path.startsWith(prefix)) {
+                val encoded = canonical.path.removePrefix(prefix)
+                    .split(File.separatorChar)
+                    .joinToString("/") { Uri.encode(it) }
+                return Uri.parse(
+                    "https://${AssetWebViewClient.HOST}${AssetWebViewClient.LOCAL_MEDIA_PREFIX}$key/$encoded"
+                )
+            }
+        }
+        return null
+    }
+
     private fun sendHostCaptureResponse(
         request: HostCaptureRequest,
         status: String,
@@ -2527,7 +2560,7 @@ class MainActivity : AppCompatActivity() {
             put("status", status)
             if (take != null) {
                 val file = File(take.filePath)
-                val uri = privateContentUri(file)
+                val uri = webVideoUri(file)
                 if (uri != null && file.isFile && file.length() > 0L) {
                     put("videoId", captureVideoId(take))
                     put("videoUri", uri.toString())
@@ -2678,6 +2711,8 @@ class MainActivity : AppCompatActivity() {
         }
         hostRenderRequestId = requestId
         hostRenderProgress = -1
+        // Le compteur démarre à 0 % dès l'acceptation, puis suit le moteur.
+        sendHostRenderProgress(requestId, 0)
         try {
             launchRealMontageRender(requestId)
         } catch (failure: Throwable) {
@@ -2726,7 +2761,7 @@ class MainActivity : AppCompatActivity() {
         file: File,
         creationId: String
     ): String? {
-        val uri = privateContentUri(file) ?: run {
+        val uri = webVideoUri(file) ?: run {
             sendHostRenderError(requestId, if (fr()) "La vidéo rendue n’est pas lisible." else "The rendered video is not readable.")
             return null
         }
@@ -3175,7 +3210,7 @@ class MainActivity : AppCompatActivity() {
     private fun openFinalPreviewFromWeb() {
         val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
         runCatching {
-            val uri = privateContentUri(file) ?: error("Could not create a private preview URI")
+            val uri = webVideoUri(file) ?: error("Could not create a private preview URI")
             val videoId = outputVideoId(file)
             val creationId = outputCreationId(file)
             val payload = JSONObject().apply {

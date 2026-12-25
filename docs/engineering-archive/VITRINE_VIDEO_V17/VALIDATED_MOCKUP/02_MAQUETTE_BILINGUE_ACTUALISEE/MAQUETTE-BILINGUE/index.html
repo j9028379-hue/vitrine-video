@@ -21,11 +21,16 @@
     <section class="actions" aria-label="Écouter et continuer">
       <div class="arrows" aria-hidden="true"><svg viewBox="0 0 180 44"><path d="M23 3h18v21h10L32 41 13 24h10z"/><path d="M81 1h18v23h10L90 43 71 24h10z"/><path d="M139 3h18v21h10l-19 17-19-17h10z"/></svg></div>
       <div class="audio-slot">
-        <button id="listen" class="listen" type="button" hidden>
+        <button id="listen" class="listen" type="button" hidden aria-pressed="false">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M4 18v12h9l12 9V9l-12 9H4z"/><path d="M30 16c4 3 4 13 0 16M35 11c8 6 8 20 0 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
-          <span>Écouter</span>
+          <span class="listen-label">Écouter</span>
+          <span class="listen-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <audio id="track" controls preload="metadata" hidden aria-label="Lecteur audio de démonstration : Commerce, premier modèle"></audio>
+        <audio id="track" preload="metadata" hidden aria-label="Lecteur audio de démonstration : Commerce, premier modèle"></audio>
+        <div class="listen-playbar" id="listen-playbar" hidden>
+          <div class="listen-playbar-track"><span id="listen-playbar-fill"></span></div>
+          <span class="listen-playbar-time" id="listen-playbar-time">0:00 / 0:00</span>
+        </div>
       </div>
       <button class="next" type="button" data-preview-action="Suivant" disabled>Suivant <span aria-hidden="true">➜</span></button>
       <p id="notice" class="notice" role="status" hidden></p>

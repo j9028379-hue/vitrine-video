@@ -34,3 +34,25 @@
 .vv-presentation .vv-art h2{color:#16399B;font-size:clamp(31px,8.4vw,38px)}
 .vv-eyebrow{z-index:3}
 .vv-art-orbit{z-index:4}
+
+/* Correction 25/12 (retour terrain) : la pastille ne recouvre plus le titre (photo 250px,
+   bas à 264px, pastille centrée sur ce bord, titre décalé dessous) et l'écoute se fait
+   dans le bouton avec barres animées + progression, sans lecteur Android par défaut. */
+.vv-eyebrow{top:238px}
+.vv-art h2{margin-top:48px}
+.vv-audio-slot{height:auto}
+.vv-listen{height:58px}
+.vv-listen .vv-eq{display:none;align-items:flex-end;gap:3px;height:20px;flex:none}
+.vv-listen .vv-eq i{display:block;width:4px;height:8px;border-radius:99px;background:#fff}
+.vv-listen.is-playing .vv-eq{display:inline-flex}
+.vv-listen.is-playing .vv-eq i{animation:vv-eq-bounce .6s ease-in-out infinite alternate}
+.vv-listen.is-playing .vv-eq i:nth-child(2){animation-delay:.15s}
+.vv-listen.is-playing .vv-eq i:nth-child(3){animation-delay:.3s}
+.vv-listen.is-playing .vv-eq i:nth-child(4){animation-delay:.45s}
+@keyframes vv-eq-bounce{from{height:5px}to{height:19px}}
+.vv-playbar{display:flex;align-items:center;gap:10px;margin-top:9px}
+.vv-playbar[hidden]{display:none}
+.vv-playbar-track{flex:1;height:8px;border-radius:99px;background:#F3E2D3;overflow:hidden}
+#presentation-playbar-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FF7A26,#F95C0F);transition:width .25s linear}
+.vv-playbar-time{font:700 13px Roboto,Arial,sans-serif;color:#16399B;min-width:76px;text-align:right}
+.vv-art-orbit{display:none!important} /* le motif ne doit plus passer sur la photo */

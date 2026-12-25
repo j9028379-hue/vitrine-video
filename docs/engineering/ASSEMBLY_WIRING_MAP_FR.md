@@ -427,3 +427,50 @@ hauteurs courtes/paysage traitées par media queries, aucun défilement horizont
   **Il disparaîtra quand le serveur décidera les fins de Pass.**
 - **Temps GitHub mesuré** : dernier run complet réussi = 10 min 06 s (24/12, 21:27→21:37 UTC).
   Annonce pour ce build : **12 minutes maximum**, chrono suivi sur le run.
+
+## 16. Corrections du 25/12/2026 après test sur téléphone (photos, progression, aperçu, écoute)
+
+Retour terrain sur l'APK `test-d6bdd01` : design validé, quatre dysfonctionnements corrigés.
+
+- **Photos de présentation invisibles — cause racine** : la tâche `prepareLot17Assets`
+  (build.gradle.kts) excluait `mockup/v17/presentations/assets/*.webp|*.png` pour écarter
+  d'anciennes images inutilisées ; les 5 photos réellement ouvertes par
+  `presentations/presentation.js` (`assets/<mode>.webp`) étaient donc absentes de l'APK
+  (navigateur/simulateur : fichiers présents, téléphone : image cassée). Correctif :
+  exclusions précises sur les seules variantes inutilisées (`*-header.webp`,
+  `*-sans-logo.png`, `*-sans-soulignement.webp`) dans Gradle **et** dans
+  `assembly-wiring-map.json` (packaging.excluded) ; garde-fou `REQUIRED_ASSETS` dans
+  `tools/verify_assembly_map.py` : sans ces 5 photos, la vérification échoue.
+- **Pastille qui recouvrait le titre** : `.vv-eyebrow` en `top:266px` alors que la photo
+  (250px + padding 14px) se termine à 264px et que le titre n'avait aucune marge.
+  Correctif CSS : pastille centrée sur le bas de la photo (`top:238px`) et
+  `.vv-art h2{margin-top:48px}`.
+- **Progression « — % » figée** : le moteur émet bien 0→100 (préflight 1-20, encodage
+  Media3 mappé 30→88, vérification 88-96, finalisation 100), mais les premiers
+  événements se perdaient pendant la navigation vers l'écran de chargement et le pont
+  affichait l'indéterminé (« — % ») tant que `progress` était null. Correctif en trois
+  points : natif envoie `rendering 0 %` dès l'acceptation de la demande ; le pont
+  (`syncLoadingSurface`) affiche 0 tant que le moteur n'a pas encore parlé ; la
+  progression est persistée à chaque événement (déjà le cas) et restaurée après
+  changement de page. L'anneau et le chiffre suivent donc le moteur en continu.
+- **Aperçu « Cette vidéo ne peut pas être ouverte »** : le résultat était exposé au
+  `<video>` WebView en URI `content://` FileProvider, que le lecteur multimédia
+  WebView ne lit pas sur téléphone. Correctif : les vidéos de l'utilisateur
+  (`vitrine_exports/`, `captures/`) sont servies par `AssetWebViewClient` sous
+  `https://appassets.vitrinevideo.local/mockup/v17/localmedia/{exports,captures}/…`
+  avec support des plages d'octets (`FileAssetDataSource`), exactement comme les voix
+  des guides. `webVideoUri()` remplace `privateContentUri()` pour tous les écrans
+  (résultat, restauration, aperçus de scènes) ; `content://`subsiste uniquement pour
+  l'Intent de partage WhatsApp. Test phase2 mis à jour vers ce nouveau contrat.
+- **Lecteur audio Android par défaut** : sur les présentations et sur « Écoute bien »,
+  le clic sur Écouter masquait le bouton et montrait `<audio controls>`. Correctif :
+  l'audio reste caché sans `controls` ; le bouton orange devient lecture/pause avec
+  barres animées pendant la lecture (`.is-playing`), libellés Écouter/En cours d'écoute/
+  Continuer et barre de progression + temps réel sous le bouton
+  (`presentations/presentation.js`, `preview.js`, CSS des deux écrans).
+- **Bouton « Refaire un montage (test) » visible** sur l'écran résultat : injection
+  retirée du pont (`syncTestLot` ne fait plus que nettoyer l'élément). Le bouton
+  « Fin d'abonnement (test) » demandé par le fondateur reste, lui, en place.
+- Empreintes Lot 17 (`test_v17_phase1.js`) mises à jour pour les six fichiers modifiés
+  (présentations ×3, index.html, style.css, preview.js) sur la copie produit.
+  Vérification complète : `RESULT links=PASS`, APK estimée 101 398 730 o.

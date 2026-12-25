@@ -48,12 +48,24 @@ def gradle_rules():
     return [f"^{pattern(g)}$" for g in globs]
 
 
+REQUIRED_ASSETS = [
+    "mockup/v17/presentations/assets/commerce.webp",
+    "mockup/v17/presentations/assets/coiffeur.webp",
+    "mockup/v17/presentations/assets/coiffeuse.webp",
+    "mockup/v17/presentations/assets/estheticienne.webp",
+    "mockup/v17/presentations/assets/restauration.webp",
+]
+
+
 def check_packaging(plan, files):
     """Gradle and this map leave out the same files, and only real screens ship."""
     errors = [f"Gradle and the map disagree on: {n}" for n in sorted(files.keys() ^ shipped(gradle_rules()).keys())]
     allowed = {"mockup/v17/" + s["page"] for s in plan["screens"]}
     allowed |= {"mockup/v17/" + p for p in plan["packaging"]["pages_besides_screens"]}
     pages = {n for n in files if n.endswith((".html", ".htm"))}
+    # Screens open these five photos by name (presentation.js): shipping without
+    # them leaves a grey broken-image box on the merchant's phone.
+    errors += [f"required asset excluded from the APK: {n}" for n in REQUIRED_ASSETS if n not in files]
     return errors + [f"page outside the merchant journey: {n}" for n in sorted(pages - allowed)]
 
 

@@ -42,8 +42,8 @@ assert.match(main, /private lateinit var revTextureView: TextureView/,
   'the review overlay retains its native TextureView');
 assert.doesNotMatch(main, /finTextureView|private lateinit var finalOverlay/,
   'the final overlay has no native TextureView');
-assert.match(main, /private fun showFinalResult[\s\S]{0,1500}privateContentUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
-  'verified render hands its private URI to the WebView result callback');
+assert.match(main, /private fun showFinalResult[\s\S]{0,1500}webVideoUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
+  'verified render hands its local HTTPS preview URL to the WebView result callback');
 assert.match(main, /UUID\.nameUUIDFromBytes\("\$\{outputCreationId\(source\)\}:final/,
   'the final video identity is stable but distinct from the creation identity');
 assert.match(main, /creationId[\s\S]{0,300}videoId[\s\S]{0,300}operationId/,

@@ -469,10 +469,10 @@
   function syncLoadingSurface() {
     if (pageName() !== 'suite/index.html' || !window.vitrineLoading || typeof window.vitrineLoading.setProgress !== 'function') return;
     try {
-      if (renderState.renderStatus === 'rendering' && Number.isFinite(renderState.progress)) {
-        window.vitrineLoading.setProgress(renderState.progress);
-      } else if (renderState.renderStatus === 'pending') {
-        window.vitrineLoading.setProgress(null);
+      if (renderState.renderStatus === 'rendering') {
+        // Le montage affiche 0 % dès son acceptation native, puis suit le moteur
+        // étape par étape (25/12) : jamais « — % » pendant un rendu en cours.
+        window.vitrineLoading.setProgress(Number.isFinite(renderState.progress) ? renderState.progress : 0);
       } else {
         window.vitrineLoading.setProgress(null);
       }
@@ -1091,29 +1091,10 @@
     if (!point.isConnected) (document.querySelector('main') || document.body).prepend(point);
   }
 
-  // TEST_ONLY, absent de l'APK commerciale : garder les 4 scènes filmées, puis refaire
-  // un montage sans refilmer. Aucune scène n'est fournie par l'application.
-  function syncTestLot(answer) {
-    const screen = screenForLocation(), fr = state.language !== 'en';
+  // TEST_ONLY (lot de scènes du testeur) : plus aucun bouton visible sur les écrans
+  // du commerçant (retrait demandé le 25/12 après retour sur téléphone).
+  function syncTestLot() {
     document.getElementById('vitrine-test-lot')?.remove();
-    if (!['s-guide-intro', 's-result'].includes(screen) || !hasNative('useTestLot') || callNative('isCandidateTestBuild') !== true) return;
-    const ready = callNative('hasTestLot') === true, box = document.createElement('div');
-    box.id = 'vitrine-test-lot';
-    box.style.cssText = 'margin:0 auto 10px;text-align:center;font:700 13px/1.3 Arial,sans-serif;color:#071558;';
-    const add = (label, method) => {
-      const point = document.createElement('button');
-      point.type = 'button'; point.textContent = label;
-      point.style.cssText = 'min-height:48px;padding:0 10px;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;';
-      point.addEventListener('click', () => { box.querySelectorAll('button').forEach(item => { item.disabled = true; }); callNative(method); });
-      box.append(point);
-    };
-    if (ready) add(screen === 's-result' ? (fr ? '● Refaire un montage (test)' : '● Edit again (test)')
-      : (fr ? '● Utiliser mes 4 scènes (test)' : '● Use my 4 scenes (test)'), 'useTestLot');
-    const texts = { saved: fr ? '✓ Tes 4 scènes sont gardées.' : '✓ Your 4 scenes are kept.',
-      error: fr ? 'Impossible. Réessaie.' : 'Not possible. Try again.',
-      short: answer && (fr ? `Scène ${answer.scene} trop courte : ce modèle demande ${answer.seconds} s.` : `Scene ${answer.scene} is too short: this template needs ${answer.seconds} s.`) };
-    if (answer && texts[answer.status]) { const note = document.createElement('p'); note.style.margin = '0'; note.setAttribute('role', 'status'); note.textContent = texts[answer.status]; box.append(note); }
-    if (box.childNodes.length) (document.querySelector('main') || document.body).prepend(box);
   }
 
   function onTestLot(raw) {

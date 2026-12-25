@@ -15,11 +15,16 @@
   <section class="vv-art" aria-labelledby="presentation-heading"><img id="presentation-photo" class="vv-photo" alt=""><div class="vv-art-orbit" aria-hidden="true"></div><div class="vv-category-icon" id="category-icon" aria-hidden="true"></div><p class="vv-eyebrow" id="category-name"></p><h2 id="presentation-heading"></h2><p class="vv-art-copy" id="presentation-copy"></p><div class="vv-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="vv-spark one" aria-hidden="true">✦</span><span class="vv-spark two" aria-hidden="true">✦</span></section>
   <section class="vv-controls" aria-label="Présentation vocale">
     <div class="vv-audio-slot">
-      <button id="presentation-listen" class="vv-listen" type="button">
+      <button id="presentation-listen" class="vv-listen" type="button" aria-pressed="false">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 18v12h10l12 9V9l-12 9z"/><path d="M29 16c4 3 4 13 0 16M35 11c8 6 8 20 0 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <span>Écouter les<br>explications</span>
+        <span class="vv-listen-label">Écouter les<br>explications</span>
+        <span class="vv-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
-      <audio id="presentation-track" controls preload="metadata" aria-label="Lecteur de la présentation" hidden></audio>
+      <audio id="presentation-track" preload="metadata" aria-label="Lecteur de la présentation" hidden></audio>
+      <div class="vv-playbar" id="presentation-playbar" hidden>
+        <div class="vv-playbar-track"><span id="presentation-playbar-fill"></span></div>
+        <span class="vv-playbar-time" id="presentation-playbar-time">0:00 / 0:00</span>
+      </div>
     </div>
     <button id="presentation-next" class="vv-next" type="button">Suivant <span aria-hidden="true">➜</span></button>
     <p id="presentation-status" class="vv-status" role="status" hidden></p>

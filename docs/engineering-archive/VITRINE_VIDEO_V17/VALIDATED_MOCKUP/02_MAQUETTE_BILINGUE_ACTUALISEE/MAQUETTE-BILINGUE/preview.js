@@ -2,6 +2,10 @@
   'use strict';
   const listen = document.getElementById('listen');
   const track = document.getElementById('track');
+  const playbar = document.getElementById('listen-playbar');
+  const playFill = document.getElementById('listen-playbar-fill');
+  const playTime = document.getElementById('listen-playbar-time');
+  const listenLabel = listen.querySelector('.listen-label');
   const notice = document.getElementById('notice');
   const validFormats = ['t1','t2','t3','t4','r1','r2','r3','r4','b1','b2','b4'];
   let format = 't1', language = 'fr', specialty = null;
@@ -9,7 +13,7 @@
   function configure(next) {
     const f=next.format, l=next.language;
     if (!validFormats.includes(f) || !['fr','en'].includes(l)) throw new Error('Format ou langue non disponible pour Écoute bien.');
-    track.pause(); track.hidden=true; listen.hidden=false; notice.hidden=true;
+    track.pause(); playbar.hidden=true; listen.classList.remove('is-playing'); listen.setAttribute('aria-pressed','false'); playFill.style.width='0%'; listen.hidden=false; notice.hidden=true;
     format=f; language=l; document.documentElement.lang=l;
     specialty=Object.prototype.hasOwnProperty.call(next,'specialty')?next.specialty:specialty;
     const beauty=f.startsWith('b'), validSpecialty=Object.prototype.hasOwnProperty.call(beautyVoices,specialty);
@@ -26,15 +30,27 @@
 
     track.setAttribute('aria-label',l==='en'?'Model voice player':'Lecteur de la voix du modèle');
     document.querySelector('#screen-title').textContent=l==='en'?'Listen carefully':'Écoute bien';
-    listen.querySelector('span').textContent=available?(l==='en'?'Listen':'Écouter'):(l==='en'?'Choose a specialty':'Choisir une spécialité');
+    listenLabel.textContent=available?(l==='en'?'Listen':'Écouter'):(l==='en'?'Choose a specialty':'Choisir une spécialité');
     document.querySelector('.next').firstChild.textContent=l==='en'?'Next ':'Suivant ';
     document.querySelector('.next').disabled=false;
     document.querySelector('.back').setAttribute('aria-label',l==='en'?'Back':'Retour');
   }
-  function reset(){track.hidden=true;listen.hidden=false;}
-  listen.addEventListener('click',async()=>{notice.hidden=true;listen.hidden=true;track.hidden=false;try{await track.play();}catch(error){reset();notice.textContent=language==='en'?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";notice.hidden=false;}});
-  track.addEventListener('ended',reset);
-  track.addEventListener('error',()=>{if(!track.getAttribute('src'))return;reset();notice.textContent=language==='en'?"The audio file could not be loaded.":"Le fichier audio n’a pas pu être chargé.";notice.hidden=false;});
+  // Écoute dans le bouton (25/12) : jamais le lecteur Android par défaut.
+  // Le bouton devient pause pendant la lecture, avec barres animées et progression.
+  function listenText(mode){
+    if(language==='en') return mode==='playing'?'Listening…':mode==='paused'?'Resume listening':'Listen';
+    return mode==='playing'?'En écoute…':mode==='paused'?'Continuer l’écoute':'Écouter';
+  }
+  function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+  function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);}
+  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.textContent=listenText('idle');syncPlayTime();}
+  listen.addEventListener('click',async()=>{notice.hidden=true;if(!track.paused&&!track.ended){track.pause();return;}try{playbar.hidden=false;await track.play();}catch(error){resetPlayer();notice.textContent=language==='en'?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";notice.hidden=false;}});
+  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.setAttribute('aria-pressed','true');listenLabel.textContent=listenText('playing');playbar.hidden=false;syncPlayTime();});
+  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.setAttribute('aria-pressed','false');listenLabel.textContent=listenText('paused');syncPlayTime();});
+  track.addEventListener('loadedmetadata',syncPlayTime);
+  track.addEventListener('timeupdate',syncPlayTime);
+  track.addEventListener('ended',resetPlayer);
+  track.addEventListener('error',()=>{if(!track.getAttribute('src'))return;resetPlayer();notice.textContent=language==='en'?"The audio file could not be loaded.":"Le fichier audio n’a pas pu être chargé.";notice.hidden=false;});
   document.querySelectorAll('[data-preview-action]').forEach(button=>button.addEventListener('click',()=>{
     const action=button.dataset.previewAction==='Retour'?'back':'next';
     const event=new CustomEvent('vitrine:montre-action',{bubbles:true,cancelable:true,detail:{action,format,language}});

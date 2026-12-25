@@ -8,6 +8,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FilterInputStream
 import java.io.InputStream
@@ -35,6 +37,12 @@ internal class AndroidAssetDataSource(
             null
         }
     }
+}
+
+private class FileAssetDataSource(private val file: File) : AssetDataSource {
+    override fun openStream(assetPath: String): InputStream = FileInputStream(file)
+    override fun getUncompressedLength(assetPath: String): Long? =
+        file.length().takeIf { it >= 0L }
 }
 
 internal data class ParsedByteRange(
@@ -336,6 +344,7 @@ private class GuideAudioDiagnosticInputStream(
  */
 class AssetWebViewClient(
     private val context: Context,
+    private val localMediaRoots: Map<String, File> = emptyMap(),
     private val onPageReady: () -> Unit
 ) : WebViewClient() {
 
@@ -349,10 +358,28 @@ class AssetWebViewClient(
     private fun isOfficialLot17Path(path: String): Boolean =
         path == "/mockup/v17" || path.startsWith("/mockup/v17/")
 
+    /**
+     * User videos (rendered result in vitrine_exports, filmed scenes in captures)
+     * are served under LOCAL_MEDIA_PREFIX (exports/… or captures/…) by this client.
+     * Only .mp4 files physically inside one of the two roots are readable.
+     */
+    private fun resolveLocalMediaFile(path: String): File? {
+        if (!path.startsWith(LOCAL_MEDIA_PREFIX) || localMediaRoots.isEmpty()) return null
+        val segments = path.removePrefix(LOCAL_MEDIA_PREFIX).split('/').filter { it.isNotEmpty() }
+        if (segments.size < 2) return null
+        val root = localMediaRoots[segments.first()]?.canonicalFile ?: return null
+        val candidate = File(root, segments.drop(1).joinToString(File.separator)).canonicalFile
+        if (!candidate.path.startsWith(root.path + File.separator)) return null
+        if (!candidate.isFile) return null
+        if (!candidate.name.endsWith(".mp4", ignoreCase = true)) return null
+        return candidate
+    }
+
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
         const val ENTRY_URL = "https://$HOST/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
         const val BRIDGE_URL = "https://$HOST/mockup/v17/android-v17-bridge.js?v=4"
+        const val LOCAL_MEDIA_PREFIX = "/mockup/v17/localmedia/"
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -378,6 +405,39 @@ class AssetWebViewClient(
                 ByteArrayInputStream("Lot 17 asset not found".toByteArray())
             )
         }
+        val rangeHeader = request.requestHeaders?.entries
+            ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }
+            ?.value
+        val method = request.method ?: "GET"
+
+        // User videos (final result and filmed-scene previews): served over the
+        // same local HTTPS channel as the guide voices, with byte-range support.
+        // A WebView <video> element does not read FileProvider content:// URIs.
+        resolveLocalMediaFile(uri.path.orEmpty())?.let { mediaFile ->
+            return try {
+                val payload = AssetResponseBuilder(FileAssetDataSource(mediaFile))
+                    .build(mediaFile.name, method, rangeHeader)
+                WebResourceResponse(
+                    payload.mimeType,
+                    payload.encoding,
+                    payload.statusCode,
+                    payload.reasonPhrase,
+                    payload.headers,
+                    payload.body
+                )
+            } catch (failure: Throwable) {
+                android.util.Log.e("VitrineAssetWeb", "Failed to serve local media $method ${mediaFile.name}", failure)
+                WebResourceResponse(
+                    "text/plain",
+                    "UTF-8",
+                    404,
+                    "Not Found",
+                    emptyMap(),
+                    ByteArrayInputStream("Local media not found".toByteArray())
+                )
+            }
+        }
+
         val assetPath = if (rawPath.isEmpty() || rawPath == "mockup/v17") {
             "mockup/v17/index.html"
         } else if (rawPath.endsWith('/')) {
@@ -385,11 +445,6 @@ class AssetWebViewClient(
         } else {
             rawPath
         }
-
-        val rangeHeader = request.requestHeaders?.entries
-            ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }
-            ?.value
-        val method = request.method ?: "GET"
 
         return try {
             val isSceneOneGuide = assetPath.endsWith("/audio/scene1-guide.mp3") ||
