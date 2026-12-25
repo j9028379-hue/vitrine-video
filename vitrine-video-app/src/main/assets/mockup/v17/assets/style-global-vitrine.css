@@ -31,9 +31,10 @@ h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0
 .btn:not(.ghost) span,.vv-next span,.guide-intro-continue span,.guide-readable-start span,.review .next span,
 .action.whatsapp span,.action.save span {color:inherit!important}
 .choose,.vv-choose {background:#FFFFFF!important;color:#042459!important;border:1.5px solid #F95C0F!important;font-size:14px!important;font-weight:600!important;min-height:44px}
-.listen,.vv-listen,.guide-audio-button,.recap-button {background:#FFF3EB!important;color:#042459!important;border-color:#EEF0F5!important}
-.listen-disc,.listen .audio-play {background:#F95C0F!important;color:#FFFFFF!important}
-.listen-disc svg,.listen .audio-play svg {fill:#FFFFFF!important;stroke:#FFFFFF!important}
+.listen,.vv-listen,.guide-audio-button,.recap-button {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.listen-disc,.listen .audio-play {background:#FFFFFF!important;color:#F95C0F!important}
+.listen-disc svg,.listen .audio-play svg {fill:#F95C0F!important;stroke:#F95C0F!important}
+.guide-audio-button.is-playing,.recap-button.is-playing {background:#042459!important;color:#FFFFFF!important}
 .btn.ghost,.restart,.redo,.media-actions button,.back,.vv-back,.round-btn,.guide-readable-back {background:#FFFFFF!important;color:#042459!important;border-color:#EEF0F5!important}
 .back svg,.vv-back svg,.round-btn svg,.guide-readable-back svg {stroke:#042459!important}
 .language-icon,.badge-check {background:#F95C0F!important;color:#FFFFFF!important}
