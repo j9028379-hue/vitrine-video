@@ -1238,3 +1238,18 @@ commit. Le script imprime aussi la liste NON PROUVÉ SUR TÉLÉPHONE RÉEL (UI-2
 OUT-1, OUT-2, SHOP-1, ADAPT-1) : toute annonce de fin doit la recopier. Règle permanente : nouvelle
 erreur téléphone → entrée registre + contrôle AVANT toute correction déclarée terminée. Aucune
 compilation (attente du « go »).
+
+---
+
+## §34 — Jalons verticaux M0→M5 + device_mark branchée (E-18)
+
+Plan `MILESTONES_VERTICAL_SLICES_FR.md` : tranches verticales (parcours complet par périmètre),
+portes bloquantes alignées sur les étapes existantes (`STAGES` test→shop→server, jobs 1–4 du
+workflow qui vérifient avant de construire), liste NON PROUVÉ qui ne peut que décroître par
+preuves téléphone nommées. Lot M1 : `DeviceMark` enfin branché — `MainActivity` lit
+`Settings.Secure.ANDROID_ID` une fois, `LocalIdentityStore` persiste le SHA-256 (`device_mark`)
+dans `identity.json` avec les deux identités (génération unique, restauration backup, upgrade des
+anciens fichiers), `LocalFoundations.get` transmet le fournisseur. Aucune autre addition.
+Garde-fou E-18 (38/38), test unitaire `deviceMarkIsStoredOnceWithTheIdentity` (CI job 2 au « go »),
+diff Kotlin relu ligne par ligne (imports et API vérifiés un à un — leçon E-11), vérification
+officielle relancée. Aucune compilation (attente du « go »).

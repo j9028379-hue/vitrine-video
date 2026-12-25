@@ -127,6 +127,18 @@ req = ROOT / ".github/ASSEMBLY_REQUEST"
 check("E-17", ".github/ASSEMBLY_REQUEST présent et non vide (déclenchement par ce fichier seul)",
       req.is_file() and bool(req.read_text(encoding="utf-8", errors="ignore").strip()))
 
+# E-18 Première arrivée du commerçant = enregistrement local precis, pris une seule fois
+# par le serveur plus tard, telephone reconnaissable apres reinstallation (decision fondateur
+# 25/12) : l'app lit l'identifiant Android par app, n'en garde que le SHA-256 dans
+# identity.json avec les deux identites locales. Le brut ne quitte jamais le telephone.
+check("E-18", "MainActivity lit l'identifiant Android et le hache via DeviceMark",
+      "Settings.Secure.ANDROID_ID" in MA and "DeviceMark.of(" in MA)
+check("E-18", "identity.json persiste device_mark (LocalIdentityStore)",
+      '.put("device_mark", value.deviceMark' in read(
+          "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/LocalIdentityStore.kt"))
+check("E-18", "DeviceMark = SHA-256 sale (le brut n'est ni stocke ni envoye)",
+      "SHA-256" in read("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/DeviceMark.kt"))
+
 # Hors-parcours : pages et dossiers atteints par aucun bouton ne sont pas livrés (passe 3).
 for rel in ("inspection", "suite/exemple-questions-orange.html", "scenes/index.html", "previsualisation/index.html"):
     check("HORS-PARCOURS", f"non livré: {rel}", not (PRODUCT / rel).exists())

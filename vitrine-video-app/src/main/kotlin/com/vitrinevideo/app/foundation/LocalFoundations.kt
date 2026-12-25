@@ -9,8 +9,10 @@ import java.util.concurrent.Executors
  * One instance per private folder and per process, so two screens can never write the journal at once.
  * Writes are ordered on one background thread: the merchant never waits for them.
  */
-class LocalFoundations private constructor(filesDir: File, appVersion: String) {
-    val identityStore = LocalIdentityStore(filesDir)
+class LocalFoundations private constructor(
+    filesDir: File, appVersion: String, deviceMarkProvider: () -> String? = { null }
+) {
+    val identityStore = LocalIdentityStore(filesDir, deviceMarkProvider = deviceMarkProvider)
     val events = LocalEventLog(filesDir, identityStore::identity, appVersion)
     private val writer = Executors.newSingleThreadExecutor { task -> Thread(task, "vitrine-local-events").apply { isDaemon = true } }
 
@@ -37,8 +39,10 @@ class LocalFoundations private constructor(filesDir: File, appVersion: String) {
     companion object {
         private val instances = HashMap<String, LocalFoundations>()
 
-        fun get(filesDir: File, appVersion: String): LocalFoundations = synchronized(instances) {
-            instances.getOrPut(filesDir.canonicalPath) { LocalFoundations(filesDir, appVersion) }
+        fun get(
+            filesDir: File, appVersion: String, deviceMarkProvider: () -> String? = { null }
+        ): LocalFoundations = synchronized(instances) {
+            instances.getOrPut(filesDir.canonicalPath) { LocalFoundations(filesDir, appVersion, deviceMarkProvider) }
         }
     }
 }

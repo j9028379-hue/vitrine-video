@@ -4,6 +4,7 @@ import com.vitrinevideo.app.foundation.events.EventCatalogue
 import com.vitrinevideo.app.foundation.events.LocalEventLog
 import com.vitrinevideo.app.foundation.events.SyncState
 import com.vitrinevideo.app.foundation.identity.IdentityOrigin
+import com.vitrinevideo.app.foundation.identity.DeviceMark
 import com.vitrinevideo.app.foundation.identity.LocalIdentityStore
 import com.vitrinevideo.app.foundation.sync.EventReceipt
 import com.vitrinevideo.app.foundation.sync.EventSyncer
@@ -42,6 +43,21 @@ class LocalFoundationsTest {
         assertNotEquals(first.installationId, first.localUserId)
         repeat(3) { assertEquals(first, LocalIdentityStore(dir).identity()) }
         assertNotEquals(first, LocalIdentityStore(folder()).identity())
+    }
+
+    @Test
+    fun deviceMarkIsStoredOnceWithTheIdentity() {
+        val dir = folder()
+        val mark = DeviceMark.of("a1b2c3d4e5f60718")!!
+        val first = LocalIdentityStore(dir, deviceMarkProvider = { mark }).identity()
+        assertEquals(mark, first.deviceMark)
+        // Same mark after restart even with no provider: the stored value wins.
+        assertEquals(mark, LocalIdentityStore(dir).identity().deviceMark)
+        assertEquals(first, LocalIdentityStore(dir).identity())
+        // Only the hash is on disk, never the raw identifier.
+        val stored = File(dir, "local_identity/identity.json").readText()
+        assertTrue(stored.contains(mark))
+        assertFalse(stored.contains("a1b2c3d4e5f60718"))
     }
 
     @Test

@@ -12,7 +12,9 @@ import java.util.UUID
 data class LocalIdentity(
     val installationId: String,
     val localUserId: String,
-    val createdAtMs: Long
+    val createdAtMs: Long,
+    /** SHA-256 mark of this phone (see DeviceMark); null on old files until the provider fills it. Never the raw identifier. */
+    val deviceMark: String? = null
 )
 
 enum class IdentityOrigin { CREATED, RESTORED, RESTORED_FROM_BACKUP, MIGRATED_INSTALL_ID, RECREATED_AFTER_DAMAGE }
@@ -21,7 +23,8 @@ enum class IdentityOrigin { CREATED, RESTORED, RESTORED_FROM_BACKUP, MIGRATED_IN
 class LocalIdentityStore(
     filesDir: File,
     private val wallClockMs: () -> Long = System::currentTimeMillis,
-    private val newId: () -> String = { UUID.randomUUID().toString() }
+    private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val deviceMarkProvider: () -> String? = { null }
 ) {
     private val dir = File(filesDir, DIRECTORY)
     private val main = AtomicPrivateFile(File(dir, "identity.json"))
@@ -38,13 +41,16 @@ class LocalIdentityStore(
     private fun load(): LocalIdentity {
         // A read error is not a first launch: it is thrown, so the same identity is found next time.
         val mainText = main.read()
-        parse(mainText)?.let { found ->
+        parse(mainText)?.let { parsed ->
+            val found = withDeviceMark(parsed)
+            if (found != parsed) main.write(encode(found))
             if (parse(backup.read()) != found) runCatching { backup.write(encode(found)) }
             origin = IdentityOrigin.RESTORED
             return found
         }
         val backupText = backup.read()
-        parse(backupText)?.let { found ->
+        parse(backupText)?.let { parsed ->
+            val found = withDeviceMark(parsed)
             main.write(encode(found))
             origin = IdentityOrigin.RESTORED_FROM_BACKUP
             return found
@@ -53,7 +59,7 @@ class LocalIdentityStore(
         if (damaged) keepDamagedCopies()
         // Earlier versions already stored an installation identifier: it is kept.
         val existing = if (oldInstallId.exists()) oldInstallId.readText().trim().takeIf(UUID_PATTERN::matches) else null
-        val created = LocalIdentity(existing?.lowercase() ?: newId(), newId(), wallClockMs())
+        val created = withDeviceMark(LocalIdentity(existing?.lowercase() ?: newId(), newId(), wallClockMs()))
         main.write(encode(created))
         runCatching { backup.write(encode(created)) }
         origin = when {
@@ -62,6 +68,13 @@ class LocalIdentityStore(
             else -> IdentityOrigin.CREATED
         }
         return created
+    }
+
+    /** Fills the phone mark once, in memory and on disk; a stored mark always wins. */
+    private fun withDeviceMark(value: LocalIdentity): LocalIdentity {
+        if (value.deviceMark != null) return value
+        val mark = runCatching { deviceMarkProvider()?.takeIf { DEVICE_MARK.matches(it) } }.getOrNull() ?: return value
+        return value.copy(deviceMark = mark)
     }
 
     private fun keepDamagedCopies() = listOf(main.file, backup.file).filter { it.exists() }.forEach { file ->
@@ -73,11 +86,15 @@ class LocalIdentityStore(
         .put("installation_id", value.installationId)
         .put("local_user_id", value.localUserId)
         .put("created_at_ms", value.createdAtMs)
+        .put("device_mark", value.deviceMark ?: JSONObject.NULL)
         .toString()
 
     private fun parse(text: String?): LocalIdentity? = runCatching {
         val json = JSONObject(text ?: return null)
-        LocalIdentity(json.getString("installation_id"), json.getString("local_user_id"), json.getLong("created_at_ms"))
+        LocalIdentity(
+            json.getString("installation_id"), json.getString("local_user_id"), json.getLong("created_at_ms"),
+            json.optString("device_mark", "").takeIf { DEVICE_MARK.matches(it) }
+        )
     }.getOrNull()?.takeIf {
         UUID_PATTERN.matches(it.installationId) && UUID_PATTERN.matches(it.localUserId) && it.installationId != it.localUserId
     }
@@ -85,5 +102,6 @@ class LocalIdentityStore(
     companion object {
         const val DIRECTORY = "local_identity"
         private val UUID_PATTERN = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+        private val DEVICE_MARK = Regex("[0-9a-f]{64}")
     }
 }

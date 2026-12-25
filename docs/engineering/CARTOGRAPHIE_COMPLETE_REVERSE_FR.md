@@ -446,3 +446,18 @@ confirmations sans preuve, alertes inventées, verrou Internet passe 4, [skip ci
 ancien code, pas de compilation locale, ajouts « au cas où » déconnectés de la vision).
 Application : `tools/verify_vision_guardrails.py` (35 contrôles, dans la vérification officielle),
 déclaration de preuves obligatoire avec liste NON PROUVÉ SUR TÉLÉPHONE RÉEL, checklist pré-go.
+
+---
+
+## §19 — Jalon M1 : première arrivée du commerçant = enregistrement local unique et reconnaissable
+
+- Au premier lancement (`LocalFoundations.prepare` en arrière-plan), `identity.json` reçoit
+  `installation_id` + `local_user_id` + **`device_mark`** (SHA-256 salé de l'identifiant Android
+  par app ; réinstallation ⇒ même valeur ⇒ même empreinte ; le brut n'est jamais stocké).
+  Génération unique, restauration depuis `identity.backup.json`, aucun identifiant matériel lu
+  au-delà de ce mark prévu dès la fondation.
+- Le serveur (jalon M3) dédoublonne sur `installation_id` puis `device_mark` : prise unique,
+  offre gratuite non redoublée après réinstallation. Événements déjà idempotents (`event_id` +
+  accusés). Détail et jalons verticaux M0→M5 : `MILESTONES_VERTICAL_SLICES_FR.md`.
+- Garde-fou E-18 (38 contrôles) + test unitaire dédié. Règle anti-ajout du fondateur inscrite au
+  plan : rien n'entre dans le code sans décision fondateur préalable.

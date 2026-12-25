@@ -5,7 +5,7 @@ compte. C'est après mon rapport que tu les as constatées. Tu trouves pourquoi.
 trouves une solution anti-erreur pour que ça ne s'éloigne plus jamais de la vision. »*
 
 Ce document est la **loi permanente du dépôt**. Le script `tools/verify_vision_guardrails.py`
-(35 contrôles) l'applique automatiquement et fait partie de la vérification officielle
+(38 contrôles) l'applique automatiquement et fait partie de la vérification officielle
 (`gate_commands` de `assembly-wiring-map.json`) : il tourne en local **et** dans chaque assemblage
 GitHub, avant toute compilation.
 
@@ -78,7 +78,7 @@ produit des erreurs réelles, listées au §2.
 ### Verrou 2 — Le script tourne partout, tout le temps
 `verify_vision_guardrails.py` est dans les `gate_commands` de la vérification officielle : il
 s'exécute en local avant chaque commit **et** dans chaque assemblage GitHub, avant compilation.
-35 contrôles aujourd'hui (E-01, E-03…E-17, hors-parcours, moteur). Un échec bloque tout.
+38 contrôles aujourd'hui (E-01, E-03…E-17, hors-parcours, moteur). Un échec bloque tout.
 
 ### Verrou 3 — Déclaration de preuves obligatoire
 Chaque message annonçant un état (« terminé », « prêt », « go possible ») doit contenir :
@@ -92,7 +92,7 @@ l'appui. La simulation prouve l'affichage ; elle ne prouve jamais le téléphone
 
 ### Checklist pré-compilation (avant tout « go »)
 1. `python3 tools/sync_mockup_to_product.py --check` vert (SRC = produit, 0 orphelin).
-2. `python3 tools/verify_vision_guardrails.py` vert (35/35) — nouveau contrôle présent pour
+2. `python3 tools/verify_vision_guardrails.py` vert (38/38) — nouveau contrôle présent pour
    toute erreur du lot.
 3. `NODE_PATH=… python3 tools/verify_assembly_map.py` → `links=PASS` (inclut le garde-fou).
 4. Diff complet relu ligne par ligne : imports Kotlin, signatures appelées, sélecteurs des tests
@@ -107,3 +107,15 @@ l'appui. La simulation prouve l'affichage ; elle ne prouve jamais le téléphone
 Et la règle qui résume tout, parce que c'est elle qui a manqué à chaque fois :
 **on ne déduit jamais une règle de la vision depuis une phrase ambiguë — on la relit dans la
 carte et le registre, et si elle n'y est pas, on demande au fondateur.**
+
+### E-18 (décision fondateur 25/12) — Enregistrement du commerçant à la première arrivée, pris une seule fois
+
+Fait défini par le fondateur : à la première arrivée, le commerçant est enregistré localement en
+attendant le serveur, dans un endroit précis (`local_identity/identity.json`), et le serveur devra
+le prendre **une seule fois** — avec assez pour reconnaître le téléphone même après réinstallation
+(anti-abus des crédits gratuits). Le calcul `DeviceMark` (SHA-256 salé de l'identifiant Android
+par app) existait mais n'était branché nulle part ; il l'est maintenant : lu une fois au premier
+lancement, seul le hash est persisté avec les deux identités locales, restauré comme elles, et
+transmis au serveur uniquement via `registrationRequest(..., device_mark)` au jalon serveur.
+Contrôle script E-18 (lecture + hachage dans MainActivity, persistance `device_mark`, SHA-256) ;
+test unitaire `deviceMarkIsStoredOnceWithTheIdentity`. Voir `MILESTONES_VERTICAL_SLICES_FR.md` (M1).

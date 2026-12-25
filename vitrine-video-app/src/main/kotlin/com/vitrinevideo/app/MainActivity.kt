@@ -66,6 +66,7 @@ import com.vitrinevideo.app.flow.TemplatePackageRepository
 import com.vitrinevideo.app.flow.V10UiCheckpointStore
 import com.vitrinevideo.app.foundation.LocalFoundations
 import com.vitrinevideo.app.foundation.connectivity.AndroidConnectivityProbe
+import com.vitrinevideo.app.foundation.identity.DeviceMark
 import com.vitrinevideo.app.foundation.support.SupportDesk
 import com.vitrinevideo.app.foundation.support.SupportKind
 import com.vitrinevideo.app.foundation.support.SupportLink
@@ -313,7 +314,10 @@ class MainActivity : AppCompatActivity() {
         }
         localTestEntitlements = LocalTestEntitlementStore(File(activityFilesDir, "local_test/entitlements.properties"))
         localTestEntitlements.releaseAllPending()
-        foundations = LocalFoundations.get(activityFilesDir, appVersionName())
+        // Phone mark for the future server (anti-reinstall abuse): only its SHA-256 hash is kept, never the raw id.
+        foundations = LocalFoundations.get(activityFilesDir, appVersionName()) {
+            DeviceMark.of(runCatching { Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull())
+        }
         foundations.prepare { android.util.Log.w("VitrineLocalEvents", "Could not prepare the local identity", it) }
         recordLocalEvent("app.opened")
         // Internal storage only: work files and results are never visible to a gallery or a file explorer.
