@@ -819,3 +819,39 @@ formats-commerce,formats-resto}-en-tete-harmonise-2026-12-25.png`.
 Simulateur resynchronisé (`parcours.css`, `parcours.js`, `formats.js`,
 `style-modeles-proposition.css`) ; 14 miniatures recapturées
 (i317–i320, i0–i5, i293–i296).
+
+## 25. Audit « aucun petit texte » — description Écoute bien enfin en 22px — 25/12/2026
+
+Retour fondateur (capture annotée) : la description « Écoute les explications
+sur le modèle choisi. » est encore petite ; exigence — **plus aucun petit
+texte dans Vitrine Vidéo, partout**.
+
+- **Cause prouvée** : dans `style.css`, l’ancienne règle
+  `.hero-new p#hero-description{font-size:15px}` (spécificité **1,1,1**) battait
+  les règles §20/ uppgifter Roboto `.hero-new #hero-description` (**1,1,0**),
+  quelle que soit leur position. La règle §20 (22px) ne s’appliquait donc
+  jamais : police calculée mesurée à **15px/400 #071558** avant correction.
+  Leçon appliquée : toute correction de police est désormais vérifiée par
+  `getComputedStyle` dans le navigateur, pas seulement à l’œil.
+- **Correction** : `.hero-new p#hero-description` imposée en
+  **22px/600 bleu `#16399B` en `!important`** (même spécificité 1,1,1 +
+  importance), `max-width:340px`. Mesure après : **22px/600/rgb(22,57,155)**.
+- **Audit des autres textes lisibles** (mesures navigateur 390px avant →
+  après) : sous-titres de présentation 19px ✓ déjà conformes ; lead secteurs
+  19px ✓ ; sous-titres formats 19px ✓ (depuis §24) ; phrase langue 22px ✓
+  (depuis §21). Restants corrigés dans ce lot :
+  - horodatages des deux lecteurs audio : 13px → **16px** (`style.css`,
+    `presentations/presentation.css`) ;
+  - textes d’avantages de l’écran abonnement (`.abo-benefits p`) :
+    ≈14,4px → **17px** ; `.pass-note` → 16px ; `.abo-kicker` → 13px ;
+    `.chip` → 14px ; `.info-card p` → **17px** mesuré ;
+    `.audio-error` → 16px (tous dans `etapes/etapes.css`).
+  Les micro-libellés purement décorrélés du contenu (numéros de cartes,
+  drapeaux en paysage compact) restent petits par construction et ne portent
+  aucune information à lire.
+- **Preuves** : `docs/engineering/apercus/ecoute-bien-grosse-police-2026-12-25.png`
+  (description 22px en pause d’écoute), `abonnement-grosse-police-2026-12-25.png`
+  (avantages en 17px, mise en page intacte, écran défilant comme avant).
+- Simulateur resynchronisé (`style.css`, `presentations/presentation.css`,
+  `etapes/etapes.css`) ; miniatures i305/i306, i280/i281 et `avant.montre`
+  recapturées.

@@ -72,3 +72,6 @@
 #presentation-playbar-fill{position:relative;top:50%;transform:translateY(-50%);height:8px}
 .vv-playbar-track.is-seeking #presentation-playbar-fill{transition:none}
 .vv-playbar-track:focus-visible{outline:3px solid #16399B;outline-offset:2px;border-radius:99px}
+
+/* Horodatage du lecteur en 16px (25/12, §25) : aucun petit texte. */
+.vv-playbar-time{font-size:16px;min-width:88px}

@@ -487,3 +487,12 @@ html .screen[data-view="accueil"] #content p{font-size:20px!important;line-heigh
 .welcome-base{animation:welcomeBase 4s linear infinite}
 @keyframes welcomeBase{0%,48%{opacity:1}54%,86%{opacity:0}94%,100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.welcome-base{animation:none}}
+
+/* Aucun petit texte (25/12, §25) : les textes lisibles de l'écran
+   abonnement et les messages passent en grosse police. */
+.screen[data-view="abonnement"] .abo-benefits p{font-size:17px!important;line-height:1.4}
+.screen[data-view="abonnement"] .pass-note{font-size:16px!important}
+.screen[data-view="abonnement"] .abo-kicker{font-size:13px}
+.screen[data-view="abonnement"] .chip{font-size:14px}
+.info-card p{font-size:17px!important}
+.audio-error{font-size:16px}

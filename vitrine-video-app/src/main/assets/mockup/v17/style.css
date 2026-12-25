@@ -95,3 +95,11 @@
 #listen-playbar-fill{position:relative;top:50%;transform:translateY(-50%);height:8px}
 .listen-playbar-track.is-seeking #listen-playbar-fill{transition:none}
 .listen-playbar-track:focus-visible{outline:3px solid #16399B;outline-offset:2px;border-radius:99px}
+
+/* Grosse police Écoute bien (25/12, §25) : l'ancienne règle
+   `.hero-new p#hero-description` (15px) battait les règles §20 en
+   spécificité (1,1,1) contre (1,1,0) — la description restait à 15px.
+   Ici on l'impose en 22px/600 avec !important. Horodatage du lecteur
+   en 16px : aucun petit texte dans l'app. */
+.hero-new p#hero-description{font-size:22px!important;font-weight:600!important;color:#16399B!important;line-height:1.45;max-width:340px}
+.listen-playbar-time{font-size:16px;min-width:88px}
