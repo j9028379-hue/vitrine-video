@@ -140,3 +140,12 @@ button{font-weight:700}
 html .screen[data-view="questions"] .intro{font-size:19px;line-height:1.45}
 html .page[data-view="secteurs"] .choose,html .page[data-view="formats-beaute"] .choose,html .page[data-view="specialites"] .choose{font-size:19px!important}
 html .page[data-view="secteurs"] .card .choose,html .page[data-view="formats-beaute"] .card .choose,html .page[data-view="specialites"] .card .choose{font-size:19px!important}
+
+/* ===== DESIGN PARTOUT : même mise en page que l'écran de présentation validé, du début à la fin ===== */
+html .screen:not([data-view="chargement"]):not([data-view="echec"]) h1,html .page h1{color:#16399B!important;font-size:clamp(30px,8vw,36px)!important;font-weight:800;line-height:1.16;letter-spacing:-.01em}
+html .screen:not([data-view="chargement"]):not([data-view="echec"]) h1::after,html .page h1::after{content:"";display:block;width:172px;max-width:60%;height:7px;border-radius:99px;background:linear-gradient(90deg,#F95C0F,#FF8A3D);margin:15px auto 3px}
+html .screen .lead,html .page .lead,html .screen .intro{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+html .screen .banner,html .page .banner{font-size:17px!important;font-weight:700}
+html .page .card h2{font-size:24px!important;color:#16399B}
+html .page .card .info p{font-size:18px!important;line-height:1.42}
+html .screen .btn{font-size:20px!important;min-height:58px}
