@@ -149,3 +149,12 @@ html .screen .banner,html .page .banner{font-size:17px!important;font-weight:700
 html .page .card h2{font-size:24px!important;color:#16399B}
 html .page .card .info p{font-size:18px!important;line-height:1.42}
 html .screen .btn{font-size:20px!important;min-height:58px}
+
+/* Petits textes : plus aucun texte minuscule dans l'app */
+html .screen main p{font-size:18px}
+.capture-status{font-size:17px!important}
+.currency-list span{font-size:17px!important}
+.currency-more span{font-size:16px!important}
+.audio-error{font-size:17px!important}
+.guide-audio-button,.guide-readable-start{font-size:18px!important}
+html .screen[data-view="echec"] .intro{font-size:18px!important}

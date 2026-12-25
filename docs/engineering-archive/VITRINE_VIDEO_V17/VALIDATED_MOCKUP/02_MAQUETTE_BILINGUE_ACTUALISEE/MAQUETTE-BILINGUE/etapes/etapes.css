@@ -414,3 +414,13 @@ h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{flex:1;display:flex;flex-direction:column;align-items:stretch;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:auto;padding-top:18px}
 @media(max-height:620px){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:10px}}
+
+/* Accueil présentation : contenu centré verticalement, texte bien visible */
+.screen[data-view="accueil"]{display:flex;flex-direction:column}
+.screen[data-view="accueil"] .intro-space{display:none!important}
+.screen[data-view="accueil"] main{margin-top:auto!important;margin-bottom:auto!important}
+html .screen[data-view="accueil"] main p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+.screen[data-view="accueil"] #content{margin-top:auto!important;margin-bottom:auto!important}
+html .screen[data-view="accueil"] #content p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+.screen[data-view="accueil"] #content{display:flex;flex-direction:column;justify-content:center}
+.screen[data-view="accueil"] #content .actions{margin-top:22px!important}

@@ -31,3 +31,9 @@ header .back{z-index:2}
 #payment-simulation{border:0;border-radius:18px;padding:0;width:min(90vw,440px);box-shadow:0 18px 50px #07155866;color:#071558;background:#FFFFFF}
 #payment-simulation::backdrop{background:rgba(7,21,88,.65)}
 .simulation-card{padding:24px;text-align:center}.simulation-card h2{font-size:1.35rem;margin:0 0 12px}.simulation-card p{line-height:1.45}.simulation-card button{display:block;width:100%;min-height:48px;margin:12px auto 0}.simulation-cancel{border:2px solid #123575;border-radius:12px;background:white;color:#071558;font-weight:700;font-size:1rem}
+
+/* Contour bien visible : chaque pass est un cas à part */
+.card{border:3px solid #F95C0F!important;box-shadow:0 12px 28px rgba(249,92,15,.28)!important;background:#FFFFFF}
+.card.pro{background:#0B2A4A;border-color:#F95C0F!important;box-shadow:0 12px 28px rgba(11,42,74,.35)!important}
+.card .badge{font-size:16px!important;padding:8px 18px!important}
+.card.express .card-body p{font-size:17px!important;line-height:1.4;color:#2A4A8F}

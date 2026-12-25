@@ -30,3 +30,12 @@
 .hero-eyebrow{margin:20px 0 9px;font-size:12px;letter-spacing:.06em;color:#A83200}.hero-new h2{font-size:clamp(32px,8vw,40px)}.hero-new p#hero-description{color:#071558;margin-top:13px;max-width:300px}
 .hero-new+.actions{padding-top:8px}.hero-new+.actions .listen{border-radius:999px}.hero-new+.actions .next{border-radius:999px;background:#123575;border-color:#123575;color:white}.hero-new+.actions .next span{color:white}
 @media(max-height:800px) and (min-aspect-ratio:4/3){.hero-new{min-height:240px;padding:20px}}
+
+/* Écoute bien : la personne qui écoute (capture validée) + design complet */
+.hero-new .ecoute-photo{display:block;width:100%;max-width:480px;height:300px;object-fit:cover;border-radius:24px;box-shadow:0 14px 34px rgba(4,36,89,.18);margin:0 auto 22px}
+.hero-new .listen-emblem{display:none}
+.hero-new .hero-eyebrow{display:inline-block;background:#FFFFFF;border:2.5px solid #F95C0F;color:#F95C0F;font-size:16px;font-weight:800;letter-spacing:.04em;padding:9px 22px;border-radius:999px;margin:0 0 16px}
+.hero-new h2{color:#16399B;font-size:clamp(36px,9vw,44px);font-weight:800;margin:2px 0 10px}
+.hero-new #hero-description{color:#2A4A8F;font-size:21px;line-height:1.4;margin:0 0 8px}
+.actions .listen{background:#FFF6EC!important;color:#16399B!important;border:2.5px solid #F6D9B8!important;box-shadow:0 8px 20px rgba(249,92,15,.18)}
+.actions .listen svg{color:#16399B}
