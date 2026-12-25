@@ -1265,3 +1265,22 @@ musique non répétée) ajouté à la liste du script device, qui `adb pull` les
 l'artefact. Garde-fou E-19 (41 contrôles). Ce poste n'a ni Java ni SDK Android (mesuré) : aucune
 variance fabriquée localement ; exécution réelle au prochain assemblage (« go »), job 3
 émulateur. Détail : `ENGINE_PROOF_FR.md`. Aucune compilation lancée ce jour.
+
+---
+
+## §36 — Audit pré-go du 25/12 : diff Kotlin relu depuis Essai 7e, un angle mort E-13 trouvé et fermé
+
+Relecture complète du diff Kotlin depuis le dernier essai compilé (`d020f69`, Essai 7e) :
+`MainActivity` (157 lignes : garde-fou montage 1,5 s, acquittements `dispatchWebCallback` /
+`showFinalResultWithRetry`, filet d'acceptation silencieux, `rndQuitBtn`, textes reprise/pause),
+fondations identité (E-18), harnais moteur (E-19), épingles SHA du test V5. Aucun appelAPI
+inexistant, aucun reste `rndRetryBtn`/`onRenderRetryClick`. **Trouvé par l'audit** : l'ancienne
+regex E-13 ratait la forme `textSize = 15f` ; 9 textes de visualisation/pause sous 16sp bloqués
+puis relevés à 16f (overlay caméra `cam*` exempté, décision fondateur Poppins inchangée) ;
+regex durcie avec exemption `cam*` nommée. Vérification officielle relancée : **PASS** (13 gates
+dont garde-fous 41/41, APK estimée 101 638 727 o). Web produit inchangé depuis la simulation
+verte de la passe 3 (`95b6a23`, diff vide) ; simulation non rejouable sur ce poste (Chromium sans
+`libnspr4.so`, mesuré) — dit tel quel. Chrono annoncé au fondateur : runs réussis mesurés
+10:06 / 12:30 / 11:41 (≈12 min) ; inconnu nouveau = les 12 rendus du job device (plafond workflow
+30 min, jobs séquentiels 10/30/30/10) ; relance = retour à zéro +10–12 min hors rendus.
+`ASSEMBLY_REQUEST` non touché : l'Essai 8 sera inscrit au « go » explicite. Aucune compilation.

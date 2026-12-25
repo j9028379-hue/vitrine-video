@@ -128,3 +128,10 @@ installe comme 4 prises validées et appelle le vrai `renderPackage` 12 fois ; l
 récupère les variances dans l'artefact. Ce poste ne peut pas exécuter le moteur Android
 (prouvé : ni Java, ni SDK, ni ffmpeg) — aucune sortie fabriquée, tout est dans
 `ENGINE_PROOF_FR.md`. Contrôle script E-19 (fixtures + harnais + récupération).
+
+**Amendement E-13 (audit pré-go du 25/12)** : l'audit a trouvé l'angle mort du contrôle lui-même —
+l'ancienne regex ne voyait pas la forme `textSize = 15f`, et 9 textes natifs de visualisation/pause
+(11–15f) avaient survécu au lot « 16sp partout ». Corrigé des deux côtés : valeurs relevées à 16f
+(overlay caméra natif `cam*` exempté par décision fondateur, inchangé), regex durcie (forme `=`
+et `setTextSize(`, propriétaire `cam*` exempté nommément). Le contrôle a échoué sur les 9 avant
+correction, puis 41/41 — le garde-fou a mordu sur son propre angle mort avant le « go ».

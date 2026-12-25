@@ -102,8 +102,26 @@ check("E-12", "tests instrumentés: .intro-space absent, .welcome-art présent",
       "intro-space" not in tests and ".welcome-art" in tests)
 
 # E-13 Petit texte natif (§25 : plus rien sous 16sp côté natif ; le Web se mesure au navigateur).
-small = re.findall(r"(?:textSize|setTextSize)\s*\(?\s*(1[0-5](?:\.\d+)?)\s*[f)]", MA)
-check("E-13", "aucun textSize natif < 16 dans MainActivity", not small)
+# Angle mort trouvé par l'audit pré-go du 25/12 : l'ancienne regex ne voyait pas la forme
+# `textSize = 15f`. Sont exemptés uniquement les blocs de l'overlay caméra natif (variables
+# cam*) — décision fondateur : écrans caméra natifs et leur police Poppins intacts.
+def _small_native_texts():
+    bad = []
+    lines = MA.splitlines()
+    for i, line in enumerate(lines):
+        m = re.search(r"(?:textSize|setTextSize)\s*(?:\(|=)\s*(\d+(?:\.\d+)?)\s*f", line)
+        if not m or float(m.group(1)) >= 16:
+            continue
+        owner = ""
+        for j in range(i, max(-1, i - 8), -1):
+            found = re.search(r"(\w+)\s*=\s*(?:TextView|Button)\(this\)", lines[j])
+            if found:
+                owner = found.group(1)
+                break
+        if not owner.startswith("cam"):
+            bad.append(f"L{i + 1}:{m.group(1)}({owner or '?'})")
+    return bad
+check("E-13", "aucun textSize natif < 16 hors overlay caméra natif exempté (cam*)", not _small_native_texts())
 
 # E-15 Alertes inventées « prise trop courte » retirées (passe 3) : retour silencieux au guide.
 check("E-15", "aucune alerte « trop courte » pour le commerçant", "trop courte" not in MA)

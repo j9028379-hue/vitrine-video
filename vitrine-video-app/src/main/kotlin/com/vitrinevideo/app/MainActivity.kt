@@ -749,13 +749,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(14), dp(16), dp(8))
         }
         revHeaderTitle = TextView(this).apply {
-            textSize = 15f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#0A1550"))
             maxLines = 1
         }
         revHeaderBadge = TextView(this).apply {
-            textSize = 11f
+            textSize = 16f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
@@ -765,7 +765,7 @@ class MainActivity : AppCompatActivity() {
         }
         // Same place as the approved mockup: top right, away from "Refaire" and "Continuer".
         revQuitBtn = Button(this).apply {
-            textSize = 15f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#042459"))
             background = pillDrawable("#FFFFFF", "#F95C0F")
@@ -853,7 +853,7 @@ class MainActivity : AppCompatActivity() {
         summaryRow.addView(revSummaryText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val aspectRatio = TextView(this).apply {
             text = "9:16"
-            textSize = 12f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -904,7 +904,7 @@ class MainActivity : AppCompatActivity() {
             })
         }
         revTimeText = TextView(this).apply {
-            textSize = 12f
+            textSize = 16f
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
             text = "00:00 / 00:06"
@@ -918,7 +918,7 @@ class MainActivity : AppCompatActivity() {
 
         // Laid over the video, so no other button moves.
         revOpenFullBtn = Button(this).apply {
-            textSize = 13f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             background = pillDrawable("#F95C0F", radiusDp = 14)
@@ -984,7 +984,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
         }
         revSoundBtn = Button(this).apply {
-            textSize = 13f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
@@ -997,7 +997,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { replayReviewWithSound() }
         }
         revPauseBtn = Button(this).apply {
-            textSize = 13f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
@@ -1103,7 +1103,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#8A1214"))
         }
         rndQuitBtn = Button(this).apply {
-            textSize = 15f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             background = pillDrawable("#FF5F00")
