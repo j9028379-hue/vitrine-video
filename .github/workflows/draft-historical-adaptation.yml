@@ -1,0 +1,113 @@
+name: Draft historical engine adaptation CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_API_LEVEL: "35"
+  ANDROID_BUILD_TOOLS: "35.0.0"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
+
+jobs:
+  draft-android-build:
+    name: Draft engine tests and Debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify the validated mockup baseline
+        run: git diff --exit-code -- vitrine-video-app/src/main/assets/mockup
+
+      - name: Install the draft engine only in the CI workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d drafts/v17-historical-engine/adapted-engine
+          rm -rf vitrine-render-engine
+          cp -a drafts/v17-historical-engine/adapted-engine vitrine-render-engine
+          git diff --exit-code -- vitrine-video-app/src/main/assets/mockup
+
+      - name: Temurin JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK Platform 35 and Build Tools 35.0.0
+        uses: ./.github/actions/setup-android
+
+      - name: Verify Android toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
+
+      - name: Generate untracked local.properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          test -s local.properties
+
+      - name: Gradle Wrapper 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Wrapper sanity
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --version
+          ./gradlew tasks --all --no-daemon --console=plain
+
+      - name: Engine tests, app tests and Debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/draft
+          ./gradlew \
+            :vitrine-render-engine:testDebugUnitTest \
+            :vitrine-video-app:testDebugUnitTest \
+            :vitrine-video-app:assembleDebug \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee ci-artifacts/draft/gradle-build.log
+
+      - name: Verify the Debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$apk"
+          test -s "$apk"
+          cp "$apk" ci-artifacts/draft/VitrineVideo-draft-debug.apk
+          aapt="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/aapt"
+          apksigner="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner"
+          zipalign="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/zipalign"
+          "$aapt" dump badging ci-artifacts/draft/VitrineVideo-draft-debug.apk | tee ci-artifacts/draft/apk-badging.txt
+          "$zipalign" -c -v 4 ci-artifacts/draft/VitrineVideo-draft-debug.apk
+          "$apksigner" verify --verbose --print-certs ci-artifacts/draft/VitrineVideo-draft-debug.apk | tee ci-artifacts/draft/apk-signature.txt
+          unzip -tq ci-artifacts/draft/VitrineVideo-draft-debug.apk
+          sha256sum ci-artifacts/draft/VitrineVideo-draft-debug.apk | tee ci-artifacts/draft/apk-sha256.txt
+
+      - name: Upload draft build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: draft-historical-adaptation-${{ github.run_id }}
+          path: |
+            ci-artifacts/draft/**
+            **/build/test-results/**/*.xml
+            **/build/reports/tests/**
+          if-no-files-found: warn
+          retention-days: 7
