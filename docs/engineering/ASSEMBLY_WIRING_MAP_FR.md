@@ -1,6 +1,6 @@
-# VITRINE VIDÉO : cartographie d'assemblage 1.2.0
+# VITRINE VIDÉO : cartographie d'assemblage 1.3.0
 
-24 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0.
+25 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0. §13 : vérification écran par écran après les mises à jour du 25/12 (photos métier, Roboto partout, voix Drive, miniatures de simulation régénérées).
 
 **Rôle : cette carte est la référence du pipeline GitHub Actions.** L'APK doit contenir exactement ce qui est validé ici.
 
@@ -281,3 +281,84 @@ L'étape 4 prouve que les pages, modèles, voix et musiques sont exactement ceux
 6. **Assembler l'APK commerciale signée.**
 
 Rien n'est lancé. L'étape 2 attend ton accord.
+
+## 13. Mise à jour du 25 décembre 2026 — vérification écran par écran
+
+Version 1.3.0. **Aucun écran parasite** : l'app charge uniquement la maquette validée
+(`ENTRY_URL` = `etapes/index.html?ecran=langue`), le produit est synchronisé depuis
+`VALIDATED_MOCKUP` (456 fichiers), le pont Android ne connaît que les écrans ci-dessous,
+et la simulation (`VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`) a été resynchronisée
+intégralement : audit fichier par fichier = **0 différence** avec la maquette, et les
+321 miniatures des écrans + 7 images d'accueil ont été **recapturées depuis les pages à jour**.
+
+### 13.1 Les écrans, un par un (vérifiés le 25/12/2026)
+
+| Écran | Route validée | Android / moteur |
+|---|---|---|
+| s-splash, s-lang | `etapes/index.html?ecran=langue` | Choix de langue, checkpoint UI, Continuer |
+| s-intro | `etapes/index.html?ecran=accueil` | Audio de présentation, Suivant |
+| s-sector | `parcours/index.html?ecran=secteurs` | 3 secteurs (photos régénérées), bouton Aide WhatsApp via SupportDesk |
+| s-specialty | `parcours/index.html?ecran=specialites` | Coiffeur / Coiffeuse / Esthéticienne (images régénérées) |
+| s-presentation-commerce/resto/beaute | `presentations/index.html` | Photo réaliste du métier + pastille catégorie, Écouter l'audio, Suivant (`presentation-action`) |
+| s-formats-commerce, s-formats-resto | `formats/index.html?secteur=…` | Choix du modèle, adaptation automatique par secteur |
+| s-formats-beaute | `parcours/index.html?ecran=formats-beaute` | 9 images de modèles régénérées (3 métiers × travail/salon/résultat) |
+| s-montre | `index.html?format=t1` | « Écoute bien » : photo de la personne qui écoute, bouton Écouter orange, Suivant |
+| s-questions | `suite/index.html?ecran=questions` | Formulaire adapté au gabarit (5 ou 4 champs), validation, devise par pays |
+| s-guide-intro | `avant-tournage/guide-intro.html` | Écoute des consignes avant de filmer |
+| s-capture + s-review | `scenes/guide.html` | Voix du modèle (b1 : voix Drive FR/EN, volume maximum), caméra réelle CameraX, retour scène 1 via `scene-action` (même gestionnaire que le retour système) ; **après validation d'une scène : aucun retour** |
+| s-film-intro | `avant-tournage/parle-fort.html` | Conseil « parle fort » avant chaque prise |
+| montage | — | « Passer au montage » → moteur → résultat. **Aucun retour en arrière, aucune refonte de scène** (règle fondateur) |
+| s-result, s-result-express, s-result-pro | `resultat/index.html` | Aperçu final, partage WhatsApp / enregistrement (1 crédit), crédits |
+| s-pays | `pays/index.html` | Choix du pays et de la devise d'affichage des prix |
+| s-abo-choix, s-payer | `pass/index.html` | Cartes Pass Express / Pass Pro (contours orange), achat |
+| s-active-express, s-active-pro, s-abonnement, s-fin-abo, s-renouvellement | `etapes/…`, `renouvellement/…` | États d'abonnement |
+| s-loading | `suite/index.html?ecran=chargement` | Progression du rendu |
+| s-echec | `suite/index.html?ecran=echec` | Échec + reprise ciblée |
+| s-no-network | `etapes/index.html?ecran=hors-ligne` | Hors-ligne : message honnête, aucune fausse confirmation |
+
+Partout : Roboto (titres Bold, textes Regular, boutons Bold, catégories Medium), adaptation
+automatique à toutes les tailles d'écran, plein écran scène 1, boutons Android natifs.
+
+### 13.2 Adaptation JSON ↔ réponses saisies (définie pour les 11 gabarits)
+
+Chaque gabarit déclare ses champs ; le pont et `MockupResponseMapper.normalizeRawResponses`
+convertissent les réponses du formulaire partagé vers les clés exactes du contrat du gabarit.
+**Aucune valeur n'est jamais inventée** : un champ requis manquant est refusé par
+`TemplateJobAssembler`.
+
+| Gabarit(s) | Champs du rendu après adaptation | Règle spéciale |
+|---|---|---|
+| BEAUTE (b1) Coiffeur/Coiffeuse/Esthéticienne → `BEAUTE-T1-ADAPTE` | salon, prestation, ville, contact, prix | Alias nom→salon, quartier→ville, whatsapp→contact, produit→prestation ; prestation = texte du commerçant, jamais déduite de la spécialité |
+| BEAUTE (b2) → `BEAUTE-T2` | salon, ville, contact, prix | Contrat 4 réponses, tout autre champ est retiré |
+| BEAUTE (b4) → `BEAUTE-T4-ADAPTE` | salon, ville, contact, prix | Prix exigé par le contrat, jamais synthétisé |
+| COMMERCE-T1, COMMERCE-T2 | nom, produit, prix, accroche, quartier, whatsapp | Alias demonstration→accroche |
+| COMMERCE-T3 | nom, produit, prix, demonstration, quartier, whatsapp | Alias accroche→demonstration |
+| COMMERCE-T4 | idem + `fin` | `fin` requis, jamais fabriqué |
+| RESTAURATION-T1, T3, T5 | clés du formulaire partagé (validation par le schéma du paquet) | Passe-plat sans alias |
+| RESTAURATION-T2 | idem | Alias demonstration→accroche si présent |
+
+Au-delà des champs, `answer-slot-maps-1.0.0.json` (moteur) définit, pour **chacun des
+11 gabarits × 10 plans de montage = 110 combinaisons**, où chaque réponse s'affiche
+(créneau, frames à 30 ips, position, taille, lignes). Durées de tournage par famille :
+Beauté T4 = 5/12/7/6 s ; Beauté T1 = 6/7/7/7 s ; Commerce T1 = 8/10/9/11 s ;
+autres = 6/8/7/9 s. Résolution des spécialités : b1/b2/b4 + spécialité →
+`BEAUTE-COIFFEUR/COIFFEUSE/ESTHETICIENNE-T1/T2/T4` → paquets livrés
+(`BEAUTE-T1-ADAPTE`, `BEAUTE-T2`, `BEAUTE-T4-ADAPTE`).
+
+### 13.3 Fondations serveur — déjà dans l'app, prêtes pour le serveur
+
+- `LocalFoundations` instanciées au démarrage (identité locale, journal d'événements local,
+  stockage privé, connectivité) — `MainActivity`.
+- `CloudContract` v1.2 : `POST /v2/installations`, `POST /v2/events/batch`, `GET /v2/rights`,
+  `GET /v2/support`, `POST /v2/outputs/authorize` ; décision distante limitée à 5 minutes.
+- `EventSync` : statuts honnêtes `NOT_CONFIGURED` / `OFFLINE` tant que le serveur n'est pas en ligne.
+- Bouton **Aide WhatsApp** (écran secteurs) : `SupportDesk` reçoit la connectivité réelle ;
+  hors-ligne ou serveur absent → message d'indisponibilité, **aucun faux serveur, aucune fausse confirmation**.
+  Le jour où le serveur arrive, seul le point de branchement `GET /v2/support` est à raccorder — aucun écran à refaire.
+
+### 13.4 Points ouverts avant compilation
+
+- Signature de production (**SIGNING**) et décision sur la permission **INTERNET**.
+- Preuve caméra sur appareil réel (l'émulateur restait bloqué à l'écran « Écoute bien »).
+- Taille de l'APK à mesurer au build (limite historique 110 Mo ; une seule APK avec adaptations 32/64 bits).
+- Cosmétique : libellé d'accessibilité « aperçu uniquement » sur l'écran s-montre (invisible à l'écran).

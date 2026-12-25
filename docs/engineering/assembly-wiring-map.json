@@ -1,1213 +1,1226 @@
 {
- "document_id": "VITRINE_VIDEO_ASSEMBLY_WIRING_MAP",
- "version": "1.2.0",
- "date": "2026-12-24",
- "integration_contract": "1.19.1",
- "server_contract": "1.2.0",
- "readable_version": "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md",
- "rule": "The pipeline copies approved files. It never rebuilds a package, a page or a song.",
- "only_workflows": [
-  "assembly.yml"
- ],
- "packaging": {
-  "pages_besides_screens": [
-   "previsualisation/vue.html"
+  "document_id": "VITRINE_VIDEO_ASSEMBLY_WIRING_MAP",
+  "version": "1.3.0",
+  "date": "2026-12-25",
+  "integration_contract": "1.19.1",
+  "server_contract": "1.2.0",
+  "readable_version": "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md",
+  "rule": "The pipeline copies approved files. It never rebuilds a package, a page or a song.",
+  "only_workflows": [
+    "assembly.yml"
   ],
-  "excluded": [
-   "^mockup/v10/",
-   "^mockup/assets/",
-   "^mockup/(vitrine-video-maquette\\.html|android-bridge\\.js|android-host\\.css)$",
-   "^mockup/v17/.*\\.webm$",
-   "^mockup/v17/inspection/",
-   "^mockup/v17/previsualisation/index\\.html$",
-   "^mockup/v17/scenes/index\\.html$",
-   "^mockup/v17/suite/exemple\\-questions\\-orange\\.html$",
-   "^mockup/v17/(.*/)?[^/]*\\.md$",
-   "^mockup/v17/(.*/)?[^/]*\\-fond\\-blanc\\.png$",
-   "^mockup/v17/(.*/)?[^/]*\\-sans\\-fleche\\.png$",
-   "^mockup/v17/(.*/)?[^/]*header\\-en\\.webp$",
-   "^mockup/v17/(.*/)?[^/]*header\\-fr\\.webp$",
-   "^mockup/v17/(.*/)?logo\\-reference[^/]*$",
-   "^mockup/v17/assets/illustration[^/]*\\.webp$",
-   "^mockup/v17/avant\\-tournage/assets/logo\\-v10\\.webp$",
-   "^mockup/v17/avant\\-tournage/assets/scene\\-film\\-intro[^/]*\\.webp$",
-   "^mockup/v17/etapes/assets/accueil\\.webp$",
-   "^mockup/v17/presentations/assets/[^/]*\\.webp$",
-   "^mockup/v17/presentations/assets/[^/]*\\.png$",
-   "^mockup/v17/presentations/assets/coiffeu[^/]*\\.mp3$",
-   "^mockup/v17/presentations/assets/estheticienne\\.mp3$",
-   "^mockup/v17/presentations/assets/v10\\-original/(.*/)?vo\\-presentation\\-[^/]*\\.mp3$",
-   "^mockup/v17/renouvellement/assets/mesures\\-voix\\-en\\.json$",
-   "^config/global\\-music\\-approval\\-policy\\.json$",
-   "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
+  "packaging": {
+    "pages_besides_screens": [
+      "previsualisation/vue.html"
+    ],
+    "excluded": [
+      "^mockup/v10/",
+      "^mockup/assets/",
+      "^mockup/(vitrine-video-maquette\\.html|android-bridge\\.js|android-host\\.css)$",
+      "^mockup/v17/.*\\.webm$",
+      "^mockup/v17/inspection/",
+      "^mockup/v17/previsualisation/index\\.html$",
+      "^mockup/v17/scenes/index\\.html$",
+      "^mockup/v17/suite/exemple\\-questions\\-orange\\.html$",
+      "^mockup/v17/(.*/)?[^/]*\\.md$",
+      "^mockup/v17/(.*/)?[^/]*\\-fond\\-blanc\\.png$",
+      "^mockup/v17/(.*/)?[^/]*\\-sans\\-fleche\\.png$",
+      "^mockup/v17/(.*/)?[^/]*header\\-en\\.webp$",
+      "^mockup/v17/(.*/)?[^/]*header\\-fr\\.webp$",
+      "^mockup/v17/(.*/)?logo\\-reference[^/]*$",
+      "^mockup/v17/assets/illustration[^/]*\\.webp$",
+      "^mockup/v17/avant\\-tournage/assets/logo\\-v10\\.webp$",
+      "^mockup/v17/avant\\-tournage/assets/scene\\-film\\-intro[^/]*\\.webp$",
+      "^mockup/v17/etapes/assets/accueil\\.webp$",
+      "^mockup/v17/presentations/assets/[^/]*\\.webp$",
+      "^mockup/v17/presentations/assets/[^/]*\\.png$",
+      "^mockup/v17/presentations/assets/coiffeu[^/]*\\.mp3$",
+      "^mockup/v17/presentations/assets/estheticienne\\.mp3$",
+      "^mockup/v17/presentations/assets/v10\\-original/(.*/)?vo\\-presentation\\-[^/]*\\.mp3$",
+      "^mockup/v17/renouvellement/assets/mesures\\-voix\\-en\\.json$",
+      "^config/global\\-music\\-approval\\-policy\\.json$",
+      "^mockup/v17/avant-tournage/assets/personnage-original-detoure\\.png$"
+    ],
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "max_apk_bytes": 110000000,
+    "max_apk_source": "Founder decision, 2026-12-24",
+    "measured_code_overhead_bytes": 3774682,
+    "overhead_source": "Candidate APK of run 51400970159: 99204266 bytes, minus its assets"
+  },
+  "screens": [
+    {
+      "id": "s-splash",
+      "name_fr": "Splash / boot",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-lang",
+      "name_fr": "Langue",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-intro",
+      "name_fr": "Introduction",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-sector",
+      "name_fr": "Sélection du secteur",
+      "page": "parcours/index.html"
+    },
+    {
+      "id": "s-presentation-commerce",
+      "name_fr": "Présentation Commerce",
+      "page": "presentations/index.html"
+    },
+    {
+      "id": "s-formats-commerce",
+      "name_fr": "Formats Commerce",
+      "page": "formats/index.html"
+    },
+    {
+      "id": "s-presentation-resto",
+      "name_fr": "Présentation Restauration",
+      "page": "presentations/index.html"
+    },
+    {
+      "id": "s-formats-resto",
+      "name_fr": "Formats Restauration",
+      "page": "formats/index.html"
+    },
+    {
+      "id": "s-specialty",
+      "name_fr": "Spécialité",
+      "page": "parcours/index.html"
+    },
+    {
+      "id": "s-presentation-beaute",
+      "name_fr": "Présentation Beauté",
+      "page": "presentations/index.html"
+    },
+    {
+      "id": "s-formats-beaute",
+      "name_fr": "Formats Beauté",
+      "page": "parcours/index.html"
+    },
+    {
+      "id": "s-montre",
+      "name_fr": "Montre / aperçu modèle",
+      "page": "index.html"
+    },
+    {
+      "id": "s-questions",
+      "name_fr": "Questions",
+      "page": "suite/index.html"
+    },
+    {
+      "id": "s-guide-intro",
+      "name_fr": "Guide introductif",
+      "page": "avant-tournage/guide-intro.html"
+    },
+    {
+      "id": "s-film-intro",
+      "name_fr": "Introduction au tournage",
+      "page": "avant-tournage/parle-fort.html"
+    },
+    {
+      "id": "s-capture",
+      "name_fr": "Capture / guide de scène",
+      "page": "scenes/guide.html"
+    },
+    {
+      "id": "s-loading",
+      "name_fr": "Chargement",
+      "page": "suite/index.html"
+    },
+    {
+      "id": "s-result",
+      "name_fr": "Résultat",
+      "page": "resultat/index.html"
+    },
+    {
+      "id": "s-abonnement",
+      "name_fr": "Abonnement",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-pays",
+      "name_fr": "Pays",
+      "page": "pays/index.html"
+    },
+    {
+      "id": "s-abo-choix",
+      "name_fr": "Choix de l’abonnement",
+      "page": "pass/index.html"
+    },
+    {
+      "id": "s-payer",
+      "name_fr": "Paiement",
+      "page": "pass/index.html"
+    },
+    {
+      "id": "s-active-express",
+      "name_fr": "Activation Express",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-active-pro",
+      "name_fr": "Activation Pro",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-echec",
+      "name_fr": "Échec",
+      "page": "suite/index.html"
+    },
+    {
+      "id": "s-result-express",
+      "name_fr": "Résultat Express",
+      "page": "resultat/index.html"
+    },
+    {
+      "id": "s-result-pro",
+      "name_fr": "Résultat Pro",
+      "page": "resultat/index.html"
+    },
+    {
+      "id": "s-no-network",
+      "name_fr": "Absence de réseau",
+      "page": "etapes/index.html"
+    },
+    {
+      "id": "s-renouvellement",
+      "name_fr": "Fin du Pass — renouvellement",
+      "page": "renouvellement/index.html"
+    }
   ],
-  "abis": [
-   "arm64-v8a",
-   "armeabi-v7a",
-   "x86_64"
+  "templates": [
+    {
+      "id": "BEAUTE-T1-ADAPTE",
+      "engine_id": "BEAUTE-T1-ADAPTE",
+      "package": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "sha256": "e308fd997c70a9dbb4aa268767df11451ebba18454af2182ef3e5c4089e98e8f",
+      "targets": [
+        "BEAUTE-COIFFEUR-T1",
+        "BEAUTE-COIFFEUSE-T1",
+        "BEAUTE-ESTHETICIENNE-T1"
+      ],
+      "answers": [
+        "salon",
+        "prestation",
+        "ville",
+        "contact",
+        "prix"
+      ],
+      "never_shown": [
+        "prestation"
+      ]
+    },
+    {
+      "id": "BEAUTE-T2",
+      "engine_id": "BEAUTE-T2",
+      "package": "BEAUTE-T2-3.0.0.zip",
+      "sha256": "f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1",
+      "targets": [
+        "BEAUTE-COIFFEUR-T2",
+        "BEAUTE-COIFFEUSE-T2",
+        "BEAUTE-ESTHETICIENNE-T2"
+      ],
+      "answers": [
+        "salon",
+        "ville",
+        "contact",
+        "prix"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "BEAUTE-T4-ADAPTE",
+      "engine_id": "BEAUTE-T4-ADAPTE",
+      "package": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b",
+      "targets": [
+        "BEAUTE-COIFFEUR-T4",
+        "BEAUTE-COIFFEUSE-T4",
+        "BEAUTE-ESTHETICIENNE-T4"
+      ],
+      "answers": [
+        "salon",
+        "ville",
+        "contact",
+        "prix"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "COMMERCE-T1",
+      "engine_id": "COMMERCE-T1",
+      "package": "COMMERCE-T1-2.0.0.zip",
+      "sha256": "1b603b7db7db512b663e04ca36cb829a6c4d83dbdcbe40cafbc3078c8933e3c0",
+      "targets": [
+        "COMMERCE-T1"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "accroche",
+        "quartier",
+        "whatsapp"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "COMMERCE-T2",
+      "engine_id": "COMMERCE-T2",
+      "package": "COMMERCE-T2-1.0.0.zip",
+      "sha256": "cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0",
+      "targets": [
+        "COMMERCE-T2"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "accroche",
+        "quartier",
+        "whatsapp"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "COMMERCE-T3",
+      "engine_id": "COMMERCE-T3",
+      "package": "COMMERCE-T3-1.0.0.zip",
+      "sha256": "fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0",
+      "targets": [
+        "COMMERCE-T3"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "demonstration",
+        "quartier",
+        "whatsapp"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "COMMERCE-T4",
+      "engine_id": "COMMERCE-T4",
+      "package": "COMMERCE-T4-1.0.0.zip",
+      "sha256": "48cfc1a5e7ce9964b46331a882b03554b09e6cea9b14244d68b9d06246ea948f",
+      "targets": [
+        "COMMERCE-T4"
+      ],
+      "answers": [
+        "commerce",
+        "produit",
+        "habituel",
+        "promo",
+        "fin",
+        "localisation",
+        "whatsapp"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "RESTAURATION-T1",
+      "engine_id": "RESTAURATION-T1",
+      "package": "RESTAURATION-T1-1.0.0.zip",
+      "sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890",
+      "targets": [
+        "RESTAURATION-T1"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "whatsapp",
+        "quartier",
+        "accroche"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "RESTAURATION-T2",
+      "engine_id": "RESTAURATION-T2",
+      "package": "RESTAURATION-T2-1.0.0.zip",
+      "sha256": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2",
+      "targets": [
+        "RESTAURATION-T2"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "whatsapp",
+        "quartier",
+        "accroche"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "RESTAURATION-T3",
+      "engine_id": "RESTAURATION-T3",
+      "package": "RESTAURATION-T3-1.0.0.zip",
+      "sha256": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50",
+      "targets": [
+        "RESTAURATION-T3"
+      ],
+      "answers": [
+        "nom",
+        "produit",
+        "prix",
+        "whatsapp",
+        "quartier",
+        "accroche"
+      ],
+      "never_shown": []
+    },
+    {
+      "id": "RESTAURATION-T5",
+      "engine_id": "RESTAURATION-T5",
+      "package": "RESTAURATION-T5-1.0.0.zip",
+      "sha256": "c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e",
+      "targets": [
+        "RESTAURATION-T5"
+      ],
+      "answers": [
+        "nom",
+        "offre",
+        "contenu",
+        "prix",
+        "whatsapp",
+        "quartier"
+      ],
+      "never_shown": []
+    }
   ],
-  "max_apk_bytes": 110000000,
-  "max_apk_source": "Founder decision, 2026-12-24",
-  "measured_code_overhead_bytes": 3774682,
-  "overhead_source": "Candidate APK of run 51400970159: 99204266 bytes, minus its assets"
- },
- "screens": [
-  {
-   "id": "s-splash",
-   "name_fr": "Splash / boot",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-lang",
-   "name_fr": "Langue",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-intro",
-   "name_fr": "Introduction",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-sector",
-   "name_fr": "Sélection du secteur",
-   "page": "parcours/index.html"
-  },
-  {
-   "id": "s-presentation-commerce",
-   "name_fr": "Présentation Commerce",
-   "page": "presentations/index.html"
-  },
-  {
-   "id": "s-formats-commerce",
-   "name_fr": "Formats Commerce",
-   "page": "formats/index.html"
-  },
-  {
-   "id": "s-presentation-resto",
-   "name_fr": "Présentation Restauration",
-   "page": "presentations/index.html"
-  },
-  {
-   "id": "s-formats-resto",
-   "name_fr": "Formats Restauration",
-   "page": "formats/index.html"
-  },
-  {
-   "id": "s-specialty",
-   "name_fr": "Spécialité",
-   "page": "parcours/index.html"
-  },
-  {
-   "id": "s-presentation-beaute",
-   "name_fr": "Présentation Beauté",
-   "page": "presentations/index.html"
-  },
-  {
-   "id": "s-formats-beaute",
-   "name_fr": "Formats Beauté",
-   "page": "parcours/index.html"
-  },
-  {
-   "id": "s-montre",
-   "name_fr": "Montre / aperçu modèle",
-   "page": "index.html"
-  },
-  {
-   "id": "s-questions",
-   "name_fr": "Questions",
-   "page": "suite/index.html"
-  },
-  {
-   "id": "s-guide-intro",
-   "name_fr": "Guide introductif",
-   "page": "avant-tournage/guide-intro.html"
-  },
-  {
-   "id": "s-film-intro",
-   "name_fr": "Introduction au tournage",
-   "page": "avant-tournage/parle-fort.html"
-  },
-  {
-   "id": "s-capture",
-   "name_fr": "Capture / guide de scène",
-   "page": "scenes/guide.html"
-  },
-  {
-   "id": "s-loading",
-   "name_fr": "Chargement",
-   "page": "suite/index.html"
-  },
-  {
-   "id": "s-result",
-   "name_fr": "Résultat",
-   "page": "resultat/index.html"
-  },
-  {
-   "id": "s-abonnement",
-   "name_fr": "Abonnement",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-pays",
-   "name_fr": "Pays",
-   "page": "pays/index.html"
-  },
-  {
-   "id": "s-abo-choix",
-   "name_fr": "Choix de l’abonnement",
-   "page": "pass/index.html"
-  },
-  {
-   "id": "s-payer",
-   "name_fr": "Paiement",
-   "page": "pass/index.html"
-  },
-  {
-   "id": "s-active-express",
-   "name_fr": "Activation Express",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-active-pro",
-   "name_fr": "Activation Pro",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-echec",
-   "name_fr": "Échec",
-   "page": "suite/index.html"
-  },
-  {
-   "id": "s-result-express",
-   "name_fr": "Résultat Express",
-   "page": "resultat/index.html"
-  },
-  {
-   "id": "s-result-pro",
-   "name_fr": "Résultat Pro",
-   "page": "resultat/index.html"
-  },
-  {
-   "id": "s-no-network",
-   "name_fr": "Absence de réseau",
-   "page": "etapes/index.html"
-  },
-  {
-   "id": "s-renouvellement",
-   "name_fr": "Fin du Pass — renouvellement",
-   "page": "renouvellement/index.html"
+  "links": [
+    {
+      "id": "UI-1",
+      "area": "screens",
+      "link": "Every page event goes through one bridge",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "addEventListener('vitrine:etapes-action'",
+            "addEventListener('vitrine:parcours-action'",
+            "addEventListener('vitrine:presentation-action'",
+            "addEventListener('vitrine:formats-action'",
+            "addEventListener('vitrine:montre-action'",
+            "addEventListener('vitrine:suite-action'",
+            "addEventListener('vitrine:avant-tournage-action'",
+            "addEventListener('vitrine:pays-action'",
+            "addEventListener('vitrine:pass-action'",
+            "addEventListener('vitrine:renouvellement-action'",
+            "addEventListener('vitrine:result-action'",
+            "addEventListener('vitrine:scene-action'",
+            "addEventListener('vitrine:review-action'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UI-2",
+      "area": "screens",
+      "link": "The bridge reaches Android by one object",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "addJavascriptInterface(VitrineJsBridge(), \"VitrineAndroid\")",
+            "\"camera.open\" -> processHostCameraRequest(payload)",
+            "\"render.prepare\" -> processHostRenderRequest(payload)",
+            "\"share.whatsapp\", \"export.save\" -> processHostActionRequest(action, payload)",
+            "\"payment.request\" -> processHostPaymentRequest(payload)"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "callNative('handleHostRequest'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UI-3",
+      "area": "screens",
+      "link": "Screen, answers and scenes come back after closing",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "callNative('saveUiCheckpoint'",
+            "function routeForScreen("
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt"
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+        }
+      ]
+    },
+    {
+      "id": "UI-4",
+      "area": "screens",
+      "link": "One Back handler; it closes the support window first",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "function handleBack()",
+            "handleAndroidBack"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/support.js",
+          "has": [
+            "window.vitrineSupportPanel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UI-5",
+      "area": "screens",
+      "link": "Client support, link never written in the application",
+      "state": "PREPARED_NOT_CONNECTED",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
+          "has": [
+            "support.js",
+            "support.css"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "callNative('requestSupportContact'"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "fun requestSupportContact()",
+            "SupportDesk(filesDir, connectivity) { null }"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/support.js",
+          "hasnt": [
+            "wa.me",
+            "http://wa",
+            "tel:"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JSON-1",
+      "area": "templates",
+      "link": "Package integrity checked before any use",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+          "has": [
+            "MANIFEST.json"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt",
+          "has": [
+            "fun isSupported("
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JSON-2",
+      "area": "templates",
+      "link": "Form keys to render job: a missing or unknown answer is refused",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+          "has": [
+            "UNKNOWN_RESPONSE_KEY"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "fun getTemplateFormJson()",
+            "fun saveResponses("
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JSON-3",
+      "area": "templates",
+      "link": "A borrowed montage brings style only, never words",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/AnswerSlotMaps.kt",
+          "has": [
+            "not_shown"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BorrowedMontageCarriesNoTextTest.kt"
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MontageRotationKeepsAnswersTest.kt"
+        }
+      ]
+    },
+    {
+      "id": "JSON-4",
+      "area": "templates",
+      "link": "Endings one answer at a time, contact last",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "tools/sequence_endings.py",
+          "has": [
+            "PARTITIONS",
+            "--check"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/EndingSequenceTest.kt"
+        }
+      ]
+    },
+    {
+      "id": "JSON-5",
+      "area": "templates",
+      "link": "Restauration T1: opening name at 56 px, 34 px at least",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "tools/sequence_endings.py",
+          "has": [
+            "\"T1_G01_MICRO\": {\"taille_px\": 56, \"taille_min_px\": 34"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JSON-6",
+      "area": "templates",
+      "link": "12 montages and 30 songs per template, kept on disk, no repeat before the end",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RotationStateStore.kt"
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MusicCatalogueRegistry.kt"
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationCycleTest.kt"
+        }
+      ]
+    },
+    {
+      "id": "PRICE-1",
+      "area": "currency",
+      "link": "Readable names, FCFA first, in the form",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
+          "has": [
+            "devise.js"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/devise.js",
+          "has": [
+            "['FCFA',",
+            "['Naira',",
+            "['Cedi',",
+            "['Francs',",
+            "['Shillings',",
+            "['Rand',",
+            "['Kwacha',"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRICE-2",
+      "area": "currency",
+      "link": "Same names on the video, inside the price answer",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/PriceCurrency.kt",
+          "has": [
+            "listOf(\"FCFA\", \"Naira\", \"Cedi\", \"Francs\", \"Shillings\", \"Rand\", \"Kwacha\")"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/PriceCurrencyTest.kt"
+        }
+      ]
+    },
+    {
+      "id": "CAM-1",
+      "area": "camera",
+      "link": "« Commencer à filmer » opens CameraX, four takes, one per scene",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "CameraXSceneRecorder(this, this)"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt"
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/RecordingCountdown.kt"
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt"
+        }
+      ]
+    },
+    {
+      "id": "CAM-2",
+      "area": "render",
+      "link": "Four takes, answers, montage and song go to Media3; the file is verified before the preview",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "VitrineRenderEngine(applicationContext)",
+            "sessionManager.onRenderSucceededAndVerified"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt"
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt"
+        }
+      ]
+    },
+    {
+      "id": "CAM-3",
+      "area": "offline",
+      "link": "Camera, render and preview depend on no server module",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+          "hasnt": [
+            "foundation",
+            "HttpURLConnection",
+            "workers.dev"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+          "hasnt": [
+            "foundation",
+            "HttpURLConnection",
+            "workers.dev"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+          "hasnt": [
+            "foundation",
+            "HttpURLConnection",
+            "workers.dev"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt",
+          "hasnt": [
+            "foundation",
+            "HttpURLConnection",
+            "workers.dev"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OUT-1",
+      "area": "output",
+      "link": "Without Internet: nothing starts, no credit used, no queue; « Réessayer » returns to the video",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult(\"offline\"); return }"
+          ],
+          "hasnt": [
+            "WorkManager"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "ecran: 'hors-ligne'",
+            "action === 'continue' || action === 'retry'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OUT-2",
+      "area": "output",
+      "link": "The gallery copy is read back before the credit is used",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "check(copied == source.length())",
+            "check(localTestEntitlements.finishOperation(operationId, success = true))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OUT-3",
+      "area": "output",
+      "link": "Future server gate, never next to the current rule",
+      "state": "PREPARED_NOT_CONNECTED",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/output/OutputGate.kt",
+          "has": [
+            "fun interface OutputAuthorizer"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "hasnt": [
+            "OutputGate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SRV-1",
+      "area": "server",
+      "link": "Two local identities, kept apart from the official user_id",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/LocalIdentityStore.kt",
+          "has": [
+            "installation_id",
+            "local_user_id"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "LocalFoundations.get(activityFilesDir, appVersionName())"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SRV-2",
+      "area": "server",
+      "link": "One fact keeps one event_id; test events never leave the phone",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/events/EventCatalogue.kt",
+          "has": [
+            "EventDefinition(\"test.pass_activated\", EventCategory.RIGHTS, syncable = false"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/sync/EventSync.kt",
+          "has": [
+            "fun syncOnce()"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SRV-3",
+      "area": "server",
+      "link": "Rights, purchase, partner and support written on the server side",
+      "state": "PREPARED_NOT_CONNECTED",
+      "checks": [
+        {
+          "file": "vitrine-server/rights-worker/src/rights.mjs"
+        },
+        {
+          "file": "vitrine-server/rights-worker/src/checkout.mjs"
+        },
+        {
+          "file": "vitrine-server/rights-worker/src/support.mjs"
+        },
+        {
+          "file": "docs/engineering/server-contract-1.2.0.json"
+        }
+      ]
+    },
+    {
+      "id": "SHOP-1",
+      "area": "commercial",
+      "link": "Test Pass tools need a debuggable build; the shop build is not",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
+          "has": [
+            "(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0",
+            "if (!this@MainActivity.isCandidateTestBuild()) return@post"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+          "has": [
+            "callNative('isCandidateTestBuild') === true"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/build.gradle.kts",
+          "has": [
+            "isDebuggable = true"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SHOP-2",
+      "area": "commercial",
+      "link": "No diagnostic button in any screen",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
+          "hasnt": [
+            "Diagnostic",
+            "diagnostic"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
+          "hasnt": [
+            "Diagnostic",
+            "diagnostic"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
+          "hasnt": [
+            "Diagnostic",
+            "diagnostic"
+          ]
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+          "hasnt": [
+            "Diagnostic",
+            "diagnostic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CI-1",
+      "area": "pipeline",
+      "link": "The pipeline reads this map before the build, then compares the APK",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": ".github/workflows/assembly.yml",
+          "has": [
+            "verify_assembly_map.py --ready test",
+            "verify_assembly_map.py --links-only --ready test --apk",
+            ".github/ASSEMBLY_REQUEST",
+            "arena/e215e9ae-vitrine-video"
+          ],
+          "hasnt": [
+            "tools/build_",
+            "run: npm run test:v10",
+            "sequence_endings.py\n"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CI-2",
+      "area": "pipeline",
+      "link": "An old builder cannot replace an approved package",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "tools/build_beauty_t1_t2_adaptation.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_beauty_t2_t3_adaptation.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_beaute_t4_package.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_restauration_t1_package.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_restauration_t2_package.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_restauration_t3_package.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_restauration_t5_package.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        },
+        {
+          "file": "tools/build_production_packages.py",
+          "has": [
+            "refuse_overwrite("
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ADAPT-1",
+      "area": "render",
+      "link": "One APK: the engine reads the phone, picks the file size, and retries lighter; the montage never changes",
+      "state": "WIRED_DEVICE_PROOF_MISSING",
+      "checks": [
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/RenderProfile.kt",
+          "has": [
+            "object RenderProfileSelector",
+            "object RenderProfileRetry",
+            "class RenderProfileMemory"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+          "has": [
+            "RenderProfileSelector.readDevice(context, plan.width, plan.height, plan.fps)",
+            "RenderProfileRetry.run(",
+            "profileMemory.end()"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+          "has": [
+            "outputResize(plan, profile)",
+            "config.forProfile(profile)"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+          "has": [
+            "profile.outputSize(plan.width, plan.height)"
+          ]
+        },
+        {
+          "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RenderProfileTest.kt"
+        }
+      ]
+    },
+    {
+      "id": "ABI-1",
+      "area": "pipeline",
+      "link": "32-bit and 64-bit phones can install the APK",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/build.gradle.kts",
+          "has": [
+            "listOf(\"arm64-v8a\", \"armeabi-v7a\", \"x86_64\")"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VOICE-1",
+      "area": "screens",
+      "link": "The two renewal voices are real MP3 files",
+      "state": "WIRED_TESTED_ON_COMPUTER",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.mp3",
+          "not_header": "RIFF"
+        },
+        {
+          "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.mp3",
+          "not_header": "RIFF"
+        }
+      ]
+    }
+  ],
+  "gate_commands": [
+    {
+      "run": [
+        "python3",
+        "tools/sync_mockup_to_product.py",
+        "--check"
+      ]
+    },
+    {
+      "run": [
+        "python3",
+        "tools/sequence_endings.py",
+        "--check"
+      ]
+    },
+    {
+      "run": [
+        "python3",
+        "tools/verify_protected_package_hashes.py"
+      ]
+    },
+    {
+      "run": [
+        "python3",
+        "tools/verify_global_music_catalog.py"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_phase1.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_phase2.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_remediation_contract.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_visibility_contract.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_resume_and_scenes.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_answers_reach_engine.js"
+      ]
+    },
+    {
+      "run": [
+        "node",
+        "tools/test_v17_restart_and_display.js"
+      ]
+    },
+    {
+      "run": [
+        "npm",
+        "test"
+      ],
+      "cwd": "vitrine-server/rights-worker"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "SIZE",
+      "needed_for": "test",
+      "title": "The APK would exceed the 110 MB rule of the repository"
+    },
+    {
+      "id": "SIGNING",
+      "needed_for": "shop",
+      "title": "The release build has no signing key",
+      "checks": [
+        {
+          "file": "vitrine-video-app/build.gradle.kts",
+          "has": [
+            "signingConfigs.getByName(\"release\")"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INTERNET",
+      "needed_for": "server",
+      "title": "The INTERNET permission is absent",
+      "checks": [
+        {
+          "file": "vitrine-video-app/src/main/AndroidManifest.xml",
+          "has": [
+            "android.permission.INTERNET"
+          ]
+        }
+      ]
+    }
+  ],
+  "changelog_2026_12_25": {
+    "screens_verified_one_by_one": true,
+    "no_parasite_screens": "ENTRY_URL = maquette validee uniquement; pont = 30 ecrans valides; simulateur vf 0 difference avec la maquette",
+    "thumbnails_regenerated": "321 miniatures + 7 images avant recapturees depuis les pages a jour",
+    "json_adaptation": "MockupResponseMapper par gabarit + answer-slot-maps 110 (11x10) + TemplateJobAssembler (jamais de valeur inventee)",
+    "server_foundations_in_app": "LocalFoundations instanciees; CloudContract 1.2; EventSync NOT_CONFIGURED/OFFLINE; SupportDesk pret, GET /v2/support a brancher quand le serveur arrivera",
+    "open_before_build": [
+      "SIGNING production",
+      "decision permission INTERNET",
+      "preuve camera appareil reel",
+      "taille APK a mesurer (limite 110 Mo)"
+    ]
   }
- ],
- "templates": [
-  {
-   "id": "BEAUTE-T1-ADAPTE",
-   "engine_id": "BEAUTE-T1-ADAPTE",
-   "package": "BEAUTE-T1-ADAPTE-1.0.0.zip",
-   "sha256": "e308fd997c70a9dbb4aa268767df11451ebba18454af2182ef3e5c4089e98e8f",
-   "targets": [
-    "BEAUTE-COIFFEUR-T1",
-    "BEAUTE-COIFFEUSE-T1",
-    "BEAUTE-ESTHETICIENNE-T1"
-   ],
-   "answers": [
-    "salon",
-    "prestation",
-    "ville",
-    "contact",
-    "prix"
-   ],
-   "never_shown": [
-    "prestation"
-   ]
-  },
-  {
-   "id": "BEAUTE-T2",
-   "engine_id": "BEAUTE-T2",
-   "package": "BEAUTE-T2-3.0.0.zip",
-   "sha256": "f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1",
-   "targets": [
-    "BEAUTE-COIFFEUR-T2",
-    "BEAUTE-COIFFEUSE-T2",
-    "BEAUTE-ESTHETICIENNE-T2"
-   ],
-   "answers": [
-    "salon",
-    "ville",
-    "contact",
-    "prix"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "BEAUTE-T4-ADAPTE",
-   "engine_id": "BEAUTE-T4-ADAPTE",
-   "package": "BEAUTE-T4-ADAPTE-1.0.0.zip",
-   "sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b",
-   "targets": [
-    "BEAUTE-COIFFEUR-T4",
-    "BEAUTE-COIFFEUSE-T4",
-    "BEAUTE-ESTHETICIENNE-T4"
-   ],
-   "answers": [
-    "salon",
-    "ville",
-    "contact",
-    "prix"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "COMMERCE-T1",
-   "engine_id": "COMMERCE-T1",
-   "package": "COMMERCE-T1-2.0.0.zip",
-   "sha256": "1b603b7db7db512b663e04ca36cb829a6c4d83dbdcbe40cafbc3078c8933e3c0",
-   "targets": [
-    "COMMERCE-T1"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "accroche",
-    "quartier",
-    "whatsapp"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "COMMERCE-T2",
-   "engine_id": "COMMERCE-T2",
-   "package": "COMMERCE-T2-1.0.0.zip",
-   "sha256": "cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0",
-   "targets": [
-    "COMMERCE-T2"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "accroche",
-    "quartier",
-    "whatsapp"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "COMMERCE-T3",
-   "engine_id": "COMMERCE-T3",
-   "package": "COMMERCE-T3-1.0.0.zip",
-   "sha256": "fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0",
-   "targets": [
-    "COMMERCE-T3"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "demonstration",
-    "quartier",
-    "whatsapp"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "COMMERCE-T4",
-   "engine_id": "COMMERCE-T4",
-   "package": "COMMERCE-T4-1.0.0.zip",
-   "sha256": "48cfc1a5e7ce9964b46331a882b03554b09e6cea9b14244d68b9d06246ea948f",
-   "targets": [
-    "COMMERCE-T4"
-   ],
-   "answers": [
-    "commerce",
-    "produit",
-    "habituel",
-    "promo",
-    "fin",
-    "localisation",
-    "whatsapp"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "RESTAURATION-T1",
-   "engine_id": "RESTAURATION-T1",
-   "package": "RESTAURATION-T1-1.0.0.zip",
-   "sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890",
-   "targets": [
-    "RESTAURATION-T1"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "whatsapp",
-    "quartier",
-    "accroche"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "RESTAURATION-T2",
-   "engine_id": "RESTAURATION-T2",
-   "package": "RESTAURATION-T2-1.0.0.zip",
-   "sha256": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2",
-   "targets": [
-    "RESTAURATION-T2"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "whatsapp",
-    "quartier",
-    "accroche"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "RESTAURATION-T3",
-   "engine_id": "RESTAURATION-T3",
-   "package": "RESTAURATION-T3-1.0.0.zip",
-   "sha256": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50",
-   "targets": [
-    "RESTAURATION-T3"
-   ],
-   "answers": [
-    "nom",
-    "produit",
-    "prix",
-    "whatsapp",
-    "quartier",
-    "accroche"
-   ],
-   "never_shown": []
-  },
-  {
-   "id": "RESTAURATION-T5",
-   "engine_id": "RESTAURATION-T5",
-   "package": "RESTAURATION-T5-1.0.0.zip",
-   "sha256": "c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e",
-   "targets": [
-    "RESTAURATION-T5"
-   ],
-   "answers": [
-    "nom",
-    "offre",
-    "contenu",
-    "prix",
-    "whatsapp",
-    "quartier"
-   ],
-   "never_shown": []
-  }
- ],
- "links": [
-  {
-   "id": "UI-1",
-   "area": "screens",
-   "link": "Every page event goes through one bridge",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "addEventListener('vitrine:etapes-action'",
-      "addEventListener('vitrine:parcours-action'",
-      "addEventListener('vitrine:presentation-action'",
-      "addEventListener('vitrine:formats-action'",
-      "addEventListener('vitrine:montre-action'",
-      "addEventListener('vitrine:suite-action'",
-      "addEventListener('vitrine:avant-tournage-action'",
-      "addEventListener('vitrine:pays-action'",
-      "addEventListener('vitrine:pass-action'",
-      "addEventListener('vitrine:renouvellement-action'",
-      "addEventListener('vitrine:result-action'",
-      "addEventListener('vitrine:scene-action'",
-      "addEventListener('vitrine:review-action'"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "UI-2",
-   "area": "screens",
-   "link": "The bridge reaches Android by one object",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "addJavascriptInterface(VitrineJsBridge(), \"VitrineAndroid\")",
-      "\"camera.open\" -> processHostCameraRequest(payload)",
-      "\"render.prepare\" -> processHostRenderRequest(payload)",
-      "\"share.whatsapp\", \"export.save\" -> processHostActionRequest(action, payload)",
-      "\"payment.request\" -> processHostPaymentRequest(payload)"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "callNative('handleHostRequest'"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "UI-3",
-   "area": "screens",
-   "link": "Screen, answers and scenes come back after closing",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "callNative('saveUiCheckpoint'",
-      "function routeForScreen("
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt"
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
-    }
-   ]
-  },
-  {
-   "id": "UI-4",
-   "area": "screens",
-   "link": "One Back handler; it closes the support window first",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "function handleBack()",
-      "handleAndroidBack"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/support.js",
-     "has": [
-      "window.vitrineSupportPanel"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "UI-5",
-   "area": "screens",
-   "link": "Client support, link never written in the application",
-   "state": "PREPARED_NOT_CONNECTED",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
-     "has": [
-      "support.js",
-      "support.css"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "callNative('requestSupportContact'"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "fun requestSupportContact()",
-      "SupportDesk(filesDir, connectivity) { null }"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/support.js",
-     "hasnt": [
-      "wa.me",
-      "http://wa",
-      "tel:"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "JSON-1",
-   "area": "templates",
-   "link": "Package integrity checked before any use",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
-     "has": [
-      "MANIFEST.json"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt",
-     "has": [
-      "fun isSupported("
-     ]
-    }
-   ]
-  },
-  {
-   "id": "JSON-2",
-   "area": "templates",
-   "link": "Form keys to render job: a missing or unknown answer is refused",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
-     "has": [
-      "UNKNOWN_RESPONSE_KEY"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "fun getTemplateFormJson()",
-      "fun saveResponses("
-     ]
-    }
-   ]
-  },
-  {
-   "id": "JSON-3",
-   "area": "templates",
-   "link": "A borrowed montage brings style only, never words",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/AnswerSlotMaps.kt",
-     "has": [
-      "not_shown"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BorrowedMontageCarriesNoTextTest.kt"
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MontageRotationKeepsAnswersTest.kt"
-    }
-   ]
-  },
-  {
-   "id": "JSON-4",
-   "area": "templates",
-   "link": "Endings one answer at a time, contact last",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "tools/sequence_endings.py",
-     "has": [
-      "PARTITIONS",
-      "--check"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/EndingSequenceTest.kt"
-    }
-   ]
-  },
-  {
-   "id": "JSON-5",
-   "area": "templates",
-   "link": "Restauration T1: opening name at 56 px, 34 px at least",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "tools/sequence_endings.py",
-     "has": [
-      "\"T1_G01_MICRO\": {\"taille_px\": 56, \"taille_min_px\": 34"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "JSON-6",
-   "area": "templates",
-   "link": "12 montages and 30 songs per template, kept on disk, no repeat before the end",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RotationStateStore.kt"
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MusicCatalogueRegistry.kt"
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationCycleTest.kt"
-    }
-   ]
-  },
-  {
-   "id": "PRICE-1",
-   "area": "currency",
-   "link": "Readable names, FCFA first, in the form",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html",
-     "has": [
-      "devise.js"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/devise.js",
-     "has": [
-      "['FCFA',",
-      "['Naira',",
-      "['Cedi',",
-      "['Francs',",
-      "['Shillings',",
-      "['Rand',",
-      "['Kwacha',"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "PRICE-2",
-   "area": "currency",
-   "link": "Same names on the video, inside the price answer",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/PriceCurrency.kt",
-     "has": [
-      "listOf(\"FCFA\", \"Naira\", \"Cedi\", \"Francs\", \"Shillings\", \"Rand\", \"Kwacha\")"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/PriceCurrencyTest.kt"
-    }
-   ]
-  },
-  {
-   "id": "CAM-1",
-   "area": "camera",
-   "link": "« Commencer à filmer » opens CameraX, four takes, one per scene",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "CameraXSceneRecorder(this, this)"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt"
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/RecordingCountdown.kt"
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt"
-    }
-   ]
-  },
-  {
-   "id": "CAM-2",
-   "area": "render",
-   "link": "Four takes, answers, montage and song go to Media3; the file is verified before the preview",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "VitrineRenderEngine(applicationContext)",
-      "sessionManager.onRenderSucceededAndVerified"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt"
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt"
-    }
-   ]
-  },
-  {
-   "id": "CAM-3",
-   "area": "offline",
-   "link": "Camera, render and preview depend on no server module",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
-     "hasnt": [
-      "foundation",
-      "HttpURLConnection",
-      "workers.dev"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
-     "hasnt": [
-      "foundation",
-      "HttpURLConnection",
-      "workers.dev"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
-     "hasnt": [
-      "foundation",
-      "HttpURLConnection",
-      "workers.dev"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt",
-     "hasnt": [
-      "foundation",
-      "HttpURLConnection",
-      "workers.dev"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "OUT-1",
-   "area": "output",
-   "link": "Without Internet: nothing starts, no credit used, no queue; « Réessayer » returns to the video",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult(\"offline\"); return }"
-     ],
-     "hasnt": [
-      "WorkManager"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "ecran: 'hors-ligne'",
-      "action === 'continue' || action === 'retry'"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "OUT-2",
-   "area": "output",
-   "link": "The gallery copy is read back before the credit is used",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "check(copied == source.length())",
-      "check(localTestEntitlements.finishOperation(operationId, success = true))"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "OUT-3",
-   "area": "output",
-   "link": "Future server gate, never next to the current rule",
-   "state": "PREPARED_NOT_CONNECTED",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/output/OutputGate.kt",
-     "has": [
-      "fun interface OutputAuthorizer"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "hasnt": [
-      "OutputGate"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "SRV-1",
-   "area": "server",
-   "link": "Two local identities, kept apart from the official user_id",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/LocalIdentityStore.kt",
-     "has": [
-      "installation_id",
-      "local_user_id"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "LocalFoundations.get(activityFilesDir, appVersionName())"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "SRV-2",
-   "area": "server",
-   "link": "One fact keeps one event_id; test events never leave the phone",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/events/EventCatalogue.kt",
-     "has": [
-      "EventDefinition(\"test.pass_activated\", EventCategory.RIGHTS, syncable = false"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/sync/EventSync.kt",
-     "has": [
-      "fun syncOnce()"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "SRV-3",
-   "area": "server",
-   "link": "Rights, purchase, partner and support written on the server side",
-   "state": "PREPARED_NOT_CONNECTED",
-   "checks": [
-    {
-     "file": "vitrine-server/rights-worker/src/rights.mjs"
-    },
-    {
-     "file": "vitrine-server/rights-worker/src/checkout.mjs"
-    },
-    {
-     "file": "vitrine-server/rights-worker/src/support.mjs"
-    },
-    {
-     "file": "docs/engineering/server-contract-1.2.0.json"
-    }
-   ]
-  },
-  {
-   "id": "SHOP-1",
-   "area": "commercial",
-   "link": "Test Pass tools need a debuggable build; the shop build is not",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt",
-     "has": [
-      "(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0",
-      "if (!this@MainActivity.isCandidateTestBuild()) return@post"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
-     "has": [
-      "callNative('isCandidateTestBuild') === true"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/build.gradle.kts",
-     "has": [
-      "isDebuggable = true"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "SHOP-2",
-   "area": "commercial",
-   "link": "No diagnostic button in any screen",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
-     "hasnt": [
-      "Diagnostic",
-      "diagnostic"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/parcours/parcours.js",
-     "hasnt": [
-      "Diagnostic",
-      "diagnostic"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/suite/suite.js",
-     "hasnt": [
-      "Diagnostic",
-      "diagnostic"
-     ]
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
-     "hasnt": [
-      "Diagnostic",
-      "diagnostic"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI-1",
-   "area": "pipeline",
-   "link": "The pipeline reads this map before the build, then compares the APK",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": ".github/workflows/assembly.yml",
-     "has": [
-      "verify_assembly_map.py --ready test",
-      "verify_assembly_map.py --links-only --ready test --apk",
-      ".github/ASSEMBLY_REQUEST",
-      "arena/e215e9ae-vitrine-video"
-     ],
-     "hasnt": [
-      "tools/build_",
-      "run: npm run test:v10",
-      "sequence_endings.py\n"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "CI-2",
-   "area": "pipeline",
-   "link": "An old builder cannot replace an approved package",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "tools/build_beauty_t1_t2_adaptation.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_beauty_t2_t3_adaptation.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_beaute_t4_package.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_restauration_t1_package.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_restauration_t2_package.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_restauration_t3_package.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_restauration_t5_package.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    },
-    {
-     "file": "tools/build_production_packages.py",
-     "has": [
-      "refuse_overwrite("
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ADAPT-1",
-   "area": "render",
-   "link": "One APK: the engine reads the phone, picks the file size, and retries lighter; the montage never changes",
-   "state": "WIRED_DEVICE_PROOF_MISSING",
-   "checks": [
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/RenderProfile.kt",
-     "has": [
-      "object RenderProfileSelector",
-      "object RenderProfileRetry",
-      "class RenderProfileMemory"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
-     "has": [
-      "RenderProfileSelector.readDevice(context, plan.width, plan.height, plan.fps)",
-      "RenderProfileRetry.run(",
-      "profileMemory.end()"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
-     "has": [
-      "outputResize(plan, profile)",
-      "config.forProfile(profile)"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
-     "has": [
-      "profile.outputSize(plan.width, plan.height)"
-     ]
-    },
-    {
-     "file": "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RenderProfileTest.kt"
-    }
-   ]
-  },
-  {
-   "id": "ABI-1",
-   "area": "pipeline",
-   "link": "32-bit and 64-bit phones can install the APK",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/build.gradle.kts",
-     "has": [
-      "listOf(\"arm64-v8a\", \"armeabi-v7a\", \"x86_64\")"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "VOICE-1",
-   "area": "screens",
-   "link": "The two renewal voices are real MP3 files",
-   "state": "WIRED_TESTED_ON_COMPUTER",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-en-validee.mp3",
-     "not_header": "RIFF"
-    },
-    {
-     "file": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/assets/voix-renouvellement-plus-forte.mp3",
-     "not_header": "RIFF"
-    }
-   ]
-  }
- ],
- "gate_commands": [
-  {
-   "run": [
-    "python3",
-    "tools/sync_mockup_to_product.py",
-    "--check"
-   ]
-  },
-  {
-   "run": [
-    "python3",
-    "tools/sequence_endings.py",
-    "--check"
-   ]
-  },
-  {
-   "run": [
-    "python3",
-    "tools/verify_protected_package_hashes.py"
-   ]
-  },
-  {
-   "run": [
-    "python3",
-    "tools/verify_global_music_catalog.py"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_phase1.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_phase2.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_remediation_contract.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_visibility_contract.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_resume_and_scenes.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_answers_reach_engine.js"
-   ]
-  },
-  {
-   "run": [
-    "node",
-    "tools/test_v17_restart_and_display.js"
-   ]
-  },
-  {
-   "run": [
-    "npm",
-    "test"
-   ],
-   "cwd": "vitrine-server/rights-worker"
-  }
- ],
- "blockers": [
-  {
-   "id": "SIZE",
-   "needed_for": "test",
-   "title": "The APK would exceed the 110 MB rule of the repository"
-  },
-  {
-   "id": "SIGNING",
-   "needed_for": "shop",
-   "title": "The release build has no signing key",
-   "checks": [
-    {
-     "file": "vitrine-video-app/build.gradle.kts",
-     "has": [
-      "signingConfigs.getByName(\"release\")"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "INTERNET",
-   "needed_for": "server",
-   "title": "The INTERNET permission is absent",
-   "checks": [
-    {
-     "file": "vitrine-video-app/src/main/AndroidManifest.xml",
-     "has": [
-      "android.permission.INTERNET"
-     ]
-    }
-   ]
-  }
- ]
 }
