@@ -400,3 +400,22 @@ Document complet : `docs/engineering/TRACAGE_FLUX_DATA_FLOW_FR.md`.
 - Toujours sans compilation ; le « go » du fondateur reste le
   prochain pas, avec le chrono annoncé (run réussi ≈ 12 min,
   relance ≈ 10–12 min).
+
+---
+
+## §16 — Passe 4 : batterie logique (325 contrôles, code lu)
+
+- **Prise filmée** : fichier de session → attente → validation (checkpoint durée+empreinte+id) →
+  emballage au clic scène 4. Rien ne part avant la validation ; rien ne sort du téléphone avant
+  l'appui Enregistrer/Partager.
+- **Refaire** : scène courante seule retirée ; fichier supprimé seulement s'il est dans la session
+  et non référencé ; création inchangée ; caméra de la même scène rouverte directement.
+- **Scène 4** : montage déclenché au même clic (forcé + garde-fou 1,5 s), unique montage à la
+  fois, progression dès 0 % monotone bornée 99 %, écran allumé.
+- **Moteurs** : caméra arrêt auto, rotation montage/musique par gabarit séparées, pré-vol,
+  vérification MP4 avant commit, profil adaptatif téléphone faible/puissant.
+- **Sorties — bug corrigé** : verrou « connexion validée » retiré devant Enregistrer/Partager
+  (sorties locales) ; il ne sert plus qu'à l'honnêteté du support. Débit une fois à la
+  confirmation ; annulation sans débit ; zéro sortie avant appui.
+- Détail : `TRACAGE_FLUX_DATA_FLOW_FR.md` §6. Preuve : 325 contrôles script 0 échec + lectures
+  citées. Aucune compilation (règle « go » explicite).

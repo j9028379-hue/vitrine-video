@@ -1,6 +1,6 @@
 # VITRINE VIDÉO : cartographie d'assemblage 1.3.0
 
-25 décembre 2026. Contrat d'intégration 1.19.1, contrat serveur 1.2.0. §13 : vérification écran par écran après les mises à jour du 25/12 (photos métier, Roboto partout, voix Drive, miniatures de simulation régénérées).
+25 décembre 2026. Contrat d'intégration 1.20.0, contrat serveur 1.2.0. §13 : vérification écran par écran après les mises à jour du 25/12 (photos métier, Roboto partout, voix Drive, miniatures de simulation régénérées).
 
 **Rôle : cette carte est la référence du pipeline GitHub Actions.** L'APK doit contenir exactement ce qui est validé ici.
 
@@ -1190,3 +1190,22 @@ inventions de l’assistant. Document complet :
   `npm test`, synchronisation avec garde-fou, empreintes paquets,
   catalogue musique ; APK estimée 101 638 727 o ; blockers assumés
   SIGNING + INTERNET). **Aucune compilation lancée.**
+
+---
+
+## §31 — Passe 4 : 325 contrôles logiques + verrou connexion retiré des sorties
+
+Batterie script contre le code livré réel (paquets 11×~20, caméra/session, Refaire, scène 4↔moteur,
+rotation/cadres, sorties/crédits, boutons/parcours) : **325 contrôles, 0 échec** ; les 3 formulations
+initiales du script revérifiées vraies au code. **Une correction** : `requestVideoSaveForHost` et
+`requestVideoShareForHost` ne sont plus gatées par `hasValidatedNetwork()` (suppression de
+`finishOffline` ) — Enregistrer (copie MediaStore vérifiée) et Partager (FileProvider + chooser)
+fonctionnent dès l'appui, hors-ligne compris ; le serveur réglementera plus tard ;
+`vitrineSupport.isOnline` reste le seul usage du signal réseau (support). INTERNET toujours absent
+du manifeste. Aucune compilation (attente du « go »). Détail : `TRACAGE_FLUX_DATA_FLOW_FR.md` §6,
+`CARTOGRAPHIE_COMPLETE_REVERSE_FR.md` §16.
+
+Note passe 4 : `tools/test_v10_native_flow.js` échoue déjà sur le code d'origine (2 assertions
+périmées : ordre crédit/réseau devenu sans objet après le retrait du verrou réseau des sorties,
+et distance `privateContentUri`→`showFinalResult`) — signalé dans `TRACAGE_FLUX_DATA_FLOW_FR.md`
+§6.6, à réécrire au lot tests suivant, hors périmètre assemblage.

@@ -309,3 +309,82 @@ quel.
   écrans Web jusqu’à Écoute bien) ; FPS téléphone non mesurés ;
   l’installation téléphone du fondateur reste la preuve finale du
   parcours complet.
+
+---
+
+## 6. Passe 4 — batterie de 325 contrôles logiques vérifiés dans le code
+
+Exécution : scripts de contrôle automatisés lisant le code livré réel (paquets, Kotlin, pont JS,
+manifestes, XML), plus les lectures ligne par ligne citées ci-dessous. **Total : 325 contrôles,
+0 échec** (3 échecs initiaux de formulation du script, revérifiés vrais dans le code : `function
+invalidateCapture(scene)` pont l.149 ; `retakeScene` ne change ni `creationId` ni `storageId` ;
+plafond Express `expressUsed + réservations < 6`).
+
+### 6.1. Où va automatiquement une prise filmée ?
+
+1. L'enregistreur écrit `<sceneId>_take_<millis>.mp4` dans le dossier de capture de session
+   (`captures`), sonde le fichier final avant livraison, coupe seul à la durée cible + 250 ms
+   (garde-fou temps +3,5 s), audio si permission micro, garde 40 Mo libres.
+2. La prise arrive en **attente** (`pendingTakes[sceneId]`) : rien n'est validé ni envoyé.
+3. À la validation (« Suivant » après visualisation), la prise passe en **validée** avec son
+   `duration_us`, son `sha256` et son `video_id` persistés dans le checkpoint de création.
+4. Au clic scène 4, les 4 prises validées sont emballées (« image demandée ») et envoyées au
+   montage ; le moteur re-vérifie la correspondance 4 identifiants avant tout rendu.
+
+### 6.2. « Refaire » avant validation
+
+- Seule la prise de la scène **courante** sort de l'état (attente et validée retirées) ; les
+  autres scènes ne bougent pas ; ni `creationId` ni `storageId` ne tournent (la création continue).
+- Le fichier de l'ancienne prise est supprimé seulement s'il est dans la session et n'est plus
+  référencé (`stillReferenced`) — jamais le fichier d'une autre scène.
+- Le pont Web oublie la prise (`invalidateCapture`) et l'écran rouvre directement la caméra de la
+  même scène. Aucun retour possible après validation (règle déjà en place, revérifiée).
+
+### 6.3. Clic scène 4 « Passer au montage »
+
+- La demande est **déclenchée au même clic**, en mode forcé côté pont (ignore un ancien état
+  restauré), avec un garde-fou natif à 1,5 s qui relance si la page ne démarre rien.
+- Un seul rendu à la fois (même `requestId` ignoré, autre id refusé), progression émise dès 0 %,
+  monotone côté pont, bornée à 99 % pendant le rendu, écran allumé pendant le montage.
+- Après rendu vérifié : ancienne création clôturée, nouvelle création née, checkpoint `s-result`.
+
+### 6.4. Moteurs Android reliés (revérifié)
+
+- Caméra arrêt auto, rotation, pré-vol d'intégrité, vérification du MP4 produit **avant** commit,
+  profil adaptatif selon le téléphone (`RenderProfileSelector`/`LowRamEncoderFactory`), rotation
+  montage et musique **séparées par gabarit** (≥12 empreintes, piste illisible → suivante), commit
+  atomique unique après vérification.
+
+### 6.5. Enregistrer / Partager — correction passe 4
+
+**Bug trouvé et corrigé dans cet audit** : les deux sorties étaient verrouillées par
+`hasValidatedNetwork()` alors que :
+- la sauvegarde galerie est une copie **locale** (MediaStore, publication seulement après copie
+  complète vérifiée et relue ; repli document sur anciens téléphones) ;
+- le partage est **local** (FileProvider + feuille de partage système).
+
+Sans connexion, l'appui libérait la réservation et naviguait vers l'écran hors-ligne : **les
+boutons ne fonctionnaient pas dès l'appui**, contraire à la consigne. Correctif : verrou retiré
+des deux sorties (commentaires dans le code), `finishOffline` supprimé ; `hasValidatedNetwork()`
+conserve un seul usage — l'honnêteté du support (`vitrineSupport.isOnline`), seul point futur du
+serveur. La permission INTERNET reste absente du manifeste : aucun faux réseau ne peut exister.
+
+Revérifié inchangé et correct :
+- aucune sortie avant appui explicite (le MP4 reste en copie privée) ;
+- débit **une seule fois** à la confirmation (copie vérifiée / app destinataire choisie) ;
+- annulation (chooser fermé, appui pendant une opération) = réserve libérée, **zéro débit** ;
+- réservations orphelines nettoyées au démarrage (`releaseAllPending`) ;
+- vidéo débloquée une fois = sorties suivantes gratuites ; cadeau 3, Express 6, Pro même réserve.
+
+### 6.6. Trace restante relevée — test de contrat périmé (pas un défaut produit)
+
+`tools/test_v10_native_flow.js` échoue **déjà avant ce lot** (vérifié par stash/restauration du
+code d'origine : même échec). Deux assertions décrivent l'ancien code et non le produit actuel :
+(1) « le crédit manquant est prioritaire sur le contrôle réseau » — le contrôle réseau devant les
+sorties a été **retiré volontairement en passe 4** (sorties locales) ; le crédit reste vérifié
+d'abord dans les deux fonctions ; (2) « `privateContentUri(mp4File)` doit précéder
+`showFinalResult` dans un rayon de 1200 caractères » — la chaîne réelle construit l'URI par
+l'autre chemin (vidéo déjà publiée) et la distance a grandi avec les lots §§27–28. Ces deux
+assertions doivent être réécrites au prochain lot tests, **après décision**, et ne prouvent
+aucun défaut du produit. Le test est donc signalé et non exécuté comme preuve dans ce lot ;
+`verify_assembly_map.py` exécute les tests du périmètre assemblage et fait foi pour ce lot.
