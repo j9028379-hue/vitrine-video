@@ -14,7 +14,7 @@
     coiffeuse:{fr:'Coiffeuse',en:'Hairdresser',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<circle cx="12" cy="35" r="5"/><circle cx="36" cy="35" r="5"/><path d="M16 31 37 9M32 31 11 9"/>'},
     estheticienne:{fr:'Esthéticienne',en:'Beautician',headline:['Fais connaître tes services et attire plus de clients !','Showcase your services and attract more customers!'],icon:'<path d="M24 5l3.7 11.3L39 20l-11.3 3.7L24 35l-3.7-11.3L9 20l11.3-3.7L24 5Z"/>'}
   };
-  const info=defs[requested];root.dataset.screen=requested;title.textContent=en?`${info.en} presentation`:`Présentation ${modes[requested]}`;
+  const info=defs[requested];root.dataset.screen=requested;document.querySelector('#presentation-photo').src='assets/'+requested+'.webp';title.textContent=en?`${info.en} presentation`:`Présentation ${modes[requested]}`;
   document.querySelector('#category-name').textContent=en?info.en:info.fr;
   document.querySelector('#presentation-heading').textContent=info.headline[en?1:0];
   document.querySelector('#presentation-copy').textContent=en?'Listen to the presentation to learn more.':'Écoute la présentation pour en savoir plus.';

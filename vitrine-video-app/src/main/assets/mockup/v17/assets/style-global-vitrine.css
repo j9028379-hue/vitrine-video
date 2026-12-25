@@ -7,12 +7,12 @@
 @font-face{font-family:'Poppins VV';src:url('fleche-vitrine.woff2') format('woff2');font-weight:600;unicode-range:U+2192;font-display:block}
 @font-face{font-family:'Poppins VV';src:url('fleche-vitrine.woff2') format('woff2');font-weight:700;unicode-range:U+2192;font-display:block}
 :root{--vv-navy:#042459;--vv-orange:#F95C0F;--vv-pale:#FFF3EB;--vv-edge:#EEF0F5;--vv-ink:#042459;--vv-primary:#F95C0F;--vv-primary-text:#FFFFFF;--vv-surface:#FFFFFF;--vv-soft:#F8F9FC;--vv-warm:#FFF3EB;--vv-border:#EEF0F5;--vv-muted:#42597C;--vv-orange-text:#F95C0F;--vv-error:#A62A20;--navy:#042459;--navy-deep:#042459;--ink:#042459;--orange:#F95C0F;--orange-deep:#F95C0F;--amber:#F95C0F;--amber-soft:#FFF3EB;--card-warm:#FFF3EB;--line:#EEF0F5;--grad-brand:linear-gradient(#F95C0F,#F95C0F);--grad-btn:linear-gradient(#F95C0F,#F95C0F)}
-html,body {background:#FFFFFF;color:#042459;font-family:'Poppins VV',sans-serif}
-body :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon):not(g):not(defs):not(stop){font-family:'Poppins VV',sans-serif!important;letter-spacing:normal!important}
+html,body {background:#FFFFFF;color:#042459;font-family:'Roboto',Arial,sans-serif}
+body :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon):not(g):not(defs):not(stop){font-family:'Roboto',Arial,sans-serif!important;letter-spacing:normal!important}
 h1 {font-size:26px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important;color:#042459}
 h2,.card h2,.vv-card-title {font-size:17px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:normal!important}
 p,.intro,.lead,.vv-card-desc,.vv-subtitle {font-size:14px;line-height:1.45;letter-spacing:normal}
-button,input,select,textarea {font-family:'Poppins VV',sans-serif!important;letter-spacing:normal}
+button,input,select,textarea {font-family:'Roboto',Arial,sans-serif!important;letter-spacing:normal}
 button {font-weight:600}
 /* Titres sans cartouche ; le mot mis en valeur porte seul l'accent. */
 h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0F!important;border-radius:0;padding:0!important}
@@ -45,7 +45,7 @@ h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0
 .screen[data-view="chargement"] .content,.screen[data-view="chargement"],.screen[data-view="chargement"] .loading-ring {background-color:#042459}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline-color:#042459!important}
 /* Écran secteurs : format d'image 42 %, image entière (pas de visage coupé). */
-.page[data-view="secteurs"] {font-family:'Poppins VV',sans-serif!important}
+.page[data-view="secteurs"] {font-family:'Roboto',Arial,sans-serif!important}
 .page[data-view="secteurs"] .cards {gap:16px}
 .page[data-view="secteurs"] .card {grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:clamp(172px,calc((100svh - 300px)/3),220px);border:1px solid #EEF0F5;box-shadow:0 3px 12px rgba(4,36,89,.11)}
 .page[data-view="secteurs"] .card img {min-height:100%;height:100%;object-fit:contain;object-position:center;background:#FFF3EB}
@@ -132,3 +132,8 @@ html .screen[data-view="questions"] .field input {
 html .screen[data-view="questions"] .field input:focus {outline:0;border-color:#F95C0F;background-color:#FFFFFF}
 html .screen[data-view="questions"] .field input::placeholder {color:#6B7C99;font-size:15px;font-weight:400;opacity:1}
 html .screen[data-view="questions"] .field .currency {min-height:56px;border:2px solid #F95C0F;border-radius:14px;background:#FFF3EB}
+
+/* Roboto partout dans l'application : titres/boutons Bold, textes Regular, catégories Medium */
+html *{font-family:'Roboto',Arial,sans-serif!important}
+h1,h2,h3,h4{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+button{font-weight:700}

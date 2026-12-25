@@ -11,3 +11,11 @@
 .vv-art h2{max-width:330px;font-size:clamp(27px,7vw,35px);line-height:1.15;letter-spacing:-.03em}.vv-art-copy{color:#071558;margin-top:15px}
 .vv-controls{padding:8px 6% 25px}.vv-listen{border-radius:999px;background:linear-gradient(#FF9200,#F14700)}.vv-next{border-radius:999px;color:#FFFFFF;background:#123575;border-color:#123575}.vv-next span{color:#FFFFFF}
 @media(max-height:800px) and (min-aspect-ratio:4/3){.vv-art{min-height:260px;padding:22px}.vv-controls{padding:18px}}
+
+/* Photo métier réaliste par secteur (capture validée) + Roboto */
+.vv-art{padding:14px 14px 20px}
+.vv-photo{display:block;width:100%;height:235px;object-fit:cover;border-radius:20px;background:#E8EDF3}
+#category-icon,.vv-art-orbit,.vv-decoration,.vv-spark{display:none!important}
+.vv-eyebrow{position:absolute;top:88px;left:27px;margin:0;background:#0B2A4A;color:#fff;font-family:'Roboto',Arial,sans-serif;font-size:14px;font-weight:500;letter-spacing:.02em;padding:8px 15px;border-radius:999px;box-shadow:0 4px 14px rgba(11,42,74,.35)}
+.vv-listen{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+.vv-next{font-family:'Roboto',Arial,sans-serif;font-weight:700}
