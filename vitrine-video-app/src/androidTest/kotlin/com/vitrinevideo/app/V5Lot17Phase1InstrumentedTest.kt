@@ -260,7 +260,7 @@ class V5Lot17Phase1InstrumentedTest {
             checkpoint(root, "tap:lang-next:done")
             waitFor(webView, "String(new URLSearchParams(location.search).get('ecran')==='accueil')", "true")
             checkpoint(root, "route:accueil")
-            waitFor(webView, "String(!!document.querySelector('.intro-space'))", "true")
+            waitFor(webView, "String(!!document.querySelector('.welcome-art .welcome-base'))", "true")
             playHtmlAudio(webView, "#listen", "#audio")
             evaluate(webView, "document.querySelector('#audio').pause(); 'paused'")
             screenshotEntry(
