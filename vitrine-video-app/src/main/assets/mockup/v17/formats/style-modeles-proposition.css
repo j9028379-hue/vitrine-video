@@ -24,11 +24,11 @@ html .vv-formats[data-sector] .vv-choose {width:100%!important;background:#F95C0
  html .vv-formats[data-sector] .vv-card > img {height:104px!important}
  .vv-formats[data-sector] .vv-card:not(:last-child)::after {display:none}
 }
-/* Commerce général : nouvelles photos 16:9 pleine largeur (comme les secteurs), jamais coupées au centre. */
-html .vv-formats[data-sector="commerce"] .vv-card > img {height:182px!important;object-fit:cover!important;background:#FFFFFF}
+/* Commerce et Restauration : nouvelles photos 16:9 pleine largeur (comme les secteurs), jamais coupées au centre. */
+html .vv-formats[data-sector] .vv-card > img {height:182px!important;object-fit:cover!important;background:#FFFFFF}
 @media (max-height:700px) and (orientation:portrait) {
- html .vv-formats[data-sector="commerce"] .vv-card > img {height:150px!important}
+ html .vv-formats[data-sector] .vv-card > img {height:150px!important}
 }
 @media (max-height:800px) and (min-aspect-ratio:4/3) {
- html .vv-formats[data-sector="commerce"] .vv-card > img {height:118px!important}
+ html .vv-formats[data-sector] .vv-card > img {height:118px!important}
 }

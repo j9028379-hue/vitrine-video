@@ -24,3 +24,4 @@
 .guide-readable .guide-readable-back{width:44px!important;height:44px!important;background:#F95C0F!important;color:#FFFFFF!important;border:2px solid #FFFFFF!important;box-shadow:0 6px 16px rgba(249,92,15,.45)!important}
 .guide-readable .guide-readable-back svg{width:24px;height:24px}
 @media(max-height:820px){.guide-readable .guide-readable-back{width:38px!important;height:38px!important}}
+.guide-readable-header b{white-space:nowrap}
