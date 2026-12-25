@@ -5,6 +5,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.vitrinevideo.app.flow.CaptureSource
 import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.SessionLifecycleManager
@@ -60,7 +61,11 @@ class EngineProofInstrumentedTest {
         val srcDir = File(context.cacheDir, "engine-proof-src").apply { mkdirs() }
         val lot = (1..4).map { scene ->
             val file = File(srcDir, "S$scene.mp4")
-            context.assets.open("engine-proof/beaute-t1/S$scene.mp4").use { input ->
+            // These MP4s belong to the instrumentation APK, not to the app APK.
+            // Read them from the test context while keeping the app context for
+            // packages, sessions and render outputs.
+            InstrumentationRegistry.getInstrumentation().context.assets
+                .open("engine-proof/beaute-t1/S$scene.mp4").use { input ->
                 file.outputStream().use { input.copyTo(it) }
             }
             probeAsTake(scene, file)
