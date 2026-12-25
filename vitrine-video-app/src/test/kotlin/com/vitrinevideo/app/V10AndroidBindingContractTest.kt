@@ -44,7 +44,13 @@ class V10AndroidBindingContractTest {
         assertTrue(activity.contains("webScreenPersistenceEnabled = true"))
         assertTrue(activity.contains("sessionInitializationFailure == null && !restoredSession"))
         assertTrue(activity.contains("private fun showWebRestoreFailure(failure: Throwable)"))
-        assertTrue(activity.contains("window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete()"))
+        // §28 uses dispatchWebCallback with three acknowledgement attempts.
+        val beautyCallback = activity.substringAfter(
+            "} else if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {", ""
+        ).substringBefore("} else {", "")
+        assertTrue(beautyCallback.contains("dispatchWebCallback("))
+        assertTrue(beautyCallback.contains("cb.setBeautyCaptureComplete()"))
+        assertTrue(beautyCallback.contains("3"))
         assertFalse(activity.contains("window.__vitrineFlow"))
         assertTrue(bridge.contains("setBeautyCaptureComplete: function ()"))
         assertTrue(bridge.contains("state.answers = {}"))
