@@ -18,6 +18,8 @@
   const STATE_KEY = 'vitrine-lot17-state';
   const RESULT_KEY = 'vitrine-lot17-result';
   const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
+  const PENDING_CAPTURE_KEY = 'vitrine-lot17-pending-capture';
+  const CAPTURE_STATE_KEY = 'vitrine-lot17-capture-state';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -41,7 +43,13 @@
   ]);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
+  const hostOperationRecords = new Map();
+  // A successful receiveCapture callback only means that CameraX finalized a file.
+  // It is deliberately kept apart from captureRecords until the native review has
+  // accepted that exact scene. The native session remains the authority for that
+  // promotion.
   let captureRecords = Object.create(null);
+  let provisionalCaptureRecords = Object.create(null);
   let renderState = {
     requestId: null,
     creationId: null,
@@ -84,6 +92,10 @@
     if (value && typeof value === 'object') return value;
     return parseJson(value, null);
   };
+  const nativeBoolean = (name, ...args) => {
+    if (!hasNative(name)) return null;
+    try { return native()[name](...args) === true; } catch (_) { return null; }
+  };
 
   function emitHostRequest(action, payload) {
     const request = { version: HOST_PROTOCOL_VERSION, action, payload };
@@ -117,6 +129,78 @@
     };
   }
 
+  function persistPendingCapture() {
+    if (!hostPending.capture || !safeRequestId(hostPending.capture.requestId)) return;
+    writeJson(PENDING_CAPTURE_KEY, {
+      requestId: hostPending.capture.requestId,
+      creationId: state.creationId,
+      scene: hostPending.capture.scene
+    });
+  }
+
+  function clearPendingCapture() {
+    hostPending.capture = null;
+    try { sessionStorage.removeItem(PENDING_CAPTURE_KEY); } catch (_) {}
+  }
+
+  function persistCaptureState() {
+    const accepted = Object.values(captureRecords).map(item => ({ ...item, status: 'accepted' }));
+    const provisional = Object.values(provisionalCaptureRecords).map(item => ({ ...item, status: 'provisional' }));
+    if (!safeCreationId(state.creationId) || (!accepted.length && !provisional.length)) {
+      try { sessionStorage.removeItem(CAPTURE_STATE_KEY); } catch (_) {}
+      return;
+    }
+    writeJson(CAPTURE_STATE_KEY, {
+      creationId: state.creationId,
+      accepted,
+      provisional
+    });
+  }
+
+  function captureRecordFromStorage(item, status) {
+    const scene = Number(item && item.scene);
+    const recordStatus = status;
+    if (!item || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+        !safeRequestId(item.requestId) || !safeCreationId(item.creationId) ||
+        !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri) ||
+        (item.posterUri != null && !absoluteMediaUri(item.posterUri))) return null;
+    return {
+      requestId: item.requestId,
+      creationId: item.creationId,
+      scene,
+      videoId: item.videoId,
+      videoUri: item.videoUri,
+      posterUri: item.posterUri || null,
+      status: recordStatus
+    };
+  }
+
+  function restoreStoredCaptureState() {
+    const saved = readJson(CAPTURE_STATE_KEY, {});
+    if (!safeCreationId(saved.creationId) ||
+        (state.creationId && state.creationId !== saved.creationId)) return false;
+    const accepted = Array.isArray(saved.accepted) ? saved.accepted : [];
+    const provisional = Array.isArray(saved.provisional) ? saved.provisional : [];
+    const nextAccepted = Object.create(null);
+    const nextProvisional = Object.create(null);
+    for (const item of accepted) {
+      const record = captureRecordFromStorage(item, 'accepted');
+      if (!record || nextAccepted[String(record.scene)] || nextProvisional[String(record.scene)]) return false;
+      nextAccepted[String(record.scene)] = record;
+    }
+    for (const item of provisional) {
+      const record = captureRecordFromStorage(item, 'provisional');
+      // An accepted older take and a newer provisional re-take may coexist
+      // until native review accepts or discards the newer attempt.
+      if (!record || nextProvisional[String(record.scene)]) return false;
+      nextProvisional[String(record.scene)] = record;
+    }
+    state.creationId = state.creationId || saved.creationId;
+    captureRecords = nextAccepted;
+    provisionalCaptureRecords = nextProvisional;
+    return true;
+  }
+
   function requestCapture(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     if (hostPending.capture) {
@@ -124,30 +208,92 @@
       showStatus(state.language === 'en' ? 'Finish the current scene first.' : 'Termine la scène en cours avant de continuer.');
       return null;
     }
+    if (provisionalCaptureRecords[String(sceneNumber)]) {
+      showStatus(state.language === 'en' ? 'Review this take before filming it again.' : 'Vérifie cette prise avant de la refaire.');
+      return null;
+    }
+    if (sceneNumber > 1 && !captureRecords[String(sceneNumber - 1)] &&
+        nativeBoolean('hasValidatedScene', sceneNumber - 2) !== true) {
+      showStatus(state.language === 'en' ? 'Accept the previous scene first.' : 'Accepte d’abord la scène précédente.');
+      return null;
+    }
     state.scene = sceneNumber - 1;
     const payload = scenePayload(sceneNumber);
     hostPending.capture = { requestId: payload.requestId, scene: sceneNumber };
+    persistPendingCapture();
     return emitHostRequest('camera.open', payload);
   }
 
   function requestCaptureRetry(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
-    delete captureRecords[String(sceneNumber)];
+    // This callback is issued by the native camera after a cancelled attempt;
+    // it cannot promote or invalidate a completed take.
+    if (provisionalCaptureRecords[String(sceneNumber)]) return null;
     return requestCapture(sceneNumber);
   }
 
   function invalidateCapture(scene) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     delete captureRecords[String(sceneNumber)];
+    delete provisionalCaptureRecords[String(sceneNumber)];
+    persistCaptureState();
     persistUiCheckpoint();
     return true;
+  }
+
+  // Native review acceptance is intentionally queried, never inferred from
+  // receiveCapture. MainActivity has already run SessionLifecycleManager.acceptScene
+  // when these methods return true.
+  function promoteNativeAcceptedCapture(scene) {
+    const key = String(scene);
+    if (!hasNative('hasValidatedScene') || !provisionalCaptureRecords[key] ||
+        nativeBoolean('hasValidatedScene', scene - 1) !== true) return false;
+    captureRecords[key] = { ...provisionalCaptureRecords[key], status: 'accepted' };
+    delete provisionalCaptureRecords[key];
+    return true;
+  }
+
+  function promoteNativeAcceptedCaptures() {
+    if (!hasNative('hasValidatedScene')) return false;
+    let changed = false;
+    Object.keys(provisionalCaptureRecords).forEach(key => {
+      if (promoteNativeAcceptedCapture(Number(key))) changed = true;
+    });
+    if (changed) {
+      persistCaptureState();
+      persistUiCheckpoint();
+    }
+    return changed;
+  }
+
+  function reconcileNativeGuideReturn(sceneIndex) {
+    if (!hasNative('hasValidatedScene')) return false;
+    const targetIndex = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
+    // On acceptance MainActivity advances to the next guide, whose zero-based
+    // index equals the one-based scene just accepted. This exact relation avoids
+    // mistaking an older accepted take for the new provisional take when a later
+    // scene is being re-recorded.
+    let changed = targetIndex > 0 && promoteNativeAcceptedCapture(targetIndex);
+    // Native review Back is different from native acceptance: the pending take
+    // is discarded so a new camera.open for the same scene is not blocked by a
+    // stale provisional URI. An already accepted take remains untouched.
+    const returnedScene = targetIndex + 1;
+    if (provisionalCaptureRecords[String(returnedScene)]) {
+      delete provisionalCaptureRecords[String(returnedScene)];
+      changed = true;
+    }
+    if (changed) {
+      persistCaptureState();
+      persistUiCheckpoint();
+    }
+    return changed;
   }
 
   function renderPayload() {
     const scenes = [];
     for (let scene = 1; scene <= 4; scene += 1) {
       const record = captureRecords[String(scene)];
-      if (!record || !safeVideoId(record.videoId)) return null;
+      if (!record || record.status !== 'accepted' || !safeVideoId(record.videoId)) return null;
       scenes.push({ scene, videoId: record.videoId });
     }
     return scenes;
@@ -155,9 +301,19 @@
 
   function requestRender() {
     if (hostPending.render) return hostPending.render.requestId;
+    // MainActivity invokes this boundary only after its last native review
+    // acceptance. The native all-scenes query is still required before the
+    // WebView can emit render.prepare.
+    promoteNativeAcceptedCaptures();
+    if (nativeBoolean('isAllScenesValidated') !== true) {
+      showStatus(state.language === 'en'
+        ? 'All four scenes must be accepted before editing.'
+        : 'Les quatre scènes doivent être acceptées avant le montage.');
+      return null;
+    }
     const scenes = renderPayload();
     if (!scenes) {
-      showStatus(state.language === 'en' ? 'The four recorded scenes are not ready.' : 'Les quatre scènes filmées ne sont pas prêtes.');
+      showStatus(state.language === 'en' ? 'The four accepted scenes are not ready.' : 'Les quatre scènes acceptées ne sont pas prêtes.');
       return null;
     }
     const requestId = nextRequestId('render');
@@ -202,12 +358,14 @@
   }
 
   function requestOutputAction(action, videoId) {
-    if (!['share', 'save'].includes(action) || !safeVideoId(videoId)) return null;
+    if (!['share', 'save'].includes(action) || !safeVideoId(videoId) ||
+        renderState.renderStatus !== 'ready' || renderState.videoId !== videoId ||
+        !absoluteMediaUri(renderState.videoUri)) return null;
     const actionName = action === 'share' ? 'share.whatsapp' : 'export.save';
     const existing = hostPending.actions[actionName];
     if (existing) return existing.requestId;
     const requestId = nextRequestId(action === 'share' ? 'share' : 'save');
-    hostPending.actions[actionName] = { requestId, videoId, action };
+    hostPending.actions[actionName] = { requestId, videoId, action, operationId: null };
     return emitHostRequest(actionName, { requestId, creationId: state.creationId, videoId, language: state.language });
   }
 
@@ -243,33 +401,48 @@
     }
   }
 
+  function rememberHostOperation(operationId, record) {
+    if (!safeId(operationId)) return;
+    hostOperationRecords.set(operationId, record);
+    while (hostOperationRecords.size > 96) {
+      const first = hostOperationRecords.keys().next().value;
+      hostOperationRecords.delete(first);
+    }
+  }
+
   function receiveCapture(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !Number.isInteger(Number(input.scene)) ||
         Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status) ||
-        !creationMatches(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const scene = Number(input.scene);
     const pending = hostPending.capture;
     if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
       return completedResponse(input.requestId, 'capture', input);
     }
-    if (input.status === 'success' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
+    if (input.status === 'success' && (!safeCreationId(input.creationId) ||
+        !safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
-    hostPending.capture = null;
+    if (input.status === 'success' && provisionalCaptureRecords[String(scene)]) return false;
+    clearPendingCapture();
     if (input.status === 'success') {
       if (!adoptCreationId(input.creationId)) return false;
-      captureRecords[String(scene)] = {
+      // CameraX completion is provisional. Only the native review acceptance
+      // callback can move this record into captureRecords.
+      provisionalCaptureRecords[String(scene)] = {
         requestId: input.requestId,
-        creationId: input.creationId || state.creationId,
+        creationId: input.creationId,
         scene,
         videoId: input.videoId,
         videoUri: input.videoUri,
-        posterUri: input.posterUri || null
+        posterUri: input.posterUri || null,
+        status: 'provisional'
       };
       state.scene = scene - 1;
     }
     rememberTerminal(input.requestId, 'capture', input);
+    persistCaptureState();
     persistUiCheckpoint();
     return true;
   }
@@ -279,10 +452,16 @@
       input.renderStatus === 'ready' && input.videoId === renderState.videoId && input.videoUri === renderState.videoUri;
   }
 
+  function genericRenderErrorMessage() {
+    return state.language === 'en'
+      ? 'The video could not be created. Your scenes are kept; try again.'
+      : 'La vidéo n’a pas pu être créée. Tes scènes sont conservées ; réessaie.';
+  }
+
   function receiveRender(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus) ||
-        !creationMatches(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     if (renderResponseIsDuplicate(input)) return true;
     const pending = hostPending.render;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'render', input);
@@ -305,7 +484,9 @@
       posterUri: input.posterUri || null,
       duration: input.duration == null ? null : Number(input.duration),
       aspectRatio: input.aspectRatio || null,
-      errorMessage: typeof input.errorMessage === 'string' ? input.errorMessage.slice(0, 300) : null
+      // Native diagnostics stay in Logcat. The official result page receives
+      // only a stable merchant-facing message, never an exception or file path.
+      errorMessage: input.renderStatus === 'error' ? genericRenderErrorMessage() : null
     };
     if (input.renderStatus === 'ready' || input.renderStatus === 'error') {
       hostPending.render = null;
@@ -338,7 +519,8 @@
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
         (input.operationId != null && !safeId(input.operationId)) ||
-        !['pending', 'success', 'error'].includes(input.status) || !creationMatches(input.creationId)) return false;
+        !['pending', 'success', 'error'].includes(input.status) ||
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
     if (!actionName) return false;
     if (!adoptCreationId(input.creationId)) return false;
@@ -346,11 +528,30 @@
     if (!pending || pending.requestId !== input.requestId || pending.videoId !== input.videoId) {
       return completedResponse(input.requestId, 'action', input);
     }
+    if (input.status === 'pending' && !safeId(input.operationId)) return false;
+    if (pending.operationId && pending.operationId !== input.operationId) return false;
     if (input.status === 'pending') {
+      if (input.operationId != null) {
+        pending.operationId = input.operationId;
+        rememberHostOperation(input.operationId, {
+          requestId: input.requestId,
+          action: actionName,
+          creationId: input.creationId || state.creationId,
+          videoId: input.videoId
+        });
+      }
       if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
         try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: 'pending' }); } catch (_) {}
       }
       return true;
+    }
+    if (input.operationId != null) {
+      rememberHostOperation(input.operationId, {
+        requestId: input.requestId,
+        action: actionName,
+        creationId: input.creationId || state.creationId,
+        videoId: input.videoId
+      });
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
@@ -365,7 +566,7 @@
     if (!input || !safeRequestId(input.requestId) ||
         (input.operationId != null && !safeId(input.operationId)) ||
         !['success', 'error', 'cancelled'].includes(input.status) ||
-        !creationMatches(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.payment;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
@@ -436,6 +637,27 @@
     } catch (_) {}
   }
 
+  function resumePendingRenderIfNeeded() {
+    if (!hostPending.render || renderState.renderStatus === 'error' ||
+        !hasNative('handleHostRequest') || nativeBoolean('isAllScenesValidated') !== true) return false;
+    const scenes = renderPayload();
+    if (!scenes || !safeCreationId(state.creationId)) return false;
+    // A process-recreated host may have lost its in-memory request while the
+    // WebView retained the same correlated pending request. Re-submit that exact
+    // request; MainActivity treats the same requestId as idempotent when it is
+    // already active, and starts the existing native render when it is not.
+    emitHostRequest('render.prepare', {
+      requestId: hostPending.render.requestId,
+      creationId: state.creationId,
+      format: state.format,
+      sector: state.sector,
+      specialty: state.specialty,
+      scenes,
+      language: state.language
+    });
+    return true;
+  }
+
   function hasStoredResult() {
     const result = readJson(RESULT_KEY, {});
     return safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl) &&
@@ -449,6 +671,10 @@
 
   function startNewCreation() {
     clearPendingRender();
+    clearPendingCapture();
+    provisionalCaptureRecords = Object.create(null);
+    captureRecords = Object.create(null);
+    persistCaptureState();
     try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
     const nativeRestart = hasNative('startNewSessionFromUi');
     callNative('startNewSessionFromUi');
@@ -473,6 +699,21 @@
     answers: stored.answers && typeof stored.answers === 'object' ? stored.answers : {},
     screenId: ''
   };
+  restoreStoredCaptureState();
+  const storedPendingCapture = readJson(PENDING_CAPTURE_KEY, {});
+  if (safeRequestId(storedPendingCapture.requestId) &&
+      Number.isInteger(Number(storedPendingCapture.scene)) &&
+      Number(storedPendingCapture.scene) >= 1 && Number(storedPendingCapture.scene) <= 4 &&
+      (storedPendingCapture.creationId == null || safeCreationId(storedPendingCapture.creationId)) &&
+      (!state.creationId || !storedPendingCapture.creationId || state.creationId === storedPendingCapture.creationId)) {
+    hostPending.capture = {
+      requestId: storedPendingCapture.requestId,
+      scene: Number(storedPendingCapture.scene)
+    };
+    if (!state.creationId && storedPendingCapture.creationId) state.creationId = storedPendingCapture.creationId;
+  } else {
+    try { sessionStorage.removeItem(PENDING_CAPTURE_KEY); } catch (_) {}
+  }
   const storedResult = readJson(RESULT_KEY, {});
   if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
       (storedResult.creationId == null ||
@@ -504,7 +745,7 @@
       posterUri: null,
       duration: null,
       aspectRatio: null,
-      errorMessage: typeof storedPendingRender.errorMessage === 'string' ? storedPendingRender.errorMessage : null
+      errorMessage: storedPendingRender.renderStatus === 'error' ? genericRenderErrorMessage() : null
     };
     if (!state.creationId) state.creationId = storedPendingRender.creationId;
     if (storedPendingRender.renderStatus !== 'error') hostPending.render = { requestId: storedPendingRender.requestId };
@@ -1233,17 +1474,17 @@
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
     const candidateCaptures = Object.create(null);
     const nativeCaptures = Array.isArray(saved.validatedCaptures) ? saved.validatedCaptures : [];
-    let expectedCaptureScene = 1;
+    const seenNativeScenes = new Set();
     for (const item of nativeCaptures) {
       const scene = Number(item && item.scene);
       const captureCreationId = item.creationId || saved.creationId || state.creationId || null;
-      if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+      if (!Number.isInteger(scene) || scene < 1 || scene > 4 || seenNativeScenes.has(scene) ||
           (captureCreationId != null && !safeCreationId(captureCreationId)) ||
           (saved.creationId && captureCreationId !== saved.creationId) ||
           !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
-        throw Error('État natif de prise invalide ou hors ordre');
+        throw Error('État natif de prise invalide');
       }
-      expectedCaptureScene += 1;
+      seenNativeScenes.add(scene);
       if (item.posterUri != null && !absoluteMediaUri(item.posterUri)) throw Error('URI poster native invalide');
       if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
       candidateCaptures[String(scene)] = {
@@ -1252,7 +1493,8 @@
         scene,
         videoId: item.videoId,
         videoUri: item.videoUri,
-        posterUri: item.posterUri || null
+        posterUri: item.posterUri || null,
+        status: 'accepted'
       };
     }
     // Validate the complete snapshot before changing the live controller state.
@@ -1285,6 +1527,11 @@
       creationId: saved.creationId || fromUi.creationId || state.creationId || null
     });
     captureRecords = candidateCaptures;
+    // A restored snapshot contains accepted native takes only. Never resurrect a
+    // WebView-only provisional response after native restoration.
+    provisionalCaptureRecords = Object.create(null);
+    persistCaptureState();
+    clearPendingCapture();
     nativeProtocolRestored = true;
     if (candidateResult) {
       const result = readJson(RESULT_KEY, {});
@@ -1380,6 +1627,9 @@
 
   function parcoursState() {
     const captures = Object.values(captureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
+    const provisionalCaptures = Object.values(provisionalCaptureRecords)
+      .sort((a, b) => a.scene - b.scene)
+      .map(item => ({ ...item }));
     return {
       version: HOST_PROTOCOL_VERSION,
       creationId: state.creationId,
@@ -1392,7 +1642,8 @@
       answers: { ...(state.answers || {}) },
       instruction: currentInstruction(),
       captures,
-      validatedScenes: captures.filter(item => item.videoId).map(item => item.scene),
+      provisionalCaptures,
+      validatedScenes: captures.filter(item => item.status === 'accepted' && item.videoId).map(item => item.scene),
       renderStatus: renderState.renderStatus,
       render: { ...renderState },
       player: playerState()
@@ -1401,10 +1652,18 @@
 
   function onOutputResult(raw) {
     const result = parseJson(raw, {});
+    const outputStatuses = new Set(['saved', 'failed', 'offline', 'no_credit', 'share_opening', 'share_selected', 'share_unknown']);
+    if (outputStatuses.has(result.status) && !safeId(result.operationId)) return false;
+    if (result.operationId != null) {
+      if (!safeId(result.operationId)) return false;
+      const operation = hostOperationRecords.get(result.operationId);
+      if (!operation) return false;
+      if (operation.creationId && result.creationId && operation.creationId !== result.creationId) return false;
+      if (operation.videoId && result.videoId && operation.videoId !== result.videoId) return false;
+    }
     if ((result.creationId != null && (!safeCreationId(result.creationId) ||
         (state.creationId && state.creationId !== result.creationId))) ||
-        (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId) ||
-        (result.operationId != null && !safeId(result.operationId))) return false;
+        (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId)) return false;
     if (!adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
@@ -1449,6 +1708,7 @@
     markNativeRestoreComplete: () => {
       nativeRestoreComplete = true;
       window.__vitrineNativeRestoreComplete = true;
+      window.setTimeout(resumePendingRenderIfNeeded, 0);
     },
     applySystemInsets: (top, right, bottom, left, keyboard) => {
       window.__vitrineAndroidInsets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
@@ -1459,19 +1719,36 @@
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
     goToSceneGuide: sceneIndex => {
+      // This callback is emitted after native review/acceptance or after native
+      // cancellation/back. Promotion is therefore conditional on the native
+      // SessionLifecycleManager, not on the mere presence of a URI in JS.
+      reconcileNativeGuideReturn(sceneIndex);
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
       navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
     },
-    setBeautyCaptureComplete: () => navigate('resultat/index.html'),
+    setBeautyCaptureComplete: () => {
+      promoteNativeAcceptedCaptures();
+      if (nativeBoolean('isAllScenesValidated') !== true) {
+        showStatus(state.language === 'en'
+          ? 'The four scenes are not accepted yet.'
+          : 'Les quatre scènes ne sont pas encore acceptées.');
+        return false;
+      }
+      navigate('resultat/index.html');
+      return true;
+    },
     resetSessionToBlank: screen => {
       state.answers = {};
       state.creationId = null;
       state.scene = 0;
       captureRecords = Object.create(null);
-      hostPending.capture = null;
+      provisionalCaptureRecords = Object.create(null);
+      try { sessionStorage.removeItem(CAPTURE_STATE_KEY); } catch (_) {}
+      clearPendingCapture();
       hostPending.render = null;
       hostPending.payment = null;
       hostPending.actions = Object.create(null);
+      hostOperationRecords.clear();
       renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
       try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
       clearPendingRender();
@@ -1535,5 +1812,6 @@
   state.screenId = screenForLocation();
   notifyScreen(state.screenId);
   applyRestoredPageState();
+  if (nativeRestoreComplete) window.setTimeout(resumePendingRenderIfNeeded, 0);
   callNative('onWebReady');
 })();

@@ -68,13 +68,18 @@ const errors = [];
 const virtualConsole = new VirtualConsole();
 virtualConsole.on('jsdomError', error => errors.push(error.message));
 const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
-  url: 'https://appassets.vitrinevideo.local/mockup/v17/avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr',
+  url: 'https://appassets.vitrinevideo.local/mockup/v17/resultat/index.html?lang=fr',
   runScripts: 'outside-only',
   pretendToBeVisual: true,
   virtualConsole,
 });
 try {
   const requests = [];
+  const acceptedScenes = new Set();
+  dom.window.VitrineAndroid = {
+    hasValidatedScene: sceneIndex => acceptedScenes.has(sceneIndex),
+    isAllScenesValidated: () => acceptedScenes.size === 4,
+  };
   dom.window.addEventListener('vitrine:host-request', event => requests.push(event.detail));
   dom.window.eval(bridge);
   const requestId = dom.window.vitrineParcours.requestCapture(1);
@@ -90,6 +95,35 @@ try {
     videoUri: 'content://com.vitrinevideo.app/captures/1.mp4',
   }), true);
   assert.equal(dom.window.vitrineParcours.getState().creationId, creationId);
+  assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [], 'receiveCapture is provisional until native acceptance');
+  acceptedScenes.add(0);
+  for (let scene = 2; scene <= 4; scene += 1) {
+    const nextRequestId = dom.window.vitrineParcours.requestCapture(scene);
+    assert.equal(dom.window.vitrineParcours.receiveCapture({
+      requestId: nextRequestId,
+      creationId,
+      scene,
+      status: 'success',
+      videoId: `capture-${scene}`,
+      videoUri: `content://com.vitrinevideo.app/captures/${scene}.mp4`,
+    }), true);
+    acceptedScenes.add(scene - 1);
+  }
+  const renderRequestId = dom.window.vitrineParcours.requestRender();
+  assert.ok(renderRequestId);
+  assert.equal(dom.window.vitrineParcours.receiveRender({
+    requestId: renderRequestId,
+    creationId,
+    renderStatus: 'rendering',
+    progress: 50,
+  }), true);
+  assert.equal(dom.window.vitrineParcours.receiveRender({
+    requestId: renderRequestId,
+    creationId,
+    renderStatus: 'ready',
+    videoId: 'final-video-1',
+    videoUri: 'content://com.vitrinevideo.app/exports/result.mp4',
+  }), true);
   assert.equal(dom.window.vitrineParcours.receiveCapture({
     requestId: 'wrong-creation', creationId: '22222222-2222-4222-8222-222222222222', scene: 1,
     status: 'success', videoId: 'capture-x', videoUri: 'content://x/capture-x.mp4',
@@ -119,7 +153,7 @@ try {
   }), true, 'save terminal callback preserves creation and video identities');
 
   dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:pass-action', {
-    detail: { action: 'choose', pass: 'express' },
+    detail: { action: 'pay', pass: 'express' },
   }));
   const paymentRequest = requests.at(-1);
   assert.equal(paymentRequest.action, 'payment.request');

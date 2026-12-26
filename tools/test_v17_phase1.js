@@ -16,6 +16,20 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
 const mockup = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
+const creationId = '11111111-1111-4111-8111-111111111111';
+
+function installNativeAuthority(dom, acceptedScenes) {
+  dom.window.VitrineAndroid = {
+    hasValidatedScene: sceneIndex => acceptedScenes.has(sceneIndex),
+    isAllScenesValidated: () => acceptedScenes.size === 4,
+  };
+}
+
+function markSceneAccepted(dom, acceptedScenes, scene) {
+  // The browser harness records the native decision; requestRender performs the
+  // same promotion query without pretending that receiveCapture was acceptance.
+  acceptedScenes.add(scene - 1);
+}
 
 const sources = {
   'etapes/index.html': '20a7db3aaf8895d176dec0ed20c9e372ed2909c8fe08f39df12a8c5d2d757f9e',
@@ -96,12 +110,17 @@ function assertNoRuntimeErrors(errors, sourceFile) {
 }
 
 function hostProtocolSmoke(bridgeSource) {
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('jsdomError', () => {});
   const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
     url: 'https://appassets.vitrinevideo.local/mockup/v17/scenes/guide.html?format=t1&scene=1&lang=fr',
     runScripts: 'outside-only',
     pretendToBeVisual: true,
+    virtualConsole,
   });
   const requests = [];
+  const acceptedScenes = new Set();
+  installNativeAuthority(dom, acceptedScenes);
   dom.window.addEventListener('vitrine:host-request', event => requests.push(event.detail));
   try {
     dom.window.eval(bridgeSource);
@@ -113,39 +132,45 @@ function hostProtocolSmoke(bridgeSource) {
       assert.equal(requests.at(-1).payload.requestId, requestId);
       const response = {
         requestId,
+        creationId,
         scene,
         status: 'success',
         videoId: `opaque-capture-${scene}`,
         videoUri: `content://app/captures/${scene}.mp4`,
       };
       assert.equal(dom.window.vitrineParcours.receiveCapture(response), true);
+      assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [], 'CameraX completion is provisional before review');
+      assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().provisionalCaptures, item => item.scene), Array.from({ length: scene }, (_, index) => index + 1));
+      markSceneAccepted(dom, acceptedScenes, scene);
+      assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [], 'native acceptance is promoted at the render boundary in this harness');
       assert.equal(dom.window.vitrineParcours.receiveCapture({ ...response }), true, 'duplicate capture is idempotent');
       assert.equal(dom.window.vitrineParcours.receiveCapture({ ...response, videoId: 'different-video' }), false, 'mismatched duplicate is rejected');
     }
-    const actionStates = [];
-    dom.window.vitrineResultat = { setActionState: state => actionStates.push(state) };
-    dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:result-action', {
-      bubbles: true,
-      cancelable: true,
-      detail: { action: 'share', videoId: 'opaque-rendered-video' },
-    }));
-    const actionRequest = requests.at(-1);
-    assert.equal(actionRequest.action, 'share.whatsapp');
-    assert.ok(actionRequest.payload.requestId);
-    const actionPending = { requestId: actionRequest.payload.requestId, action: 'share', videoId: 'opaque-rendered-video', status: 'pending' };
-    assert.equal(dom.window.vitrineParcours.receiveAction(actionPending), true);
-    const actionSuccess = { ...actionPending, status: 'success' };
-    assert.equal(dom.window.vitrineParcours.receiveAction(actionSuccess), true);
-    assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess, videoId: 'different-video' }), false, 'mismatched action is rejected');
-    assert.equal(dom.window.vitrineParcours.receiveAction({ ...actionSuccess }), true, 'duplicate action terminal is idempotent');
-    assert.equal(actionStates.at(-1).status, 'success');
     const renderId = dom.window.vitrineParcours.requestRender();
+    assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [1, 2, 3, 4]);
     assert.equal(requests.at(-1).action, 'render.prepare');
-    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 20 }), true);
-    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 10 }), false, 'render progress cannot decrease');
-    assert.equal(dom.window.vitrineParcours.receiveRender({ requestId: renderId, renderStatus: 'rendering', progress: 100 }), false, 'rendering at 100 percent is not terminal readiness');
-    const error = { requestId: renderId, renderStatus: 'error', errorMessage: 'render failed' };
+    assert.equal(dom.window.vitrineParcours.receiveRender({
+      requestId: renderId,
+      creationId,
+      renderStatus: 'rendering',
+      progress: 20,
+    }), true);
+    assert.equal(dom.window.vitrineParcours.receiveRender({
+      requestId: renderId,
+      creationId,
+      renderStatus: 'rendering',
+      progress: 10,
+    }), false, 'render progress cannot decrease');
+    assert.equal(dom.window.vitrineParcours.receiveRender({
+      requestId: renderId,
+      creationId,
+      renderStatus: 'rendering',
+      progress: 100,
+    }), false, 'rendering at 100 percent is not terminal readiness');
+    const error = { requestId: renderId, creationId, renderStatus: 'error', errorMessage: 'render failed' };
     assert.equal(dom.window.vitrineParcours.receiveRender(error), true);
+    assert.equal(dom.window.vitrineParcours.getState().render.errorMessage,
+      'La vidéo n’a pas pu être créée. Tes scènes sont conservées ; réessaie.');
     assert.equal(dom.window.vitrineParcours.receiveRender({ ...error }), true, 'duplicate render terminal is idempotent');
     assert.equal(dom.window.vitrineParcours.receiveRender({ ...error, errorMessage: 'different failure' }), false, 'mismatched render terminal is rejected');
     assert.deepEqual(Array.from(dom.window.vitrineParcours.getState().validatedScenes), [1, 2, 3, 4]);
@@ -157,25 +182,34 @@ function hostProtocolSmoke(bridgeSource) {
       pretendToBeVisual: true,
     });
     try {
+      const readyAcceptedScenes = new Set();
+      installNativeAuthority(readyDom, readyAcceptedScenes);
+      const readyRequests = [];
+      readyDom.window.addEventListener('vitrine:host-request', event => readyRequests.push(event.detail));
       readyDom.window.eval(bridgeSource);
       for (let scene = 1; scene <= 4; scene += 1) {
         const captureId = readyDom.window.vitrineParcours.requestCapture(scene);
         assert.equal(readyDom.window.vitrineParcours.receiveCapture({
           requestId: captureId,
+          creationId,
           scene,
           status: 'success',
           videoId: `ready-capture-${scene}`,
           videoUri: `content://app/captures/ready-${scene}.mp4`,
         }), true);
+        markSceneAccepted(readyDom, readyAcceptedScenes, scene);
       }
       const readyRequestId = readyDom.window.vitrineParcours.requestRender();
+      assert.equal(readyRequests.at(-1).action, 'render.prepare');
       assert.equal(readyDom.window.vitrineParcours.receiveRender({
         requestId: readyRequestId,
+        creationId,
         renderStatus: 'rendering',
         progress: 80,
       }), true);
       const ready = {
         requestId: readyRequestId,
+        creationId,
         renderStatus: 'ready',
         videoId: 'opaque-rendered-video',
         videoUri: 'content://app/exports/result.mp4',
@@ -183,7 +217,32 @@ function hostProtocolSmoke(bridgeSource) {
       assert.equal(readyDom.window.vitrineParcours.receiveRender(ready), true);
       assert.equal(readyDom.window.vitrineParcours.receiveRender({ ...ready }), true, 'duplicate ready is idempotent');
       assert.equal(readyDom.window.vitrineParcours.receiveRender({ ...ready, videoUri: 'content://app/exports/other.mp4' }), false, 'mismatched ready is rejected');
-      assert.equal(readyDom.window.vitrineParcours.receiveRender({ requestId: readyRequestId, renderStatus: 'rendering', progress: 90 }), false, 'late progress after ready is rejected');
+      assert.equal(readyDom.window.vitrineParcours.receiveRender({ requestId: readyRequestId, creationId, renderStatus: 'rendering', progress: 90 }), false, 'late progress after ready is rejected');
+
+      const actionStates = [];
+      readyDom.window.vitrineResultat = { setActionState: state => actionStates.push(state) };
+      readyDom.window.document.dispatchEvent(new readyDom.window.CustomEvent('vitrine:result-action', {
+        bubbles: true,
+        cancelable: true,
+        detail: { action: 'share', videoId: 'opaque-rendered-video' },
+      }));
+      const actionRequest = readyRequests.at(-1);
+      assert.equal(actionRequest.action, 'share.whatsapp');
+      assert.ok(actionRequest.payload.requestId);
+      const actionPending = {
+        requestId: actionRequest.payload.requestId,
+        creationId,
+        action: 'share',
+        videoId: 'opaque-rendered-video',
+        operationId: 'operation-share-1',
+        status: 'pending'
+      };
+      assert.equal(readyDom.window.vitrineParcours.receiveAction(actionPending), true);
+      const actionSuccess = { ...actionPending, status: 'success' };
+      assert.equal(readyDom.window.vitrineParcours.receiveAction(actionSuccess), true);
+      assert.equal(readyDom.window.vitrineParcours.receiveAction({ ...actionSuccess, videoId: 'different-video' }), false, 'mismatched action is rejected');
+      assert.equal(readyDom.window.vitrineParcours.receiveAction({ ...actionSuccess }), true, 'duplicate action terminal is idempotent');
+      assert.equal(actionStates.at(-1).status, 'success');
     } finally {
       readyDom.window.close();
     }
