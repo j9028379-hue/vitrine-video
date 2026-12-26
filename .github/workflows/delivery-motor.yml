@@ -19,13 +19,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - name: Checkout exact commit and historical reference
+      - name: Checkout exact commit
         uses: actions/checkout@v4
         with:
-          # The baseline contract verifies bytes against 781b3b2…. A shallow
-          # checkout does not contain that object and makes the gate fail before
-          # Android compilation even when every operational test passes locally.
-          fetch-depth: 0
+          fetch-depth: 1
+      - name: Fetch only the pinned historical reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 781b3b2667ae18704f0f1ceaa3ceb06646556b37
+          git cat-file -e 781b3b2667ae18704f0f1ceaa3ceb06646556b37^{commit}
       - name: Node 22
         uses: actions/setup-node@v4
         with:
