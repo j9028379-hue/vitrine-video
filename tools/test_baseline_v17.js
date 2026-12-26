@@ -123,11 +123,14 @@ function shaFromBytes(bytes) { return crypto.createHash('sha256').update(bytes).
 
 function testPackContractsMatchHistoricalZip() {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'vitrine-baseline-contracts-'));
+  const fixture = path.join(ROOT, 'drafts/separation-baseline-781b3b2/huit-gabarits-originaux.zip');
+  const fixtureSha = fs.readFileSync(path.join(ROOT, 'drafts/separation-baseline-781b3b2/huit-gabarits-originaux.sha256'), 'utf8').trim().split(/\s+/)[0];
+  assert.equal(sha(fixture), fixtureSha, 'archive de test des huit ZIP intacte');
   try {
     const output = path.join(temporary, 'contracts.json');
     execFileSync('python3', [
       '-B', 'drafts/livraison-moteur-reception/android/tools/generate_pack_contracts.py',
-      '--zip', 'google_drive/LIVRAISON-MOTEUR.zip',
+      '--zip', 'drafts/separation-baseline-781b3b2/huit-gabarits-originaux.zip',
       '--old-questions', 'vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js',
       '--output-json', output,
       '--output-js', path.join(temporary, 'contracts.js')
