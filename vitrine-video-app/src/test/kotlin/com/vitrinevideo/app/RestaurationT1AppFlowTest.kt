@@ -13,7 +13,7 @@ import java.io.File
 
 /** R1 is a complete Restauration T1 package on the existing guided-capture/render path. */
 class RestaurationT1AppFlowTest {
-    private fun assets() = TestAssets.root()
+    private fun assets() = TestAssets.historicalRoot()
     private fun load() = TemplatePackageLoader.importZip(
         File(assets(),"packages/RESTAURATION-T1-1.0.0.zip"), kotlin.io.path.createTempDirectory("r1_pkg").toFile(), File(assets(),"music")
     )

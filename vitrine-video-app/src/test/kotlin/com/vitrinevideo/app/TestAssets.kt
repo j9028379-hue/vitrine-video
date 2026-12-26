@@ -2,7 +2,12 @@ package com.vitrinevideo.app
 
 import java.io.File
 
-/** Filesystem inputs for historical host tests; never an Android asset source set. */
+/**
+ * Host-only filesystem inputs. These roots are deliberately separate:
+ * operational V17 tests use [productionRoot], while the archived pre-V17
+ * contracts use [historicalRoot]. Neither directory is an Android asset
+ * source set, and `test-fixtures/historical-app-assets` is never packaged.
+ */
 internal object TestAssets {
     private val fixtureCandidates = listOf(
         File("test-fixtures/historical-app-assets"),
@@ -16,9 +21,17 @@ internal object TestAssets {
         File("../src/main/assets")
     )
 
-    fun root(): File = fixtureCandidates.firstOrNull { File(it, "packages").isDirectory }
-        ?: productionCandidates.firstOrNull { it.isDirectory }
-        ?: error("assets root not found from ${File(".").absolutePath}")
+    /** Archived pre-V17 inputs for historical host diagnostics only. */
+    fun historicalRoot(): File = fixtureCandidates.firstOrNull { File(it, "packages").isDirectory }
+        ?: error("historical assets root not found from ${File(".").absolutePath}")
+
+    /** The actual V17/eight-pack source tree used by operational tests. */
+    fun productionRoot(): File = productionCandidates.firstOrNull { it.isDirectory }
+        ?: error("production assets root not found from ${File(".").absolutePath}")
+
+    /** Keep the old host diagnostics explicit instead of silently mixing roots. */
+    @Deprecated("Use historicalRoot() for pre-V17 tests or productionRoot() for V17 tests.")
+    fun root(): File = historicalRoot()
 
     fun mainSource(relativePath: String): File {
         val candidates = listOf(

@@ -65,6 +65,8 @@ def main() -> int:
             raise ValueError("un ZIP Beauté est présent dans les assets opérationnels")
         if any(name.startswith("assets/music/BEAUTE") for name in names):
             raise ValueError("une bibliothèque musicale Beauté est présente dans l’APK")
+        if any("test-fixtures" in name or "historical-app-assets" in name for name in names):
+            raise ValueError("une fixture historique est présente dans l’APK")
         old_surfaces = (
             "assets/mockup/vitrine-video-maquette.html",
             "assets/mockup/android-bridge.js",

@@ -250,20 +250,38 @@ function acceptThroughFourth(h) {
   h.dom.window.close();
 }
 
-// Contrôle source du pont Kotlin : le prochain enregistrement après Refaire ou
-// une réouverture CameraX doit repartir d'une nouvelle corrélation Web. Ce n'est
-// pas un test Android/device ; la compilation Kotlin est vérifiée séparément.
-const nativeMain = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt'), 'utf8');
-const retakeStart = nativeMain.indexOf('private fun onRetakeCurrentScene()');
-const retakeEnd = nativeMain.indexOf('private fun exitFromSceneOneCamera()', retakeStart);
-const retakeBody = nativeMain.slice(retakeStart, retakeEnd);
+// Contrôle source du parcours natif réellement livré. Les anciennes méthodes
+// d'un MainActivity mono-écran ne sont pas des surfaces de l'APK V17 : la revue
+// et CameraX sont dans CaptureActivity, et la corrélation Web reste dans
+// DeliveryMainActivity. Ce contrôle statique ne remplace pas un test device.
+const captureMain = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/java/com/vitrinevideo/delivery/CaptureActivity.java'), 'utf8');
+const deliveryMain = fs.readFileSync(path.join(root, 'vitrine-video-app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java'), 'utf8');
+const retakeStart = captureMain.indexOf('private void onRetakeCurrentScene()');
+const retakeEnd = captureMain.indexOf('private void prepareScene()', retakeStart);
+const retakeBody = captureMain.slice(retakeStart, retakeEnd);
 assert.ok(retakeStart >= 0 && retakeEnd > retakeStart);
-assert.ok(retakeBody.includes('cancelHostCapture()'));
-assert.ok(retakeBody.includes('if (!requestCaptureRetryFromWeb(activeSceneIndex)) openSceneCamera(activeSceneIndex)'));
-const reopenStart = nativeMain.indexOf('private fun reopenNativeSurface()');
-const reopenEnd = nativeMain.indexOf('/** Takes known by the page', reopenStart);
-const reopenBody = nativeMain.slice(reopenStart, reopenEnd);
+assert.ok(retakeBody.includes('sessionManager.retakeScene(activeSceneIndex)'));
+assert.ok(retakeBody.includes('retakeRequested = true'));
+assert.ok(retakeBody.includes('returnToSceneGuide(activeSceneIndex)'));
+const reopenStart = captureMain.indexOf('private void openSceneCamera(int sceneIndex)');
+const reopenEnd = captureMain.indexOf('private void bindCameraPreview()', reopenStart);
+const reopenBody = captureMain.slice(reopenStart, reopenEnd);
 assert.ok(reopenStart >= 0 && reopenEnd > reopenStart);
-assert.ok(reopenBody.includes('hostCaptureRequest != null || !requestCaptureRetryFromWeb(scene)'));
+assert.ok(reopenBody.includes('if (!retakeRequested && sessionManager.getProgression().getReviewableTake(sceneIndex) != null)'));
+const resumeStart = captureMain.indexOf('protected void onResume()');
+const resumeBody = captureMain.slice(resumeStart);
+assert.ok(resumeStart >= 0 && resumeBody.includes('cameraBound = false'));
+assert.ok(resumeBody.includes('bindCameraPreview()'));
+const launchStart = deliveryMain.indexOf('private void openCapture(JSONObject request, boolean retake)');
+const resultStart = deliveryMain.indexOf('protected void onActivityResult(', launchStart);
+const launchBody = deliveryMain.slice(launchStart, resultStart);
+assert.ok(launchStart >= 0 && resultStart > launchStart);
+assert.ok(launchBody.includes('.putExtra(CaptureActivity.EXTRA_RETAKE_REQUEST, retake)'));
+assert.ok(launchBody.includes('startActivityForResult(intent, pendingCaptureRequestCode)'));
+const resultBody = deliveryMain.slice(resultStart);
+assert.ok(resultBody.includes('!expectedRequestId.equals(resultRequestId)'));
+assert.ok(resultBody.includes('record.validated = take.getValidatedByMerchant()'));
+assert.ok(resultBody.includes('if (webReview) {'));
+assert.ok(resultBody.includes('throw new Exception("La revue Web ne peut pas valider une prise")'));
 
-console.log('PASS V17 native acceptance contract: provisional, exact promotion, retake, restore, unknown state, browser preview, native retake source correlation');
+console.log('PASS V17 native acceptance contract: provisional, exact promotion, retake, restore, unknown state, browser preview, delivered native retake correlation');

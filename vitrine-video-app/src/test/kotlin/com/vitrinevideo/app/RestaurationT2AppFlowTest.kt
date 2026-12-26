@@ -19,7 +19,7 @@ import java.io.File
 /** Restauration T2 reachable in the existing app, with neutral cards and six exact fields. */
 class RestaurationT2AppFlowTest {
 
-    private fun assetsRoot(): File = TestAssets.root()
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     @Test
     fun restaurationIdsAreT1T2T3T5AndNoDomainIdCollides() {

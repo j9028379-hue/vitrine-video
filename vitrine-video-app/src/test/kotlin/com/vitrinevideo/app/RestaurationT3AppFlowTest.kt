@@ -14,7 +14,7 @@ import java.util.zip.ZipFile
 
 /** RESTAURATION-T3 selective package, existing merchant flow and shared engine integration. */
 class RestaurationT3AppFlowTest {
-    private fun assetsRoot(): File = TestAssets.root()
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     private fun packageFile() = File(assetsRoot(), "packages/RESTAURATION-T3-1.0.0.zip")
 

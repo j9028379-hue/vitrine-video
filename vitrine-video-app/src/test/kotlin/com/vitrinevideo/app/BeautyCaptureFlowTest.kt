@@ -28,7 +28,8 @@ class BeautyCaptureFlowTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun assetsRoot(): File = TestAssets.root()
+    // Historical pre-V17 Beauty diagnostics only; never an operational V17 surface.
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     private fun musicLibraryRoot(): File = File(assetsRoot(), "music")
 

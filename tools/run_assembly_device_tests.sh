@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Install the exact APK of the build job and run its device tests. No second build.
-# They load the 11 templates, open the application, follow Commerce to
-# « Écoute bien », and render 12 engine variances from four fixture takes
-# (EngineProofInstrumentedTest). They prove neither the camera nor a merchant's own takes.
+# The classes below are the surfaces present in this checkout: the V17 launcher,
+# the eight operational packages and the navigable Beauty assets. These tests do
+# not claim CameraX, a merchant take, a new render, or a physical-device result.
 set -euo pipefail
 delivery=$1
 report=$2
-package=com.vitrinevideo.app.founderqa
+package=${3:-com.vitrinevideo.app.founderqa}
+app_apk=${4:-$delivery/VitrineVideo-test.apk}
+test -f "$app_apk" || { echo "APK application absent: $app_apk" >&2; exit 1; }
+test -f "$delivery/VitrineVideo-device-tests.apk" || {
+  echo "APK de tests device absent: $delivery/VitrineVideo-device-tests.apk" >&2
+  exit 1
+}
 mkdir -p "$report"
 
 # GitHub workflow commands must escape percent and carriage returns. Each line is
@@ -47,19 +53,6 @@ collect_diagnostics() {
   fi
   timeout 30 adb shell dumpsys window > "$report/window.txt" 2>&1 || true
   timeout 30 adb shell dumpsys SurfaceFlinger > "$report/surfaceflinger.txt" 2>&1 || true
-
-  # The Lot 17 test writes its stack trace and checkpoints in the app-private
-  # cache. `adb pull` cannot read that cache; `run-as` can export just these
-  # diagnostic files without changing the application or its fixtures.
-  for name in failure.txt progress.log index.json; do
-    remote="cache/v5-lot17-phase1/captures/$name"
-    destination="$report/$name"
-    if adb shell run-as "$package" test -f "$remote" >/dev/null 2>&1; then
-      if ! adb exec-out run-as "$package" cat "$remote" > "$destination" 2>> "$report/diagnostics-errors.log"; then
-        adb shell run-as "$package" cat "$remote" > "$destination" 2>> "$report/diagnostics-errors.log" || true
-      fi
-    fi
-  done
 
   if [ "$status" -ne 0 ]; then
     if [ -s "$report/logcat.txt" ]; then
@@ -114,13 +107,13 @@ PY
 }
 trap collect_diagnostics EXIT
 
-adb install -r "$delivery/VitrineVideo-test.apk"
+adb install -r "$app_apk"
 adb install -r "$delivery/VitrineVideo-device-tests.apk"
 adb logcat -c || true
 set +e
 adb shell am instrument -w -r \
-  -e class com.vitrinevideo.app.ShippedTemplatesInstrumentedTest,com.vitrinevideo.app.V5Lot17Phase1InstrumentedTest,com.vitrinevideo.app.EngineProofInstrumentedTest \
-  com.vitrinevideo.app.founderqa.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee "$report/result.txt"
+  -e class com.vitrinevideo.app.IntegratedAppInstrumentedTest,com.vitrinevideo.app.ShippedTemplatesInstrumentedTest,com.vitrinevideo.app.BeautyScreensInstrumentedTest \
+  "$package.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee "$report/result.txt"
 instrumentation_status=${PIPESTATUS[0]}
 set -e
 if [ "$instrumentation_status" -ne 0 ]; then

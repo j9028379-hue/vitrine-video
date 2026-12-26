@@ -38,7 +38,7 @@ class AppIntegrationContractTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun assetsRoot(): File = TestAssets.root()
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     private fun createDummyVideoFile(name: String, content: String): File {
         val f = tempFolder.newFile(name)

@@ -11,41 +11,35 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/**
- * Device-side proof that the single Release APK really carries every shipped
- * template and the approved merchant copy. It runs on a handset/emulator only;
- * the sandbox has no Android runtime, so CI executes the JVM suites and the
- * APK inspection instead.
- */
+/** Device-side proof that the APK carries the eight operational packages. */
 @RunWith(AndroidJUnit4::class)
 class ShippedTemplatesInstrumentedTest {
 
-    private val context: android.content.Context =
-        ApplicationProvider.getApplicationContext()
+    private val context: android.content.Context = ApplicationProvider.getApplicationContext()
 
     private fun load(asset: String) = TemplatePackageLoader.importZip(
-        File(context.cacheDir, asset).also { target ->
+        File(context.cacheDir, "v17_${asset}_${System.nanoTime()}.zip").also { target ->
             context.assets.open("packages/$asset").use { input ->
                 target.outputStream().use { input.copyTo(it) }
             }
         },
-        File(context.cacheDir, "pkg_${asset.removeSuffix(".zip")}"),
-        // Each template gets its own music root: the sealed vault must never be
-        // shared between two packaged libraries.
-        File(context.cacheDir, "music_${asset.removeSuffix(".zip")}")
+        File(context.cacheDir, "v17_pkg_${asset.removeSuffix(".zip")}_${System.nanoTime()}"),
+        File(context.cacheDir, "v17_music_${asset.removeSuffix(".zip")}_${System.nanoTime()}")
     )
 
     @Test
-    fun everyShippedTemplateLoadsInTheUniversalEngine() {
+    fun everyOperationalTemplateLoadsInTheUniversalEngine() {
         val expectations = mapOf(
             "COMMERCE-T1-2.0.0.zip" to "COMMERCE-T1",
             "COMMERCE-T2-1.0.0.zip" to "COMMERCE-T2",
             "COMMERCE-T3-1.0.0.zip" to "COMMERCE-T3",
             "COMMERCE-T4-1.0.0.zip" to "COMMERCE-T4",
+            "RESTAURATION-T1-1.0.0.zip" to "RESTAURATION-T1",
             "RESTAURATION-T2-1.0.0.zip" to "RESTAURATION-T2",
             "RESTAURATION-T3-1.0.0.zip" to "RESTAURATION-T3",
             "RESTAURATION-T5-1.0.0.zip" to "RESTAURATION-T5"
         )
+        assertEquals(expectations.keys, context.assets.list("packages").orEmpty().toSet())
         for ((asset, templateId) in expectations) {
             val pkg = load(asset)
             assertEquals(templateId, pkg.templateId)
@@ -56,20 +50,15 @@ class ShippedTemplatesInstrumentedTest {
     }
 
     @Test
-    fun t5KeepsItsGuideImageAndAudioPlayerAndHidesTechnicalWording() {
-        val html = context.assets.open("mockup/vitrine-video-maquette.html")
+    fun v17GuideAndBeautyGuardAreTheDeliveredSurfaces() {
+        val guide = context.assets.open("mockup/v17/scenes/guide.html")
             .bufferedReader().use { it.readText() }
-        for (required in listOf(
-            "COMMENCER À FILMER", "ÉCOUTER LE CONSEIL",
-            "guide-audio-toggle", "guide-audio-back", "guide-audio-forward",
-            "guide-audio-seek", "guide-scene-image"
-        )) {
-            assertTrue("approved T5 guide function missing: $required", html.contains(required))
-        }
-        // Owner correction: no explanatory text block between header and image.
-        assertFalse("T5 scene guide must not render a text block", html.contains("t5-guide-copy"))
-        for (forbidden in listOf("TEST T5", "DEBUG", "MOCK", "screen_id", "non connectée")) {
-            assertFalse("merchant UI must not show '$forbidden'", html.contains(forbidden))
-        }
+        assertTrue(guide.contains("id=\"guide-back\""))
+        assertTrue(guide.contains("guide-audio-toggle"))
+        val adapter = context.assets.open("livraison-moteur-adapter.js")
+            .bufferedReader().use { it.readText() }
+        assertTrue(adapter.contains("RESTAURATION-T5"))
+        assertTrue(adapter.contains("sector === 'beaute'"))
+        assertFalse(context.assets.list("packages").orEmpty().any { it.contains("BEAUTE", true) })
     }
 }

@@ -16,6 +16,7 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 
+/** Historical host diagnostics for the pre-V17 audio/asset host. */
 class GuideAudioAndAssetTest {
 
     private class FakeGuideAudioBackend(

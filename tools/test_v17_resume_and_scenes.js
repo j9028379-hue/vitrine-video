@@ -8,7 +8,8 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const app = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 const kotlin = path.join(root, 'vitrine-video-app/src/main/kotlin/com/vitrinevideo/app');
-const bridge = fs.readFileSync(path.join(app, 'android-v17-bridge.js'), 'utf8')
+const bridgeSource = fs.readFileSync(path.join(app, 'android-v17-bridge.js'), 'utf8');
+const bridge = bridgeSource
   .replace(/location\.replace\((target|targetUrl)\)/g, 'window.__went.push($1)');
 const ORIGIN = 'https://appassets.vitrinevideo.local/mockup/v17/';
 const ID = '11111111-2222-4333-8444-555555555555', OTHER = '22222222-2222-4333-8444-555555555555';
@@ -46,9 +47,12 @@ const captureRefs = w => JSON.parse(w.sessionStorage.getItem('vitrine-lot17-capt
 
 (async () => {
   // 1. Chaque écran connu d'Android est rouvert par le pont, deux fermetures de suite comprises.
-  const lifecycle = fs.readFileSync(path.join(kotlin, 'flow/SessionLifecycleManager.kt'), 'utf8');
-  const block = lifecycle.slice(lifecycle.indexOf('RESTORABLE_UI_SCREENS')).match(/setOf\(([\s\S]*?)\)/)[1];
-  const screens = [...block.matchAll(/"(s-[a-z-]+)"/g)].map(m => m[1]);
+  // The restorable screen whitelist is owned by the delivered V17 bridge. The
+  // legacy Kotlin SessionLifecycleManager has no such UI list; do not invent a
+  // second source of truth for this contract.
+  const restorable = bridgeSource.slice(bridgeSource.indexOf('RESTORABLE_SCREENS'))
+    .match(/new Set\(([\s\S]*?)\)/)[1];
+  const screens = [...restorable.matchAll(/'(s-[a-z0-9-]+)'/g)].map(m => m[1]);
   assert.ok(screens.length >= 25, `screens: ${screens.length}`);
   for (const screenId of screens) {
     let ui = JSON.stringify({ screenId, templateId: 'COMMERCE-T1', language: 'en', country: 'CI', sector: 'commerce', format: 't1', offerOrigin: 'renouvellement', sceneIndex: 1, inputs: { 'q-nom': 'Chez Awa' }, answers: { nom: 'Chez Awa' } });

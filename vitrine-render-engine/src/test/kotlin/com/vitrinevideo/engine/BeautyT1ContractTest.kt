@@ -106,7 +106,7 @@ class BeautyT1ContractTest {
 
     @Test
     fun productionPackageVerifiesItsPlanFontsCatalogAndSingleSharedIdentity() {
-        val zip = TestAssetLocator.packageZip("BEAUTE-T1-1.0.1.zip")
+        val zip = TestAssetLocator.historicalPackageZip("BEAUTE-T1-1.0.1.zip")
         val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("beauty-package"), musicLibrary())
         assertEquals("BEAUTE-T1", pkg.templateId)
         assertEquals("1.0.1", pkg.version)

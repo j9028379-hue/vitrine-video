@@ -9,7 +9,8 @@ import java.io.File
 /** T3 must follow the exact same click-driven orange state as T1, T2 and T4. */
 class CommerceFormatSelectionTest {
 
-    private fun assetsRoot(): File = TestAssets.root()
+    // Historical monolithic-maquette diagnostic, not the delivered V17 surface.
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     @Test
     fun allFourCommerceCardsShareOneNeutralRestStateAndClickSelection() {

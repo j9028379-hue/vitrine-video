@@ -19,7 +19,7 @@ import java.io.File
 /** Restauration T5 in the existing app: exact six answers, 12 screens and shared readiness. */
 class RestaurationT5AppFlowTest {
 
-    private fun assetsRoot(): File = TestAssets.root()
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     private fun load() = TemplatePackageLoader.importZip(
         File(assetsRoot(), "packages/RESTAURATION-T5-1.0.0.zip"),

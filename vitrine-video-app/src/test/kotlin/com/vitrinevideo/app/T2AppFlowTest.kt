@@ -50,7 +50,7 @@ class T2AppFlowTest {
 
     @Test
     fun mappedT2AnswersPassRenderJobSchemaValidation() {
-        val root = TestAssets.root()
+        val root = TestAssets.historicalRoot()
         val pkg = TemplatePackageLoader.importZip(
             File(root, "packages/COMMERCE-T2-1.0.0.zip"),
             kotlin.io.path.createTempDirectory("t2_schema").toFile(),
@@ -73,7 +73,7 @@ class T2AppFlowTest {
 
     @Test
     fun webBridgeEnablesT2TemplateSelection() {
-        val root = TestAssets.root()
+        val root = TestAssets.historicalRoot()
         val bridge = File(root, "mockup/android-bridge.js").readText()
         assertTrue(bridge.contains("[\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
         assertTrue(bridge.contains("fmt === \"t2\" ? \"COMMERCE-T2\""))
