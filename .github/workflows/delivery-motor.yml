@@ -91,6 +91,10 @@ jobs:
           ./gradlew :vitrine-video-app:assembleDebug :vitrine-video-app:assembleRelease \
             --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
 
+      - name: Surface Gradle failures as readable annotations
+        if: failure()
+        run: python3 tools/report_gradle_failures.py tests.log build.log
+
       - name: Stage APKs
         shell: bash
         run: |
