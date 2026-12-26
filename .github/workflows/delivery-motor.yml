@@ -145,6 +145,12 @@ jobs:
             sha256sum proof.apk > proof-sha256.txt && \
             sha256sum application.apk > application-sha256.txt && \
             sha256sum proof.apk application.apk > SHA256SUMS.txt)
+          proof_sha256=$(awk '{print $1}' ci-delivery/proof-sha256.txt)
+          application_sha256=$(awk '{print $1}' ci-delivery/application-sha256.txt)
+          test "${#proof_sha256}" -eq 64
+          test "${#application_sha256}" -eq 64
+          echo "::notice::proof.apk SHA-256: $proof_sha256"
+          echo "::notice::application.apk SHA-256: $application_sha256"
 
       - name: Verify distinct APK application IDs
         shell: bash
