@@ -6,8 +6,8 @@ the generated Lot 17 asset tree.
 
 - `mockup/`: the archived pre-V17 HTML/CSS/bridge and media used by the old
   contract tests, extracted from `post-781b3b2-sources.zip`.
-- `packages/BEAUTE-T1-1.0.1.zip`: the already tracked archived Beauty contract
-  fixture, with its sealed music library. It is not an operational APK package.
+- `packages/BEAUTE-T1-1.0.1.zip`: the historical Beauty contract with its sealed music library,
+  assembled only for the host tests. It is not an operational APK package.
 - The other package/music/V17 entries are relative symlinks to the current
   operational inputs, so the old host tests can use one asset root.
 

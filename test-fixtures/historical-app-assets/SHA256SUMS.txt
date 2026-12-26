@@ -1,3 +1,4 @@
+ebe333229334f365208bfab7b89462e33ac3f5cac5c384edf9d5340cf097be51  test-fixtures/historical-app-assets/README.md
 a84ccedb35bfb45ba31abefbbd528dc6b5ea1e0d7bebcb507f01ac2297189ff2  test-fixtures/historical-app-assets/mockup/android-bridge.js
 7c3f2c2c1087eae2a1f16779df1d89e8a32e9c3b9058d14604017c59e8511b3c  test-fixtures/historical-app-assets/mockup/android-host.css
 625cef8257109abe4a7b5a125885445b4722b3c91f1b46ce2227e251a5d8ddcc  test-fixtures/historical-app-assets/mockup/assets/audio/b1-coiffeur-scene1-guide.mp3
@@ -149,4 +150,4 @@ ad758790d57352b7888f094d4f57aab76c1b6068d31fa8e86b8606f1c20f337b  test-fixtures/
 d640c380b4900617040b178c2eaf86befafb41c56edbcedfec72090675c15c4d  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/03.mp3.vault
 f016329aa11f87685bb232d80793cce90ec7a6f0450d8f3b3f470f7bdcf3bbd2  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/04.mp3.vault
 1a950f268bc3561a8b2d2778549e8688dc9ed8b78255a56a11383395e1b4ad08  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/library.json
-290a7132bc26ac1d3dd0543bf1aa752927cbc2e1f464da25d82808ee90ace7a5  test-fixtures/historical-app-assets/packages/BEAUTE-T1-1.0.1.zip
+c27a5a27302184d03fb2972ccd53d2bb750bb0df25cc4bad90527465aa84e914  test-fixtures/historical-app-assets/packages/BEAUTE-T1-1.0.1.zip
