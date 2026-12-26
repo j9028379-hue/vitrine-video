@@ -32,7 +32,7 @@ jobs:
           git rev-parse HEAD
 
       - name: Temurin JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -55,8 +55,8 @@ jobs:
         run: |
           set -euo pipefail
           grep -q 'gradle-8.10.2-bin.zip' gradle/wrapper/gradle-wrapper.properties
-          grep -q 'com.android.application" version "8.7.3"' drafts/livraison-moteur-reception/android/apk-preuve/build.gradle.kts
-          grep -q 'com.android.application" version "8.7.3"' drafts/livraison-moteur-reception/android/webview/build.gradle.kts
+          grep -Eq 'com\.android\.application.*version "8\.7\.3"' drafts/livraison-moteur-reception/android/apk-preuve/build.gradle.kts
+          grep -Eq 'com\.android\.application.*version "8\.7\.3"' drafts/livraison-moteur-reception/android/webview/build.gradle.kts
           java -version
 
       - name: Gradle Wrapper 8.10.2
