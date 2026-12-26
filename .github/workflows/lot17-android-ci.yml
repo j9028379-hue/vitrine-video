@@ -139,11 +139,11 @@ jobs:
           # exact file-byte total independent from filesystem directory overhead;
           # any unexpected add/remove in the shipped WebView tree must fail here.
           check_eq runtime_files "$runtime_files" 437
-          check_eq runtime_file_bytes "$runtime_file_bytes" 81241913
+          check_eq runtime_file_bytes "$runtime_file_bytes" 81254807
           # Directory-entry overhead differs between ext4 checkout volumes. The
-          # current reviewed checkout measured `du -sb` at 81375113; the stable
+          # current reviewed checkout measured `du -sb` at 81388007; the stable
           # content invariant is the summed file-byte count above.
-          echo "runtime_apparent_bytes=$runtime_apparent_bytes (informational; source-report figure 81375113)"
+          echo "runtime_apparent_bytes=$runtime_apparent_bytes (informational; source-report figure 81388007)"
           check_eq mp3_count "$mp3_count" 134
           check_eq mp4_count "$mp4_count" 49
           check_eq webm_count "$webm_count" 49

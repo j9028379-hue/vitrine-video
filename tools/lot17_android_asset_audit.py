@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import posixpath
 import re
 import zipfile
 from collections import defaultdict
@@ -37,6 +36,30 @@ FORBIDDEN_APK_EXACT = {
 EXCLUDED_V17_RELATIVE = {
     "avant-tournage/assets/personnage-original-detoure.png",
 }
+
+# This is the delivery boundary for the current native app. The eight
+# Commerce/Restauration archives and the three adapted Beauty archives are
+# operational assets; the original Beauty T1 archive remains a historical test
+# fixture and must never become an APK asset by accident.
+RUNTIME_PACKAGE_NAMES = {
+    "COMMERCE-T1-2.0.0.zip",
+    "COMMERCE-T2-1.0.0.zip",
+    "COMMERCE-T3-1.0.0.zip",
+    "COMMERCE-T4-1.0.0.zip",
+    "RESTAURATION-T1-1.0.0.zip",
+    "RESTAURATION-T2-1.0.0.zip",
+    "RESTAURATION-T3-1.0.0.zip",
+    "RESTAURATION-T5-1.0.0.zip",
+    "BEAUTE-T1-ADAPTE-1.0.0.zip",
+    "BEAUTE-T2-3.0.0.zip",
+    "BEAUTE-T4-ADAPTE-1.0.0.zip",
+}
+BEAUTY_RUNTIME_PACKAGE_NAMES = {
+    "BEAUTE-T1-ADAPTE-1.0.0.zip",
+    "BEAUTE-T2-3.0.0.zip",
+    "BEAUTE-T4-ADAPTE-1.0.0.zip",
+}
+HISTORICAL_BEAUTY_T1_FIXTURE = ROOT / "test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -117,6 +140,25 @@ def active_reference_checks() -> list[str]:
     handler = (ROOT / "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt").read_text()
     main_activity = (ROOT / "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").read_text()
     guide_audio = (ROOT / "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/audio/GuideAudioPlayer.kt").read_text()
+    catalogue = (ROOT / "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt").read_text()
+    repository = (ROOT / "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt").read_text()
+    package_dir = ASSETS / "packages"
+    actual_packages = {path.name for path in package_dir.glob("*.zip")}
+    if actual_packages != RUNTIME_PACKAGE_NAMES:
+        errors.append(
+            "runtime package boundary mismatch: "
+            f"expected={sorted(RUNTIME_PACKAGE_NAMES)} actual={sorted(actual_packages)}"
+        )
+    if not HISTORICAL_BEAUTY_T1_FIXTURE.is_file():
+        errors.append("historical Beauty T1 test fixture is missing")
+    if "BEAUTE-T1-1.0.1.zip" in actual_packages:
+        errors.append("historical Beauty T1 source fixture must not be shipped under assets/packages")
+    for package_name in BEAUTY_RUNTIME_PACKAGE_NAMES:
+        if package_name not in repository:
+            errors.append(f"active package repository does not map operational Beauty package: {package_name}")
+    for beauty_id in ("BEAUTY_COIFFEUR_T1", "BEAUTY_COIFFEUR_T2", "BEAUTY_COIFFEUR_T4"):
+        if beauty_id not in catalogue:
+            errors.append(f"TemplateCatalogue does not expose operational Beauty route: {beauty_id}")
     if 'const val ENTRY_URL = "https://$HOST/mockup/v17/' not in handler:
         errors.append("AssetWebRequestHandler does not start at the official mockup/v17 entry")
     if "mockup/v10" in handler or "mockup/assets" in main_activity or "mockup/assets" in guide_audio:
@@ -167,6 +209,8 @@ def source_report(lines: list[str]) -> None:
             f"- Conservé pour packaging: {len(kept)} fichiers, {format_bytes(file_bytes(kept))}",
             f"- Supprimé de l’APK par frontière Gradle: {len(excluded)} fichiers, {format_bytes(file_bytes(path for path, _ in excluded))}",
             "- Conservé: `mockup/v17/**` (MP4 H.264, voix FR/EN, images, illustrations, pages et bridge), `packages/**`, `music/**`.",
+            "- Packages opérationnels: 11 ZIPs — huit Commerce/Restauration et trois Beauty adaptés (T1, T2, T4).",
+            "- `test-fixtures/beauty-t1-source/BEAUTE-T1-1.0.1.zip` est une fixture historique de tests; il reste hors de `assets/packages/**` et de l’APK.",
             "- Exclu: `mockup/v10/**`, `mockup/assets/**`, trois fichiers mockup racine, les 49 WebM de secours et `personnage-original-detoure.png`.",
             "- Les deux voix de récapitulatif natives utilisent désormais les copies uniques de `mockup/v17/previsualisation/audio/`; aucune copie `mockup/assets/audio/` n’est requise par l’application active.",
         ]
