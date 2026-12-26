@@ -191,3 +191,46 @@ jobs:
             ci-delivery/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+  publish-public:
+    name: Publier les APK sur une release publique
+    needs: build-and-sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download proof artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: livraison-moteur-preuve-${{ github.run_id }}
+          path: ci-delivery/proof
+
+      - name: Download application artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: livraison-moteur-application-${{ github.run_id }}
+          path: ci-delivery/application
+
+      - name: Verify and publish public release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cp ci-delivery/proof/proof.apk release/proof.apk
+          cp ci-delivery/application/application.apk release/application.apk
+          cp ci-delivery/proof/proof-sha256.txt release/proof-sha256.txt
+          cp ci-delivery/application/application-sha256.txt release/application-sha256.txt
+          cp ci-delivery/proof/SHA256SUMS.txt release/SHA256SUMS.txt
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          tag="delivery-motor-${GITHUB_RUN_ID}"
+          gh release create "$tag" \
+            release/proof.apk release/application.apk \
+            release/proof-sha256.txt release/application-sha256.txt release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Vitrine — APK de livraison ${GITHUB_RUN_ID}" \
+            --notes "APK Release signés temporairement pour le test CI. Empreintes SHA-256 incluses."
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,assets,url
