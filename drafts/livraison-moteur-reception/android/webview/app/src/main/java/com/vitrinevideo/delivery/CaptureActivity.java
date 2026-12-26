@@ -135,7 +135,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
-            android.graphics.Insets system = insets.getInsets(
+            androidx.core.graphics.Insets system = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             root.setPadding(dp(12) + system.left, dp(12) + system.top,
                     dp(12) + system.right, dp(12) + system.bottom);

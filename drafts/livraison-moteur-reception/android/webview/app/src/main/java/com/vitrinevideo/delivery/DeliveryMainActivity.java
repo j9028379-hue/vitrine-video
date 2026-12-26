@@ -153,9 +153,9 @@ public final class DeliveryMainActivity extends AppCompatActivity {
 
     private void setupWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(webView, (view, insets) -> {
-            android.graphics.Insets system = insets.getInsets(
+            androidx.core.graphics.Insets system = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            android.graphics.Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            androidx.core.graphics.Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
             float density = getResources().getDisplayMetrics().density;
             if (density <= 0) density = 1;
             insetTopCss = system.top / density;
