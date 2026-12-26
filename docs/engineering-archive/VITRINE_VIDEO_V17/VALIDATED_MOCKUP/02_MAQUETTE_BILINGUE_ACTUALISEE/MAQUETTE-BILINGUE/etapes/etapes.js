@@ -50,7 +50,7 @@ if(view==='langue'){
  <div class="actions">${button(t('Continuer →','Continue →'),'next')}</div>`;
 
 }else if(view==='accueil'){
- content.innerHTML=`<div class="welcome-art" aria-hidden="true"><div class="welcome-figure"><img class="welcome-base" src="assets/welcome-man.webp" alt="" decoding="async"><img class="welcome-blink" src="assets/welcome-blink.webp" alt=""><img class="welcome-wave" src="assets/welcome-wave.webp" alt=""></div></div>
+ content.innerHTML=`<div class="welcome-art" aria-hidden="true"><div class="welcome-figure"><img class="welcome-base" src="assets/welcome-man.webp" width="1420" height="1007" alt="" decoding="async"><img class="welcome-blink" src="assets/welcome-blink.webp" width="1420" height="1007" alt=""><img class="welcome-wave" src="assets/welcome-wave.webp" width="1420" height="1007" alt=""></div></div>
  <span class="intro-chip">${I.clock}${t('Environ 1 minute','About 1 minute')}</span>
  <h1>${t('Écoute d’abord','Listen to the')} <span class="grad-text">${t('la présentation','presentation')}</span>${lang==='en'?' first':''}</h1>
  <p>${t('Découvre comment Vitrine Vidéo peut t’aider.','Discover how Vitrine Vidéo can help you.')}</p>
@@ -63,7 +63,7 @@ if(view==='langue'){
  <h1>${t('Continue à partager tes','Keep sharing your')} <span class="grad-text">${t('publicités !','advertisements!')}</span></h1>
  ${audioCard('vo-abonnement',t('Écouter la présentation','Listen to the presentation'))}
  <section class="abo-message">
-  <div class="abo-message-head"><img src="assets/portrait.webp" alt="" class="abo-portrait"><div><span class="abo-kicker">VITRINE VIDÉO</span><h2>${t('Continue à gagner des clients !','Keep winning customers!')}</h2></div></div>
+  <div class="abo-message-head"><img src="assets/portrait.webp" width="302" height="410" alt="" class="abo-portrait"><div><span class="abo-kicker">VITRINE VIDÉO</span><h2>${t('Continue à gagner des clients !','Keep winning customers!')}</h2></div></div>
   <ul class="abo-benefits">
    <li><span aria-hidden="true">▶</span><p>${t('Fais tes publicités en illimité à tout petit prix et partage-les sur WhatsApp, Facebook et TikTok.','Make unlimited ads at a small price and share them on WhatsApp, Facebook and TikTok.')}</p></li>
    <li><span aria-hidden="true">↗</span><p>${t('Paiement par Mobile Money dans la monnaie de ton pays, sans carte bancaire.','Payment by Mobile Money in your country’s currency, without a bank card.')}</p></li>

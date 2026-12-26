@@ -1354,7 +1354,14 @@ class MainActivity : AppCompatActivity() {
             mainHandler.post {
                 if (isFinishing || isDestroyed) return@post
                 when (surface) {
-                    NativeSurface.CAMERA -> openSceneCamera(scene)
+                    NativeSurface.CAMERA -> {
+                        // Après une recréation du processus, hostCaptureRequest est
+                        // vide : une nouvelle requête Web recrée la corrélation avant
+                        // le prochain enregistrement CameraX.
+                        if (hostCaptureRequest != null || !requestCaptureRetryFromWeb(scene)) {
+                            openSceneCamera(scene)
+                        }
+                    }
                     NativeSurface.REVIEW -> openSceneReview(scene)
                     NativeSurface.RENDERING -> webView.evaluateJavascript(
                         "window.vitrineParcours && window.vitrineParcours.requestRender();", null
@@ -1520,6 +1527,16 @@ class MainActivity : AppCompatActivity() {
         updateSystemBarsAppearance()
     }
 
+    /** Demande une nouvelle corrélation Web avant de rouvrir CameraX. */
+    private fun requestCaptureRetryFromWeb(sceneIndex: Int): Boolean {
+        if (!::webView.isInitialized) return false
+        webView.evaluateJavascript(
+            "window.vitrineParcours && window.vitrineParcours.requestCaptureRetry(${sceneIndex + 1});",
+            null
+        )
+        return true
+    }
+
     private fun openSceneCamera(sceneIndex: Int) {
         if (!sessionManager.progression.canOpenSceneCamera(sceneIndex)) {
             returnToSceneGuide((sceneIndex - 1).coerceAtLeast(0))
@@ -1628,13 +1645,9 @@ class MainActivity : AppCompatActivity() {
             cameraRecorder.cancelActiveRecording()
             return
         }
-        if (hostCaptureRequest == null && ::webView.isInitialized) {
+        if (hostCaptureRequest == null && requestCaptureRetryFromWeb(activeSceneIndex)) {
             // A cancelled native attempt is terminal for its request. Ask the
             // parent controller for a fresh requestId before trying CameraX again.
-            webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.requestCaptureRetry(${activeSceneIndex + 1});",
-                null
-            )
             return
         }
         // The shared 3-2-1 / ON FILME ! sequence runs for every shipped template,
@@ -1978,6 +1991,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onRetakeCurrentScene() {
         mediaPlayer.release()
+        cancelHostCapture()
         sessionManager.retakeScene(activeSceneIndex)
         if (::webView.isInitialized) {
             webView.evaluateJavascript(
@@ -1985,8 +1999,9 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         }
-        // "Refaire" goes straight back to the camera of this scene.
-        openSceneCamera(activeSceneIndex)
+        // "Refaire" goes straight back to the camera, with a fresh requestId so
+        // the next CameraX completion reaches the provisional Web session.
+        if (!requestCaptureRetryFromWeb(activeSceneIndex)) openSceneCamera(activeSceneIndex)
     }
 
     /** Back from Camera 1: leave the scenes and delete the scene 1 take. Other cameras have no Back. */
@@ -3726,6 +3741,33 @@ class MainActivity : AppCompatActivity() {
         fun isAllScenesValidated(): Boolean {
             synchronized(sessionManager) {
                 return sessionManager.progression.isAllScenesValidated()
+            }
+        }
+
+        /** Identité de la prise actuellement acceptée, pour corréler la revue WebView. */
+        @JavascriptInterface
+        fun getValidatedSceneVideoId(sceneIndex: Int): String? {
+            synchronized(sessionManager) {
+                val take = sessionManager.progression.allValidatedTakes()
+                    .firstOrNull { it.sceneIndex == sceneIndex } ?: return null
+                return captureVideoId(take)
+            }
+        }
+
+        /** Identifiant de la prise actuellement en revue, pour corréler la restauration Web. */
+        @JavascriptInterface
+        fun getReviewableSceneVideoId(sceneIndex: Int): String? {
+            synchronized(sessionManager) {
+                val take = sessionManager.progression.getReviewableTake(sceneIndex) ?: return null
+                return captureVideoId(take)
+            }
+        }
+
+        /** Une nouvelle prise en revue ne doit pas être confondue avec l'ancienne acceptée. */
+        @JavascriptInterface
+        fun hasPendingScene(sceneIndex: Int): Boolean {
+            synchronized(sessionManager) {
+                return sessionManager.progression.getReviewableTake(sceneIndex)?.validatedByMerchant == false
             }
         }
 

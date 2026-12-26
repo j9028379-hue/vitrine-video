@@ -81,3 +81,42 @@ html .page[data-view="formats-beaute"] .choose{font-size:19px!important}
 .page[data-view="secteurs"] .banner span{line-height:1.25}
 .page[data-view="secteurs"] h1{font-size:clamp(34px,9vw,42px);font-weight:800;color:#16399B;line-height:1.15}
 .page[data-view="secteurs"] h1 .highlight{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Consigne de choix : encadré bleu clair et clap de la référence visuelle.
+   Les textes, les cartes et les événements de navigation restent inchangés. */
+html .page[data-view] .content > .lead {
+ position:relative;
+ display:block;
+ box-sizing:border-box;
+ margin-left:-16px!important;
+ margin-right:-16px!important;
+ padding:8px 14px 8px 76px!important;
+ border:2px solid #2F5DA3!important;
+ border-radius:20px!important;
+ background:#E9F0FD!important;
+ color:#0B1F4D!important;
+ -webkit-text-fill-color:#0B1F4D!important;
+ font-size:18px!important;
+ line-height:1.35!important;
+}
+html .page[data-view] .content > .lead::before {
+ content:"";
+ position:absolute;
+ left:10px;
+ top:50%;
+ width:54px;
+ height:54px;
+ transform:translateY(-50%);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='m12 20 50-10 7 14-51 10z' fill='%23071558'/%3E%3Cpath d='m22 18 9-2 8 14-9 2zm19-4 9-2 8 14-9 2z' fill='%23FFFFFF'/%3E%3Crect x='16' y='30' width='52' height='38' rx='7' fill='%23F95C0F' transform='rotate(-5 16 30)'/%3E%3Cpath d='m35 39 17 9-15 10z' fill='%23FFFFFF'/%3E%3Cpath d='M66 12l5-7M73 19l8-2M61 7l2-6' fill='none' stroke='%23F95C0F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ pointer-events:none;
+}
+@media (max-height:800px) and (min-aspect-ratio:4/3) {
+ html .page[data-view] .content > .lead {
+  margin-left:0!important;
+  margin-right:0!important;
+  padding:6px 10px 6px 52px!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+ }
+ html .page[data-view] .content > .lead::before {left:10px;width:32px;height:32px}
+}

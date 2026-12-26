@@ -33,3 +33,102 @@
 @keyframes support-fade {from {opacity:0}}
 @keyframes support-rise {from {transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce) {.support-layer,.support-panel {animation:none}.support-button {transition:none}}
+
+/* Validation visuelle : texte bleu sur fond clair et contours nets.
+   Ce fichier est chargé après les règles globales ; aucune police n'est modifiée. */
+.page[data-view="secteurs"] .card,
+.page[data-view="specialites"] .card,
+.page[data-view="formats-beaute"] .card {
+ border:2px solid #042459!important;
+ background:#FFFFFF!important;
+}
+.page[data-view="secteurs"] .card .info,
+.page[data-view="specialites"] .card .info,
+.page[data-view="formats-beaute"] .card .info {
+ background:transparent!important;
+ color:#16399B!important;
+}
+.page[data-view="secteurs"] .card h2,
+.page[data-view="specialites"] .card h2,
+.page[data-view="formats-beaute"] .card h2,
+.page[data-view="secteurs"] .card .info p,
+.page[data-view="specialites"] .card .info p,
+.page[data-view="formats-beaute"] .card .info p {
+ background:transparent!important;
+ color:#16399B!important;
+ -webkit-text-fill-color:#16399B!important;
+}
+.page[data-view="secteurs"] .card:focus-within,
+.page[data-view="specialites"] .card:focus-within,
+.page[data-view="formats-beaute"] .card:focus-within,
+.page[data-view="secteurs"] .card.is-selected,
+.page[data-view="specialites"] .card.is-selected,
+.page[data-view="formats-beaute"] .card.is-selected,
+.page[data-view="secteurs"] .card[aria-selected="true"],
+.page[data-view="specialites"] .card[aria-selected="true"],
+.page[data-view="formats-beaute"] .card[aria-selected="true"] {
+ border-color:#F95C0F!important;
+}
+
+/* Cartes bleues demandées sur les captures de validation.
+   Le texte reste dans le bandeau ; le bouton est maintenant un enfant
+   direct de la carte et reste donc orange sur le fond blanc dessous. */
+html .page[data-view] h1,
+html .page[data-view] .lead {
+ color:#0B1F4D!important;
+}
+html .page[data-view] .card .info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ border-radius:12px;
+ margin:14px 16px 0;
+ padding:14px 16px!important;
+}
+html .page[data-view] .card h2,
+html .page[data-view] .card .info p {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .page[data-view] .card > .choose {
+ display:block;
+ width:calc(100% - 32px)!important;
+ margin:12px 16px 16px!important;
+ background:#FA5B0F!important;
+ color:#FFFFFF!important;
+ border:0!important;
+}
+
+/* Style des cartes de choix demandé, sans modifier les photos, les textes,
+   les boutons, les polices ou la logique de navigation. */
+html .page[data-view] .cards > .card {
+ border:1px solid #E5E7EB!important;
+ border-radius:22px!important;
+ box-shadow:0 8px 24px rgba(11,31,77,0.14)!important;
+ padding:12px!important;
+}
+html .page[data-view] .cards > .card > img {
+ border-radius:16px!important;
+}
+html .page[data-view] .cards > .card::before {
+ top:24px;
+ left:24px;
+}
+html .page[data-view] .cards > .card:not(:last-child)::after {
+ display:none;
+}
+html .page[data-view] .cards > .card > .info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ margin:12px 0 0;
+}
+html .page[data-view] .cards > .card > .info > h2,
+html .page[data-view] .cards > .card > .info > p {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .page[data-view] .cards > .card > .choose {
+ width:100%!important;
+ margin:12px 0!important;
+}

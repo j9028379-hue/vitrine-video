@@ -26,8 +26,13 @@ if (window.VitrineAndroid && !window.__vitrineV17BridgeRequested && !window.__vi
   function applyFitLock() {
     var de = document.documentElement;
     if (!de || !document.body) return;
-    var locked = (de.scrollHeight - de.clientHeight) <= 2;
-    if (de.classList.contains('vv-fit-locked') !== locked) de.classList.toggle('vv-fit-locked', locked);
+    var wasLocked = de.classList.contains('vv-fit-locked');
+    // Mesurer sans overflow:hidden : certains WebView ramènent alors
+    // scrollHeight à clientHeight et masquent un vrai débordement.
+    if (wasLocked) de.classList.remove('vv-fit-locked');
+    var overflow = de.scrollHeight - de.clientHeight;
+    var locked = overflow <= 2;
+    de.classList.toggle('vv-fit-locked', locked);
   }
   function scheduleFitLock(delays) {
     (delays || [60, 350]).forEach(function (delay) { window.setTimeout(applyFitLock, delay); });

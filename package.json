@@ -6,7 +6,9 @@
     "test:v10-native-flow": "node tools/test_v10_native_flow.js",
     "test:v17-phase1": "node tools/test_v17_phase1.js",
     "test:v17-remediation": "node tools/test_v17_remediation_contract.js",
-    "test:v17-visibility": "node tools/test_v17_visibility_contract.js"
+    "test:v17-native-acceptance": "node tools/test_v17_native_acceptance_contract.js",
+    "test:v17-visibility": "node tools/test_v17_visibility_contract.js",
+    "test:lot3-static": "node tools/test_lot3_static_contract.js"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

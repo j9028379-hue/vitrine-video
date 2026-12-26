@@ -89,7 +89,6 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     private PreviewView camPreviewView;
     private TextView camSceneBadge;
     private TextView camPromptText;
-    private TextView camRatioBadge;
     private TextView camTimerText;
     private ProgressBar camProgressBar;
     private TextView camRecIndicator;
@@ -340,19 +339,21 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
         camPreviewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         previewBox.addView(camPreviewView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        camRatioBadge = new TextView(this);
-        camRatioBadge.setText("9:16 · Micro ouvert");
-        camRatioBadge.setTextSize(12.0f);
-        camRatioBadge.setTypeface(null, Typeface.BOLD);
-        camRatioBadge.setTextColor(Color.WHITE);
-        camRatioBadge.setBackground(pillDrawable("#80000000"));
-        camRatioBadge.setPadding(dp(10), dp(5), dp(10), dp(5));
+        // The reference keeps this badge as a local, always-visible view. It is
+        // not a microphone capability indicator and must not depend on the pack.
+        TextView ratioBadge = new TextView(this);
+        ratioBadge.setText("9:16 · Micro ouvert");
+        ratioBadge.setTextSize(12.0f);
+        ratioBadge.setTypeface(null, Typeface.BOLD);
+        ratioBadge.setTextColor(Color.WHITE);
+        ratioBadge.setBackground(pillDrawable("#80000000"));
+        ratioBadge.setPadding(dp(10), dp(5), dp(10), dp(5));
         FrameLayout.LayoutParams ratioParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.END);
         ratioParams.topMargin = dp(12);
         ratioParams.setMarginEnd(dp(12));
-        previewBox.addView(camRatioBadge, ratioParams);
+        previewBox.addView(ratioBadge, ratioParams);
         LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
         previewParams.topMargin = dp(4);
@@ -619,8 +620,6 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
             SceneCaptureGuideSpec spec = guideFor(sceneIndex);
             camSceneBadge.setText((fr() ? "Scène " : "Scene ") + (sceneIndex + 1) + " / 4");
             camPromptText.setText(spec.getOnScreenPrompt());
-            camRatioBadge.setVisibility(spec.getMicrophoneActive() ? View.VISIBLE : View.GONE);
-            camRatioBadge.setText(fr() ? "9:16 · Micro ouvert" : "9:16 · Mic on");
             camTimerText.setText("00:00 / 00:" + pad2(spec.getDurationSec()));
             camProgressBar.setProgress(0);
             camRecIndicator.setText(fr() ? "CAMÉRA PRÊTE" : "CAMERA READY");
@@ -1064,6 +1063,31 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     public void onBackPressed() {
         if (overlayState == OverlayState.REVIEW) handleReviewBack();
         else handleCameraBackClick();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (finishing || cameraRecorder == null) return;
+        if (overlayState == OverlayState.CAMERA && cameraRecorder.hasPermissions() && !recordingNow) {
+            camPermissionPanel.setVisibility(View.GONE);
+            // CameraX is lifecycle-bound. Rebind after a permission/settings or
+            // host interruption, but never while a real recording is active.
+            cameraBound = false;
+            bindCameraPreview();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (recordingNow && cameraRecorder != null) {
+            // Le retour de l'application annule la prise courante, comme dans
+            // MainActivity ; aucune capture simulée ne prend sa place.
+            cameraRecorder.cancelActiveRecording();
+        }
+        cameraBound = false;
+        if (mediaPlayer != null) mediaPlayer.pause();
+        super.onPause();
     }
 
     @Override

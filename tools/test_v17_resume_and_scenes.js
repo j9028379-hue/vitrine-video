@@ -15,6 +15,19 @@ const ID = '11111111-2222-4333-8444-555555555555', OTHER = '22222222-2222-4333-8
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const CAPTURES = [1, 2, 3, 4].map(scene => ({ requestId: `restored-S${scene}`, creationId: ID, scene, validated: true, videoId: `prise-${scene}-test`, videoUri: `${ORIGIN}${scene}.mp4` }));
 
+function nativeCaptureMock(native = {}, captures = CAPTURES) {
+  const byScene = new Map(captures.map(item => [Number(item.scene), item]));
+  const take = index => byScene.get(index + 1);
+  return {
+    ...native,
+    hasValidatedScene: index => take(index)?.validated === true,
+    getValidatedSceneVideoId: index => take(index)?.validated === true ? take(index).videoId : null,
+    hasPendingScene: index => Boolean(take(index)) && take(index).validated !== true,
+    getReviewableSceneVideoId: index => take(index)?.videoId || null,
+    isAllScenesValidated: () => captures.length === 4 && captures.every(item => item.validated === true),
+  };
+}
+
 function open(page, session = {}, native, body = '<main class="screen"></main>') {
   const dom = new JSDOM(`<!doctype html><html><head></head><body>${body}</body></html>`, { url: ORIGIN + page, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window; w.__went = [];
@@ -27,6 +40,9 @@ const dump = w => Object.fromEntries(Object.keys(w.sessionStorage).map(key => [k
 const send = (w, type, detail) => w.document.querySelector('main').dispatchEvent(new w.CustomEvent(type, { bubbles: true, cancelable: true, detail }));
 const formats = (w, format) => send(w, 'vitrine:formats-action', { action: 'select', sector: 'commerce', format });
 const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
+// Une création réinitialisée ne conserve aucune clé de prises : l'absence et
+// {"captures":[]} désignent tous les deux l'état vide, sans ressusciter une prise.
+const captureRefs = w => JSON.parse(w.sessionStorage.getItem('vitrine-lot17-capture-refs-v1') || '{"version":1,"captures":[]}');
 
 (async () => {
   // 1. Chaque écran connu d'Android est rouvert par le pont, deux fermetures de suite comprises.
@@ -38,7 +54,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     let ui = JSON.stringify({ screenId, templateId: 'COMMERCE-T1', language: 'en', country: 'CI', sector: 'commerce', format: 't1', offerOrigin: 'renouvellement', sceneIndex: 1, inputs: { 'q-nom': 'Chez Awa' }, answers: { nom: 'Chez Awa' } });
     let first = null;
     for (let death = 0; death < 2; death += 1) {
-      const w = open('etapes/index.html?ecran=accueil');
+      const w = open('etapes/index.html?ecran=accueil', {}, nativeCaptureMock({}, CAPTURES.slice(0, 1)));
       const back = w.VitrineNativeCallback.restoreSessionUi(JSON.stringify({ protocolVersion: 1, screenId, creationId: ID, sceneIndex: 1, templateId: 'COMMERCE-T1', language: 'en', responses: { nom: 'Chez Awa' }, uiStateJson: ui, validatedCaptures: CAPTURES.slice(0, 1) }));
       assert.ok(back, screenId);
       const saved = JSON.parse(back);
@@ -69,7 +85,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   assert.ok(!/video-test-0001/.test(w.sessionStorage.getItem('vitrine-lot17-result') || ''), 'exported video leaves with the new creation');
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Chez Awa');
   assert.strictEqual(json(w, 'vitrine-lot17-state').creationId, null);
-  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 0);
+  assert.strictEqual(captureRefs(w).captures.length, 0);
   assert.deepStrictEqual(Object.keys(dump(w)).filter(k => /drafts|answers-/.test(k)), []);
   const kept = dump(w); w.close();
   // La question commune du nouveau modèle montre la réponse déjà écrite.
@@ -80,12 +96,13 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
 
   // 3. Android fait foi : rien ne s'ouvre avant sa réponse, puis la création s'affiche.
   const asked = [];
-  w = open('formats/index.html?secteur=commerce', start, { openTemplate: id => asked.push(id) });
+  const reply = { protocolVersion: 1, templateId: 'COMMERCE-T2', creationId: OTHER, sceneIndex: 1, responses: { nom: 'Kandi' }, captures: [{ ...CAPTURES[0], creationId: OTHER }, { ...CAPTURES[1], creationId: OTHER, validated: false }] };
+  w = open('formats/index.html?secteur=commerce', start, nativeCaptureMock({ openTemplate: id => asked.push(id) }, []));
   formats(w, 't3');
   assert.deepStrictEqual(asked, ['COMMERCE-T3']);
   assert.strictEqual(w.__went.length, 0);
-  const reply = { protocolVersion: 1, templateId: 'COMMERCE-T2', creationId: OTHER, sceneIndex: 1, responses: { nom: 'Kandi' }, captures: [{ ...CAPTURES[0], creationId: OTHER }, { ...CAPTURES[1], creationId: OTHER, validated: false }] };
   assert.strictEqual(w.VitrineNativeCallback.onTemplateOpened(JSON.stringify(reply)), false, 'late answer for another template');
+  w.VitrineAndroid = nativeCaptureMock(w.VitrineAndroid, reply.captures);
   w.VitrineNativeCallback.onTemplateOpened(JSON.stringify({ ...reply, templateId: 'COMMERCE-T3' }));
   assert.ok(w.__went.pop().includes('format=t3'));
   assert.strictEqual(json(w, 'vitrine-lot17-state').answers.nom, 'Kandi');
@@ -101,7 +118,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   assert.ok(/scenes\/guide\.html.*scene=3/.test(afterQuestions(CAPTURES.slice(0, 2))));
   assert.ok(/previsualisation\/vue\.html.*scene=2/.test(afterQuestions([CAPTURES[0], { ...CAPTURES[1], validated: false }])));
   const reviews = [];
-  assert.strictEqual(afterQuestions(CAPTURES, { openSceneReview: i => reviews.push(i) }), '');
+  assert.strictEqual(afterQuestions(CAPTURES, nativeCaptureMock({ openSceneReview: i => reviews.push(i) }, CAPTURES)), '');
   assert.deepStrictEqual(reviews, [3]);
 
   // 5. Retour autorisé sur le guide de scène et l'écran avant caméra : bouton visible,
@@ -137,24 +154,24 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   assert.strictEqual(w.__went.length, 0);
   send(w, 'vitrine:review-action', { action: 'retake', scene: 2 });
   assert.strictEqual(w.__went.length, 0);
-  assert.deepStrictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.map(c => c.scene), [1, 3, 4]);
+  assert.deepStrictEqual(captureRefs(w).captures.map(c => c.scene), [1, 3, 4]);
   w.close();
   // « Refaire » demande tout de suite la caméra de la même scène.
   const cams = [];
-  w = open('previsualisation/vue.html?scene=1&format=t1', start, { handleHostRequest: raw => cams.push(JSON.parse(raw)) });
+  w = open('previsualisation/vue.html?scene=1&format=t1', start, nativeCaptureMock({ handleHostRequest: raw => cams.push(JSON.parse(raw)) }, CAPTURES));
   send(w, 'vitrine:review-action', { action: 'retake', scene: 1 });
   assert.ok(cams.some(r => /camera/.test(JSON.stringify(r)) && JSON.stringify(r).includes('"scene":1')), JSON.stringify(cams));
   assert.strictEqual(w.__went.length, 0);
   // Retour depuis la caméra 1 : la prise est supprimée et on sort des scènes.
   w.VitrineNativeCallback.exitSceneJourney();
   assert.ok(w.__went.pop().includes('avant-tournage/guide-intro.html'));
-  assert.ok(!json(w, 'vitrine-lot17-capture-refs-v1').captures.some(c => c.scene === 1));
+  assert.ok(!captureRefs(w).captures.some(c => c.scene === 1));
   w.close();
 
   // « Quitter », quelle que soit la scène : prises supprimées, réponses gardées, modèles du secteur.
   for (let scene = 1; scene <= 4; scene += 1) {
     const cleared = x => {
-      const refs = json(x, 'vitrine-lot17-capture-refs-v1');
+      const refs = captureRefs(x);
       assert.ok(!refs || !refs.captures.length, 'no take left, scene ' + scene);
       assert.deepStrictEqual(json(x, 'vitrine-lot17-state').answers, start['vitrine-lot17-state'].answers);
       assert.ok((x.__went.pop() || '').includes('formats/index.html'));
@@ -165,7 +182,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
     send(w, 'vitrine:review-action', { action: 'quit', scene });
     cleared(w);
     let asked = 0;
-    w = open(page, start, { quitTemplateFromUi: () => { asked += 1; } });
+    w = open(page, start, nativeCaptureMock({ quitTemplateFromUi: () => { asked += 1; } }, CAPTURES));
     send(w, 'vitrine:review-action', { action: 'quit', scene });
     assert.strictEqual(asked, 1);
     assert.strictEqual(w.__went.length, 0, 'Android deletes first');
@@ -177,7 +194,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   for (const status of ['share_opening', 'share_unknown', 'failed', 'saved', 'share_selected']) {
     w = open('resultat/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
     w.VitrineNativeCallback.onOutputResult(JSON.stringify({ status, creationId: OTHER }));
-    const refs = json(w, 'vitrine-lot17-capture-refs-v1');
+    const refs = captureRefs(w);
     assert.strictEqual(refs.captures.length, 4, status);
     assert.ok(json(w, 'vitrine-lot17-result').videoId, status);
     w.close();
@@ -186,7 +203,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   w = open('formats/index.html?secteur=commerce', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } });
   formats(w, 't4');
   assert.ok((w.__went.pop() || '').includes('resultat/index.html'));
-  assert.strictEqual(json(w, 'vitrine-lot17-capture-refs-v1').captures.length, 4);
+  assert.strictEqual(captureRefs(w).captures.length, 4);
   w.close();
   // Ailleurs, le Retour revient normalement.
   for (const [page, target] of [['suite/index.html?ecran=questions&format=t1', 'index.html'], ['formats/index.html?secteur=commerce', 'presentations/index.html'], ['pass/index.html', 'pays/index.html']]) {
@@ -201,7 +218,7 @@ const json = (w, key) => JSON.parse(w.sessionStorage.getItem(key));
   const host = { isCandidateTestBuild: () => true, expireTestPass: () => { ended += 1; }, startNewSessionFromUi() {} };
   const badge = '<main class="screen"><button data-choice="express">x</button></main>';
   const point = async (native, entitlement) => {
-    const x = open('pass/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } }, native, badge);
+    const x = open('pass/index.html', { ...start, 'vitrine-lot17-result': { creationId: OTHER, videoId: 'video-test-0001', videoUrl: ORIGIN + 'x.mp4' } }, nativeCaptureMock(native, CAPTURES), badge);
     x.VitrineNativeCallback.onEntitlementChanged(JSON.stringify(entitlement));
     await wait(400);
     return { x, p: x.document.getElementById('vitrine-lot17-test-pass-end') };

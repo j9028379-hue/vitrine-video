@@ -9,6 +9,7 @@ const app = path.join(root, 'vitrine-video-app/src/main/assets/mockup/v17');
 const read = file => fs.readFileSync(path.join(app, file), 'utf8');
 const bridge = read('android-v17-bridge.js').replace(/location\.replace\((target|targetUrl)\)/g, 'window.__went.push($1)');
 const ORIGIN = 'https://appassets.vitrinevideo.local/mockup/v17/';
+const CREATION_ID = '11111111-2222-4333-8444-555555555555';
 const wait = ms => new Promise(done => setTimeout(done, ms));
 // Noms des réponses exigées par chaque modèle : FormAnswersReachEngineTest vérifie la suite avec les vrais paquets.
 const NEEDED = {
@@ -25,7 +26,20 @@ function open(page, session, host) {
     { url: ORIGIN + page, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window; w.__went = [];
   Object.entries(session).forEach(([key, value]) => w.sessionStorage.setItem(key, value));
-  w.VitrineAndroid = host;
+  if (host) {
+    const captureState = Array.from({ length: 4 }, () => ({ accepted: null, pending: null }));
+    w.__captureState = captureState;
+    w.VitrineAndroid = {
+      ...host,
+      hasValidatedScene: index => Boolean(captureState[index].accepted),
+      getValidatedSceneVideoId: index => captureState[index].accepted || null,
+      hasPendingScene: index => Boolean(captureState[index].pending),
+      getReviewableSceneVideoId: index => (captureState[index].pending || captureState[index].accepted) || null,
+      isAllScenesValidated: () => captureState.every(item => Boolean(item.accepted)),
+    };
+  } else {
+    w.VitrineAndroid = host;
+  }
   return w;
 }
 const dump = w => Object.fromEntries(Object.keys(w.sessionStorage).map(key => [key, w.sessionStorage.getItem(key)]));
@@ -63,7 +77,12 @@ const dump = w => Object.fromEntries(Object.keys(w.sessionStorage).map(key => [k
     for (let scene = 1; scene <= 4; scene += 1) {
       if (scene > 1) w.vitrineParcours.requestCapture(scene);
       const asked = requests.at(-1).payload || requests.at(-1);
-      assert.ok(w.vitrineParcours.receiveCapture({ requestId: asked.requestId, creationId: asked.creationId || '11111111-2222-4333-8444-555555555555', scene, status: 'success', videoId: `prise-${scene}`, videoUri: `${ORIGIN}${scene}.mp4` }));
+      const videoId = `prise-${scene}`;
+      w.__captureState[scene - 1].pending = videoId;
+      assert.ok(w.vitrineParcours.receiveCapture({ requestId: asked.requestId, creationId: asked.creationId || CREATION_ID, scene, status: 'success', videoId, videoUri: `${ORIGIN}${scene}.mp4` }));
+      assert.equal(w.vitrineParcours.getState().validatedScenes.includes(scene), false);
+      w.__captureState[scene - 1].pending = null;
+      w.__captureState[scene - 1].accepted = videoId;
     }
     w.vitrineParcours.requestRender(); await wait(5);
     const render = requests.at(-1).payload || requests.at(-1);

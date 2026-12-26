@@ -18,7 +18,7 @@ for(const item of items){
  const soon=view!=='secteurs'||item.id==='beaute';
  const card=document.createElement('article'),img=document.createElement('img'),info=document.createElement('div'),title=document.createElement('h2'),desc=document.createElement('p'),btn=document.createElement('button');
  card.className='card';card.dataset.soon=String(soon);card.classList.toggle('is-soon',soon);
- img.src='assets/'+item.img+'?v=crop6';img.alt='';info.className='info';title.textContent=item.title;desc.textContent=item.desc;
+ img.width=900;img.height=view==='secteurs'?450:520;img.src='assets/'+item.img+'?v=crop6';img.alt='';info.className='info';title.textContent=item.title;desc.textContent=item.desc;
  btn.className='choose';btn.dataset.choice=item.id;btn.dataset.soon=String(soon);btn.type='button';btn.disabled=soon;btn.setAttribute('aria-disabled',String(soon));
  btn.textContent=soon?pick('Bientôt','Soon'):pick('Choisir ›','Choose ›');
  btn.setAttribute('aria-label',soon?pick('Bientôt — Coiffure et Beauté','Soon — Hair and Beauty'):pick('Choisir ','Choose ')+item.title);

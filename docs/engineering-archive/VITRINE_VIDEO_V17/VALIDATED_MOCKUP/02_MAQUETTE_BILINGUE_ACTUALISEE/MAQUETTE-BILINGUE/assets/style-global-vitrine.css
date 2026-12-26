@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* « Recommencer » : le même bouton partout, celui de l'écran « Bravo ! Tu as terminé ton pass ». */
 html button[data-action="restart"]:is(.restart,.btn) {
  display:block!important;width:100%;min-height:56px!important;padding:12px 16px!important;text-align:center;
- background:#FFFFFF!important;color:#042459!important;border:1.5px solid #F95C0F!important;border-radius:14px!important;box-shadow:none!important;
+ background:#FA5B0F!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1.5px solid #FA5B0F!important;border-radius:14px!important;box-shadow:none!important;
  font-size:16px!important;font-weight:700!important;line-height:1.35!important;
 }
 button[data-action="restart"] small {display:inline!important;margin:0!important;color:inherit!important;font:inherit!important}

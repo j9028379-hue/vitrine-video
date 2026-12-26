@@ -51,3 +51,126 @@ html .vv-content .vv-sector{display:inline-flex;align-items:center;gap:8px;backg
 html .vv-content h1 span{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px!important;padding:1px 12px 4px!important;display:inline-block!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 html .vv-content .vv-subtitle{font-size:19px!important;line-height:1.45;color:#2A4A8F}
 @media(max-height:800px) and (min-aspect-ratio:4/3){html .vv-content .vv-sector{justify-self:start}}
+
+/* Validation visuelle des modèles : même bleu, même fond clair et même
+   contour que les secteurs. Aucune famille ou taille de police n'est modifiée. */
+.vv-formats[data-sector] .vv-card {
+ border:2px solid #042459!important;
+ background:#FFFFFF!important;
+}
+.vv-formats[data-sector] .vv-card-info {
+ background:transparent!important;
+ color:#16399B!important;
+}
+.vv-formats[data-sector] .vv-card-title,
+.vv-formats[data-sector] .vv-card-desc {
+ background:transparent!important;
+ color:#16399B!important;
+ -webkit-text-fill-color:#16399B!important;
+}
+.vv-formats[data-sector] .vv-card:focus-within,
+.vv-formats[data-sector] .vv-card.is-selected,
+.vv-formats[data-sector] .vv-card[aria-selected="true"] {
+ border-color:#F95C0F!important;
+}
+
+/* Bandeaux bleus des modèles et boutons orange, d'après les captures
+   ecran_bleu.png et ecran_modeles_bleu.png. */
+html .vv-formats[data-sector] .vv-content h1,
+html .vv-formats[data-sector] .vv-subtitle {
+ color:#0B1F4D!important;
+}
+html .vv-formats[data-sector] .vv-card-info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ border-radius:12px;
+ margin:14px 16px 0;
+ padding:14px 16px!important;
+}
+html .vv-formats[data-sector] .vv-card-title,
+html .vv-formats[data-sector] .vv-card-desc {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .vv-formats[data-sector] .vv-card > .vv-choose {
+ display:block;
+ width:calc(100% - 32px)!important;
+ margin:12px 16px 16px!important;
+ background:#FA5B0F!important;
+ color:#FFFFFF!important;
+ border:0!important;
+}
+
+/* Style des cartes de modèles demandé, sans modifier les photos, les textes,
+   les boutons, les polices ou la logique de navigation. */
+html .vv-formats[data-sector] .vv-cards > .vv-card {
+ border:1px solid #E5E7EB!important;
+ border-radius:22px!important;
+ box-shadow:0 8px 24px rgba(11,31,77,0.14)!important;
+ padding:12px!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > img {
+ border-radius:16px!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card::before {
+ top:24px;
+ left:24px;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card:not(:last-child)::after {
+ display:none;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ margin:12px 0 0;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info > .vv-card-title,
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info > .vv-card-desc {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-choose {
+ width:100%!important;
+ margin:12px 0!important;
+}
+
+/* Consigne de choix des modèles : même encadré que les secteurs et les
+   spécialités, sans modifier les libellés, les cartes ou la navigation. */
+html .vv-formats[data-sector] .vv-content > .vv-subtitle {
+ position:relative;
+ display:block;
+ box-sizing:border-box;
+ margin-left:-16px!important;
+ margin-right:-16px!important;
+ padding:8px 14px 8px 76px!important;
+ border:2px solid #2F5DA3!important;
+ border-radius:20px!important;
+ background:#E9F0FD!important;
+ color:#0B1F4D!important;
+ -webkit-text-fill-color:#0B1F4D!important;
+ font-size:18px!important;
+ line-height:1.35!important;
+}
+html .vv-formats[data-sector] .vv-content > .vv-subtitle::before {
+ content:"";
+ position:absolute;
+ left:10px;
+ top:50%;
+ width:54px;
+ height:54px;
+ transform:translateY(-50%);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='m12 20 50-10 7 14-51 10z' fill='%23071558'/%3E%3Cpath d='m22 18 9-2 8 14-9 2zm19-4 9-2 8 14-9 2z' fill='%23FFFFFF'/%3E%3Crect x='16' y='30' width='52' height='38' rx='7' fill='%23F95C0F' transform='rotate(-5 16 30)'/%3E%3Cpath d='m35 39 17 9-15 10z' fill='%23FFFFFF'/%3E%3Cpath d='M66 12l5-7M73 19l8-2M61 7l2-6' fill='none' stroke='%23F95C0F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ pointer-events:none;
+}
+@media (max-height:800px) and (min-aspect-ratio:4/3) {
+ html .vv-formats[data-sector] .vv-content > .vv-subtitle {
+  margin-left:0!important;
+  margin-right:0!important;
+  padding:6px 10px 6px 52px!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+ }
+ html .vv-formats[data-sector] .vv-content > .vv-subtitle::before {left:10px;width:32px;height:32px}
+}

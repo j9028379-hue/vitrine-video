@@ -108,11 +108,24 @@ html.vv-scrolling.vv-scrolling.vv-scrolling *,html.vv-scrolling.vv-scrolling.vv-
    Quand l'écran est réellement trop court, la classe tombe et le défilement
    revient normalement. */
 html.vv-fit-locked,html.vv-fit-locked body {overflow:hidden}
+/* Sans défilement, la collante n'a pas besoin d'être collante : la garder
+   relative évite de doubler la marge haute dans certains WebView. */
+html.vv-fit-locked body > :is(.screen,.page,.vv-formats,.vv-presentation,main:not([class])) > header {
+  position:relative;top:auto;
+}
 body {overscroll-behavior:none}
 
-/* ===== AUDIO : AUCUNE SÉLECTION NI SURBRILLANCE BLEUE AU TOUCHER LONG (25/12) ===== */
-html *::selection,html *::-moz-selection {background:transparent;color:inherit}
-.listen-playbar,.vv-playbar,.listen-playbar-track,.vv-playbar-track {
+/* ===== AUDIO : PLACE STABLE ET AUCUNE SURBRILLANCE BLEUE ===== */
+/* La barre reste invisible mais conserve sa hauteur avant la première lecture.
+   Le bouton et le bouton Suivant ne sont donc pas repoussés quand elle apparaît. */
+.actions .listen-playbar[hidden],.vv-presentation .vv-playbar[hidden] {
+  display:flex!important;visibility:hidden;
+}
+/* Deux règles distinctes : un pseudo-élément inconnu dans une liste de
+   sélecteurs peut invalider toute la règle dans un WebView. */
+html *::selection {background:transparent;color:inherit}
+html *::-moz-selection {background:transparent;color:inherit}
+.listen-playbar,.vv-playbar,.listen-playbar *,.vv-playbar * {
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
 .listen-playbar-track,.vv-playbar-track {touch-action:none}

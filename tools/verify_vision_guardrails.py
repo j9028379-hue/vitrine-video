@@ -83,13 +83,28 @@ check("E-06", "acquittements Web avec réessais (dispatchWebCallback/showFinalRe
 # E-07 Haut d'écran qui « traverse » (retour test-d020f69, §27) :
 # vraie bande blanche liée à l'en-tête collant, pas une ombre portée.
 check("E-07", "bande haute = surface réelle header::before (touch.css)", "header::before" in TOUCH_CSS)
+check("E-07", "en-tête verrouillé relative pour ne pas doubler la marge haute",
+      "html.vv-fit-locked body >" in TOUCH_CSS and "position:relative;top:auto" in TOUCH_CSS)
 
 # E-08 Écrans qui défilent alors qu'ils tiennent (§27) : verrou fit-lock mesuré.
 check("E-08", "fit-lock présent en JS et en CSS (vv-fit-locked)",
       "vv-fit-locked" in TOUCH_JS and "vv-fit-locked" in TOUCH_CSS)
+check("E-08", "fit-lock mesure le débordement sans overflow:hidden",
+      "if (wasLocked) de.classList.remove('vv-fit-locked')" in TOUCH_JS
+      and "de.scrollHeight - de.clientHeight" in TOUCH_JS)
+check("E-08", "barres audio invisibles mais conservant leur place",
+      ".actions .listen-playbar[hidden]" in TOUCH_CSS
+      and ".vv-presentation .vv-playbar[hidden]" in TOUCH_CSS
+      and "visibility:hidden" in TOUCH_CSS)
 
 # E-09 Sélection bleue au toucher audio (§27).
 check("E-09", "::selection neutralisée (touch.css)", "::selection" in TOUCH_CSS)
+check("E-09", "règles ::selection et ::-moz-selection indépendantes",
+      bool(re.search(r"html \*::selection\s*\{", TOUCH_CSS))
+      and bool(re.search(r"html \*::-moz-selection\s*\{", TOUCH_CSS))
+      and not re.search(r"html \*::selection\s*,\s*html \*::-moz-selection", TOUCH_CSS))
+check("E-09", "tous les descendants des barres audio sans sélection tactile",
+      ".listen-playbar *,.vv-playbar *" in TOUCH_CSS)
 
 # E-10 Processus de rendu WebView tué sur émulateur limité (Essai 7c→7d).
 check("E-10", "onRenderProcessGone + recréation du WebView",
