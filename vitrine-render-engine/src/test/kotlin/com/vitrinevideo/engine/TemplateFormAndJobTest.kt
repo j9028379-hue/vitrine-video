@@ -35,7 +35,7 @@ class TemplateFormAndJobTest {
         val responses = mapOf(
             "nom" to "Atelier Kandi",
             "produit" to "Sac en cuir tressé",
-            "prix" to "8 000 FCFA",
+            "prix" to "", // optional field explicitly omitted by merchant
             "demonstration" to "Ouverture facile et bandoulière réglable.",
             "quartier" to "Kandi, Alibori",
             "whatsapp" to "+229 01 97 00 00"
@@ -70,7 +70,7 @@ class TemplateFormAndJobTest {
 
         assertEquals("COMMERCE-T3", assembled.jobJson.getString("template_id"))
         assertEquals("1.0.0", assembled.jobJson.getString("template_version"))
-        assertEquals("8 000 FCFA", assembled.jobJson.getJSONObject("reponses").getString("prix"))
+        assertEquals("", assembled.jobJson.getJSONObject("reponses").getString("prix"))
         assertEquals("Atelier Kandi", assembled.jobJson.getJSONObject("reponses").getString("nom"))
         assertEquals(4, assembled.jobJson.getJSONArray("captures").length())
         assertEquals(12, assembled.jobJson.getJSONArray("ecrans").length())
@@ -169,7 +169,6 @@ class TemplateFormAndJobTest {
                     "produit" to "Sac",
                     "demonstration" to "Solidité du cuir.",
                     "quartier" to "Kandi",
-                    "prix" to "8 000 FCFA",
                     "whatsapp" to "+229 00"
                 ),
                 captures = duplicateDescriptors,

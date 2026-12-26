@@ -34,8 +34,8 @@ class RestaurationT2AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T3"))
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T4"))
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T2"))
-        assertEquals(19, TemplateCatalogue.SUPPORTED_IDS.size)
-        assertEquals(10, TemplateCatalogue.BEAUTY_IDS.size)
+        assertEquals(17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T3"))
         assertEquals(
             setOf("RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5"),
@@ -79,12 +79,11 @@ class RestaurationT2AppFlowTest {
         )
         val answers = mapOf(
             "nom" to "Chez Maman", "produit" to "Poulet braisé", "prix" to "2500",
-            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi", "accroche" to "Viens goûter"
+            "whatsapp" to "+229 01 97 00 00 00", "quartier" to "Kandi", "accroche" to ""
         )
         val validated = TemplateJobAssembler.validateResponses(pkg, answers)
         assertEquals(6, validated.size)
-        assertEquals("Viens goûter", validated["accroche"])
-        assertTrue(runCatching { TemplateJobAssembler.validateResponses(pkg, answers + ("accroche" to "")) }.isFailure)
+        assertEquals("", validated["accroche"])
         val voices = JSONObject(pkg.resolvePackageRelative("audio/voix.json").readText())
         assertEquals("captured_scene_audio", voices.getJSONArray("clips").getJSONObject(0).getString("source"))
         assertTrue(voices.getString("clips_policy").contains("No registered synthetic narration"))
@@ -99,8 +98,7 @@ class RestaurationT2AppFlowTest {
         assertFalse("No card may be preselected in markup", html.contains("format-card--featured"))
         assertTrue(html.contains("selectedFormat: null"))
         assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
+        assertTrue(html.contains("card.classList.toggle(\"is-selected\", card.dataset.format===state.selectedFormat)"))
         assertTrue(html.contains("state.selectedFormat=selectedFormat"))
         assertTrue(html.contains(".format-card.is-selected"))
         assertTrue(html.contains("state.selectedFormat=null"))

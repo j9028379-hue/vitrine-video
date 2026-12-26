@@ -67,7 +67,7 @@ object PreFlightValidator {
             )
         }
 
-        // 2. RAM guard (monitoring only: RenderProfileSelector picks the output size, the montage never changes)
+        // 2. RAM guard (monitoring only; never degrades JSON quality)
         var availRamMb = 0L
         var lowRam = false
         if (context != null) {
@@ -127,7 +127,7 @@ object PreFlightValidator {
         // 6. Verify font asset if text overlay requires it
         val fontRel = plan.textOverlay?.fontRelativePath.orEmpty()
         if (fontRel.isNotEmpty()) {
-            val fontFile = File(request.montageFontsDir, fontRel)
+            val fontFile = File(request.resourcesDir, fontRel)
             if (!fontFile.exists()) throw PreFlightException("FONT_MISSING", "Police requise introuvable: ${fontFile.path}")
             val expectedFontSha = plan.textOverlay?.fontSha256.orEmpty()
             if (expectedFontSha.isNotEmpty() && !sha256File(fontFile).equals(expectedFontSha, ignoreCase = true)) {
@@ -142,7 +142,7 @@ object PreFlightValidator {
                 w.fallbackFontRelativePath?.let { rel -> expectedByPath.putIfAbsent(rel, text.extraFontSha256s["fallback"].orEmpty()) }
             }
             expectedByPath.forEach { (rel, expected) ->
-                val file = File(request.montageFontsDir, rel)
+                val file = File(request.resourcesDir, rel)
                 if (!file.exists() || file.length() == 0L) throw PreFlightException("FONT_MISSING", "Police requise introuvable: ${file.path}")
                 if (expected.isNotBlank() && !sha256File(file).equals(expected, ignoreCase = true)) throw PreFlightException("FONT_SHA_MISMATCH", "Empreinte police invalide pour $rel")
             }

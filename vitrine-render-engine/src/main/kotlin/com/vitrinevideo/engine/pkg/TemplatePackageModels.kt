@@ -4,7 +4,6 @@ import com.vitrinevideo.engine.capture.SceneCaptureGuideSpec
 import com.vitrinevideo.engine.form.RenderJobSchemaConstraints
 import com.vitrinevideo.engine.form.TemplateFormSpec
 import com.vitrinevideo.engine.interpreter.AudioProfileSpec
-import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import org.json.JSONObject
 import java.io.File
@@ -22,9 +21,7 @@ data class TemplatePackageManifest(
     val packageId: String,
     val version: String,
     val generatedAt: String,
-    val files: List<TemplateManifestFileEntry>,
-    /** Capture/session identities explicitly accepted by this package manifest. */
-    val compatibleTemplateIds: List<String> = emptyList()
+    val files: List<TemplateManifestFileEntry>
 )
 
 data class TemplateCatalogueEntry(
@@ -42,9 +39,7 @@ data class TemplateCatalogueEntry(
     val jobSchemaRelPath: String,
     val validationRelPath: String,
     val templateSchemaRelPath: String = "schemas/template.json",
-    val renderResultSchemaRelPath: String = "schemas/render-result.json",
-    /** Optional source-authored multi-layer montage plan; retained losslessly beside the render IR. */
-    val layeredPlanRelPath: String? = null
+    val renderResultSchemaRelPath: String = "schemas/render-result.json"
 )
 
 data class TemplateApprovalSummary(
@@ -75,18 +70,12 @@ data class LoadedTemplatePackage(
     val captureGuides: List<SceneCaptureGuideSpec>,
     val jobSchemaConstraints: RenderJobSchemaConstraints?,
     val templateSchemaJson: JSONObject?,
-    val approvalSummary: TemplateApprovalSummary?,
-    val layeredMontageSpec: LayeredMontageSpec? = null
+    val approvalSummary: TemplateApprovalSummary?
 ) {
     val templateId: String get() = catalogueEntry.templateId
     val version: String get() = catalogueEntry.version
     val sector: String get() = catalogueEntry.sector
     val title: String get() = catalogueEntry.title
-    val compatibleCaptureTemplateIds: Set<String>
-        get() = (manifest.compatibleTemplateIds + templateId).toSet()
-
-    fun acceptsSessionTemplateId(sessionTemplateId: String): Boolean =
-        sessionTemplateId == templateId || sessionTemplateId in compatibleCaptureTemplateIds
 
     fun resolvePackageRelative(relPath: String): File {
         if (File(relPath).isAbsolute || relPath.contains("..")) {

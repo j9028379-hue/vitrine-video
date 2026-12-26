@@ -8,7 +8,6 @@ import com.vitrinevideo.engine.api.SceneReport
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.timeline.PreFlightReport
 import com.vitrinevideo.engine.timeline.PreFlightValidator
-import com.vitrinevideo.engine.video.RenderProfile
 import java.io.File
 import kotlin.math.abs
 
@@ -23,8 +22,7 @@ object PostRenderVerifier {
         config: EngineConfig,
         priceDisplayed: Boolean,
         usedHardwareEncoder: Boolean,
-        renderDurationMs: Long,
-        profile: RenderProfile = RenderProfile.NORMAL
+        renderDurationMs: Long
     ): RenderReport {
         if (!mp4File.exists() || mp4File.length() < 1024L) {
             throw ExportVerificationException("EXPORT_EMPTY", "Fichier MP4 absent ou vide")
@@ -75,11 +73,10 @@ object PostRenderVerifier {
                 "Flux audio exporté $audioMime ${audioSampleRateHz}Hz/${audioChannelCount}ch != AAC ${config.audioSampleRateHz}Hz/${config.audioChannels}ch"
             )
         }
-        val (expectedWidth, expectedHeight) = profile.outputSize(plan.width, plan.height)
-        if (videoWidth != expectedWidth || videoHeight != expectedHeight) {
+        if (videoWidth != plan.width || videoHeight != plan.height) {
             throw ExportVerificationException(
                 "DIMENSION_MISMATCH",
-                "Dimensions exportées ${videoWidth}x${videoHeight} != attendues ${expectedWidth}x${expectedHeight}"
+                "Dimensions exportées ${videoWidth}x${videoHeight} != attendues ${plan.width}x${plan.height}"
             )
         }
 
@@ -125,8 +122,7 @@ object PostRenderVerifier {
             peakHeapMb = usedHeapMb,
             colorMode = plan.colorGrading.mode,
             addedTintApplied = plan.colorGrading.shouldRenderAddedTint,
-            decorativeBorderApplied = plan.colorGrading.shouldRenderDecorativeBorder,
-            renderProfile = profile.name
+            decorativeBorderApplied = plan.colorGrading.shouldRenderDecorativeBorder
         )
     }
 }

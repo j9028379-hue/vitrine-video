@@ -31,8 +31,7 @@ class RestaurationT1AppFlowTest {
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(TemplateCatalogue.RESTAURATION_T1))
         assertEquals("packages/COMMERCE-T1-2.0.0.zip",
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
-        // Three package-backed Beauty T4 specialty aliases extend the supported registry.
-        assertEquals(19,TemplateCatalogue.SUPPORTED_IDS.count { id ->
+        assertEquals(11,TemplateCatalogue.SUPPORTED_IDS.count { id ->
             val path=com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(id) ?: return@count false
             File(assets(),path).isFile
         })
@@ -41,12 +40,12 @@ class RestaurationT1AppFlowTest {
     @Test
     fun maquetteR1MapsExactMerchantKeysToThePackageAndUniversalJobAssembler() {
         val answers=linkedMapOf("nom" to "Chez Afi","produit" to "Plat du jour","prix" to "2500",
-            "whatsapp" to "+229 01 97 00 00 00","quartier" to "Kandi","accroche" to "Viens goûter")
+            "whatsapp" to "+229 01 97 00 00 00","quartier" to "Kandi","accroche" to "")
         val mapped=MockupResponseMapper.parseFromWebJson(JSONObject(answers).toString(),TemplateCatalogue.RESTAURATION_T1)
         assertEquals(answers,mapped)
         val pkg=load()
         assertEquals(answers,TemplateJobAssembler.validateResponses(pkg,mapped))
-        assertEquals(setOf("nom","produit","prix","whatsapp","quartier","accroche"),pkg.formSpec.requiredKeys())
+        assertEquals(setOf("nom","produit","prix","whatsapp","quartier"),pkg.formSpec.requiredKeys())
         val bridge=File(assets(),"mockup/android-bridge.js").readText()
         assertTrue(bridge.contains("fmt === \"r1\" ? \"RESTAURATION-T1\""))
         assertTrue(bridge.contains("activeTemplateFormat === \"r1\""))

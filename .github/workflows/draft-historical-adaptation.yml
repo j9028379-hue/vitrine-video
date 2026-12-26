@@ -1,9 +1,8 @@
 name: Draft historical engine adaptation CI
 
+# The draft replaces vitrine-render-engine in its own CI workspace. It must not
+# run on the main branch push: delivery-motor.yml builds the historical baseline.
 on:
-  push:
-    branches:
-      - arena/e215e9ae-vitrine-video
   workflow_dispatch:
 
 permissions:

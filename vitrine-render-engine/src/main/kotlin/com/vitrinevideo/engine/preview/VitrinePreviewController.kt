@@ -10,15 +10,12 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.vitrinevideo.engine.capture.SceneCaptureDescriptor
-import com.vitrinevideo.engine.export.MontageVideoEffects
-import com.vitrinevideo.engine.graphics.CaptureSource
-import com.vitrinevideo.engine.graphics.MontageStills
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
-import com.vitrinevideo.engine.graphics.VitrineTemporalFrameOverlay
 import com.vitrinevideo.engine.interpreter.CutSegmentSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.timeline.TimelineEngine
+import com.vitrinevideo.engine.video.VitrineSceneGlEffect
 import java.io.File
 import kotlin.math.min
 
@@ -113,13 +110,10 @@ object PreviewTimelineMapper {
  */
 @OptIn(UnstableApi::class)
 class VitrinePreviewController(private val context: Context) {
-    init { com.vitrinevideo.engine.graphics.EngineTypefaceFactory.loadBundled(context) }
-
 
     private var player: ExoPlayer? = null
     private var currentPlan: RenderPlan? = null
-    private var currentOverlays: List<VitrineBitmapTextOverlay> = emptyList()
-    private var currentResources: File? = null
+    private var currentOverlay: VitrineBitmapTextOverlay? = null
     private var currentShots: List<PreviewShotItemSpec> = emptyList()
     private val capturesMap = linkedMapOf<String, SceneCaptureDescriptor>()
     private val currentResponses = linkedMapOf<String, String>()
@@ -145,8 +139,17 @@ class VitrinePreviewController(private val context: Context) {
         currentShots = PreviewTimelineMapper.buildShotSpecs(plan, capturesMap)
         val mediaItems = currentShots.map { PreviewTimelineMapper.toMediaItem(it) }
 
-        currentResources = resourcesDir
-        val effects = buildEffects(plan)
+        val effects = mutableListOf<Effect>(VitrineSceneGlEffect(plan))
+        plan.textOverlay?.let { spec ->
+            val (overlay, effect) = VitrineBitmapTextOverlay.createDynamicOverlay(
+                plan = plan,
+                spec = spec,
+                responses = currentResponses,
+                resourcesDir = resourcesDir
+            )
+            currentOverlay = overlay
+            effects += effect
+        }
 
         val exo = ExoPlayer.Builder(context).build().apply {
             repeatMode = if (loopPlayback) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
@@ -160,20 +163,6 @@ class VitrinePreviewController(private val context: Context) {
         return plan
     }
 
-    /** The same chain as the export, so that the preview never shows a simplified montage. */
-    private fun buildEffects(plan: RenderPlan): List<Effect> {
-        val sources = capturesMap.mapValues { (_, capture) -> CaptureSource(File(capture.localVideoPath), capture.durationUs) }
-        val built = MontageVideoEffects.build(
-            plan = plan,
-            stills = MontageStills.load(plan, sources),
-            responses = currentResponses,
-            resourcesDir = checkNotNull(currentResources),
-            temporalLayers = VitrineTemporalFrameOverlay.createEffect(plan, sources)
-        )
-        currentOverlays = built.texts
-        return built.effects
-    }
-
     fun attachSurfaceView(surfaceView: SurfaceView?) {
         player?.setVideoSurfaceView(surfaceView)
     }
@@ -184,7 +173,7 @@ class VitrinePreviewController(private val context: Context) {
     fun updateResponses(newResponses: Map<String, String>) {
         currentResponses.clear()
         currentResponses.putAll(newResponses)
-        currentOverlays.forEach { it.updateResponses(currentResponses) }
+        currentOverlay?.updateResponses(currentResponses)
         textUpdates++
         val exo = player ?: return
         if (!exo.isPlaying) {
@@ -208,8 +197,6 @@ class VitrinePreviewController(private val context: Context) {
             .map { PreviewTimelineMapper.toMediaItem(it) }
 
         currentShots = updatedShots
-        // Pictures read from the replaced take are stale.
-        exo.setVideoEffects(buildEffects(plan))
         if (firstIdx >= 0 && lastIdx >= firstIdx) {
             exo.replaceMediaItems(firstIdx, lastIdx + 1, replacementItems)
         } else {
@@ -259,8 +246,7 @@ class VitrinePreviewController(private val context: Context) {
     fun release() {
         player?.release()
         player = null
-        currentOverlays = emptyList()
-        currentResources = null
+        currentOverlay = null
         currentPlan = null
         currentShots = emptyList()
     }

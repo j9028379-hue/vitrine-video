@@ -19,12 +19,10 @@ import com.vitrinevideo.engine.interpreter.CutSegmentSpec
 import com.vitrinevideo.engine.interpreter.EffectCurveEvaluator
 import com.vitrinevideo.engine.interpreter.EffectKind
 import com.vitrinevideo.engine.interpreter.EffectStage
+import com.vitrinevideo.engine.interpreter.MotionSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
-import com.vitrinevideo.engine.interpreter.SourceCurve
-import com.vitrinevideo.engine.interpreter.TransitionSpec
 import com.vitrinevideo.engine.interpreter.TransitionType
 import com.vitrinevideo.engine.interpreter.VisualEffectSpec
-import com.vitrinevideo.engine.graphics.MontageStills
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -46,28 +44,25 @@ import kotlin.math.min
  */
 @OptIn(UnstableApi::class)
 class VitrineSceneGlEffect(
-    private val plan: RenderPlan,
-    private val stills: MontageStills
+    private val plan: RenderPlan
 ) : GlEffect {
 
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
-        return VitrineSceneShaderProgram(plan, stills, useHdr)
+        return VitrineSceneShaderProgram(plan, useHdr)
     }
 
     override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
 }
 
+private data class ShotTransform(val zoom: Float, val panX: Float, val panY: Float, val angleDeg: Float)
+
 @OptIn(UnstableApi::class)
 private class VitrineSceneShaderProgram(
     private val plan: RenderPlan,
-    stills: MontageStills,
     useHdr: Boolean
 ) : BaseGlShaderProgram(useHdr, /* texturePoolCapacity= */ 2) {
 
     private val timeline = TimelineEngine(plan)
-    private val passes = GlPasses()
-    private val painter = MontagePainter(plan, stills, passes)
-    private val incoming = MontageFrames.incomingByFrame(plan)
     private var mainProgram: GlProgram? = null
     private var copyProgram: GlProgram? = null
     private var outWidth = plan.width
@@ -149,14 +144,22 @@ private class VitrineSceneShaderProgram(
         }
     }
 
+    private fun computeAspectScale(): Pair<Float, Float> {
+        val inAspect = inWidth.toFloat() / max(1, inHeight).toFloat()
+        val outAspect = outWidth.toFloat() / max(1, outHeight).toFloat()
+        return if (inAspect > outAspect) {
+            (outAspect / inAspect) to 1.0f
+        } else if (inAspect < outAspect) {
+            1.0f to (inAspect / outAspect)
+        } else {
+            1.0f to 1.0f
+        }
+    }
+
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         val frame = timeline.usToFrame(presentationTimeUs)
         val state = timeline.stateAtFrame(frame)
         val main = mainProgram ?: throw VideoFrameProcessingException("Shader non initialisé")
-        // T01-T06, the T5 whip and the cut accents work on the graded picture, after this shader.
-        val tr = state.activeTransition?.takeUnless(MontageFrames::isMontageTransition)
-        val crossScene = tr != null && MontageFrames.isCrossScene(plan, tr)
-        val next = if (crossScene) incoming[frame]?.let { painter.still(it, prepared = true) } else null
         val holdTexId = holdTextureInfo?.texId ?: C.INDEX_UNSET
 
         main.use()
@@ -167,20 +170,17 @@ private class VitrineSceneShaderProgram(
             1
         )
 
-        main.setSamplerTexIdUniform("uNextSampler", next ?: inputTexId, 2)
-        main.setIntUniform("uCrossScene", if (next != null) 1 else 0)
-
-        val (aspectScaleX, aspectScaleY) = ShotCamera.aspect(inWidth, inHeight, outWidth, outHeight)
+        val (aspectScaleX, aspectScaleY) = computeAspectScale()
         main.setFloatsUniform("uAspectScale", floatArrayOf(aspectScaleX, aspectScaleY))
 
         val shot = state.shot
+        val tr = state.activeTransition
         val sourceMode = sourceFamilyMode(tr)
         val transform = evaluateShotTransform(shot, frame, tr)
         val zoom = transform.zoom
         val panNormX = transform.panX
         val panNormY = transform.panY
         main.setFloatUniform("uMainAngleDeg", transform.angleDeg)
-        main.setFloatUniform("uFrameRatio", outHeight.toFloat() / outWidth)
 
         val grid = shot.gridLayout
         if (grid != null && grid.viewports.size >= grid.rows * grid.columns) {
@@ -218,7 +218,7 @@ private class VitrineSceneShaderProgram(
             main.setFloatUniform("uMainPanY", panNormY)
         }
 
-        val mask = if (tr != null && sourceMode == 0) TransitionGeometry.evaluate(tr, frame) else null
+        val mask = if (tr != null && (sourceMode == 0 || sourceMode == 7)) TransitionGeometry.evaluate(tr, frame) else null
         main.setIntUniform("uHasHoldFrame", if (hasHoldFrame) 1 else 0)
         val grading = plan.colorGrading
         main.setIntUniform("uApplyTint", if (grading.shouldRenderAddedTint) 1 else 0)
@@ -232,8 +232,7 @@ private class VitrineSceneShaderProgram(
             )
         )
         val activeEffects = plan.visualEffects.filter {
-            it.stage == EffectStage.COMPOSITE && frame in it.startFrame until it.endFrameExcluded &&
-                !MontageFrames.isAccentCopy(plan, it)
+            it.stage == EffectStage.COMPOSITE && frame in it.startFrame until it.endFrameExcluded
         }
         main.setFloatUniform("uHoldZoom", activeEffects.firstOrNull { it.kind == EffectKind.FREEZE_CROSSFADE }
             ?.let { EffectCurveEvaluator.rampAt(it.zoomCopy, frame, it.startFrame, it.endFrameExcluded) }
@@ -288,8 +287,16 @@ private class VitrineSceneShaderProgram(
                 scrim.strength.toFloat(), scrimVisibility.toFloat()
             )
         } else floatArrayOf(0.5f, 0.15f, 0f, 0f))
+        val textMotionGroup = plan.textOverlay?.motionGroups?.firstOrNull {
+            frame in it.startFrame until it.endFrameExcluded
+        }
+        main.setFloatsUniform("uTextScrim", textMotionGroup?.let {
+            floatArrayOf(it.scrimTop.toFloat(), it.scrimBottom.toFloat(), 1f, 0f)
+        } ?: floatArrayOf(0f, 0f, 0f, 0f))
+
         setSourceFamilyUniforms(main, tr, frame, sourceMode)
         val zeroRect = floatArrayOf(0f, 0f, 0f, 0f)
+        main.setFloatsUniform("uWhipSlide", floatArrayOf(0f, 0f))
         val geometry = tr?.geometryParameters.orEmpty()
         main.setFloatsUniform("uTransGeometry", if (geometry.size >= 3) {
             floatArrayOf(geometry[0].toFloat(), geometry[1].toFloat(), geometry[2].toFloat(), 0f)
@@ -309,6 +316,20 @@ private class VitrineSceneShaderProgram(
             }
         } else {
             when {
+                // Declared full-frame travel (dish swipe / camera whip).
+                mask.slideWhip -> {
+                    main.setIntUniform("uTransMode", 12)
+                    main.setFloatUniform("uTransParam", mask.slideProgress)
+                    main.setFloatsUniform(
+                        "uWhipSlide",
+                        floatArrayOf(
+                            if (mask.direction.equals("left", ignoreCase = true)) 1f else -1f,
+                            mask.blurRadius
+                        )
+                    )
+                    main.setFloatsUniform("uTransDiag", floatArrayOf(0f, 0f))
+                    for (i in 0 until 4) main.setFloatsUniform("uTransRect$i", zeroRect)
+                }
                 mask.type == TransitionType.RADIAL_IRIS -> {
                     main.setIntUniform("uTransMode", 13)
                     main.setFloatUniform("uTransParam", mask.progressQ)
@@ -386,7 +407,7 @@ private class VitrineSceneShaderProgram(
         GlUtil.checkGlError()
 
         if (isPreTransitionCaptureFrame(frame) || (lastSceneId != null && lastSceneId != state.scene.id && tr == null)) {
-            captureHoldFrame(inputTexId, shot, evaluateShotTransform(shot, frame, null), state.gridOrder, aspectScaleX, aspectScaleY)
+            captureHoldFrame(inputTexId, shot, state.gridOrder, aspectScaleX, aspectScaleY)
         }
         lastSceneId = state.scene.id
     }
@@ -394,7 +415,6 @@ private class VitrineSceneShaderProgram(
     private fun captureHoldFrame(
         inputTexId: Int,
         shot: CutSegmentSpec,
-        transform: ShotTransform,
         gridOrder: List<Int>?,
         aspectScaleX: Float,
         aspectScaleY: Float
@@ -410,9 +430,7 @@ private class VitrineSceneShaderProgram(
         copy.use()
         copy.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
         copy.setFloatsUniform("uAspectScale", floatArrayOf(aspectScaleX, aspectScaleY))
-        // Exactly the picture on screen: same zoom, travel and angle, so the freeze never jumps.
-        copy.setFloatUniform("uMainAngleDeg", transform.angleDeg)
-        copy.setFloatUniform("uFrameRatio", outHeight.toFloat() / outWidth)
+        copy.setFloatUniform("uMainAngleDeg", shot.motion.endAngleDeg.toFloat())
 
         val grid = shot.gridLayout
         if (grid != null && grid.viewports.size >= grid.rows * grid.columns) {
@@ -440,9 +458,9 @@ private class VitrineSceneShaderProgram(
             for (c in 0 until 4) copy.setFloatsUniform("uGridCell$c", zeroCell)
             copy.setFloatsUniform(
                 "uMainCrop",
-                floatArrayOf(shot.viewport.cx.toFloat(), shot.viewport.cy.toFloat(), transform.zoom, transform.panX)
+                floatArrayOf(shot.viewport.cx.toFloat(), shot.viewport.cy.toFloat(), shot.viewport.zoom.toFloat(), 0f)
             )
-            copy.setFloatUniform("uMainPanY", transform.panY)
+            copy.setFloatUniform("uMainPanY", 0f)
         }
         copy.bindAttributesAndUniforms()
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
@@ -480,12 +498,39 @@ private class VitrineSceneShaderProgram(
             "R2_SELECTIVE_COLOR_REVEAL" -> 17
             "R4_TILED_GRID_INTRO" -> 18
             "R2_MULTI_PANEL_SPLIT" -> 19
-            // Drawn by VitrineMontageLookGlEffect, under the texts.
+            // The universal temporal overlay applies a luminance-only global fade.
+            // There is no declared reliable subject matte; CTA/text is composited later.
             "R4_BACKGROUND_FADE_TO_BLACK" -> 20
             else -> if (family.startsWith("R2_") || family.startsWith("R4_")) {
                 throw IllegalArgumentException("Unsupported source transition family: $family")
             } else 0
         }
+    }
+
+    private fun sourceCurveValue(curve: JSONArray, localFrame: Int, easing: String): Double {
+        if (curve.length() == 0) return 0.0
+        val first = curve.getJSONObject(0)
+        if (localFrame <= first.getInt("frame")) return first.getDouble("value")
+        for (index in 1 until curve.length()) {
+            val a = curve.getJSONObject(index - 1)
+            val b = curve.getJSONObject(index)
+            val aFrame = a.getInt("frame")
+            val bFrame = b.getInt("frame")
+            if (localFrame <= bFrame) {
+                var t = ((localFrame - aFrame).toDouble() / max(1, bFrame - aFrame)).coerceIn(0.0, 1.0)
+                t = when (easing.lowercase()) {
+                    "sine_in" -> 1.0 - cos(t * PI * 0.5)
+                    "sine_in_out" -> 0.5 - 0.5 * cos(PI * t)
+                    "cubic_in_out" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - ((-2.0 * t + 2.0).let { it * it * it }) / 2.0
+                    "cubic_out" -> 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+                    "cubic_out_then_in" -> if (index == 1) 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t) else t * t * t
+                    "quintic_out" -> 1.0 - Math.pow(1.0 - t, 5.0)
+                    else -> t
+                }
+                return a.getDouble("value") + (b.getDouble("value") - a.getDouble("value")) * t
+            }
+        }
+        return curve.getJSONObject(curve.length() - 1).getDouble("value")
     }
 
     private fun setSourceFamilyUniforms(
@@ -548,8 +593,8 @@ private class VitrineSceneShaderProgram(
             require(params.optDouble("final_saturation", -1.0) == 1.0)
             require(params.optBoolean("preserve_skin_tones"))
             val easing = panel.optString("easing", "linear")
-            val progress = SourceCurve.valueAt(panel.getJSONArray("progress"), localFrame, easing)
-            val incomingScale = SourceCurve.valueAt(params.getJSONArray("incoming_scale"), localFrame, easing)
+            val progress = sourceCurveValue(panel.getJSONArray("progress"), localFrame, easing)
+            val incomingScale = sourceCurveValue(params.getJSONArray("incoming_scale"), localFrame, easing)
             val tint = panel.getString("tint")
             program.setFloatsUniform("uSourceSelective", floatArrayOf(
                 progress.toFloat(), incomingScale.toFloat(),
@@ -573,26 +618,22 @@ private class VitrineSceneShaderProgram(
             val count = params.getInt("strip_count")
             val stagger = params.optInt("strip_stagger_frames", 0)
             val easing = params.optString("easing", "linear")
-            val rotation = SourceCurve.valueAt(params.getJSONArray("rotation_degrees"), localFrame, easing)
+            val rotation = sourceCurveValue(params.getJSONArray("rotation_degrees"), localFrame, easing)
             val closure = params.getJSONArray("closure_progress")
             val reveal = params.getJSONArray("reveal_progress")
-            // Each strip starts after the previous one and all of them land on the declared last key.
-            fun staggered(curve: JSONArray, index: Int): Float {
-                val from = curve.getJSONObject(0)
-                val to = curve.getJSONObject(curve.length() - 1)
-                val start = from.getInt("frame") + index * stagger
-                val t = ((localFrame - start).toDouble() / max(1, to.getInt("frame") - start)).coerceIn(0.0, 1.0)
-                return SourceCurve.eased(easing, from.getDouble("value"), to.getDouble("value"), t).toFloat()
+            val closeValues = FloatArray(count) { index ->
+                sourceCurveValue(closure, localFrame - index * stagger, easing).toFloat()
             }
-            val closeValues = FloatArray(count) { staggered(closure, it) }
-            val revealValues = FloatArray(count) { staggered(reveal, it) }
+            val revealValues = FloatArray(count) { index ->
+                sourceCurveValue(reveal, localFrame - index * stagger, easing).toFloat()
+            }
             program.setFloatsUniform("uSourceWipe", floatArrayOf(
                 localFrame.toFloat(), count.toFloat(),
                 params.optDouble("strip_angle_degrees", 0.0).toFloat() + rotation.toFloat(),
                 params.optDouble("strip_width_normalized", 0.0).toFloat()
             ))
             program.setFloatsUniform("uSourceWipeGeometry", floatArrayOf(
-                params.optDouble("strip_feather_px", 0.0).toFloat() / outWidth,
+                params.optDouble("strip_feather_px", 0.0).toFloat() / max(outWidth, outHeight).toFloat(),
                 stagger.toFloat(), 0f, 0f
             ))
             program.setFloatsUniform("uSourceWipeClosure0", floatArrayOf(closeValues[0], closeValues[1], closeValues[2], closeValues[3]))
@@ -613,9 +654,9 @@ private class VitrineSceneShaderProgram(
             val ribbon = params.getJSONObject("ribbon")
             val localFrame = frame - transition.startFrame
             val easing = mask.optString("easing", "linear")
-            val progress = SourceCurve.valueAt(mask.getJSONArray("progress"), localFrame, easing)
-            val scale = SourceCurve.valueAt(incoming.getJSONArray("scale"), localFrame, easing)
-            val rotation = SourceCurve.valueAt(incoming.getJSONArray("rotation_degrees"), localFrame, easing)
+            val progress = sourceCurveValue(mask.getJSONArray("progress"), localFrame, easing)
+            val scale = sourceCurveValue(incoming.getJSONArray("scale"), localFrame, easing)
+            val rotation = sourceCurveValue(incoming.getJSONArray("rotation_degrees"), localFrame, easing)
             program.setFloatsUniform("uSourceArrow", floatArrayOf(
                 progress.toFloat(), scale.toFloat(), rotation.toFloat(), grid.optDouble("opacity", 0.0).toFloat()
             ))
@@ -660,8 +701,8 @@ private class VitrineSceneShaderProgram(
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
             program.setFloatsUniform("uSourceMosaic", floatArrayOf(
-                SourceCurve.valueAt(params.getJSONArray("entry_progress"), localFrame, easing).toFloat(),
-                SourceCurve.valueAt(params.getJSONArray("merge_to_incoming"), localFrame, easing).toFloat(),
+                sourceCurveValue(params.getJSONArray("entry_progress"), localFrame, easing).toFloat(),
+                sourceCurveValue(params.getJSONArray("merge_to_incoming"), localFrame, easing).toFloat(),
                 params.optDouble("source_scale", 1.0).toFloat(),
                 params.optDouble("fold_shading_opacity", 0.0).toFloat()
             ))
@@ -675,16 +716,13 @@ private class VitrineSceneShaderProgram(
             require(params.optString("anchor") == "detected_plate_center_or_frame_center")
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
-            val incomingScale = SourceCurve.valueAt(params.getJSONArray("incoming_scale"), localFrame, easing)
-            val outgoingScale = SourceCurve.valueAt(params.getJSONArray("outgoing_scale"), localFrame, easing)
-            val radius = SourceCurve.valueAt(params.getJSONArray("radius_normalized"), localFrame, easing)
-            val rotation = SourceCurve.valueAt(params.getJSONArray("rotation_degrees"), localFrame, easing)
-            // The masked plate has turned by the declared angle when it lands: it ends upright.
-            val rotationCurve = params.getJSONArray("rotation_degrees")
-            val lastRotation = rotationCurve.getJSONObject(rotationCurve.length() - 1).getDouble("value")
+            val incomingScale = sourceCurveValue(params.getJSONArray("incoming_scale"), localFrame, easing)
+            val outgoingScale = sourceCurveValue(params.getJSONArray("outgoing_scale"), localFrame, easing)
+            val radius = sourceCurveValue(params.getJSONArray("radius_normalized"), localFrame, easing)
+            val rotation = sourceCurveValue(params.getJSONArray("rotation_degrees"), localFrame, easing)
             val feather = params.optDouble("feather_px", 0.0).toFloat()
             program.setFloatsUniform("uSourceRotate", floatArrayOf(
-                incomingScale.toFloat(), outgoingScale.toFloat(), radius.toFloat(), (lastRotation - rotation).toFloat()
+                incomingScale.toFloat(), outgoingScale.toFloat(), radius.toFloat(), rotation.toFloat()
             ))
             program.setFloatsUniform("uSourceRotateGeometry", floatArrayOf(
                 feather / max(1, outWidth).toFloat(), feather / max(1, outHeight).toFloat(), 0.5f, 0.5f
@@ -695,10 +733,10 @@ private class VitrineSceneShaderProgram(
             require(params.optString("anchor") == "detected_plate_center_or_frame_center")
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
-            val outgoingScale = SourceCurve.valueAt(params.getJSONArray("outgoing_scale"), localFrame, easing)
-            val incomingScale = SourceCurve.valueAt(params.getJSONArray("incoming_scale"), localFrame, easing)
-            val spin = SourceCurve.valueAt(params.getJSONArray("spin_degrees"), localFrame, easing)
-            val blur = SourceCurve.valueAt(params.getJSONArray("radial_amount_normalized"), localFrame, easing)
+            val outgoingScale = sourceCurveValue(params.getJSONArray("outgoing_scale"), localFrame, easing)
+            val incomingScale = sourceCurveValue(params.getJSONArray("incoming_scale"), localFrame, easing)
+            val spin = sourceCurveValue(params.getJSONArray("spin_degrees"), localFrame, easing)
+            val blur = sourceCurveValue(params.getJSONArray("radial_amount_normalized"), localFrame, easing)
             program.setFloatsUniform("uSourceSpin", floatArrayOf(
                 outgoingScale.toFloat(), incomingScale.toFloat(), spin.toFloat(), localFrame.toFloat()
             ))
@@ -712,11 +750,11 @@ private class VitrineSceneShaderProgram(
             require(params.optString("anchor") == "detected_plate_center_or_frame_center")
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
-            val outgoingScale = SourceCurve.valueAt(params.getJSONArray("outgoing_scale"), localFrame, easing)
-            val incomingScale = SourceCurve.valueAt(params.getJSONArray("incoming_scale"), localFrame, easing)
-            val spin = SourceCurve.valueAt(params.getJSONArray("spin_degrees"), localFrame, easing)
+            val outgoingScale = sourceCurveValue(params.getJSONArray("outgoing_scale"), localFrame, easing)
+            val incomingScale = sourceCurveValue(params.getJSONArray("incoming_scale"), localFrame, easing)
+            val spin = sourceCurveValue(params.getJSONArray("spin_degrees"), localFrame, easing)
             val sharpStart = (transition.durationFrames - params.optInt("sharp_landing_frames", 0)).coerceAtLeast(0)
-            val profileBlur = SourceCurve.valueAt(params.getJSONArray("directional_blur_px"), localFrame, easing)
+            val profileBlur = sourceCurveValue(params.getJSONArray("directional_blur_px"), localFrame, easing)
             val blurPx = if (localFrame >= sharpStart) 0.0 else profileBlur
             program.setFloatsUniform("uSourceWhip", floatArrayOf(
                 outgoingScale.toFloat(), incomingScale.toFloat(), spin.toFloat(), localFrame.toFloat()
@@ -732,9 +770,9 @@ private class VitrineSceneShaderProgram(
             require(params.optString("anchor") == "detected_product_center_or_frame_center")
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
-            val scale = SourceCurve.valueAt(params.getJSONArray("scale"), localFrame, easing)
-            val blurPx = SourceCurve.valueAt(params.getJSONArray("radial_blur_px"), localFrame, easing)
-            val exposure = SourceCurve.valueAt(params.getJSONArray("exposure_ev"), localFrame, easing)
+            val scale = sourceCurveValue(params.getJSONArray("scale"), localFrame, easing)
+            val blurPx = sourceCurveValue(params.getJSONArray("radial_blur_px"), localFrame, easing)
+            val exposure = sourceCurveValue(params.getJSONArray("exposure_ev"), localFrame, easing)
             program.setFloatsUniform("uSourceRadial", floatArrayOf(
                 scale.toFloat(), Math.pow(2.0, exposure).toFloat(), 0.5f,
                 blurPx.toFloat() / max(outWidth, outHeight).toFloat()
@@ -751,10 +789,10 @@ private class VitrineSceneShaderProgram(
             val easing = params.optString("easing", "linear")
             val orange = params.getJSONObject("orange_overlay")
             val bloom = params.getJSONObject("white_bloom")
-            val exposure = SourceCurve.valueAt(params.getJSONArray("exposure_ev"), localFrame, easing)
+            val exposure = sourceCurveValue(params.getJSONArray("exposure_ev"), localFrame, easing)
             program.setFloatsUniform("uSourceWarm", floatArrayOf(
-                SourceCurve.valueAt(orange.getJSONArray("opacity"), localFrame, easing).toFloat(),
-                SourceCurve.valueAt(bloom.getJSONArray("opacity"), localFrame, easing).toFloat(),
+                sourceCurveValue(orange.getJSONArray("opacity"), localFrame, easing).toFloat(),
+                sourceCurveValue(bloom.getJSONArray("opacity"), localFrame, easing).toFloat(),
                 Math.pow(2.0, exposure).toFloat(), localFrame.toFloat()
             ))
             val orangeColor = orange.getString("color")
@@ -779,10 +817,10 @@ private class VitrineSceneShaderProgram(
             require(params.optString("overlay_blend_mode") == "screen")
             val localFrame = frame - transition.startFrame
             val easing = params.optString("easing", "linear")
-            val outgoing = SourceCurve.valueAt(params.getJSONArray("outgoing_opacity"), localFrame, easing)
-            val incoming = SourceCurve.valueAt(params.getJSONArray("incoming_opacity"), localFrame, easing)
-            val blurPx = SourceCurve.valueAt(params.getJSONArray("gaussian_blur_px"), localFrame, easing)
-            val scale = SourceCurve.valueAt(params.getJSONArray("scale"), localFrame, easing)
+            val outgoing = sourceCurveValue(params.getJSONArray("outgoing_opacity"), localFrame, easing)
+            val incoming = sourceCurveValue(params.getJSONArray("incoming_opacity"), localFrame, easing)
+            val blurPx = sourceCurveValue(params.getJSONArray("gaussian_blur_px"), localFrame, easing)
+            val scale = sourceCurveValue(params.getJSONArray("scale"), localFrame, easing)
             program.setFloatsUniform("uSourceSoft", floatArrayOf(outgoing.toFloat(), incoming.toFloat(), scale.toFloat(), 0f))
             program.setFloatsUniform("uSourceSoftBlur", floatArrayOf(
                 blurPx.toFloat() / max(1, outWidth).toFloat(),
@@ -797,8 +835,8 @@ private class VitrineSceneShaderProgram(
             when (variant) {
                 "electric_light_streak+white_flash" -> {
                     val profile = profiles.getJSONObject("electric_white")
-                    val streakOpacity = SourceCurve.valueAt(profile.getJSONArray("streak_opacity"), localFrame, "linear")
-                    val flashOpacity = SourceCurve.valueAt(profile.getJSONArray("white_flash_opacity"), localFrame, "linear")
+                    val streakOpacity = sourceCurveValue(profile.getJSONArray("streak_opacity"), localFrame, "linear")
+                    val flashOpacity = sourceCurveValue(profile.getJSONArray("white_flash_opacity"), localFrame, "linear")
                     val streakColor = profile.getString("streak_color")
                     program.setFloatsUniform("uSourceFlash", floatArrayOf(streakOpacity.toFloat(), flashOpacity.toFloat(), localFrame.toFloat(), 1f))
                     program.setFloatsUniform("uSourceFlashColor", floatArrayOf(
@@ -815,7 +853,7 @@ private class VitrineSceneShaderProgram(
                     val profile = profiles.getJSONObject("red_blue_strobe_film_burn")
                     val colors = profile.getJSONArray("colors")
                     program.setFloatsUniform("uSourceFlash", floatArrayOf(
-                        SourceCurve.valueAt(profile.getJSONArray("opacity"), localFrame, "linear").toFloat(),
+                        sourceCurveValue(profile.getJSONArray("opacity"), localFrame, "linear").toFloat(),
                         profile.getInt("pulse_count").toFloat(), localFrame.toFloat(), 2f
                     ))
                     val opacityCurve = profile.getJSONArray("opacity")
@@ -868,8 +906,8 @@ private class VitrineSceneShaderProgram(
             values.length().toFloat()
         )
         val easing = params.optString("easing", "linear")
-        val scale = SourceCurve.valueAt(params.getJSONArray("panel_scale"), localFrame, easing)
-        val opacity = SourceCurve.valueAt(params.getJSONArray("panel_opacity"), localFrame, easing)
+        val scale = sourceCurveValue(params.getJSONArray("panel_scale"), localFrame, easing)
+        val opacity = sourceCurveValue(params.getJSONArray("panel_opacity"), localFrame, easing)
         program.setFloatsUniform("uSourcePanel", floatArrayOf(localFrame.toFloat(), scale.toFloat(), opacity.toFloat(), phaseIndex.toFloat()))
         program.setFloatsUniform(
             "uSourcePanelPhase",
@@ -880,14 +918,30 @@ private class VitrineSceneShaderProgram(
     }
 
     private fun evaluateShotTransform(shot: CutSegmentSpec, frame: Int, transition: com.vitrinevideo.engine.interpreter.TransitionSpec?): ShotTransform {
-        val (aspectX, aspectY) = ShotCamera.aspect(inWidth, inHeight, outWidth, outHeight)
-        val base = ShotCamera.at(plan, shot, frame, aspectX.toDouble(), aspectY.toDouble())
-        var scale = base.zoom
-        var panX = base.panX
-        var panY = base.panY
-        var angle = base.angleDeg
-        // A source family carries its own scale, travel and angle; the generic moves would add to them.
-        if (transition != null && transition.sourceFamily.isBlank() && transition.durationFrames > 1 && frame in transition.startFrame until transition.startFrame + transition.durationFrames) {
+        val m: MotionSpec = shot.motion
+        val len = max(1, shot.outEndFrameExcluded - shot.outStartFrame - 1)
+        val rawT = ((frame - shot.outStartFrame).toFloat() / len.toFloat()).coerceIn(0f, 1f)
+        val t = TransitionGeometry.smoothstep(rawT)
+        val trajectoryCx = EffectCurveEvaluator.viewportCxAt(shot.viewportKeyframes, t.toDouble())
+        val declaredZoom = plan.visualEffects.firstOrNull {
+            it.kind == EffectKind.ZOOM && it.stage == EffectStage.COMPOSITE &&
+                frame in it.startFrame until it.endFrameExcluded
+        }?.let { EffectCurveEvaluator.rampAt(it.zoom, frame, it.startFrame, it.endFrameExcluded) }
+        val framedZoom = if (shot.viewportKeyframes.isNotEmpty()) {
+            val declared = declaredZoom ?: 1.0
+            minOf(declared, shot.maxZoom.takeIf { it > 0.0 } ?: declared)
+        } else null
+        val shotScale = if (m.type == "none") shot.viewport.zoom.toFloat()
+            else (m.startScale + (m.endScale - m.startScale) * t).toFloat() * shot.viewport.zoom.toFloat()
+        var scale = when {
+            framedZoom != null -> framedZoom.toFloat() * shot.viewport.zoom.toFloat()
+            declaredZoom != null -> shotScale * declaredZoom.toFloat()
+            else -> shotScale
+        }
+        var panX = if (m.type == "none") 0f else ((m.startPanX + (m.endPanX - m.startPanX) * t) / outWidth.toDouble()).toFloat()
+        var panY = if (m.type == "none") 0f else ((m.startPanY + (m.endPanY - m.startPanY) * t) / outHeight.toDouble()).toFloat()
+        var angle = if (m.type == "none") 0f else (m.startAngleDeg + (m.endAngleDeg - m.startAngleDeg) * t).toFloat()
+        if (transition != null && transition.durationFrames > 1 && frame in transition.startFrame until transition.startFrame + transition.durationFrames) {
             val q = TransitionGeometry.smoothstep((frame - transition.startFrame).toFloat() / (transition.durationFrames - 1).toFloat())
             when (transition.type) {
                 TransitionType.ECLAT_COLORE -> { scale *= 1.21f + 0.01f * q; angle += 5f * (1f - q) }
@@ -900,12 +954,12 @@ private class VitrineSceneShaderProgram(
                 else -> Unit
             }
         }
-        return ShotTransform(scale, if (shot.viewportKeyframes.isNotEmpty()) base.panX else panX, panY, angle)
+        val effectivePanX = if (shot.viewportKeyframes.isNotEmpty()) trajectoryCx.toFloat() - 0.5f else panX
+        return ShotTransform(scale, effectivePanX, panY, angle)
     }
 
     override fun release() {
         super.release()
-        passes.release()
         mainProgram?.delete()
         copyProgram?.delete()
         mainProgram = null
@@ -928,13 +982,8 @@ private class VitrineSceneShaderProgram(
         """
 
         private const val SCENE_SAMPLER_FUNCTIONS = """
-            #ifdef GL_FRAGMENT_PRECISION_HIGH
-            precision highp float;
-            #else
             precision mediump float;
-            #endif
             uniform sampler2D uTexSampler;
-            uniform float uFrameRatio;
             uniform vec2 uAspectScale;
             uniform float uMainAngleDeg;
             uniform int uIsGrid;
@@ -950,16 +999,10 @@ private class VitrineSceneShaderProgram(
             uniform float uMainPanY;
             uniform vec2 uCellSpan;
 
-            // Rotation in pixels: the frame is taller than wide, so it is not a rotation in 0..1 units.
-            vec2 turn(vec2 d, float degrees) {
-                float a = degrees * 0.01745329252;
-                d.y *= uFrameRatio;
-                d = vec2(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a));
-                return vec2(d.x, d.y / uFrameRatio);
-            }
-
             vec4 sampleCropped(vec2 localUv, float cx, float cy, float zoom, float panX, float panY, vec2 targetAspectScale) {
-                localUv = turn(localUv - vec2(0.5), uMainAngleDeg) + vec2(0.5);
+                float angle = uMainAngleDeg * 0.01745329252;
+                vec2 centered = localUv - vec2(0.5);
+                localUv = vec2(centered.x * cos(angle) - centered.y * sin(angle), centered.x * sin(angle) + centered.y * cos(angle)) + vec2(0.5);
                 vec2 span = targetAspectScale / max(zoom, 0.01);
                 vec2 halfSpan = 0.5 * span;
                 vec2 center = clamp(vec2(cx + panX, cy + panY), halfSpan, max(halfSpan, vec2(1.0) - halfSpan));
@@ -999,14 +1042,13 @@ private class VitrineSceneShaderProgram(
 
         private const val FRAGMENT_SHADER = SCENE_SAMPLER_FUNCTIONS + """
             uniform sampler2D uHoldSampler;
-            uniform sampler2D uNextSampler;
-            uniform int uCrossScene;
             uniform float uHoldZoom;
             uniform vec4 uVeilColor;
             uniform vec4 uGlowColor;
             uniform vec4 uGlowGeometry;
             uniform vec4 uBlurOverlay;
             uniform vec4 uScrim;
+            uniform vec4 uTextScrim;
             uniform int uTransMode;
             uniform vec4 uTransGeometry;
             uniform vec4 uTransColor0;
@@ -1057,6 +1099,7 @@ private class VitrineSceneShaderProgram(
             uniform vec4 uSourcePanelPhase;
             uniform vec4 uSourcePanelRows;
             uniform vec4 uSourcePanelColumns;
+            uniform vec2 uWhipSlide;
             uniform float uTransParam;
             uniform vec2 uTransDiag;
             uniform vec4 uTransRect0;
@@ -1075,13 +1118,9 @@ private class VitrineSceneShaderProgram(
 
             vec4 sampleWhipSource(vec2 topDownUv, bool incomingLayer) {
                 vec2 p = clamp(topDownUv, vec2(0.0), vec2(1.0));
-                // Event ending on a cut: the live take is the departing scene, the next one was read ahead.
-                if (uCrossScene == 1) return incomingLayer ? texture2D(uNextSampler, vec2(p.x, 1.0 - p.y)) : sampleScenePixel(p);
                 if (incomingLayer) return sampleScenePixel(p);
                 return texture2D(uHoldSampler, vec2(p.x, 1.0 - p.y));
             }
-
-            vec2 mirrored(vec2 uv) { return vec2(1.0) - abs(vec2(1.0) - abs(uv)); }
 
             vec4 finalizeColorGrading(vec4 baseColor, vec2 topDownUv) {
                 vec4 outCol = baseColor;
@@ -1102,68 +1141,59 @@ private class VitrineSceneShaderProgram(
                 vec4 incoming = sampleScenePixel(topDownUv);
                 vec4 composed = incoming;
                 if (uSourceMode == 16) {
-                    // Six touching strips of the declared width close on the background, then open on the hero.
-                    float strips = uSourceWipe.y;
-                    vec2 d = topDownUv - vec2(0.5);
-                    float a = uSourceWipe.z * 0.01745329252;
-                    float along = (d.x * cos(a) - d.y * uFrameRatio * sin(a)) / uSourceWipe.w + strips * 0.5;
-                    float strip = clamp(floor(along), 0.0, strips - 1.0);
-                    float phase = clamp(along - strip, 0.0, 1.0);
-                    float closed = strip < 0.5 ? uSourceWipeClosure0.x : (strip < 1.5 ? uSourceWipeClosure0.y : (strip < 2.5 ? uSourceWipeClosure0.z :
-                        (strip < 3.5 ? uSourceWipeClosure0.w : (strip < 4.5 ? uSourceWipeClosure1.x : uSourceWipeClosure1.y))));
-                    float opened = strip < 0.5 ? uSourceWipeReveal0.x : (strip < 1.5 ? uSourceWipeReveal0.y : (strip < 2.5 ? uSourceWipeReveal0.z :
-                        (strip < 3.5 ? uSourceWipeReveal0.w : (strip < 4.5 ? uSourceWipeReveal1.x : uSourceWipeReveal1.y))));
-                    float feather = uSourceWipeGeometry.x / uSourceWipe.w;
-                    float cover = closed <= 0.0 ? 0.0 : (closed >= 1.0 ? 1.0 : 1.0 - smoothstep(closed - feather, closed + feather, phase));
-                    float open = opened <= 0.0 ? 0.0 : (opened >= 1.0 ? 1.0 : 1.0 - smoothstep(opened - feather, opened + feather, phase));
-                    composed.rgb = mix(incoming.rgb, uSourceWipeColor.rgb, cover * (1.0 - open));
-                } else if (uSourceMode == 2) {
-                    // x_grid_background: mirrored small pictures, darkened, crossed by light lines.
-                    vec2 grid = topDownUv * uSourceArrowGrid.xy;
-                    vec2 cell = floor(grid);
-                    vec2 local = grid - cell;
-                    if (mod(cell.x + cell.y, 2.0) > 0.5) local.x = 1.0 - local.x;
-                    vec3 back = sampleScenePixel((local - vec2(0.5)) / max(uSourceArrowGrid.z, 0.01) + vec2(0.5)).rgb;
-                    back = mix(back, vec3(6.0, 7.0, 8.0) / 255.0, 0.55);
-                    vec2 cellPx = vec2(720.0, 720.0 * uFrameRatio) / uSourceArrowGrid.xy;
-                    vec2 at = (grid - cell) * cellPx;
-                    float diagonal = length(cellPx);
-                    float cross1 = abs(at.x * cellPx.y - at.y * cellPx.x) / diagonal;
-                    float cross2 = abs((cellPx.x - at.x) * cellPx.y - at.y * cellPx.x) / diagonal;
-                    float line = 1.0 - smoothstep(2.0, 3.0, min(cross1, cross2));
-                    back = mix(back, vec3(150.0, 105.0, 74.0) / 255.0, line * uSourceArrowGrid.w);
-                    // The slanted edge crosses the whole frame between progress 0 and the declared overshoot.
-                    float a = uSourceArrowGeometry.x * 0.01745329252;
-                    vec2 d = topDownUv - vec2(0.5);
-                    float along = d.x * cos(a) - d.y * uFrameRatio * sin(a);
-                    float reach = 0.5 * (cos(a) + uFrameRatio * abs(sin(a)));
-                    float tip = uSourceArrowGeometry.y;
-                    float halfRibbon = uSourceArrowGeometry.w * 0.5;
-                    float edge = -reach - tip - halfRibbon + uSourceArrow.x * 2.0 * reach;
-                    float arrow = tip * max(0.0, 1.0 - abs(d.y) / 0.19);
-                    float feather = max(uSourceArrowGeometry.z, 0.0005);
-                    float reveal = 1.0 - smoothstep(edge + arrow - feather, edge + arrow + feather, along);
-                    vec2 arrivingUv = vec2(0.5) + turn(d, uSourceArrow.z) / max(uSourceArrow.y, 0.01);
-                    composed.rgb = mix(back, sampleWhipSource(arrivingUv, true).rgb, reveal);
-                    float ribbon = 1.0 - smoothstep(halfRibbon, halfRibbon + feather, abs(along - edge));
-                    composed.rgb = mix(composed.rgb, uSourceArrowColor.rgb, ribbon * uSourceArrowColor.a);
-                } else if (uSourceMode == 5) {
-                    // Pre-action crop, then post-action crop of the same gesture, inside the declared tolerances.
-                    bool after = uSourceCut.x >= uSourceCut.y;
-                    vec2 d = topDownUv - vec2(0.5);
-                    if (!after) {
-                        composed = sampleScenePixel(mirrored(vec2(0.5) + turn(d + vec2(10.0 / 720.0, 0.0), -1.5) / 1.08));
-                    } else {
-                        vec2 cutUv = vec2(0.5) + turn(d - vec2(8.0 / 720.0, 0.0), 0.8);
-                        vec3 sharp = sampleScenePixel(mirrored(cutUv)).rgb;
-                        vec2 px = vec2(2.45, 2.45 / uFrameRatio) / 720.0;
-                        vec3 soft = sharp * 4.0;
-                        soft += (sampleScenePixel(mirrored(cutUv + vec2(px.x, 0.0))).rgb + sampleScenePixel(mirrored(cutUv - vec2(px.x, 0.0))).rgb +
-                            sampleScenePixel(mirrored(cutUv + vec2(0.0, px.y))).rgb + sampleScenePixel(mirrored(cutUv - vec2(0.0, px.y))).rgb) * 2.0;
-                        soft += sampleScenePixel(mirrored(cutUv + px)).rgb + sampleScenePixel(mirrored(cutUv - px)).rgb +
-                            sampleScenePixel(mirrored(cutUv + vec2(px.x, -px.y))).rgb + sampleScenePixel(mirrored(cutUv + vec2(-px.x, px.y))).rgb;
-                        composed.rgb = clamp(sharp * 1.25 - soft / 16.0 * 0.25, 0.0, 1.0);
+                    vec2 center = vec2(0.5, 0.5);
+                    float angle = uSourceWipe.z * 0.01745329252;
+                    vec2 delta = topDownUv - center;
+                    vec2 rotated = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle));
+                    float coordinate = rotated.x + rotated.y;
+                    float feather = max(uSourceWipeGeometry.x, 0.0005);
+                    vec3 layer = sampleWhipSource(topDownUv, true).rgb;
+                    for (int strip = 0; strip < 6; strip++) {
+                        float stripIndex = float(strip);
+                        float centerX = (stripIndex + 0.5) / uSourceWipe.y;
+                        float closeProgress = strip < 4 ? uSourceWipeClosure0[strip] : uSourceWipeClosure1[strip - 4];
+                        float revealProgress = strip < 4 ? uSourceWipeReveal0[strip] : uSourceWipeReveal1[strip - 4];
+                        float gate = abs(rotated.x - centerX) - uSourceWipe.w * 0.5;
+                        float close = 1.0 - smoothstep(closeProgress - feather, closeProgress + feather, gate);
+                        float reveal = 1.0 - smoothstep(revealProgress - feather, revealProgress + feather, gate);
+                        float stripMask = max(close, reveal);
+                        vec2 stripRotatedUv = vec2(centerX + (rotated.x - centerX) / max(1.0 - closeProgress * 0.92, 0.08), rotated.y);
+                        vec2 stripDelta = stripRotatedUv - center;
+                        vec2 stripUv = center + vec2(stripDelta.x * cos(angle) + stripDelta.y * sin(angle), -stripDelta.x * sin(angle) + stripDelta.y * cos(angle));
+                        vec3 sourceFrame = sampleWhipSource(stripUv, reveal > close).rgb;
+                        layer = mix(layer, sourceFrame, stripMask);
                     }
+                    float destinationFill = clamp(max(uSourceWipeReveal0.x, max(uSourceWipeReveal0.y, max(uSourceWipeReveal0.z, uSourceWipeReveal0.w))), 0.0, 1.0);
+                    destinationFill = max(destinationFill, max(uSourceWipeReveal1.x, uSourceWipeReveal1.y));
+                    composed.rgb = mix(layer, uSourceWipeColor.rgb, clamp(destinationFill * (1.0 - smoothstep(-0.01, 0.01, coordinate)), 0.0, 1.0));
+                } else if (uSourceMode == 2) {
+                    vec2 gridUv = fract(topDownUv * uSourceArrowGrid.xy);
+                    vec2 gridScaledUv = (gridUv - vec2(0.5)) / max(uSourceArrowGrid.z, 0.01) + vec2(0.5);
+                    vec3 held = sampleWhipSource(topDownUv, false).rgb;
+                    vec3 grid = sampleWhipSource(gridScaledUv, false).rgb;
+                    vec3 baseFrame = mix(held, grid, clamp(uSourceArrowGrid.w, 0.0, 1.0));
+                    vec2 center = vec2(0.5);
+                    float maskAngle = uSourceArrowGeometry.x * 0.01745329252;
+                    vec2 maskDelta = topDownUv - center;
+                    vec2 maskUv = vec2(maskDelta.x * cos(maskAngle) - maskDelta.y * sin(maskAngle), maskDelta.x * sin(maskAngle) + maskDelta.y * cos(maskAngle)) + center;
+                    float localY = maskUv.y - 0.5;
+                    float tip = uSourceArrowGeometry.y;
+                    float edge = -0.5 - tip + clamp(uSourceArrow.x, 0.0, 1.25) * (1.0 + 2.0 * tip) + tip * (1.0 - 2.0 * abs(localY));
+                    float feather = max(uSourceArrowGeometry.z, 0.0005);
+                    float reveal = 1.0 - smoothstep(edge - feather, edge + feather, maskUv.x);
+                    float incomingAngle = uSourceArrow.z * 0.01745329252;
+                    vec2 incomingDelta = topDownUv - center;
+                    vec2 incomingRotated = vec2(incomingDelta.x * cos(incomingAngle) - incomingDelta.y * sin(incomingAngle), incomingDelta.x * sin(incomingAngle) + incomingDelta.y * cos(incomingAngle));
+                    vec2 incomingUv = center + incomingRotated / max(uSourceArrow.y, 0.01);
+                    vec3 incomingFrame = sampleWhipSource(incomingUv, true).rgb;
+                    composed.rgb = mix(baseFrame, incomingFrame, clamp(reveal, 0.0, 1.0));
+                    float ribbonDistance = abs(maskUv.x - edge);
+                    float ribbon = 1.0 - smoothstep(uSourceArrowGeometry.w * 0.5, uSourceArrowGeometry.w * 0.5 + feather, ribbonDistance);
+                    vec3 ribbonScreen = 1.0 - (1.0 - composed.rgb) * (1.0 - uSourceArrowColor.rgb);
+                    composed.rgb = mix(composed.rgb, ribbonScreen, clamp(ribbon * uSourceArrowColor.a, 0.0, 1.0));
+                } else if (uSourceMode == 5) {
+                    bool incomingLayer = uSourceCut.x >= uSourceCut.y;
+                    composed = sampleWhipSource(topDownUv, incomingLayer);
                 } else if (uSourceMode == 10) {
                     float stripStart = 0.0;
                     float stripWidth = uSourceMosaicWidths.x;
@@ -1198,26 +1228,24 @@ private class VitrineSceneShaderProgram(
                     vec2 stripCenter = vec2(stripStart + stripWidth * 0.5, 0.5);
                     vec2 sourceUv = vec2(stripStart + localX * stripWidth, topDownUv.y);
                     sourceUv = stripCenter + (sourceUv - stripCenter) / max(uSourceMosaic.z, 0.01);
-                    sourceUv = stripCenter + turn(sourceUv - stripCenter, stripRotation);
+                    float angle = stripRotation * 0.01745329252;
+                    vec2 local = sourceUv - stripCenter;
+                    sourceUv = stripCenter + vec2(local.x * cos(angle) - local.y * sin(angle), local.x * sin(angle) + local.y * cos(angle));
                     vec3 mosaic = sampleScenePixel(clamp(sourceUv, vec2(0.0), vec2(1.0))).rgb;
                     float edgeDistance = min(localX, 1.0 - localX);
                     float fold = 1.0 - smoothstep(0.0, 0.035, edgeDistance);
                     mosaic *= 1.0 - clamp(uSourceMosaic.w, 0.0, 1.0) * fold;
                     float visibility = clamp(uSourceMosaic.x, 0.0, 1.0) * (1.0 - clamp(uSourceMosaic.y, 0.0, 1.0));
-                    // Before the merge the mosaic grows over the live scene; it then opens on the arriving one.
-                    vec3 under = uSourceMosaic.y > 0.0 ? sampleWhipSource(topDownUv, true).rgb : incoming.rgb;
-                    composed.rgb = mix(under, mosaic, visibility);
+                    composed.rgb = mix(incoming.rgb, mosaic, visibility);
                 } else if (uSourceMode == 17) {
                     vec2 center = vec2(0.5, 0.5);
                     float angle = uSourceSelectiveGeometry.x * 0.01745329252;
                     vec2 delta = topDownUv - center;
-                    float along = delta.x * cos(angle) - delta.y * uFrameRatio * sin(angle);
-                    // Progress 0 leaves the frame grey, the declared overshoot leaves no grey corner.
-                    float reach = 0.5 * (cos(angle) + uFrameRatio * abs(sin(angle)));
-                    float halfPanel = 32.0 * cos(angle) / 720.0;
-                    float edge = -reach - halfPanel + uSourceSelective.x * 2.0 * reach;
-                    float feather = max(uSourceSelectiveGeometry.y, 0.00001);
-                    float reveal = 1.0 - smoothstep(edge - feather, edge + feather, along);
+                    vec2 panelUv = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle)) + center;
+                    float panelCoordinate = panelUv.x;
+                    float edge = -0.10 + uSourceSelective.x;
+                    float feather = max(max(uSourceSelectiveGeometry.y, uSourceSelectiveGeometry.z), 0.00001);
+                    float reveal = 1.0 - smoothstep(edge - feather, edge + feather, panelCoordinate);
                     vec2 sourceUv = center + (topDownUv - center) / max(uSourceSelective.y, 0.01);
                     vec3 source = sampleScenePixel(clamp(sourceUv, vec2(0.0), vec2(1.0))).rgb;
                     float luminance = dot(source, vec3(0.2126, 0.7152, 0.0722));
@@ -1228,73 +1256,83 @@ private class VitrineSceneShaderProgram(
                     float saturation = mix(uSourceSelective.z, uSourceSelective.w, reveal);
                     if (skinTone) saturation = uSourceSelective.w;
                     vec3 selective = mix(vec3(luminance), source, clamp(saturation, 0.0, 1.0));
-                    float panel = 1.0 - smoothstep(halfPanel, halfPanel + feather, abs(along - edge));
-                    composed.rgb = mix(selective, uSourceSelectiveColor.rgb, clamp(panel * uSourceSelectiveGeometry.w, 0.0, 1.0));
+                    float panelStripe = 1.0 - smoothstep(feather, feather * 2.0, abs(panelCoordinate - edge));
+                    vec3 tintScreen = 1.0 - (1.0 - selective) * (1.0 - uSourceSelectiveColor.rgb);
+                    composed.rgb = mix(selective, tintScreen, clamp(panelStripe * uSourceSelectiveGeometry.w, 0.0, 1.0));
                 } else if (uSourceMode == 12) {
                     vec2 center = uSourceRotateGeometry.zw;
+                    float angle = uSourceRotate.w * 0.01745329252;
                     vec2 delta = topDownUv - center;
-                    vec2 incomingUv = mirrored(center + turn(delta, uSourceRotate.w) / max(uSourceRotate.x, 0.01));
-                    vec2 outgoingUv = center + delta / max(uSourceRotate.y, 0.01);
+                    vec2 rotated = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle));
+                    vec2 incomingUv = center + rotated / max(uSourceRotate.x, 0.01);
+                    vec2 outgoingUv = center + rotated / max(uSourceRotate.y, 0.01);
                     vec3 incomingFrame = sampleWhipSource(incomingUv, true).rgb;
                     vec3 outgoingFrame = sampleWhipSource(outgoingUv, false).rgb;
-                    // A plate is round: the radius is a share of the width.
-                    float distanceFromAnchor = length(delta * vec2(1.0, uFrameRatio));
-                    float feather = uSourceRotateGeometry.x;
+                    float distanceFromAnchor = length(topDownUv - center);
+                    float feather = max(uSourceRotateGeometry.x, uSourceRotateGeometry.y);
                     float reveal = 1.0 - smoothstep(uSourceRotate.z - feather, uSourceRotate.z + feather, distanceFromAnchor);
                     composed.rgb = mix(outgoingFrame, incomingFrame, clamp(reveal, 0.0, 1.0));
                 } else if (uSourceMode == 13) {
                     bool incomingLayer = uSourceSpin.w >= uSourceSpinGeometry.z;
                     float scale = incomingLayer ? uSourceSpin.y : uSourceSpin.x;
+                    float angle = uSourceSpin.z * 0.01745329252;
                     vec2 center = vec2(0.5, 0.5);
-                    vec2 ray = turn(topDownUv - center, uSourceSpin.z) / max(scale, 0.01);
+                    vec2 delta = topDownUv - center;
+                    vec2 rotated = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle));
+                    vec2 radialUv = center + rotated / max(scale, 0.01);
+                    vec2 ray = radialUv - center;
+                    vec2 direction = ray / max(length(ray), 0.0001);
                     vec3 radialAccum = vec3(0.0);
                     for (int sampleIndex = 0; sampleIndex < 24; sampleIndex++) {
-                        float zoom = 1.0 + uSourceSpinGeometry.x * float(sampleIndex) / 23.0;
-                        radialAccum += sampleWhipSource(mirrored(center + ray / zoom), incomingLayer).rgb;
+                        float t = (float(sampleIndex) / 23.0 - 0.5) * 2.0;
+                        vec2 sampleUv = clamp(radialUv + direction * uSourceSpinGeometry.xy * t, vec2(0.0), vec2(1.0));
+                        radialAccum += sampleWhipSource(sampleUv, incomingLayer).rgb;
                     }
                     composed.rgb = radialAccum / 24.0;
                 } else if (uSourceMode == 14) {
                     bool incomingLayer = uSourceWhip.w >= uSourceWhipGeometry.z;
                     float scale = incomingLayer ? uSourceWhip.y : uSourceWhip.x;
+                    float angle = uSourceWhip.z * 0.01745329252;
                     vec2 center = vec2(0.5, 0.5);
-                    vec2 sourceUv = center + turn(topDownUv - center, uSourceWhip.z) / max(scale, 0.01);
-                    vec2 blurVector = turn(vec2(uSourceWhipGeometry.x, 0.0), uSourceWhip.z);
-                    vec4 whip = vec4(0.0);
-                    for (int sampleIndex = 0; sampleIndex < 16; sampleIndex++) {
-                        whip += sampleWhipSource(mirrored(sourceUv + blurVector * ((float(sampleIndex) + 0.5) / 16.0 - 0.5)), incomingLayer);
-                    }
-                    composed = whip / 16.0;
+                    vec2 delta = topDownUv - center;
+                    vec2 rotated = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle));
+                    vec2 sourceUv = center + rotated / max(scale, 0.01);
+                    vec2 blurVector = vec2(cos(angle), sin(angle)) * uSourceWhipGeometry.xy;
+                    vec4 whip = sampleWhipSource(sourceUv, incomingLayer) * 0.36;
+                    whip += sampleWhipSource(sourceUv + blurVector, incomingLayer) * 0.16;
+                    whip += sampleWhipSource(sourceUv - blurVector, incomingLayer) * 0.16;
+                    whip += sampleWhipSource(sourceUv + blurVector * 0.5, incomingLayer) * 0.16;
+                    whip += sampleWhipSource(sourceUv - blurVector * 0.5, incomingLayer) * 0.16;
+                    composed = whip;
                 } else if (uSourceMode == 3) {
                     vec2 center = vec2(uSourceRadial.z, uSourceRadialGeometry.x);
                     vec2 radialUv = center + (topDownUv - center) / max(uSourceRadial.x, 0.01);
                     vec2 ray = radialUv - center;
-                    vec2 direction = ray / max(length(ray * vec2(1.0, uFrameRatio)), 0.0001);
+                    vec2 direction = ray / max(length(ray), 0.0001);
                     vec3 radialAccum = vec3(0.0);
                     for (int sampleIndex = 0; sampleIndex < 24; sampleIndex++) {
                         float t = (float(sampleIndex) / 23.0 - 0.5) * 2.0;
-                        vec2 sampleUv = clamp(radialUv + direction * uSourceRadialGeometry.y * t, vec2(0.0), vec2(1.0));
+                        vec2 sampleUv = clamp(radialUv + direction * uSourceRadialGeometry.yz * t, vec2(0.0), vec2(1.0));
                         radialAccum += sampleScenePixel(sampleUv).rgb;
                     }
                     composed.rgb = min((radialAccum / 24.0) * uSourceRadial.y, vec3(1.0));
                 } else if (uSourceMode == 4) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);
-                    bool arrived = uSourceWarm.w >= uSourceWarmGeometry.x;
-                    vec3 baseFrame = uCrossScene == 1 ? sampleWhipSource(topDownUv, arrived).rgb
-                        : (arrived ? incoming.rgb : texture2D(uHoldSampler, holdUv).rgb);
-                    bool lightLayer = uCrossScene == 0 || arrived;
+                    vec3 baseFrame = uSourceWarm.w < uSourceWarmGeometry.x
+                        ? texture2D(uHoldSampler, holdUv).rgb : incoming.rgb;
                     composed.rgb = min(baseFrame * uSourceWarm.z, vec3(1.0));
                     vec3 orangeScreen = 1.0 - (1.0 - composed.rgb) * (1.0 - uSourceWarmColor.rgb);
                     composed.rgb = mix(composed.rgb, orangeScreen, clamp(uSourceWarm.x, 0.0, 1.0));
                     vec2 bloomRadius = uSourceWarmGeometry.yz;
-                    vec3 bloom = sampleWhipSource(topDownUv, lightLayer).rgb * 4.0;
-                    bloom += sampleWhipSource(clamp(topDownUv + vec2(bloomRadius.x, 0.0), vec2(0.0), vec2(1.0)), lightLayer).rgb * 2.0;
-                    bloom += sampleWhipSource(clamp(topDownUv - vec2(bloomRadius.x, 0.0), vec2(0.0), vec2(1.0)), lightLayer).rgb * 2.0;
-                    bloom += sampleWhipSource(clamp(topDownUv + vec2(0.0, bloomRadius.y), vec2(0.0), vec2(1.0)), lightLayer).rgb * 2.0;
-                    bloom += sampleWhipSource(clamp(topDownUv - vec2(0.0, bloomRadius.y), vec2(0.0), vec2(1.0)), lightLayer).rgb * 2.0;
-                    bloom += sampleWhipSource(clamp(topDownUv + bloomRadius, vec2(0.0), vec2(1.0)), lightLayer).rgb;
-                    bloom += sampleWhipSource(clamp(topDownUv - bloomRadius, vec2(0.0), vec2(1.0)), lightLayer).rgb;
-                    bloom += sampleWhipSource(clamp(topDownUv + vec2(bloomRadius.x, -bloomRadius.y), vec2(0.0), vec2(1.0)), lightLayer).rgb;
-                    bloom += sampleWhipSource(clamp(topDownUv + vec2(-bloomRadius.x, bloomRadius.y), vec2(0.0), vec2(1.0)), lightLayer).rgb;
+                    vec3 bloom = incoming.rgb * 4.0;
+                    bloom += sampleScenePixel(clamp(topDownUv + vec2(bloomRadius.x, 0.0), vec2(0.0), vec2(1.0))).rgb * 2.0;
+                    bloom += sampleScenePixel(clamp(topDownUv - vec2(bloomRadius.x, 0.0), vec2(0.0), vec2(1.0))).rgb * 2.0;
+                    bloom += sampleScenePixel(clamp(topDownUv + vec2(0.0, bloomRadius.y), vec2(0.0), vec2(1.0))).rgb * 2.0;
+                    bloom += sampleScenePixel(clamp(topDownUv - vec2(0.0, bloomRadius.y), vec2(0.0), vec2(1.0))).rgb * 2.0;
+                    bloom += sampleScenePixel(clamp(topDownUv + bloomRadius, vec2(0.0), vec2(1.0))).rgb;
+                    bloom += sampleScenePixel(clamp(topDownUv - bloomRadius, vec2(0.0), vec2(1.0))).rgb;
+                    bloom += sampleScenePixel(clamp(topDownUv + vec2(bloomRadius.x, -bloomRadius.y), vec2(0.0), vec2(1.0))).rgb;
+                    bloom += sampleScenePixel(clamp(topDownUv + vec2(-bloomRadius.x, bloomRadius.y), vec2(0.0), vec2(1.0))).rgb;
                     float bloomIntensity = clamp(dot(bloom / 16.0, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
                     vec3 bloomScreen = 1.0 - (1.0 - composed.rgb) * (1.0 - uSourceWarmBloomColor.rgb * bloomIntensity);
                     composed.rgb = mix(composed.rgb, bloomScreen, clamp(uSourceWarm.y, 0.0, 1.0));
@@ -1304,22 +1342,22 @@ private class VitrineSceneShaderProgram(
                     vec2 panelUv = (topDownUv - vec2(0.5)) / max(uSourcePanel.y, 0.01) + vec2(0.5);
                     if (uSourcePanelPhase.w < 0.5) {
                         float count = max(uSourcePanelRows.w, 1.0);
-                        float row = min(floor(panelUv.y * count), count - 1.0);
+                        float row = min(floor(topDownUv.y * count), count - 1.0);
                         float rowDelay = row * uSourcePanelPhase.z;
                         float phaseDuration = max(uSourcePanelPhase.y - uSourcePanelPhase.x - uSourcePanelPhase.z * (count - 1.0), 1.0);
                         float t = clamp((uSourcePanel.x - uSourcePanelPhase.x - rowDelay) / phaseDuration, 0.0, 1.0);
                         float q = t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5;
                         float offset = row < 0.5 ? uSourcePanelRows.x : (row < 1.5 ? uSourcePanelRows.y : uSourcePanelRows.z);
-                        panelUv.x = fract(panelUv.x + offset * (1.0 - q));
+                        panelUv.x += offset * (1.0 - q);
                     } else {
                         float count = max(uSourcePanelColumns.w, 1.0);
-                        float column = min(floor(panelUv.x * count), count - 1.0);
+                        float column = min(floor(topDownUv.x * count), count - 1.0);
                         float columnDelay = column * uSourcePanelPhase.z;
                         float phaseDuration = max(uSourcePanelPhase.y - uSourcePanelPhase.x - uSourcePanelPhase.z * (count - 1.0), 1.0);
                         float t = clamp((uSourcePanel.x - uSourcePanelPhase.x - columnDelay) / phaseDuration, 0.0, 1.0);
                         float q = t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5;
                         float offset = column < 0.5 ? uSourcePanelColumns.x : (column < 1.5 ? uSourcePanelColumns.y : uSourcePanelColumns.z);
-                        panelUv.y = fract(panelUv.y + offset * (1.0 - q));
+                        panelUv.y += offset * (1.0 - q);
                     }
                     vec4 panelImage = sampleScenePixel(clamp(panelUv, vec2(0.0), vec2(1.0)));
                     composed.rgb = mix(incoming.rgb, panelImage.rgb, clamp(uSourcePanel.z, 0.0, 1.0));
@@ -1347,7 +1385,40 @@ private class VitrineSceneShaderProgram(
                 if (uTransMode != 0) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);
                     vec4 hold = texture2D(uHoldSampler, holdUv);
-                    if (uTransMode == 13) {
+                    if (uTransMode == 12) {
+                        // Reference dish swipe / camera whip (owner-approved T1 cut):
+                        // the two shots are one continuous strip travelling across the
+                        // canvas, and the seam is motion blurred. `p` is the smoothstep
+                        // travel over the declared frames; the outgoing frame is intact
+                        // at p = 0 and the incoming one is intact at p = 1.
+                        float p = clamp(uTransParam, 0.0, 1.0);
+                        // dir = +1 travels leftwards (incoming enters from the right),
+                        // dir = -1 travels rightwards (incoming enters from the left).
+                        float dir = uWhipSlide.x < 0.0 ? -1.0 : 1.0;
+                        float edge = dir > 0.0 ? (1.0 - p) : p;
+                        float r = uWhipSlide.y;
+                        // Same translation for both shots, one canvas apart.
+                        vec2 inUv = clamp(topDownUv + vec2(dir * p - dir, 0.0), vec2(0.0), vec2(1.0));
+                        vec2 hoUv = clamp(holdUv + vec2(dir * p, 0.0), 0.0, 1.0);
+                        vec4 inPx = sampleScenePixel(inUv);
+                        vec4 hoPx = texture2D(uHoldSampler, hoUv);
+                        if (r > 0.0) {
+                            vec4 inAcc = inPx;
+                            vec4 hoAcc = hoPx;
+                            inAcc += sampleScenePixel(clamp(inUv + vec2(r, 0.0), vec2(0.0), vec2(1.0)));
+                            hoAcc += texture2D(uHoldSampler, clamp(hoUv + vec2(r, 0.0), 0.0, 1.0));
+                            inAcc += sampleScenePixel(clamp(inUv - vec2(r, 0.0), vec2(0.0), vec2(1.0)));
+                            hoAcc += texture2D(uHoldSampler, clamp(hoUv - vec2(r, 0.0), 0.0, 1.0));
+                            inAcc += sampleScenePixel(clamp(inUv + vec2(r * 0.5, 0.0), vec2(0.0), vec2(1.0)));
+                            hoAcc += texture2D(uHoldSampler, clamp(hoUv + vec2(r * 0.5, 0.0), 0.0, 1.0));
+                            inAcc += sampleScenePixel(clamp(inUv - vec2(r * 0.5, 0.0), vec2(0.0), vec2(1.0)));
+                            hoAcc += texture2D(uHoldSampler, clamp(hoUv - vec2(r * 0.5, 0.0), 0.0, 1.0));
+                            inPx = inAcc / 5.0;
+                            hoPx = hoAcc / 5.0;
+                        }
+                        bool incomingSide = dir > 0.0 ? (topDownUv.x >= edge) : (topDownUv.x < edge);
+                        composed = incomingSide ? inPx : hoPx;
+                    } else if (uTransMode == 13) {
                         // Source-defined Beauty T1 radial iris. The first half
                         // grows a green aperture over the outgoing take; the second
                         // half reveals the incoming take through the same declared centre.
@@ -1422,8 +1493,10 @@ private class VitrineSceneShaderProgram(
                             }
                         } else if (uTransMode == 5) {
                             composed = mix(hold, incoming, q);
-                            float flash = 0.22 * (1.0 - abs(2.0 * q - 1.0));
-                            composed.rgb = mix(composed.rgb, vec3(0.91, 0.44, 0.85), flash * 0.45);
+                            if (uSourceMode != 7) {
+                                float flash = 0.22 * (1.0 - abs(2.0 * q - 1.0));
+                                composed.rgb = mix(composed.rgb, vec3(0.91, 0.44, 0.85), flash * 0.45);
+                            }
                         } else if (uTransMode == 6) {
                             float edge = -0.18 + 1.36 * q + (0.5 - p.y) * 0.32;
                             float d = p.x - edge;
@@ -1466,7 +1539,7 @@ private class VitrineSceneShaderProgram(
                         // declared streaks and a separate white screen-flash curve.
                         float angle = uSourceFlashGeometry.x * 0.01745329252;
                         vec2 normal = vec2(-sin(angle), cos(angle));
-                        float lineCoord = dot((topDownUv - vec2(0.5)) * vec2(1.0 / uFrameRatio, 1.0), normal);
+                        float lineCoord = dot(topDownUv - vec2(0.5), normal);
                         float width = max(uSourceFlashColor.a, 0.001);
                         float streak = 0.0;
                         float count = uSourceFlashGeometry.y;
@@ -1487,8 +1560,6 @@ private class VitrineSceneShaderProgram(
                         float blurRadius = max(uSourceFlashGeometry.w, 0.001);
                         float edgeBurn = 1.0 - smoothstep(blurRadius * 0.25, blurRadius, edgeDistance);
                         vec3 burned = 1.0 - (1.0 - composed.rgb) * (1.0 - pulseColor);
-                        composed.rgb = mix(composed.rgb, burned, clamp(uSourceFlash.x, 0.0, 1.0));
-                        burned = 1.0 - (1.0 - composed.rgb) * (1.0 - pulseColor);
                         composed.rgb = mix(composed.rgb, burned, clamp(uSourceFlash.x * edgeBurn, 0.0, 1.0));
                     }
                 }
@@ -1503,24 +1574,30 @@ private class VitrineSceneShaderProgram(
                     composed.rgb = mix(composed.rgb, screened, glow);
                 }
                 if (uBlurOverlay.w > 0.0) {
-                    // Gaussian of the declared sigma, read every 0.8 sigma up to 2.4 sigma on each axis.
-                    vec4 blurred = vec4(0.0);
-                    float blurWeight = 0.0;
-                    for (int by = -3; by <= 3; by++) {
-                        for (int bx = -3; bx <= 3; bx++) {
-                            vec2 tap = 0.8 * vec2(float(bx), float(by));
-                            float weight = exp(-0.5 * dot(tap, tap));
-                            blurred += weight * sampleCropped(topDownUv + tap * uBlurOverlay.yz, uMainCrop.x, uMainCrop.y,
-                                uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale);
-                            blurWeight += weight;
-                        }
-                    }
-                    blurred /= blurWeight;
+                    vec4 duplicate = sampleCropped(
+                        topDownUv, uMainCrop.x, uMainCrop.y,
+                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale
+                    );
+                    vec2 radius = uBlurOverlay.yz;
+                    vec4 blurred = duplicate * 0.36;
+                    blurred += sampleCropped(topDownUv + vec2(radius.x, 0.0), uMainCrop.x, uMainCrop.y,
+                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
+                    blurred += sampleCropped(topDownUv - vec2(radius.x, 0.0), uMainCrop.x, uMainCrop.y,
+                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
+                    blurred += sampleCropped(topDownUv + vec2(0.0, radius.y), uMainCrop.x, uMainCrop.y,
+                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
+                    blurred += sampleCropped(topDownUv - vec2(0.0, radius.y), uMainCrop.x, uMainCrop.y,
+                        uMainCrop.z * uBlurOverlay.x, uMainCrop.w, uMainPanY, uAspectScale) * 0.16;
                     composed.rgb = mix(composed.rgb, blurred.rgb, clamp(uBlurOverlay.w, 0.0, 1.0));
                 }
                 if (uScrim.w > 0.0) {
                     float sy = (topDownUv.y - uScrim.x) / max(uScrim.y, 0.001);
                     composed.rgb *= 1.0 - uScrim.z * uScrim.w * exp(-sy * sy);
+                }
+                if (uTextScrim.z > 0.0) {
+                    float topAlpha = clamp(1.0 - topDownUv.y / 0.58, 0.0, 1.0) * uTextScrim.x;
+                    float bottomAlpha = clamp((topDownUv.y - 0.42) / 0.58, 0.0, 1.0) * uTextScrim.y;
+                    composed.rgb *= 1.0 - max(topAlpha, bottomAlpha);
                 }
                 gl_FragColor = finalizeColorGrading(composed, topDownUv);
             }

@@ -38,7 +38,7 @@ class RestaurationT5AppFlowTest {
         assertEquals("Formule, combo et offre", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T5, true))
         assertEquals("Formule, combo et offre", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T5, false))
         assertEquals(
-            setOf("COMMERCE-T1", "COMMERCE-T2", "COMMERCE-T3", "COMMERCE-T4", "RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5", "BEAUTE-T1-ADAPTE", "BEAUTE-T2") + TemplateCatalogue.BEAUTY_IDS,
+            setOf("COMMERCE-T1", "COMMERCE-T2", "COMMERCE-T3", "COMMERCE-T4", "RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5") + TemplateCatalogue.BEAUTY_IDS,
             TemplateCatalogue.SUPPORTED_IDS
         )
         assertFalse(TemplateCatalogue.SUPPORTED_IDS.contains("RESTAURATION-T4"))
@@ -136,28 +136,21 @@ class RestaurationT5AppFlowTest {
     }
 
     @Test
-    fun finalScreenUsesOnlyTheOfficialLot17ResultAndHidesNativeDiagnostics() {
+    fun finalScreenShowsNoTechnicalDiagnosticsToTheMerchant() {
         val activity = File(
             listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
             "com/vitrinevideo/app/MainActivity.kt"
         ).readText()
-        val resultPage = File(assetsRoot(), "mockup/v17/resultat/index.html").readText()
-
-        // The verified format proof stays in the engine report and logcat only;
-        // the merchant sees the official Lot 17 result document.
+        // The verified format proof stays in the engine report and logcat only.
         for (hidden in listOf("Format vérifié", "Verified format", "Codecs :", "Codecs:")) {
-            assertFalse("native result path must not show '$hidden'", activity.contains("\"$hidden"))
+            assertFalse("final screen must not show '$hidden'", activity.contains("\"$hidden"))
         }
-        assertTrue(activity.contains("window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult"))
-        assertTrue(activity.contains("FileProvider.getUriForFile"))
-        assertTrue(activity.contains("VitrineResult"))
-        assertTrue(resultPage.contains("Ta publicité est prête !"))
-        assertTrue(resultPage.contains("data-action=\"share\""))
-        assertTrue(resultPage.contains("data-action=\"save\""))
-        // Internal template IDs and native legacy final-player diagnostics must
-        // not be part of the visible Lot 17 result path.
+        assertTrue(activity.contains("Ta vidéo est prête et enregistrée sur ton téléphone."))
+        // The internal template id must never reach the final screen either.
         assertFalse(activity.contains("Ta publicité \$" + "renderedTemplate"))
-        assertFalse(activity.contains("VitrineFinalPlayer"))
+        assertTrue(activity.contains("Ta publicité est prête !"))
+        assertTrue(activity.contains("Log.e(\"VitrineRender\""))
+        assertTrue(activity.contains("Log.w(\"VitrineFinalPlayer\""))
     }
 
     @Test

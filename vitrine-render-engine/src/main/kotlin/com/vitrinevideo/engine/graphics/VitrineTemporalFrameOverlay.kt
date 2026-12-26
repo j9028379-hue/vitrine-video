@@ -10,18 +10,20 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.graphics.RectF
+import android.media.MediaMetadataRetriever
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
 import androidx.media3.effect.OverlayEffect
-import com.vitrinevideo.engine.interpreter.MontageLook
 import com.vitrinevideo.engine.interpreter.RenderPlan
-import com.vitrinevideo.engine.interpreter.SourceCurve
 import com.vitrinevideo.engine.interpreter.TransitionSpec
+import com.vitrinevideo.engine.timeline.PreFlightReport
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -33,7 +35,8 @@ import kotlin.math.roundToInt
 @OptIn(UnstableApi::class)
 class VitrineTemporalFrameOverlay private constructor(
     private val plan: RenderPlan,
-    private val sources: List<TemporalSource>
+    private val sources: List<TemporalSource>,
+    private val backgroundFades: List<TransitionSpec>
 ) : BitmapOverlay() {
 
     private val timeline = TimelineEngine(plan)
@@ -44,9 +47,29 @@ class VitrineTemporalFrameOverlay private constructor(
 
     override fun getBitmap(presentationTimeUs: Long): Bitmap {
         val frame = timeline.usToFrame(presentationTimeUs)
+        val fade = backgroundFades.firstOrNull { frame in it.startFrame until it.startFrame + it.durationFrames }
         val source = sources.firstOrNull { frame in it.transition.startFrame until it.endFrameExcluded }
-        if (source == null) return emptyBitmap
+        if (fade == null && source == null) return emptyBitmap
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        if (fade != null) {
+            // No subject/background matte exists in the approved assets. Apply only
+            // the achievable global luminance fade to footage; the dedicated text/
+            // CTA overlay runs afterwards and therefore remains opaque.
+            val parameters = JSONObject(fade.sourceParametersJson)
+            val local = frame - fade.startFrame
+            val multiplier = curveValue(
+                parameters.getJSONArray("background_luma_multiplier"),
+                local,
+                parameters.getString("easing")
+            ).coerceIn(0.0, 1.0)
+            paint.colorFilter = null
+            paint.style = Paint.Style.FILL
+            paint.color = Color.BLACK
+            paint.alpha = ((1.0 - multiplier) * 255.0).roundToInt().coerceIn(0, 255)
+            canvas.drawRect(0f, 0f, plan.width.toFloat(), plan.height.toFloat(), paint)
+            paint.alpha = 255
+        }
+        if (source == null) return frameBitmap
         val localFrame = frame - source.transition.startFrame
         when (source.transition.sourceFamily) {
             TILE_GRID -> drawTileGrid(source, localFrame)
@@ -73,24 +96,22 @@ class VitrineTemporalFrameOverlay private constructor(
         val lumaCurve = entry.getJSONArray("luma_multiplier")
         val cellW = (plan.width - gap * (columns - 1)) / columns
         val cellH = (plan.height - gap * (rows - 1)) / rows
-        // The original engine lays the tiles on black: the live picture never shows between them.
-        canvas.drawColor(Color.BLACK)
         for (index in 0 until columns * rows) {
             val tileLocal = localFrame - index * stagger
             if (tileLocal < 0) continue
             val sourceFrame = source.framesByOutputLocal[localFrame][index]
             val bitmap = source.frames[sourceFrame]
                 ?: error("Frame T3 décalée absente: capture=${source.sceneId}, frame=$sourceFrame")
-            val scale = SourceCurve.valueAt(gridScale, tileLocal, easing).toFloat()
-            val alpha = SourceCurve.valueAt(opacityCurve, tileLocal, easing).coerceIn(0.0, 1.0)
-            val luma = SourceCurve.valueAt(lumaCurve, tileLocal, easing).coerceAtLeast(0.0).toFloat()
+            val scale = curveValue(gridScale, tileLocal, easing).toFloat()
+            val alpha = curveValue(opacityCurve, tileLocal, easing).coerceIn(0.0, 1.0)
+            val luma = curveValue(lumaCurve, tileLocal, easing).coerceAtLeast(0.0).toFloat()
             val col = index % columns
             val row = index / columns
             val left = col * (cellW + gap).toFloat()
             val top = row * (cellH + gap).toFloat()
             val dest = centeredRect(left, top, cellW.toFloat(), cellH.toFloat(), scale)
-            paint.color = Color.WHITE
             paint.alpha = (alpha * 255.0).roundToInt().coerceIn(0, 255)
+            paint.color = Color.WHITE
             paint.colorFilter = lumaFilter(luma)
             canvas.drawBitmap(bitmap, null, dest, paint)
         }
@@ -111,7 +132,7 @@ class VitrineTemporalFrameOverlay private constructor(
         val opacityCurve = p.getJSONArray("panel_opacity")
         val scaleCurve = p.getJSONArray("panel_scale")
         val mergeCurve = p.getJSONArray("merge_progress")
-        val merge = SourceCurve.valueAt(mergeCurve, localFrame, easing).toFloat().coerceIn(0f, 1f)
+        val merge = curveValue(mergeCurve, localFrame, easing).toFloat().coerceIn(0f, 1f)
         val cellW = (plan.width - gap) / 2f
         val cellH = (plan.height - gap) / 2f
         val cells = listOf(
@@ -129,9 +150,6 @@ class VitrineTemporalFrameOverlay private constructor(
         val panelRects = listOf(cells[0], cells[1], center, cells[2], cells[3])
         val panelFrames = source.framesByOutputLocal[localFrame]
 
-        drawPanelBackground(source.frames[panelFrames[2]]
-            ?: error("Frame centrale absente: capture=${source.sceneId}, frame=${panelFrames[2]}"))
-
         // Corner panels converge toward the declared center panel during the merge;
         // the zero-offset center sample expands to the live full-frame scene.
         for (index in listOf(0, 1, 3, 4)) {
@@ -139,8 +157,8 @@ class VitrineTemporalFrameOverlay private constructor(
             if (tileLocal < 0) continue
             val bitmap = source.frames[panelFrames[index]]
                 ?: error("Frame décalée absente: capture=${source.sceneId}, frame=${panelFrames[index]}")
-            val panelOpacity = SourceCurve.valueAt(opacityCurve, tileLocal, easing).coerceIn(0.0, 1.0).toFloat()
-            val panelScale = SourceCurve.valueAt(scaleCurve, tileLocal, easing).toFloat()
+            val panelOpacity = curveValue(opacityCurve, tileLocal, easing).coerceIn(0.0, 1.0).toFloat()
+            val panelScale = curveValue(scaleCurve, tileLocal, easing).toFloat()
             val base = panelRects[index]
             val cx = base.centerX() + (center.centerX() - base.centerX()) * merge
             val cy = base.centerY() + (center.centerY() - base.centerY()) * merge
@@ -149,8 +167,8 @@ class VitrineTemporalFrameOverlay private constructor(
             val dest = RectF(cx - w * 0.5f, cy - h * 0.5f, cx + w * 0.5f, cy + h * 0.5f)
             val panelAlpha = (panelOpacity * (1f - merge) * 255f).roundToInt().coerceIn(0, 255)
             if (panelAlpha == 0 || w <= 0f || h <= 0f) continue
-            paint.color = Color.WHITE
             paint.alpha = panelAlpha
+            paint.color = Color.WHITE
             paint.colorFilter = null
             canvas.drawBitmap(bitmap, null, dest, paint)
             drawBorder(dest, border, borderColor, panelAlpha)
@@ -160,8 +178,8 @@ class VitrineTemporalFrameOverlay private constructor(
             ?: error("Frame centrale décalée absente: capture=${source.sceneId}, frame=${panelFrames[2]}")
         val centerLocal = localFrame - 2 * stagger
         val centerOpacity = if (centerLocal < 0) 0f else
-            SourceCurve.valueAt(opacityCurve, centerLocal, easing).coerceIn(0.0, 1.0).toFloat()
-        val centerScale = if (centerLocal < 0) 0f else SourceCurve.valueAt(scaleCurve, centerLocal, easing).toFloat()
+            curveValue(opacityCurve, centerLocal, easing).coerceIn(0.0, 1.0).toFloat()
+        val centerScale = if (centerLocal < 0) 0f else curveValue(scaleCurve, centerLocal, easing).toFloat()
         val start = centeredRect(center.left, center.top, center.width(), center.height(), centerScale)
         val dest = RectF(
             start.left + (0f - start.left) * merge,
@@ -170,28 +188,12 @@ class VitrineTemporalFrameOverlay private constructor(
             start.bottom + (plan.height.toFloat() - start.bottom) * merge
         )
         val centerAlpha = ((centerOpacity * (1f - merge) + merge) * 255f).roundToInt().coerceIn(0, 255)
-        paint.color = Color.WHITE
         paint.alpha = centerAlpha
+        paint.color = Color.WHITE
         paint.colorFilter = null
         canvas.drawBitmap(centerBitmap, null, dest, paint)
         if (merge < 1f) drawBorder(dest, border, borderColor, centerAlpha)
         paint.alpha = 255
-    }
-
-    /** Original panel background: the live picture blurred (sigma 18 px), 62 % towards RGB 7, 8, 10. */
-    private fun drawPanelBackground(live: Bitmap) {
-        // Averaged down to 20 columns, then enlarged with interpolation: sigma 18 px at 720 px wide.
-        var small = live
-        while (small.width / 2 >= BACKGROUND_COLUMNS) {
-            small = Bitmap.createScaledBitmap(small, small.width / 2, max(1, small.height / 2), true)
-        }
-        small = Bitmap.createScaledBitmap(
-            small, BACKGROUND_COLUMNS, (BACKGROUND_COLUMNS * plan.height / plan.width.toDouble()).roundToInt(), true
-        )
-        paint.color = Color.WHITE
-        paint.colorFilter = null
-        canvas.drawBitmap(small, null, RectF(0f, 0f, plan.width.toFloat(), plan.height.toFloat()), paint)
-        canvas.drawColor(Color.argb((0.62 * 255).roundToInt(), 7, 8, 10))
     }
 
     private fun drawBorder(rect: RectF, width: Int, color: Int, alpha: Int) {
@@ -223,25 +225,26 @@ class VitrineTemporalFrameOverlay private constructor(
     )
 
     override fun release() {
-        // Media3 may still have a GL upload queued for the most recently returned overlay
-        // bitmap when release is called. Let the bitmaps become GC-eligible with this effect
-        // rather than recycling backing pixels while the consumer may still reference them.
         super.release()
+        sources.forEach { it.recycle() }
+        if (!frameBitmap.isRecycled) frameBitmap.recycle()
+        if (!emptyBitmap.isRecycled) emptyBitmap.recycle()
     }
 
     companion object {
         private const val TILE_GRID = "R4_TILED_GRID_INTRO"
         private const val MULTI_PANEL = "R2_MULTI_PANEL_SPLIT"
-        private const val BACKGROUND_COLUMNS = 20
+        private const val BACKGROUND_FADE = "R4_BACKGROUND_FADE_TO_BLACK"
         private const val MAX_CACHE_BYTES = 64L * 1024L * 1024L
 
-        fun createEffect(plan: RenderPlan, captures: Map<String, CaptureSource>): OverlayEffect? {
+        fun createEffect(plan: RenderPlan, preFlight: PreFlightReport): OverlayEffect? {
             val transitions = plan.transitions.filter { it.sourceFamily in setOf(TILE_GRID, MULTI_PANEL) }
-            if (transitions.isEmpty()) return null
+            val fades = plan.transitions.filter { it.sourceFamily == BACKGROUND_FADE }
+            if (transitions.isEmpty() && fades.isEmpty()) return null
             val sources = mutableListOf<TemporalSource>()
             try {
-                transitions.forEach { transition -> sources += prepareSource(plan, captures, transition) }
-                return OverlayEffect(listOf(VitrineTemporalFrameOverlay(plan, sources)))
+                transitions.forEach { transition -> sources += prepareSource(plan, preFlight, transition) }
+                return OverlayEffect(listOf(VitrineTemporalFrameOverlay(plan, sources, fades)))
             } catch (failure: Throwable) {
                 sources.forEach { it.recycle() }
                 throw failure
@@ -250,7 +253,7 @@ class VitrineTemporalFrameOverlay private constructor(
 
         private fun prepareSource(
             plan: RenderPlan,
-            captures: Map<String, CaptureSource>,
+            preFlight: PreFlightReport,
             transition: TransitionSpec
         ): TemporalSource {
             val params = JSONObject(transition.sourceParametersJson)
@@ -273,20 +276,15 @@ class VitrineTemporalFrameOverlay private constructor(
 
             val scene = plan.scenes.firstOrNull { it.id == transition.sourceScene }
                 ?: error("Scène source absente pour ${transition.sourceFamily}: ${transition.sourceScene}")
-            val capture = captures[scene.id]
+            val capture = preFlight.validatedCaptures[scene.id]
                 ?: error("Capture source absente pour ${transition.sourceFamily}: ${scene.id}")
-            val sourceDurationFrames = (capture.durationUs * plan.fps / 1_000_000L).toInt()
             val frameMap = Array(transition.durationFrames) { local ->
                 val outputFrame = transition.startFrame + local
                 val shot = scene.shots.firstOrNull {
                     outputFrame in it.outStartFrame until it.outEndFrameExcluded
                 } ?: error("Aucun segment source pour ${scene.id} à la frame $outputFrame")
-                val currentSourceFrame = shot.sourceFrameAtOutputFrame(outputFrame)
-                // Borrowed on another template's rhythm, a delayed panel may look past the end of
-                // the take: it then holds the first or last real image instead of failing.
-                IntArray(offsets.size) { index ->
-                    (currentSourceFrame + offsets[index]).coerceIn(0, max(0, sourceDurationFrames - 1))
-                }
+                val currentSourceFrame = shot.sourceInFrame + outputFrame - shot.outStartFrame
+                IntArray(offsets.size) { index -> currentSourceFrame + offsets[index] }
             }
 
             val wantedFrames = frameMap.flatMap { it.toList() }.toSortedSet()
@@ -304,13 +302,14 @@ class VitrineTemporalFrameOverlay private constructor(
             require(estimatedBytes <= MAX_CACHE_BYTES) {
                 "Cache frames décalées trop volumineux: ${estimatedBytes / (1024 * 1024)} MiB"
             }
+            val sourceDurationFrames = (capture.durationUs * plan.fps / 1_000_000L).toInt()
             wantedFrames.forEach { sourceFrame ->
                 require(sourceFrame >= 0 && sourceFrame < sourceDurationFrames) {
                     "Frame décalée hors capture ${scene.id}: $sourceFrame / $sourceDurationFrames"
                 }
             }
 
-            val frames = decodeFrames(capture.file, wantedFrames, plan.fps, cellWidth, cellHeight, plan.look)
+            val frames = decodeFrames(capture.file, wantedFrames, plan.fps, cellWidth, cellHeight)
             return TemporalSource(
                 transition = transition,
                 endFrameExcluded = transition.startFrame + transition.durationFrames,
@@ -326,22 +325,29 @@ class VitrineTemporalFrameOverlay private constructor(
             frameIndices: Set<Int>,
             fps: Int,
             width: Int,
-            height: Int,
-            look: MontageLook
+            height: Int
         ): Map<Int, Bitmap> {
+            val retriever = MediaMetadataRetriever()
             val result = linkedMapOf<Int, Bitmap>()
             try {
-                CaptureFrameReader.read(file, frameIndices, fps, 0, 0) { frame, bitmap ->
-                    result[frame] = centerCrop(bitmap, width, height, look)
+                retriever.setDataSource(file.absolutePath)
+                frameIndices.forEach { frame ->
+                    val timeUs = frame * 1_000_000L / fps
+                    val decoded = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
+                        ?: error("MediaMetadataRetriever n'a pas décodé la frame $frame de ${file.name}")
+                    result[frame] = centerCrop(decoded, width, height)
+                    if (!decoded.isRecycled) decoded.recycle()
                 }
             } catch (failure: Throwable) {
                 result.values.forEach { if (!it.isRecycled) it.recycle() }
                 throw failure
+            } finally {
+                retriever.release()
             }
             return result
         }
 
-        private fun centerCrop(source: Bitmap, width: Int, height: Int, look: MontageLook): Bitmap {
+        private fun centerCrop(source: Bitmap, width: Int, height: Int): Bitmap {
             val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val sourceAspect = source.width.toDouble() / max(1, source.height)
             val targetAspect = width.toDouble() / max(1, height)
@@ -358,27 +364,38 @@ class VitrineTemporalFrameOverlay private constructor(
                 source,
                 src,
                 Rect(0, 0, width, height),
-                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-                    // Same colours as the live picture around the tiles.
-                    if (look == MontageLook.RESTAURATION_T3) colorFilter = ColorMatrixColorFilter(PREPARED_T3)
-                }
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             )
             return output
         }
 
-        /** `eq=contrast=1.045:saturation=1.09:brightness=0.008`, as in the T3 prepare shader. */
-        private val PREPARED_T3: ColorMatrix = run {
-            val luma = floatArrayOf(0.2126f, 0.7152f, 0.0722f)
-            val rows = FloatArray(20)
-            for (row in 0 until 3) {
-                for (col in 0 until 3) rows[row * 5 + col] = (1.045f - 1.09f) * luma[col] + if (row == col) 1.09f else 0f
-                rows[row * 5 + 4] = -0.0136f * 255f
-            }
-            rows[18] = 1f
-            ColorMatrix(rows)
-        }
-
         private fun JSONArray.toIntList(): List<Int> = (0 until length()).map { getInt(it) }
+
+        private fun curveValue(curve: JSONArray, frame: Int, easing: String): Double {
+            if (curve.length() == 0) return 0.0
+            val first = curve.getJSONObject(0)
+            if (frame <= first.getInt("frame")) return first.getDouble("value")
+            for (index in 1 until curve.length()) {
+                val a = curve.getJSONObject(index - 1)
+                val b = curve.getJSONObject(index)
+                val aFrame = a.getInt("frame")
+                val bFrame = b.getInt("frame")
+                if (frame <= bFrame) {
+                    var t = ((frame - aFrame).toDouble() / max(1, bFrame - aFrame)).coerceIn(0.0, 1.0)
+                    t = when (easing.lowercase()) {
+                        "sine_in" -> 1.0 - cos(t * PI * 0.5)
+                        "sine_in_out" -> 0.5 - 0.5 * cos(PI * t)
+                        "cubic_in_out" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - ((-2.0 * t + 2.0).let { it * it * it }) / 2.0
+                        "cubic_out" -> 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+                        "cubic_out_then_in" -> if (index == 1) 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t) else t * t * t
+                        "quintic_out" -> 1.0 - Math.pow(1.0 - t, 5.0)
+                        else -> t
+                    }
+                    return a.getDouble("value") + (b.getDouble("value") - a.getDouble("value")) * t
+                }
+            }
+            return curve.getJSONObject(curve.length() - 1).getDouble("value")
+        }
     }
 }
 

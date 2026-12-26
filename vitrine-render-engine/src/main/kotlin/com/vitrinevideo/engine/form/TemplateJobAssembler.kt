@@ -13,7 +13,6 @@ import com.vitrinevideo.engine.timeline.PreFlightValidator
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.util.UUID
 
 data class AssembledTemplateJob(
     val jobJson: JSONObject,
@@ -38,8 +37,6 @@ object TemplateJobAssembler {
         rotationDbFile: File,
         visitedScreens: List<Int> = emptyList(),
         permissions: CapturePermissionsSnapshot = CapturePermissionsSnapshot(),
-        targetTemplateId: String = pkg.templateId,
-        requestId: String = UUID.randomUUID().toString(),
         rejectedPreviousSessionIds: Set<String> = emptySet(),
         rejectedPreviousCaptureSha256s: Set<String> = emptySet()
     ): AssembledTemplateJob {
@@ -49,13 +46,6 @@ object TemplateJobAssembler {
                 "Un creation_id / session_id valide est obligatoire."
             )
         }
-        if (!pkg.acceptsSessionTemplateId(targetTemplateId)) {
-            throw TemplateFormValidationException(
-                "TARGET_TEMPLATE_PACKAGE_MISMATCH",
-                "Le package ${pkg.templateId} n'accepte pas le targetTemplateId $targetTemplateId"
-            )
-        }
-        require(requestId.isNotBlank()) { "Un requestId distinct est obligatoire pour chaque tentative de rendu" }
         val validatedResponses = validateResponses(pkg, rawResponses)
         val validatedCaptures = validateCaptures(pkg, captures, expectedSessionId = sessionId)
         val effectiveScreens = when {
@@ -116,8 +106,7 @@ object TemplateJobAssembler {
             rejectedPreviousSessionIds = rejectedPreviousSessionIds,
             rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
             preparsedPlan = pkg.renderPlan,
-            preparsedAudioProfile = pkg.audioProfile,
-            layeredMontageSpec = pkg.layeredMontageSpec
+            preparsedAudioProfile = pkg.audioProfile
         )
 
         val renderRequest = RenderRequest(
@@ -145,18 +134,7 @@ object TemplateJobAssembler {
             rejectedPreviousSessionIds = rejectedPreviousSessionIds,
             rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s,
             preparsedPlan = pkg.renderPlan,
-            preparsedAudioProfile = pkg.audioProfile,
-            layeredMontageSpec = pkg.layeredMontageSpec,
-            targetTemplateId = targetTemplateId,
-            sourceStyleTemplateId = targetTemplateId,
-            montageProfileId = "native_$targetTemplateId",
-            adapterId = "pending_rotation",
-            rotationCatalogueVersion = "pending",
-            creationId = sessionId,
-            requestId = requestId,
-            fourValidatedTakeIds = validatedCaptures.map {
-                it.videoId.ifBlank { "capture-${sessionId}-${it.sceneId}-${it.sha256.take(16)}" }
-            }
+            preparsedAudioProfile = pkg.audioProfile
         )
 
         return AssembledTemplateJob(jobJson, guidedSession, renderRequest)
@@ -185,21 +163,14 @@ object TemplateJobAssembler {
             }
         }
 
-        val visibility = pkg.formSpec.evaluateVisibility(rawResponses)
         val requiredKeys = buildSet {
-            addAll(visibility.requiredVisibleKeys)
+            addAll(pkg.formSpec.requiredKeys())
             schema?.requiredResponses?.let { addAll(it) }
         }
 
         val normalized = linkedMapOf<String, String>()
         val orderedKeys = (pkg.formSpec.questions.map { it.key } + allowedKeys).distinct()
         for (key in orderedKeys) {
-            // A conditionally hidden form field is not a response slot for this submission.
-            // Schema-level required responses remain hard requirements even if a legacy form
-            // annotation tried to hide them.
-            if (key in formKeys && key !in visibility.visibleQuestionKeys && key !in (schema?.requiredResponses.orEmpty())) {
-                continue
-            }
             val rawVal = rawResponses[key]
             if (key in requiredKeys && (rawVal == null || rawVal.isBlank())) {
                 throw TemplateFormValidationException(
@@ -209,26 +180,8 @@ object TemplateJobAssembler {
             }
             // Responses are merchant-authored text. Schema patterns/lengths are legacy
             // annotations and must never rewrite or reject content; schema still controls
-            // payload shape, allowed keys, and which answers are required. T4's optional
-            // `fin` is omitted when absent so the assembler never invents even an empty
-            // completion value for the promotion end condition.
-            if (key == "fin" && rawVal.isNullOrBlank() && key !in requiredKeys) continue
+            // payload shape, allowed keys, and which answers are required.
             normalized[key] = rawVal.orEmpty()
-        }
-        schema?.conditionalResponseRules?.forEach { rule ->
-            val triggerValue = normalized[rule.triggerKey].orEmpty()
-            val conditionMatches = if (rule.triggerWhenNonBlank) triggerValue.isNotBlank() else true
-            if (!conditionMatches) return@forEach
-            val value = normalized[rule.requiredKey].orEmpty()
-            val valid = value.isNotBlank() &&
-                (rule.allowedValues.isEmpty() || value in rule.allowedValues) &&
-                (rule.requiredValue == null || value == rule.requiredValue)
-            if (!valid) {
-                throw TemplateFormValidationException(
-                    "CONDITIONAL_RESPONSE_REQUIRED",
-                    "Le champ '${rule.requiredKey}' est requis ou invalide lorsque '${rule.triggerKey}' est renseigné."
-                )
-            }
         }
         return normalized
     }
@@ -268,7 +221,8 @@ object TemplateJobAssembler {
                     "Capture ${sc.id} appartient à la session ${cap.sessionId} != $expectedSessionId"
                 )
             }
-            if (!pkg.acceptsSessionTemplateId(cap.templateId)) {
+            if (cap.templateId != pkg.templateId &&
+                !com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, cap.templateId)) {
                 throw TemplateFormValidationException(
                     "CAPTURE_TEMPLATE_MISMATCH",
                     "Capture ${sc.id} associée au gabarit ${cap.templateId} != ${pkg.templateId}"
@@ -325,11 +279,7 @@ object TemplateJobAssembler {
                     "Durée capture ${sc.id} insuffisante (${cap.durationUs / 1000} ms < ${requiredUs / 1000} ms)"
                 )
             }
-            result += cap.copy(
-                sha256 = finalSha,
-                templateId = pkg.templateId,
-                videoId = cap.videoId.ifBlank { "capture-${cap.sessionId}-${cap.sceneId}-${finalSha.take(16)}" }
-            )
+            result += cap.copy(sha256 = finalSha, templateId = pkg.templateId)
         }
         return result
     }

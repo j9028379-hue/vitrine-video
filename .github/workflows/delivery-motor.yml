@@ -1,4 +1,4 @@
-name: Livraison moteur — compilation, signature et artefacts
+name: Livraison moteur — baseline V17 et huit gabarits
 
 on:
   push:
@@ -15,27 +15,36 @@ env:
 
 jobs:
   build-and-sign:
-    name: Preuve et application — deux APK
+    name: APK principale — tests, compilation et signature CI
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Confirm checkout SHA
+      - name: Confirm checkout SHA and historical reference
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          git fetch --no-tags origin 781b3b2667ae18704f0f1ceaa3ceb06646556b37
           git rev-parse HEAD
 
-      - name: Fetch exact Git source reference
-        shell: bash
+      - name: Node and host-side V17 baseline tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Historical packs, exact V17 bytes, forms and Beauty guard
+        run: npm run test:baseline-v17
+      - name: Existing V17 screen contracts
         run: |
-          set -euo pipefail
-          git fetch --no-tags origin 781b3b2667ae18704f0f1ceaa3ceb06646556b37
+          npm run test:v17-remediation
+          npm run test:v17-visibility
+          npm run test:lot3-static
 
       - name: Temurin JDK 17
         uses: actions/setup-java@v5
@@ -56,152 +65,109 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
           command -v keytool
 
-      - name: Verify frozen toolchain versions
-        shell: bash
-        run: |
-          set -euo pipefail
-          grep -q 'gradle-8.10.2-bin.zip' gradle/wrapper/gradle-wrapper.properties
-          grep -Eq 'com\.android\.application.*version "8\.7\.3"' drafts/livraison-moteur-reception/android/apk-preuve/build.gradle.kts
-          grep -Eq 'com\.android\.application.*version "8\.7\.3"' drafts/livraison-moteur-reception/android/webview/build.gradle.kts
-          java -version
-
       - name: Gradle Wrapper 8.10.2
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: wrapper
-
       - name: Gradle wrapper sanity
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p ci-delivery
           chmod +x gradlew
-          ./gradlew --version | tee ci-delivery/gradle-version.txt
-          grep -q 'Gradle 8.10.2' ci-delivery/gradle-version.txt
+          ./gradlew --version | tee ci-delivery-gradle-version.txt
+          grep -q 'Gradle 8.10.2' ci-delivery-gradle-version.txt
 
-      - name: Verify tracked inputs and SHA-256 without rebuilding assets
+      - name: Kotlin tests of the historical engine and application
         shell: bash
         run: |
-          set -euo pipefail
-          delivery=drafts/livraison-moteur-reception
-          fused="$delivery/android/webview/app/build/generated/delivery-web-assets"
-          python3 "$delivery/android/tools/prepare_webview_assets.py" \
-            --v17 vitrine-video-app/src/main/assets/mockup/v17 \
-            --overlay "$delivery/app" \
-            --output "$fused"
-          python3 "$delivery/android/tools/verify_frozen_inputs.py" \
-            --repo . --web-root "$fused" --require-tracked --no-zip
-          python3 "$delivery/android/tools/verify_exact_reference_sources.py" \
-            --repo . --require-tracked
+          set -o pipefail
+          ./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testDebugUnitTest \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee tests.log
 
-      - name: Build proof Debug and Release
+      - name: Build Debug and Release from the integrated main APK
         shell: bash
         run: |
-          set -euo pipefail
-          ./gradlew -p drafts/livraison-moteur-reception/android/apk-preuve \
-            assembleDebug assembleRelease --stacktrace --no-daemon --console=plain
+          set -o pipefail
+          ./gradlew :vitrine-video-app:assembleDebug :vitrine-video-app:assembleRelease \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
 
-      - name: Build application Debug and Release
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew -p drafts/livraison-moteur-reception/android/webview \
-            assembleDebug assembleRelease --stacktrace --no-daemon --console=plain
-
-      - name: Stage unsigned Release APKs
+      - name: Stage APKs
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ci-delivery
-          proof=$(find drafts/livraison-moteur-reception/android/apk-preuve/app/build/outputs/apk/release \
-            -maxdepth 1 -type f -name '*.apk' -print -quit)
-          application=$(find drafts/livraison-moteur-reception/android/webview/app/build/outputs/apk/release \
-            -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test -n "$proof"
-          test -n "$application"
-          cp "$proof" ci-delivery/proof-unsigned.apk
-          cp "$application" ci-delivery/application-unsigned.apk
-          test -s ci-delivery/proof-unsigned.apk
-          test -s ci-delivery/application-unsigned.apk
+          cp vitrine-video-app/build/outputs/apk/debug/vitrine-video-app-debug.apk \
+            ci-delivery/VitrineVideo-baseline-debug.apk
+          cp vitrine-video-app/build/outputs/apk/release/vitrine-video-app-release-unsigned.apk \
+            ci-delivery/VitrineVideo-baseline-unsigned.apk
+          test -s ci-delivery/VitrineVideo-baseline-debug.apk
+          test -s ci-delivery/VitrineVideo-baseline-unsigned.apk
 
-      - name: Sign with temporary runner key, verify and hash
+      - name: Sign Release with a temporary CI key, verify and hash
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          keystore="$RUNNER_TEMP/vitrine-delivery-test.jks"
+          keystore="$RUNNER_TEMP/vitrine-baseline-ci.jks"
           key_password="$(openssl rand -hex 24)"
           trap 'rm -f "$keystore"; unset key_password' EXIT
           keytool -genkeypair -keystore "$keystore" -storetype JKS \
             -storepass "$key_password" -keypass "$key_password" \
-            -alias delivery-test -keyalg RSA -keysize 2048 -validity 2 \
-            -dname "CN=Vitrine Temporary CI Test"
-          for name in proof application; do
-            "$tools/zipalign" -f 4 "ci-delivery/$name-unsigned.apk" "ci-delivery/$name-aligned.apk"
-            "$tools/apksigner" sign --ks "$keystore" --ks-key-alias delivery-test \
-              --ks-pass "pass:$key_password" --key-pass "pass:$key_password" \
-              --out "ci-delivery/$name.apk" "ci-delivery/$name-aligned.apk"
-            "$tools/apksigner" verify --verbose --print-certs "ci-delivery/$name.apk" \
-              > "ci-delivery/$name-signature.txt"
-            "$tools/zipalign" -c 4 "ci-delivery/$name.apk"
-            unzip -tq "ci-delivery/$name.apk"
-          done
+            -alias baseline-ci -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=Vitrine Baseline CI Test"
+          "$tools/zipalign" -f 4 ci-delivery/VitrineVideo-baseline-unsigned.apk \
+            ci-delivery/VitrineVideo-baseline-aligned.apk
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias baseline-ci \
+            --ks-pass "pass:$key_password" --key-pass "pass:$key_password" \
+            --out ci-delivery/VitrineVideo-baseline.apk \
+            ci-delivery/VitrineVideo-baseline-aligned.apk
+          "$tools/apksigner" verify --verbose --print-certs ci-delivery/VitrineVideo-baseline.apk \
+            > ci-delivery/VitrineVideo-baseline-signature.txt
+          "$tools/zipalign" -c 4 ci-delivery/VitrineVideo-baseline.apk
+          unzip -tq ci-delivery/VitrineVideo-baseline.apk
+          unzip -tq ci-delivery/VitrineVideo-baseline-debug.apk
           rm -f ci-delivery/*-unsigned.apk ci-delivery/*-aligned.apk
           rm -f "$keystore"
-          test ! -e "$keystore"
-          (cd ci-delivery && \
-            sha256sum proof.apk > proof-sha256.txt && \
-            sha256sum application.apk > application-sha256.txt && \
-            sha256sum proof.apk application.apk > SHA256SUMS.txt)
-          proof_sha256=$(awk '{print $1}' ci-delivery/proof-sha256.txt)
-          application_sha256=$(awk '{print $1}' ci-delivery/application-sha256.txt)
-          test "${#proof_sha256}" -eq 64
-          test "${#application_sha256}" -eq 64
-          echo "::notice::proof.apk SHA-256: $proof_sha256"
-          echo "::notice::application.apk SHA-256: $application_sha256"
+          (cd ci-delivery && sha256sum VitrineVideo-baseline.apk > SHA256SUMS.txt)
 
-      - name: Verify distinct APK application IDs
+      - name: Verify application identity, launcher and camera permissions
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/aapt" dump badging ci-delivery/proof.apk > ci-delivery/proof-identity.txt
-          "$tools/aapt" dump badging ci-delivery/application.apk > ci-delivery/application-identity.txt
-          grep -q "package: name='com.vitrinevideo.preuve'" ci-delivery/proof-identity.txt
-          grep -q "package: name='com.vitrinevideo.delivery'" ci-delivery/application-identity.txt
-          if grep -q "package: name='com.vitrinevideo.app'" ci-delivery/proof-identity.txt ci-delivery/application-identity.txt; then
-            echo "Old application ID detected" >&2
-            exit 1
-          fi
+          "$tools/aapt" dump badging ci-delivery/VitrineVideo-baseline.apk \
+            > ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "package: name='com.vitrinevideo.app'" ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "sdkVersion:'23'" ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "targetSdkVersion:'35'" ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "launchable-activity: name='com.vitrinevideo.delivery.DeliveryMainActivity'" \
+            ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "uses-permission: name='android.permission.CAMERA'" \
+            ci-delivery/VitrineVideo-baseline-identity.txt
+          grep -q "uses-permission: name='android.permission.RECORD_AUDIO'" \
+            ci-delivery/VitrineVideo-baseline-identity.txt
 
-      - name: Publish proof APK artifact
+      - name: Verify exact V17, eight ZIPs and adapter bytes inside the APK
+        run: python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-baseline.apk
+
+      - name: Upload the exact checked APKs and evidence
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: livraison-moteur-preuve-${{ github.run_id }}
+          name: vitrine-baseline-${{ github.run_id }}
           path: |
-            ci-delivery/proof.apk
-            ci-delivery/proof-sha256.txt
-            ci-delivery/proof-signature.txt
-            ci-delivery/proof-identity.txt
+            ci-delivery/VitrineVideo-baseline.apk
+            ci-delivery/VitrineVideo-baseline-debug.apk
+            ci-delivery/VitrineVideo-baseline-signature.txt
+            ci-delivery/VitrineVideo-baseline-identity.txt
             ci-delivery/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish application APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: livraison-moteur-application-${{ github.run_id }}
-          path: |
-            ci-delivery/application.apk
-            ci-delivery/application-sha256.txt
-            ci-delivery/application-signature.txt
-            ci-delivery/application-identity.txt
-            ci-delivery/SHA256SUMS.txt
+            tests.log
+            build.log
           if-no-files-found: error
           retention-days: 30
 
   publish-public:
-    name: Publier les APK sur une release publique
+    name: Publier la nouvelle APK sur une release publique
     needs: build-and-sign
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -211,34 +177,26 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Download proof artifact
+      - name: Download exact checked artifact
         uses: actions/download-artifact@v4
         with:
-          name: livraison-moteur-preuve-${{ github.run_id }}
-          path: ci-delivery/proof
-
-      - name: Download application artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: livraison-moteur-application-${{ github.run_id }}
-          path: ci-delivery/application
-
-      - name: Verify and publish public release
+          name: vitrine-baseline-${{ github.run_id }}
+          path: ci-delivery
+      - name: Verify and publish the new APK
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release
-          cp ci-delivery/proof/proof.apk release/proof.apk
-          cp ci-delivery/application/application.apk release/application.apk
-          cp ci-delivery/proof/proof-sha256.txt release/proof-sha256.txt
-          cp ci-delivery/application/application-sha256.txt release/application-sha256.txt
-          cp ci-delivery/proof/SHA256SUMS.txt release/SHA256SUMS.txt
+          cp ci-delivery/VitrineVideo-baseline.apk release/VitrineVideo-baseline.apk
+          cp ci-delivery/VitrineVideo-baseline-signature.txt release/
+          cp ci-delivery/VitrineVideo-baseline-identity.txt release/
+          cp ci-delivery/SHA256SUMS.txt release/
           (cd release && sha256sum -c SHA256SUMS.txt)
-          tag="delivery-motor-${GITHUB_RUN_ID}"
+          tag="baseline-v17-${GITHUB_RUN_ID}"
           gh release create "$tag" \
-            release/proof.apk release/application.apk \
-            release/proof-sha256.txt release/application-sha256.txt release/SHA256SUMS.txt \
+            release/VitrineVideo-baseline.apk release/VitrineVideo-baseline-signature.txt \
+            release/VitrineVideo-baseline-identity.txt release/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Vitrine — APK de livraison ${GITHUB_RUN_ID}" \
-            --notes "APK Release signés temporairement pour le test CI. Empreintes SHA-256 incluses."
+            --title "Vitrine Vidéo — baseline V17 ${GITHUB_RUN_ID}" \
+            --notes "Nouvelle APK compilée par GitHub Actions depuis la baseline 781b3b2, les huit gabarits Commerce/Restauration et V17. Signature CI temporaire ; CameraX/Media3 et téléphone restent à valider sur appareil."
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,assets,url

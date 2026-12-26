@@ -24,16 +24,7 @@ object TextFieldResolver {
         window: TextWindowSpec,
         spec: TextOverlaySpec,
         responses: Map<String, String>
-    ): String = resolveText(window, spec, responses).let {
-        if (window.applyCaseMode && spec.caseMode.equals("majuscules", ignoreCase = true)) it.uppercase(Locale.ROOT) else it
-    }
-
-    private fun resolveText(
-        window: TextWindowSpec,
-        spec: TextOverlaySpec,
-        responses: Map<String, String>
     ): String {
-        window.editorialVariants[responses["__editorial_variant"]?.uppercase(Locale.ROOT) ?: "A"]?.let { return it }
         if (window.whiteTextTemplate != null || window.accentTextTemplate != null) {
             fun render(template: String?): String = template.orEmpty().replace(Regex("\\{([a-zA-Z0-9_]+)\\}")) { m ->
                 responses[m.groupValues[1]]?.trim().orEmpty()
@@ -79,12 +70,9 @@ object TextFieldResolver {
         var value = raw?.trim().orEmpty()
         if (key == "prix" && window.groupNumericPrice && value.isNotEmpty()) {
             val groupedInteger = Regex("^[0-9]+$|^[0-9]{1,3}(?:[ \u00A0,.'’][0-9]{3})+$")
-            val currency = PriceCurrency.atEnd(value)
-            val amount = value.removeSuffix(currency.orEmpty()).trimEnd(' ', '\u00A0')
-            if (groupedInteger.matches(amount)) {
-                val digits = amount.replace(Regex("[ \u00A0,.'’]"), "")
-                value = digits.reversed().chunked(3).joinToString("\u00A0").reversed() +
-                    currency?.let { " $it" }.orEmpty()
+            if (groupedInteger.matches(value)) {
+                val digits = value.replace(Regex("[ \u00A0,.'’]"), "")
+                value = digits.reversed().chunked(3).joinToString("\u00A0").reversed()
             }
         }
         val prefix = window.pricePrefixWhenAbsent
@@ -95,7 +83,7 @@ object TextFieldResolver {
         }
         val currency = window.appendCurrencyWhenAbsent
         if (key == "prix" && currency != null && value.isNotEmpty() &&
-            !value.contains(currency, ignoreCase = true) && !PriceCurrency.isWritten(value)
+            !value.contains(currency, ignoreCase = true)
         ) {
             value = "$value $currency"
         }
@@ -108,42 +96,37 @@ object TextFieldResolver {
         responses: Map<String, String>,
         measureWidth: (text: String, fontSizePx: Float) -> Float
     ): ResolvedTextWindow? {
-        val variant = responses["__editorial_variant"]?.uppercase(Locale.ROOT) ?: "A"
-        val selectedWindow = window.copy(
-            startFrame = window.variantStartFrames[variant] ?: window.startFrame,
-            endFrameExcluded = window.variantEndFrames[variant] ?: window.endFrameExcluded
-        )
-        val text = resolveFieldText(selectedWindow, spec, responses)
+        val text = resolveFieldText(window, spec, responses)
         if (text.isBlank()) return null
 
         val useEndStyle = spec.endSectionStyle != null &&
             spec.endSectionStartFrame != null &&
-            selectedWindow.startFrame >= spec.endSectionStartFrame
-        val style = selectedWindow.overrideStyle ?: if (useEndStyle) spec.endSectionStyle!! else spec.defaultStyle
+            window.startFrame >= spec.endSectionStartFrame
+        val style = window.overrideStyle ?: if (useEndStyle) spec.endSectionStyle!! else spec.defaultStyle
 
-        val maxLines = selectedWindow.maxLines ?: spec.maxLinesByField[selectedWindow.fieldKey] ?: 2
+        val maxLines = window.maxLines ?: spec.maxLinesByField[window.fieldKey] ?: 2
         val maxW = style.maxWidthPx.toFloat()
         var sz = style.fontSizePx.toFloat()
-        val minimumSize = maxOf(14f, selectedWindow.minFontSizePx?.toFloat() ?: 14f)
+        val minimumSize = maxOf(14f, window.minFontSizePx?.toFloat() ?: 14f)
 
         var lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         while (sz > minimumSize && lines.any { measureWidth(it, sz) > maxW }) {
             sz -= 1f
             lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         }
-        val maxHeight = selectedWindow.maxHeightPx?.toFloat() ?: Float.POSITIVE_INFINITY
-        val lineSpacing = selectedWindow.overrideStyle?.lineSpacingPx?.toFloat()
+        val maxHeight = window.maxHeightPx?.toFloat() ?: Float.POSITIVE_INFINITY
+        val lineSpacing = window.overrideStyle?.lineSpacingPx?.toFloat()
             ?: spec.defaultStyle.lineSpacingPx.toFloat() * (sz / spec.defaultStyle.fontSizePx.toFloat())
         while (sz > 14f && lines.size * lineSpacing > maxHeight) sz -= 1f
 
         val baseY = when {
-            selectedWindow.customY != null -> selectedWindow.customY.toFloat()
+            window.customY != null -> window.customY.toFloat()
             lines.size == 1 -> style.singleLineBaseY.toFloat()
             else -> style.twoLineBaseY.toFloat()
         }
 
         return ResolvedTextWindow(
-            spec = selectedWindow,
+            spec = window,
             lines = lines,
             fontSizePx = sz,
             baseY = baseY

@@ -6,7 +6,7 @@ import org.junit.Test
 
 class T4ResponseContractTest {
     @Test
-    fun t4KeysPassThroughAndMissingEndConditionIsNeverInvented() {
+    fun t4KeysPassThroughAndOptionalEndConditionRemainsOptional() {
         val answers = linkedMapOf(
             "commerce" to "Boutique Grâce",
             "produit" to "Sac à main",
@@ -15,7 +15,7 @@ class T4ResponseContractTest {
             "localisation" to "Kandi, près du marché",
             "whatsapp" to "01 XX XX XX XX"
         )
-        assertEquals(answers, MockupResponseMapper.normalizeRawResponses(answers, "COMMERCE-T4"))
+        assertEquals(answers + ("fin" to ""), MockupResponseMapper.normalizeRawResponses(answers, "COMMERCE-T4"))
     }
 
     @Test

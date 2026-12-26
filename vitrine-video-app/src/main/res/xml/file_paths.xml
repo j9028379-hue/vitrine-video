@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <!-- V17 adapter storage roots; no external media is exposed implicitly. -->
     <files-path name="vitrine_exports_private" path="vitrine_exports/" />
     <files-path name="vitrine_captures" path="captures/" />
     <files-path name="vitrine_sessions" path="sessions_tmp/" />

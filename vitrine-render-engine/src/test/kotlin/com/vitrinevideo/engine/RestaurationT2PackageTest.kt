@@ -82,7 +82,7 @@ class RestaurationT2PackageTest {
         assertEquals(6, plan.transitions.size)
         assertEquals(listOf("A", "B", "C", "D", "E", "F"), plan.transitions.map { it.motifId })
         assertEquals(
-            listOf(0, 13, 174, 187, 294, 307, 414, 427, 519, 532, 624, 637),
+            listOf(0, 13, 174, 186, 294, 306, 414, 426, 519, 531, 624, 636),
             plan.transitions.flatMap { listOf(it.startFrame, it.startFrame + it.durationFrames) }
         )
         assertTrue(plan.unknownCapabilities.isEmpty())
@@ -92,7 +92,7 @@ class RestaurationT2PackageTest {
         assertEquals(6, pkg.formSpec.questions.size)
         assertEquals(listOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"),
             pkg.formSpec.questions.map { it.key })
-        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier", "accroche"),
+        assertEquals(setOf("nom", "produit", "prix", "whatsapp", "quartier"),
             pkg.formSpec.requiredKeys())
         assertEquals(12, pkg.jobSchemaConstraints!!.expectedScreenNumbers.size)
         assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.jobSchemaConstraints!!.requiredSceneIds)

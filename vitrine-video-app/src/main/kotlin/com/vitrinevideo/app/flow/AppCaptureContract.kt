@@ -64,7 +64,7 @@ class RealSessionViolationException(
  * Exact mapping from the mockup DOM form inputs to COMMERCE-T3 JSON contract keys:
  * - nom
  * - produit
- * - prix (required like every displayed question; never invented)
+ * - prix (optional; preserved as "" if blank, never invented)
  * - demonstration (mapped from mockup #q-accroche when T3 is active)
  * - quartier
  * - whatsapp
@@ -97,8 +97,9 @@ object MockupResponseMapper {
         val out = LinkedHashMap(raw)
         when (templateId) {
             "COMMERCE-T4" -> {
-                // `fin` is a merchant-authored required key. The package assembler rejects
-                // a blank value and never manufactures a promotion end condition.
+                // `fin` is optional in the founder's form, while its v1 render-job schema
+                // includes the key in `required`; preserve omission as an empty optional value.
+                if (!out.containsKey("fin")) out["fin"] = ""
             }
             "COMMERCE-T1", "COMMERCE-T2" -> {
                 // T1/T2 render-job contracts both require `accroche`. The shared mockup
@@ -113,59 +114,36 @@ object MockupResponseMapper {
             }
             TemplateCatalogue.RESTAURATION_T2 -> {
                 // The shared UI field is #q-accroche. Only a genuinely legacy alias is
-                // remapped; an absent accroche stays absent and is refused later, never invented.
+                // remapped; an absent optional accroche stays absent and is never invented.
                 val legacyUiValue = out.remove("demonstration")
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
-            TemplateCatalogue.BEAUTY_COIFFEUR_T4,
-            TemplateCatalogue.BEAUTY_COIFFEUSE_T4,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4,
-            "BEAUTE-T4-ADAPTE" -> {
-                // Ma boutique & mon service is exactly the verified four-field form;
-                // a missing price is refused by the package contract, never synthesized.
-                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
-            }
-            TemplateCatalogue.BEAUTY_COIFFEUR_T2,
-            TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2,
-            TemplateCatalogue.BEAUTY_T2_PACKAGE_ID -> {
-                // Beauté T2 is intentionally a four-answer contract; no hidden consent,
-                // channel, or price-mode response can enter its RenderJob.
-                val allowed = setOf("salon", "ville", "contact", "prix")
-                out.keys.retainAll(allowed)
-            }
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
-            TemplateCatalogue.BEAUTY_T1_PACKAGE_ID -> {
-                // Beauty T1 has exactly five merchant answers (founder rule 2026-12-23): the
-                // approved form also asks for the service. `prestation` is always the text the
-                // merchant typed; it is never synthesized from the selected specialty.
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 -> {
+                // The shared merchant form still emits its established UI keys. Convert only
+                // those aliases to the official T1 contract names; values (including blank
+                // optional answers) remain byte-for-byte merchant text and no channel is inferred.
                 val aliases = listOf(
                     "nom" to "salon",
+                    "produit" to "service",
                     "quartier" to "ville",
-                    "whatsapp" to "contact",
-                    "produit" to "prestation"
+                    "whatsapp" to "contact"
                 )
                 aliases.forEach { (legacy, contract) ->
                     val value = out.remove(legacy)
                     if (!out.containsKey(contract) && value != null) out[contract] = value
                 }
-                // Drop legacy shared-form residue. No value is moved into a missing target field.
-                out.remove("demonstration")
-                out.keys.retainAll(setOf("salon", "prestation", "ville", "contact", "prix"))
+                // `demonstration` is not a Beauty T1 merchant question. Accept it only
+                // as a legacy/internal alias for service, and never let it override the
+                // actual service answer supplied by the five-field form.
+                val legacyDemonstration = out.remove("demonstration")
+                if (!out.containsKey("service") && legacyDemonstration != null) {
+                    out["service"] = legacyDemonstration
+                }
             }
         }
         return out
-    }
-
-    /** Puts the merchant's own answers in a guide sentence, e.g. `{prestation}`; "ton travail" is the original wording. */
-    fun fillGuideSentence(text: String, responses: Map<String, String>, templateId: String): String {
-        if ('{' !in text) return text
-        val answers = normalizeRawResponses(responses, templateId)
-        return Regex("\\{([a-z_]+)\\}").replace(text) { match ->
-            answers[match.groupValues[1]]?.trim().orEmpty().ifEmpty { "ton travail" }
-        }
     }
 
     fun validateAgainstPackage(pkg: LoadedTemplatePackage, responses: Map<String, String>): Map<String, String> {
@@ -206,13 +184,6 @@ class CaptureProgressionStateMachine(
         val take = takes[id]?.takeIf { it.validatedByMerchant } ?: return@filter false
         val (requiredUs, allowFreeze) = sceneRequirements[id] ?: return@filter false
         SceneCaptureValidator.validate(take.snapshot(), requiredUs, allowFreeze) != null
-    }
-
-    /** First scene shorter than this template needs, with the seconds it needs. */
-    fun firstTooShort(lot: List<CapturedSceneTake>): Pair<CapturedSceneTake, Int>? = lot.firstNotNullOfOrNull { take ->
-        val (requiredUs, allowFreeze) = sceneRequirements[take.sceneId] ?: return@firstNotNullOfOrNull null
-        if (allowFreeze || take.durationUs + CaptureDurationPolicy.DURATION_TOLERANCE_US >= requiredUs) null
-        else take to ((requiredUs + 999_999L) / 1_000_000L).toInt()
     }
 
     fun canOpenSceneCamera(sceneIndex: Int): Boolean {
@@ -304,17 +275,6 @@ class CaptureProgressionStateMachine(
             visitedScreenSet += (take.sceneIndex * 3) + 3
         }
     }
-
-    /** Restores a filmed take the merchant had not validated yet; it still needs an explicit accept. */
-    fun restorePendingTake(take: CapturedSceneTake) {
-        if (executionMode == AppExecutionMode.REAL_APPLICATION && take.source != CaptureSource.CAMERAX_REAL) return
-        if (take.sceneIndex !in sceneIds.indices || take.sceneId != sceneIds[take.sceneIndex]) return
-        if (!canOpenSceneCamera(take.sceneIndex)) return
-        pendingTakes[take.sceneId] = take.copy(validatedByMerchant = false)
-    }
-
-    /** Filmed takes still waiting for the merchant's decision on the scene review. */
-    fun allPendingTakes(): List<CapturedSceneTake> = sceneIds.mapNotNull { pendingTakes[it] }
 
     fun hasValidatedScene(sceneIndex: Int): Boolean {
         val id = sceneIds.getOrNull(sceneIndex) ?: return false
@@ -448,7 +408,6 @@ object RealSessionGuard {
                 rotation = take.rotation,
                 audioPresent = take.audioPresent,
                 sha256 = take.sha256.lowercase(),
-                videoId = "capture-${sessionId}-${sc.id}-${take.sha256.take(16)}",
                 recordingStatus = SceneRecordingStatus.COMPLETED,
                 validatedByMerchant = true,
                 recordedAtEpochMs = take.recordedAtEpochMs

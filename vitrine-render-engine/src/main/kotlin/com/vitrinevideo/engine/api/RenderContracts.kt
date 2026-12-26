@@ -1,6 +1,5 @@
 package com.vitrinevideo.engine.api
 
-import com.vitrinevideo.engine.interpreter.RenderRotationMetadata
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -24,8 +23,7 @@ data class RenderResult(
     val outputPath: String,
     val sha256: String,
     val musicId: Int?,
-    val musicCredit: String?,
-    val rotationMetadata: RenderRotationMetadata? = null
+    val musicCredit: String?
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("status", status)
@@ -37,7 +35,6 @@ data class RenderResult(
         put("sha256", sha256)
         if (musicId != null) put("music_id", musicId)
         if (musicCredit != null) put("music_credit", musicCredit)
-        rotationMetadata?.let { put("rotation", it.toJson()) }
     }
 
     /**
@@ -79,15 +76,12 @@ data class RenderReport(
     val peakHeapMb: Long,
     val colorMode: String = "source_native",
     val addedTintApplied: Boolean = false,
-    val decorativeBorderApplied: Boolean = false,
-    /** NORMAL, LIGHT or ESSENTIAL: chosen from the phone, never from the template. */
-    val renderProfile: String = "NORMAL"
+    val decorativeBorderApplied: Boolean = false
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("template_id", templateId)
         put("template_version", templateVersion)
         put("dimensions", JSONArray(listOf(width, height)))
-        put("profil_rendu", renderProfile)
         put("fps", fps)
         put("frames", frames)
         put("duree_s", durationSec)

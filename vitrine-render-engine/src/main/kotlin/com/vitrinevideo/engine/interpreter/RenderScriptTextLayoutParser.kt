@@ -1,7 +1,5 @@
 package com.vitrinevideo.engine.interpreter
 
-import kotlin.math.ceil
-
 /**
  * Converts the fixed lettrage of a package's own reference render script into
  * declarative text windows. Only field names, fixed labels, geometry, colours,
@@ -9,8 +7,6 @@ import kotlin.math.ceil
  * comes from the merchant's form answers at render time.
  */
 object RenderScriptTextLayoutParser {
-
-    private const val DEJAVU_ASCENT = 0.928
 
     private data class TextCall(
         val x: Int,
@@ -33,7 +29,7 @@ object RenderScriptTextLayoutParser {
         """text\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(ans\['([^']+)'\]|'([^']+)')\s*,\s*(\d+)\s*,\s*'([^']+)'\s*(?:,\s*([A-Za-z_]+))?\s*\)"""
     )
     private val sceneLine = Regex("""(?:if|elif)\s+j==(\d+)\s*:""")
-    private val phaseTest = Regex("""(?:if|elif)\s+phase==(\d+)\s*:""")
+    private val phaseZero = Regex("""if\s+phase==0\s*:""")
     private val pairPattern = Regex("""\((\d+)\s*,\s*(\d+)\)""")
 
     fun parseTextOverlay(script: String, scenes: List<SceneSpec>, width: Int, height: Int): TextOverlaySpec? {
@@ -44,9 +40,6 @@ object RenderScriptTextLayoutParser {
         groups.forEachIndexed { gi, group ->
             val range = frames[gi] ?: return@forEachIndexed
             group.calls.forEach { call ->
-                val baseline = baselineOf(call)
-                // A second line is only possible when no other answer of the group sits right below.
-                val hasNeighbourBelow = group.calls.any { it.y > call.y && it.y < call.y + call.size * 2.3 }
                 val family = if (call.face.equals("serif", ignoreCase = true)) "serif" else "sans"
                 val key = call.fieldKey ?: "__label_" + call.fixedLabel!!.replace(Regex("[^A-Za-z0-9]+"), "_").lowercase()
                 windows += TextWindowSpec(
@@ -57,18 +50,18 @@ object RenderScriptTextLayoutParser {
                     entryAnim = TextEntryAnim.FONDU,
                     exitFadeFrames = 8,
                     enterFrames = 8,
-                    customY = baseline,
+                    customY = call.y.toDouble() + call.size.toDouble() * 0.80,
                     leftXPx = call.x.toDouble(),
                     fontFamilyOverride = family,
                     inkColorHex = colors[call.colorName] ?: "#FFFFFF",
                     skipAutoWhatsappPrefix = call.fieldKey == "whatsapp" || call.fixedLabel?.contains("WhatsApp") == true,
-                    maxLines = if (hasNeighbourBelow) 1 else 2,
+                    maxLines = 2,
                     overrideStyle = TextStyleSpec(
                         fontSizePx = call.size.toDouble(),
                         maxWidthPx = 624.0,
                         lineSpacingPx = call.size * 1.15,
-                        twoLineBaseY = baseline,
-                        singleLineBaseY = baseline,
+                        twoLineBaseY = call.y + call.size * 0.80,
+                        singleLineBaseY = call.y + call.size * 0.80,
                         emRefPx = call.size.toDouble()
                     )
                 )
@@ -91,8 +84,7 @@ object RenderScriptTextLayoutParser {
                 shadowDyPx = 0.0,
                 shadowBlurPx = 0.0,
                 strokeColorRgba = "rgba(38,27,17,130)",
-                strokeWidthPx = 1.0,
-                solidOutline = true
+                strokeWidthPx = 1.0
             ),
             wave = null,
             fieldBindings = emptyMap(),
@@ -128,9 +120,6 @@ object RenderScriptTextLayoutParser {
         return result
     }
 
-    /** The script places the top of the DejaVu ascender on y (anchor `la`). */
-    private fun baselineOf(call: TextCall): Double = call.y + ceil(call.size * DEJAVU_ASCENT)
-
     /** Window pairs are read in source order from `a,b=(...)` in the reference script. */
     private fun parseWindows(script: String, groups: List<TextGroup>): Map<Int, Pair<Int, Int>> {
         val line = script.lineSequence().firstOrNull {
@@ -148,9 +137,8 @@ object RenderScriptTextLayoutParser {
         var phase = 0
         for (line in script.lineSequence()) {
             sceneLine.find(line)?.let { sceneIndex = it.groupValues[1].toInt() }
-            val stated = phaseTest.find(line)
-            if (stated != null) phase = stated.groupValues[1].toInt()
-            else if (line.trimStart().startsWith("else:text(")) phase += 1
+            if (phaseZero.containsMatchIn(line)) phase = 0
+            else if (line.trimStart().startsWith("else:text(")) phase = 1
             val calls = textCall.findAll(line).map { m ->
                 TextCall(
                     x = m.groupValues[1].toInt(),

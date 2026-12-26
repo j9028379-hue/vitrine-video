@@ -8,11 +8,6 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-class SessionCheckpointRestoreException(cause: Throwable) :
-    IllegalStateException("The saved creation checkpoint could not be read; it was retained", cause)
-
-private val SESSION_ID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-
 enum class CreationSessionStatus {
     DRAFT,
     RECORDING,
@@ -21,9 +16,6 @@ enum class CreationSessionStatus {
     FAILED_PRESERVED,
     COMPLETED_CLEANED
 }
-
-/** Native surface that covered the web page when the state was last saved. */
-enum class NativeSurface { NONE, CAMERA, REVIEW, RENDERING }
 
 data class VerifiedSessionRenderInputs(
     val creationId: String,
@@ -38,13 +30,11 @@ data class VerifiedSessionRenderInputs(
  *
  * Guarantees:
  * 1. Every new video creation gets an isolated UUID `creation_id` and private temp folder `sessions_tmp/<creation_id>/captures/`.
- * 2. A verified render closes the `creation_id` only. Answers and scenes stay after a save or a share,
- *    until the merchant starts over (`startNewBlankSession`).
- * 3. This class never deletes a final MP4, private or published.
+ * 2. Confirmed Media3 render + verified final MP4 + permanent save closes the session, deletes all 4 temporary
+ *    scene videos (S1..S4), clears temporary responses/checkpoint, resets S1..S4 state, and prepares a fresh blank session.
+ * 3. Permanent published MP4s (`vitrine_exports/<creation_id>/Film.mp4` and `Movies/VitrineVideo/<file>.mp4`) are NEVER deleted.
  * 4. Failed renders preserve the current `creation_id`, S1..S4 clips, and merchant responses for immediate or post-restart retry.
  * 5. Closed session IDs and consumed capture SHA-256 hashes are tracked so old captures can never leak into a new creation.
- * 6. One creation at a time, in a linear flow. Nothing is stored per template.
- * 7. Every screen is recorded, so the application reopens on the same screen after a full process death.
  */
 class SessionLifecycleManager(
     private val filesDir: File,
@@ -63,18 +53,6 @@ class SessionLifecycleManager(
         private set
     var status: CreationSessionStatus = CreationSessionStatus.DRAFT
         private set
-    var lastUiScreenId: String = "s-intro"
-        private set
-    var lastSceneIndex: Int = 0
-        private set
-    var hasRestorableUiState: Boolean = false
-        private set
-    var lastNativeSurface: NativeSurface = NativeSurface.NONE
-        private set
-    private var uiRestorePending: Boolean = false
-
-    /** Folder that owns the takes. It survives the `creation_id` rotation done after a completed render. */
-    private var storageId: String = creationId
 
     val responses: MutableMap<String, String> = linkedMapOf()
     val progression: CaptureProgressionStateMachine =
@@ -96,9 +74,10 @@ class SessionLifecycleManager(
         legacyCheckpointFile.delete()
 
         val restored = tryRestoreUnfinishedCheckpoint()
-        uiRestorePending = restored && hasRestorableUiState
-        if (!restored) resetInMemory(templateId)
-        sweepOrphanedTempSessions()
+        sweepOrphanedTempSessions(keepSessionId = if (restored) creationId else null)
+        if (!restored) {
+            startNewBlankSession(templateId)
+        }
         return restored
     }
 
@@ -106,61 +85,17 @@ class SessionLifecycleManager(
 
     fun getConsumedCaptureHashes(): Set<String> = consumedCaptureHashes.toSet()
 
-    /** Persist the visible mockup screen without changing answers, captures, or session identity. */
-    fun recordUiScreen(screenId: String) {
-        if (uiRestorePending) return
-        if (screenId !in RESTORABLE_UI_SCREENS) return
-        lastUiScreenId = screenId
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
     /**
-     * Records the native surface covering the page. The camera reopens ready to film (never recording),
-     * the review reopens on the saved take, and an interrupted render starts again.
+     * Starts a blank session when the merchant explicitly selects a different template.
+     * Beauty format cards always start fresh, even when the same specialty/format was used
+     * before; a previous beauty session must never repopulate the new form or capture flow.
      */
-    fun recordNativeSurface(surface: NativeSurface) {
-        if (uiRestorePending || surface == lastNativeSurface) return
-        lastNativeSurface = surface
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
-    fun recordUiScene(sceneIndex: Int) {
-        if (uiRestorePending) return
-        lastSceneIndex = sceneIndex.coerceIn(0, 3)
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
-    fun markUiRestoreComplete() {
-        uiRestorePending = false
-    }
-
-    /** True from the verified render until its export is confirmed or the merchant starts over. */
-    val hasFinishedVideo: Boolean get() = storageId in closedSessionIds
-
-    /**
-     * There is one journey at a time. Scenes are never carried to, or replaced by, another template: while the
-     * journey holds any take this returns false and changes nothing. Before the first scene, only the answers
-     * already written stay in the form.
-     */
-    fun selectTemplate(newTemplateId: String): Boolean {
+    fun selectTemplate(newTemplateId: String) {
         require(TemplateCatalogue.isSupported(newTemplateId)) { "Gabarit non pris en charge: $newTemplateId" }
-        if (hasTakes()) return false
-        if (templateId == newTemplateId) return true
-        val keptResponses = responses.toMap()
-        val emptyFolder = storageId
-        resetInMemory(newTemplateId)
-        responses.putAll(keptResponses)
-        lastUiScreenId = "s-montre"
-        hasRestorableUiState = true
-        if (persistActiveCheckpoint()) File(sessionsRootDir, emptyFolder).deleteRecursively()
-        return true
+        if (templateId != newTemplateId || newTemplateId in TemplateCatalogue.BEAUTY_IDS) {
+            startNewBlankSession(newTemplateId)
+        }
     }
-
-    private fun hasTakes(): Boolean =
-        progression.allValidatedTakes().isNotEmpty() || progression.allPendingTakes().isNotEmpty()
 
     /**
      * Installs engine-derived capture requirements before the merchant can accept a scene.
@@ -168,7 +103,8 @@ class SessionLifecycleManager(
      * "4 scenes ready" button can never appear on an unrenderable session.
      */
     fun configureForPackage(pkg: LoadedTemplatePackage) {
-        if (!pkg.acceptsSessionTemplateId(templateId)) return
+        if (pkg.templateId != templateId &&
+            !com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, templateId)) return
         progression.configureRequirements(pkg)
         val invalid = progression.invalidReadySceneIndexes()
         if (invalid.isNotEmpty()) {
@@ -179,14 +115,12 @@ class SessionLifecycleManager(
     }
 
     fun currentSessionCaptureDir(): File =
-        File(File(sessionsRootDir, storageId), "captures").apply { mkdirs() }
+        File(File(sessionsRootDir, creationId), "captures").apply { mkdirs() }
 
     fun allocateSceneCaptureFile(sceneId: String): File =
         File(currentSessionCaptureDir(), "${sceneId}_${System.currentTimeMillis()}.mp4")
 
     fun updateResponses(newResponses: Map<String, String>) {
-        // A page without its form reads only blanks: that never erases what the merchant wrote.
-        if (newResponses.values.all { it.isBlank() } && responses.values.any { it.isNotBlank() }) return
         responses.clear()
         responses.putAll(newResponses)
         if (status == CreationSessionStatus.COMPLETED_CLEANED) {
@@ -208,7 +142,6 @@ class SessionLifecycleManager(
         }
         progression.onRecordingCompleted(take)
         status = CreationSessionStatus.RECORDING
-        persistActiveCheckpoint()
     }
 
     fun acceptScene(sceneIndex: Int): CapturedSceneTake {
@@ -231,7 +164,7 @@ class SessionLifecycleManager(
         progression.retakeScene(sceneIndex)
         if (!existingPath.isNullOrBlank()) {
             val file = File(existingPath)
-            val sessionDirCanonical = runCatching { File(sessionsRootDir, storageId).canonicalPath }.getOrNull()
+            val sessionDirCanonical = runCatching { File(sessionsRootDir, creationId).canonicalPath }.getOrNull()
             val fileCanonical = runCatching { file.canonicalPath }.getOrNull()
             if (sessionDirCanonical != null && fileCanonical != null && fileCanonical.startsWith(sessionDirCanonical)) {
                 val stillReferenced = progression.allValidatedTakes().any { it.filePath == existingPath }
@@ -242,29 +175,6 @@ class SessionLifecycleManager(
         }
         status = CreationSessionStatus.RECORDING
         persistActiveCheckpoint()
-    }
-
-    /**
-     * TEST_ONLY: puts the kept test lot in this creation as its four accepted scenes. The files are copied, so
-     * every other rule of a real creation still applies. Returns false when this template refuses a scene.
-     */
-    fun installTestLot(lot: List<CapturedSceneTake>): Boolean {
-        if (lot.size != 4 || progression.firstTooShort(lot) != null) return false
-        val folder = currentSessionCaptureDir()
-        val copies = lot.map { take ->
-            val file = File(folder, "${take.sceneId}_lot_${UUID.randomUUID()}.mp4")
-            File(take.filePath).copyTo(file)
-            take.copy(filePath = file.path, validatedByMerchant = true)
-        }
-        consumedCaptureHashes -= lot.map { it.sha256.lowercase() }.toSet()
-        trimAndSaveClosedRegistry()
-        progression.clearAll()
-        copies.forEach(progression::restoreValidatedTake)
-        folder.listFiles().orEmpty().filter { file -> copies.none { it.filePath == file.path } }.forEach { it.delete() }
-        val ready = progression.isAllScenesValidated()
-        status = if (ready) CreationSessionStatus.READY_FOR_RENDER else CreationSessionStatus.RECORDING
-        persistActiveCheckpoint()
-        return ready
     }
 
     fun buildVerifiedRenderInputs(pkg: LoadedTemplatePackage): VerifiedSessionRenderInputs {
@@ -323,9 +233,9 @@ class SessionLifecycleManager(
      * Called ONLY after Media3 succeeds, PostRenderVerifier validates the final MP4,
      * and permanent export/publication succeeds.
      *
-     * Closes `creationId` so it can never be rendered twice, then keeps the answers and the four scenes in the
-     * creation under a new `creation_id`. The active checkpoint is replaced before the registry is
-     * written: an interruption between both writes can never lose the merchant's work.
+     * Closes `creationId`, deletes ONLY temporary S1..S4 clips & active checkpoint,
+     * records consumed IDs/hashes, resets S1..S4 & answers, and prepares a fresh blank session.
+     * NEVER touches `finalMp4File` or public MediaStore copies.
      */
     fun onRenderSucceededAndVerified(finalMp4File: File, publishedLocation: String): String {
         require(finalMp4File.exists() && finalMp4File.isFile && finalMp4File.length() > 0L) {
@@ -336,241 +246,185 @@ class SessionLifecycleManager(
         }
 
         val completedId = creationId
-        creationId = UUID.randomUUID().toString()
-        status = CreationSessionStatus.READY_FOR_RENDER
-        lastUiScreenId = "s-result"
-        lastSceneIndex = 0
-        lastNativeSurface = NativeSurface.NONE
-        hasRestorableUiState = true
-        uiRestorePending = false
-        persistActiveCheckpoint()
-
         closedSessionIds += completedId
+        for (take in progression.allValidatedTakes()) {
+            if (take.sha256.isNotBlank()) {
+                consumedCaptureHashes += take.sha256.lowercase()
+            }
+        }
         trimAndSaveClosedRegistry()
+
+        // Delete ONLY temporary scene captures and work state for completedId
+        File(sessionsRootDir, completedId).deleteRecursively()
+        File(legacyCapturesRootDir, completedId).deleteRecursively()
+        activeCheckpointFile.delete()
+        legacyCheckpointFile.delete()
+
+        // Reset state cleanly and prepare a brand-new blank session
+        progression.clearAll()
+        responses.clear()
+        creationId = UUID.randomUUID().toString()
+        status = CreationSessionStatus.DRAFT
         return completedId
     }
 
     /**
-     * Explicit start over from the final preview: erases everything: answers, takes and saved state. The
-     * erased takes can never enter a later creation.
+     * Explicitly abandons the current draft (e.g., user cancels or starts over) and starts a blank session.
      */
     fun startNewBlankSession(newTemplateId: String = templateId) {
-        if (storageId in closedSessionIds) {
-            for (take in progression.allValidatedTakes()) {
-                if (take.sha256.isNotBlank()) consumedCaptureHashes += take.sha256.lowercase()
-            }
-            trimAndSaveClosedRegistry()
-        }
-        val erasedFolder = storageId
+        val previousId = creationId
+        File(sessionsRootDir, previousId).deleteRecursively()
+        File(legacyCapturesRootDir, previousId).deleteRecursively()
         activeCheckpointFile.delete()
         legacyCheckpointFile.delete()
-        File(sessionsRootDir, erasedFolder).deleteRecursively()
-        File(legacyCapturesRootDir, erasedFolder).deleteRecursively()
-        resetInMemory(newTemplateId)
-    }
 
-    /**
-     * "Quitter" on a scene review, confirmed by the merchant: every take of this journey is deleted, whatever the
-     * scene. The answers already written stay in the form and the template list of the sector is the next screen.
-     * "Recommencer gratuitement" on the final preview also erases the answers: [keepResponses] is then false.
-     */
-    fun quitTemplate(keepResponses: Boolean = true) {
-        val keptResponses = if (keepResponses) responses.toMap() else emptyMap()
-        val currentTemplate = templateId
-        startNewBlankSession(currentTemplate)
-        responses.putAll(keptResponses)
-        lastUiScreenId = when {
-            currentTemplate.startsWith("RESTAURATION") -> "s-formats-resto"
-            currentTemplate.startsWith("BEAUTE") -> "s-formats-beaute"
-            else -> "s-formats-commerce"
-        }
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
-    private fun resetInMemory(newTemplateId: String) {
         progression.clearAll()
         progression.clearRequirements()
         responses.clear()
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
-        storageId = creationId
         status = CreationSessionStatus.DRAFT
-        lastUiScreenId = "s-intro"
-        lastSceneIndex = 0
-        lastNativeSurface = NativeSurface.NONE
-        hasRestorableUiState = false
-        uiRestorePending = false
     }
 
-    private fun hasWork(): Boolean = responses.values.any { it.isNotBlank() } ||
-        hasTakes()
-
-    /** Returns false when the disk refused the write; the previous state file is then still intact. */
-    fun persistActiveCheckpoint(): Boolean {
+    fun persistActiveCheckpoint() {
         if (status == CreationSessionStatus.COMPLETED_CLEANED) {
             activeCheckpointFile.delete()
-            return true
+            return
         }
-        return runCatching {
+        runCatching {
             checkpointsDir.mkdirs()
-            writeCheckpoint(activeCheckpointFile)
-        }.isSuccess
-    }
-
-    /** Atomic replacement: a process death while saving keeps the previous readable state. */
-    private fun writeCheckpoint(target: File) {
-        val mappedState = when (status) {
-            CreationSessionStatus.DRAFT -> CaptureSessionState.RECORDING
-            CreationSessionStatus.RECORDING -> CaptureSessionState.RECORDING
-            CreationSessionStatus.READY_FOR_RENDER,
-            CreationSessionStatus.RENDERING -> CaptureSessionState.READY_FOR_RENDER
-            CreationSessionStatus.FAILED_PRESERVED -> CaptureSessionState.FAILED
-            CreationSessionStatus.COMPLETED_CLEANED -> CaptureSessionState.RENDERED
-        }
-        val root = JSONObject().apply {
-            put("creation_id", creationId)
-            put("template_id", templateId)
-            put("storage_id", storageId)
-            put("status", status.name)
-            put("screen_id", lastUiScreenId)
-            put("scene_index", lastSceneIndex)
-            put("native_surface", lastNativeSurface.name)
-            put("session_state", mappedState.name)
-            put("responses", JSONObject().apply {
-                for ((k, v) in responses) put(k, v)
-            })
-            put("captures", takesJson(progression.allValidatedTakes()))
-            put("pending_captures", takesJson(progression.allPendingTakes()))
-        }
-        val temp = File(target.parentFile, "${target.name}.tmp")
-        temp.writeText(root.toString(2))
-        if (!temp.renameTo(target)) {
-            temp.copyTo(target, overwrite = true)
-            temp.delete()
-        }
-    }
-
-    private fun takesJson(takes: List<CapturedSceneTake>): JSONArray = JSONArray().apply {
-        for (t in takes) {
-            put(JSONObject().apply {
-                put("scene_index", t.sceneIndex)
-                put("scene_id", t.sceneId)
-                put("file_path", t.filePath)
-                put("duration_us", t.durationUs)
-                put("width", t.width)
-                put("height", t.height)
-                put("rotation", t.rotation)
-                put("audio_present", t.audioPresent)
-                put("sha256", t.sha256)
-                put("video_id", "capture-${creationId}-${t.sceneId}-${t.sha256.take(16)}")
-                put("source", t.source.name)
-                put("validated_by_merchant", t.validatedByMerchant)
-                put("recorded_at_epoch_ms", t.recordedAtEpochMs)
-            })
+            val mappedState = when (status) {
+                CreationSessionStatus.DRAFT -> CaptureSessionState.RECORDING
+                CreationSessionStatus.RECORDING -> CaptureSessionState.RECORDING
+                CreationSessionStatus.READY_FOR_RENDER,
+                CreationSessionStatus.RENDERING -> CaptureSessionState.READY_FOR_RENDER
+                CreationSessionStatus.FAILED_PRESERVED -> CaptureSessionState.FAILED
+                CreationSessionStatus.COMPLETED_CLEANED -> CaptureSessionState.RENDERED
+            }
+            val root = JSONObject().apply {
+                put("creation_id", creationId)
+                put("template_id", templateId)
+                put("status", status.name)
+                put("session_state", mappedState.name)
+                put("responses", JSONObject().apply {
+                    for ((k, v) in responses) put(k, v)
+                })
+                put("captures", JSONArray().apply {
+                    for (t in progression.allValidatedTakes()) {
+                        put(JSONObject().apply {
+                            put("scene_index", t.sceneIndex)
+                            put("scene_id", t.sceneId)
+                            put("file_path", t.filePath)
+                            put("duration_us", t.durationUs)
+                            put("width", t.width)
+                            put("height", t.height)
+                            put("rotation", t.rotation)
+                            put("audio_present", t.audioPresent)
+                            put("sha256", t.sha256)
+                            put("source", t.source.name)
+                            put("validated_by_merchant", t.validatedByMerchant)
+                            put("recorded_at_epoch_ms", t.recordedAtEpochMs)
+                        })
+                    }
+                })
+            }
+            activeCheckpointFile.writeText(root.toString(2))
         }
     }
 
     private fun tryRestoreUnfinishedCheckpoint(): Boolean {
         if (!activeCheckpointFile.exists()) return false
-        return try {
-            val restored = loadCheckpoint(activeCheckpointFile)
-            if (!restored) activeCheckpointFile.delete()
-            restored
-        } catch (failure: Throwable) {
-            // Never erase a checkpoint simply because its contents could not be restored.
-            throw SessionCheckpointRestoreException(failure)
+        return runCatching {
+            val obj = JSONObject(activeCheckpointFile.readText())
+            val savedId = obj.optString("creation_id", "").trim()
+            val savedStatus = obj.optString("status", "")
+            val legacyState = obj.optString("session_state", "")
+
+            if (savedId.isBlank() ||
+                savedId in closedSessionIds ||
+                savedStatus == CreationSessionStatus.COMPLETED_CLEANED.name ||
+                legacyState == CaptureSessionState.RENDERED.name
+            ) {
+                activeCheckpointFile.delete()
+                return false
+            }
+
+            creationId = savedId
+            templateId = obj.optString("template_id", "COMMERCE-T3")
+            status = runCatching { CreationSessionStatus.valueOf(savedStatus) }
+                .getOrDefault(CreationSessionStatus.DRAFT)
+
+            responses.clear()
+            val respObj = obj.optJSONObject("responses")
+            if (respObj != null) {
+                val keys = respObj.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    responses[k] = respObj.optString(k, "")
+                }
+            }
+
+            progression.clearAll()
+            val expectedSessionDir = runCatching { currentSessionCaptureDir().canonicalPath }.getOrNull()
+            val caps = obj.optJSONArray("captures")
+            if (caps != null) {
+                for (i in 0 until caps.length()) {
+                    val c = caps.getJSONObject(i)
+                    val path = c.optString("file_path", "")
+                    val f = File(path)
+                    val pathCanonical = runCatching { f.canonicalPath }.getOrNull()
+                    val ownedBySession = expectedSessionDir != null && pathCanonical != null &&
+                        pathCanonical.startsWith(expectedSessionDir)
+                    val sourceName = c.optString("source", CaptureSource.CAMERAX_REAL.name)
+                    val source = runCatching { CaptureSource.valueOf(sourceName) }.getOrNull()
+                    if (ownedBySession &&
+                        source == CaptureSource.CAMERAX_REAL &&
+                        f.exists() &&
+                        f.length() > 0L
+                    ) {
+                        val take = CapturedSceneTake(
+                            sceneIndex = c.getInt("scene_index"),
+                            sceneId = c.getString("scene_id"),
+                            filePath = path,
+                            durationUs = c.optLong("duration_us", 0L),
+                            width = c.optInt("width", 0),
+                            height = c.optInt("height", 0),
+                            rotation = c.optInt("rotation", 0),
+                            audioPresent = c.optBoolean("audio_present", false),
+                            sha256 = c.optString("sha256", ""),
+                            source = source,
+                            validatedByMerchant = c.optBoolean("validated_by_merchant", false),
+                            recordedAtEpochMs = c.optLong("recorded_at_epoch_ms", 0L)
+                        )
+                        if (take.sha256.lowercase() !in consumedCaptureHashes) {
+                            progression.restoreValidatedTake(take)
+                        }
+                    }
+                }
+            }
+
+            responses.isNotEmpty() || progression.allValidatedTakes().isNotEmpty()
+        }.getOrElse {
+            activeCheckpointFile.delete()
+            false
         }
     }
 
-    /** Loads the saved creation. Returns false when it belongs to a closed creation or holds nothing to resume. */
-    private fun loadCheckpoint(source: File): Boolean {
-        val obj = JSONObject(source.readText())
-        val savedId = obj.optString("creation_id", "").trim()
-        val savedStorageId = obj.optString("storage_id", "").trim().ifEmpty { savedId }
-        val savedStatus = obj.optString("status", "")
-        val legacyState = obj.optString("session_state", "")
-        require(savedId.matches(SESSION_ID_PATTERN)) { "Saved creation_id is missing or invalid" }
-        require(savedStorageId.matches(SESSION_ID_PATTERN)) { "Saved storage_id is invalid" }
-
-        if (
-            savedId in closedSessionIds ||
-            savedStatus == CreationSessionStatus.COMPLETED_CLEANED.name ||
-            legacyState == CaptureSessionState.RENDERED.name
-        ) {
-            return false
-        }
-
-        val savedScreenId = obj.optString("screen_id", "")
-        require(savedScreenId.isBlank() || savedScreenId in RESTORABLE_UI_SCREENS) { "Saved screen_id is invalid" }
-
-        creationId = savedId
-        storageId = savedStorageId
-        templateId = obj.optString("template_id", "COMMERCE-T3")
-        lastUiScreenId = savedScreenId.takeIf(String::isNotBlank) ?: "s-intro"
-        lastSceneIndex = obj.optInt("scene_index", 0).coerceIn(0, 3)
-        lastNativeSurface = runCatching { NativeSurface.valueOf(obj.optString("native_surface", "")) }
-            .getOrDefault(NativeSurface.NONE)
-        hasRestorableUiState = obj.has("screen_id")
-        status = runCatching { CreationSessionStatus.valueOf(savedStatus) }
-            .getOrDefault(CreationSessionStatus.DRAFT)
-
-        responses.clear()
-        val respObj = obj.optJSONObject("responses")
-        if (respObj != null) {
-            val keys = respObj.keys()
-            while (keys.hasNext()) {
-                val k = keys.next()
-                responses[k] = respObj.optString(k, "")
+    private fun sweepOrphanedTempSessions(keepSessionId: String?) {
+        if (sessionsRootDir.exists()) {
+            sessionsRootDir.listFiles()?.forEach { dir ->
+                if (dir.isDirectory && dir.name != keepSessionId) {
+                    dir.deleteRecursively()
+                }
             }
         }
-
-        progression.clearAll()
-        readTakes(obj.optJSONArray("captures")).forEach(progression::restoreValidatedTake)
-        readTakes(obj.optJSONArray("pending_captures")).forEach(progression::restorePendingTake)
-
-        val hasProgress = hasWork()
-        require(!hasProgress || savedScreenId.isNotBlank()) { "Saved creation has work but no restorable screen id" }
-        return hasProgress || hasRestorableUiState
-    }
-
-    private fun readTakes(caps: JSONArray?): List<CapturedSceneTake> {
-        if (caps == null) return emptyList()
-        val expectedSessionDir = runCatching { currentSessionCaptureDir().canonicalPath }.getOrNull() ?: return emptyList()
-        val takes = mutableListOf<CapturedSceneTake>()
-        for (i in 0 until caps.length()) {
-            val c = caps.getJSONObject(i)
-            val path = c.optString("file_path", "")
-            val f = File(path)
-            val pathCanonical = runCatching { f.canonicalPath }.getOrNull()
-            val source = runCatching {
-                CaptureSource.valueOf(c.optString("source", CaptureSource.CAMERAX_REAL.name))
-            }.getOrNull()
-            if (pathCanonical == null || !pathCanonical.startsWith(expectedSessionDir) ||
-                source != CaptureSource.CAMERAX_REAL || !f.exists() || f.length() <= 0L) continue
-            val take = CapturedSceneTake(
-                sceneIndex = c.getInt("scene_index"),
-                sceneId = c.getString("scene_id"),
-                filePath = path,
-                durationUs = c.optLong("duration_us", 0L),
-                width = c.optInt("width", 0),
-                height = c.optInt("height", 0),
-                rotation = c.optInt("rotation", 0),
-                audioPresent = c.optBoolean("audio_present", false),
-                sha256 = c.optString("sha256", ""),
-                source = source,
-                validatedByMerchant = c.optBoolean("validated_by_merchant", false),
-                recordedAtEpochMs = c.optLong("recorded_at_epoch_ms", 0L)
-            )
-            if (take.sha256.lowercase() !in consumedCaptureHashes) takes += take
-        }
-        return takes
-    }
-
-    /** Deletes the scene folders that the single saved creation does not own. */
-    private fun sweepOrphanedTempSessions() {
-        for (root in listOf(sessionsRootDir, legacyCapturesRootDir)) {
-            root.listFiles().orEmpty().filter { it.isDirectory && it.name != storageId }.forEach { it.deleteRecursively() }
+        // Clean legacy flat captures folder from pre-D47 builds
+        if (legacyCapturesRootDir.exists()) {
+            legacyCapturesRootDir.listFiles()?.forEach { dir ->
+                if (dir.isDirectory && dir.name != keepSessionId) {
+                    dir.deleteRecursively()
+                }
+            }
         }
     }
 
@@ -614,17 +468,5 @@ class SessionLifecycleManager(
             }
             closedSessionsFile.writeText(obj.toString(2))
         }
-    }
-
-    companion object {
-        /** Every screen the merchant can leave: the application reopens on it with its data. */
-        val RESTORABLE_UI_SCREENS: Set<String> = setOf(
-            "s-splash", "s-lang", "s-intro", "s-sector", "s-specialty",
-            "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
-            "s-presentation-beaute", "s-formats-beaute", "s-montre",
-            "s-questions", "s-guide-intro", "s-film-intro", "s-capture", "s-review", "s-loading",
-            "s-result", "s-result-express", "s-result-pro", "s-abonnement", "s-pays", "s-abo-choix", "s-payer",
-            "s-active-express", "s-active-pro", "s-renouvellement", "s-echec", "s-no-network"
-        )
     }
 }

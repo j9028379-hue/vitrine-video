@@ -68,44 +68,6 @@ data class VisualEffectSpec(
     val stage: EffectStage = EffectStage.COMPOSITE
 )
 
-/**
- * One declared optical accent placed on a hard cut (`source_effect_events`), complete: push, travel,
- * directional blur, softness, colour split, highlight bloom, warm flash and light sweep. The ZOOM,
- * VEIL and BLURRED_OVERLAY entries a contract derives from the same event are not drawn a second time.
- */
-data class CutImpactSpec(
-    val id: String,
-    val startFrame: Int,
-    val cutFrame: Int,
-    val endFrameExcluded: Int,
-    val direction: Int = 0,
-    val zoomExtra: Double = 0.0,
-    val translationPx: Double = 0.0,
-    val directionalBlurPx: Double = 0.0,
-    val chromaticShiftPx: Double = 0.0,
-    val bloomAlpha: Double = 0.0,
-    val sweepAlpha: Double = 0.0,
-    val sweepOrientation: String = "",
-    val softnessPx: Double = 0.0,
-    val flashAlpha: Double = 0.0,
-    /** Declared flash colour; empty keeps the original engine amber (255, 174, 58). */
-    val flashColorHex: String = ""
-) {
-    /** `impact_transition_state`: never 0 on the first or last frame of the window, 1 around the cut. */
-    fun intensityAt(frame: Int): Double = when {
-        frame < startFrame || frame >= endFrameExcluded -> 0.0
-        frame < cutFrame -> (frame - startFrame + 1).toDouble() / (cutFrame - startFrame).coerceAtLeast(1)
-        else -> 1.0 - (frame - cutFrame).toDouble() / (endFrameExcluded - cutFrame).coerceAtLeast(1)
-    }.coerceIn(0.0, 1.0)
-
-    /** Position in the window, used by the light sweep. */
-    fun windowProgressAt(frame: Int): Double =
-        ((frame - startFrame).toDouble() / (endFrameExcluded - startFrame - 1).coerceAtLeast(1)).coerceIn(0.0, 1.0)
-
-    /** The outgoing plan leaves in the declared direction, the incoming one arrives from the other side. */
-    fun phaseSignAt(frame: Int): Int = if (frame < cutFrame) 1 else -1
-}
-
 data class GridLayoutSpec(
     val dividerPx: Int,
     val backgroundColorHex: String = "#111111",
@@ -132,27 +94,8 @@ data class MotionSpec(
     val endPanY: Double = 0.0,
     val startAngleDeg: Double = 0.0,
     val endAngleDeg: Double = 0.0,
-    val easing: String = "smoothstep",
-    /** When > 0, pans are fractions of this share of the free crop margin instead of pixels. */
-    val panOfMargin: Double = 0.0,
-    /** Fraction of the shot after which the camera is locked. */
-    val holdAfter: Double = 1.0
+    val easing: String = "easeInOutQuad"
 )
-
-/** Shared, explicit easing registry. Unknown values fail closed instead of becoming smoothstep. */
-object MotionEasing {
-    fun apply(name: String, raw: Double): Double {
-        val t = raw.coerceIn(0.0, 1.0)
-        return when (name) {
-            "linear" -> t
-            "smoothstep" -> t * t * (3.0 - 2.0 * t)
-            "easeInOutSine" -> -(kotlin.math.cos(Math.PI * t) - 1.0) / 2.0
-            "easeInOutQuad" -> if (t < 0.5) 2.0 * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 2.0) / 2.0
-            "easeInOutCubic" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 3.0) / 2.0
-            else -> throw IllegalArgumentException("Easing de mouvement non pris en charge: $name")
-        }
-    }
-}
 
 data class CutSegmentSpec(
     val shotId: String,
@@ -244,10 +187,7 @@ data class TransitionSpec(
     /** Optional source-declared color inputs for parameterized transition geometry. */
     val primaryColorHex: String = "",
     val secondaryColorHex: String = "",
-    val accentColorHex: String = "",
-    /** Exact declared length and start offset in frames when the seconds do not fall on whole frames. */
-    val exactDurationFrames: Double = 0.0,
-    val exactLeadFrames: Double = 0.0
+    val accentColorHex: String = ""
 )
 
 data class TextStyleSpec(
@@ -266,9 +206,7 @@ data class TextReliefSpec(
     val shadowDyPx: Double,
     val shadowBlurPx: Double,
     val strokeColorRgba: String,
-    val strokeWidthPx: Double,
-    /** The declared width is the part visible around the letter, and an unblurred shadow is a solid copy. */
-    val solidOutline: Boolean = false
+    val strokeWidthPx: Double
 )
 
 data class WaveKeyframe(
@@ -356,16 +294,7 @@ data class TextWindowSpec(
     /** Merchant-facing prefix for a price when the source policy calls for one and it is absent. */
     val pricePrefixWhenAbsent: String? = null,
     /** Field joiner declared by a layout window (e.g. city · price); defaults to a new line. */
-    val joinSeparator: String = "\n",
-    /** Fixed editorial copy keyed by the selected package music variant (A/B/C/D). */
-    val editorialVariants: Map<String, String> = emptyMap(),
-    /** Optional per-variant source beats; they never alter capture durations. */
-    val variantStartFrames: Map<String, Int> = emptyMap(),
-    val variantEndFrames: Map<String, Int> = emptyMap(),
-    /** Applies the montage's own letter case to a plain answer placed by a prepared text map. */
-    val applyCaseMode: Boolean = false,
-    /** Darkening drawn under this block while it is on screen. */
-    val scrimId: String = ""
+    val joinSeparator: String = "\n"
 )
 
 data class ColorGradingSpec(
@@ -454,9 +383,7 @@ data class TextOverlaySpec(
     /** Source-defined named group motions; empty for legacy partitions. */
     val motionGroups: List<TextMotionGroupSpec> = emptyList(),
     /** Generic plan-authored vector decorations; empty preserves all existing templates. */
-    val decorations: List<TextDecorationSpec> = emptyList(),
-    /** Darkening under the text blocks, linked by [TextWindowSpec.scrimId]. */
-    val scrims: List<TextScrimSpec> = emptyList()
+    val decorations: List<TextDecorationSpec> = emptyList()
 )
 
 data class AudioMixConfig(
@@ -555,18 +482,10 @@ data class RenderPlan(
     val cutMode: String = "",
     /** Declared non-transition visual effects, converted verbatim from the package contract. */
     val visualEffects: List<VisualEffectSpec> = emptyList(),
-    /** Declared optical accents carried by hard cuts. */
-    val cutImpacts: List<CutImpactSpec> = emptyList(),
-    /** Picture treatment of the montage itself; it follows the montage when it is borrowed. */
-    val look: MontageLook = MontageLook.NONE,
-    /** First frame of a declared still ending; the previous picture is held from there. */
-    val stableTailStartFrame: Int? = null,
     /** Whether source capture audio may be retained; false still permits a silent AAC export track. */
     val includeCaptureAudio: Boolean = true,
     /** Exact source plan JSON for audit/replay when adapting a historical template identity. */
-    val sourcePlanJson: String = "",
-    /** Runtime assignment metadata; null before rotation preparation. */
-    val rotationMetadata: RenderRotationMetadata? = null
+    val sourcePlanJson: String = ""
 ) {
     val durationSec: Double get() = totalFrames.toDouble() / fps.toDouble()
 }

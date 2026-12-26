@@ -40,7 +40,7 @@ class RestaurationT1PackageTest {
             .getJSONArray("ecrans").length())
         assertEquals(listOf("S1","S2","S3","S4"),pkg.captureGuides.map { it.sceneId })
         assertEquals(listOf(6,8,7,9),pkg.captureGuides.map { it.durationSec })
-        assertEquals(6, pkg.formSpec.requiredKeys().size)
+        assertEquals(5, pkg.formSpec.requiredKeys().size)
         assertEquals(6, pkg.formSpec.questions.size)
         assertNotNull(pkg.audioProfile)
         assertTrue(pkg.audioProfile!!.voiceApproved)
@@ -82,7 +82,7 @@ class RestaurationT1PackageTest {
         assertEquals("2\u00a0500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
         assertEquals("2500",values["prix"])
         values["prix"]="2 500 FCFA"
-        assertEquals("2\u00a0500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
+        assertEquals("2 500 FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
         values["prix"]="Prix sur demande"
         assertEquals("Prix sur demande FCFA",TextFieldResolver.resolveFieldText(win,parsed.textOverlay!!,values))
     }

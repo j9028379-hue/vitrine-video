@@ -8,37 +8,15 @@ plugins {
 val lot17AssetsDir = layout.buildDirectory.dir("generated/lot17-assets").get().asFile
 val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
     from(layout.projectDirectory.dir("src/main/assets")) {
+        // Old mockups are not an Android delivery surface. V17 is the sole
+        // validated screen tree; keep its media and Beauty visuals intact even
+        // though Beauty capture/render is disabled by the native adapter.
         exclude("mockup/v10/**")
         exclude("mockup/assets/**")
         exclude("mockup/vitrine-video-maquette.html")
         exclude("mockup/android-bridge.js")
         exclude("mockup/android-host.css")
-        exclude("mockup/v17/**/*.webm")
-        // Internal review page: kept in the repository, never shipped.
-        exclude("mockup/v17/inspection/**")
-        // Pages, pictures and voices that no merchant screen opens.
-        exclude("mockup/v17/previsualisation/index.html")
-        exclude("mockup/v17/scenes/index.html")
-        exclude("mockup/v17/suite/exemple-questions-orange.html")
-        exclude("mockup/v17/**/*.md")
-        exclude("mockup/v17/**/*-fond-blanc.png")
-        exclude("mockup/v17/**/*-sans-fleche.png")
-        exclude("mockup/v17/**/*header-en.webp")
-        exclude("mockup/v17/**/*header-fr.webp")
-        exclude("mockup/v17/**/logo-reference*")
-        exclude("mockup/v17/assets/illustration*.webp")
-        exclude("mockup/v17/avant-tournage/assets/logo-v10.webp")
-        exclude("mockup/v17/avant-tournage/assets/scene-film-intro*.webp")
-        exclude("mockup/v17/etapes/assets/accueil.webp")
-        exclude("mockup/v17/presentations/assets/*-header.webp")
-        exclude("mockup/v17/presentations/assets/*-sans-logo.png")
-        exclude("mockup/v17/presentations/assets/*-sans-soulignement.webp")
-        exclude("mockup/v17/presentations/assets/coiffeu*.mp3")
-        exclude("mockup/v17/presentations/assets/estheticienne.mp3")
-        exclude("mockup/v17/presentations/assets/v10-original/**/vo-presentation-*.mp3")
-        exclude("mockup/v17/renouvellement/assets/mesures-voix-en.json")
         exclude("config/global-music-approval-policy.json")
-        exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
     }
     into(lot17AssetsDir)
 }
@@ -138,6 +116,8 @@ dependencies {
 
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.13.0")
+    implementation("androidx.activity:activity:1.7.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.6")
 
     // Media3 (ExoPlayer for review/final playback + Transformer via engine)
     implementation("androidx.media3:media3-common:1.5.1")

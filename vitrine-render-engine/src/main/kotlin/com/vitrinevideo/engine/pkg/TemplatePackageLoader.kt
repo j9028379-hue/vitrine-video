@@ -4,8 +4,6 @@ import com.vitrinevideo.engine.capture.CaptureDurationPolicy
 import com.vitrinevideo.engine.capture.GuidedCaptureGuideParser
 import com.vitrinevideo.engine.form.TemplateFormParser
 import com.vitrinevideo.engine.interpreter.MusicCatalogueParser
-import com.vitrinevideo.engine.interpreter.LayeredMontageParser
-import com.vitrinevideo.engine.interpreter.LayeredMontageSpec
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
 import com.vitrinevideo.engine.security.InternalMusicLibrary
 import com.vitrinevideo.engine.timeline.PreFlightValidator
@@ -110,36 +108,25 @@ object TemplatePackageLoader {
         val templateSchemaRelPath = if (resolveSafe(rootCanonical, catalogueEntry.templateSchemaRelPath).exists()) catalogueEntry.templateSchemaRelPath
             else if (File(contractRoot, "schemas/template.json").exists()) contractRelativePath("schemas/template.json") else catalogueEntry.templateSchemaRelPath
         val renderPlan = try {
-            val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
-            UniversalJsonInterpreter.parsePartition(
-                partitionFile,
-                if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
-            )
-        } catch (t: Throwable) {
-            throw TemplatePackageException("PARTITION_INVALID", "Partition invalide: ${t.message}")
-        }
-        val layeredMontageSpec: LayeredMontageSpec? = catalogueEntry.layeredPlanRelPath?.let { relPath ->
-            val layeredFile = resolveSafe(rootCanonical, relPath)
-            if (!layeredFile.isFile) {
-                throw TemplatePackageException("LAYERED_PLAN_MISSING", "Plan multicouche absent: $relPath")
-            }
-            try {
-                LayeredMontageParser.parse(layeredFile.readText())
-            } catch (t: Throwable) {
-                throw TemplatePackageException("LAYERED_PLAN_INVALID", "Plan multicouche invalide: ${t.message}")
-            }
-        }
-        layeredMontageSpec?.let { layered ->
-            if (layered.width != renderPlan.width || layered.height != renderPlan.height ||
-                layered.fps != renderPlan.fps || layered.totalFrames != renderPlan.totalFrames) {
-                throw TemplatePackageException(
-                    "LAYERED_PLAN_OUTPUT_MISMATCH",
-                    "Dimensions/cadence/durée du plan multicouche incompatibles avec la partition rendue"
+            if (com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.canParse(contractJson)) {
+                val sourcePlanPath = contractJson.getJSONObject("renderer").getString("plan_path")
+                val sourcePlanFile = resolveSafe(contractRoot, sourcePlanPath)
+                if (!sourcePlanFile.isFile) throw TemplatePackageException(
+                    "PARTITION_MISSING", "Plan canonique Beauté T1 introuvable: $sourcePlanPath"
+                )
+                val sourcePlanJson = JSONObject(sourcePlanFile.readText())
+                val plan = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.validate(contractJson, sourcePlanJson).plan
+                com.vitrinevideo.engine.capabilities.EngineCapabilities.assertSupported(plan.requiredCapabilities, plan.unknownCapabilities)
+                plan
+            } else {
+                val scriptFile = resolveSafe(rootCanonical, "render/film.py").takeIf { it.isFile }
+                UniversalJsonInterpreter.parsePartition(
+                    partitionFile,
+                    if (scriptFile != null) mapOf("render/film.py" to scriptFile.readText()) else emptyMap()
                 )
             }
-            if (layered.sourceSha256.isBlank()) {
-                throw TemplatePackageException("LAYERED_PLAN_SHA_MISSING", "Empreinte source du plan multicouche absente")
-            }
+        } catch (t: Throwable) {
+            throw TemplatePackageException("PARTITION_INVALID", "Partition invalide: ${t.message}")
         }
 
         val contractAudioFile = File(contractRoot, "audio/profil.json")
@@ -155,13 +142,7 @@ object TemplatePackageLoader {
                 throw TemplatePackageException("AUDIO_PROFILE_INVALID", "Profil audio invalide: ${t.message}")
             }
             musicCatalogueFile != null && voicesFile != null -> try {
-                // Prefer a sealed library bundled with this normalized package. This keeps the
-                // package's manifest, catalogue, vaults, and render profile one atomic versioned
-                // source. Legacy packages without a bundled `music/` tree continue to use the
-                // app-provided private library root.
-                val bundledLibraryRoot = File(rootCanonical, "music")
-                    .takeIf { File(it, "${catalogueEntry.templateId}/${catalogueEntry.version}/library.json").isFile }
-                val libraryRoot = bundledLibraryRoot ?: musicLibraryRoot
+                val libraryRoot = musicLibraryRoot
                     ?: throw TemplatePackageException(
                         "AUDIO_LIBRARY_MISSING",
                         "Bibliothèque musicale interne absente pour ${catalogueEntry.templateId}"
@@ -174,10 +155,7 @@ object TemplatePackageLoader {
                     "AUDIO_LIBRARY_MISSING",
                     "Manifeste de bibliothèque musicale introuvable pour ${catalogueEntry.templateId}/${catalogueEntry.version}"
                 )
-                val resources = InternalMusicLibrary.materialize(
-                    manifest, libraryRoot, rootCanonical,
-                    sharedVaultRoot = musicLibraryRoot
-                )
+                val resources = InternalMusicLibrary.materialize(manifest, libraryRoot, rootCanonical)
                 val catalogueJson = JSONObject(musicCatalogueFile.readText())
                 val voicesJson = JSONObject(voicesFile.readText())
                 MusicCatalogueParser.parse(catalogueJson, voicesJson, resources)
@@ -339,8 +317,7 @@ object TemplatePackageLoader {
             captureGuides = captureGuides,
             jobSchemaConstraints = jobSchemaConstraints,
             templateSchemaJson = templateSchemaJson,
-            approvalSummary = approvalSummary,
-            layeredMontageSpec = layeredMontageSpec
+            approvalSummary = approvalSummary
         )
     }
 
@@ -433,10 +410,7 @@ object TemplatePackageLoader {
             }
             entries += TemplateManifestFileEntry(rel, sha, bytes)
         }
-        val compatibleIds = json.optJSONArray("compatible_template_ids")?.let { values ->
-            (0 until values.length()).map { values.getString(it).trim() }.filter { it.isNotEmpty() }
-        }.orEmpty()
-        return TemplatePackageManifest(schemaVersion, packageId, version, generatedAt, entries, compatibleIds)
+        return TemplatePackageManifest(schemaVersion, packageId, version, generatedAt, entries)
     }
 
     private fun parseCatalogue(catalogueFile: File): TemplateCatalogueEntry {
@@ -481,8 +455,7 @@ object TemplatePackageLoader {
             formRelPath = tplObj.optString("formulaire", "form/questions.json"),
             captureGuideRelPath = tplObj.optString("cartes", "capture-guide/ecrans.json"),
             jobSchemaRelPath = tplObj.optString("schema_job", "schemas/render-job.json"),
-            validationRelPath = tplObj.optString("validation", "approvals/validation.json"),
-            layeredPlanRelPath = tplObj.optString("plan_multicouche", "").ifBlank { null }
+            validationRelPath = tplObj.optString("validation", "approvals/validation.json")
         )
     }
 
