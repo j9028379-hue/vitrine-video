@@ -19,11 +19,7 @@ import java.io.File
 /** Restauration T5 in the existing app: exact six answers, 12 screens and shared readiness. */
 class RestaurationT5AppFlowTest {
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("assets root not found from ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     private fun load() = TemplatePackageLoader.importZip(
         File(assetsRoot(), "packages/RESTAURATION-T5-1.0.0.zip"),

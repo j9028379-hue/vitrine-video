@@ -9,11 +9,7 @@ import java.io.File
 /** T3 must follow the exact same click-driven orange state as T1, T2 and T4. */
 class CommerceFormatSelectionTest {
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("assets root not found from ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     @Test
     fun allFourCommerceCardsShareOneNeutralRestStateAndClickSelection() {

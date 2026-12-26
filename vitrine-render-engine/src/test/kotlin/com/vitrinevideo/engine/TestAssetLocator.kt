@@ -14,6 +14,14 @@ internal object TestAssetLocator {
         error("Project file $relativePath not found from ${System.getProperty("user.dir")}")
     }
 
-    fun packageZip(name: String): File =
-        projectFile("vitrine-video-app/src/main/assets/packages/$name").also { check(it.isFile) }
+    fun packageZip(name: String): File {
+        // Beauty has no operational APK package. Its historical host contract
+        // uses the archived fixture; the eight operational packs stay exact.
+        if (name.startsWith("BEAUTE")) {
+            return projectFile("test-fixtures/historical-app-assets/packages/$name")
+                .also { check(it.isFile) }
+        }
+        return projectFile("vitrine-video-app/src/main/assets/packages/$name")
+            .also { check(it.isFile) }
+    }
 }

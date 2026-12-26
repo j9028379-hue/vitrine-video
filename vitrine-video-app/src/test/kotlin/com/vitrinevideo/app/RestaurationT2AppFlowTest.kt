@@ -19,11 +19,7 @@ import java.io.File
 /** Restauration T2 reachable in the existing app, with neutral cards and six exact fields. */
 class RestaurationT2AppFlowTest {
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("assets root not found from ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     @Test
     fun restaurationIdsAreT1T2T3T5AndNoDomainIdCollides() {

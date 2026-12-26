@@ -38,14 +38,7 @@ class AppIntegrationContractTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(
-            File("src/main/assets"),
-            File("vitrine-video-app/src/main/assets")
-        )
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("Impossible de localiser src/main/assets depuis ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     private fun createDummyVideoFile(name: String, content: String): File {
         val f = tempFolder.newFile(name)

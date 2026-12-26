@@ -19,7 +19,7 @@ class BeautyT1ContractTest {
     @get:Rule val tmp = TemporaryFolder()
     private val sourceRoot = "test-fixtures/beauty-t1-source/T1/"
     private fun source(path: String) = TestAssetLocator.projectFile(sourceRoot + path).readText()
-    private fun musicLibrary() = TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
+    private fun musicLibrary() = TestAssetLocator.projectFile("test-fixtures/historical-app-assets/music")
 
     @Test
     fun explicitHistoricalT2MappingPreservesBeautyPlanAndRejectsCommerceCollision() {

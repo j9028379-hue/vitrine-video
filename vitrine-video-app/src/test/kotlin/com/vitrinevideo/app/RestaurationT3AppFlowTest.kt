@@ -14,10 +14,7 @@ import java.util.zip.ZipFile
 
 /** RESTAURATION-T3 selective package, existing merchant flow and shared engine integration. */
 class RestaurationT3AppFlowTest {
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory } ?: error("assets root not found")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     private fun packageFile() = File(assetsRoot(), "packages/RESTAURATION-T3-1.0.0.zip")
 

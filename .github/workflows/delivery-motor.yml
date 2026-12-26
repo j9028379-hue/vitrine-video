@@ -81,7 +81,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python3 tools/run_baseline_gradle_tests.py 2>&1 | tee tests.log
+          ./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testDebugUnitTest \
+            --no-daemon --stacktrace --console=plain 2>&1 | tee tests.log
 
       - name: Build Debug and Release from the integrated main APK
         shell: bash

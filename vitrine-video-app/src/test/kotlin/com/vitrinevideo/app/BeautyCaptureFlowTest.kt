@@ -28,11 +28,7 @@ class BeautyCaptureFlowTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("assets root not found from ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.root()
 
     private fun musicLibraryRoot(): File = File(assetsRoot(), "music")
 
@@ -333,7 +329,7 @@ class BeautyCaptureFlowTest {
     fun officialWebFlowUsesNativeCaptureAndDoesNotLaunchBeautyMontage() {
         val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
         val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val mainActivity = TestAssets.mainSource("com/vitrinevideo/app/MainActivity.kt").readText()
         assertTrue(html.contains("id=\"s-specialty\""))
         listOf("coiffeur", "coiffeuse", "estheticienne").forEach { assertTrue(html.contains("data-specialty=\"$it\"")) }
         assertTrue(html.contains("data-format=\"b1\""))

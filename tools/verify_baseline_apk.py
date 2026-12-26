@@ -63,6 +63,15 @@ def main() -> int:
                 raise ValueError(f"ZIP historique absent ou modifié: {member}")
         if any("BEAUTE" in name.upper() for name in names if name.startswith("assets/packages/")):
             raise ValueError("un ZIP Beauté est présent dans les assets opérationnels")
+        if any(name.startswith("assets/music/BEAUTE") for name in names):
+            raise ValueError("une bibliothèque musicale Beauté est présente dans l’APK")
+        old_surfaces = (
+            "assets/mockup/vitrine-video-maquette.html",
+            "assets/mockup/android-bridge.js",
+            "assets/mockup/android-host.css",
+        )
+        if any(name in old_surfaces or name.startswith("assets/mockup/assets/") for name in names):
+            raise ValueError("une ancienne prévisualisation a été réintroduite dans l’APK")
         for name in ("pack-contracts.json", "pack-contracts.js", "livraison-moteur-adapter.js", "livraison-moteur-native.js"):
             member = "assets/" + name
             if member not in names or archive.read(member) != (assets / name).read_bytes():
