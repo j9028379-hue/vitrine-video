@@ -1144,10 +1144,9 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private void shareFile(File file) {
         try {
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-            Intent send = new Intent(Intent.ACTION_SEND)
-                    .setType("video/mp4")
-                    .setClipData(ClipData.newRawUri("VitrineVideo", uri))
-                    .putExtra(Intent.EXTRA_STREAM, uri)
+            Intent send = new Intent(Intent.ACTION_SEND).setType("video/mp4");
+            send.setClipData(ClipData.newRawUri("VitrineVideo", uri));
+            send.putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(send, "Partager la vidéo");
             chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
