@@ -263,7 +263,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
 
     @Override
     public void onBackPressed() {
-        if (countdown != null && countdown.getRunning()) countdown.cancel();
+        if (countdown != null && countdown.isRunning()) countdown.cancel();
         if (recordingNow && recorder != null) recorder.cancelActiveRecording();
         finishWithError("Capture annulée");
     }

@@ -77,7 +77,7 @@ python3 drafts/livraison-moteur-reception/android/tools/verify_frozen_inputs.py 
 (cd drafts/livraison-moteur-reception/android/assets-runtime && sha256sum -c ../RUNTIME_MANIFEST.sha256)
 ```
 
-`verify_frozen_inputs.py` vérifie les deux JAR, l’archive si elle est fournie, les 52 assets runtime, les huit packs, le manifeste WebView et les médias V17. Il contrôle aussi la présence des points d’entrée natifs, les permissions et quelques signatures sensibles (`countdown.getRunning()`). Ce sont des contrôles statiques ciblés, pas une compilation Java ou un test d’exécution Android.
+`verify_frozen_inputs.py` vérifie les deux JAR, l’archive si elle est fournie, les 52 assets runtime, les huit packs, le manifeste WebView et les médias V17. Il contrôle aussi la présence des points d’entrée natifs, les permissions et quelques signatures sensibles (`countdown.isRunning()`, méthode exposée par le JAR de caméra figé). Ce sont des contrôles statiques ciblés, pas une compilation Java ou un test d’exécution Android.
 
 ## Build des deux APK
 

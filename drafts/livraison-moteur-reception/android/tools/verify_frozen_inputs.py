@@ -137,7 +137,7 @@ def verify_native_sources(delivery: Path) -> int:
     java = root / "java/com/vitrinevideo/delivery"
     required = {
         "DeliveryMainActivity.java": ["renderZipPackage", "NativeBridge", "validatedScenes"],
-        "CaptureActivity.java": ["CameraXSceneRecorder", "RecordingCountdown", "startRecording", "countdown.getRunning()", "VitrineMediaPlayer"],
+        "CaptureActivity.java": ["CameraXSceneRecorder", "RecordingCountdown", "startRecording", "countdown.isRunning()", "VitrineMediaPlayer"],
         "PlaybackActivity.java": ["VitrineMediaPlayer", "playFile"],
         "PackContract.java": ["durationSec", "responses", "copyPackage"],
     }
@@ -151,8 +151,8 @@ def verify_native_sources(delivery: Path) -> int:
         text = path.read_text(encoding="utf-8")
         if "SCENE_DURATIONS" in text:
             raise ValueError(f"hard-coded scene durations in {path.name}")
-        if "countdown.isRunning()" in text:
-            raise ValueError(f"wrong RecordingCountdown accessor in {path.name}; use getRunning()")
+        if "countdown.getRunning()" in text:
+            raise ValueError(f"wrong RecordingCountdown accessor in {path.name}; use isRunning()")
     manifest = (root / "AndroidManifest.xml").read_text(encoding="utf-8")
     for permission in ("android.permission.CAMERA", "android.permission.RECORD_AUDIO", "FileProvider"):
         if permission not in manifest:

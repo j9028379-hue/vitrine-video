@@ -357,6 +357,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         Map<String, String> responses = store.responses();
         if (responses.isEmpty()) responses = contract.responses(request);
         store.setResponses(responses);
+        final Map<String, String> renderResponses = responses;
         String creationId = ensureCreation(request);
         File pack = contract.copyPackage(this,
                 new File(new File(getFilesDir(), "packages"), new File(contract.asset).getName()),
@@ -404,7 +405,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         io.execute(() -> {
             try {
                 RenderOutcome outcome = engine.renderZipPackage(
-                        pack, new File(getFilesDir(), "packages"), creationId, responses,
+                        pack, new File(getFilesDir(), "packages"), creationId, renderResponses,
                         descriptors, outputDirectory, rotation, visited, listener);
                 if (outcome instanceof RenderOutcome.Success) {
                     if (finished.compareAndSet(false, true)) handleRenderSuccess(requestId, (RenderOutcome.Success) outcome);
