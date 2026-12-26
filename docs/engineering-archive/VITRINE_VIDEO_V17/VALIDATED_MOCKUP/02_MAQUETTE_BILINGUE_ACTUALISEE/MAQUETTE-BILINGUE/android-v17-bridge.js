@@ -794,11 +794,17 @@
     return url.href;
   }
 
+  let handlingBack = false;
   function navigate(path, extra = {}) {
     persistState();
+    if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = route(path, extra);
-    if (location.href !== target) location.replace(target);
-    else {
+    if (location.href !== target) {
+      if (handlingBack) {
+        try { sessionStorage.setItem('vv-back', '1'); } catch (_) {}
+      }
+      location.replace(target);
+    } else {
       updateStateFromLocation();
       notifyScreen(screenForLocation());
       applyRestoredPageState();
@@ -1159,6 +1165,12 @@
   };
 
   function handleBack() {
+    handlingBack = true;
+    try { return handleBackRoutes(); }
+    finally { handlingBack = false; }
+  }
+
+  function handleBackRoutes() {
     if (window.vitrineSupportPanel?.close()) return 'HANDLED';
     const dialog = Array.from(document.querySelectorAll('dialog[open]')).pop();
     if (dialog) {

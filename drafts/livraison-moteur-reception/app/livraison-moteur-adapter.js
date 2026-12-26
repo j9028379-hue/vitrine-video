@@ -291,12 +291,17 @@
     };
   }
 
+  let handlingBack = false;
   function navigate(path, extra = {}) {
     persist();
+    if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = new URL(path, ROOT);
     Object.entries({ lang: state.language, ...extra }).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') target.searchParams.set(key, String(value));
     });
+    if (handlingBack) {
+      try { sessionStorage.setItem('vv-back', '1'); } catch (_) {}
+    }
     location.replace(target.href);
   }
 
@@ -458,6 +463,12 @@
   }
 
   function handleBack() {
+    handlingBack = true;
+    try { return handleBackRoutes(); }
+    finally { handlingBack = false; }
+  }
+
+  function handleBackRoutes() {
     const page = pageName();
     const view = params().get('ecran');
     if (page === 'resultat/index.html' || page === 'previsualisation/vue.html' || (page === 'suite/index.html' && view === 'chargement')) return true;
