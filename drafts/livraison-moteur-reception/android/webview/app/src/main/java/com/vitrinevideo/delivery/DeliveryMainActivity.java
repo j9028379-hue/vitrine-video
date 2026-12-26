@@ -27,14 +27,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.vitrinevideo.app.flow.CapturedSceneTake;
+import com.vitrinevideo.app.flow.SessionLifecycleManager;
+import com.vitrinevideo.app.flow.TemplatePackageRepository;
+import com.vitrinevideo.app.flow.VerifiedSessionRenderInputs;
 import com.vitrinevideo.engine.api.EngineConfig;
 import com.vitrinevideo.engine.api.RenderOutcome;
 import com.vitrinevideo.engine.api.RenderProgress;
 import com.vitrinevideo.engine.api.RenderListener;
 import com.vitrinevideo.engine.api.VitrineRenderEngine;
-import com.vitrinevideo.engine.capture.SceneCaptureDescriptor;
+import com.vitrinevideo.engine.pkg.LoadedTemplatePackage;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -44,22 +47,18 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Pattern;
 
 /** WebView host and native bridge for the frozen delivery engine. */
 public final class DeliveryMainActivity extends AppCompatActivity {
     private static final int REQUEST_CAPTURE = 101;
     private static final int REQUEST_SHARE = 102;
     private static final int REQUEST_LEGACY_STORAGE = 103;
-    private static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9_-]{8,80}");
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -69,9 +68,11 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private float insetBottomCss;
     private float insetLeftCss;
     private float insetKeyboardCss;
-    private CaptureStore store;
+    private SessionLifecycleManager sessionManager;
     private CreditLedger creditLedger;
     private VitrineRenderEngine engine;
+    private volatile boolean renderInFlight;
+    private volatile boolean renderSessionFinalized;
     private volatile boolean destroyed;
 
     private String pendingCaptureRequestId = "";
@@ -80,6 +81,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private boolean captureLaunched;
 
     private volatile String currentRenderRequestId = "";
+    private volatile String currentRenderCreationId = "";
     private volatile String currentRenderFilePath = "";
     private volatile String currentRenderVideoId = "";
     private String pendingOutputVideoId = "";
@@ -90,7 +92,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configureEdgeToEdge();
-        store = new CaptureStore(this);
+        sessionManager = DeliverySession.get(this);
         creditLedger = new CreditLedger(this);
         engine = new VitrineRenderEngine(this, new EngineConfig());
         buildWebView();
@@ -257,6 +259,9 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 case "relire":
                     openReview(request);
                     break;
+                case "valider-scène":
+                    validateScene(request);
+                    break;
                 case "lecture":
                     openPlayback(request);
                     break;
@@ -277,50 +282,49 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                     break;
             }
         } catch (Throwable error) {
-            String kind = operation.equals("filmer") || operation.equals("refaire") ? "capture" : "render";
+            String kind = operation.equals("filmer") || operation.equals("refaire")
+                    ? "capture" : operation.equals("valider-scène") ? "validation" : "render";
             Log.e("VitrineDelivery", operation + " failed", error);
             sendError(request, kind, error.getMessage());
         }
     }
 
     private void handleChoice(JSONObject request) throws Exception {
-        String templateId = request.optString("templateId", "");
-        if (templateId.isEmpty()) return;
-        if (!templateId.equals(store.templateId())) {
-            for (CaptureRecord record : store.all()) {
-                if (record.file().isFile()) //noinspection ResultOfMethodCallIgnored
-                    record.file().delete();
-            }
-            store.clearCaptures();
-            store.setResponses(new java.util.HashMap<>());
-            store.creationId("");
+        PackContract.Contract contract = PackContract.load(this, request);
+        sessionManager = DeliverySession.get(this);
+        if (!contract.templateId.equals(sessionManager.getTemplateId())) {
+            sessionManager.startNewBlankSession(contract.templateId);
+            sessionManager.persistActiveCheckpoint();
             creditLedger.cancel(pendingOutputVideoId);
             pendingOutputVideoId = "";
             pendingOutputAction = "";
             pendingOutputRequestId = "";
             currentRenderRequestId = "";
+            currentRenderCreationId = "";
             currentRenderFilePath = "";
             currentRenderVideoId = "";
+            renderSessionFinalized = false;
             deleteRenderOutputs();
         }
-        store.templateId(templateId);
         ensureCreation(request);
     }
 
     private void handleResponses(JSONObject request) throws Exception {
         PackContract.Contract contract = PackContract.load(this, request);
         Map<String, String> responses = contract.responses(request);
-        store.templateId(contract.templateId);
-        store.setResponses(responses);
+        sessionManager = DeliverySession.get(this);
+        if (!contract.templateId.equals(sessionManager.getTemplateId())) {
+            sessionManager.startNewBlankSession(contract.templateId);
+        }
+        sessionManager.updateResponses(responses);
         ensureCreation(request);
     }
 
     private String ensureCreation(JSONObject request) {
-        String value = request.optString("creationId", "");
-        if (!SAFE_ID.matcher(value).matches()) value = store.creationId();
-        if (!SAFE_ID.matcher(value).matches()) value = UUID.randomUUID().toString();
-        store.creationId(value);
-        return value;
+        // The WebView never chooses the native session identity. The checkpoint
+        // owner does, so two activities cannot capture into different folders.
+        sessionManager = DeliverySession.get(this);
+        return sessionManager.getCreationId();
     }
 
     private void openCapture(JSONObject request, boolean retake) throws Exception {
@@ -328,18 +332,18 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         int scene = request.optInt("scene", 0);
         if (scene < 1 || scene > 4) throw new Exception("Scène invalide");
         PackContract.Contract contract = PackContract.load(this, request);
+        sessionManager = DeliverySession.get(this);
+        if (!contract.templateId.equals(sessionManager.getTemplateId())) {
+            sessionManager.startNewBlankSession(contract.templateId);
+            sessionManager.persistActiveCheckpoint();
+        }
         String creationId = ensureCreation(request);
         String requestId = request.optString("requestId", "");
         if (requestId.isEmpty()) throw new Exception("requestId requis");
-        if (retake) {
-            CaptureRecord previous = store.get(scene);
-            if (previous != null) {
-                store.remove(scene);
-                // The retake contract invalidates the previous take.  Keep the
-                // other three scenes untouched.
-                if (previous.file().isFile()) //noinspection ResultOfMethodCallIgnored
-                    previous.file().delete();
-            }
+        // CaptureActivity owns the single retake transition. Passing the request
+        // avoids invalidating the take twice when a review is reopened.
+        if (!sessionManager.getProgression().canOpenSceneCamera(scene - 1)) {
+            throw new Exception("Valider la scène précédente avant cette capture");
         }
         pendingCaptureRequestId = requestId;
         pendingCaptureScene = scene;
@@ -349,7 +353,10 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 .putExtra(CaptureActivity.EXTRA_REQUEST_ID, requestId)
                 .putExtra(CaptureActivity.EXTRA_SCENE, scene)
                 .putExtra(CaptureActivity.EXTRA_DURATION_SEC, contract.durationSec(scene))
-                .putExtra(CaptureActivity.EXTRA_CREATION_ID, creationId);
+                .putExtra(CaptureActivity.EXTRA_CREATION_ID, creationId)
+                .putExtra(CaptureActivity.EXTRA_TEMPLATE_ID, contract.templateId)
+                .putExtra(CaptureActivity.EXTRA_LANGUAGE, request.optString("language", "fr"))
+                .putExtra(CaptureActivity.EXTRA_RETAKE_REQUEST, retake);
         try {
             startActivityForResult(intent, REQUEST_CAPTURE);
         } catch (Throwable error) {
@@ -378,6 +385,20 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             }
             String requestId = expectedRequestId;
             captureLaunched = false;
+            if (data != null && data.hasExtra(CaptureActivity.EXTRA_GUIDE_SCENE)) {
+                int guideScene = data.getIntExtra(CaptureActivity.EXTRA_GUIDE_SCENE, 0);
+                clearPendingCapture();
+                if (guideScene >= 1 && guideScene <= 4) {
+                    try {
+                        sendToWeb(new JSONObject()
+                                .put("operation", "guide-scene")
+                                .put("requestId", requestId)
+                                .put("scene", guideScene)
+                                .put("retake", data.getBooleanExtra(CaptureActivity.EXTRA_RETAKE, false)));
+                    } catch (Exception ignored) { }
+                }
+                return;
+            }
             if (resultCode != RESULT_OK || data == null) {
                 String message = data == null ? "Capture annulée" : data.getStringExtra(CaptureActivity.EXTRA_ERROR);
                 sendCaptureError(requestId, message);
@@ -386,20 +407,37 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             }
             try {
                 CaptureRecord record = recordFromResult(data);
+                sessionManager = DeliverySession.get(this);
+                CapturedSceneTake take = sessionManager.getProgression()
+                        .getReviewableTake(record.scene - 1);
+                String resultCreationId = data.getStringExtra(CaptureActivity.EXTRA_CREATION_ID);
+                if (take == null
+                        || !take.getSceneId().equals(record.sceneId)
+                        || !take.getFilePath().equals(record.filePath)
+                        || !take.getSha256().equalsIgnoreCase(record.sha256)
+                        || resultCreationId == null
+                        || !resultCreationId.equals(sessionManager.getCreationId())) {
+                    throw new Exception("Prise absente ou différente de la session native");
+                }
+                boolean accepted = data.getBooleanExtra(CaptureActivity.EXTRA_ACCEPTED, false);
+                if (accepted != take.getValidatedByMerchant()) {
+                    throw new Exception("Validation de la prise incohérente avec la session native");
+                }
                 record.requestId = requestId;
-                record.creationId = pendingCaptureCreationId;
+                record.creationId = sessionManager.getCreationId();
                 record.videoId = videoId(record.creationId, record.scene, record.sha256);
-                record.validated = false;
-                store.put(record);
+                record.validated = take.getValidatedByMerchant();
                 JSONObject payload = new JSONObject()
                         .put("operation", "video-scene")
                         .put("requestId", requestId)
                         .put("creationId", record.creationId)
                         .put("scene", record.scene)
                         .put("videoId", record.videoId)
-                        .put("videoUri", fileUri(record.file()))
+                        .put("videoUri", fileUri(new File(take.getFilePath())))
                         .put("posterUri", JSONObject.NULL)
-                        .put("validated", false);
+                        .put("validated", record.validated);
+                String advance = data.getStringExtra(CaptureActivity.EXTRA_ADVANCE);
+                if (advance != null && !advance.isEmpty()) payload.put("advance", advance);
                 sendToWeb(payload);
             } catch (Throwable error) {
                 Log.e("VitrineCapture", "Invalid capture result", error);
@@ -432,7 +470,8 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             throw new Exception("Métadonnées de prise invalides");
         }
         File file = new File(record.filePath).getCanonicalFile();
-        File captures = new File(getFilesDir(), "captures").getCanonicalFile();
+        sessionManager = DeliverySession.get(this);
+        File captures = sessionManager.currentSessionCaptureDir().getCanonicalFile();
         String captureRoot = captures.getPath() + File.separator;
         if (!file.getPath().startsWith(captureRoot) || !file.isFile()) {
             throw new Exception("Fichier de prise hors du stockage privé");
@@ -462,37 +501,127 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         } catch (Exception ignored) { }
     }
 
+    private CaptureRecord recordFromTake(CapturedSceneTake take, String creationId) {
+        CaptureRecord record = new CaptureRecord();
+        record.scene = take.getSceneIndex() + 1;
+        record.sceneId = take.getSceneId();
+        record.filePath = take.getFilePath();
+        record.durationUs = take.getDurationUs();
+        record.width = take.getWidth();
+        record.height = take.getHeight();
+        record.rotation = take.getRotation();
+        record.audioPresent = take.getAudioPresent();
+        record.sha256 = take.getSha256();
+        record.recordedAtEpochMs = take.getRecordedAtEpochMs();
+        record.creationId = creationId;
+        record.validated = take.getValidatedByMerchant();
+        record.videoId = videoId(creationId, record.scene, record.sha256);
+        return record;
+    }
+
+    /** Validate an existing manager-owned take without trusting Web metadata. */
+    private void validateScene(JSONObject request) throws Exception {
+        String requestId = request.optString("requestId", "");
+        int scene = request.optInt("scene", 0);
+        if (requestId.isEmpty() || scene < 1 || scene > 4) {
+            throw new Exception("Demande de validation invalide");
+        }
+        PackContract.Contract contract = PackContract.load(this, request);
+        sessionManager = DeliverySession.get(this);
+        if (!contract.templateId.equals(sessionManager.getTemplateId())) {
+            throw new Exception("Le pack ne correspond pas à la session native");
+        }
+        String requestedCreationId = request.optString("creationId", "");
+        if (!requestedCreationId.isEmpty()
+                && !requestedCreationId.equals(sessionManager.getCreationId())) {
+            throw new Exception("La session de validation a changé");
+        }
+        LoadedTemplatePackage pkg = TemplatePackageRepository.INSTANCE.ensureLoaded(
+                getApplicationContext(), contract.templateId);
+        sessionManager.configureForPackage(pkg);
+        CapturedSceneTake take = sessionManager.getProgression().getReviewableTake(scene - 1);
+        if (take == null) throw new Exception("Aucune prise à valider pour cette scène");
+        String requestedVideoId = request.optString("videoId", "");
+        CaptureRecord requestedRecord = recordFromTake(take, sessionManager.getCreationId());
+        if (!requestedVideoId.isEmpty() && !requestedVideoId.equals(requestedRecord.videoId)) {
+            throw new Exception("La prise demandée ne correspond pas à la session native");
+        }
+        if (!take.getValidatedByMerchant()) take = sessionManager.acceptScene(scene - 1);
+        CaptureRecord record = recordFromTake(take, sessionManager.getCreationId());
+        File file = new File(record.filePath).getCanonicalFile();
+        File captures = sessionManager.currentSessionCaptureDir().getCanonicalFile();
+        String captureRoot = captures.getPath() + File.separator;
+        if (!file.getPath().startsWith(captureRoot) || !file.isFile()
+                || !PackContract.sha256(file).equalsIgnoreCase(record.sha256)) {
+            throw new Exception("Prise hors du stockage privé ou SHA-256 incorrect");
+        }
+        record.requestId = requestId;
+        record.validated = take.getValidatedByMerchant();
+        if (!record.validated) throw new Exception("La prise n’a pas été validée par le manager");
+        String advance = scene < 4 ? "next-scene" : "editing";
+        sendToWeb(new JSONObject()
+                .put("operation", "video-scene")
+                .put("requestId", requestId)
+                .put("creationId", record.creationId)
+                .put("scene", record.scene)
+                .put("videoId", record.videoId)
+                .put("videoUri", fileUri(file))
+                .put("posterUri", JSONObject.NULL)
+                .put("validated", true)
+                .put("advance", advance));
+    }
+
+    private List<CaptureRecord> sessionRecords(boolean includePending) {
+        List<CaptureRecord> result = new ArrayList<>();
+        for (int scene = 0; scene < 4; scene++) {
+            CapturedSceneTake take = includePending
+                    ? sessionManager.getProgression().getReviewableTake(scene)
+                    : null;
+            if (take == null && !includePending) {
+                for (CapturedSceneTake candidate : sessionManager.getProgression().allValidatedTakes()) {
+                    if (candidate.getSceneIndex() == scene) {
+                        take = candidate;
+                        break;
+                    }
+                }
+            }
+            if (take != null) result.add(recordFromTake(take, sessionManager.getCreationId()));
+        }
+        return result;
+    }
+
     private void startRender(JSONObject request) throws Exception {
         String requestId = request.optString("requestId", "");
         if (requestId.isEmpty()) throw new Exception("requestId requis");
-        currentRenderRequestId = requestId;
+        if (renderInFlight) throw new Exception("Un montage est déjà en cours");
+        sessionManager = DeliverySession.get(this);
         PackContract.Contract contract = PackContract.load(this, request);
-        List<CaptureRecord> records = store.all();
-        if (records.size() != 4) throw new Exception("Les quatre prises validées sont requises");
-        Set<Integer> validated = new HashSet<>();
-        JSONArray scenes = request.optJSONArray("validatedScenes");
-        if (scenes != null) for (int i = 0; i < scenes.length(); i++) validated.add(scenes.getInt(i));
-        if (validated.size() != 4) throw new Exception("Valider les quatre scènes avant le montage");
-        Map<String, String> responses = store.responses();
-        if (responses.isEmpty()) responses = contract.responses(request);
-        store.setResponses(responses);
-        final Map<String, String> renderResponses = responses;
-        String creationId = ensureCreation(request);
-        File pack = contract.copyPackage(this,
-                new File(new File(getFilesDir(), "packages"), new File(contract.asset).getName()),
-                request.optString("packSha256", ""));
-        List<SceneCaptureDescriptor> descriptors = new ArrayList<>();
-        for (CaptureRecord record : records) {
-            if (!validated.contains(record.scene)) throw new Exception("Scène non validée : " + record.scene);
-            record.validated = true;
-            store.put(record);
-            descriptors.add(record.toDescriptor(creationId, contract.templateId, contract.version));
+        if (!contract.templateId.equals(sessionManager.getTemplateId())) {
+            throw new Exception("Le pack ne correspond pas à la session native");
         }
-        File outputDirectory = new File(getFilesDir(), "delivery-render");
-        if (!outputDirectory.exists()) outputDirectory.mkdirs();
+        String requestedCreationId = request.optString("creationId", "");
+        if (!requestedCreationId.isEmpty()
+                && !requestedCreationId.equals(sessionManager.getCreationId())) {
+            throw new Exception("La session de rendu a changé");
+        }
+        List<CaptureRecord> records = sessionRecords(false);
+        if (records.size() != 4) throw new Exception("Les quatre prises validées sont requises");
+        for (CaptureRecord record : records) {
+            if (!record.validated) throw new Exception("Scène non validée : " + record.scene);
+        }
+        // Do not accept scene lists or replacement responses from the page.
+        // buildVerifiedRenderInputs below is the only render-input authority.
+        String creationId = sessionManager.getCreationId();
+        File outputDirectory = new File(renderRoot(), creationId);
+        if (!outputDirectory.exists() && !outputDirectory.mkdirs() && !outputDirectory.isDirectory()) {
+            throw new Exception("Impossible de préparer le dossier de rendu");
+        }
+        currentRenderRequestId = requestId;
+        currentRenderCreationId = creationId;
+        renderSessionFinalized = false;
         File rotation = new File(getFilesDir(), "vitrine_music_rotation.db");
         List<Integer> visited = new ArrayList<>();
-        for (int i = 0; i < 4; i++) visited.add(i);
+        for (int i = 1; i <= 12; i++) visited.add(i);
         AtomicBoolean finished = new AtomicBoolean(false);
         RenderListener listener = new RenderListener() {
             @Override public void onProgress(RenderProgress progress) {
@@ -517,15 +646,25 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 handleRenderFailure(requestId, failure);
             }
         };
+        renderInFlight = true;
         sendToWeb(new JSONObject()
                 .put("operation", "progression")
                 .put("requestId", requestId)
                 .put("progress", 0));
         io.execute(() -> {
             try {
-                RenderOutcome outcome = engine.renderZipPackage(
-                        pack, new File(getFilesDir(), "packages"), creationId, renderResponses,
-                        descriptors, outputDirectory, rotation, visited, listener);
+                LoadedTemplatePackage pkg = TemplatePackageRepository.INSTANCE.ensureLoaded(
+                        getApplicationContext(), contract.templateId);
+                sessionManager.configureForPackage(pkg);
+                VerifiedSessionRenderInputs inputs = sessionManager.buildVerifiedRenderInputs(pkg);
+                if (!creationId.equals(inputs.getCreationId())
+                        || !creationId.equals(sessionManager.getCreationId())) {
+                    throw new Exception("La session a changé pendant le montage");
+                }
+                RenderOutcome outcome = engine.renderPackage(
+                        pkg, inputs.getCreationId(), inputs.getResponses(), inputs.getDescriptors(),
+                        outputDirectory, rotation, visited, listener,
+                        inputs.getRejectedPreviousSessionIds(), inputs.getRejectedPreviousCaptureSha256s());
                 if (outcome instanceof RenderOutcome.Success) {
                     if (finished.compareAndSet(false, true)) handleRenderSuccess(requestId, (RenderOutcome.Success) outcome);
                 } else if (outcome instanceof RenderOutcome.Failure) {
@@ -535,39 +674,74 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 if (finished.compareAndSet(false, true)) {
                     handleRenderError(requestId, error.getClass().getSimpleName(), error.getMessage());
                 }
+            } finally {
+                renderInFlight = false;
             }
         });
     }
 
     private void handleRenderSuccess(String requestId, RenderOutcome.Success success) {
-        if (!requestId.equals(currentRenderRequestId) || destroyed) return;
+        if (requestId == null || !requestId.equals(currentRenderRequestId) || destroyed) return;
         try {
+            if (success == null || success.getResult() == null) throw new Exception("Résultat de rendu absent");
+            String creationId = currentRenderCreationId;
+            if (creationId == null || creationId.isEmpty()
+                    || !creationId.equals(sessionManager.getCreationId())) {
+                throw new Exception("La session de rendu a changé");
+            }
             String path = success.getResult().getOutputPath();
+            if (path == null || path.isEmpty()) throw new Exception("Chemin du MP4 final absent");
             File file = new File(path).getCanonicalFile();
+            File outputDirectory = new File(renderRoot(), creationId).getCanonicalFile();
+            if (!isWithin(file, outputDirectory)) throw new Exception("MP4 final hors de la session de rendu");
             if (!file.isFile() || file.length() == 0) throw new Exception("MP4 final absent");
             String actualSha = PackContract.sha256(file);
             if (!actualSha.equalsIgnoreCase(success.getResult().getSha256())) {
                 throw new Exception("SHA-256 du MP4 final incorrect");
             }
-            currentRenderFilePath = file.getAbsolutePath();
-            String creationId = store.creationId();
-            currentRenderVideoId = finalVideoId(creationId, actualSha);
+            String videoId = finalVideoId(creationId, actualSha);
             double duration = success.getReport() == null ? 0 : success.getReport().getDurationSec();
-            String aspect = success.getReport() == null ? "9:16"
+            if (Double.isNaN(duration) || Double.isInfinite(duration) || duration < 0) duration = 0;
+            String aspect = success.getReport() == null || success.getReport().getWidth() <= 0
+                    || success.getReport().getHeight() <= 0 ? "9:16"
                     : success.getReport().getWidth() + ":" + success.getReport().getHeight();
-            sendToWeb(new JSONObject()
+            String videoUri = fileUri(file);
+            JSONObject payload = new JSONObject()
                     .put("operation", "video-finale")
                     .put("requestId", requestId)
                     .put("creationId", creationId)
-                    .put("videoId", currentRenderVideoId)
-                    .put("videoUri", fileUri(file))
+                    .put("videoId", videoId)
+                    .put("videoUri", videoUri)
                     .put("posterUri", JSONObject.NULL)
                     .put("duration", duration)
                     .put("aspectRatio", aspect)
                     .put("progress", 100)
-                    .put("credits", creditLedger.credits()));
+                    .put("credits", creditLedger.credits());
+
+            // The frozen contract requires a published location before it can
+            // consume the validated takes and close this creation session.
+            String publishedLocation = TemplatePackageRepository.INSTANCE.publishFinalVideo(
+                    getApplicationContext(), file, creationId, sessionManager.getTemplateId());
+            if (publishedLocation == null || publishedLocation.trim().isEmpty()) {
+                throw new Exception("Publication du MP4 final impossible");
+            }
+            // The frozen manager returns the closed (old) creationId and
+            // allocates a fresh UUID internally for the next DRAFT session.
+            String closedCreationId = sessionManager.onRenderSucceededAndVerified(file, publishedLocation);
+            renderSessionFinalized = true;
+            if (!creationId.equals(closedCreationId)) throw new Exception("Clôture de session incohérente");
+            currentRenderFilePath = file.getAbsolutePath();
+            currentRenderVideoId = videoId;
+            try {
+                payload.put("nextCreationId", sessionManager.getCreationId());
+            } catch (Exception ignored) { }
+            sendToWeb(payload);
         } catch (Exception error) {
-            handleRenderError(requestId, "OUTPUT_VERIFY", error.getMessage());
+            if (renderSessionFinalized) {
+                Log.e("VitrineRender", "Final session closed but result delivery failed", error);
+            } else {
+                handleRenderError(requestId, "OUTPUT_VERIFY", error.getMessage());
+            }
         }
     }
 
@@ -580,7 +754,11 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     }
 
     private void handleRenderError(String requestId, String code, String message) {
-        if (destroyed) return;
+        if (destroyed || requestId == null || !requestId.equals(currentRenderRequestId)) return;
+        if (!renderSessionFinalized && sessionManager != null
+                && currentRenderCreationId.equals(sessionManager.getCreationId())) {
+            sessionManager.onRenderFailed();
+        }
         try {
             sendToWeb(new JSONObject()
                     .put("operation", "erreur")
@@ -593,17 +771,26 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     }
 
     private void openReview(JSONObject request) throws Exception {
+        sessionManager = DeliverySession.get(this);
         String videoId = request.optString("videoId", "");
         CaptureRecord record = null;
-        for (CaptureRecord candidate : store.all()) if (candidate.videoId.equals(videoId)) record = candidate;
-        if (record == null && request.optInt("scene", 0) >= 1) record = store.get(request.optInt("scene", 0));
+        for (CaptureRecord candidate : sessionRecords(true)) {
+            if (candidate.videoId.equals(videoId)) record = candidate;
+        }
+        int scene = request.optInt("scene", 0);
+        if (record == null && scene >= 1 && scene <= 4) {
+            for (CaptureRecord candidate : sessionRecords(true)) {
+                if (candidate.scene == scene) record = candidate;
+            }
+        }
         if (record == null) throw new Exception("Aucune prise à relire");
         openNativePlayer(record.file());
     }
 
     private void openPlayback(JSONObject request) throws Exception {
+        sessionManager = DeliverySession.get(this);
         String videoId = request.optString("videoId", currentRenderVideoId);
-        for (CaptureRecord candidate : store.all()) {
+        for (CaptureRecord candidate : sessionRecords(true)) {
             if (candidate.videoId.equals(videoId)) {
                 openNativePlayer(candidate.file());
                 return;
@@ -623,12 +810,33 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         }
     }
 
-    private File latestRender() {
-        File[] files = new File(getFilesDir(), "delivery-render").listFiles((dir, name) -> name.endsWith(".mp4"));
-        if (files == null || files.length == 0) return null;
-        File latest = files[0];
-        for (File file : files) if (file.lastModified() > latest.lastModified()) latest = file;
-        return latest;
+    private File renderRoot() {
+        File root = getExternalFilesDir("vitrine_exports");
+        return root == null ? new File(getFilesDir(), "vitrine_exports") : root;
+    }
+
+    private boolean isWithin(File file, File root) throws Exception {
+        String filePath = file.getCanonicalPath();
+        String rootPath = root.getCanonicalPath();
+        return filePath.equals(rootPath) || filePath.startsWith(rootPath + File.separator);
+    }
+
+    private String creationIdForRenderFile(File file, File root) throws Exception {
+        String rootPath = root.getCanonicalPath() + File.separator;
+        String filePath = file.getCanonicalPath();
+        if (!filePath.startsWith(rootPath)) return "";
+        String relative = filePath.substring(rootPath.length());
+        int separator = relative.indexOf(File.separator);
+        return separator > 0 ? relative.substring(0, separator) : "";
+    }
+
+    private void collectMp4Files(File directory, List<File> result) {
+        File[] children = directory.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) collectMp4Files(child, result);
+            else if (child.isFile() && child.getName().endsWith(".mp4")) result.add(child);
+        }
     }
 
     /** Resolve only the final MP4 whose deterministic id matches the request. */
@@ -636,20 +844,51 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         if (requestedVideoId == null || requestedVideoId.isEmpty()) {
             throw new Exception("Identifiant de vidéo finale requis");
         }
-        File file = null;
+        File root = renderRoot().getCanonicalFile();
         if (requestedVideoId.equals(currentRenderVideoId) && !currentRenderFilePath.isEmpty()) {
-            file = new File(currentRenderFilePath).getCanonicalFile();
+            File current = new File(currentRenderFilePath).getCanonicalFile();
+            if (current.isFile() && isWithin(current, root)) {
+                String creationId = creationIdForRenderFile(current, root);
+                if (creationId.isEmpty()) throw new Exception("Session de rendu introuvable");
+                String actualId = finalVideoId(creationId, PackContract.sha256(current));
+                if (!requestedVideoId.equals(actualId)) {
+                    throw new Exception("Identifiant de vidéo finale incorrect");
+                }
+                currentRenderCreationId = creationId;
+                currentRenderFilePath = current.getAbsolutePath();
+                currentRenderVideoId = actualId;
+                return current;
+            }
         }
-        if (file == null || !file.isFile()) file = latestRender();
-        if (file == null || !file.isFile()) throw new Exception("Vidéo finale introuvable");
-        File renderRoot = new File(getFilesDir(), "delivery-render").getCanonicalFile();
-        String root = renderRoot.getPath() + File.separator;
-        if (!file.getCanonicalPath().startsWith(root)) throw new Exception("Vidéo finale hors du stockage privé");
-        String actualId = finalVideoId(store.creationId(), PackContract.sha256(file));
-        if (!requestedVideoId.equals(actualId)) throw new Exception("Identifiant de vidéo finale incorrect");
-        currentRenderFilePath = file.getAbsolutePath();
-        currentRenderVideoId = actualId;
-        return file;
+
+        // A new Activity may not retain the in-memory render fields. The
+        // creationId directory and the file hash are sufficient to authenticate
+        // the requested export without falling back to an arbitrary latest file.
+        List<File> candidates = new ArrayList<>();
+        File[] sessionDirectories = root.listFiles();
+        if (sessionDirectories != null) {
+            for (File directory : sessionDirectories) {
+                if (directory.isDirectory()) collectMp4Files(directory, candidates);
+            }
+        }
+        for (File file : candidates) {
+            if (!isWithin(file, root)) continue;
+            String creationId = creationIdForRenderFile(file, root);
+            if (creationId.isEmpty()) continue;
+            final String actualId;
+            try {
+                actualId = finalVideoId(creationId, PackContract.sha256(file));
+            } catch (Exception ignored) {
+                continue;
+            }
+            if (requestedVideoId.equals(actualId)) {
+                currentRenderCreationId = creationId;
+                currentRenderFilePath = file.getAbsolutePath();
+                currentRenderVideoId = actualId;
+                return file;
+            }
+        }
+        throw new Exception("Vidéo finale introuvable ou identifiant incorrect");
     }
 
     private void beginOutput(JSONObject request, boolean share) throws Exception {
@@ -763,14 +1002,17 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     }
 
     private void resetCreation() {
-        engine.cancel();
         String interruptedVideo = pendingOutputVideoId;
-        for (CaptureRecord record : store.all()) {
-            if (record.file().isFile()) //noinspection ResultOfMethodCallIgnored
-                record.file().delete();
-        }
-        store.clearAll();
         currentRenderRequestId = "";
+        renderSessionFinalized = false;
+        engine.cancel();
+        sessionManager = DeliverySession.get(this);
+        // The frozen manager deletes the current private session directory,
+        // checkpoint and validated takes before issuing a fresh creationId.
+        sessionManager.startNewBlankSession(sessionManager.getTemplateId());
+        sessionManager.persistActiveCheckpoint();
+        currentRenderRequestId = "";
+        currentRenderCreationId = "";
         currentRenderFilePath = "";
         currentRenderVideoId = "";
         clearPendingCapture();
@@ -782,13 +1024,16 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     }
 
     private void deleteRenderOutputs() {
-        File[] outputs = new File(getFilesDir(), "delivery-render").listFiles();
-        if (outputs != null) {
-            for (File output : outputs) {
-                if (output.isFile()) //noinspection ResultOfMethodCallIgnored
-                    output.delete();
-            }
+        deleteRecursively(renderRoot());
+    }
+
+    private void deleteRecursively(File file) {
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) for (File child : children) deleteRecursively(child);
         }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 
     private String finalVideoId(String creationId, String sha) {

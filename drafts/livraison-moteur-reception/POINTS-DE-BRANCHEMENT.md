@@ -6,7 +6,7 @@
 - Les écrans, styles, audios et médias de démonstration sont conservés. Les 399 médias/SVG/woff2 sont identiques octet pour octet à `vitrine-video-app/src/main/assets/mockup/v17/`.
 - Beauté reste visible avec « Bientôt » / « Soon » et ne peut pas lancer de parcours.
 - Le module Android `android/webview/` ajoute le pont natif sans modifier les sources V17. Le projet `android/apk-preuve/` est la copie du projet de preuve fourni par le ZIP.
-- **Aucun APK local ni test téléphone n’a été produit dans cette passe.** Les validations locales sont JSDOM, SHA-256 et analyse syntaxique Java ; voir `android/README.md` pour le build et la checklist appareil.
+- **Aucun APK complet local ni test téléphone n’a été produit dans cette passe.** Les validations locales sont JSDOM, SHA-256, compilation ciblée des sources `delivery` avec les stubs Android et les JAR figés ; voir `android/README.md` pour le build complet et la checklist appareil.
 
 ## Transport WebView
 
@@ -40,9 +40,10 @@ packAsset, packVersion, packSha256
 |---|---|
 | `choix` | Sélection `t1`–`t4` ou `r1`–`r4` ; initialise la session native |
 | `reponses` | Validation du formulaire ; mapping et validation du schéma du pack |
-| `filmer`, `refaire` | Ouvre `CaptureActivity` avec la durée du pack ; Refaire invalide seulement la scène courante |
+| `filmer`, `refaire` | Ouvre `CaptureActivity` avec la durée du pack ; Refaire délègue l’invalidation à `SessionLifecycleManager.retakeScene` pour la scène courante |
 | `relire` | Demande la prise et ouvre le lecteur natif si une prise existe |
-| `lancer-montage` | Exige quatre prises et `validatedScenes` ; appelle `renderZipPackage` sur le thread de travail |
+| `valider-scène` | Demande à `SessionLifecycleManager.acceptScene` de valider la prise existante, après vérification de son identité et de son SHA-256 |
+| `lancer-montage` | Exige quatre prises validées par le manager ; appelle `buildVerifiedRenderInputs` puis `renderPackage` sur le thread de travail |
 | `lecture` | Ouvre `PlaybackActivity` pour une prise ou le MP4 final |
 | `partager` | Partage via `FileProvider`, sans débit si le handoff est annulé ; un export déjà débloqué reste gratuit mais est bien effectué |
 | `enregistrer` | Copie MediaStore ; débite seulement après copie réussie ; les exports répétés restent gratuits |
@@ -54,11 +55,11 @@ packAsset, packVersion, packSha256
 |---|---|
 | `progression` | `requestId`, `progress` de 0 à 100 ; met à jour le chargement/résultat |
 | `erreur` | `requestId`, `message`, `code`, `kind`, `retryable` ; conserve les prises en cas d’erreur de rendu |
-| `video-scene` | `scene`, `videoId`, `videoUri`, `requestId`, `creationId` ; ouvre la relecture de la bonne scène |
-| `video-finale` | `requestId`, `videoId`, `videoUri`, `duration`, `aspectRatio`, `credits` ; ouvre le résultat |
+| `video-scene` | `scene`, `videoId`, `videoUri`, `requestId`, `creationId`, `validated`, `advance` ; seule la validation native fait avancer la scène |
+| `video-finale` | `requestId`, `videoId`, `videoUri`, `duration`, `aspectRatio`, `credits`, `nextCreationId` ; ouvre le résultat et conserve le nouvel identifiant de session |
 | `sortie` | `action`, `status`, `videoId`, `credits` ; met à jour le statut Partager/Enregistrer |
 
-Les `requestId` et `creationId` sont corrélés pour ignorer les réponses tardives. Les URI sont des URI privées `FileProvider`, pas des liens publics. La navigation distante est interdite dans la WebView qui porte le pont natif. Pour le MP4 final, le natif revérifie le SHA-256 et l’identifiant déterministe avant lecture ou export.
+Les `requestId` et `creationId` sont corrélés pour ignorer les réponses tardives. Les URI sont des URI `FileProvider` privées, pas des liens publics. La navigation distante est interdite dans la WebView qui porte le pont natif. Pour le MP4 final, le natif revérifie le SHA-256 et l’identifiant déterministe avant lecture ou export. Le rendu utilise `vitrine_exports/<creationId>`, publie le MP4 via le dépôt figé, puis clôt la session uniquement après cette publication.
 
 ## Fusion des assets Android
 

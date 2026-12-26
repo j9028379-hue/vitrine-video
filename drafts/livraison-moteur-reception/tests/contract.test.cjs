@@ -251,6 +251,7 @@ function testProgressErrorRetryAndFinal() {
   const retry = requests.find(item => item.operation === 'lancer-montage' && item.retry === true);
   assert.ok(retry, 'Réessayer renvoie une intention de montage');
   assert.equal(retry.scenes.length, 4);
+  assert.equal(Object.hasOwn(retry, 'validatedScenes'), false, 'le Web ne transporte pas de liste de validation native');
   assert.equal(retry.templateId, 'COMMERCE-T1');
   assert.notEqual(retry.requestId, 'render-1');
   dom.window.close();
@@ -310,6 +311,48 @@ function testSceneVideoHandoff() {
   dom.window.close();
 }
 
+function testNativeValidationAndSessionTransition() {
+  const stored = baseState({
+    scene: 1,
+    creationId: 'creation-1',
+    captures: { '1': { videoId: 'take-1', videoUri: 'https://media.test/take-1.mp4', validated: false } }
+  });
+  const { dom } = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, stored);
+  const requests = captureRequests(dom);
+  let pending = false;
+  dom.window.vitrineReview = { setCapture: () => {}, setCapturePending: value => { pending = value; } };
+  loadAdapter(dom);
+  dom.window.dispatchEvent(new dom.window.CustomEvent('vitrine:review-action', {
+    detail: { action: 'next-scene', scene: 1, format: 't1' }
+  }));
+  const validation = requests.find(item => item.operation === 'valider-scène');
+  assert.ok(validation, 'le bouton de validation demande au natif d’accepter la prise');
+  assert.equal(validation.creationId, 'creation-1');
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().captures['1'].validated, false);
+  inbound(dom, { operation: 'video-scene', requestId: 'autre-demande', scene: 1, creationId: 'creation-1', videoId: 'take-1', videoUri: 'content://take/1', validated: true, advance: 'next-scene' });
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().pendingReview.requestId, validation.requestId, 'une réponse tardive ne valide pas la demande');
+  inbound(dom, { operation: 'video-scene', requestId: validation.requestId, scene: 1, creationId: 'creation-1', videoId: 'take-1', videoUri: 'content://take/1', validated: true, advance: 'next-scene' });
+  const validated = dom.window.vitrineLivraisonMoteur.getState();
+  assert.equal(validated.captures['1'].validated, true, 'seule la réponse native valide la prise');
+  assert.equal(validated.pendingReview, null);
+  assert.equal(validated.scene, 2);
+  assert.equal(pending, false);
+  dom.window.close();
+
+  const finalStored = baseState({
+    creationId: 'old-creation',
+    render: { ...baseState().render, requestId: 'render-old', creationId: 'old-creation' }
+  });
+  const final = makeDom('https://app.test/mockup/v17/resultat/index.html?format=t1&lang=fr', undefined, finalStored);
+  loadAdapter(final.dom);
+  inbound(final.dom, { operation: 'video-finale', requestId: 'render-old', creationId: 'old-creation', videoId: 'final-old', videoUri: 'https://media.test/final.mp4', nextCreationId: 'new-creation' });
+  assert.equal(final.dom.window.vitrineLivraisonMoteur.getState().creationId, 'new-creation', 'la nouvelle session native devient l’identifiant courant');
+  final.dom.window.vitrineLivraisonMoteur.requestFilming();
+  inbound(final.dom, { operation: 'video-scene', requestId: final.dom.window.__vitrineLivraisonMoteurLastRequest.requestId, scene: 1, creationId: 'new-creation', videoId: 'new-take', videoUri: 'content://take/new' });
+  assert.equal(final.dom.window.vitrineLivraisonMoteur.getState().captures['1'].videoId, 'new-take', 'la première prise de la nouvelle session est acceptée');
+  final.dom.window.close();
+}
+
 function testAndroidCallbacksAndEntry() {
   const nativeSource = fs.readFileSync(path.join(app, 'livraison-moteur-native.js'), 'utf8');
   const initial = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr');
@@ -349,6 +392,7 @@ function testAndroidCallbacksAndEntry() {
   testSynchronousRetakeResponse();
   testCaptureRequestCorrelation();
   testSceneVideoHandoff();
+  testNativeValidationAndSessionTransition();
   testAndroidCallbacksAndEntry();
   console.log('PASS copie LIVRAISON-MOTEUR : médias intacts, Beauté bloquée, intentionalités et réponses validées.');
 })().catch(error => {

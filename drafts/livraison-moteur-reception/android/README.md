@@ -4,7 +4,7 @@
 
 - La copie WebView de 14 pages et ses styles sont conservés dans `drafts/livraison-moteur-reception/app/`.
 - Le pont natif et le module `webview/` sont préparés, mais **aucun APK n’a été construit dans le sandbox local** et **aucun test téléphone n’a été exécuté**.
-- Les tests JSDOM et les contrôles SHA-256 locaux passent. La compilation Android reste à faire avec JDK 17 et SDK 35 ; le wrapper local ne peut pas télécharger Gradle dans ce sandbox.
+- Les tests JSDOM et les contrôles SHA-256 locaux passent. Une compilation ciblée des sources `delivery` avec les stubs Android et les deux JAR figés réussit ; le build APK complet reste à faire avec JDK 17 et SDK 35, car le wrapper local ne peut pas télécharger Gradle dans ce sandbox.
 - Le projet `apk-preuve/` est la copie du projet de preuve fourni par le ZIP. Le nouveau module `webview/` ne modifie pas les sources V17.
 
 ## Sources figées
@@ -30,16 +30,17 @@ Les huit packs sont ceux du ZIP. Les packs V17 de même nom ne sont pas copiés 
 
 | Fichier | Responsabilité |
 |---|---|
-| `webview/app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java` | WebView, interface `__vitrineNative`, session, rendu, progression, exports et callbacks |
+| `webview/app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java` | WebView, interface `__vitrineNative`, rendu, progression, exports et callbacks |
+| `DeliverySession.java` | singleton process-wide du `SessionLifecycleManager` figé, partagé par le WebView et la capture |
 | `CaptureActivity.java` | permissions, aperçu CameraX, compte à rebours, enregistrement et relecture native Refaire/Accepter |
 | `PlaybackActivity.java` | lecture native du MP4 via `VitrineMediaPlayer` |
-| `PackContract.java` | lecture du contrat généré, mapping des réponses, vérification SHA-256 et copie du pack |
-| `CaptureRecord.java`, `CaptureStore.java` | métadonnées et session native privée des quatre prises |
+| `PackContract.java` | lecture du contrat généré, mapping des réponses et vérification SHA-256 des entrées |
+| `CaptureRecord.java` | métadonnées de prise ; `CaptureStore.java` est conservé comme ancien stockage, plus utilisé par les activités |
 | `CreditLedger.java` | registre local de démonstration, trois crédits, un débit par vidéo |
 | `app/livraison-moteur-native.js` | transport optionnel entre les événements DOM et `__vitrineNative` ; inerte dans un navigateur |
 | `app/pack-contracts.json`, `app/pack-contracts.js` | contrats générés depuis les JSON des huit packs |
 
-Les URI des prises et du MP4 sont des URI `FileProvider` privées. Le chemin d’un fichier ne vient pas d’une donnée WebView arbitraire : les métadonnées de capture sont contrôlées et le SHA-256 du fichier est revérifié. Le rendu `renderZipPackage` est appelé sur l’exécuteur de travail, avec le même fichier de rotation musicale à chaque essai. Pour la lecture et l’export du MP4 final, le pont recalcule aussi l’identifiant déterministe à partir de `creationId` et du SHA-256 du fichier ; un identifiant arbitraire ne permet pas d’exporter une autre vidéo.
+Les URI des prises et du MP4 sont des URI `FileProvider` privées. Le chemin d’un fichier ne vient pas d’une donnée WebView arbitraire : les métadonnées de capture sont contrôlées et le SHA-256 du fichier est revérifié. Le rendu `renderPackage` est appelé sur l’exécuteur de travail avec les `VerifiedSessionRenderInputs` du manager, dans `vitrine_exports/<creationId>`, avec le même fichier de rotation musicale à chaque essai. Après vérification du MP4, le pont publie le fichier via `TemplatePackageRepository.publishFinalVideo`, puis appelle `onRenderSucceededAndVerified` ; la session est donc clôturée seulement après la publication. Pour la lecture et l’export du MP4 final, le pont recalcule aussi l’identifiant déterministe à partir de `creationId` et du SHA-256 du fichier ; un identifiant arbitraire ne permet pas d’exporter une autre vidéo.
 
 Les exports répétés d’une même vidéo restent gratuits, mais effectuent bien l’enregistrement ou le partage demandé. Le registre serialize les demandes en cours et compte les réservations pour ne pas dépenser plusieurs fois le dernier crédit.
 
@@ -77,7 +78,7 @@ python3 drafts/livraison-moteur-reception/android/tools/verify_frozen_inputs.py 
 (cd drafts/livraison-moteur-reception/android/assets-runtime && sha256sum -c ../RUNTIME_MANIFEST.sha256)
 ```
 
-`verify_frozen_inputs.py` vérifie les deux JAR, l’archive si elle est fournie, les 52 assets runtime, les huit packs, le manifeste WebView et les médias V17. Il contrôle aussi la présence des points d’entrée natifs, les permissions et quelques signatures sensibles (`countdown.isRunning()`, méthode exposée par le JAR de caméra figé). Ce sont des contrôles statiques ciblés, pas une compilation Java ou un test d’exécution Android.
+`verify_frozen_inputs.py` vérifie les deux JAR, l’archive si elle est fournie, les 52 assets runtime, les huit packs, le manifeste WebView et les médias V17. Il contrôle aussi les points d’entrée natifs, les permissions, les signatures sensibles (`countdown.isRunning()`, méthode exposée par le JAR de caméra figé) et l’absence des anciens contrats actifs `CaptureStore`, `renderZipPackage` et `validatedScenes` dans les activités. Ce sont des contrôles statiques ciblés ; la compilation `javac` locale est séparée et ne remplace ni un APK complet ni un test d’exécution Android.
 
 ## Build des deux APK
 

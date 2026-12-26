@@ -136,8 +136,36 @@ def verify_native_sources(delivery: Path) -> int:
     root = delivery / "android/webview/app/src/main"
     java = root / "java/com/vitrinevideo/delivery"
     required = {
-        "DeliveryMainActivity.java": ["renderZipPackage", "NativeBridge", "validatedScenes"],
-        "CaptureActivity.java": ["CameraXSceneRecorder", "RecordingCountdown", "startRecording", "countdown.isRunning()", "VitrineMediaPlayer"],
+        "DeliveryMainActivity.java": [
+            "DeliverySession.get(this)",
+            "NativeBridge",
+            "TemplatePackageRepository.INSTANCE.ensureLoaded",
+            "sessionManager.buildVerifiedRenderInputs",
+            "engine.renderPackage",
+            "inputs.getResponses()",
+            "inputs.getDescriptors()",
+            "inputs.getRejectedPreviousSessionIds()",
+            "inputs.getRejectedPreviousCaptureSha256s()",
+            "TemplatePackageRepository.INSTANCE.publishFinalVideo",
+            "sessionManager.onRenderSucceededAndVerified",
+        ],
+        "CaptureActivity.java": [
+            "DeliverySession.get(this)",
+            "CameraXSceneRecorder",
+            "RecordingCountdown",
+            "startRecording",
+            "countdown.isRunning()",
+            "VitrineMediaPlayer",
+            "sessionManager.currentSessionCaptureDir()",
+            "sessionManager.onSceneRecordingCompleted",
+            "sessionManager.acceptScene",
+            "sessionManager.retakeScene",
+        ],
+        "DeliverySession.java": [
+            "private static SessionLifecycleManager manager",
+            "AppExecutionMode.REAL_APPLICATION",
+            "manager.initialize()",
+        ],
         "PlaybackActivity.java": ["VitrineMediaPlayer", "playFile"],
         "PackContract.java": ["durationSec", "responses", "copyPackage"],
     }
@@ -147,6 +175,11 @@ def verify_native_sources(delivery: Path) -> int:
         for token in tokens:
             if token not in text:
                 raise ValueError(f"native contract missing {token} in {name}")
+    for name in ("DeliveryMainActivity.java", "CaptureActivity.java"):
+        text = (java / name).read_text(encoding="utf-8")
+        for obsolete in ("CaptureStore", "renderZipPackage", "validatedScenes"):
+            if obsolete in text:
+                raise ValueError(f"obsolete active native contract {obsolete} in {name}")
     for path in java.glob("*.java"):
         text = path.read_text(encoding="utf-8")
         if "SCENE_DURATIONS" in text:
