@@ -19,10 +19,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - name: Checkout exact commit
+      - name: Checkout exact commit and historical reference
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # The baseline contract verifies bytes against 781b3b2…. A shallow
+          # checkout does not contain that object and makes the gate fail before
+          # Android compilation even when every operational test passes locally.
+          fetch-depth: 0
       - name: Node 22
         uses: actions/setup-node@v4
         with:
