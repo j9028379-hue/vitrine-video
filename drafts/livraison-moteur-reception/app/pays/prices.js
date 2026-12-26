@@ -1,0 +1,4 @@
+/* Valeurs de la grille statique V10. La source réelle des tarifs doit être fournie par l’application hôte ; pas de conversion en direct dans cette maquette. */
+window.vitrineCountries={
+ NG:['Nigeria','Nigeria','NGN','🇳🇬'],GH:['Ghana','Ghana','GHS','🇬🇭'],BJ:['Bénin','Benin','XOF','🇧🇯'],BF:['Burkina Faso','Burkina Faso','XOF','🇧🇫'],CI:['Côte d’Ivoire','Côte d’Ivoire','XOF','🇨🇮'],NE:['Niger','Niger','XOF','🇳🇪'],SN:['Sénégal','Senegal','XOF','🇸🇳'],TG:['Togo','Togo','XOF','🇹🇬'],ML:['Mali','Mali','XOF','🇲🇱'],CM:['Cameroun','Cameroon','XAF','🇨🇲'],KE:['Kenya','Kenya','KES','🇰🇪'],RW:['Rwanda','Rwanda','RWF','🇷🇼'],UG:['Ouganda','Uganda','UGX','🇺🇬'],TZ:['Tanzanie','Tanzania','TZS','🇹🇿'],ZA:['Afrique du Sud','South Africa','ZAR','🇿🇦']};
+window.vitrinePrices={XOF:['FCFA',500,3000],XAF:['FCFA',500,3000],NGN:['NGN',1150,6800],GHS:['GHS',10,60],KES:['KES',110,650],RWF:['RWF',1250,7350],UGX:['UGX',3500,21000],ZAR:['ZAR',15,90],TZS:['TZS',2200,13300]};

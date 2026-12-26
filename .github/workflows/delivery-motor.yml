@@ -1,0 +1,187 @@
+name: Livraison moteur — compilation, signature et artefacts
+
+on:
+  push:
+    branches:
+      - arena/e215e9ae-vitrine-video
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_BUILD_TOOLS: "35.0.0"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
+
+jobs:
+  build-and-sign:
+    name: Preuve et application — deux APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Confirm checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          git rev-parse HEAD
+
+      - name: Temurin JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK Platform 35 and Build Tools 35.0.0
+        uses: ./.github/actions/setup-android
+
+      - name: Verify Android tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
+          command -v keytool
+
+      - name: Verify frozen toolchain versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'gradle-8.10.2-bin.zip' gradle/wrapper/gradle-wrapper.properties
+          grep -q 'com.android.application" version "8.7.3"' drafts/livraison-moteur-reception/android/apk-preuve/build.gradle.kts
+          grep -q 'com.android.application" version "8.7.3"' drafts/livraison-moteur-reception/android/webview/build.gradle.kts
+          java -version
+
+      - name: Gradle Wrapper 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Gradle wrapper sanity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-delivery
+          chmod +x gradlew
+          ./gradlew --version | tee ci-delivery/gradle-version.txt
+          grep -q 'Gradle 8.10.2' ci-delivery/gradle-version.txt
+
+      - name: Verify tracked inputs and SHA-256 without rebuilding assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          delivery=drafts/livraison-moteur-reception
+          fused="$delivery/android/webview/app/build/generated/delivery-web-assets"
+          python3 "$delivery/android/tools/prepare_webview_assets.py" \
+            --v17 vitrine-video-app/src/main/assets/mockup/v17 \
+            --overlay "$delivery/app" \
+            --output "$fused"
+          python3 "$delivery/android/tools/verify_frozen_inputs.py" \
+            --repo . --web-root "$fused" --require-tracked --no-zip
+
+      - name: Build proof Debug and Release
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -p drafts/livraison-moteur-reception/android/apk-preuve \
+            assembleDebug assembleRelease --stacktrace --no-daemon --console=plain
+
+      - name: Build application Debug and Release
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -p drafts/livraison-moteur-reception/android/webview \
+            assembleDebug assembleRelease --stacktrace --no-daemon --console=plain
+
+      - name: Stage unsigned Release APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-delivery
+          proof=$(find drafts/livraison-moteur-reception/android/apk-preuve/app/build/outputs/apk/release \
+            -maxdepth 1 -type f -name '*.apk' -print -quit)
+          application=$(find drafts/livraison-moteur-reception/android/webview/app/build/outputs/apk/release \
+            -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$proof"
+          test -n "$application"
+          cp "$proof" ci-delivery/proof-unsigned.apk
+          cp "$application" ci-delivery/application-unsigned.apk
+          test -s ci-delivery/proof-unsigned.apk
+          test -s ci-delivery/application-unsigned.apk
+
+      - name: Sign with temporary runner key, verify and hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          keystore="$RUNNER_TEMP/vitrine-delivery-test.jks"
+          key_password="$(openssl rand -hex 24)"
+          trap 'rm -f "$keystore"; unset key_password' EXIT
+          keytool -genkeypair -keystore "$keystore" -storetype JKS \
+            -storepass "$key_password" -keypass "$key_password" \
+            -alias delivery-test -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=Vitrine Temporary CI Test"
+          for name in proof application; do
+            "$tools/zipalign" -f 4 "ci-delivery/$name-unsigned.apk" "ci-delivery/$name-aligned.apk"
+            "$tools/apksigner" sign --ks "$keystore" --ks-key-alias delivery-test \
+              --ks-pass "pass:$key_password" --key-pass "pass:$key_password" \
+              --out "ci-delivery/$name.apk" "ci-delivery/$name-aligned.apk"
+            "$tools/apksigner" verify --verbose --print-certs "ci-delivery/$name.apk" \
+              > "ci-delivery/$name-signature.txt"
+            "$tools/zipalign" -c 4 "ci-delivery/$name.apk"
+            unzip -tq "ci-delivery/$name.apk"
+          done
+          rm -f ci-delivery/*-unsigned.apk ci-delivery/*-aligned.apk
+          rm -f "$keystore"
+          test ! -e "$keystore"
+          (cd ci-delivery && \
+            sha256sum proof.apk > proof-sha256.txt && \
+            sha256sum application.apk > application-sha256.txt && \
+            sha256sum proof.apk application.apk > SHA256SUMS.txt)
+
+      - name: Verify distinct APK application IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging ci-delivery/proof.apk > ci-delivery/proof-identity.txt
+          "$tools/aapt" dump badging ci-delivery/application.apk > ci-delivery/application-identity.txt
+          grep -q "package: name='com.vitrinevideo.preuve'" ci-delivery/proof-identity.txt
+          grep -q "package: name='com.vitrinevideo.delivery'" ci-delivery/application-identity.txt
+          if grep -q "package: name='com.vitrinevideo.app'" ci-delivery/proof-identity.txt ci-delivery/application-identity.txt; then
+            echo "Old application ID detected" >&2
+            exit 1
+          fi
+
+      - name: Publish proof APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: livraison-moteur-preuve-${{ github.run_id }}
+          path: |
+            ci-delivery/proof.apk
+            ci-delivery/proof-sha256.txt
+            ci-delivery/proof-signature.txt
+            ci-delivery/proof-identity.txt
+            ci-delivery/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish application APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: livraison-moteur-application-${{ github.run_id }}
+          path: |
+            ci-delivery/application.apk
+            ci-delivery/application-sha256.txt
+            ci-delivery/application-signature.txt
+            ci-delivery/application-identity.txt
+            ci-delivery/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

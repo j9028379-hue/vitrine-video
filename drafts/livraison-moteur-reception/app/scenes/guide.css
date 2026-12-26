@@ -1,0 +1,27 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;color:#071558;background:#FFFAF3}body{min-height:100vh;min-height:100dvh}.guide-readable{width:100%;max-width:600px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFAF3,#FFFAF3)}.guide-readable-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 8px 6px}.guide-readable-header{height:42px;flex:0 0 42px;display:grid;grid-template-columns:44px 1fr 78px;align-items:center;gap:8px;text-align:center;color:#071558;font-size:18px;font-weight:800}.guide-readable-back{width:40px;height:40px;border:0;border-radius:50%;background:#FFFFFF;color:#071558;box-shadow:0 3px 10px #71270024;display:grid;place-items:center;cursor:pointer}.guide-readable-back svg{width:23px;height:23px}.guide-readable-state{padding:8px 7px;border-radius:999px;background:#FFF4E6;color:#A83200;font-size:16px;line-height:1;font-weight:800}.guide-scene-image{width:100%;height:0;min-height:240px;flex:1 1 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:white;box-shadow:0 4px 15px #71270017}.guide-scene-image video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:white;border-radius:14px}.guide-audio-panel{flex:none}.guide-audio-panel audio{display:none}.guide-audio-button,.guide-readable-start{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(100deg,#FF9200,#F14700);color:white;box-shadow:0 5px 12px #F1470033;font:800 18px/1.1 Arial,sans-serif;cursor:pointer}.guide-audio-button.is-playing{background:linear-gradient(100deg,#071558,#071558)}.guide-audio-icon{width:25px;height:25px;flex:none}.guide-audio-transport[hidden],.audio-error[hidden]{display:none!important}.guide-audio-transport{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px 7px;margin-top:4px;padding:0 2px}.guide-audio-skip{min-width:42px;height:36px;border:1px solid #FFF4E6;border-radius:12px;background:#FFFFFF;color:#071558;font:800 16px Arial,sans-serif;cursor:pointer}.guide-audio-seek{display:block;width:100%;height:24px;margin:0;accent-color:#FF9200;cursor:pointer;touch-action:pan-x}.guide-audio-time{grid-column:1/-1;display:flex;justify-content:space-between;margin:0 4px;color:#071558;font-size:14px;font-variant-numeric:tabular-nums}.audio-error{margin:5px 8px;color:#A83200;font-size:14px}.guide-readable-footer{flex:none;padding:5px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#FFFAF333,#FFFAF3 55%)}.guide-readable-start{min-height:60px;background:linear-gradient(100deg,#FF9200,#F14700)}.guide-readable-start svg{width:28px;height:28px;flex:none}button:focus-visible,input:focus-visible{outline:3px solid #071558;outline-offset:3px}@media(max-height:820px){.guide-readable-header{height:36px;flex-basis:36px}.guide-readable-back{width:35px;height:35px}.guide-audio-button,.guide-readable-start{min-height:52px;font-size:17px}}@media(max-width:300px){.guide-audio-button,.guide-readable-start{font-size:15px}.guide-readable-header{font-size:16px}}@media (min-height:550px){.guide-readable{height:100vh;height:100dvh}}
+.guide-readable-header{grid-template-columns:44px minmax(0,1fr) 44px}.guide-readable-header b{min-width:0;overflow-wrap:anywhere;line-height:1.05}
+.guide-readable-start span,.guide-audio-button span{min-width:0;overflow-wrap:anywhere}
+/* Zone tactile élargie sans agrandir l'icône ni son cercle. */
+.guide-readable-back{position:relative}
+.guide-readable-back::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}
+.guide-audio-skip{position:relative}
+.guide-audio-skip::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}
+/* Sur une fenêtre de faible hauteur, le média se redimensionne sans déformation. */
+@media(max-height:549px){.guide-readable{height:100dvh}.guide-readable-main{overflow:auto}.guide-scene-image{min-height:120px;flex:1 1 120px}.guide-readable-footer{flex:none}}
+
+[hidden]{display:none!important}
+
+/* La vidéo pédagogique n'est jamais la caméra réelle. */
+.guide-scene-image{position:relative}
+.guide-example-label{position:absolute;top:9px;right:9px;z-index:1;padding:6px 9px;border-radius:8px;background:#071558;color:#FFFFFF;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.02em;pointer-events:none}
+
+/* « Écouter les consignes » : même orange que « Écoute l'audio » ; bleu nuit pendant la lecture. */
+.guide-readable .guide-audio-button{background:#F95C0F!important;color:#FFFFFF!important;border:0!important;box-shadow:0 6px 16px #F95C0F40}
+.guide-readable .guide-audio-button :is(span,svg){color:#FFFFFF!important}
+.guide-readable .guide-audio-button.is-playing{background:#042459!important}
+
+/* Retour scène bien visible (25/12/2026) : orange plein, flèche blanche — jamais blanc sur blanc. */
+.guide-readable .guide-readable-back{width:44px!important;height:44px!important;background:#F95C0F!important;color:#FFFFFF!important;border:2px solid #FFFFFF!important;box-shadow:0 6px 16px rgba(249,92,15,.45)!important}
+.guide-readable .guide-readable-back svg{width:24px;height:24px}
+@media(max-height:820px){.guide-readable .guide-readable-back{width:38px!important;height:38px!important}}
+.guide-readable-header b{white-space:nowrap}
