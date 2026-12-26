@@ -13,16 +13,6 @@
   box-sizing: border-box;
 }
 
-/* Remove WebView's default blue flash on touch; explicit focus-visible outlines remain intact. */
-button,
-a,
-input,
-select,
-textarea,
-[role="button"] {
-  -webkit-tap-highlight-color: transparent;
-}
-
 html,
 body {
   width: 100% !important;
@@ -265,10 +255,6 @@ body {
 /* The source already contains its CTA. Keep only an invisible hit target aligned
    over it; never paint a second button or caption over the reference. */
 #s-intro:not(.is-english) .home-start-group {
-  /* Keep the invisible hit target anchored to the full intro screen. The shared
-     English layout makes this group a relative flex item; without this explicit
-     absolute positioning the French button's percentage geometry collapses. */
-  position: absolute !important;
   inset: 0 !important;
   z-index: 7 !important;
   gap: 0 !important;
@@ -370,9 +356,8 @@ body {
   min-height: clamp(54px, 7.6vh, 66px) !important;
   padding: 13px 16px !important;
   gap: 10px !important;
-  background: #FFFFFF !important;
-  color: #F05B00 !important;
-  box-shadow: 0 8px 18px rgba(255, 106, 0, .20), 0 3px 8px rgba(20, 38, 93, .16) !important;
+  background: #14265D !important;
+  color: #FFFFFF !important;
 }
 
 .home-start-group .home-start-button span,
@@ -381,12 +366,7 @@ body {
   line-height: 1.18 !important;
   white-space: normal !important;
   text-align: center !important;
-  color: #F05B00 !important;
-}
-
-.home-start-group .home-start-button .arrow,
-#s-intro.is-english .home-start-group .home-start-button .arrow {
-  color: #F05B00 !important;
+  color: #FFFFFF !important;
 }
 
 .home-start-subline {
@@ -705,26 +685,3 @@ body {
 
 /* The 3-2-1 / ON FILME ! sequence is drawn by the native RecordingCountdown
    component (one owner for every template), never by the web layer. */
-
-/* Adaptation UI Beauté T1: réserves d'écran arrondies et état de sélection explicite. */
-html,
-body,
-.stage,
-.phone-holder,
-.device {
-  background-color: #FFF9F6 !important;
-}
-
-#s-formats .format-card:not(.is-selected) {
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-#s-formats .format-card.is-selected {
-  border-color: #FF8A00 !important;
-}
-
-#s-specialty .beauty-specialty-next:disabled {
-  opacity: .55;
-  cursor: default;
-}

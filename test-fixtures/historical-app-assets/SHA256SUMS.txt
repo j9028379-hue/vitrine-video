@@ -1,6 +1,6 @@
-ebe333229334f365208bfab7b89462e33ac3f5cac5c384edf9d5340cf097be51  test-fixtures/historical-app-assets/README.md
-a84ccedb35bfb45ba31abefbbd528dc6b5ea1e0d7bebcb507f01ac2297189ff2  test-fixtures/historical-app-assets/mockup/android-bridge.js
-7c3f2c2c1087eae2a1f16779df1d89e8a32e9c3b9058d14604017c59e8511b3c  test-fixtures/historical-app-assets/mockup/android-host.css
+eb0fda6b46b48705e0db07fab29e202fa086db4561754f5939cc4a56ed6940ae  test-fixtures/historical-app-assets/README.md
+11433c2488834ffff8156aa5b6d26395c07910fc2976b64a3fa7768419a703f3  test-fixtures/historical-app-assets/mockup/android-bridge.js
+476612b00c7d3f6fb05315bc160bd010245dcd5e121d2c213644d59f26f7d726  test-fixtures/historical-app-assets/mockup/android-host.css
 625cef8257109abe4a7b5a125885445b4722b3c91f1b46ce2227e251a5d8ddcc  test-fixtures/historical-app-assets/mockup/assets/audio/b1-coiffeur-scene1-guide.mp3
 90935b33e948de011c37bc144bdb1cbaae69aa10ab292c369d2a1bf99b126e89  test-fixtures/historical-app-assets/mockup/assets/audio/b1-coiffeur-scene2-guide.mp3
 9966aaaae3bf74557956486ba7c8476c4ab9b1e0e6c3e405af4e6d75a48eade1  test-fixtures/historical-app-assets/mockup/assets/audio/b1-coiffeur-scene3-guide.mp3
@@ -17,7 +17,6 @@ ec1ed764488b8167b8505dca9c02d103c7a267139cecba273bae197275552a3a  test-fixtures/
 b38871b8b633ab8ea276801f7ca1fe93e275acae8ebf2f1bf84d58de10c38189  test-fixtures/historical-app-assets/mockup/assets/audio/b4-commun-scene2-guide-v2.mp3
 3b6a207bae4df2b432b1867ca6e9c7802a64e0307681eeb3207b9acd1520a929  test-fixtures/historical-app-assets/mockup/assets/audio/b4-commun-scene3-guide-v2.mp3
 7ba1791ff25273dca8626b9a6651e94614df2e3135a2830079e2f0e09298ef6e  test-fixtures/historical-app-assets/mockup/assets/audio/b4-commun-scene4-guide-v2.mp3
-3099a927a9fbc51d9ef2fafb48e0a9948ea20858fcd892d877df2876c147c4d7  test-fixtures/historical-app-assets/mockup/assets/audio/en/vo-recap-scene1.mp3
 cc962ec49c774f20eb0eff921a115cbb2e12d616fee1cd9ff7f98f4b2d67f3e3  test-fixtures/historical-app-assets/mockup/assets/audio/r1-scene1-guide.mp3
 90fa07c472a2eafe0fa89d9900288f3ae20070728b1c34bf804156100fa91b08  test-fixtures/historical-app-assets/mockup/assets/audio/r1-scene2-guide.mp3
 6694afb84ac605ffd3fef13f6018137c696817b69f7249d7e7a0b72eb9c74192  test-fixtures/historical-app-assets/mockup/assets/audio/r1-scene3-guide.mp3
@@ -50,7 +49,6 @@ ced115a134fbb1ac54857b984bc5f67fa0a9dcbb60c8224d891ef3d7d1f24f7d  test-fixtures/
 c49c00f89710a3721051906aa73ac832fff09ca8d661128fb38db7e6add98226  test-fixtures/historical-app-assets/mockup/assets/audio/t4-scene2-guide.mp3
 6e9e413bf54cc4e1b439c650f56a8996dbc5b8943e312957fe52b71947e71740  test-fixtures/historical-app-assets/mockup/assets/audio/t4-scene3-guide.mp3
 24f918fa5865a85cc9eba6d9d7dafc911446bf8e9c871099cbb566dc48b9c2dc  test-fixtures/historical-app-assets/mockup/assets/audio/t4-scene4-guide.mp3
-71d45cf0008d4ae30ff5dac79b077c0ae06f3b8a600b90fc2ff8e3c8adf94e2e  test-fixtures/historical-app-assets/mockup/assets/audio/vo-recap-scene1.mp3
 4985e34bbcfa94f4b00db40c83ca40e595a723f7630169bb98e2576bf7654281  test-fixtures/historical-app-assets/mockup/assets/images/b1-coiffeur-scene1-portrait.webp
 8925355dcf022c6b00a69abdf72a7f2f65df66e230761cce28191cc53fdd120e  test-fixtures/historical-app-assets/mockup/assets/images/b1-coiffeur-scene2-portrait.webp
 4b209ae5c71b554a3a87a64e97c8f5d14969311d66ad4b19a1049cda6733fef5  test-fixtures/historical-app-assets/mockup/assets/images/b1-coiffeur-scene3-portrait.webp
@@ -87,7 +85,6 @@ b30cc5b81176a8d52d15af5348751fdc9921a2707e1c152bdf6ea257ac267718  test-fixtures/
 b1da769bb2d22f5ce5d75c581b1de005340f837814887e2d6e26100fd678cb22  test-fixtures/historical-app-assets/mockup/assets/images/b4-estheticienne-scene2-portrait.webp
 d4ae541ab0bf3e6ed197ed9f5995e6304aee3b87a24d8cc619fcdfbe13b6fdd0  test-fixtures/historical-app-assets/mockup/assets/images/b4-estheticienne-scene3-portrait.webp
 2041377e004e749995b98ed6f872c3f062e0103c4de9856aca19f0c22c6fdb5f  test-fixtures/historical-app-assets/mockup/assets/images/b4-estheticienne-scene4-portrait.webp
-67c421f2e7dff8a46acdba132ad7129347debaa1aeac2589d858728c8e717fcc  test-fixtures/historical-app-assets/mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png
 8da873fdd33eaf62c00658e86f9045cda3437399287862fd8e691bd8ace5191a  test-fixtures/historical-app-assets/mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png
 e6fb9be660d41045c66ecfcaaddd92c5b5bfc75514303e8d8f438c366006344e  test-fixtures/historical-app-assets/mockup/assets/images/beauty-ui/icon-coiffeur.png
 dad554071f9cd4c452b6b779c8e1a6b7311131041d6ed22ae6541e4611ad39bc  test-fixtures/historical-app-assets/mockup/assets/images/beauty-ui/icon-coiffeuse.png
@@ -102,7 +99,6 @@ d975b8067645ebe2cf3cba399fcd4a9f7fd90449c9c3ba64d3f78f1f89e44f15  test-fixtures/
 29a37778ae6b67f6c89ac435e4d12300e3eeb04d5fa840765444ccf4e765e71b  test-fixtures/historical-app-assets/mockup/assets/images/coiffure.webp
 9dfeb5e796f87e796efd6552c508432b8d358957f13647a8f5e15fd2b1409998  test-fixtures/historical-app-assets/mockup/assets/images/commerce.webp
 95a40e9b04eb8b147b1a0beebe42f81a81f94968a58dd7330129f4462520cb7f  test-fixtures/historical-app-assets/mockup/assets/images/hero.webp
-f0ef992a17487de1a213392076b22759e95ea6fc01924eb0d233c6a59c409cf7  test-fixtures/historical-app-assets/mockup/assets/images/home-reference-android.png
 90d6dfff9f1cc5dfc8ce8df5feb76774fadc9369fe8cfaef1156ddf6771822d4  test-fixtures/historical-app-assets/mockup/assets/images/home-reference.webp
 0c7035e81a03d4c0bddf436b7b089e0baee35ff0c7b7246dbea1134fd80801c3  test-fixtures/historical-app-assets/mockup/assets/images/intro-collage.webp
 9dd899988ea61913fe66812f7069295ddbfd47fd3fdf9916a0337ca110df968b  test-fixtures/historical-app-assets/mockup/assets/images/logo-intro.webp
@@ -144,7 +140,7 @@ e2c3e543b56daa62ad4403b75c62aee4dfc377c747466baf7331b894216dba3b  test-fixtures/
 aa78623257b34ea99de34cbb7d72e475a6d1929f4e6d22158add0fcb2aadde1e  test-fixtures/historical-app-assets/mockup/assets/images/t3-scene2-portrait.webp
 a52b984a5d649bdfcafb5fa46956a0dba7e34690ad90a0945d08f51cf3642680  test-fixtures/historical-app-assets/mockup/assets/images/t3-scene3-portrait.webp
 38bc7018ab92de5b1d9b4cb0739653655e49983f6ee78cc578a16c9a5883a9c3  test-fixtures/historical-app-assets/mockup/assets/images/t3-scene4-portrait.webp
-9d017fe83afa7a123be1b0a3b33e3139f13fef61e8efea555c0fabe985a34157  test-fixtures/historical-app-assets/mockup/vitrine-video-maquette.html
+0e9b23d6eb946dc24fdad744a5cd9cf27c1a1db93df8c6923189b584e2b8c4a2  test-fixtures/historical-app-assets/mockup/vitrine-video-maquette.html
 a6207f2945be42bbd7b44222db533bd4345ca1f06267e5d1f9894e7e1ade35bf  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/01.mp3.vault
 ad758790d57352b7888f094d4f57aab76c1b6068d31fa8e86b8606f1c20f337b  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/02.mp3.vault
 d640c380b4900617040b178c2eaf86befafb41c56edbcedfec72090675c15c4d  test-fixtures/historical-app-assets/music/BEAUTE-T1/1.0.1/03.mp3.vault

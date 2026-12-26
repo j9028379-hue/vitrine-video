@@ -609,10 +609,7 @@ body{
 }
 .field input:focus{ border-color:#FF8A00; box-shadow:0 0 0 4px rgba(255,138,0,.15); }
 .field input::placeholder{ color:#9AA3C7; }
-.field select{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:1.5px solid #F0DBCF;background:#fff;font-family:inherit;font-size:15px;color:#101B52;}
-.field-check label{display:flex;align-items:flex-start;gap:10px;color:var(--navy);background:none;padding:0;margin:0;font-size:14px;line-height:1.4;}
-.field-check input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:#F45100;}
-.field.is-error input,.field.is-error select{ border-color:#E02424; box-shadow:0 0 0 4px rgba(224,36,36,.12); }
+.field.is-error input{ border-color:#E02424; box-shadow:0 0 0 4px rgba(224,36,36,.12); }
 
 /* ============================================================
    7 · CAPTURE VIDÉO
@@ -923,8 +920,8 @@ body{
 }
 
 /* Use the supplied full welcome-screen reference as-is in French. */
-.intro-reference-image{position:absolute;inset:0;z-index:1;overflow:hidden;background:linear-gradient(180deg,#FD5D01 0%,#FD5D01 88%,#FD8D01 100%);}
-.intro-reference-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
+.intro-reference-image{position:absolute;inset:0;z-index:1;overflow:hidden;background:#F35A00;}
+.intro-reference-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
 #s-intro .intro-refresh-bg,#s-intro .intro-refresh-scroll{display:none;}
 .home-start-button{position:absolute;z-index:5;left:6%;bottom:5.7%;width:88%;height:9%;border:0;border-radius:999px;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:20px;font-weight:800;line-height:1;}
 .home-start-button span{font-size:0;}
@@ -997,20 +994,20 @@ body{
 .review-player{width:246px;height:438px;aspect-ratio:9 / 16;}
 @media (max-height:820px){.review-player{width:228px;height:405px;}}
 
-/* Native, accessible tap target placed over the CTA printed in the reference poster. */
-.home-start-group{position:absolute;z-index:6;left:8%;right:8%;bottom:5.4%;display:flex;flex-direction:column;align-items:center;gap:5px;}
-.home-start-button{position:static;width:100%;height:clamp(56px,7.2cqh,72px);min-height:56px;border:0;border-radius:999px;background:#14265D;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 12px;box-shadow:0 5px 12px rgba(20,38,93,.18);font-family:inherit;font-size:18px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;}
-.home-start-button:focus-visible{outline:3px solid #FFE331;outline-offset:3px;}
+/* Promesse d'accueil : nouveau CTA et bénéfice, superposés à la référence. */
+.home-start-group{position:absolute;z-index:6;left:6%;right:6%;bottom:3.5%;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.home-start-button{position:static;width:100%;height:70px;min-height:0;border:0;border-radius:999px;background:#fff;color:#F05B00;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 12px;box-shadow:0 9px 20px rgba(126,38,0,.24);font-family:inherit;font-size:18px;font-weight:800;line-height:1;cursor:pointer;}
 .home-start-button span{font-size:18px;white-space:nowrap;}
-.home-start-button .arrow{opacity:1;color:#fff;width:22px;height:22px;flex:0 0 auto;}
-.home-start-subline{display:none;}
-#s-intro.is-english .home-start-group{bottom:5.4%;}
-#s-intro.is-english .home-start-button{position:static;left:auto;bottom:auto;width:100%;height:clamp(56px,7.2cqh,72px);}
+.home-start-button .arrow{opacity:1;color:#F05B00;width:22px;height:22px;flex:0 0 auto;}
+.home-start-subline{margin:0;color:#fff;font-family:inherit;font-size:12px;line-height:1.2;font-weight:600;text-align:center;text-shadow:0 1px 4px rgba(120,30,0,.25);}
+#s-intro.is-english .home-start-group{bottom:3.5%;}
+#s-intro.is-english .home-start-button{position:static;left:auto;bottom:auto;width:100%;height:70px;}
 #s-intro.is-english .home-start-button span{font-size:18px;}
 @media (max-height:820px){
- .home-start-group{bottom:5.4%;}
- .home-start-button{font-size:16px;}
+ .home-start-group{bottom:3.5%;}
+ .home-start-button{height:58px;font-size:16px;}
  .home-start-button span{font-size:16px;}
+ .home-start-subline{font-size:11px;}
 }
 
 /* Couleur choisie pour toutes les actions principales de Vitrine Vidéo. */
@@ -1279,7 +1276,7 @@ body{
          ============================================================ -->
     <section class="screen" id="s-intro">
       <div class="intro-reference-image" id="intro-reference-image">
-        <img src="assets/images/home-reference-android.png" alt="Écran d'accueil Vitrine Vidéo avec commerçants, logo et bouton commencer à filmer">
+        <img src="assets/images/home-reference.webp" alt="Écran d'accueil Vitrine Vidéo avec commerçants, logo et bouton commencer à filmer">
       </div>
       <div class="intro-refresh-bg" aria-hidden="true"></div>
       <div class="intro-refresh-scroll">
@@ -1415,7 +1412,7 @@ body{
               <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeur.png" alt="">
               <span class="beauty-specialty-name">Coiffeur<br><small>(Homme)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
             </button>
-            <button class="beauty-specialty" data-specialty="coiffeuse" type="button" aria-pressed="false">
+            <button class="beauty-specialty is-selected" data-specialty="coiffeuse" type="button" aria-pressed="true">
               <img class="beauty-specialty-portrait" src="assets/images/beauty-ui/specialty-coiffeuse.png" alt="Portrait Coiffeuse (Femme)">
               <img class="beauty-specialty-icon" src="assets/images/beauty-ui/icon-coiffeuse.png" alt="">
               <span class="beauty-specialty-name">Coiffeuse<br><small>(Femme)</small></span><span class="beauty-specialty-state" aria-hidden="true">✓</span>
@@ -1426,7 +1423,7 @@ body{
               <span class="beauty-specialty-name">Esthéticienne<br><small>(Beauté &amp; Soins)</small></span><span class="beauty-specialty-state" aria-hidden="true">›</span>
             </button>
           </div>
-          <button class="beauty-specialty-next" id="specialty-next" type="button" disabled>Suivant <span aria-hidden="true">→</span></button>
+          <button class="beauty-specialty-next" id="specialty-next" type="button">Suivant <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
@@ -1443,7 +1440,7 @@ body{
 
       <div class="beauty-reference-screen" id="beauty-reference-screen" aria-label="Présentation des trois gabarits Beauté">
         <div class="beauty-reference-art">
-          <img class="beauty-reference-image" src="assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png" alt="Écran de présentation Beauté : Vitrine simple, Avant / Après et Ma boutique &amp; mon service">
+          <img class="beauty-reference-image" src="assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png" alt="Écran de présentation Beauté : Vitrine simple, Avant / Après et Ma boutique &amp; mon service">
           <button class="beauty-hotspot beauty-hotspot--back" type="button" aria-label="Retour au choix de spécialité" data-beauty-back></button>
           <button class="beauty-hotspot beauty-hotspot--t1" type="button" aria-label="Vitrine simple" data-format="b1"></button>
           <button class="beauty-hotspot beauty-hotspot--t2" type="button" aria-label="Avant / Après" data-format="b2"></button>
@@ -1916,7 +1913,7 @@ body{
   };
 
   /* ---------- 2. État de l'application -------------------- */
-  const state = { lang: (() => { try { const saved=localStorage.getItem("vitrine-language"); return saved==="en"?"en":"fr"; } catch (_) { return "fr"; } })(), sector: null, specialty: null, format: null, selectedFormat: null, answers: {} };
+  const state = { lang: "fr", sector: null, specialty: null, format: null, selectedFormat: null, answers: {} };
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1927,7 +1924,6 @@ body{
 
   function applyLang() {
     document.documentElement.lang = state.lang;
-    try { localStorage.setItem("vitrine-language", state.lang); } catch (_) {}
     $("#s-intro").classList.toggle("is-english", state.lang === "en");
     const homeStart = $("#intro-next");
     if (homeStart) homeStart.setAttribute("aria-label", t("intro.cta"));
@@ -1994,8 +1990,10 @@ body{
         applyFormatCards();
         goTo("s-formats", false);
       } else if (state.sector === "beaute") {
-        // Do not silently pick a specialty: returning to this screen keeps a real prior choice,
-        // while a first visit remains unselected until the user taps a card.
+        state.specialty = state.specialty || "coiffeuse";
+        state.format = null;
+        state.selectedFormat = null;
+        applyFormatCardSelection();
         syncBeautySpecialtySelection();
         goTo("s-specialty", false);
       } else {
@@ -2027,10 +2025,7 @@ body{
       const indicator=card.querySelector(".beauty-specialty-state");
       if(indicator)indicator.textContent=selected?"✓":"›";
     });
-    const next=$("#specialty-next");
-    if(next)next.disabled=!Boolean(state.specialty);
   }
-  syncBeautySpecialtySelection();
 
   /* Filtre les cartes de format selon le secteur sélectionné. */
   function applyFormatCards(){
@@ -2057,9 +2052,7 @@ body{
   /* L'état actif n'est jamais précoché : il suit uniquement un clic utilisateur. */
   function applyFormatCardSelection(){
     document.querySelectorAll(".format-card").forEach((card)=>{
-      const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;
-      card.classList.toggle("is-selected",selected);
-      card.setAttribute("aria-pressed",selected?"true":"false");
+      card.classList.toggle("is-selected", card.dataset.format===state.selectedFormat);
     });
   }
 
@@ -2072,9 +2065,8 @@ body{
     $("#q-produit").closest(".field").hidden=false;
     const title=$("#questions-title");
     if(isBeauty){
-      title.textContent=state.format==="b2"?(fr?"PRÉPARE TON SERVICE":"PREPARE YOUR SERVICE"):(fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE");
-      // Beauty uses exactly four merchant answers on every format; specialty is parcours context.
-      $("#q-produit").closest(".field").hidden=true;
+      title.textContent=fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE";
+      $("#q-produit").closest(".field").hidden=state.format!=="b1";
       $("#field-q-accroche").hidden=true; $("#field-q-promo").hidden=true; $("#field-q-fin").hidden=true;
       ["q-nom","q-quartier","q-whatsapp","q-prix"].forEach(id=>$("#"+id).closest(".field").hidden=false);
     } else if(isResto){
@@ -2142,15 +2134,11 @@ body{
     ];
     if(isBeauty){
       const beautyFields=state.format==="b1"?[
-        {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"What is the name of your salon or business?",placeholder:"Studio Vitrine",placeholderEn:"Your salon name",required:true},
-        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Which city is your salon in?",placeholder:"Cotonou",placeholderEn:"Cotonou",required:true},
-        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",placeholder:"+229 XX XX XX XX",placeholderEn:"+229 XX XX XX XX",required:true},
-        {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"What price would you like to display for this service?",placeholder:"À partir de 2 500 FCFA",placeholderEn:"From 2,500 FCFA",required:false}
-      ]:state.format==="b2"?[
-        {id:"q-nom",fr:"Comment s'appelle ton activité ?",en:"What is your business called?",placeholder:"",required:true},
-        {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Which city do you work in?",placeholder:"",required:true},
-        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"What is your WhatsApp or phone number?",placeholder:"",required:true},
-        {id:"q-prix",fr:"À partir de combien coûtent vos services ?",en:"À partir de combien coûtent vos services ?",placeholder:"Nos services commencent à partir de...",required:false}
+        {id:"q-nom",fr:"Quel est le nom de ton salon ou de ton activité ?",en:"Quel est le nom de ton salon ou de ton activité ?",placeholder:"Studio Vitrine",required:true},
+        {id:"q-produit",fr:"Quelle prestation veux-tu présenter dans ta vidéo ?",en:"Quelle prestation veux-tu présenter dans ta vidéo ?",placeholder:"Ex. Coupe homme",required:true},
+        {id:"q-quartier",fr:"Dans quelle ville se trouve ton salon ?",en:"Dans quelle ville se trouve ton salon ?",placeholder:"Cotonou",required:false},
+        {id:"q-whatsapp",fr:"Quel est ton numéro WhatsApp ou téléphone ?",en:"Quel est ton numéro WhatsApp ou téléphone ?",placeholder:"+229 XX XX XX XX",required:false},
+        {id:"q-prix",fr:"Quel prix souhaites-tu afficher pour cette prestation ?",en:"Quel prix souhaites-tu afficher pour cette prestation ?",placeholder:"À partir de 2 500 FCFA",required:false}
       ]:[
         {id:"q-nom",fr:"Comment s’appelle ton activité ?",en:"Comment s’appelle ton activité ?",placeholder:"",required:true},
         {id:"q-quartier",fr:"Dans quelle ville travailles-tu ?",en:"Dans quelle ville travailles-tu ?",placeholder:"",required:true},
@@ -2158,7 +2146,7 @@ body{
         {id:"q-prix",fr:"À partir de combien coûtent vos services ?",en:"À partir de combien coûtent vos services ?",placeholder:"Nos services commencent à partir de...",required:false}
       ];
       const wrap=$(".fields");
-      beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=fr?f.placeholder:(f.placeholderEn||f.placeholder);input.required=f.required;});
+      beautyFields.forEach(f=>{const input=$("#"+f.id),field=input.closest(".field");wrap.appendChild(field);field.hidden=false;field.querySelector("label").textContent=fr?f.fr:f.en;input.placeholder=f.placeholder;input.required=f.required;});
     } else {
       fields.forEach(f=>{const input=$("#"+f.id),label=input.closest(".field").querySelector("label");label.textContent=fr?f.fr:f.en;input.placeholder=fr?f.pfr:f.pen;input.required=f.required!==false;input.removeAttribute("minlength");input.removeAttribute("maxlength");input.removeAttribute("pattern");});
     }
@@ -2194,12 +2182,9 @@ body{
   $("#questions-back").addEventListener("click",()=>goTo("s-formats",true));
   $("#questions-next").addEventListener("click",()=>{
     let ok=true;
-    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden||i.type==="checkbox")return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
-    if(!ok){const field=$("#s-questions .field.is-error");const i=field&&field.querySelector("input,select");if(i)i.focus();return;}
-    const isBeautyFormat=["b1","b2","b4"].includes(state.format);
-    state.answers=isBeautyFormat
-      ? {salon:$("#q-nom").value,ville:$("#q-quartier").value,contact:$("#q-whatsapp").value,prix:$("#q-prix").value}
-      : Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
+    $$("#s-questions input").forEach(i=>{const field=i.closest(".field");if(field.hidden)return;const bad=(i.required&&!i.value.trim())||(state.format==="r3"&&!i.checkValidity());field.classList.toggle("is-error",bad);if(bad)ok=false;i.addEventListener("input",()=>field.classList.remove("is-error"),{once:true});});
+    if(!ok){const i=$("#s-questions .field.is-error input");if(i)i.focus();return;}
+    state.answers=Object.fromEntries(["q-nom","q-produit","q-prix","q-accroche","q-quartier","q-whatsapp"].map(id=>[id,$("#"+id).value]));
     flow.template=state.format;flow.specialty=state.specialty;flow.scene=0;flow.stage="guide";goTo("s-guide-intro",false);
   });
   $("#guide-intro-back").addEventListener("click",()=>goTo("s-questions",true));
@@ -2330,16 +2315,17 @@ body{
     ]
   };
   const flow={template:"t1",specialty:null,scene:0,stage:"guide",elapsed:0,timer:null},root=$("#capture-root");
-  /* Beauty T1/T2/T4: only the four declared answers are persisted in the
-     guide context; specialty is parcours context, never a hidden merchant field. */
+  /* Beauty T1/T2/T4: professional form values are injected into the guide
+     prompts ({service} ← q-produit, {outil} ← q-accroche, {salon}/{nom} ← q-nom,
+     {ville}/{lieu} ← q-quartier, {prix} ← q-prix), comme fiche-t2.js du partenaire. */
   const BEAUTE_SCENES={b1:B1_SCENES,b2:B2_SCENES,b4:B4_SCENES};
   const beautyScene=()=>{
     if(BEAUTE_SCENES[flow.template]){
       const base=BEAUTE_SCENES[flow.template][state.lang][flow.scene];
       const a=state.answers||{};
       const ix=v=>String(v)
-        .replace(/\{service\}/g,state.lang==="fr"?"ce que tu montres":"what you are showing")
-        .replace(/\{outil\}/g,state.lang==="fr"?"tes outils":"your tools")
+        .replace(/\{service\}/g,a["q-produit"]||"ton travail")
+        .replace(/\{outil\}/g,a["q-accroche"]||"tes outils")
         .replace(/\{salon\}|\{nom\}/g,a["q-nom"]||"{salon}")
         .replace(/\{ville\}|\{lieu\}/g,a["q-quartier"]||"{ville}")
         .replace(/\{prix\}/g,a["q-prix"]||"{prix}");
@@ -2599,28 +2585,6 @@ body{
       state.selectedFormat = null;
       applyFormatCards();
       applyQuestionTemplate();
-    },
-    restoreSessionState: (saved) => {
-      if (!saved || typeof saved !== "object") return;
-      const id = String(saved.templateId || "");
-      const beauty = id.startsWith("BEAUTE-");
-      const restoration = id.startsWith("RESTAURATION-");
-      const format = beauty ? (id.endsWith("-T1") ? "b1" : id.endsWith("-T4") ? "b4" : "b2")
-        : restoration ? (id.endsWith("-T1") ? "r1" : id.endsWith("-T2") ? "r2" : id.endsWith("-T5") ? "r4" : "r3")
-        : (id.endsWith("-T1") ? "t1" : id.endsWith("-T2") ? "t2" : id.endsWith("-T4") ? "t4" : "t3");
-      state.sector = beauty ? "beaute" : restoration ? "restauration" : "commerce";
-      state.specialty = id.includes("COIFFEUSE") ? "coiffeuse" : id.includes("ESTHETICIENNE") ? "estheticienne" : "coiffeur";
-      state.format = format;
-      state.selectedFormat = format;
-      applyFormatCards();
-      syncBeautySpecialtySelection();
-      applyQuestionTemplate();
-      if (saved.screenId === "s-capture") {
-        if (saved.allScenesValidated) window.__vitrineFlow.setBeautyCaptureComplete();
-        else window.__vitrineFlow.setSceneStage(Number(saved.sceneIndex) || 0, "guide");
-      } else if (ORDER.includes(saved.screenId)) {
-        goTo(saved.screenId, true);
-      }
     }
   };
 })();
