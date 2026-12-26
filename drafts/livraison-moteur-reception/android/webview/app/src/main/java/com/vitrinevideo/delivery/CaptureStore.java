@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -28,7 +29,11 @@ final class CaptureStore {
         for (int i = 0; i < array.length(); i++) {
             JSONObject current = array.optJSONObject(i);
             if (current != null && current.optInt("scene") == record.scene) {
-                array.put(i, record.toJson());
+                try {
+                    array.put(i, record.toJson());
+                } catch (JSONException error) {
+                    throw new IllegalStateException("capture metadata is not serializable", error);
+                }
                 saveCaptures(array);
                 return;
             }
