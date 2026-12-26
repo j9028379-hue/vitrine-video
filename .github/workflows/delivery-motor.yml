@@ -17,7 +17,7 @@ jobs:
   A:
     name: A. Contrats hôtes V17 et huit packs
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@v4
@@ -35,38 +35,41 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Operational host contracts only
+      - name: Operational host contracts and V17 source audit
         shell: bash
         run: |
           set -o pipefail
-          # The phase1/phase2/answers scripts target retired MainActivity or
-          # monolithic-maquette surfaces; they are historical diagnostics, not
-          # evidence for this V17 delivery gate (see V17_TEST_SURFACES.md).
           npm run test:v17-operational 2>&1 | tee host-contracts.log
+          python3 tools/verify_v17_delivery.py --source 2>&1 | tee v17-source-audit.log
       - name: Preserve host evidence even on failure
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p host-evidence
-          cp host-contracts.log host-evidence/host-contracts.log
-          (cd host-evidence && sha256sum host-contracts.log > SHA256SUMS.txt)
+          for log in host-contracts.log v17-source-audit.log; do
+            if [ -f "$log" ]; then cp "$log" host-evidence/; fi
+          done
+          (cd host-evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt)
       - name: Upload host evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-v17-host-${{ github.sha }}
           path: host-evidence/
-          if-no-files-found: ignore
+          if-no-files-found: error
+          overwrite: true
           retention-days: 30
 
   B:
     name: B. Tests JVM opérationnels
     needs: A
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Temurin JDK 17
         uses: actions/setup-java@v5
         with:
@@ -74,39 +77,75 @@ jobs:
           java-version: "17"
       - name: Android SDK 35 and Build Tools 35.0.0
         uses: ./.github/actions/setup-android
-      - name: Gradle wrapper
+      - name: Gradle wrapper 8.10.2
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: wrapper
-      - name: Run the operational JVM gate
+      - name: Run both complete JVM suites without filters
         shell: bash
-        run: |
-          set -o pipefail
-          bash tools/run_v17_operational_jvm_tests.sh 2>&1 | tee jvm-tests.log
-      - name: Preserve JVM evidence
+        run: bash tools/run_v17_operational_jvm_tests.sh
+      - name: Preserve JVM logs and JUnit XML even on failure
         if: always()
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p jvm-evidence
-          cp jvm-tests.log jvm-evidence/jvm-tests.log
-          (cd jvm-evidence && sha256sum jvm-tests.log > SHA256SUMS.txt)
+          mkdir -p jvm-evidence/junit
+          for log in ci-logs/engine-tests.log ci-logs/app-tests.log; do
+            if [ -f "$log" ]; then cp "$log" jvm-evidence/; fi
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import xml.etree.ElementTree as ET
+
+          output = Path('jvm-evidence')
+          reports = []
+          for module in (Path('vitrine-render-engine'), Path('vitrine-video-app')):
+              for report in module.glob('build/test-results/**/*.xml'):
+                  reports.append((module, report))
+          if not reports:
+              raise SystemExit('NO_JUNIT_XML: neither JVM suite produced a test report')
+          total = failures = errors = skipped = 0
+          lines = []
+          for module, report in sorted(reports, key=lambda item: str(item[1])):
+              target = output / 'junit' / module.name / report.relative_to(module)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(report, target)
+              root = ET.parse(report).getroot()
+              total += int(root.get('tests') or 0)
+              failures += int(root.get('failures') or 0)
+              errors += int(root.get('errors') or 0)
+              skipped += int(root.get('skipped') or 0)
+              lines.append(f'{module}:{report.relative_to(module)} tests={root.get("tests")} failures={root.get("failures")} errors={root.get("errors")} skipped={root.get("skipped")}')
+              for case in root.iter('testcase'):
+                  for kind in ('failure', 'error'):
+                      for node in case.findall(kind):
+                          message = (node.get('message') or node.text or '').replace('\n', ' ').replace('%', '%25')
+                          print(f'::error::{case.get("classname")}.{case.get("name")}: {message}')
+          summary = '\n'.join(lines + [f'JUNIT_TOTAL={total} FAILURES={failures} ERRORS={errors} SKIPPED={skipped}']) + '\n'
+          (output / 'junit-summary.txt').write_text(summary, encoding='utf-8')
+          print(summary, end='')
+          PY
+          (cd jvm-evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt)
       - name: Upload JVM evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-v17-jvm-${{ github.sha }}
           path: jvm-evidence/
-          if-no-files-found: ignore
+          if-no-files-found: error
+          overwrite: true
           retention-days: 30
 
   C:
     name: C. Compilation Debug, Release et APK de test
     needs: B
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Temurin JDK 17
         uses: actions/setup-java@v5
         with:
@@ -122,34 +161,43 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
-      - name: Gradle wrapper
+      - name: Gradle wrapper 8.10.2
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: wrapper
-      - name: Compile once; do not fabricate after a failed gate
+      - name: Compile Debug, Release and DebugAndroidTest
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :vitrine-video-app:assembleDebug \
-            :vitrine-video-app:assembleRelease \
-            :vitrine-video-app:assembleCandidate \
-            :vitrine-video-app:assembleCandidateAndroidTest \
-            --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee build.log
+      - name: Surface build failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 30 build.log | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=Gradle build::$safe"
+            done
+          fi
       - name: Stage the exact build outputs
         if: success()
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ci-build
-          cp vitrine-video-app/build/outputs/apk/debug/vitrine-video-app-debug.apk \
-            ci-build/VitrineVideo-baseline-debug.apk
-          cp vitrine-video-app/build/outputs/apk/release/vitrine-video-app-release-unsigned.apk \
-            ci-build/VitrineVideo-baseline-unsigned.apk
-          candidate=$(find vitrine-video-app/build/outputs/apk/candidate -maxdepth 1 -name '*.apk' -print -quit)
-          device_tests=$(find vitrine-video-app/build/outputs/apk/androidTest/candidate -maxdepth 1 -name '*.apk' -print -quit)
-          test -n "$candidate"
-          test -n "$device_tests"
-          cp "$candidate" ci-build/VitrineVideo-candidate.apk
+          debug=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          release=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*unsigned*.apk' -print -quit)
+          if [ -z "$release" ]; then
+            release=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
+          fi
+          device_tests=$(find vitrine-video-app/build/outputs/apk/androidTest -type f -name '*.apk' -print -quit)
+          test -n "$debug" && test -s "$debug"
+          test -n "$release" && test -s "$release"
+          test -n "$device_tests" && test -s "$device_tests"
+          cp "$debug" ci-build/VitrineVideo-debug.apk
+          cp "$release" ci-build/VitrineVideo-release-unsigned.apk
           cp "$device_tests" ci-build/VitrineVideo-device-tests.apk
           cp build.log ci-build/build.log
           for apk in ci-build/*.apk; do test -s "$apk"; done
@@ -160,6 +208,7 @@ jobs:
           name: vitrine-v17-build-${{ github.sha }}
           path: ci-build/
           if-no-files-found: error
+          overwrite: true
           retention-days: 30
       - name: Upload failed build log
         if: failure()
@@ -168,18 +217,21 @@ jobs:
           name: vitrine-v17-build-failure-${{ github.sha }}
           path: build.log
           if-no-files-found: ignore
+          overwrite: true
           retention-days: 30
 
   D:
     name: D. Signature, audits et artefact par empreinte
     needs: C
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       apk_sha256: ${{ steps.fingerprint.outputs.apk_sha256 }}
       artifact_name: ${{ steps.fingerprint.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Temurin JDK 17
         uses: actions/setup-java@v5
         with:
@@ -208,12 +260,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-delivery/evidence
-          cp ci-build/VitrineVideo-baseline-debug.apk ci-delivery/
-          cp ci-build/VitrineVideo-candidate.apk ci-delivery/
+          cp ci-build/VitrineVideo-debug.apk ci-delivery/
+          cp ci-build/VitrineVideo-release-unsigned.apk ci-delivery/
           cp ci-build/VitrineVideo-device-tests.apk ci-delivery/
           cp ci-build/build.log ci-delivery/build.log
-          cp host-evidence/host-contracts.log ci-delivery/evidence/host-contracts.log
-          cp jvm-evidence/jvm-tests.log ci-delivery/evidence/jvm-tests.log
+          cp host-evidence/* ci-delivery/evidence/ 2>/dev/null || true
+          cp jvm-evidence/jvm-tests.log ci-delivery/evidence/ 2>/dev/null || true
+          cp jvm-evidence/engine-tests.log ci-delivery/evidence/ 2>/dev/null || true
+          cp jvm-evidence/app-tests.log ci-delivery/evidence/ 2>/dev/null || true
+          cp jvm-evidence/junit-summary.txt ci-delivery/evidence/ 2>/dev/null || true
+          cp -a jvm-evidence/junit ci-delivery/evidence/ 2>/dev/null || true
 
           tools="$ANDROID_HOME/build-tools/35.0.0"
           keystore="$RUNNER_TEMP/vitrine-v17-ci.jks"
@@ -223,66 +279,73 @@ jobs:
             -storepass "$key_password" -keypass "$key_password" \
             -alias v17-ci -keyalg RSA -keysize 2048 -validity 2 \
             -dname "CN=Vitrine V17 CI Test"
-          "$tools/zipalign" -f 4 ci-build/VitrineVideo-baseline-unsigned.apk \
-            ci-delivery/VitrineVideo-baseline-aligned.apk
+          "$tools/zipalign" -f 4 ci-delivery/VitrineVideo-release-unsigned.apk \
+            ci-delivery/VitrineVideo-release-aligned.apk
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias v17-ci \
             --ks-pass "pass:$key_password" --key-pass "pass:$key_password" \
-            --out ci-delivery/VitrineVideo-baseline.apk \
-            ci-delivery/VitrineVideo-baseline-aligned.apk
-          rm -f ci-delivery/VitrineVideo-baseline-aligned.apk "$keystore"
+            --out ci-delivery/VitrineVideo-release.apk \
+            ci-delivery/VitrineVideo-release-aligned.apk
+          rm -f ci-delivery/VitrineVideo-release-unsigned.apk \
+            ci-delivery/VitrineVideo-release-aligned.apk "$keystore"
 
-          "$tools/apksigner" verify --verbose --print-certs \
-            ci-delivery/VitrineVideo-baseline.apk \
-            > ci-delivery/VitrineVideo-baseline-signature.txt
-          "$tools/apksigner" verify ci-delivery/VitrineVideo-baseline-debug.apk
-          "$tools/apksigner" verify ci-delivery/VitrineVideo-candidate.apk
-          "$tools/apksigner" verify ci-delivery/VitrineVideo-device-tests.apk
-          for apk in ci-delivery/*.apk; do
+          for apk in ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk ci-delivery/VitrineVideo-device-tests.apk; do
+            "$tools/apksigner" verify --verbose --print-certs "$apk" \
+              > "$apk.signature.txt"
             "$tools/zipalign" -c 4 "$apk"
             unzip -tq "$apk"
           done
+          for apk in ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk; do
+            "$tools/aapt" dump badging "$apk" > "$apk.identity.txt"
+            grep -q "package: name='com.vitrinevideo.app'" "$apk.identity.txt"
+            grep -q "targetSdkVersion:'35'" "$apk.identity.txt"
+            grep -q "launchable-activity: name='com.vitrinevideo.delivery.DeliveryMainActivity'" "$apk.identity.txt"
+            grep -q "uses-permission: name='android.permission.CAMERA'" "$apk.identity.txt"
+            grep -q "uses-permission: name='android.permission.RECORD_AUDIO'" "$apk.identity.txt"
+          done
+          "$tools/aapt" dump badging ci-delivery/VitrineVideo-device-tests.apk \
+            > ci-delivery/VitrineVideo-device-tests.identity.txt
+          grep -q "package: name='com.vitrinevideo.app.test'" ci-delivery/VitrineVideo-device-tests.identity.txt
 
-          "$tools/aapt" dump badging ci-delivery/VitrineVideo-baseline.apk \
-            > ci-delivery/VitrineVideo-baseline-identity.txt
-          grep -q "package: name='com.vitrinevideo.app'" ci-delivery/VitrineVideo-baseline-identity.txt
-          grep -q "targetSdkVersion:'35'" ci-delivery/VitrineVideo-baseline-identity.txt
-          grep -q "launchable-activity: name='com.vitrinevideo.delivery.DeliveryMainActivity'" \
-            ci-delivery/VitrineVideo-baseline-identity.txt
-          grep -q "uses-permission: name='android.permission.CAMERA'" \
-            ci-delivery/VitrineVideo-baseline-identity.txt
-          grep -q "uses-permission: name='android.permission.RECORD_AUDIO'" \
-            ci-delivery/VitrineVideo-baseline-identity.txt
-          "$tools/aapt" dump badging ci-delivery/VitrineVideo-candidate.apk \
-            > ci-delivery/VitrineVideo-candidate-identity.txt
-          grep -q "package: name='com.vitrinevideo.app.founderqa'" \
-            ci-delivery/VitrineVideo-candidate-identity.txt
-
-          python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-baseline.apk \
+          python3 tools/verify_v17_delivery.py --source | tee ci-delivery/v17-source-audit.txt
+          python3 tools/verify_v17_delivery.py --apk ci-delivery/VitrineVideo-release.apk \
+            | tee ci-delivery/v17-release-apk-audit.txt
+          python3 tools/verify_v17_delivery.py --apk ci-delivery/VitrineVideo-debug.apk \
+            | tee ci-delivery/v17-debug-apk-audit.txt
+          python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-release.apk \
             | tee ci-delivery/baseline-apk-audit.txt
+
           (cd ci-delivery && sha256sum \
-            VitrineVideo-baseline.apk VitrineVideo-baseline-debug.apk \
-            VitrineVideo-candidate.apk VitrineVideo-device-tests.apk > SHA256SUMS.txt)
-          apk_sha256=$(awk '$2 == "VitrineVideo-baseline.apk" { print $1 }' ci-delivery/SHA256SUMS.txt)
+            VitrineVideo-debug.apk VitrineVideo-release.apk VitrineVideo-device-tests.apk \
+            > SHA256SUMS.txt)
+          (cd ci-delivery && stat -c '%n %s bytes' \
+            VitrineVideo-debug.apk VitrineVideo-release.apk VitrineVideo-device-tests.apk \
+            > APK_SIZES.txt)
+          apk_sha256=$(awk '$2 == "VitrineVideo-release.apk" { print $1 }' ci-delivery/SHA256SUMS.txt)
           test "${#apk_sha256}" -eq 64
-          artifact_name="vitrine-v17-${GITHUB_SHA}-${apk_sha256}"
+          artifact_name="vitrine-v17-delivery-${GITHUB_SHA}-${apk_sha256}"
           printf 'apk_sha256=%s\nartifact_name=%s\n' "$apk_sha256" "$artifact_name" >> "$GITHUB_OUTPUT"
-          printf '::notice::APK baseline SHA-256: %s\n' "$apk_sha256"
+          printf '::notice::Release APK SHA-256: %s\n' "$apk_sha256"
           cat > ci-delivery/MANIFEST.json <<JSON
           {
             "commit": "${GITHUB_SHA}",
+            "workflow_run": "${GITHUB_RUN_ID}",
             "reference": "781b3b2667ae18704f0f1ceaa3ceb06646556b37",
-            "apk": "VitrineVideo-baseline.apk",
+            "release_apk": "VitrineVideo-release.apk",
+            "debug_apk": "VitrineVideo-debug.apk",
+            "device_test_apk": "VitrineVideo-device-tests.apk",
             "apk_sha256": "${apk_sha256}",
             "signature": "temporary CI key; verified, not a production signing identity",
-            "device_validation": "not claimed by this job; see the non-blocking E report"
+            "device_validation": "not claimed by this job; see the non-blocking E report",
+            "operational_templates": ["COMMERCE-T1", "COMMERCE-T2", "COMMERCE-T3", "COMMERCE-T4", "RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5"]
           }
           JSON
       - name: Upload the fingerprinted delivery artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vitrine-v17-${{ github.sha }}-${{ steps.fingerprint.outputs.apk_sha256 }}
+          name: vitrine-v17-delivery-${{ github.sha }}-${{ steps.fingerprint.outputs.apk_sha256 }}
           path: ci-delivery/
           if-no-files-found: error
+          overwrite: true
           retention-days: 30
 
   E:
@@ -290,7 +353,7 @@ jobs:
     needs: D
     continue-on-error: true
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Download the exact fingerprinted APKs
@@ -315,7 +378,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash tools/run_assembly_device_tests.sh delivery device-report com.vitrinevideo.app.founderqa delivery/VitrineVideo-candidate.apk
+          script: bash tools/run_assembly_device_tests.sh delivery device-report com.vitrinevideo.app delivery/VitrineVideo-debug.apk
       - name: Preserve device diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -323,6 +386,7 @@ jobs:
           name: vitrine-v17-device-${{ needs.D.outputs.apk_sha256 }}
           path: device-report/
           if-no-files-found: warn
+          overwrite: true
           retention-days: 30
       - name: Surface device failure details
         if: failure()
@@ -336,18 +400,20 @@ jobs:
           true
 
   F:
-    name: F. Transfert après contrôle de compilation et signature
+    name: F. Transfert release-apk-transfer après compilation et signature
     needs: [A, B, C, D]
     if: success()
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
-      contents: write
+      contents: read
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Temurin JDK 17
         uses: actions/setup-java@v5
         with:
@@ -366,37 +432,49 @@ jobs:
           set -euo pipefail
           (cd ci-delivery && sha256sum -c SHA256SUMS.txt)
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --verbose --print-certs \
-            ci-delivery/VitrineVideo-baseline.apk > ci-delivery/transferred-signature.txt
-          "$tools/zipalign" -c 4 ci-delivery/VitrineVideo-baseline.apk
-          "$tools/aapt" dump badging ci-delivery/VitrineVideo-baseline.apk \
-            > ci-delivery/transferred-identity.txt
-          grep -q "package: name='com.vitrinevideo.app'" ci-delivery/transferred-identity.txt
-          grep -q "launchable-activity: name='com.vitrinevideo.delivery.DeliveryMainActivity'" \
-            ci-delivery/transferred-identity.txt
-          python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-baseline.apk
+          for apk in ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk ci-delivery/VitrineVideo-device-tests.apk; do
+            "$tools/apksigner" verify --verbose --print-certs "$apk" > "$apk.transferred-signature.txt"
+            "$tools/zipalign" -c 4 "$apk"
+          done
+          for apk in ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk; do
+            "$tools/aapt" dump badging "$apk" > "$apk.transferred-identity.txt"
+            grep -q "package: name='com.vitrinevideo.app'" "$apk.transferred-identity.txt"
+            grep -q "launchable-activity: name='com.vitrinevideo.delivery.DeliveryMainActivity'" "$apk.transferred-identity.txt"
+          done
+          python3 tools/verify_v17_delivery.py --apk ci-delivery/VitrineVideo-release.apk
+          python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-release.apk
       - name: Publish only the artifact that passed A–D and reverification
         shell: bash
         run: |
           set -euo pipefail
-          apk_sha256=$(awk '$2 == "VitrineVideo-baseline.apk" { print $1 }' ci-delivery/SHA256SUMS.txt)
+          apk_sha256=$(awk '$2 == "VitrineVideo-release.apk" { print $1 }' ci-delivery/SHA256SUMS.txt)
           test "${#apk_sha256}" -eq 64
-          mkdir -p release
-          cp ci-delivery/VitrineVideo-baseline.apk release/
-          cp ci-delivery/VitrineVideo-baseline-signature.txt release/
-          cp ci-delivery/VitrineVideo-baseline-identity.txt release/
-          cp ci-delivery/MANIFEST.json release/
-          (cd release && sha256sum \
-            VitrineVideo-baseline.apk VitrineVideo-baseline-signature.txt \
-            VitrineVideo-baseline-identity.txt MANIFEST.json > SHA256SUMS.txt)
-          (cd release && sha256sum -c SHA256SUMS.txt)
-          tag="baseline-v17-${GITHUB_RUN_ID}-${apk_sha256:0:12}"
-          gh release create "$tag" \
-            release/VitrineVideo-baseline.apk \
-            release/VitrineVideo-baseline-signature.txt \
-            release/VitrineVideo-baseline-identity.txt \
-            release/SHA256SUMS.txt release/MANIFEST.json \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Vitrine V17 — ${GITHUB_SHA:0:12} — ${apk_sha256:0:12}" \
-            --notes "Compilation, tests JVM opérationnels, signature CI et audits APK réussis pour cette empreinte. Signature CI temporaire. Le job émulateur E est non bloquant : son résultat est publié séparément et aucune validation CameraX/Media3/téléphone n'est affirmée."
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,assets,url
+          mkdir -p release-apk-transfer
+          cp ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk \
+            ci-delivery/VitrineVideo-device-tests.apk release-apk-transfer/
+          cp ci-delivery/*.signature.txt ci-delivery/*.identity.txt \
+            ci-delivery/*.transferred-signature.txt ci-delivery/*.transferred-identity.txt \
+            release-apk-transfer/ 2>/dev/null || true
+          cp ci-delivery/*audit.txt ci-delivery/MANIFEST.json \
+            ci-delivery/SHA256SUMS.txt ci-delivery/APK_SIZES.txt release-apk-transfer/
+          cp -a ci-delivery/evidence release-apk-transfer/
+          (cd release-apk-transfer && sha256sum -c SHA256SUMS.txt)
+          (cd release-apk-transfer && find . -type f ! -name TRANSFER_SHA256SUMS.txt -print0 \
+            | sort -z | xargs -0 -r sha256sum > TRANSFER_SHA256SUMS.txt)
+          cat release-apk-transfer/MANIFEST.json
+          cat release-apk-transfer/APK_SIZES.txt
+          cat release-apk-transfer/SHA256SUMS.txt
+      - name: Upload the standalone transfer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-transfer
+          path: release-apk-transfer/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+      - name: Record the run artifact location
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "release_apk_transfer_artifact=release-apk-transfer" >> "$GITHUB_STEP_SUMMARY"
+          echo "run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"

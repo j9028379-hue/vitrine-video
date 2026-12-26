@@ -3,6 +3,7 @@ package com.vitrinevideo.delivery;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -37,6 +38,12 @@ public final class DeliveryBaselineOperationalTest {
             directory = directory.getParent();
         }
         throw new IllegalStateException("Project file not found: " + relative);
+    }
+
+    private static String readText(Path file) throws Exception {
+        // Local Android unit tests compile against the Android API stubs, which
+        // do not expose Java 11's Files.readString on every runner.
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 
     private static String sha256(Path file) throws Exception {
@@ -89,7 +96,7 @@ public final class DeliveryBaselineOperationalTest {
         assertEquals(8, names.size());
         assertFalse(names.stream().anyMatch(name -> name.toUpperCase().contains("BEAUTE")));
 
-        JSONObject contracts = new JSONObject(Files.readString(assets.resolve("pack-contracts.json")));
+        JSONObject contracts = new JSONObject(readText(assets.resolve("pack-contracts.json")));
         JSONObject templates = contracts.getJSONObject("templates");
         assertEquals(8, templates.length());
         java.util.Iterator<String> formats = templates.keys();
@@ -104,11 +111,11 @@ public final class DeliveryBaselineOperationalTest {
 
     @Test
     public void deliveredHostUsesV17AndOperationalBoundaryWithoutHistoricalAssets() throws Exception {
-        String host = Files.readString(projectFile(
+        String host = readText(projectFile(
                 "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java"));
-        String packContract = Files.readString(projectFile(
+        String packContract = readText(projectFile(
                 "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/PackContract.java"));
-        String gradle = Files.readString(projectFile("vitrine-video-app/build.gradle.kts"));
+        String gradle = readText(projectFile("vitrine-video-app/build.gradle.kts"));
         Path assets = projectFile("vitrine-video-app/src/main/assets");
 
         assertTrue(host.contains("file:///android_asset/mockup/v17/etapes/index.html"));
