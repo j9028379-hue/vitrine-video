@@ -430,7 +430,7 @@
     const view = params().get('ecran');
     if (page === 'resultat/index.html' || page === 'previsualisation/vue.html' || (page === 'suite/index.html' && view === 'chargement')) return true;
     if (page === 'etapes/index.html') {
-      if (view === 'langue') return true;
+      if (['langue', 'hors-ligne', 'actif-express', 'actif-pro'].includes(view)) return true;
       if (view === 'accueil') return navigate('etapes/index.html', { ecran: 'langue' });
       if (view === 'abonnement') return navigate('etapes/index.html', { ecran: 'accueil' });
       return navigate('etapes/index.html', { ecran: 'accueil' });
@@ -460,6 +460,20 @@
     if (page === 'pass/index.html') return navigate('pays/index.html', {});
     if (page === 'renouvellement/index.html') return returnToFinalPreview();
     return true;
+  }
+
+  // Android and the visible Back buttons share this route table. The initial
+  // language screen is the only route allowed to close the host activity.
+  function handleAndroidBack() {
+    const page = pageName();
+    const view = params().get('ecran');
+    if (page === 'etapes/index.html' && view === 'langue') return 'EXIT_APP';
+    if (page === 'resultat/index.html' || page === 'previsualisation/vue.html'
+      || (page === 'suite/index.html' && view === 'chargement')) return 'HANDLED';
+    if (page === 'etapes/index.html'
+      && ['hors-ligne', 'actif-express', 'actif-pro'].includes(view)) return 'HANDLED';
+    handleBack();
+    return 'HANDLED';
   }
 
   function applyReview() {
@@ -833,7 +847,8 @@
     requestReview,
     requestFilming,
     requestRetake,
-    requestMontage
+    requestMontage,
+    handleAndroidBack
   });
   window.addEventListener('load', init, { once: true });
   if (document.readyState === 'complete') window.setTimeout(init, 0);

@@ -7,16 +7,21 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.TextureView;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.vitrinevideo.app.camera.CameraXSceneRecorder;
 import com.vitrinevideo.app.camera.RecordingCountdown;
@@ -45,6 +50,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     private static final int PERMISSIONS_CODE = 42;
     private final Handler main = new Handler(Looper.getMainLooper());
 
+    private LinearLayout root;
     private FrameLayout stage;
     private PreviewView previewView;
     private TextureView textureView;
@@ -65,6 +71,9 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         scene = getIntent().getIntExtra(EXTRA_SCENE, 1);
         durationSec = getIntent().getIntExtra(EXTRA_DURATION_SEC, 0);
         if (scene < 1 || scene > 4 || durationSec <= 0) {
@@ -86,11 +95,11 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
         super.onRequestPermissionsResult(code, permissions, results);
         if (code != PERMISSIONS_CODE) return;
         if (hasPermissions()) init();
-        else finishWithError("Permissions caméra et micro requises");
+        else onCameraError("PERMISSIONS_DENIED", "Permissions caméra et micro requises");
     }
 
     private void buildUi() {
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#0B0B10"));
         int padding = dp(12);
@@ -125,6 +134,14 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
         root.addView(controls, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            android.graphics.Insets system = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            root.setPadding(dp(12) + system.left, dp(12) + system.top,
+                    dp(12) + system.right, dp(12) + system.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
         showButtons(true, false, false);
         setStatus("Scène S" + scene + " — préparation de la caméra…");
     }
@@ -136,7 +153,11 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
-    private void setStatus(String value) { main.post(() -> status.setText(value)); }
+    private void setStatus(String value) {
+        main.post(() -> {
+            if (status != null && !finishing) status.setText(value);
+        });
+    }
 
     private void showButtons(boolean mainVisible, boolean acceptVisible, boolean retakeVisible) {
         main.post(() -> {
@@ -148,110 +169,191 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
 
     private void init() {
         if (finishing) return;
-        recorder = new CameraXSceneRecorder(this, this);
-        player = new VitrineMediaPlayer(this);
-        countdown = new RecordingCountdown(stage, () -> true);
-        recorder.bindPreview(previewView, this);
-        prepareScene();
+        try {
+            recorder = new CameraXSceneRecorder(this, this);
+            player = new VitrineMediaPlayer(this);
+            countdown = new RecordingCountdown(stage, () -> true);
+            // Bind once. prepareScene() is also used by Retake and must not bind
+            // a second CameraX provider/use-case set on the same PreviewView.
+            recorder.bindPreview(previewView, this);
+            prepareScene();
+        } catch (Throwable error) {
+            onCameraError("CAMERA_INIT_FAILED", error.getMessage());
+        }
     }
 
     private void prepareScene() {
+        if (finishing) return;
+        if (recorder == null) {
+            onCameraError("CAMERA_NOT_READY", "La caméra n'est pas initialisée.");
+            return;
+        }
         currentTake = null;
         recordingNow = false;
         previewView.setVisibility(View.VISIBLE);
         textureView.setVisibility(View.GONE);
-        recorder.bindPreview(previewView, this);
         showButtons(true, false, false);
         mainButton.setText("FILMER S" + scene + " (" + durationSec + " s)");
         mainButton.setOnClickListener(view -> {
+            if (finishing) return;
             if (recordingNow) {
-                recorder.cancelActiveRecording();
+                try { recorder.cancelActiveRecording(); }
+                catch (Throwable error) { onCameraError("RECORDING_CANCEL_FAILED", error.getMessage()); }
                 return;
             }
-            countdown.start(() -> {
-                if (!hasPermissions() || finishing) return kotlin.Unit.INSTANCE;
-                File directory = new File(getFilesDir(), "captures");
-                if (!directory.exists()) directory.mkdirs();
-                recorder.startRecording(scene - 1, "S" + scene, durationSec, directory, this);
-                recordingNow = true;
-                mainButton.setText("ANNULER LA PRISE");
-                return kotlin.Unit.INSTANCE;
-            });
+            if (countdown == null) {
+                onCameraError("COUNTDOWN_UNAVAILABLE", "Le compte à rebours est indisponible.");
+                return;
+            }
+            try {
+                countdown.start(() -> {
+                    if (!hasPermissions() || finishing) return kotlin.Unit.INSTANCE;
+                    try {
+                        File directory = new File(getFilesDir(), "captures");
+                        if (!directory.exists() && !directory.mkdirs() && !directory.isDirectory()) {
+                            throw new Exception("Impossible de créer le dossier de captures");
+                        }
+                        recordingNow = true;
+                        recorder.startRecording(scene - 1, "S" + scene, durationSec, directory, this);
+                        if (!finishing && recordingNow) {
+                            mainButton.setText("ANNULER LA PRISE");
+                            setStatus("Enregistrement de la scène S" + scene + "…");
+                        }
+                    } catch (Throwable error) {
+                        recordingNow = false;
+                        onCameraError("RECORDING_START_FAILED", error.getMessage());
+                    }
+                    return kotlin.Unit.INSTANCE;
+                });
+            } catch (Throwable error) {
+                onCameraError("COUNTDOWN_FAILED", error.getMessage());
+            }
         });
         setStatus("Scène S" + scene + " — durée cible " + durationSec + " s.");
     }
 
-    @Override public void onCameraReady() { setStatus("Caméra prête."); }
+    @Override public void onCameraReady() {
+        if (!finishing) setStatus("Caméra prête.");
+    }
 
     @Override
     public void onCameraError(String code, String message) {
         recordingNow = false;
-        finishWithError(code + ": " + message);
+        String detail = (code == null || code.isEmpty() ? "CAMERA_ERROR" : code)
+                + ": " + (message == null || message.isEmpty() ? "Erreur caméra" : message);
+        Log.e("VitrineCapture", detail);
+        main.post(() -> {
+            if (finishing) return;
+            Toast.makeText(this, detail, Toast.LENGTH_LONG).show();
+            finishWithError(detail);
+        });
     }
 
     @Override
     public void onRecordingTick(long elapsedMs, long targetMs) {
-        setStatus("● ON FILME  " + (elapsedMs / 1000.0) + " s / " + (targetMs / 1000.0) + " s");
+        if (!finishing) setStatus("● ON FILME  " + (elapsedMs / 1000.0) + " s / " + (targetMs / 1000.0) + " s");
     }
 
     @Override
     public void onRecordingAborted() {
         recordingNow = false;
-        showButtons(true, false, false);
-        mainButton.setText("FILMER À NOUVEAU");
-        setStatus("Prise annulée — tu peux refilmer.");
+        main.post(() -> {
+            if (finishing) return;
+            showButtons(true, false, false);
+            mainButton.setText("FILMER À NOUVEAU");
+            setStatus("Prise annulée — tu peux refilmer.");
+        });
     }
 
     @Override
     public void onRecordingFinished(CapturedSceneTake take) {
         recordingNow = false;
+        if (take == null) {
+            onCameraError("EMPTY_CAPTURE", "Aucune prise valide n'a été produite.");
+            return;
+        }
         currentTake = take;
-        main.post(() -> showReview(take));
+        main.post(() -> {
+            if (finishing) return;
+            try { showReview(take); }
+            catch (Throwable error) {
+                Log.e("VitrineCapture", "Unable to show recording review", error);
+                setStatus("La prise est conservée. La relecture est indisponible.");
+                showButtons(false, true, true);
+            }
+        });
     }
 
     private void showReview(CapturedSceneTake take) {
-        if (finishing) return;
+        if (finishing || take == null) return;
+        currentTake = take;
         previewView.setVisibility(View.GONE);
         textureView.setVisibility(View.VISIBLE);
-        player.playFile(new File(take.getFilePath()), textureView, true, true,
-                new VitrineMediaPlayer.Listener() {
-                    @Override public void onProgress(long positionMs, long durationMs, boolean playing) { }
-                    @Override public void onPlaybackError(String message) { setStatus("Erreur de lecture : " + message); }
-                });
         showButtons(false, true, true);
         acceptButton.setText("ACCEPTER S" + scene);
         acceptButton.setOnClickListener(view -> {
-            player.pause();
+            pausePlayer();
             finishWithTake(take);
         });
         retakeButton.setOnClickListener(view -> {
-            player.pause();
+            pausePlayer();
             prepareScene();
         });
         setStatus("Relecture de S" + scene + " — garde-la ou refais-la.");
+        try {
+            if (player == null) throw new Exception("Lecteur non initialisé");
+            player.playFile(new File(take.getFilePath()), textureView, true, true,
+                    new VitrineMediaPlayer.Listener() {
+                        @Override public void onProgress(long positionMs, long durationMs, boolean playing) { }
+                        @Override public void onPlaybackError(String message) {
+                            Log.e("VitrinePlayback", "Playback error: " + message);
+                            setStatus("Lecture impossible : " + message + " — la prise est conservée.");
+                        }
+                    });
+        } catch (Throwable error) {
+            // A valid take must remain acceptable/retakeable if ExoPlayer cannot
+            // initialize on this device; never turn that into a process crash.
+            Log.e("VitrinePlayback", "Unable to start recording review", error);
+            setStatus("La prise est conservée. La lecture est indisponible ; Accepter ou Refaire reste disponible.");
+        }
+    }
+
+    private void pausePlayer() {
+        if (player == null) return;
+        try { player.pause(); }
+        catch (Throwable error) { Log.w("VitrinePlayback", "Unable to pause player", error); }
     }
 
     private void finishWithTake(CapturedSceneTake take) {
         if (finishing) return;
-        finishing = true;
-        Intent result = new Intent()
-                .putExtra(EXTRA_REQUEST_ID, getIntent().getStringExtra(EXTRA_REQUEST_ID))
-                .putExtra(EXTRA_CREATION_ID, getIntent().getStringExtra(EXTRA_CREATION_ID))
-                .putExtra(EXTRA_SCENE, scene)
-                .putExtra(EXTRA_SCENE_ID, take.getSceneId())
-                .putExtra(EXTRA_FILE_PATH, take.getFilePath())
-                .putExtra(EXTRA_DURATION_US, take.getDurationUs())
-                .putExtra(EXTRA_WIDTH, take.getWidth())
-                .putExtra(EXTRA_HEIGHT, take.getHeight())
-                .putExtra(EXTRA_ROTATION, take.getRotation())
-                .putExtra(EXTRA_AUDIO, take.getAudioPresent())
-                .putExtra(EXTRA_SHA256, take.getSha256())
-                .putExtra(EXTRA_RECORDED_AT, take.getRecordedAtEpochMs());
-        setResult(RESULT_OK, result);
-        finish();
+        try {
+            Intent result = new Intent()
+                    .putExtra(EXTRA_REQUEST_ID, getIntent().getStringExtra(EXTRA_REQUEST_ID))
+                    .putExtra(EXTRA_CREATION_ID, getIntent().getStringExtra(EXTRA_CREATION_ID))
+                    .putExtra(EXTRA_SCENE, scene)
+                    .putExtra(EXTRA_SCENE_ID, take.getSceneId())
+                    .putExtra(EXTRA_FILE_PATH, take.getFilePath())
+                    .putExtra(EXTRA_DURATION_US, take.getDurationUs())
+                    .putExtra(EXTRA_WIDTH, take.getWidth())
+                    .putExtra(EXTRA_HEIGHT, take.getHeight())
+                    .putExtra(EXTRA_ROTATION, take.getRotation())
+                    .putExtra(EXTRA_AUDIO, take.getAudioPresent())
+                    .putExtra(EXTRA_SHA256, take.getSha256())
+                    .putExtra(EXTRA_RECORDED_AT, take.getRecordedAtEpochMs());
+            finishing = true;
+            setResult(RESULT_OK, result);
+            finish();
+        } catch (Throwable error) {
+            Log.e("VitrineCapture", "Unable to return capture metadata", error);
+            finishWithError("CAPTURE_RESULT_FAILED: " + error.getMessage());
+        }
     }
 
     private void finishWithError(String message) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post(() -> finishWithError(message));
+            return;
+        }
         if (finishing) return;
         finishing = true;
         Intent result = new Intent()
@@ -263,17 +365,24 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
 
     @Override
     public void onBackPressed() {
-        if (countdown != null && countdown.isRunning()) countdown.cancel();
-        if (recordingNow && recorder != null) recorder.cancelActiveRecording();
+        try {
+            if (countdown != null && countdown.isRunning()) countdown.cancel();
+        } catch (Throwable error) { Log.w("VitrineCapture", "Unable to cancel countdown", error); }
+        try {
+            if (recordingNow && recorder != null) recorder.cancelActiveRecording();
+        } catch (Throwable error) { Log.w("VitrineCapture", "Unable to cancel recording", error); }
         finishWithError("Capture annulée");
     }
 
     @Override
     protected void onDestroy() {
         finishing = true;
-        if (countdown != null) countdown.cancel();
-        if (recorder != null) recorder.unbind();
-        if (player != null) player.release();
+        try { if (countdown != null) countdown.cancel(); }
+        catch (Throwable error) { Log.w("VitrineCapture", "Countdown cleanup failed", error); }
+        try { if (recorder != null) recorder.unbind(); }
+        catch (Throwable error) { Log.w("VitrineCapture", "Camera cleanup failed", error); }
+        try { if (player != null) player.release(); }
+        catch (Throwable error) { Log.w("VitrinePlayback", "Player cleanup failed", error); }
         super.onDestroy();
     }
 }

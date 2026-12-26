@@ -310,6 +310,33 @@ function testSceneVideoHandoff() {
   dom.window.close();
 }
 
+function testAndroidCallbacksAndEntry() {
+  const nativeSource = fs.readFileSync(path.join(app, 'livraison-moteur-native.js'), 'utf8');
+  const initial = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr');
+  initial.dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(initial.dom);
+  initial.dom.window.eval(nativeSource);
+  initial.dom.window.VitrineNativeCallback.applySystemInsets(24, 0, 48, 0, 120);
+  assert.equal(initial.dom.window.document.documentElement.style.getPropertyValue('--vitrine-inset-top'), '24px');
+  assert.equal(initial.dom.window.document.documentElement.style.getPropertyValue('--vitrine-inset-bottom'), '48px');
+  assert.equal(initial.dom.window.document.documentElement.style.getPropertyValue('--vitrine-inset-keyboard'), '120px');
+  assert.equal(initial.dom.window.VitrineNativeCallback.handleAndroidBack(), 'EXIT_APP');
+  initial.dom.window.close();
+
+  const result = makeDom('https://app.test/mockup/v17/resultat/index.html?format=t1&lang=fr');
+  result.dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(result.dom);
+  result.dom.window.eval(nativeSource);
+  assert.equal(result.dom.window.VitrineNativeCallback.handleAndroidBack(), 'HANDLED', 'le résultat ne quitte jamais Android');
+  result.dom.window.close();
+
+  const host = fs.readFileSync(path.join(draft, 'android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java'), 'utf8');
+  assert.match(host, /file:\/\/\/android_asset\/etapes\/index\.html\?ecran=langue&lang=fr/, 'cold start opens the language step');
+  assert.match(host, /setupBackNavigation\(\)/, 'Android Back is wired to the web route handler');
+  assert.match(host, /applySystemInsets/, 'real WindowInsets are pushed to the document');
+  assert.match(host, /clearPendingCapture\(\)/, 'capture launch guard is reset on every terminal path');
+}
+
 (async () => {
   testStaticCopy();
   testBeauty();
@@ -322,6 +349,7 @@ function testSceneVideoHandoff() {
   testSynchronousRetakeResponse();
   testCaptureRequestCorrelation();
   testSceneVideoHandoff();
+  testAndroidCallbacksAndEntry();
   console.log('PASS copie LIVRAISON-MOTEUR : médias intacts, Beauté bloquée, intentionalités et réponses validées.');
 })().catch(error => {
   console.error(error);

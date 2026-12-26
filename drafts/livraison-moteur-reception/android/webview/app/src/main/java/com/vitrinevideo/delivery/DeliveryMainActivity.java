@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -11,15 +12,20 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.vitrinevideo.engine.api.EngineConfig;
 import com.vitrinevideo.engine.api.RenderOutcome;
@@ -58,6 +64,11 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private WebView webView;
+    private float insetTopCss;
+    private float insetRightCss;
+    private float insetBottomCss;
+    private float insetLeftCss;
+    private float insetKeyboardCss;
     private CaptureStore store;
     private CreditLedger creditLedger;
     private VitrineRenderEngine engine;
@@ -78,10 +89,12 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        configureEdgeToEdge();
         store = new CaptureStore(this);
         creditLedger = new CreditLedger(this);
         engine = new VitrineRenderEngine(this, new EngineConfig());
         buildWebView();
+        setupBackNavigation();
         if (Build.VERSION.SDK_INT < 29
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -91,6 +104,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
 
     private void buildWebView() {
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.WHITE);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -98,6 +112,9 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(false);
+        settings.setSupportZoom(false);
         webView.addJavascriptInterface(new NativeBridge(), "__vitrineNative");
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -109,8 +126,81 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return overrideNavigation(Uri.parse(url));
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // A new document does not inherit JavaScript variables. Reapply
+                // the real WindowInsets after every in-app navigation.
+                pushSystemInsetsToWeb();
+            }
         });
-        webView.loadUrl("file:///android_asset/index.html");
+        setupWindowInsets();
+        // The root document is the model-preview page, not the application entry.
+        // Start at the language step so a cold start follows the validated journey.
+        webView.loadUrl("file:///android_asset/etapes/index.html?ecran=langue&lang=fr");
+    }
+
+    private void configureEdgeToEdge() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+    }
+
+    private void setupWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(webView, (view, insets) -> {
+            android.graphics.Insets system = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            android.graphics.Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            float density = getResources().getDisplayMetrics().density;
+            if (density <= 0) density = 1;
+            insetTopCss = system.top / density;
+            insetRightCss = system.right / density;
+            insetBottomCss = system.bottom / density;
+            insetLeftCss = system.left / density;
+            insetKeyboardCss = Math.max(0, keyboard.bottom - system.bottom) / density;
+            pushSystemInsetsToWeb();
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(webView);
+    }
+
+    private void pushSystemInsetsToWeb() {
+        if (webView == null) return;
+        String script = "window.VitrineNativeCallback&&typeof window.VitrineNativeCallback.applySystemInsets==='function'"
+                + "&&window.VitrineNativeCallback.applySystemInsets("
+                + insetTopCss + "," + insetRightCss + "," + insetBottomCss + ","
+                + insetLeftCss + "," + insetKeyboardCss + ");";
+        webView.evaluateJavascript(script, null);
+    }
+
+    private void setupBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleAndroidBack();
+            }
+        });
+    }
+
+    private void handleAndroidBack() {
+        if (webView == null || destroyed) {
+            finish();
+            return;
+        }
+        // Use the same route decision as the visible Back buttons. In particular,
+        // result/review/loading screens never fall through to Activity.finish().
+        String script = "(function(){if(window.VitrineNativeCallback&&typeof window.VitrineNativeCallback.handleAndroidBack==='function')"
+                + "{return window.VitrineNativeCallback.handleAndroidBack();}return 'EXIT_APP';})()";
+        webView.evaluateJavascript(script, value -> {
+            if (destroyed || isFinishing()) return;
+            String result = value == null ? "" : value;
+            if (result.contains("EXIT_APP")) finish();
+        });
     }
 
     private boolean overrideNavigation(Uri uri) {
@@ -186,8 +276,9 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                     // Navigation-only intents remain valid in the WebView.
                     break;
             }
-        } catch (Exception error) {
+        } catch (Throwable error) {
             String kind = operation.equals("filmer") || operation.equals("refaire") ? "capture" : "render";
+            Log.e("VitrineDelivery", operation + " failed", error);
             sendError(request, kind, error.getMessage());
         }
     }
@@ -259,22 +350,40 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 .putExtra(CaptureActivity.EXTRA_SCENE, scene)
                 .putExtra(CaptureActivity.EXTRA_DURATION_SEC, contract.durationSec(scene))
                 .putExtra(CaptureActivity.EXTRA_CREATION_ID, creationId);
-        startActivityForResult(intent, REQUEST_CAPTURE);
+        try {
+            startActivityForResult(intent, REQUEST_CAPTURE);
+        } catch (Throwable error) {
+            // A failed launch must not leave the one-shot guard set forever.
+            captureLaunched = false;
+            pendingCaptureRequestId = "";
+            pendingCaptureScene = 0;
+            pendingCaptureCreationId = "";
+            Log.e("VitrineCapture", "Unable to launch CaptureActivity", error);
+            sendCaptureError(requestId, error.getMessage());
+        }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CAPTURE) {
+            String expectedRequestId = pendingCaptureRequestId;
+            String resultRequestId = data == null ? null : data.getStringExtra(CaptureActivity.EXTRA_REQUEST_ID);
+            // A late result from an older capture must not clear a newer launch.
+            if (expectedRequestId.isEmpty()
+                    || (resultRequestId != null && !resultRequestId.isEmpty()
+                    && !expectedRequestId.equals(resultRequestId))) {
+                Log.w("VitrineCapture", "Ignoring a late capture result");
+                return;
+            }
+            String requestId = expectedRequestId;
             captureLaunched = false;
-            String requestId = data == null ? pendingCaptureRequestId : data.getStringExtra(CaptureActivity.EXTRA_REQUEST_ID);
-            if (requestId == null || requestId.isEmpty()) requestId = pendingCaptureRequestId;
             if (resultCode != RESULT_OK || data == null) {
                 String message = data == null ? "Capture annulée" : data.getStringExtra(CaptureActivity.EXTRA_ERROR);
                 sendCaptureError(requestId, message);
+                clearPendingCapture();
                 return;
             }
-            if (!pendingCaptureRequestId.equals(requestId)) return;
             try {
                 CaptureRecord record = recordFromResult(data);
                 record.requestId = requestId;
@@ -292,8 +401,11 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                         .put("posterUri", JSONObject.NULL)
                         .put("validated", false);
                 sendToWeb(payload);
-            } catch (Exception error) {
+            } catch (Throwable error) {
+                Log.e("VitrineCapture", "Invalid capture result", error);
                 sendCaptureError(requestId, error.getMessage());
+            } finally {
+                clearPendingCapture();
             }
             return;
         }
@@ -330,6 +442,13 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             throw new Exception("SHA-256 de la prise incorrect");
         }
         return record;
+    }
+
+    private void clearPendingCapture() {
+        captureLaunched = false;
+        pendingCaptureRequestId = "";
+        pendingCaptureScene = 0;
+        pendingCaptureCreationId = "";
     }
 
     private void sendCaptureError(String requestId, String message) {
@@ -493,9 +612,15 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         openNativePlayer(resolveFinalFile(videoId));
     }
 
-    private void openNativePlayer(File file) {
-        if (!file.isFile()) return;
-        startActivity(new Intent(this, PlaybackActivity.class).putExtra(PlaybackActivity.EXTRA_FILE_PATH, file.getAbsolutePath()));
+    private void openNativePlayer(File file) throws Exception {
+        if (file == null || !file.isFile()) throw new Exception("Vidéo introuvable");
+        try {
+            startActivity(new Intent(this, PlaybackActivity.class)
+                    .putExtra(PlaybackActivity.EXTRA_FILE_PATH, file.getAbsolutePath()));
+        } catch (Throwable error) {
+            Log.e("VitrinePlayback", "Unable to open native playback", error);
+            throw new Exception(error.getMessage() == null ? "Lecture impossible" : error.getMessage(), error);
+        }
     }
 
     private File latestRender() {
@@ -648,8 +773,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         currentRenderRequestId = "";
         currentRenderFilePath = "";
         currentRenderVideoId = "";
-        pendingCaptureRequestId = "";
-        pendingCaptureScene = 0;
+        clearPendingCapture();
         pendingOutputVideoId = "";
         pendingOutputAction = "";
         pendingOutputRequestId = "";
@@ -710,15 +834,24 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (webView != null) webView.onResume();
+        if (webView != null) {
+            webView.onResume();
+            ViewCompat.requestApplyInsets(webView);
+            pushSystemInsetsToWeb();
+        }
     }
 
     @Override
     protected void onDestroy() {
         destroyed = true;
-        if (engine != null) engine.cancel();
+        if (engine != null) {
+            try { engine.cancel(); } catch (Throwable error) { Log.w("VitrineDelivery", "Engine cancellation failed", error); }
+        }
         io.shutdownNow();
-        if (webView != null) webView.destroy();
+        if (webView != null) {
+            webView.removeJavascriptInterface("__vitrineNative");
+            webView.destroy();
+        }
         super.onDestroy();
     }
 }
