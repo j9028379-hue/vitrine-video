@@ -205,6 +205,9 @@ jobs:
           cp "$release" ci-build/VitrineVideo-release-unsigned.apk
           cp "$device_tests" ci-build/VitrineVideo-device-tests.apk
           cp build.log ci-build/build.log
+          mapping=$(find vitrine-video-app/build/outputs/mapping -type f -name 'mapping.txt' -print -quit)
+          test -n "$mapping" && test -s "$mapping"
+          cp "$mapping" ci-build/VitrineVideo-release-mapping.txt
           for apk in ci-build/*.apk; do test -s "$apk"; done
       - name: Upload build outputs
         if: success()
@@ -268,6 +271,7 @@ jobs:
           cp ci-build/VitrineVideo-debug.apk ci-delivery/
           cp ci-build/VitrineVideo-release-unsigned.apk ci-delivery/
           cp ci-build/VitrineVideo-device-tests.apk ci-delivery/
+          cp ci-build/VitrineVideo-release-mapping.txt ci-delivery/
           cp ci-build/build.log ci-delivery/build.log
           cp host-evidence/* ci-delivery/evidence/ 2>/dev/null || true
           cp jvm-evidence/jvm-tests.log ci-delivery/evidence/ 2>/dev/null || true
@@ -354,11 +358,13 @@ jobs:
           retention-days: 30
 
   F:
-    name: F. Transfert release-apk-transfer après compilation et signature
+    name: F. Préparation du candidat APK (sans livraison finale)
     needs: [A, B, C, D]
     if: success()
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    outputs:
+      candidate_artifact_name: ${{ steps.candidate.outputs.artifact_name }}
     permissions:
       contents: read
       actions: read
@@ -380,7 +386,7 @@ jobs:
         with:
           name: ${{ needs.D.outputs.artifact_name }}
           path: ci-delivery
-      - name: Reverify hash, signature, identity and assets before transfer
+      - name: Reverify hash, signature, identity and assets before candidate staging
         shell: bash
         run: |
           set -euo pipefail
@@ -397,29 +403,230 @@ jobs:
           done
           python3 tools/verify_v17_delivery.py --apk ci-delivery/VitrineVideo-release.apk
           python3 tools/verify_baseline_apk.py --apk ci-delivery/VitrineVideo-release.apk
-      - name: Publish only the artifact that passed A–D and reverification
+      - name: Stage candidate and bind commit, run, names and hashes
+        id: candidate
         shell: bash
+        env:
+          SOURCE_ARTIFACT: ${{ needs.D.outputs.artifact_name }}
         run: |
           set -euo pipefail
           apk_sha256=$(awk '$2 == "VitrineVideo-release.apk" { print $1 }' ci-delivery/SHA256SUMS.txt)
           test "${#apk_sha256}" -eq 64
-          mkdir -p release-apk-transfer
-          cp ci-delivery/VitrineVideo-debug.apk ci-delivery/VitrineVideo-release.apk \
-            ci-delivery/VitrineVideo-device-tests.apk release-apk-transfer/
-          cp ci-delivery/*.signature.txt ci-delivery/*.identity.txt \
-            ci-delivery/*.transferred-signature.txt ci-delivery/*.transferred-identity.txt \
-            release-apk-transfer/ 2>/dev/null || true
-          cp ci-delivery/*audit.txt ci-delivery/MANIFEST.json \
-            ci-delivery/SHA256SUMS.txt ci-delivery/APK_SIZES.txt release-apk-transfer/
-          cp -a ci-delivery/evidence release-apk-transfer/
+          export RELEASE_SHA256="$apk_sha256"
+          rm -rf apk-candidate
+          mkdir -p apk-candidate
+          cp -a ci-delivery/. apk-candidate/
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path('apk-candidate')
+          manifest_path = root / 'MANIFEST.json'
+          manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+          assert manifest['commit'] == os.environ['GITHUB_SHA']
+          assert str(manifest['workflow_run']) == os.environ['GITHUB_RUN_ID']
+          assert manifest['apk_sha256'] == os.environ['RELEASE_SHA256']
+          expected = {
+              'VitrineVideo-debug.apk',
+              'VitrineVideo-release.apk',
+              'VitrineVideo-device-tests.apk',
+          }
+          sums = {}
+          for line in (root / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
+              digest, name = line.split(None, 1)
+              sums[name.strip()] = digest
+          assert set(sums) == expected, sums
+          apks = {}
+          for name in sorted(expected):
+              path = root / name
+              data = path.read_bytes()
+              digest = hashlib.sha256(data).hexdigest()
+              assert digest == sums[name]
+              apks[name] = {'sha256': digest, 'bytes': len(data)}
+          manifest.update({
+              'apks': apks,
+              'candidate': True,
+              'final_delivery': False,
+              'inspection_required': 'G',
+              'prepared_by': 'F',
+              'source_artifact': os.environ['SOURCE_ARTIFACT'],
+          })
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True))
+          PY
+          artifact_name="vitrine-v17-candidate-${GITHUB_SHA}-${apk_sha256}"
+          printf 'artifact_name=%s\n' "$artifact_name" >> "$GITHUB_OUTPUT"
+          printf 'Candidate F only; G must inspect the downloaded APKs before release-apk-transfer.\n' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the candidate artifact for G
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.candidate.outputs.artifact_name }}
+          path: apk-candidate/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+      - name: Record candidate location (not a final delivery)
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "candidate_artifact=${{ steps.candidate.outputs.artifact_name }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "candidate_is_final=false" >> "$GITHUB_STEP_SUMMARY"
+          echo "run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+
+  G:
+    name: G. Inspection réelle des APK extraits et publication conditionnelle
+    needs: [A, B, C, D, F]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require successful A–D and candidate F
+        shell: bash
+        env:
+          A_RESULT: ${{ needs.A.result }}
+          B_RESULT: ${{ needs.B.result }}
+          C_RESULT: ${{ needs.C.result }}
+          D_RESULT: ${{ needs.D.result }}
+          F_RESULT: ${{ needs.F.result }}
+        run: |
+          set -euo pipefail
+          for result in "$A_RESULT" "$B_RESULT" "$C_RESULT" "$D_RESULT" "$F_RESULT"; do
+            if [ "$result" != "success" ]; then
+              echo "G blocked: A/B/C/D/F results are not all success" >&2
+              exit 1
+            fi
+          done
+      - name: Checkout exact inspected commit
+        if: success()
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch the pinned historical reference
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 781b3b2667ae18704f0f1ceaa3ceb06646556b37
+          git cat-file -e 781b3b2667ae18704f0f1ceaa3ceb06646556b37^{commit}
+      - name: Temurin JDK 17
+        if: success()
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android Build Tools 35.0.0
+        if: success()
+        uses: ./.github/actions/setup-android
+      - name: Node 22 for the independent extracted-DOM harness
+        if: success()
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install the pinned JSDOM harness dependencies
+        if: success()
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download the exact candidate produced by F in this run
+        if: success()
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.F.outputs.candidate_artifact_name }}
+          path: ci-candidate
+      - name: Stage the exact bytes that G may deliver
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ci-candidate/MANIFEST.json
+          test -s ci-candidate/VitrineVideo-release-mapping.txt
+          rm -rf release-apk-transfer inspection
+          mkdir -p release-apk-transfer inspection
+          cp -a ci-candidate/. release-apk-transfer/
+          (cd release-apk-transfer && sha256sum -c SHA256SUMS.txt)
+          for apk in release-apk-transfer/VitrineVideo-debug.apk release-apk-transfer/VitrineVideo-release.apk release-apk-transfer/VitrineVideo-device-tests.apk; do
+            test -s "$apk"
+          done
+      - name: Extract and deeply inspect Debug, Release and device-tests APKs
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 tools/inspect_apk_deep.py \
+            --apk release-apk-transfer/VitrineVideo-debug.apk --kind debug \
+            --apk release-apk-transfer/VitrineVideo-release.apk --kind release \
+            --apk release-apk-transfer/VitrineVideo-device-tests.apk --kind device-tests \
+            --manifest release-apk-transfer/MANIFEST.json \
+            --r8-mapping release-apk-transfer/VitrineVideo-release-mapping.txt \
+            --output inspection --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
+            2>&1 | tee inspection/inspector-console.log
+          status=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$status" > inspection/inspector-exit-code.txt
+          if [ ! -s inspection/APK_DEEP_INSPECTION_REPORT.md ]; then
+            echo 'No deep inspection report was produced' >&2
+            exit 1
+          fi
+          exit "$status"
+      - name: Preserve inspection logs and evidence even when G fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitrine-v17-inspection-${{ github.sha }}-${{ github.run_id }}
+          path: inspection/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 30
+      - name: Publish release-apk-transfer only after a CONFORME G report
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('inspection/APK_DEEP_INSPECTION_REPORT.json').read_text(encoding='utf-8'))
+          assert report['decision'] == 'CONFORME', report['decision']
+          assert not [row for row in report['findings'] if row['severity'] in ('P0', 'P1')]
+          assert Path('inspection/inspector-exit-code.txt').read_text().strip() == '0'
+          PY
+          mkdir -p release-apk-transfer/inspection
+          cp inspection/APK_DEEP_INSPECTION_REPORT.md inspection/APK_DEEP_INSPECTION_REPORT.json \
+            inspection/inspector-console.log inspection/inspector-exit-code.txt release-apk-transfer/inspection/
+          cp inspection/resources-inventory-*.json release-apk-transfer/inspection/
+          cp -a inspection/evidence release-apk-transfer/inspection/evidence
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path('release-apk-transfer/MANIFEST.json')
+          manifest = json.loads(path.read_text(encoding='utf-8'))
+          manifest.update({
+              'candidate': False,
+              'final_delivery': True,
+              'inspection_required': 'G',
+              'inspection_decision': 'CONFORME',
+              'inspection_report': 'inspection/APK_DEEP_INSPECTION_REPORT.md',
+              'published_by': 'G',
+              'inspection_run': os.environ['GITHUB_RUN_ID'],
+          })
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          PY
           (cd release-apk-transfer && sha256sum -c SHA256SUMS.txt)
           (cd release-apk-transfer && find . -type f ! -name TRANSFER_SHA256SUMS.txt -print0 \
             | sort -z | xargs -0 -r sha256sum > TRANSFER_SHA256SUMS.txt)
           (cd release-apk-transfer && sha256sum -c TRANSFER_SHA256SUMS.txt)
           cat release-apk-transfer/MANIFEST.json
-          cat release-apk-transfer/APK_SIZES.txt
           cat release-apk-transfer/SHA256SUMS.txt
-      - name: Upload the standalone transfer artifact
+      - name: Upload the standalone final transfer artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: release-apk-transfer
@@ -427,9 +634,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 30
-      - name: Record the run artifact location
+      - name: Record the final artifact only after successful G
+        if: success()
         shell: bash
         run: |
           set -euo pipefail
           echo "release_apk_transfer_artifact=release-apk-transfer" >> "$GITHUB_STEP_SUMMARY"
+          echo "inspection_decision=CONFORME" >> "$GITHUB_STEP_SUMMARY"
           echo "run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
