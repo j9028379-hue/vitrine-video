@@ -100,11 +100,26 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private String pendingOutputRequestId = "";
     private int pendingOutputRequestCode = 0;
     private static int nextShareRequestCode = SHARE_REQUEST_BASE;
+    private static final String STATE_WEBVIEW = "vitrine.delivery.webview";
+    private static final String STATE_CAPTURE_REQUEST_ID = "vitrine.delivery.capture.requestId";
+    private static final String STATE_CAPTURE_SCENE = "vitrine.delivery.capture.scene";
+    private static final String STATE_CAPTURE_CREATION_ID = "vitrine.delivery.capture.creationId";
+    private static final String STATE_CAPTURE_REQUEST_CODE = "vitrine.delivery.capture.requestCode";
+    private static final String STATE_CAPTURE_LAUNCHED = "vitrine.delivery.capture.launched";
+    private Bundle restoredWebViewState;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configureEdgeToEdge();
+        if (savedInstanceState != null) {
+            pendingCaptureRequestId = savedInstanceState.getString(STATE_CAPTURE_REQUEST_ID, "");
+            pendingCaptureScene = savedInstanceState.getInt(STATE_CAPTURE_SCENE, 0);
+            pendingCaptureCreationId = savedInstanceState.getString(STATE_CAPTURE_CREATION_ID, "");
+            pendingCaptureRequestCode = savedInstanceState.getInt(STATE_CAPTURE_REQUEST_CODE, 0);
+            captureLaunched = savedInstanceState.getBoolean(STATE_CAPTURE_LAUNCHED, false);
+            restoredWebViewState = savedInstanceState.getBundle(STATE_WEBVIEW);
+        }
         sessionManager = DeliverySession.get(this);
         if (creditLedger == null) creditLedger = new CreditLedger(this);
         engine = new VitrineRenderEngine(this, new EngineConfig());
@@ -166,8 +181,30 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             }
         });
         setupWindowInsets();
-        // Start at the validated V17 language screen, never at an older mockup page.
-        webView.loadUrl("file:///android_asset/mockup/v17/etapes/index.html?ecran=langue&lang=fr");
+        // Restore the same V17 document when Android recreates the host while
+        // CaptureActivity is in the foreground. A fresh language-screen load
+        // would orphan the pending CameraX result and its Web request identity.
+        boolean restored = restoredWebViewState != null
+                && webView.restoreState(restoredWebViewState) != null;
+        restoredWebViewState = null;
+        if (!restored) {
+            webView.loadUrl("file:///android_asset/mockup/v17/etapes/index.html?ecran=langue&lang=fr");
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) {
+            Bundle webState = new Bundle();
+            webView.saveState(webState);
+            outState.putBundle(STATE_WEBVIEW, webState);
+        }
+        outState.putString(STATE_CAPTURE_REQUEST_ID, pendingCaptureRequestId);
+        outState.putInt(STATE_CAPTURE_SCENE, pendingCaptureScene);
+        outState.putString(STATE_CAPTURE_CREATION_ID, pendingCaptureCreationId);
+        outState.putInt(STATE_CAPTURE_REQUEST_CODE, pendingCaptureRequestCode);
+        outState.putBoolean(STATE_CAPTURE_LAUNCHED, captureLaunched);
     }
 
     /**
