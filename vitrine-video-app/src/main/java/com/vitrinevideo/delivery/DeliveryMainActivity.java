@@ -51,6 +51,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -82,6 +83,11 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private volatile boolean destroyed;
     private boolean androidBackInFlight;
     private int webNavigationGeneration;
+    // Native results must survive a WebView reload/recreation. Never silently drop
+    // a CameraX result while the V17 JavaScript bridge is being reinstalled.
+    private final ArrayDeque<String> pendingWebMessages = new ArrayDeque<>();
+    private boolean webAdapterReady;
+    private boolean webMessageInFlight;
 
     private String pendingCaptureRequestId = "";
     private int pendingCaptureScene;
@@ -106,6 +112,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private static final String STATE_CAPTURE_CREATION_ID = "vitrine.delivery.capture.creationId";
     private static final String STATE_CAPTURE_REQUEST_CODE = "vitrine.delivery.capture.requestCode";
     private static final String STATE_CAPTURE_LAUNCHED = "vitrine.delivery.capture.launched";
+    private static final String STATE_PENDING_WEB_MESSAGES = "vitrine.delivery.web.pendingMessages";
     private Bundle restoredWebViewState;
 
     @Override
@@ -118,6 +125,8 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             pendingCaptureCreationId = savedInstanceState.getString(STATE_CAPTURE_CREATION_ID, "");
             pendingCaptureRequestCode = savedInstanceState.getInt(STATE_CAPTURE_REQUEST_CODE, 0);
             captureLaunched = savedInstanceState.getBoolean(STATE_CAPTURE_LAUNCHED, false);
+            ArrayList<String> savedWebMessages = savedInstanceState.getStringArrayList(STATE_PENDING_WEB_MESSAGES);
+            if (savedWebMessages != null) pendingWebMessages.addAll(savedWebMessages);
             restoredWebViewState = savedInstanceState.getBundle(STATE_WEBVIEW);
         }
         sessionManager = DeliverySession.get(this);
@@ -153,6 +162,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
                 // Invalidate an asynchronous Back callback if this request
                 // itself caused a document navigation.
                 webNavigationGeneration++;
+                webAdapterReady = false;
             }
 
             @Override
@@ -205,6 +215,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         outState.putString(STATE_CAPTURE_CREATION_ID, pendingCaptureCreationId);
         outState.putInt(STATE_CAPTURE_REQUEST_CODE, pendingCaptureRequestCode);
         outState.putBoolean(STATE_CAPTURE_LAUNCHED, captureLaunched);
+        outState.putStringArrayList(STATE_PENDING_WEB_MESSAGES, new ArrayList<>(pendingWebMessages));
     }
 
     /**
@@ -219,7 +230,16 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             String adapter = PackContract.readAsset(this, "livraison-moteur-adapter.js");
             String script = contracts + "\n;\n" + transport + "\n;\n" + adapter
                     + "\n;\nwindow.__vitrineBaselineAdapterReady=true;";
-            webView.evaluateJavascript(script, null);
+            WebView target = webView;
+            target.evaluateJavascript(script, ignored -> {
+                if (destroyed || target != webView) return;
+                target.evaluateJavascript("typeof window.__vitrineNativeReceive === 'function'", ready -> {
+                    if (destroyed || target != webView) return;
+                    webAdapterReady = "true".equals(ready);
+                    if (webAdapterReady) flushPendingWebMessages();
+                    else Log.w("VitrineDelivery", "V17 JS receiver is not ready yet; native responses remain queued");
+                });
+            });
         } catch (Exception error) {
             Log.e("VitrineDelivery", "Cannot install the V17 baseline adapter", error);
         }
@@ -1635,13 +1655,43 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     }
 
     private void sendToWeb(JSONObject payload) {
-        if (destroyed || webView == null) return;
+        if (destroyed || payload == null) return;
         if (Looper.myLooper() != Looper.getMainLooper()) {
             main.post(() -> sendToWeb(payload));
             return;
         }
-        String quoted = JSONObject.quote(payload.toString());
-        webView.evaluateJavascript("window.__vitrineNativeReceive && window.__vitrineNativeReceive(" + quoted + ");", null);
+        // Keep the response until the exact V17 document has reinstalled its
+        // receiver. The previous implementation used "receiver && receive(...)"
+        // and silently discarded the CameraX result when the WebView was still
+        // restoring or navigating, leaving the merchant on "Parle fort !".
+        pendingWebMessages.addLast(payload.toString());
+        flushPendingWebMessages();
+    }
+
+    private void flushPendingWebMessages() {
+        if (destroyed || webView == null || !webAdapterReady
+                || webMessageInFlight || pendingWebMessages.isEmpty()) return;
+        final String rawPayload = pendingWebMessages.peekFirst();
+        final int generation = webNavigationGeneration;
+        final String quoted = JSONObject.quote(rawPayload);
+        webMessageInFlight = true;
+        webView.evaluateJavascript(
+                "(function(){if(typeof window.__vitrineNativeReceive!=='function')return false;"
+                        + "return window.__vitrineNativeReceive(" + quoted + ")===true;})()",
+                result -> {
+                    if (destroyed) return;
+                    webMessageInFlight = false;
+                    // A document navigation began while JavaScript was running.
+                    // Keep the head item and replay it after the new adapter is ready.
+                    if (generation != webNavigationGeneration) return;
+                    if ("true".equals(result)) {
+                        pendingWebMessages.pollFirst();
+                        flushPendingWebMessages();
+                    } else {
+                        webAdapterReady = false;
+                        Log.w("VitrineDelivery", "V17 did not accept a native response; keeping it queued");
+                    }
+                });
     }
 
     @Override
