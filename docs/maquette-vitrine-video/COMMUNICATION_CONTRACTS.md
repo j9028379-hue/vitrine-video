@@ -27,7 +27,7 @@
 ## 2. WebView ↔ Android
 
 - Entrant (JS → native) : `VitrineJsBridge.openSceneCamera(sceneIndex)` ; bridge collecte `vitrine:*-action` selon mapping opérateur; `android-v17-bridge.js` émet `vitrine:host-request` avec `operation`.
-- Entrant (native → JS) : `window.VitrineNativeCallback.*` (`handleAndroidBack`, `applySystemInsets`, `handleBackDispatcheded`…) ; WebView expose sans aucun token privé; `WebViewAssetLoader` sous `https://appassets.local/`.
+- Entrant (native → JS) : `window.VitrineNativeCallback.*` (`handleAndroidBack`, `applySystemInsets` — déclarés dans `android-v17-bridge.js`; `handleBackDispatcheded` n'existe nulle part) ; WebView expose sans aucun token privé; hôte legacy `appassets.vitrinevideo.local` intercepté par `AssetWebViewClient` (AssetWebRequestHandler.kt, restauré 781b3b2, branché par MainActivity, `ENTRY_URL` legacy) ; l'hôte de livraison V17 actif (DeliveryMainActivity) charge directement `file:///android_asset/mockup/v17/etapes/index.html?ecran=langue&lang=fr`.
 - Sortants vers serveur : **aucun** (maquette = hors-ligne) — voir SIMULATION_AND_SERVER_BOUNDARY.md.
 
 ## 3. postMessage / callbacks

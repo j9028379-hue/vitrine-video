@@ -41,10 +41,13 @@ Ouvrir `http://127.0.0.1:8080/etapes/index.html?ecran=langue&lang=fr`.
 ## 4. Tests automatisés (portée réelle)
 ```bash
 npm ci
-npm run test:v17-visibility
-npm run test:v17-resume-and-scenes
-npm run test:v17-operational   # inclut baseline + remediation + native-acceptance + lot3
+npm test                      # = test:screens-inventory + test:v17-operational
+node tools/verify_publication_assets.js   # vérifie les 463 chemins/tailles/SHA-256 + 8 ZIP historiques + le gel 463
+npm run test:v17-phase1       # contrat Lot 17 ; empreintes réalignées sur la publication
+npm run test:v17-operational  # baseline + remediation + native-acceptance + visibility + lot3 + resume-and-scenes + restart-and-display + delivery-adapter
 ```
+
+`test:v10-native-flow` a été **retiré de la suite active** (surface v10 volontairement absente) ; il n'est pas restauré et ne doit pas l'être. Les docs historiques qui le citent conservent leur formulation d'origine.
 Ces tests jsdom valident des **contrats de chargement et d'événement**, **pas** un rendu navigateur ni un appareil. Aucun test ne prouve la caméra/le montage réels.
 
 ## 5. Vérification avant publication (faite dans cette mission)

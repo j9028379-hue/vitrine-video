@@ -40,5 +40,9 @@ Tags : **CONFIRMÉ** · **OBSERVÉ** · **SIMULÉ** · **DÉDUIT** · **INCOMPLE
 - **OQ-13 [OBSERVÉ]** — vv-scroll*/vv-back : sessionStorage se perd sur fermeture complète ; vie privée propre au navigateur.
 - **OQ-14 [INCONNU]** — Aucun contrat pour mot de passe / compte / sync cross-device.
 
+## Tests (post-clôture 2026-12-27)
+- **T23 [OBSERVÉ]** — `npm test` = `test:screens-inventory` + `test:v17-operational` ; `test:v10-native-flow` retiré (surface v10 absente volontairement) ; `tools/test_v17_phase1.js` réaligné sur la publication dee688a (15 empreintes).
+- **T24 [OBSERVÉ]** — `tools/check_screens_inventory.js` fige la convention 30+2+5=37 ; SCREENS_* alignés.
+
 ## Règle documents historiques
 Les audits et matrices archivées conservent leurs formulations d'origine (ex. « 1 place par vidéo ») — volontairement non réécrits.

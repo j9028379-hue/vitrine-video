@@ -1973,5 +1973,57 @@
    "kind": "declared",
    "source": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT.json"
   }
- ]
+ ],
+ "eight_packs": {
+  "mapping": {
+   "t1": "COMMERCE-T1",
+   "t2": "COMMERCE-T2",
+   "t3": "COMMERCE-T3",
+   "t4": "COMMERCE-T4",
+   "r1": "RESTAURATION-T1",
+   "r2": "RESTAURATION-T2",
+   "r3": "RESTAURATION-T3",
+   "r4": "RESTAURATION-T5"
+  },
+  "tested_by": "tools/test_baseline_v17.js (expectedTemplates)",
+  "restoration_t4": "ABSENT — ne pas créer (conforme à la baseline, référence 781b3b2)",
+  "optionality_divergences": [
+   {
+    "field": "t3.q-prix",
+    "ui_required": true,
+    "pack_required": false,
+    "pack_requiredKey": false
+   },
+   {
+    "field": "t4.q-fin",
+    "ui_required": true,
+    "pack_required": false,
+    "pack_requiredKey": true
+   },
+   {
+    "field": "r1.q-accroche",
+    "ui_required": true,
+    "pack_required": false,
+    "pack_requiredKey": false
+   },
+   {
+    "field": "r2.q-accroche",
+    "ui_required": true,
+    "pack_required": false,
+    "pack_requiredKey": false
+   },
+   {
+    "field": "r3.q-accroche",
+    "ui_required": true,
+    "pack_required": false,
+    "pack_requiredKey": false
+   }
+  ],
+  "beauty": {
+   "b1": "mapping historique partiel — BEAUTE-T1-1.0.1.zip conservé hors APK ; aucune opération film/montage permise",
+   "b2": "non rendu par 781b3b2",
+   "b4": "non rendu par 781b3b2"
+  }
+ },
+ "open_note": "Le contrat complet des huit ZIP (champs, règles, durées) vit dans vitrine-video-app/src/main/assets/pack-contracts.json, généré depuis drafts/separation-baseline-781b3b2/huit-gabarits-originaux.zip (test_baseline_v17.js le régénère et compare)."
 }

@@ -38,4 +38,3 @@
 | t1..t4 | COMMERCE-T1..T4 (mêmes rangs) | DÉDUIT (à recouper) |
 | r1,r2,r3,r4 | RESTAURATION-T1,T2,T3,T5 ? | INCONNU (RESTAURATION-T4 invisible) |
 | b1,b2,b4 | BEAUTE-T1-ADAPTE / BEAUTE-T2 / BEAUTE-T4-ADAPTE | DÉDUIT |
-

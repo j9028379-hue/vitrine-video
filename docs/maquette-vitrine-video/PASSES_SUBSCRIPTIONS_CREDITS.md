@@ -15,7 +15,7 @@
 | Bloc | Contenu | Statut |
 |---|---|---|
 | **Simulé maintenant** | Paiement Express/PRO (dialogue), activation locale du mode pass, message « nécessite Android », prix affichés/pays | SIMULÉ |
-| **Implémenté localement pour de vrai** | Affichage prix par pays (vitrine-prices.war), logique de mode affichage (credits/express/pro/expire) du `resultat` (crédits restants, libellés « 1 crédit par vidéo », « illimité ») | OBSERVÉ |
+| **Implémenté localement pour de vrai** | Affichage prix par pays via la grille statique publiée (`pays/prices.js`, `window.vitrinePrices`), logique de mode affichage (credits/express/pro/expire) du `resultat` (crédits restants, libellés « 1 crédit par vidéo », « illimité ») | OBSERVÉ |
 | **Contrat serveur futur** | Catalogue passes/prix serveur, entitlement serveur, consommation/credits, écriture d'achat, vérification de pass à l'ouverture — **aucune API inventée** ; vitrine-server/ existe mais n'est câblé à aucun écran | INCONNU/FUTUR |
 | **Absent** | Paiement réel (PSP/Rail), reçu de transaction, entitlement serveur, gestion des litiges, webhooks, période de grâce, voucher/code | ABSENT |
 
@@ -27,7 +27,7 @@
 
 ## Ce qui bloquerait une activation réelle
 
-Host Prices (VitrineJsBridge.setHostPrices) sont fournis par l'hôte natif ; sinon vitrine-prices local. Aucune activation n'a été vérifiée sur appareil ; `missing credits/refusal/expiration` sont affichés par le `resultat` (mode expire/credits=0).
+Aucun hôte publié n'alimente les prix par une API native : le marché lit la grille statique publiée (`pays/prices.js` / `window.vitrinePrices`) ; `pass/pass.js` accepte un remplacement JS à l'exécution (`window.vitrinePass.configure({ prices })`, valeur validée côté JS), mais ni DeliveryMainActivity ni MainActivity ne l'appelle — `setHostPrices` n'existe nulle part. Aucune activation n'a été vérifiée sur appareil ; `missing credits/refusal/expiration` sont affichés par le `resultat` (mode expire/credits=0).
 
 ## Dépendances serveur
 

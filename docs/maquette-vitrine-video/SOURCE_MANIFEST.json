@@ -484,7 +484,6 @@
   },
   "commands_present": [
    "test:baseline-v17",
-   "test:v10-native-flow",
    "test:v17-phase1",
    "test:v17-remediation",
    "test:v17-native-acceptance",
@@ -493,8 +492,14 @@
    "test:v17-restart-and-display",
    "test:v17-delivery-adapter",
    "test:lot3-static",
-   "test:v17-operational"
-  ]
+   "test:v17-operational",
+   "test:screens-inventory",
+   "test"
+  ],
+  "commands_present_note": "test = test:screens-inventory && test:v17-operational ; test:v10-native-flow retiré de la suite active (surface v10 volontairement absente) — conservé uniquement comme référence historique dans docs/*, ne pas restaurer.",
+  "legacy_tests": {
+   "test:v10-native-flow": "test Legacy JSDOM d'une surface v10 délibérément absente du produit V17 ; script retiré de package.json ; NON couvert par npm test."
+  }
  },
  "toolchain": {
   "runtime": "static HTML/CSS/JS ES2019+, aucun bundler, aucun framework",
@@ -505,5 +510,6 @@
  },
  "served_url_note": "Un serveur HTTP statique pointant sur source_root suffit (voir RUNBOOK.md).",
  "provenance": "Maquette V17 validée, origine Google Drive — voir 00_MANIFESTE/SHA256SUMS.txt (654 entrées) et VALIDATED_MOCKUP/00_MANIFESTE/PROVENANCE.json ; livresques voir reference-maquette-v17/PROVENANCE.json",
- "git_head_at_generation": "bfa5515e78cc8d1ecf837ec0eff84684de0c6518"
+ "git_head_at_generation": "bfa5515e78cc8d1ecf837ec0eff84684de0c6518",
+ "manifest_source_commit": "dee688a21320ad11b518c98b8c61dab6ee49f05f (publication) ; contenu maquette identique à bfa5515e78cc8d1ecf837ec0eff84684de0c6518"
 }

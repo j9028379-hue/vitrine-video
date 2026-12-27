@@ -1,11 +1,17 @@
 {
  "document_id": "VITRINE_VIDEO_SCREENS_INVENTORY",
- "schema_version": "1.0.0",
- "note": "30 écrans catalogués + états runtime additionnels. Les pages de la maquette sous vitrine-video-app/src/main/assets/mockup/v17/*/ sont les vues réelles (HTML/JS) ; chaque écran catalogué référence ses fichiers sources.",
+ "schema_version": "1.1.0",
+ "convention": "37 entrées = 30 écrans du catalogue (WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json, champ screens[]) + 2 états runtime additionnels (additional_runtime_states[] : s-review, s-expire) + 5 overlays/états inline détectés par balayage source (s-payer-simulation-modal, s-result-fullscreen, s-restart-confirm, s-render-progress-bar, s-guide-etapes-avant-tournage). Les pages sous vitrine-video-app/src/main/assets/mockup/v17/*/ sont les vues réelles. Aucun fichier source de la maquette n'est modifié par cette convention.",
  "screen_count": 37,
+ "counts": {
+  "catalog_screens": 30,
+  "runtime_states": 2,
+  "overlays_inline": 5
+ },
  "screens": [
   {
    "screen_id": "s-splash",
+   "kind": "catalog_screen",
    "title": "Splash / boot (Splash / boot)",
    "route_or_entry": "etapes/index.html?ecran=langue&lang=fr",
    "source_files": [
@@ -14,7 +20,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -35,13 +40,13 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-1-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-lang",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-1-1"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -64,23 +69,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "None / OPEN",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -91,6 +79,7 @@
   },
   {
    "screen_id": "s-lang",
+   "kind": "catalog_screen",
    "title": "Langue (Language selection)",
    "route_or_entry": "etapes/index.html?ecran=langue&lang=fr",
    "source_files": [
@@ -99,7 +88,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -124,13 +112,13 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-intro",
-     "to": "NAV-2-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-intro",
+     "test_id": "NAV-2-1"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -160,26 +148,6 @@
     "vitrine:etapes-action",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action",
-    "vitrine:etapes-action",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -190,6 +158,7 @@
   },
   {
    "screen_id": "s-intro",
+   "kind": "catalog_screen",
    "title": "Introduction (Introduction)",
    "route_or_entry": "etapes/index.html?ecran=accueil&lang=fr",
    "source_files": [
@@ -198,7 +167,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -229,20 +197,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-3-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-lang",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-3-1"
     },
     {
-     "trigger": "s-sector",
-     "to": "NAV-3-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-sector",
+     "test_id": "NAV-3-2"
     }
    ],
    "back_behavior": [
     "s-lang"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -276,25 +244,6 @@
     "vitrine:etapes-action",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -305,6 +254,7 @@
   },
   {
    "screen_id": "s-sector",
+   "kind": "catalog_screen",
    "title": "Sélection du secteur (Sector selection)",
    "route_or_entry": "parcours/index.html?ecran=secteurs&lang=fr",
    "source_files": [
@@ -313,7 +263,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -341,30 +290,30 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-4-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-intro",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-4-1"
     },
     {
-     "trigger": "s-presentation-commerce",
-     "to": "NAV-4-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-commerce",
+     "test_id": "NAV-4-2"
     },
     {
-     "trigger": "NAV-4-3",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-specialty",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-4-3"
     },
     {
-     "trigger": "s-presentation-resto",
-     "to": "NAV-4-4",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-resto",
+     "test_id": "NAV-4-4"
     }
    ],
    "back_behavior": [
     "s-intro"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -396,27 +345,6 @@
     "vitrine:parcours-action",
     "vitrine:parcours-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -427,6 +355,7 @@
   },
   {
    "screen_id": "s-presentation-commerce",
+   "kind": "catalog_screen",
    "title": "Présentation Commerce (General retail presentation)",
    "route_or_entry": "presentations/index.html?ecran=commerce&lang=fr",
    "source_files": [
@@ -435,7 +364,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -466,20 +394,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-5-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-sector",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-5-1"
     },
     {
-     "trigger": "s-formats-commerce",
-     "to": "NAV-5-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-commerce",
+     "test_id": "NAV-5-2"
     }
    ],
    "back_behavior": [
     "s-sector"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -513,25 +441,6 @@
     "vitrine:presentation-action",
     "vitrine:presentation-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:presentation-action",
-    "vitrine:presentation-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -542,6 +451,7 @@
   },
   {
    "screen_id": "s-formats-commerce",
+   "kind": "catalog_screen",
    "title": "Formats Commerce (General retail formats)",
    "route_or_entry": "formats/index.html?secteur=commerce&lang=fr",
    "source_files": [
@@ -550,7 +460,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -580,20 +489,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-presentation-commerce",
-     "to": "NAV-6-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-commerce",
+     "test_id": "NAV-6-1"
     },
     {
-     "trigger": "s-montre",
-     "to": "NAV-6-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-montre",
+     "test_id": "NAV-6-2"
     }
    ],
    "back_behavior": [
     "s-presentation-commerce"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -627,28 +536,6 @@
     "vitrine:formats-action",
     "vitrine:formats-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -659,6 +546,7 @@
   },
   {
    "screen_id": "s-presentation-resto",
+   "kind": "catalog_screen",
    "title": "Présentation Restauration (Food service presentation)",
    "route_or_entry": "presentations/index.html?ecran=restauration&lang=fr",
    "source_files": [
@@ -667,7 +555,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -698,20 +585,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-sector",
-     "to": "NAV-7-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-sector",
+     "test_id": "NAV-7-1"
     },
     {
-     "trigger": "NAV-7-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-formats-resto",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-7-2"
     }
    ],
    "back_behavior": [
     "s-sector"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -745,25 +632,6 @@
     "vitrine:presentation-action",
     "vitrine:presentation-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:presentation-action",
-    "vitrine:presentation-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -774,6 +642,7 @@
   },
   {
    "screen_id": "s-formats-resto",
+   "kind": "catalog_screen",
    "title": "Formats Restauration (Food service formats)",
    "route_or_entry": "formats/index.html?secteur=restauration&lang=fr",
    "source_files": [
@@ -782,7 +651,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -810,20 +678,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-presentation-resto",
-     "to": "NAV-8-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-resto",
+     "test_id": "NAV-8-1"
     },
     {
-     "trigger": "NAV-8-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-montre",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-8-2"
     }
    ],
    "back_behavior": [
     "s-presentation-resto"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -857,28 +725,6 @@
     "vitrine:formats-action",
     "vitrine:formats-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action",
-    "vitrine:formats-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -889,6 +735,7 @@
   },
   {
    "screen_id": "s-specialty",
+   "kind": "catalog_screen",
    "title": "Spécialité (Beauty specialty)",
    "route_or_entry": "parcours/index.html?ecran=specialites&lang=fr",
    "source_files": [
@@ -897,7 +744,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -925,20 +771,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-sector",
-     "to": "NAV-9-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-sector",
+     "test_id": "NAV-9-1"
     },
     {
-     "trigger": "s-presentation-beaute",
-     "to": "NAV-9-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-beaute",
+     "test_id": "NAV-9-2"
     }
    ],
    "back_behavior": [
     "s-sector"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -970,27 +816,6 @@
     "vitrine:parcours-action",
     "vitrine:parcours-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1001,6 +826,7 @@
   },
   {
    "screen_id": "s-presentation-beaute",
+   "kind": "catalog_screen",
    "title": "Présentation Beauté (Beauty presentation)",
    "route_or_entry": "presentations/index.html?ecran=coiffeur&lang=fr",
    "source_files": [
@@ -1009,7 +835,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1041,20 +866,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-10-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-specialty",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-10-1"
     },
     {
-     "trigger": "s-formats-beaute",
-     "to": "NAV-10-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-beaute",
+     "test_id": "NAV-10-2"
     }
    ],
    "back_behavior": [
     "s-specialty"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1086,23 +911,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "None / OPEN",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1113,6 +921,7 @@
   },
   {
    "screen_id": "s-formats-beaute",
+   "kind": "catalog_screen",
    "title": "Formats Beauté (Beauty formats)",
    "route_or_entry": "parcours/index.html?ecran=formats-beaute&specialite=coiffeur&lang=fr",
    "source_files": [
@@ -1121,7 +930,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1150,20 +958,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-presentation-beaute",
-     "to": "NAV-11-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-presentation-beaute",
+     "test_id": "NAV-11-1"
     },
     {
-     "trigger": "s-montre",
-     "to": "NAV-11-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-montre",
+     "test_id": "NAV-11-2"
     }
    ],
    "back_behavior": [
     "s-presentation-beaute"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1197,28 +1005,6 @@
     "vitrine:parcours-action",
     "vitrine:parcours-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action",
-    "vitrine:parcours-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1229,6 +1015,7 @@
   },
   {
    "screen_id": "s-montre",
+   "kind": "catalog_screen",
    "title": "Montre / aperçu modèle (Show a model / preview)",
    "route_or_entry": "index.html?format=t1&specialite=coiffeur&lang=fr",
    "source_files": [
@@ -1237,7 +1024,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1268,24 +1054,24 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-formats-commerce",
-     "to": "NAV-12-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-commerce",
+     "test_id": "NAV-12-1"
     },
     {
-     "trigger": "s-formats-resto",
-     "to": "NAV-12-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-resto",
+     "test_id": "NAV-12-2"
     },
     {
-     "trigger": "NAV-12-3",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-formats-beaute",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-12-3"
     },
     {
-     "trigger": "s-questions",
-     "to": "NAV-12-4",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-questions",
+     "test_id": "NAV-12-4"
     }
    ],
    "back_behavior": [
@@ -1293,7 +1079,7 @@
     "s-formats-resto",
     "s-formats-beaute"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1328,26 +1114,6 @@
     "vitrine:montre-action",
     "vitrine:montre-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:montre-action",
-    "vitrine:montre-action",
-    "vitrine:montre-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1360,6 +1126,7 @@
   },
   {
    "screen_id": "s-questions",
+   "kind": "catalog_screen",
    "title": "Questions (Questions)",
    "route_or_entry": "suite/index.html?ecran=questions&format=t1&lang=fr",
    "source_files": [
@@ -1368,7 +1135,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1400,20 +1166,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-montre",
-     "to": "NAV-13-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-montre",
+     "test_id": "NAV-13-1"
     },
     {
-     "trigger": "NAV-13-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-guide-intro",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-13-2"
     }
    ],
    "back_behavior": [
     "s-montre"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "sessionStorage answer map + native SessionLifecycleManager responses; UI checkpoint V10UiCheckpointStore where enabled",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1449,25 +1215,6 @@
     "vitrine:suite-action",
     "vitrine:suite-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:suite-action",
-    "vitrine:suite-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1478,6 +1225,7 @@
   },
   {
    "screen_id": "s-guide-intro",
+   "kind": "catalog_screen",
    "title": "Guide introductif (Filming guide introduction)",
    "route_or_entry": "avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr",
    "source_files": [
@@ -1486,7 +1234,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1514,20 +1261,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-questions",
-     "to": "NAV-14-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-questions",
+     "test_id": "NAV-14-1"
     },
     {
-     "trigger": "NAV-14-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-capture",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-14-2"
     }
    ],
    "back_behavior": [
     "s-questions"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1555,25 +1302,6 @@
     "vitrine:avant-tournage-action",
     "vitrine:avant-tournage-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:avant-tournage-action",
-    "vitrine:avant-tournage-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1584,6 +1312,7 @@
   },
   {
    "screen_id": "s-film-intro",
+   "kind": "catalog_screen",
    "title": "Introduction au tournage (Parle fort / speak clearly before filming)",
    "route_or_entry": "avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr",
    "source_files": [
@@ -1592,7 +1321,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1621,15 +1349,15 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-15-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-capture",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-15-1"
     }
    ],
    "back_behavior": [
     "s-capture"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1657,25 +1385,6 @@
     "vitrine:avant-tournage-action",
     "vitrine:avant-tournage-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:avant-tournage-action",
-    "vitrine:avant-tournage-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1686,6 +1395,7 @@
   },
   {
    "screen_id": "s-capture",
+   "kind": "catalog_screen",
    "title": "Capture / guide de scène (Scene guide / capture)",
    "route_or_entry": "scenes/guide.html?format=t1&scene=1&lang=fr",
    "source_files": [
@@ -1694,7 +1404,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1732,31 +1441,31 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-guide-intro",
-     "to": "NAV-16-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-guide-intro",
+     "test_id": "NAV-16-1"
     },
     {
-     "trigger": "NAV-16-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-film-intro",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-16-2"
     },
     {
-     "trigger": "s-loading",
-     "to": "NAV-16-3",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-loading",
+     "test_id": "NAV-16-3"
     },
     {
-     "trigger": "NAV-16-4",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-result",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-16-4"
     }
    ],
    "back_behavior": [
     "s-guide-intro",
     "s-capture"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1796,27 +1505,6 @@
     "vitrine:review-action",
     "vitrine:review-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:scene-action",
-    "vitrine:scene-action",
-    "vitrine:review-action",
-    "vitrine:review-action"
-   ],
    "bridge_method": "VitrineAndroid.handleHostRequest(camera.open) after Parle fort; CameraXSceneRecorder",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1827,6 +1515,7 @@
   },
   {
    "screen_id": "s-loading",
+   "kind": "catalog_screen",
    "title": "Chargement (Loading / rendering)",
    "route_or_entry": "suite/index.html?ecran=chargement&format=t1&lang=fr",
    "source_files": [
@@ -1835,7 +1524,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1856,18 +1544,18 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-17-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-free-preview",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-17-1"
     },
     {
-     "trigger": "NAV-17-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-no-network",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-17-2"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -1890,23 +1578,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "VitrineAndroid.handleHostRequest(render.prepare)",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -1917,6 +1588,7 @@
   },
   {
    "screen_id": "s-result",
+   "kind": "catalog_screen",
    "title": "Résultat (Final result)",
    "route_or_entry": "resultat/index.html?lang=fr",
    "source_files": [
@@ -1925,7 +1597,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -1953,28 +1624,28 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-18-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-abonnement",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-18-1"
     },
     {
-     "trigger": "s-formats-commerce",
-     "to": "NAV-18-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-commerce",
+     "test_id": "NAV-18-2"
     },
     {
-     "trigger": "NAV-18-3",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-formats-resto",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-18-3"
     },
     {
-     "trigger": "s-formats-beaute",
-     "to": "NAV-18-4",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-beaute",
+     "test_id": "NAV-18-4"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2006,26 +1677,6 @@
     "vitrine:result-action",
     "vitrine:result-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:result-action",
-    "vitrine:result-action",
-    "vitrine:result-action"
-   ],
    "bridge_method": "VitrineAndroid.handleHostRequest(share.whatsapp/export.save)",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2036,6 +1687,7 @@
   },
   {
    "screen_id": "s-abonnement",
+   "kind": "catalog_screen",
    "title": "Abonnement (Three free videos used)",
    "route_or_entry": "etapes/index.html?ecran=abonnement&lang=fr",
    "source_files": [
@@ -2044,7 +1696,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2075,20 +1726,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-19-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-result",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-19-1"
     },
     {
-     "trigger": "NAV-19-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-pays",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-19-2"
     }
    ],
    "back_behavior": [
     "s-sector"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2124,26 +1775,6 @@
     "vitrine:etapes-action",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action",
-    "vitrine:etapes-action",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2155,6 +1786,7 @@
   },
   {
    "screen_id": "s-pays",
+   "kind": "catalog_screen",
    "title": "Pays (Country selection)",
    "route_or_entry": "pays/index.html?lang=fr",
    "source_files": [
@@ -2163,7 +1795,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2201,20 +1832,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-20-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-abonnement",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-20-1"
     },
     {
-     "trigger": "s-abo-choix",
-     "to": "NAV-20-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-abo-choix",
+     "test_id": "NAV-20-2"
     }
    ],
    "back_behavior": [
     "s-abonnement"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2269,38 +1900,6 @@
     "vitrine:pays-action",
     "vitrine:pays-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action",
-    "vitrine:pays-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2312,6 +1911,7 @@
   },
   {
    "screen_id": "s-abo-choix",
+   "kind": "catalog_screen",
    "title": "Choix de l’abonnement (Pass selection)",
    "route_or_entry": "pass/index.html?country=BJ&lang=fr",
    "source_files": [
@@ -2320,7 +1920,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2361,30 +1960,30 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-21-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-pays",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-21-1"
     },
     {
-     "trigger": "s-payer",
-     "to": "NAV-21-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-payer",
+     "test_id": "NAV-21-2"
     },
     {
-     "trigger": "NAV-21-3",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-active-express",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-21-3"
     },
     {
-     "trigger": "NAV-21-4",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-active-pro",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-21-4"
     }
    ],
    "back_behavior": [
     "s-pays"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2425,25 +2024,6 @@
     "vitrine:pass-action",
     "vitrine:pass-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:pass-action",
-    "vitrine:pass-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2455,6 +2035,7 @@
   },
   {
    "screen_id": "s-payer",
+   "kind": "catalog_screen",
    "title": "Paiement (TEST_ONLY activation)",
    "route_or_entry": "pass/index.html?country=BJ&lang=fr",
    "source_files": [
@@ -2463,7 +2044,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2491,30 +2071,30 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-22-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-abo-choix",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-22-1"
     },
     {
-     "trigger": "NAV-22-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-active-express",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-22-2"
     },
     {
-     "trigger": "s-active-pro",
-     "to": "NAV-22-3",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-active-pro",
+     "test_id": "NAV-22-3"
     },
     {
-     "trigger": "NAV-22-4",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-echec",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-22-4"
     }
    ],
    "back_behavior": [
     "s-abo-choix"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2542,25 +2122,6 @@
     "vitrine:pass-action",
     "vitrine:pass-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:pass-action",
-    "vitrine:pass-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2574,6 +2135,7 @@
   },
   {
    "screen_id": "s-active-express",
+   "kind": "catalog_screen",
    "title": "Activation Express (Express activation)",
    "route_or_entry": "etapes/index.html?ecran=actif-express&lang=fr",
    "source_files": [
@@ -2582,7 +2144,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2605,13 +2166,13 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-result-express",
-     "to": "NAV-23-1",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-result-express",
+     "test_id": "NAV-23-1"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2637,24 +2198,6 @@
     "route parameters",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2666,6 +2209,7 @@
   },
   {
    "screen_id": "s-active-pro",
+   "kind": "catalog_screen",
    "title": "Activation Pro (Pro activation)",
    "route_or_entry": "etapes/index.html?ecran=actif-pro&lang=fr",
    "source_files": [
@@ -2674,7 +2218,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2697,13 +2240,13 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-24-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-result-pro",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-24-1"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2729,24 +2272,6 @@
     "route parameters",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2758,6 +2283,7 @@
   },
   {
    "screen_id": "s-echec",
+   "kind": "catalog_screen",
    "title": "Échec (Activation failure)",
    "route_or_entry": "suite/index.html?ecran=echec&format=t1&lang=fr",
    "source_files": [
@@ -2766,7 +2292,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2790,20 +2315,20 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-25-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-abonnement",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-25-1"
     },
     {
-     "trigger": "NAV-25-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-result",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-25-2"
     }
    ],
    "back_behavior": [
     "s-montre"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2830,24 +2355,6 @@
     "route parameters",
     "vitrine:suite-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:suite-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2860,6 +2367,7 @@
   },
   {
    "screen_id": "s-result-express",
+   "kind": "catalog_screen",
    "title": "Résultat Express (Express result)",
    "route_or_entry": "resultat/index.html?mode=express&lang=fr",
    "source_files": [
@@ -2868,7 +2376,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -2894,23 +2401,23 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-formats-commerce",
-     "to": "NAV-26-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-commerce",
+     "test_id": "NAV-26-2"
     },
     {
-     "trigger": "NAV-26-3",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-formats-resto",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-26-3"
     },
     {
-     "trigger": "s-formats-beaute",
-     "to": "NAV-26-4",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-beaute",
+     "test_id": "NAV-26-4"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -2938,23 +2445,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "None / OPEN",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -2971,6 +2461,7 @@
   },
   {
    "screen_id": "s-result-pro",
+   "kind": "catalog_screen",
    "title": "Résultat Pro (Pro result)",
    "route_or_entry": "resultat/index.html?mode=pro&lang=fr",
    "source_files": [
@@ -2979,7 +2470,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -3005,23 +2495,23 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "s-formats-commerce",
-     "to": "NAV-27-2",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-commerce",
+     "test_id": "NAV-27-2"
     },
     {
-     "trigger": "s-formats-resto",
-     "to": "NAV-27-3",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+     "to": "s-formats-resto",
+     "test_id": "NAV-27-3"
     },
     {
-     "trigger": "NAV-27-4",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-formats-beaute",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-27-4"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -3049,23 +2539,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "None / OPEN",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -3082,6 +2555,7 @@
   },
   {
    "screen_id": "s-renouvellement",
+   "kind": "catalog_screen",
    "title": "Fin du Pass — renouvellement (Pass ended — renewal)",
    "route_or_entry": "renouvellement/index.html?mode=expire&lang=fr",
    "source_files": [
@@ -3092,7 +2566,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/app.js"
    ],
    "role": "Founder-approved updated HTML/CSS/JS renewal surface; product copy and audio are stored in product assets.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -3128,25 +2601,25 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-30-1",
-     "to": "#back visible Back control",
-     "test_id": "s-result"
+     "trigger": "#back visible Back control",
+     "to": "s-result",
+     "test_id": "NAV-30-1"
     },
     {
-     "trigger": "NAV-30-2",
+     "trigger": "#next visible Next control",
      "to": "s-pays",
-     "test_id": "#next visible Next control"
+     "test_id": "NAV-30-2"
     },
     {
      "trigger": "#restart visible Recommencer control",
-     "to": "NAV-30-3",
-     "test_id": "s-result"
+     "to": "s-result",
+     "test_id": "NAV-30-3"
     }
    ],
    "back_behavior": [
     "s-result"
    ],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "local audio error shows the renewal #audio-error message; page is not vertically scrollable by contract"
@@ -3173,22 +2646,6 @@
     "route parameters",
     "state.offerOrigin"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.creationId",
-    "videoId",
-    "state.sector",
-    "state.format",
-    "renderState",
-    "entitlementState",
-    "returnContext"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "state.offerOrigin"
-   ],
    "bridge_method": "vitrine:renouvellement-action via android-v17-bridge.js; local audio is WebView-local",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -3203,6 +2660,7 @@
   },
   {
    "screen_id": "s-no-network",
+   "kind": "catalog_screen",
    "title": "Absence de réseau (Network unavailable)",
    "route_or_entry": "etapes/index.html?ecran=hors-ligne&lang=fr",
    "source_files": [
@@ -3211,7 +2669,6 @@
     "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -3234,18 +2691,18 @@
    ],
    "outgoing_transitions": [
     {
-     "trigger": "NAV-29-1",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-result",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-29-1"
     },
     {
-     "trigger": "NAV-29-2",
+     "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
      "to": "s-abonnement",
-     "test_id": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix."
+     "test_id": "NAV-29-2"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -3271,24 +2728,6 @@
     "route parameters",
     "vitrine:etapes-action"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.sector",
-    "state.specialty",
-    "state.format",
-    "state.country",
-    "state.answers",
-    "state.creationId",
-    "state.scene",
-    "renderState",
-    "videoId"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters",
-    "vitrine:etapes-action"
-   ],
    "bridge_method": "android-v17-bridge.js::dispatchRoute",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -3299,6 +2738,7 @@
   },
   {
    "screen_id": "s-free-preview",
+   "kind": "catalog_screen",
    "title": "Aperçu gratuit (gratuit et illimité) (Free, unlimited preview)",
    "route_or_entry": "apercu-gratuit/index.html?lang=fr",
    "source_files": [
@@ -3306,7 +2746,6 @@
     "apercu-gratuit/index.html + vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
    ],
    "role": "Validated official bilingual HTML/CSS/JS surface; the OK action is WebView-local; two inline base64 images.",
-   "sector_or_template": "multi-sector / maquette (voir templates dans mad TEMPLATE_RULES.md)",
    "variants": [
     "fr",
     "en",
@@ -3331,12 +2770,12 @@
    "outgoing_transitions": [
     {
      "trigger": "The free, unlimited preview page emits the OK action; the result stays one tap away, never automatic.",
-     "to": "NAV-17-3",
-     "test_id": "s-result"
+     "to": "s-result",
+     "test_id": "NAV-17-3"
     }
    ],
    "back_behavior": [],
-   "reload_behavior": "rechargement de la page ; l'état dérivé est restauré depuis les URL/paramètres (vv-scroll* restauré pour le défilement via sessionStorage)",
+   "reload_behavior": "rechargement de la page ; état dérivé restauré depuis URL/paramètres (scroll via sessionStorage vv-scroll*)",
    "persistence_behavior": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
    "error_states": [
     "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
@@ -3355,17 +2794,6 @@
     "screenId",
     "route parameters"
    ],
-   "state_read": [
-    "screenId",
-    "language",
-    "state.creationId",
-    "videoId",
-    "renderState"
-   ],
-   "state_written": [
-    "screenId",
-    "route parameters"
-   ],
    "bridge_method": "None — the OK action stays in the WebView",
    "evidence_status": [
     "CURRENT_SOURCE_PROOF",
@@ -3377,59 +2805,109 @@
    ]
   },
   {
-   "screen_id": null,
-   "title": null,
-   "role": "état runtime additionnel (hors catalogue principal) — voir 01_SCREEN_ROUTE_CATALOG.json additional_runtime_states",
-   "source_files": [],
-   "variants": [],
+   "screen_id": "s-review",
+   "kind": "runtime_state",
+   "title": "Revue de prise (HTML fallback de la review native)",
+   "route_or_entry": "previsualisation/vue.html?format=...&scene=...",
+   "source_files": [
+    "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
+    "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.js",
+    "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.css",
+    "WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json#additional_runtime_states[0]"
+   ],
+   "role": "Surface de revue de la prise (HTML). MainActivity implémente aussi une review overlay native TextureView. Non restaurée après rechargement (restorable=false).",
+   "variants": [
+    "FR/EN"
+   ],
    "entry_conditions": {
-    "state_id": "s-review",
-    "catalogue_presence": "NOT_LISTED_AS_DISTINCT_SCREEN IN 29-screen catalog",
-    "route": "previsualisation/vue.html?format=...&scene=...",
-    "source": "previsualisation/vue.js",
-    "restorable": false,
-    "role": "Native capture review HTML fallback surface; MainActivity also implements native TextureView review overlay.",
-    "evidence_refs": [
-     "EV003",
-     "EV004",
-     "EV012"
+    "qualification": "capture native terminée ou vidéo d'exemple ouverte dans la maquette",
+    "route_parameters": [
+     "format",
+     "scene",
+     "lang",
+     "requestId",
+     "creationId",
+     "videoId"
     ]
-   }
+   },
+   "visible_controls": [
+    "bouton Refaire",
+    "bouton Scène suivante",
+    "bouton Passer au montage",
+    "vidéo (exemple)"
+   ],
+   "outgoing_transitions": [],
+   "back_behavior": "navigation retour vers l'écran précédent (guide/instructions) — voir navigation back Android",
+   "reload_behavior": "non restauré (restorable=false) : la page se recharge sans état de prise",
+   "persistence_behavior": "aucune — l'état de revue ne survit pas au rechargement",
+   "error_states": [],
+   "events_emitted": [
+    "vitrine:review-action"
+   ],
+   "data_consumed": "paramètres URL (requestId, creationId, videoId, progress)",
+   "data_produced": "aucune persistance locale",
+   "bridge_method": "vitrine:host-request (render.prepare à la fin de la revue)",
+   "evidence_status": "OBSERVED (maquette) + NOT_LISTED_AS_DISTINCT_SCREEN (catalogue)",
+   "open_questions": [
+    "Preuve device non rejouée"
+   ]
   },
   {
-   "screen_id": null,
-   "title": null,
-   "role": "état runtime additionnel (hors catalogue principal) — voir 01_SCREEN_ROUTE_CATALOG.json additional_runtime_states",
-   "source_files": [],
-   "variants": [],
+   "screen_id": "s-expire",
+   "kind": "runtime_state",
+   "title": "Expiration d'abonnement (vue générique actuelle)",
+   "route_or_entry": "etapes/index.html?ecran=expire",
+   "source_files": [
+    "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
+    "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.js",
+    "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+    "WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json#additional_runtime_states[1]"
+   ],
+   "role": "Vue générique d'expiration actuelle. Restorable via route (etapes?ecran=expire) et pont restore (BRIDGE RESTORABLE_SET / routeForScreen). Ne prouve PAS l'UI approuvée de fin de pass payant.",
+   "variants": [
+    "FR/EN"
+   ],
    "entry_conditions": {
-    "state_id": "s-expire",
-    "catalogue_presence": "BRIDGE RESTORABLE_SET AND routeForScreen ONLY; not named in 29-screen catalog",
-    "route": "etapes/index.html?ecran=expire",
-    "source": "etapes/etapes.js",
-    "restorable": true,
-    "role": "Generic current expiration view; it is not proof of approved distinct paid Pass expiration UI.",
-    "evidence_refs": [
-     "EV004",
-     "EV005",
-     "EV028"
+    "qualification": "abonnement expiré détecté côté hôte/bridge",
+    "route_parameters": [
+     "ecran=expire",
+     "lang"
     ]
-   }
+   },
+   "visible_controls": [
+    "retour / accueil"
+   ],
+   "outgoing_transitions": [],
+   "back_behavior": "retour intercepté par l'hôte (predictive back) ; peut renvoyer au flux d'abonnement",
+   "reload_behavior": "restaurable (restorable=true) : le paramètre ecran=expire suffit à redessiner l'écran",
+   "persistence_behavior": "aucune liée à la session de création ; dépend de l'état d'abonnement côté hôte",
+   "error_states": [],
+   "events_emitted": [
+    "vitrine:etapes-action"
+   ],
+   "data_consumed": "aucun",
+   "data_produced": "aucun",
+   "bridge_method": "etapes (route hôte)",
+   "evidence_status": "RESTORABLE via route + bridge — OBSERVED",
+   "open_questions": [
+    "UI payante dédiée non approuvée/livrée"
+   ]
   },
   {
    "screen_id": "s-payer-simulation-modal",
+   "kind": "overlay_inline",
    "title": "Dialogue simulation de paiement (overlay modal)",
-   "route_or_entry": "pass/ pass.js openSimulation()",
+   "route_or_entry": "pass/pass.js openSimulation()",
    "source_files": [
-    "pass/pass.js",
-    "pass/index.html (#simulation dialog)"
+    "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.js",
+    "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html (dialog#simulation)"
    ],
-   "role": "overlay modal (showModal), bloque choose-* pendant pending",
+   "role": "overlay modal (showModal) ; bloque choose-express/choose-pro pendant paymentPending",
    "variants": [
-    "simulation-title/description/offer/confirm/cancel FR-EN"
+    "FR/EN (simulation-title/description/offer/confirm/cancel)"
    ],
    "entry_conditions": {
-    "qualification": "clic « Simuler le paiement »"
+    "qualification": "clic sur « Simuler le paiement »"
    },
    "visible_controls": [
     "#simulation-confirm",
@@ -3438,73 +2916,161 @@
    "outgoing_transitions": [
     {
      "trigger": "confirm",
-     "to": "s-abo-choix (activation native requise)"
+     "to": "s-abo-choix (activation native requise, message affiché)"
     },
     {
      "trigger": "cancel",
      "to": "s-abo-choix (decline)"
     }
    ],
+   "back_behavior": "fermeture via cancel ou Escape (showModal)",
+   "reload_behavior": "disparition (dialog non persistant)",
+   "persistence_behavior": "aucune",
    "error_states": [
-    "Prix invalides -> Error"
+    "Prix invalides -> Error('Prix invalides')"
    ],
    "events_emitted": [
     "vitrine:pass-action"
    ],
+   "data_consumed": "country, prices (hostPrices ou vitrine-prices)",
+   "data_produced": "aucune",
    "evidence_status": "OBSERVED"
   },
   {
    "screen_id": "s-result-fullscreen",
+   "kind": "overlay_inline",
    "title": "Plein écran résultat (même vidéo, sans rechargement)",
-   "route_or_entry": "resultat/resultat.js (#open-full)",
+   "route_or_entry": "resultat/resultat.js (#open-full / #close-full)",
    "source_files": [
-    "resultat/resultat.js"
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js"
    ],
-   "role": "overlay plein écran in-page",
+   "role": "overlay plein écran in-page ; l'hôte Android masque ses barres système",
    "variants": [
-    "vitrine:result-fullscreen {active}"
+    "FR/EN",
+    "vitrine:result-fullscreen {active:bool}"
    ],
+   "entry_conditions": {
+    "qualification": "clic « Voir en grand »"
+   },
+   "visible_controls": [
+    "#open-full",
+    "#close-full",
+    "video (même élément)"
+   ],
+   "outgoing_transitions": [],
+   "back_behavior": "fermeture plein écran via #close-full",
+   "reload_behavior": "disparition",
+   "persistence_behavior": "aucune",
+   "error_states": [],
+   "events_emitted": [
+    "vitrine:result-fullscreen"
+   ],
+   "data_consumed": "même vidéo",
+   "data_produced": "aucune",
    "evidence_status": "OBSERVED"
   },
   {
    "screen_id": "s-restart-confirm",
+   "kind": "overlay_inline",
    "title": "Dialogue « Recommencer une nouvelle publicité »",
-   "route_or_entry": "resultat/resultat.js (#restart-dialog/confirm)",
+   "route_or_entry": "resultat/resultat.js (#restart-dialog)",
    "source_files": [
-    "resultat/resultat.js"
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js"
    ],
    "role": "overlay modal de confirmation (Rester / Recommencer)",
    "variants": [
-    "restart-stay / restart-confirm"
+    "restart-stay / restart-confirm FR/EN"
    ],
+   "entry_conditions": {
+    "qualification": "clic sur « Recommencer une nouvelle publicité »"
+   },
+   "visible_controls": [
+    "#restart-stay",
+    "#restart-confirm"
+   ],
+   "outgoing_transitions": [
+    {
+     "trigger": "confirm",
+     "to": "s-restart (etapes?ecran=langue) — écran de langue"
+    },
+    {
+     "trigger": "stay",
+     "to": "reste sur resultat"
+    }
+   ],
+   "back_behavior": "fermeture via stay/Escape",
+   "reload_behavior": "disparition",
+   "persistence_behavior": "aucune",
+   "error_states": [],
+   "events_emitted": [
+    "vitrine:result-action {action:'restart'}"
+   ],
+   "data_consumed": "aucun",
+   "data_produced": "aucune",
    "evidence_status": "OBSERVED"
   },
   {
    "screen_id": "s-render-progress-bar",
+   "kind": "overlay_inline",
    "title": "Barre de progression de montage (in-page)",
    "route_or_entry": "resultat/resultat.js (#render-progress)",
    "source_files": [
-    "resultat/resultat.js"
+    "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js"
    ],
-   "role": "état de chargement inline (state rendering)",
+   "role": "élémént de progression inline rendu dans la page résultat (state=rendering) ; hidden quand done ; aria-label « Progression du montage »",
    "variants": [
-    "hidden quand done ; aria-label Progression du montage"
+    "hidden quand state!=rendering"
    ],
+   "entry_conditions": {
+    "qualification": "état rendering reçu (hôte natif ou fixture)"
+   },
+   "visible_controls": [
+    "<progress id=render-progress>"
+   ],
+   "outgoing_transitions": [],
+   "back_behavior": "n/a",
+   "reload_behavior": "redessinée depuis l'état fourni par l'hôte ; non restaurée depuis sessionStorage",
+   "persistence_behavior": "aucune — entrée : host-pushed state",
+   "error_states": [
+    "Progression décroissante -> Error"
+   ],
+   "events_emitted": [],
+   "data_consumed": "state{progress,requestId}",
+   "data_produced": "aucune",
    "evidence_status": "OBSERVED"
   },
   {
-   "screen_id": "s-guide-etats-avant-tournage",
-   "title": "Étapes guide intro A→D (ready/en-cours/done)",
+   "screen_id": "s-guide-etapes-avant-tournage",
+   "kind": "overlay_inline",
+   "title": "Étapes du guide intro A→D (done / en-cours)",
    "route_or_entry": "avant-tournage/guide-intro.html",
    "source_files": [
-    "avant-tournage/guide-intro.html"
+    "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.html",
+    "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.js"
    ],
-   "role": "étapes visuelles avant prise",
+   "role": "stepper visuel avant prise ; pas un écran séparé (intégré à la page guide)",
    "variants": [
-    "done/en-cours par étape"
+    "done",
+    "en-cours",
+    "FR/EN"
    ],
+   "entry_conditions": {
+    "qualification": "arrivée sur guide-intro"
+   },
+   "visible_controls": [
+    "étapes A–D"
+   ],
+   "outgoing_transitions": [],
+   "back_behavior": "retour au flux précédent",
+   "reload_behavior": "redessinées (état éphémère)",
+   "persistence_behavior": "aucune",
+   "error_states": [],
+   "events_emitted": [
+    "vitrine:avant-tournage-action"
+   ],
+   "data_consumed": "aucun",
+   "data_produced": "aucune",
    "evidence_status": "OBSERVED"
   }
- ],
- "coverage_note": "Inclut overlays/modales détectés par balayage source (openSimulation dialog, plein écran, confirmation recommencer, barre de progression inline, étapes du guide). États en couple avec le catalogue natif (CaptureActivity overlays) ne sont PAS couverts par la maquette (voir CAMERA_SIMULATION.md)."
+ ]
 }

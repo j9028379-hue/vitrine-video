@@ -21,7 +21,9 @@ python3 -m http.server 8080 -d vitrine-video-app/src/main/assets/mockup/v17
 # puis ouvrir http://127.0.0.1:8080/etapes/index.html?ecran=langue&lang=fr
 
 npm ci                # installe devDependencies (jsdom) — pour les tests de qualité
-npm test / node tools/test_v17_visibility_contract.js   # exemples réels
+npm test            # = npm run test:screens-inventory && npm run test:v17-operational
+npm run test:v17-phase1   # contrat Lot 17 (empreintes réalignées sur la publication dee688a)
+node tools/check_screens_inventory.js   # contrôle déterministe 30+2+5=37
 ```
 
 ## Correspondance livrables → chemins réels (et statut des faits)
@@ -31,7 +33,7 @@ npm test / node tools/test_v17_visibility_contract.js   # exemples réels
 | INDEX.md | ce document | — | OBSERVÉ |
 | SOURCE_MANIFEST.json | manifeste des sources + toolchain | mockup/v17 | OBSERVÉ |
 | ASSETS_MANIFEST.json | 463 ressources (sha256/taille/rôle) | mockup/v17 | OBSERVÉ |
-| SCREENS_INVENTORY.json | 32 écrans (30 catalogue + runtime) | WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json | OBSERVÉ (+INCOMPLET sur champs par écran) |
+| SCREENS_INVENTORY.json | **37 entrées : 30 catalogue + 2 runtime (s-review, s-expire) + 5 overlays inline** | WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json + balayage source | OBSERVÉ — contrôle `tools/check_screens_inventory.js` |
 | SCREENS_REFERENCE.md | lecture rapide des écrans | id. | OBSERVÉ |
 | USER_FLOWS.mmd | parcours (Mermaid) | WIRING_MAP/18_COMPLETE_USER_JOURNEY.mmd | OBSERVÉ |
 | USER_FLOWS.json | graphe machine : 69 transitions + 41 retours | WIRING_MAP/02_NAVIGATION_DIRECTED_GRAPH.json | OBSERVÉ |
@@ -44,6 +46,9 @@ npm test / node tools/test_v17_visibility_contract.js   # exemples réels
 | SIMULATION_AND_SERVER_BOUNDARY.md | ce qui est local/simulé/futur serveur | vitrine-server/ (non câblé), pass.js | OBSERVÉ + INCONNU |
 | RUNBOOK.md | reproduction depuis un clone | package.json, outils du dépôt | OBSERVÉ (partiel) |
 | TEST_MATRIX.md | matrice de tests | package.json scripts, WIRING_MAP/13_TEST_TRACEABILITY_MATRIX.json | OBSERVÉ + manuel |
+| DATA_CONTRACTS.md | contrats de données détaillés (huit packs, optionnalité UI/packages, b1/b2/b4) | pack-contracts.json, suite/, questions-v10.js | OBSERVÉ (+DÉDUIT) |
+| tools/check_screens_inventory.js | contrôle déterministe 30+2+5=37 | SCREENS_INVENTORY.json | LOCAL |
+| tools/verify_publication_assets.js | vérification publication : 463 actifs + 8 ZIP + gel SHA-256 | ASSETS_MANIFEST.json, baseline | LOCAL |
 | OPEN_QUESTIONS.md | inconnues et limites | WIRING_MAP/15_CONTRADICTIONS_OPEN_DECISIONS.json + observations | OBSERVÉ |
 
 ## Limites connues (voir OPEN_QUESTIONS.md)
