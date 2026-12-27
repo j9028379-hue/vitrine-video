@@ -580,7 +580,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-v17-inspection-${{ github.sha }}-${{ github.run_id }}
-          path: inspection/
+          path: |
+            inspection/APK_DEEP_INSPECTION_REPORT.md
+            inspection/APK_DEEP_INSPECTION_REPORT.json
+            inspection/inspector-console.log
+            inspection/inspector-exit-code.txt
+            inspection/resources-inventory-*.json
+            inspection/evidence/
           if-no-files-found: ignore
           overwrite: true
           retention-days: 30

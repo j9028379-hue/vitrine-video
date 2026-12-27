@@ -242,6 +242,7 @@ class Inspection:
         self.r8_mapping: dict[str, str] = {}
         self.findings: list[dict] = []
         self.results: dict[str, dict] = {}
+        self.annotation_count = 0
         self.work.mkdir(parents=True, exist_ok=True)
         self.evidence.mkdir(parents=True, exist_ok=True)
 
@@ -257,6 +258,11 @@ class Inspection:
         self.findings.append(row)
         self.results.setdefault(kind, {"findings": []})["findings"].append(row)
         print(f"{severity} {kind} {category}: {message}", file=sys.stderr)
+        if severity in ("P0", "P1") and self.annotation_count < 25:
+            annotation = f"{kind} {category}: {message}"
+            annotation = annotation.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::error title=APK deep inspection::{annotation}", file=sys.stderr)
+            self.annotation_count += 1
 
     def require(self, kind: str, condition: bool, severity: str, category: str, message: str, path: str | None = None, evidence: str | None = None) -> None:
         if not condition:
