@@ -257,9 +257,10 @@ class Inspection:
         }
         self.findings.append(row)
         self.results.setdefault(kind, {"findings": []})["findings"].append(row)
-        print(f"{severity} {kind} {category}: {message}", file=sys.stderr)
-        if severity in ("P0", "P1") and self.annotation_count < 25:
-            annotation = f"{kind} {category}: {message}"
+        location = f" [{path}]" if path else ""
+        print(f"{severity} {kind} {category}{location}: {message}", file=sys.stderr)
+        if severity in ("P0", "P1") and self.annotation_count < 50:
+            annotation = f"{kind} {category}{location}: {message}"
             annotation = annotation.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
             print(f"::error title=APK deep inspection::{annotation}", file=sys.stderr)
             self.annotation_count += 1
