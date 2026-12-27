@@ -25,6 +25,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
@@ -236,6 +237,22 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
         setContentView(rootContainer);
         showOverlay(OverlayState.NONE);
         setupWindowInsets();
+        setupBackNavigation();
+    }
+
+    private void setupBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBackPressed();
+            }
+        });
+    }
+
+    private void handleBackPressed() {
+        if (finishing) return;
+        if (overlayState == OverlayState.REVIEW) handleReviewBack();
+        else handleCameraBackClick();
     }
 
     private void setupWindowInsets() {
@@ -934,8 +951,14 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     private void handleReviewBack() {
         if (mediaPlayer != null) mediaPlayer.release();
         // Keep an unvalidated take reviewable in the WebView instead of
-        // turning a simple Back action into a capture error.
-        finishWithTake(currentTake, false, "");
+        // turning a simple Back action into a capture error. If the manager has
+        // no take (for example after a retake), return to its guide instead.
+        CapturedSceneTake take = reviewableTake(activeSceneIndex);
+        if (take == null) {
+            returnToSceneGuide(activeSceneIndex);
+            return;
+        }
+        finishWithTake(take, false, "");
     }
 
     private void onRetakeCurrentScene() {
@@ -1089,8 +1112,9 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
 
     @Override
     public void onBackPressed() {
-        if (overlayState == OverlayState.REVIEW) handleReviewBack();
-        else handleCameraBackClick();
+        // Keep the legacy entry point for older Android versions; the dispatcher
+        // callback installed in buildUi() is the primary route on current Android.
+        handleBackPressed();
     }
 
     @Override

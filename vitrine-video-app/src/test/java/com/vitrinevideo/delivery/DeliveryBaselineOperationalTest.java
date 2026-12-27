@@ -129,4 +129,21 @@ public final class DeliveryBaselineOperationalTest {
         assertFalse(Files.exists(assets.resolve("mockup/android-bridge.js")));
         assertFalse(Files.exists(assets.resolve("mockup/android-host.css")));
     }
+
+    @Test
+    public void captureBackUsesDispatcherAndManagerOwnedReviewTake() throws Exception {
+        String capture = readText(projectFile(
+                "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/CaptureActivity.java"));
+        String host = readText(projectFile(
+                "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java"));
+
+        assertTrue(capture.contains("getOnBackPressedDispatcher().addCallback"));
+        assertTrue(capture.contains("private void handleBackPressed()"));
+        assertTrue(capture.contains("CapturedSceneTake take = reviewableTake(activeSceneIndex);"));
+        assertTrue(capture.contains("if (take == null)"));
+        assertTrue(host.contains("private boolean androidBackInFlight"));
+        assertTrue(host.contains("webNavigationGeneration"));
+        assertTrue(host.contains("return 'HANDLED';})()"));
+        assertFalse(host.contains("return 'EXIT_APP';})()"));
+    }
 }

@@ -165,6 +165,7 @@
     country: initialParams.get('country') || stored.country || null,
     creationId: text(stored.creationId) || null,
     credits: Number.isInteger(stored.credits) && stored.credits >= 0 ? stored.credits : null,
+    offerOrigin: stored.offerOrigin === 'renouvellement' ? 'renouvellement' : 'abonnement',
     answers: qFields(stored.answers),
     captures: cleanCaptures(stored.captures),
     pendingCapture: stored.pendingCapture && typeof stored.pendingCapture === 'object' ? {
@@ -228,6 +229,7 @@
         country: state.country,
         creationId: state.creationId,
         credits: state.credits,
+        offerOrigin: state.offerOrigin,
         answers: state.answers,
         captures: state.captures,
         pendingCapture: state.pendingCapture,
@@ -295,7 +297,7 @@
     if (page === 'previsualisation/vue.html') return 's-review';
     if (page === 'resultat/index.html') return 's-result';
     if (page === 'pays/index.html') return 's-pays';
-    if (page === 'pass/index.html') return 's-abo-choix';
+    if (page === 'pass/index.html') return params().get('ecran') === 'payer' ? 's-payer' : 's-abo-choix';
     if (page === 'renouvellement/index.html') return 's-renouvellement';
     return 's-lang';
   }
@@ -344,8 +346,12 @@
   }
 
   let handlingBack = false;
+  // A back route can request exactly one document navigation. The next document
+  // creates a fresh adapter; until then, a second tap/Android back is ignored.
+  let backNavigationPending = false;
   function navigate(path, extra = {}) {
     persist();
+    if (handlingBack) backNavigationPending = true;
     if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = new URL(path, ROOT);
     Object.entries({ lang: state.language, ...extra }).forEach(([key, value]) => {
@@ -563,20 +569,50 @@
     emit('reset', { keepAnswers: keepAnswers === true });
   }
 
+  function closeBackLayer() {
+    // Overlays belong to the current document. Close only the top one and do
+    // not navigate away or erase the session while the user is still there.
+    if (window.vitrineSupportPanel && typeof window.vitrineSupportPanel.close === 'function'
+      && window.vitrineSupportPanel.close()) return true;
+    const dialogs = document.querySelectorAll('dialog[open]');
+    const dialog = dialogs[dialogs.length - 1];
+    if (dialog) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+      return true;
+    }
+    if (pageName() === 'resultat/index.html' && window.vitrineResultat
+      && typeof window.vitrineResultat.closeFullscreen === 'function'
+      && window.vitrineResultat.closeFullscreen()) return true;
+    if (pageName() === 'previsualisation/vue.html' && window.vitrineReview
+      && typeof window.vitrineReview.closeFullscreen === 'function'
+      && window.vitrineReview.closeFullscreen()) return true;
+    return false;
+  }
+
   function handleBack() {
+    if (backNavigationPending) return 'HANDLED';
     handlingBack = true;
     try { return handleBackRoutes(); }
     finally { handlingBack = false; }
   }
 
   function handleBackRoutes() {
+    if (closeBackLayer()) return true;
     const page = pageName();
     const view = params().get('ecran');
-    if (page === 'resultat/index.html' || page === 'previsualisation/vue.html' || (page === 'suite/index.html' && view === 'chargement')) return true;
+    const current = screenForLocation();
+    // These screens have no safe backward destination. In particular, never
+    // turn Back on a review, loading or final result into a session reset.
+    if (['s-review', 's-loading', 's-result'].includes(current)) return true;
+    if (['s-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) return true;
+    if (['s-abonnement', 's-renouvellement'].includes(current)) {
+      returnToFinalPreview();
+      return true;
+    }
     if (page === 'etapes/index.html') {
-      if (['langue', 'hors-ligne', 'actif-express', 'actif-pro'].includes(view)) return true;
+      if (view === 'langue' || view === 'hors-ligne' || view === 'actif-express' || view === 'actif-pro') return true;
       if (view === 'accueil') return navigate('etapes/index.html', { ecran: 'langue' });
-      if (view === 'abonnement') return navigate('etapes/index.html', { ecran: 'accueil' });
       return navigate('etapes/index.html', { ecran: 'accueil' });
     }
     if (page === 'parcours/index.html') {
@@ -588,10 +624,25 @@
       if (view === 'commerce' || view === 'restauration') return navigate('parcours/index.html', { ecran: 'secteurs' });
       return navigate('parcours/index.html', { ecran: 'specialites' });
     }
-    if (page === 'formats/index.html') return navigate('presentations/index.html', { ecran: state.sector === 'restauration' ? 'restauration' : 'commerce' });
-    if (page === 'index.html') return navigate(state.sector === 'restauration' ? 'formats/index.html' : 'formats/index.html', { secteur: state.sector === 'restauration' ? 'restauration' : 'commerce' });
+    if (page === 'formats/index.html') {
+      if (state.sector === 'beaute') return navigate('presentations/index.html', { ecran: state.specialty || 'coiffeur' });
+      return navigate('presentations/index.html', { ecran: state.sector === 'restauration' ? 'restauration' : 'commerce' });
+    }
+    if (page === 'index.html') {
+      if (state.sector === 'beaute') return navigate('parcours/index.html', {
+        ecran: 'formats-beaute', specialite: state.specialty || 'coiffeur'
+      });
+      return navigate('formats/index.html', { secteur: state.sector === 'restauration' ? 'restauration' : 'commerce' });
+    }
     if (page === 'suite/index.html') {
-      if (view === 'questions') return navigate('index.html', modelParams());
+      if (view === 'questions') {
+        // Keep the exact text typed by the merchant when leaving the form.
+        document.querySelectorAll('#form input[name^="q-"]').forEach(input => {
+          state.answers[input.name] = input.value;
+        });
+        persist();
+        return navigate('index.html', modelParams());
+      }
       return navigate('pass/index.html', { country: state.country || undefined });
     }
     if (page === 'avant-tournage/guide-intro.html') return navigate('suite/index.html', { ecran: 'questions', format: state.format });
@@ -600,8 +651,14 @@
       if (state.scene > 1) return navigate('scenes/guide.html', modelParams({ scene: state.scene - 1 }));
       return navigate('avant-tournage/guide-intro.html', modelParams({ scene: 1 }));
     }
-    if (page === 'pays/index.html') return navigate('etapes/index.html', { ecran: 'abonnement' });
-    if (page === 'pass/index.html') return navigate('pays/index.html', {});
+    if (page === 'pays/index.html') {
+      if (state.offerOrigin === 'renouvellement') return navigate('renouvellement/index.html', {});
+      return navigate('etapes/index.html', { ecran: 'abonnement' });
+    }
+    if (page === 'pass/index.html') {
+      if (view === 'payer') return navigate('pass/index.html', { country: state.country || undefined });
+      return navigate('pays/index.html', {});
+    }
     if (page === 'renouvellement/index.html') return returnToFinalPreview();
     return true;
   }
@@ -612,10 +669,6 @@
     const page = pageName();
     const view = params().get('ecran');
     if (page === 'etapes/index.html' && view === 'langue') return 'EXIT_APP';
-    if (page === 'resultat/index.html' || page === 'previsualisation/vue.html'
-      || (page === 'suite/index.html' && view === 'chargement')) return 'HANDLED';
-    if (page === 'etapes/index.html'
-      && ['hors-ligne', 'actif-express', 'actif-pro'].includes(view)) return 'HANDLED';
     handleBack();
     return 'HANDLED';
   }
@@ -1236,6 +1289,14 @@
     const action = detail.action;
     if (event.cancelable) event.preventDefault();
     if (action === 'back') {
+      // A visible Back event can carry the current scene/language even when
+      // the URL is not yet the authoritative source. Preserve that context.
+      if (detail.format) state.format = detail.format;
+      if (detail.specialty) state.specialty = detail.specialty;
+      if (detail.language) state.language = detail.language === 'en' ? 'en' : 'fr';
+      if (detail.scene) state.scene = Math.max(1, Math.min(4, Number(detail.scene) || 1));
+      if (['commerce', 'restauration', 'beaute'].includes(detail.sector)) state.sector = detail.sector;
+      persist();
       handleBack();
       return;
     }
@@ -1246,7 +1307,11 @@
       persist();
       if (detail.screen === 'langue' && action === 'next') return navigate('etapes/index.html', { ecran: 'accueil' });
       if (detail.screen === 'accueil' && action === 'next') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (detail.screen === 'abonnement' && action === 'next') return navigate('pays/index.html', {});
+      if (detail.screen === 'abonnement' && action === 'next') {
+        state.offerOrigin = 'abonnement';
+        persist();
+        return navigate('pays/index.html', {});
+      }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
       if (action === 'restart' || action === 'continue' || action === 'retry') return returnToFinalPreview();
       return;
@@ -1415,7 +1480,11 @@
     }
 
     if (event.type === 'vitrine:renouvellement-action') {
-      if (action === 'next') return navigate('pays/index.html', {});
+      if (action === 'next') {
+        state.offerOrigin = 'renouvellement';
+        persist();
+        return navigate('pays/index.html', {});
+      }
       if (action === 'restart') return returnToFinalPreview();
     }
   }

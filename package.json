@@ -11,8 +11,9 @@
     "test:v17-visibility": "node tools/test_v17_visibility_contract.js",
     "test:v17-resume-and-scenes": "node tools/test_v17_resume_and_scenes.js",
     "test:v17-restart-and-display": "node tools/test_v17_restart_and_display.js",
+    "test:v17-delivery-adapter": "node tools/test_v17_delivery_adapter.js",
     "test:lot3-static": "node tools/test_lot3_static_contract.js",
-    "test:v17-operational": "npm run test:baseline-v17 && npm run test:v17-remediation && npm run test:v17-native-acceptance && npm run test:v17-visibility && npm run test:lot3-static && npm run test:v17-resume-and-scenes && npm run test:v17-restart-and-display"
+    "test:v17-operational": "npm run test:baseline-v17 && npm run test:v17-remediation && npm run test:v17-native-acceptance && npm run test:v17-visibility && npm run test:lot3-static && npm run test:v17-resume-and-scenes && npm run test:v17-restart-and-display && npm run test:v17-delivery-adapter"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

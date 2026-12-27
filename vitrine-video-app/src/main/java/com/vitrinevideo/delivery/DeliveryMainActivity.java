@@ -80,6 +80,8 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     private volatile boolean renderInFlight;
     private volatile boolean renderSessionFinalized;
     private volatile boolean destroyed;
+    private boolean androidBackInFlight;
+    private int webNavigationGeneration;
 
     private String pendingCaptureRequestId = "";
     private int pendingCaptureScene;
@@ -130,6 +132,14 @@ public final class DeliveryMainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         webView.addJavascriptInterface(new NativeBridge(), "__vitrineNative");
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                // Invalidate an asynchronous Back callback if this request
+                // itself caused a document navigation.
+                webNavigationGeneration++;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return overrideNavigation(request.getUrl());
@@ -229,15 +239,27 @@ public final class DeliveryMainActivity extends AppCompatActivity {
             finish();
             return;
         }
-        // Use the same route decision as the visible Back buttons. In particular,
-        // result/review/loading screens never fall through to Activity.finish().
+        // A second system Back event while the first JavaScript route is still
+        // running must not produce two navigations or two Activity finishes.
+        if (androidBackInFlight) return;
+        androidBackInFlight = true;
+        final int requestGeneration = webNavigationGeneration;
+        // Fail closed while the adapter is being installed: only the V17
+        // adapter itself may explicitly request EXIT_APP on the language screen.
         String script = "(function(){if(window.VitrineNativeCallback&&typeof window.VitrineNativeCallback.handleAndroidBack==='function')"
-                + "{return window.VitrineNativeCallback.handleAndroidBack();}return 'EXIT_APP';})()";
-        webView.evaluateJavascript(script, value -> {
-            if (destroyed || isFinishing()) return;
-            String result = value == null ? "" : value;
-            if (result.contains("EXIT_APP")) finish();
-        });
+                + "{return window.VitrineNativeCallback.handleAndroidBack();}return 'HANDLED';})()";
+        try {
+            webView.evaluateJavascript(script, value -> {
+                androidBackInFlight = false;
+                if (destroyed || isFinishing() || requestGeneration != webNavigationGeneration) return;
+                String result = value == null ? "" : value;
+                // evaluateJavascript JSON-encodes string return values.
+                if (result.equals("EXIT_APP") || result.equals("\"EXIT_APP\"")) finish();
+            });
+        } catch (RuntimeException error) {
+            androidBackInFlight = false;
+            Log.w("VitrineDelivery", "Cannot evaluate Android Back route", error);
+        }
     }
 
     private boolean overrideNavigation(Uri uri) {
@@ -1604,6 +1626,7 @@ public final class DeliveryMainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         destroyed = true;
+        androidBackInFlight = false;
         if (engine != null) {
             try { engine.cancel(); } catch (Throwable error) { Log.w("VitrineDelivery", "Engine cancellation failed", error); }
         }
