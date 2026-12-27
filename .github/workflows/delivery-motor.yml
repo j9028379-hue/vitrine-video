@@ -1,16 +1,10 @@
-name: Livraison moteur — V17, huit gabarits et gates A–F
+name: Livraison moteur — V17, huit gabarits et gates A–D/F
 
 on:
   push:
     branches:
       - arena/e215e9ae-vitrine-video
   workflow_dispatch:
-    inputs:
-      compile_only:
-        description: "Exécuter A–C sans artefact APK, signature ni transfert"
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -193,7 +187,7 @@ jobs:
             done
           fi
       - name: Stage the exact build outputs
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
+        if: success()
         shell: bash
         run: |
           set -euo pipefail
@@ -213,7 +207,7 @@ jobs:
           cp build.log ci-build/build.log
           for apk in ci-build/*.apk; do test -s "$apk"; done
       - name: Upload build outputs
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-v17-build-${{ github.sha }}
@@ -234,7 +228,6 @@ jobs:
   D:
     name: D. Signature, audits et artefact par empreinte
     needs: C
-    if: github.event_name != 'workflow_dispatch' || inputs.compile_only != true
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -346,8 +339,8 @@ jobs:
             "debug_apk": "VitrineVideo-debug.apk",
             "device_test_apk": "VitrineVideo-device-tests.apk",
             "apk_sha256": "${apk_sha256}",
-            "signature": "temporary CI key; verified, not a production signing identity",
-            "device_validation": "not claimed by this job; see the non-blocking E report",
+            "signature": "temporary CI verification key; not an official Play Store signing key",
+            "device_validation": "pending user phone tests; no emulator in this delivery workflow",
             "operational_templates": ["COMMERCE-T1", "COMMERCE-T2", "COMMERCE-T3", "COMMERCE-T4", "RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5"]
           }
           JSON
@@ -360,62 +353,10 @@ jobs:
           overwrite: true
           retention-days: 30
 
-  E:
-    name: E. Émulateur et tests device — non bloquant
-    needs: D
-    if: github.event_name != 'workflow_dispatch' || inputs.compile_only != true
-    continue-on-error: true
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download the exact fingerprinted APKs
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.D.outputs.artifact_name }}
-          path: delivery
-      - name: Allow hardware acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run device tests without blocking delivery
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          cores: 2
-          ram-size: 2048M
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash tools/run_assembly_device_tests.sh delivery device-report com.vitrinevideo.app delivery/VitrineVideo-debug.apk
-      - name: Preserve device diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vitrine-v17-device-${{ needs.D.outputs.apk_sha256 }}
-          path: device-report/
-          if-no-files-found: warn
-          overwrite: true
-          retention-days: 30
-      - name: Surface device failure details
-        if: failure()
-        shell: bash
-        run: |
-          for f in device-report/failure.txt device-report/result.txt; do
-            if [ -f "$f" ]; then
-              echo "::error title=$f::$(head -c 2800 "$f" | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
-            fi
-          done
-          true
-
   F:
     name: F. Transfert release-apk-transfer après compilation et signature
     needs: [A, B, C, D]
-    if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
+    if: success()
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -474,6 +415,7 @@ jobs:
           (cd release-apk-transfer && sha256sum -c SHA256SUMS.txt)
           (cd release-apk-transfer && find . -type f ! -name TRANSFER_SHA256SUMS.txt -print0 \
             | sort -z | xargs -0 -r sha256sum > TRANSFER_SHA256SUMS.txt)
+          (cd release-apk-transfer && sha256sum -c TRANSFER_SHA256SUMS.txt)
           cat release-apk-transfer/MANIFEST.json
           cat release-apk-transfer/APK_SIZES.txt
           cat release-apk-transfer/SHA256SUMS.txt

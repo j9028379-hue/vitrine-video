@@ -70,13 +70,13 @@ livraison) :
   --tests 'com.vitrinevideo.engine.BeautyT1ContractTest'
 ```
 
-## Device non bloquant
+## Validation device hors livraison CI
 
-Le job device est `continue-on-error: true` et publie ses diagnostics même en cas
-d'échec. Le transfert de l'APK ne dépend pas du résultat de l'émulateur, mais il
-ne peut avoir lieu que si les gates A à D (contrats, JVM, compilation, signature
-et audits) ont réussi. Un échec device doit donc être lu comme
-`ANDROID_DEVICE_UNPROVEN`, jamais comme une validation réussie.
+Le workflow de livraison ne lance aucun émulateur et ne simule aucun appareil.
+Le fondateur installe les APK et exécute personnellement les tests sur son
+téléphone Android : caméra, quatre scènes, prévisualisations, montage,
+`Film.mp4`, résultats, crédits et abonnements. Ces validations device sont
+distinctes des gates A à D et F et ne sont pas revendiquées par la CI.
 
 ## Variant de test de livraison
 
@@ -89,10 +89,11 @@ QA. Le job C de `delivery-motor.yml` définit
 ```
 
 Ainsi la tâche DebugAndroidTest demandée existe et son APK de test correspond à
-l’APK Debug `com.vitrinevideo.app`. Le job E utilise ce couple exact ; il ne
-fabrique pas une seconde variante Candidate.
+l’APK Debug `com.vitrinevideo.app`.
 
-Pour une vérification CI limitée aux gates A à C, sans artefact APK uploadé,
-signature, émulation ou transfert `release-apk-transfer`, lancer le workflow avec
-l’entrée `compile_only=true`. En push, ou en dispatch avec `compile_only=false`,
-les gates D à F conservent leur comportement normal.
+Le workflow normal exécute les gates A, B, C, D et F : contrats, tests JVM,
+compilation, signature CI avec audits et empreintes, puis publication de
+`release-apk-transfer`. Il n’existe plus d’entrée `compile_only` et aucun job
+d’émulateur dans ce parcours. La clé temporaire de CI est une clé de vérification,
+pas une clé officielle Play Store ; les tests sur téléphone restent à réaliser par
+le fondateur.
