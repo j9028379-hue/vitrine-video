@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_MUSIC_ROTATION_CONTRACT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "NORMATIVE",
   "catalogue": {
     "stableTrackId_count": 30,
@@ -67,7 +67,7 @@
   "language": {
     "fr": "FR voice asset only",
     "en": "EN voice asset only",
-    "fallback": "no silent voice-language fallback; missing language asset is a blocking localized error"
+    "fallback": "no silent voice-language fallback; preload both languages, retry the correct language asset in background"
   },
   "render_integration": {
     "render_engine": "VitrineRenderEngine",
@@ -90,5 +90,11 @@
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/TrackRotationStore.kt",
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt"
-  ]
+  ],
+  "loop_policy": {
+    "scope": "independent per targetId, never common to several templates",
+    "montage": "12 positions per target, position 1 = original package plan",
+    "music": "30 stable tracks per target",
+    "counter": "1, 2, 3 … end, then 1; advances only after verified MP4"
+  }
 }

@@ -2,27 +2,15 @@ package com.vitrinevideo.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
-import android.content.ClipData
-import android.content.ComponentName
-import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.MediaStore
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
@@ -33,7 +21,6 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -48,22 +35,17 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.vitrinevideo.app.audio.GuideAudioController
 import com.vitrinevideo.app.audio.GuideAudioPlayer
 import com.vitrinevideo.app.audio.GuideAudioState
 import com.vitrinevideo.app.bridge.AssetWebViewClient
 import com.vitrinevideo.app.camera.CameraXSceneRecorder
 import com.vitrinevideo.app.camera.RecordingCountdown
 import com.vitrinevideo.app.flow.CapturedSceneTake
-import com.vitrinevideo.app.flow.LatestPrivateVideoStore
-import com.vitrinevideo.app.flow.LocalInstallEventStore
-import com.vitrinevideo.app.flow.LocalTestEntitlementStore
 import com.vitrinevideo.app.flow.MockupResponseMapper
 import com.vitrinevideo.app.flow.RealSessionViolationException
 import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.app.flow.TemplatePackageRepository
-import com.vitrinevideo.app.flow.V10UiCheckpointStore
 import com.vitrinevideo.app.player.VitrineMediaPlayer
 import com.vitrinevideo.engine.api.RenderListener
 import com.vitrinevideo.engine.api.RenderOutcome
@@ -73,25 +55,17 @@ import com.vitrinevideo.engine.capture.SceneCaptureGuideSpec
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import org.json.JSONObject
 import java.io.File
-import java.util.UUID
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
-    companion object {
-        private const val ACTION_SHARE_CHOSEN = "com.vitrinevideo.app.action.SHARE_CHOSEN"
-        private const val EXTRA_SHARE_OPERATION_ID = "share_operation_id"
-        const val EXTRA_TEST_STORAGE_SLOT = "com.vitrinevideo.app.TEST_STORAGE_SLOT"
-        private val TEST_STORAGE_SLOT_PATTERN = Regex("[A-Za-z0-9_-]{8,80}")
-        private val CREATION_ID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-    }
-
     private enum class OverlayState {
         NONE,
         CAMERA,
         REVIEW,
-        RENDERING
+        RENDERING,
+        FINAL_PLAYER
     }
 
     private val ioExec = Executors.newSingleThreadExecutor()
@@ -99,13 +73,15 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
-    private lateinit var activityFilesDir: File
     private lateinit var cameraOverlay: FrameLayout
     private lateinit var camRootCol: LinearLayout
     private lateinit var reviewOverlay: LinearLayout
     private lateinit var revHeaderContainer: LinearLayout
     private lateinit var revFooterContainer: LinearLayout
     private lateinit var renderOverlay: LinearLayout
+    private lateinit var finalOverlay: LinearLayout
+    private lateinit var finBodyContainer: LinearLayout
+    private lateinit var finFooterContainer: LinearLayout
 
     // Camera overlay views
     private lateinit var camPreviewView: PreviewView
@@ -132,7 +108,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revTimeText: TextView
     private lateinit var revSoundBtn: Button
     private lateinit var revPauseBtn: Button
-    private lateinit var revRecapBtn: Button
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
@@ -140,77 +115,45 @@ class MainActivity : AppCompatActivity() {
     // Render overlay views
     private lateinit var rndTitle: TextView
     private lateinit var rndStageText: TextView
-    private lateinit var rndProgressRing: RenderProgressRingView
+    private lateinit var rndProgressBar: ProgressBar
     private lateinit var rndPercentText: TextView
     private lateinit var rndErrorBox: LinearLayout
     private lateinit var rndErrorDetails: TextView
     private lateinit var rndRetryBtn: Button
     private lateinit var rndBackScenesBtn: Button
 
+    // Final player overlay views
+    private lateinit var finTitle: TextView
+    private lateinit var finTextureView: TextureView
+    private lateinit var finPlayPauseBtn: Button
+    private lateinit var finSeekBar: SeekBar
+    private lateinit var finTimeText: TextView
+    private lateinit var finReplaySoundBtn: Button
+    private lateinit var finStatsText: TextView
+    private lateinit var finShareBtn: Button
+    private lateinit var finNewVideoBtn: Button
+
     private lateinit var cameraRecorder: CameraXSceneRecorder
     private lateinit var recordingCountdown: RecordingCountdown
     private lateinit var mediaPlayer: VitrineMediaPlayer
     private lateinit var guideAudioPlayer: GuideAudioPlayer
     private lateinit var sessionManager: SessionLifecycleManager
-    private lateinit var localTestEntitlements: LocalTestEntitlementStore
-    private lateinit var localInstallEvents: LocalInstallEventStore
-    private lateinit var latestPrivateVideoStore: LatestPrivateVideoStore
-    private lateinit var v10UiCheckpointStore: V10UiCheckpointStore
     private var renderEngine: VitrineRenderEngine? = null
 
     private var loadedPackage: LoadedTemplatePackage? = null
     private var currentLang: String = "fr"
-    private var currentWebScreenId: String = "s-lang"
-    // WebView notifications are ignored until Android has read and applied the prior UI checkpoint.
-    private var webScreenPersistenceEnabled: Boolean = false
-    private var webRestoreStarted: Boolean = false
-    private var webRestoreErrorDialog: android.app.AlertDialog? = null
-    private var sessionInitializationFailure: Throwable? = null
+    private var currentWebScreenId: String = "s-splash"
     private var activeSceneIndex: Int = 0
     private var overlayState: OverlayState = OverlayState.NONE
     private var isRecordingNow: Boolean = false
     private var lastRenderedMp4: File? = null
-    private var lastRenderedCreationId: String? = null
-    private var lastOutputOperationId: String? = null
-    private var pendingShareOperationId: String? = null
-    @Volatile private var pendingSaveOperationId: String? = null
-    private var shareChooserReceiver: BroadcastReceiver? = null
-    private var shareChooserReceiverRegistered: Boolean = false
+    private var lastPublishedLocation: String = ""
 
     private var insetTopCss: Float = 0f
     private var insetRightCss: Float = 0f
     private var insetBottomCss: Float = 0f
     private var insetLeftCss: Float = 0f
     private var insetKbCss: Float = 0f
-
-    private data class HostCaptureRequest(val requestId: String, val scene: Int)
-    private data class HostActionRequest(
-        val requestId: String,
-        val action: String,
-        val creationId: String,
-        val videoId: String
-    )
-    private data class HostTerminalResponse(val callback: String, val payload: String)
-
-    // All host-protocol state is owned by the main thread. A duplicate request is
-    // replayed from this small terminal cache instead of opening a second camera,
-    // renderer, chooser, or export operation.
-    private var hostCaptureRequest: HostCaptureRequest? = null
-    private var hostRenderRequestId: String? = null
-    private var hostRenderProgress: Int = -1
-    private var hostPaymentRequestId: String? = null
-    private var hostPaymentCreationId: String? = null
-    private var hostPaymentOperationId: String? = null
-    private var hostPaymentPass: String? = null
-    private var hostShareRequest: HostActionRequest? = null
-    private var hostSaveRequest: HostActionRequest? = null
-    private val hostOperationIds = mutableMapOf<String, String>()
-    private val hostTerminalResponses = linkedMapOf<String, HostTerminalResponse>()
-
-    private var pendingLegacySaveOperationId: String? = null
-    private val createDocumentLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("video/mp4")
-    ) { uri -> finishLegacySave(uri) }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -230,105 +173,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun resolveActivityFilesDir(): File {
-        val slot = intent?.getStringExtra(EXTRA_TEST_STORAGE_SLOT)
-            ?.takeIf {
-                applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
-                    TEST_STORAGE_SLOT_PATTERN.matches(it)
-            }
-            ?: return filesDir
-        val root = File(cacheDir, "v10-instrumentation").canonicalFile
-        val isolated = File(root, slot).canonicalFile
-        require(isolated.toPath().startsWith(root.toPath())) { "Invalid isolated instrumentation storage slot" }
-        isolated.mkdirs()
-        return isolated
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         configureEdgeToEdgeWindow()
 
-        activityFilesDir = resolveActivityFilesDir()
-        sessionManager = SessionLifecycleManager(activityFilesDir)
-        val restoredSession = try {
-            sessionManager.initialize()
-        } catch (failure: Throwable) {
-            sessionInitializationFailure = failure
-            android.util.Log.e("VitrineSessionRestore", "Saved creation was retained but could not be restored", failure)
-            false
-        }
-        localTestEntitlements = LocalTestEntitlementStore(File(activityFilesDir, "local_test/entitlements.properties"))
-        localTestEntitlements.releaseAllPending()
-        localInstallEvents = LocalInstallEventStore(activityFilesDir)
-        runCatching { localInstallEvents.installId() }
-            .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not initialize local install ID", it) }
-        recordLocalEvent("app.opened")
-        val legacyVideoRoot = if (activityFilesDir == filesDir) getExternalFilesDir("vitrine_exports") else null
-        latestPrivateVideoStore = LatestPrivateVideoStore(activityFilesDir, legacyVideoRoot)
-        v10UiCheckpointStore = V10UiCheckpointStore(activityFilesDir)
-        // WebView persistence stays disabled until onWebReady has read and applied the prior
-        // checkpoint. Startup screen notifications must never be allowed to replace it.
-        latestPrivateVideoStore.latest()?.let { result ->
-            lastRenderedMp4 = result.file
-            lastRenderedCreationId = result.sessionId.takeIf { CREATION_ID_PATTERN.matches(it) }
-                ?: result.file.parentFile?.name?.takeIf { CREATION_ID_PATTERN.matches(it) }
-        }
-        if (sessionInitializationFailure == null && !restoredSession && lastRenderedMp4?.let { it.isFile && it.length() > 0L } != true) {
-            v10UiCheckpointStore.clear()
-        }
-        registerShareChooserReceiver()
+        sessionManager = SessionLifecycleManager(filesDir)
+        sessionManager.initialize()
 
         cameraRecorder = CameraXSceneRecorder(this, this)
         mediaPlayer = VitrineMediaPlayer(this)
         guideAudioPlayer = GuideAudioPlayer(this) { state ->
             pushGuideAudioStateToWeb(state)
-            updateRecapAudioButton(state)
         }
 
         buildLayout()
         recordingCountdown = RecordingCountdown(cameraOverlay) { fr() }
         setupWindowInsets()
-        sessionInitializationFailure?.let { failure ->
-            showSessionInitializationFailure(failure)
-            updateSystemBarsAppearance()
-            return
-        }
         setupWebView()
         preloadTemplatePackage()
         setupBackNavigation()
         updateSystemBarsAppearance()
     }
 
-    private fun showSessionInitializationFailure(failure: Throwable) {
-        android.util.Log.e("VitrineSessionRestore", "The existing creation checkpoint was not modified", failure)
-        android.app.AlertDialog.Builder(this)
-            .setTitle(if (fr()) "Reprise impossible" else "Could not restore")
-            .setMessage(if (fr()) {
-                "La reprise de ta création a échoué. Tes réponses, scènes et vidéos n'ont pas été supprimées ni remplacées. Ferme l'application et contacte l'assistance avant de recommencer."
-            } else {
-                "Your creation could not be restored. Your answers, scenes, and videos were not deleted or replaced. Close the app and contact support before starting over."
-            })
-            .setPositiveButton(if (fr()) "Fermer" else "Close") { _, _ -> finish() }
-            .setCancelable(false)
-            .show()
-    }
-
     @Suppress("DEPRECATION")
     private fun configureEdgeToEdgeWindow() {
-        // Protect ordinary debug and production builds from screenshots and non-secure
-        // capture. The separately named candidate build permits founder QA screenshots;
-        // neither setting is a defense against a second camera or a compromised device.
-        if (packageName.endsWith(".candidate") || packageName.endsWith(".founderqa")) {
-            // The separate founder-test package permits screenshots/screen recordings for QA.
-            // Production and ordinary debug builds retain FLAG_SECURE.
-            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        } else {
-            window.setFlags(
-                android.view.WindowManager.LayoutParams.FLAG_SECURE,
-                android.view.WindowManager.LayoutParams.FLAG_SECURE
-            )
-        }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
@@ -342,10 +211,7 @@ class MainActivity : AppCompatActivity() {
         val controller = WindowInsetsControllerCompat(window, rootContainer)
         val useLightTextBars = when (overlayState) {
             OverlayState.CAMERA -> true
-            // The active Lot 17 documents have white headers/backgrounds; keep
-            // dark system-bar icons and let their own env(safe-area-inset-*)
-            // rules account for the cutout without host padding.
-            OverlayState.NONE -> false
+            OverlayState.NONE -> currentWebScreenId == "s-intro"
             else -> false
         }
         controller.isAppearanceLightStatusBars = !useLightTextBars
@@ -353,17 +219,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fr(): Boolean = currentLang != "en"
-
-    /** Map only unfinished Lot 17 screens into the durable draft checkpoint contract. */
-    private fun sessionScreenCheckpointId(screenId: String): String? = when (screenId) {
-        "s-lang", "s-intro", "s-sector", "s-specialty", "s-formats-commerce", "s-formats-resto",
-        "s-presentation-commerce", "s-presentation-resto", "s-presentation-beaute", "s-formats-beaute",
-        "s-montre", "s-questions", "s-guide-intro", "s-film-intro", "s-capture" -> screenId
-        // Native camera/review is restored to the official scene guide, never into an
-        // active recording or a synthetic visual substitute.
-        "s-review" -> "s-capture"
-        else -> null
-    }
 
     private fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
@@ -387,19 +242,6 @@ class MainActivity : AppCompatActivity() {
             if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
         }
 
-    private fun gradientPillDrawable(
-        startHex: String,
-        endHex: String,
-        radiusDp: Int = 999,
-        strokeHex: String? = null
-    ): GradientDrawable = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.parseColor(startHex), Color.parseColor(endHex))
-    ).apply {
-        cornerRadius = dp(radiusDp).toFloat()
-        if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
-    }
-
     private fun buildLayout() {
         rootContainer = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#FFF9F6"))
@@ -414,18 +256,18 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            // Keep the initial/default screen hidden until its saved checkpoint has been
-            // applied; users must not see a flash back to language/intro on resume.
-            visibility = View.INVISIBLE
         }
         rootContainer.addView(webView)
 
         cameraOverlay = buildCameraOverlay().apply { visibility = View.GONE }
         reviewOverlay = buildReviewOverlay().apply { visibility = View.GONE }
         renderOverlay = buildRenderOverlay().apply { visibility = View.GONE }
+        finalOverlay = buildFinalOverlay().apply { visibility = View.GONE }
+
         rootContainer.addView(cameraOverlay)
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
+        rootContainer.addView(finalOverlay)
 
         setContentView(rootContainer)
     }
@@ -469,6 +311,19 @@ class MainActivity : AppCompatActivity() {
                 dp(24) + sys.right,
                 dp(24) + sys.bottom
             )
+            finBodyContainer.setPadding(
+                dp(18) + sys.left,
+                dp(12) + sys.top,
+                dp(18) + sys.right,
+                dp(12)
+            )
+            finFooterContainer.setPadding(
+                dp(18) + sys.left,
+                dp(10),
+                dp(18) + sys.right,
+                dp(16) + sys.bottom
+            )
+
             pushSystemInsetsToWeb()
             insets
         }
@@ -542,7 +397,7 @@ class MainActivity : AppCompatActivity() {
 
         // Centered 9:16 portrait PreviewView container
         val previewBox = FrameLayout(this).apply {
-            background = pillDrawable("#FFF9F6", "#330A1550", radiusDp = 18)
+            background = pillDrawable("#0B0B10", "#33FFFFFF", radiusDp = 18)
             clipToOutline = true
         }
         camPreviewView = PreviewView(this).apply {
@@ -698,73 +553,22 @@ class MainActivity : AppCompatActivity() {
         }
         scroll.addView(body)
 
-        // The title row mirrors the approved Lot 16 review composition: a small
-        // clapper, the title, and one decorative spark. These are native views so
-        // the real take remains the only media shown below.
-        val titleRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(2), dp(4), dp(2), dp(8))
-        }
-        val clapper = ImageView(this).apply {
-            setImageResource(com.vitrinevideo.app.R.drawable.ic_review_clapper)
-            contentDescription = null
-        }
-        titleRow.addView(clapper, LinearLayout.LayoutParams(dp(57), dp(55)))
         revMainTitle = TextView(this).apply {
-            textSize = 29f
+            textSize = 23f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#0A1550"))
-            gravity = Gravity.CENTER_VERTICAL
-            includeFontPadding = false
-            maxLines = 2
-            setPadding(dp(5), 0, dp(4), 0)
+            setPadding(0, dp(4), 0, dp(8))
         }
-        titleRow.addView(revMainTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val spark = TextView(this).apply {
-            text = "✳"
-            textSize = 28f
-            setTextColor(Color.parseColor("#FF6A00"))
-            includeFontPadding = false
-            contentDescription = null
-        }
-        titleRow.addView(spark, LinearLayout.LayoutParams(dp(30), ViewGroup.LayoutParams.WRAP_CONTENT))
-        body.addView(titleRow)
+        body.addView(revMainTitle)
 
-        val summaryRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = pillDrawable("#FFF0DC", radiusDp = 20)
-            setPadding(dp(14), dp(9), dp(9), dp(9))
-        }
-        val summaryIcon = ImageView(this).apply {
-            setImageResource(com.vitrinevideo.app.R.drawable.ic_review_video)
-            contentDescription = null
-        }
-        summaryRow.addView(summaryIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
         revSummaryText = TextView(this).apply {
             textSize = 14f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#172153"))
-            gravity = Gravity.CENTER_VERTICAL
-            includeFontPadding = false
-            setPadding(dp(10), 0, dp(8), 0)
+            background = pillDrawable("#FFF0DC", radiusDp = 16)
+            setPadding(dp(14), dp(10), dp(14), dp(10))
         }
-        summaryRow.addView(revSummaryText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val aspectRatio = TextView(this).apply {
-            text = "9:16"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            background = pillDrawable("#E94E00")
-            setPadding(dp(9), dp(6), dp(9), dp(6))
-            includeFontPadding = false
-        }
-        summaryRow.addView(aspectRatio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        body.addView(summaryRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = dp(12)
-        })
+        body.addView(revSummaryText)
 
         // Responsive 9:16 Video Preview Card
         val playerFrame = FrameLayout(this).apply {
@@ -785,7 +589,7 @@ class MainActivity : AppCompatActivity() {
         }
         playerFrame.addView(
             revCenterPlayBtn,
-            FrameLayout.LayoutParams(dp(72), dp(72), Gravity.CENTER)
+            FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER)
         )
         val bottomControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -816,22 +620,6 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
-        revRecapBtn = Button(this).apply {
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            background = gradientPillDrawable("#FE8A03", "#FD4101")
-            isAllCaps = false
-            gravity = Gravity.CENTER
-            text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
-            setOnClickListener { playSceneOneRecap() }
-            visibility = View.GONE
-        }
-        body.addView(
-            revRecapBtn,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(4) }
-        )
-
         val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
         val playerLp = LinearLayout.LayoutParams(revW, revH).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -848,12 +636,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
             isAllCaps = false
-            maxLines = 2
-            gravity = Gravity.CENTER
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-            compoundDrawablePadding = dp(6)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_volume, 0, 0, 0)
-            setOnClickListener { replayReviewWithSound() }
+            setOnClickListener { mediaPlayer.replayWithSound() }
         }
         revPauseBtn = Button(this).apply {
             textSize = 13f
@@ -861,24 +644,17 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#111E52"))
             background = pillDrawable("#FFFFFF", "#F0E6E1", radiusDp = 18)
             isAllCaps = false
-            maxLines = 2
-            gravity = Gravity.CENTER
-            setPadding(dp(4), dp(4), dp(4), dp(4))
             setOnClickListener { toggleReviewPlayPause() }
         }
         mediaRow.addView(revSoundBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         mediaRow.addView(revPauseBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         body.addView(mediaRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
 
-        // Kept as an accessible, transient error/status surface. It is hidden in
-        // the approved state and becomes visible only when real playback fails.
         revValidationNote = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#8A2911"))
+            setTextColor(Color.parseColor("#3A4571"))
             gravity = Gravity.CENTER
-            setPadding(dp(6), dp(8), dp(6), dp(4))
-            visibility = View.GONE
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            setPadding(0, dp(10), 0, dp(4))
         }
         body.addView(revValidationNote)
 
@@ -895,15 +671,13 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0A1550"))
             background = pillDrawable("#FFFFFF", "#F1E7E1")
             isAllCaps = false
-            compoundDrawablePadding = dp(8)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(com.vitrinevideo.app.R.drawable.ic_review_refresh, 0, 0, 0)
             setOnClickListener { onRetakeCurrentScene() }
         }
         revNextBtn = Button(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            background = gradientPillDrawable("#FF7900", "#EF4700")
+            background = pillDrawable("#14265D")
             isAllCaps = false
             setOnClickListener { onAcceptCurrentScene() }
         }
@@ -933,16 +707,17 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0A1550"))
             gravity = Gravity.CENTER
         }
-        rndProgressRing = RenderProgressRingView(this).apply {
-            contentDescription = if (fr()) "Progression réelle du montage" else "Real render progress"
-        }
         rndPercentText = TextView(this).apply {
-            textSize = 34f
+            textSize = 36f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0A1550"))
+            setTextColor(Color.parseColor("#FF5F00"))
             gravity = Gravity.CENTER
-            text = ""
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            setPadding(0, dp(16), 0, dp(8))
+            text = "0%"
+        }
+        rndProgressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
         }
         rndStageText = TextView(this).apply {
             textSize = 15f
@@ -967,7 +742,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             background = pillDrawable("#FF5F00")
             isAllCaps = false
-            setOnClickListener { onRenderRetryClick() }
+            setOnClickListener { launchRealMontageRender() }
         }
         rndBackScenesBtn = Button(this).apply {
             textSize = 15f
@@ -981,22 +756,152 @@ class MainActivity : AppCompatActivity() {
         rndErrorBox.addView(rndRetryBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(14) })
         rndErrorBox.addView(rndBackScenesBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
-        val ringFrame = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(224), dp(224)).apply {
-                topMargin = dp(20)
-                bottomMargin = dp(12)
-            }
-            addView(rndProgressRing, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-            ))
-            addView(rndPercentText, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
-            ))
-        }
         root.addView(rndTitle)
-        root.addView(ringFrame)
+        root.addView(rndPercentText)
+        root.addView(rndProgressBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(12)))
         root.addView(rndStageText)
         root.addView(rndErrorBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        return root
+    }
+
+    private fun buildFinalOverlay(): LinearLayout {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#FFF9F6"))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            isClickable = true
+        }
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        finBodyContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        scroll.addView(finBodyContainer)
+
+        finTitle = TextView(this).apply {
+            textSize = 22f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#0A1550"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(10))
+        }
+        finBodyContainer.addView(finTitle)
+
+        val playerFrame = FrameLayout(this).apply {
+            background = pillDrawable("#030303", radiusDp = 22)
+            clipToOutline = true
+        }
+        finTextureView = TextureView(this)
+        playerFrame.addView(
+            finTextureView,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        )
+        finPlayPauseBtn = Button(this).apply {
+            text = "⏸"
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#66000000", "#FFFFFF")
+            setOnClickListener {
+                val playing = mediaPlayer.togglePlayPause()
+                text = if (playing) "⏸" else "▶"
+            }
+        }
+        playerFrame.addView(
+            finPlayPauseBtn,
+            FrameLayout.LayoutParams(dp(58), dp(58), Gravity.CENTER)
+        )
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.parseColor("#88000000"))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+        }
+        finSeekBar = SeekBar(this).apply {
+            max = 1000
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser) mediaPlayer.seekToFraction(progress / 1000f)
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+                override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+            })
+        }
+        finTimeText = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+        }
+        bar.addView(finSeekBar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(finTimeText)
+        playerFrame.addView(
+            bar,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        )
+
+        val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
+        finBodyContainer.addView(
+            playerFrame,
+            LinearLayout.LayoutParams(finW, finH).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+        )
+
+        finReplaySoundBtn = Button(this).apply {
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#111E52"))
+            background = pillDrawable("#FFFFFF", "#F0E6E1")
+            isAllCaps = false
+            setOnClickListener { mediaPlayer.replayWithSound() }
+        }
+        finBodyContainer.addView(
+            finReplaySoundBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(10) }
+        )
+
+        finStatsText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(Color.parseColor("#1B2657"))
+            background = pillDrawable("#FFFFFF", "#F0DBCF", radiusDp = 16)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        finBodyContainer.addView(
+            finStatsText,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+        )
+
+        root.addView(scroll)
+
+        finFooterContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(10), dp(18), dp(16))
+        }
+        finShareBtn = Button(this).apply {
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#FF5F00")
+            isAllCaps = false
+            setOnClickListener { shareFinalMp4() }
+        }
+        finNewVideoBtn = Button(this).apply {
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = pillDrawable("#14265D")
+            isAllCaps = false
+            setOnClickListener { startFreshSession() }
+        }
+        finFooterContainer.addView(finShareBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)))
+        finFooterContainer.addView(finNewVideoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(8) })
+        root.addView(finFooterContainer)
+
         return root
     }
 
@@ -1007,15 +912,9 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
-            // Native capture/result URIs are app-owned FileProvider content URIs.
-            // No arbitrary file path is exposed; the provider grants only the
-            // validated session/export roots listed in file_paths.xml.
-            allowContentAccess = true
-            // The v10 document declares width=device-width and performs one
-            // uniform 412x892 fit itself. Android's overview scaler would apply
-            // a second, device-wide scale on top of that responsive fit.
+            allowContentAccess = false
             useWideViewPort = true
-            loadWithOverviewMode = false
+            loadWithOverviewMode = true
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
@@ -1026,15 +925,8 @@ class MainActivity : AppCompatActivity() {
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
         webView.webViewClient = AssetWebViewClient(this) {
-            // The Lot 17 documents are loaded unchanged. The only injected code is the
-            // separate Android binding, after the original page has finished executing.
-            // Never push stale session answers here: that would overwrite typed UI state
-            // post-restore.
             pushSystemInsetsToWeb()
-            webView.evaluateJavascript(
-                "(function(){if(window.__vitrineV17BridgeRequested)return;window.__vitrineV17BridgeRequested=true;var s=document.createElement('script');s.src='${AssetWebViewClient.BRIDGE_URL}';document.head.appendChild(s);})();",
-                null
-            )
+            pushSavedResponsesToWeb()
         }
         webView.loadUrl(AssetWebViewClient.ENTRY_URL)
     }
@@ -1044,7 +936,7 @@ class MainActivity : AppCompatActivity() {
             runCatching { TemplatePackageRepository.ensureLoaded(applicationContext, templateId) }
                 .onSuccess { pkg ->
                     if (sessionManager.templateId == templateId ||
-                        pkg.acceptsSessionTemplateId(sessionManager.templateId)) {
+                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionManager.templateId)) {
                         loadedPackage = pkg
                         sessionManager.configureForPackage(pkg)
                     }
@@ -1058,158 +950,30 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.restoreResponses($quoted);", null)
     }
 
-    private fun restoreSessionUiInWeb() {
-        try {
-            val hasDraft = sessionManager.hasRestorableUiState
-            val latestResult = latestPrivateVideoStore.latest()
-                ?.takeIf { it.file.isFile && it.file.length() > 0L }
-            val latestVideo = latestResult?.file ?: lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-            val savedUiJson = if (hasDraft) {
-                v10UiCheckpointStore.stateJsonForSession(sessionManager.creationId)
-            } else if (latestVideo != null) {
-                v10UiCheckpointStore.latestStateJson()
-            } else {
-                null
-            }
-            // A present but malformed checkpoint is a restoration failure, not an invitation
-            // to discard the user's state or continue at the introduction.
-            val savedUi = savedUiJson?.let(::JSONObject)
-            val savedScreen = if (hostRenderRequestId != null) {
-                // A WebView navigation during an active native render must reopen the
-                // official loading surface; the request correlation and native progress
-                // remain authoritative until ready/error.
-                "s-loading"
-            } else if (hasDraft) {
-                val persistedScreen = v10UiCheckpointStore.screenForSession(sessionManager.creationId)
-                    ?: sessionManager.lastUiScreenId
-                // A review overlay is never restored as an active player; the
-                // native capture state remains the source of truth and reopens
-                // the corresponding official scene guide.
-                if (persistedScreen == "s-review") "s-capture" else persistedScreen
-            } else {
-                savedUi?.optString("screenId")?.takeIf { it.startsWith("s-result") } ?: "s-result"
-            }
-            if (!hasDraft && latestVideo == null) {
-                evaluateUiCheckpoint("window.VitrineNativeCallback && window.VitrineNativeCallback.getUiCheckpointJson()")
-                return
-            }
-            val resultCreationId = latestVideo?.let { outputCreationId(it) }
-            val state = JSONObject().apply {
-                put("screenId", savedScreen)
-                put("creationId", if (!hasDraft && resultCreationId != null) resultCreationId else sessionManager.creationId)
-                put("sceneIndex", if (hasDraft) sessionManager.lastSceneIndex else (savedUi?.optInt("sceneIndex") ?: 0))
-                put("templateId", savedUi?.optString("templateId")?.takeIf(String::isNotBlank)
-                    ?: latestResult?.templateId ?: sessionManager.templateId)
-                put("allScenesValidated", sessionManager.progression.isAllScenesValidated())
-                put("responses", JSONObject(sessionManager.responses as Map<*, *>))
-                put("uiStateJson", savedUiJson ?: "")
-                put("protocolVersion", 1)
-                put("restoreLatestResult", !hasDraft && latestVideo != null)
-                put("validatedCaptures", org.json.JSONArray().apply {
-                    sessionManager.progression.allValidatedTakes().forEach { take ->
-                        val file = File(take.filePath)
-                        val uri = privateContentUri(file)
-                        require(uri != null && file.isFile && file.length() > 0L) {
-                            "Validated capture ${take.sceneId} is no longer readable"
-                        }
-                        put(JSONObject().apply {
-                            put("requestId", "restored-${take.sceneId}")
-                            put("creationId", sessionManager.creationId)
-                            put("scene", take.sceneIndex + 1)
-                            put("videoId", captureVideoId(take))
-                            put("videoUri", uri.toString())
-                        })
-                    }
-                })
-                if (!hasDraft && latestVideo != null) {
-                    put("videoUrl", privateContentUri(latestVideo)?.toString()
-                        ?: error("Could not create a private restore URI"))
-                    put("videoId", outputVideoId(latestVideo))
-                    put("renderStatus", "ready")
-                }
-            }
-            val quoted = JSONObject.quote(state.toString())
-            evaluateUiCheckpoint(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quoted)"
-            )
-        } catch (failure: Throwable) {
-            showWebRestoreFailure(failure)
-        }
-    }
-
-    private fun evaluateUiCheckpoint(script: String) {
-        webView.evaluateJavascript(script) { encodedResult ->
-            try {
-                val stateJson = org.json.JSONTokener(encodedResult ?: "null").nextValue() as? String
-                    ?: error("V10 WebView returned no restored UI checkpoint")
-                val restored = JSONObject(stateJson)
-                val screenId = restored.optString("screenId")
-                require(screenId.matches(Regex("s-[a-z0-9-]{1,56}"))) { "V10 WebView returned an invalid screen id" }
-                // Save the actual applied WebView state before enabling ordinary writes. The
-                // start screen events queued during page boot are still blocked at this point.
-                v10UiCheckpointStore.recordState(sessionManager.creationId, stateJson)
-                sessionManager.markUiRestoreComplete()
-                if (sessionManager.hasRestorableUiState) {
-                    sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
-                    if (screenId == "s-capture") sessionManager.recordUiScene(restored.optInt("sceneIndex", sessionManager.lastSceneIndex))
-                }
-                webScreenPersistenceEnabled = true
-                webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();", null)
-                hostRenderRequestId?.let { requestId ->
-                    if (hostRenderProgress >= 0) sendHostRenderProgress(requestId, hostRenderProgress)
-                }
-                webView.visibility = View.VISIBLE
-            } catch (failure: Throwable) {
-                showWebRestoreFailure(failure)
-            }
-        }
-    }
-
-    private fun showWebRestoreFailure(failure: Throwable) {
-        webScreenPersistenceEnabled = false
-        if (::webView.isInitialized) webView.visibility = View.INVISIBLE
-        android.util.Log.e("VitrineUiCheckpoint", "Could not restore saved V10 UI; checkpoint retained", failure)
-        if (isFinishing || isDestroyed || webRestoreErrorDialog?.isShowing == true) return
-        webRestoreErrorDialog = android.app.AlertDialog.Builder(this)
-            .setTitle(if (fr()) "Reprise impossible" else "Could not restore")
-            .setMessage(if (fr()) {
-                "La reprise de ta création a échoué. Tes réponses, scènes et vidéos sont conservées; rien n'a été effacé. Réessaie ou ferme l'application et contacte l'assistance."
-            } else {
-                "Your creation could not be restored. Your answers, scenes, and videos are retained; nothing was deleted. Retry or close the app and contact support."
-            })
-            .setPositiveButton(if (fr()) "Réessayer" else "Retry") { _, _ ->
-                webRestoreErrorDialog = null
-                restoreSessionUiInWeb()
-            }
-            .setNegativeButton(if (fr()) "Fermer" else "Close") { _, _ -> finish() }
-            .setCancelable(false)
-            .show()
-    }
-
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
         val pkg = loadedPackage
         if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
             return pkg.captureGuides[sceneIndex]
         }
         val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
-        val beautyT4 = com.vitrinevideo.app.flow.TemplateCatalogue.resolvesToBeautyT4(sessionManager.templateId)
         val fallbackDurs = when {
-            beautyT4 -> listOf(5, 12, 7, 6)
+            beautyCaptureOnly && sessionManager.templateId.endsWith("-T4") -> listOf(5, 12, 7, 6)
             beautyCaptureOnly -> listOf(6, 7, 7, 7)
             sessionManager.templateId == "COMMERCE-T1" -> listOf(8, 10, 9, 11)
             else -> listOf(6, 8, 7, 9)
         }
-        val fallbackPrompts = if (beautyCaptureOnly || beautyT4) {
+        val beautyT4 = beautyCaptureOnly && sessionManager.templateId.endsWith("-T4")
+        val fallbackPrompts = if (beautyCaptureOnly) {
             if (beautyT4) listOf(
                 "CADRE ASSEZ LARGE.",
                 "CHANGE DE CADRAGE POUR PRÉSENTER.",
                 "APPROCHE-TOI ET RESTE STABLE.",
                 "LAISSE DE LA PLACE POUR LE TEXTE DE FIN."
             ) else if (sessionManager.templateId.endsWith("-T2")) listOf(
-                "MONTRE TON SALON OU TON ESPACE DE BEAUTÉ.",
-                "FILME NATURELLEMENT UN GESTE DE LA PRESTATION.",
-                "MONTRE UN DÉTAIL DE TON TRAVAIL SANS ACCÉLÉRER.",
-                "MONTRE LE RÉSULTAT ET GARDE LE TÉLÉPHONE STABLE."
+                "MONTRE LE POINT DE DÉPART DE LA PRESTATION.",
+                "FILME UN SEUL GESTE QUE L’ON PEUT BIEN SUIVRE.",
+                "MONTRE DE PRÈS LE DÉTAIL À FAIRE REMARQUER.",
+                "MONTRE LE RÉSULTAT SUR LA MÊME PERSONNE ET LA MÊME ZONE."
             ) else listOf(
                 "AVANT DE COMMENCER, MONTRE LA PERSONNE OU LA ZONE CONCERNÉE.",
                 "FILME TES MAINS PENDANT LA PRESTATION.",
@@ -1225,7 +989,7 @@ class MainActivity : AppCompatActivity() {
         val beautyTitles = when {
             !beautyCaptureOnly -> null
             beautyT4 -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
-            sessionManager.templateId.endsWith("-T2") -> listOf("LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
+            sessionManager.templateId.endsWith("-T2") -> listOf("DÉPART", "GESTE", "DÉTAIL", "RÉSULTAT")
             else -> listOf("AVANT LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
         }
         return SceneCaptureGuideSpec(
@@ -1245,6 +1009,7 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
         renderOverlay.visibility = if (target == OverlayState.RENDERING) View.VISIBLE else View.GONE
+        finalOverlay.visibility = if (target == OverlayState.FINAL_PLAYER) View.VISIBLE else View.GONE
         updateSystemBarsAppearance()
     }
 
@@ -1254,8 +1019,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
         activeSceneIndex = sceneIndex
-        sessionManager.recordUiScreen("s-capture")
-        sessionManager.recordUiScene(sceneIndex)
         sessionManager.onGuideVisited(sceneIndex)
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
@@ -1294,7 +1057,6 @@ class MainActivity : AppCompatActivity() {
 
             override fun onCameraError(code: String, message: String) {
                 isRecordingNow = false
-                hostCaptureRequest?.let { sendHostCaptureResponse(it, "error", message = message) }
                 if (code == "PERMISSIONS_MISSING") {
                     showPermissionError(message)
                 } else {
@@ -1312,14 +1074,12 @@ class MainActivity : AppCompatActivity() {
             override fun onRecordingFinished(take: CapturedSceneTake) {
                 isRecordingNow = false
                 sessionManager.onSceneRecordingCompleted(take)
-                completeHostCapture(take)
                 cameraRecorder.unbind()
                 openSceneReview(take.sceneIndex)
             }
 
             override fun onRecordingAborted() {
                 isRecordingNow = false
-                cancelHostCapture()
                 val spec = getSceneGuideSpec(activeSceneIndex)
                 camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                 camRecIndicator.background = pillDrawable("#2D3347")
@@ -1339,15 +1099,6 @@ class MainActivity : AppCompatActivity() {
     private fun onCameraActionClick() {
         if (isRecordingNow) {
             cameraRecorder.cancelActiveRecording()
-            return
-        }
-        if (hostCaptureRequest == null && ::webView.isInitialized) {
-            // A cancelled native attempt is terminal for its request. Ask the
-            // parent controller for a fresh requestId before trying CameraX again.
-            webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.requestCaptureRetry(${activeSceneIndex + 1});",
-                null
-            )
             return
         }
         // The shared 3-2-1 / ON FILME ! sequence runs for every shipped template,
@@ -1381,7 +1132,6 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onCameraError(code: String, message: String) {
                     isRecordingNow = false
-                    hostCaptureRequest?.let { sendHostCaptureResponse(it, "error", message = message) }
                     showCameraFailurePanel(message)
                 }
 
@@ -1395,14 +1145,12 @@ class MainActivity : AppCompatActivity() {
                 override fun onRecordingFinished(take: CapturedSceneTake) {
                     isRecordingNow = false
                     sessionManager.onSceneRecordingCompleted(take)
-                    completeHostCapture(take)
                     cameraRecorder.unbind()
                     openSceneReview(take.sceneIndex)
                 }
 
                 override fun onRecordingAborted() {
                     isRecordingNow = false
-                    cancelHostCapture()
                     camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                     camRecIndicator.background = pillDrawable("#2D3347")
                     camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
@@ -1434,7 +1182,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun returnToGuideFromCamera() {
-        cancelHostCapture()
         cameraRecorder.unbind()
         returnToSceneGuide(activeSceneIndex)
     }
@@ -1480,8 +1227,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
         activeSceneIndex = sceneIndex
-        sessionManager.recordUiScreen("s-capture")
-        sessionManager.recordUiScene(sceneIndex)
         guideAudioPlayer.stopAndReset()
         cameraRecorder.unbind()
         showOverlay(OverlayState.REVIEW)
@@ -1493,17 +1238,18 @@ class MainActivity : AppCompatActivity() {
         revMainTitle.text = if (fr()) "Regarde ta vidéo" else "Watch your video"
         val durSec = (take.durationUs / 1_000_000.0)
         revSummaryText.text = if (fr()) {
-            "Scène ${sceneIndex + 1} : ${spec.title} · Ta vidéo : ${"%.1f".format(durSec)} s"
+            "Scène ${sceneIndex + 1} : ${spec.title} · Ta prise : ${"%.1f".format(durSec)} s · 9:16"
         } else {
-            "Scene ${sceneIndex + 1}: ${spec.title} · Your video: ${"%.1f".format(durSec)} sec"
+            "Scene ${sceneIndex + 1}: ${spec.title} · Your take: ${"%.1f".format(durSec)} s · 9:16"
         }
-        revSoundBtn.text = if (fr()) "Revoir avec le son" else "Watch with sound"
-        revPauseBtn.text = if (fr()) "Pause" else "Pause"
-        revRecapBtn.visibility = if (sceneIndex == 0) View.VISIBLE else View.GONE
-        revRecapBtn.text = if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
-        revValidationNote.text = ""
-        revValidationNote.visibility = View.GONE
-        revRedoBtn.text = if (fr()) "REFAIRE" else "RETAKE"
+        revSoundBtn.text = if (fr()) "🔊 Revoir avec le son" else "🔊 Watch with sound"
+        revPauseBtn.text = if (fr()) "⏸ Pause" else "⏸ Pause"
+        revValidationNote.text = if (fr()) {
+            "En continuant, tu valides cette prise."
+        } else {
+            "By continuing, you approve this take."
+        }
+        revRedoBtn.text = if (fr()) "↻ REFAIRE" else "↻ RETAKE"
         revNextBtn.text = if (isLast && com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
             if (fr()) "TERMINER LES 4 SCÈNES →" else "FINISH THE 4 SCENES →"
         } else if (isLast) {
@@ -1527,104 +1273,21 @@ class MainActivity : AppCompatActivity() {
                     }
                     revCenterPlayBtn.text = if (isPlaying) "⏸" else "▶"
                     revPauseBtn.text = if (isPlaying) {
-                        "Pause"
+                        if (fr()) "⏸ Pause" else "⏸ Pause"
                     } else {
-                        if (fr()) "Lecture" else "Play"
+                        if (fr()) "▶ Lecture" else "▶ Play"
                     }
                 }
 
                 override fun onPlaybackError(message: String) {
-                    android.util.Log.w("VitrineReview", "review playback error: $message")
-                    revValidationNote.text = if (fr()) {
-                        "Impossible de lire ta vidéo."
-                    } else {
-                        "Your video could not be played."
-                    }
-                    revValidationNote.visibility = View.VISIBLE
+                    revValidationNote.text = message
                 }
             }
         )
     }
 
     private fun toggleReviewPlayPause() {
-        // Lot 16 requires the real take and its scene-one instruction never to
-        // play together. Pausing is harmless when the recap is already stopped.
-        guideAudioPlayer.pause()
         mediaPlayer.togglePlayPause()
-    }
-
-    private fun replayReviewWithSound() {
-        guideAudioPlayer.pause()
-        mediaPlayer.replayWithSound()
-    }
-
-    /**
-     * Lot 16 source mapping, kept as two explicit language variants:
-     * previsualisation/audio/vo-recap-scene1.mp3 (FR) and
-     * previsualisation/audio/en/vo-recap-scene1.mp3 (EN). These are the
-     * single physical Lot 17 copies also used by the official preview page;
-     * no legacy mockup or example recording is used here.
-     */
-    private fun sceneOneRecapAssetPath(): String = if (fr()) {
-        "previsualisation/audio/vo-recap-scene1.mp3"
-    } else {
-        "previsualisation/audio/en/vo-recap-scene1.mp3"
-    }
-
-    private fun playSceneOneRecap() {
-        if (activeSceneIndex != 0 || overlayState != OverlayState.REVIEW) return
-        val assetPath = sceneOneRecapAssetPath()
-        val normalizedPath = GuideAudioController.normalizeAssetPath(assetPath)
-        val current = guideAudioPlayer.currentState()
-        if (current.assetPath == normalizedPath && current.isPlaying) {
-            guideAudioPlayer.pause()
-        } else {
-            // The scene review video loops by default. Pause it before the narration
-            // starts so the merchant never hears two sources at once. Deliberately do
-            // not auto-resume the video when the narration is paused or ends.
-            mediaPlayer.pause()
-            if (current.assetPath != normalizedPath || !current.isPrepared) {
-                guideAudioPlayer.prepare(assetPath)
-            }
-            val state = guideAudioPlayer.play()
-            if (state.errorMessage != null) {
-                revValidationNote.text = if (fr()) {
-                    "Impossible de lire la consigne audio."
-                } else {
-                    "The audio instruction could not be played."
-                }
-                revValidationNote.visibility = View.VISIBLE
-            }
-        }
-        updateRecapAudioButton(guideAudioPlayer.currentState())
-    }
-
-    private fun updateRecapAudioButton(state: GuideAudioState) {
-        val update = {
-            if (::revRecapBtn.isInitialized && overlayState == OverlayState.REVIEW && activeSceneIndex == 0) {
-                val recapPath = GuideAudioController.normalizeAssetPath(sceneOneRecapAssetPath())
-                val isRecap = state.assetPath == recapPath
-                revRecapBtn.text = when {
-                    isRecap && state.isPlaying -> if (fr()) "PAUSE" else "PAUSE"
-                    isRecap && state.isEnded -> if (fr()) "REJOUER LA CONSIGNE" else "REPLAY INSTRUCTION"
-                    else -> if (fr()) "LIRE LA CONSIGNE" else "PLAY INSTRUCTION"
-                }
-                revRecapBtn.background = if (isRecap && state.isPlaying) {
-                    gradientPillDrawable("#0B1650", "#14265D")
-                } else {
-                    gradientPillDrawable("#FE8A03", "#FD4101")
-                }
-                if (state.errorMessage != null) {
-                    revValidationNote.text = if (fr()) {
-                        "Impossible de lire la consigne audio."
-                    } else {
-                        "The audio instruction could not be played."
-                    }
-                    revValidationNote.visibility = View.VISIBLE
-                }
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) update() else mainHandler.post { update() }
     }
 
     private fun handleReviewBack() {
@@ -1635,17 +1298,10 @@ class MainActivity : AppCompatActivity() {
     private fun onRetakeCurrentScene() {
         mediaPlayer.release()
         sessionManager.retakeScene(activeSceneIndex)
-        if (::webView.isInitialized) {
-            webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.invalidateCapture(${activeSceneIndex + 1});",
-                null
-            )
-        }
         returnToSceneGuide(activeSceneIndex)
     }
 
     private fun onAcceptCurrentScene() {
-        guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         sessionManager.acceptScene(activeSceneIndex)
         if (activeSceneIndex < 3) {
@@ -1655,30 +1311,16 @@ class MainActivity : AppCompatActivity() {
             cameraRecorder.unbind()
             showOverlay(OverlayState.NONE)
             webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.setBeautyCaptureComplete();",
+                "window.__vitrineFlow && window.__vitrineFlow.setBeautyCaptureComplete();",
                 null
             )
         } else {
-            // The render request is created by the parent controller only after
-            // all four native accepts; Android then validates its requestId and
-            // launches the existing Media3/OpenGL engine once.
-            if (::webView.isInitialized) {
-                webView.evaluateJavascript(
-                    "window.vitrineParcours && window.vitrineParcours.requestRender();",
-                    null
-                )
-            } else {
-                launchRealMontageRender()
-            }
+            launchRealMontageRender()
         }
     }
 
     private fun returnToSceneGuide(sceneIndex: Int) {
-        activeSceneIndex = sceneIndex.coerceIn(0, 3)
-        sessionManager.recordUiScreen("s-capture")
-        sessionManager.recordUiScene(activeSceneIndex)
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
-        guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
         showOverlay(OverlayState.NONE)
@@ -1688,11 +1330,7 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun launchRealMontageRender(hostRequestId: String? = null) {
-        if (hostRequestId != null) {
-            this.hostRenderRequestId = hostRequestId
-            hostRenderProgress = -1
-        }
+    private fun launchRealMontageRender() {
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
@@ -1701,8 +1339,8 @@ class MainActivity : AppCompatActivity() {
         val selectedTemplate = sessionManager.templateId
         val selectedTemplateName = TemplateCatalogue.displayName(selectedTemplate, fr())
         rndTitle.text = if (fr()) "Montage automatique : $selectedTemplateName" else "Automatic editing: $selectedTemplateName"
-        rndPercentText.text = ""
-        rndProgressRing.setProgress(-1)
+        rndPercentText.text = "0%"
+        rndProgressBar.progress = 0
         rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
         rndErrorBox.visibility = View.GONE
         rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
@@ -1712,24 +1350,17 @@ class MainActivity : AppCompatActivity() {
             try {
                 val pkg = loadedPackage?.takeIf {
                     it.templateId == sessionManager.templateId ||
-                        it.acceptsSessionTemplateId(sessionManager.templateId)
+                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId)
                 } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
                         loadedPackage = it
                     }
                 val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
                 val renderSessionId = verifiedInputs.creationId
 
-                // Keep the canonical result in internal app-private storage. It remains
-                // available for offline preview and across app updates, and is not indexed
-                // in MediaStore or exposed until an explicit export/share action.
-                val outDir = File(File(activityFilesDir, "vitrine_exports"), renderSessionId)
+                val outDir = (getExternalFilesDir("vitrine_exports") ?: File(filesDir, "vitrine_exports"))
+                    .let { File(it, renderSessionId) }
                     .apply { mkdirs() }
-                val rotationDb = File(activityFilesDir, "vitrine_music_rotation.db")
-                // The coordinator scans only verified real packages. This does not add a UI
-                // choice; it supplies the founder-locked source inventory while the engine adds
-                // its separate source-controlled internal recipe and still fails closed if the
-                // effective 12-profile coverage cannot be proven.
-                val rotationPackages = TemplatePackageRepository.ensureAllRotationPackages(applicationContext)
+                val rotationDb = File(filesDir, "vitrine_music_rotation.db")
 
                 val engine = VitrineRenderEngine(applicationContext).also { renderEngine = it }
                 val outcome = engine.renderPackage(
@@ -1742,54 +1373,43 @@ class MainActivity : AppCompatActivity() {
                     visitedScreens = (1..12).toList(),
                     rejectedPreviousSessionIds = verifiedInputs.rejectedPreviousSessionIds,
                     rejectedPreviousCaptureSha256s = verifiedInputs.rejectedPreviousCaptureSha256s,
-                    targetTemplateId = selectedTemplate,
-                    requestId = hostRequestId ?: UUID.randomUUID().toString(),
-                    rotationPackages = rotationPackages,
                     listener = object : RenderListener {
                         override fun onProgress(progress: RenderProgress) {
                             // The engine's stage text is diagnostic; the merchant gets
                             // the same progress in commercial words.
-                            val visiblePercent = progress.percent.coerceIn(0, 99)
                             android.util.Log.d("VitrineRender", "${progress.stage} ${progress.percent}% ${progress.message}")
-                            hostRequestId?.let { sendHostRenderProgress(it, visiblePercent) }
                             runOnUiThread {
-                                rndPercentText.text = "${visiblePercent}%"
-                                rndProgressRing.setProgress(visiblePercent)
-                                rndStageText.text = merchantRenderStage(progress.copy(percent = visiblePercent))
+                                rndPercentText.text = "${progress.percent}%"
+                                rndProgressBar.progress = progress.percent
+                                rndStageText.text = merchantRenderStage(progress)
                             }
                         }
 
                         override fun onCompleted(result: RenderOutcome.Success) {
                             val mp4File = File(result.result.outputPath)
-                            // A completed render is stored privately only. The user's later
-                            // explicit Save action is the sole route to MediaStore.
-                            val privateLocation = "private:${mp4File.absolutePath}"
-                            runCatching { latestPrivateVideoStore.record(mp4File, renderSessionId, sessionManager.templateId) }
-                                .onFailure { android.util.Log.e("VitrineResult", "Could not persist latest-result pointer; MP4 remains in private session storage", it) }
+                            val published = TemplatePackageRepository.publishFinalVideo(applicationContext, mp4File, renderSessionId, sessionManager.templateId)
                             lastRenderedMp4 = mp4File
-                            lastRenderedCreationId = renderSessionId
-                            // Confirmed Media3 success + verified MP4 + durable app-private file:
-                            // close the capture session but retain the final video for offline use.
-                            val completedCreationId = sessionManager.onRenderSucceededAndVerified(mp4File, privateLocation)
-                            lastRenderedCreationId = completedCreationId
-                            val completedVideoId = hostRequestId?.let { sendHostRenderReady(it, result, mp4File, completedCreationId) }
+                            lastPublishedLocation = published
+                            // Confirmed Media3 success + verified MP4 + permanent save:
+                            // Close session, delete temporary S1..S4 clips & answers, reset S1..S4,
+                            // and prepare a fresh blank UUID creation_id while preserving the final MP4.
+                            sessionManager.onRenderSucceededAndVerified(mp4File, published)
                             runOnUiThread {
-                                if (hostRequestId != null && completedVideoId != null) {
-                                    showFinalResult(result, mp4File, hostRequestId, completedVideoId, completedCreationId)
-                                } else {
-                                    showFinalResult(result, mp4File, creationId = completedCreationId)
-                                }
+                                webView.evaluateJavascript(
+                                    "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
+                                    null
+                                )
+                                showFinalPlayer(result, mp4File, published)
                             }
                         }
 
                         override fun onFailed(error: RenderOutcome.Failure) {
                             sessionManager.onRenderFailed()
-                            hostRequestId?.let { sendHostRenderError(it, error.error.message) }
                             runOnUiThread {
                                 // Internal stage/code stays in the diagnostics log.
                                 android.util.Log.e(
                                     "VitrineRender",
-                                    "[${error.error.stage}/${error.error.code}] ${error.error.message}; errorCode=${error.error.errorCode}; causeClass=${error.error.causeClass}; causeChain=${error.error.causeChain}"
+                                    "[${error.error.stage}/${error.error.code}] ${error.error.message}"
                                 )
                                 showRenderError(error.error.message)
                             }
@@ -1798,25 +1418,22 @@ class MainActivity : AppCompatActivity() {
                 )
                 if (outcome is RenderOutcome.Failure && rndErrorBox.visibility != View.VISIBLE) {
                     sessionManager.onRenderFailed()
-                    hostRequestId?.let { sendHostRenderError(it, outcome.error.message) }
                     runOnUiThread {
                         android.util.Log.e(
                             "VitrineRender",
-                            "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}; errorCode=${outcome.error.errorCode}; causeClass=${outcome.error.causeClass}; causeChain=${outcome.error.causeChain}"
+                            "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}"
                         )
                         showRenderError(outcome.error.message)
                     }
                 }
             } catch (e: RealSessionViolationException) {
                 sessionManager.onRenderFailed()
-                hostRequestId?.let { sendHostRenderError(it, e.message.orEmpty()) }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
                     showRenderError(e.message.orEmpty())
                 }
             } catch (t: Throwable) {
                 sessionManager.onRenderFailed()
-                hostRequestId?.let { sendHostRenderError(it, t.message ?: "Rendering failed") }
                 runOnUiThread {
                     android.util.Log.e("VitrineRender", "unexpected render failure", t)
                     showRenderError(
@@ -1842,821 +1459,72 @@ class MainActivity : AppCompatActivity() {
     private fun defaultMusicCredit(): String =
         if (fr()) "Musique de ta publicité" else "Music in your ad"
 
-    private fun refreshFinalCreditLabel() {
-        // The official result page owns the visible credit label.
-        notifyWebEntitlements()
-    }
-
-    private fun onRenderRetryClick() {
-        if (::webView.isInitialized) {
-            webView.evaluateJavascript(
-                "window.vitrineParcours && window.vitrineParcours.requestRenderRetry();",
-                null
-            )
-        } else {
-            launchRealMontageRender()
-        }
-    }
-
     private fun showRenderError(details: String) {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
         rndErrorDetails.text = details
         rndErrorBox.visibility = View.VISIBLE
     }
 
-    /**
-     * Opens the official Lot 17 result page after native Media3/PostRenderVerifier
-     * success. The page remains the only visible result UI; the private MP4 is
-     * exposed to that page through the app-owned FileProvider URI.
-     */
-    private fun showFinalResult(
-        success: RenderOutcome.Success,
-        mp4File: File,
-        hostRequestId: String? = null,
-        hostVideoId: String? = null,
-        creationId: String? = null
-    ) {
-        try {
-            val videoUri = privateContentUri(mp4File) ?: error("Could not create a private preview URI")
-            val resultCreationId = creationId ?: outputCreationId(mp4File)
-            val videoId = hostVideoId ?: outputVideoId(mp4File)
-            val payload = JSONObject().apply {
-                put("requestId", hostRequestId ?: JSONObject.NULL)
-                put("creationId", resultCreationId)
-                put("videoId", videoId)
-                put("videoUri", videoUri.toString())
-                put("videoUrl", videoUri.toString())
-                put("duration", success.report.durationSec)
-                put("aspectRatio", if (success.report.height > 0) "${success.report.width}:${success.report.height}" else "9:16")
-                put("credits", localTestEntitlements.snapshot().creditsRemaining)
-                put("musicCredit", success.result.musicCredit ?: "")
-            }
-            showOverlay(OverlayState.NONE)
-            val quoted = JSONObject.quote(payload.toString())
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult($quoted);",
-                null
-            )
-        } catch (failure: Throwable) {
-            android.util.Log.e("VitrineResult", "Could not expose verified MP4 to the official result page", failure)
-            showOverlay(OverlayState.RENDERING)
-            showRenderError(if (fr()) {
-                "La vidéo a été créée mais sa prévisualisation n'a pas pu être ouverte."
-            } else {
-                "The video was created but its preview could not be opened."
-            })
-        }
-    }
+    private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File, publishedLocation: String) {
+        showOverlay(OverlayState.FINAL_PLAYER)
+        // Merchant-facing name, never the internal template id.
+        finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
+        finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
+        finShareBtn.text = if (fr()) "PARTAGER / ENREGISTRER LA VIDÉO" else "SHARE / SAVE VIDEO"
+        finNewVideoBtn.text = if (fr()) "CRÉER UNE NOUVELLE VIDÉO" else "CREATE A NEW VIDEO"
 
-    private fun recordLocalEvent(eventType: String, operationId: String? = null) {
-        runCatching { localInstallEvents.appendEvent(eventType, operationId) }
-            .onFailure { android.util.Log.w("VitrineLocalEvents", "Could not append local event '$eventType'", it) }
-    }
-
-    private fun failOutputOperation(operationId: String) {
-        runCatching { localTestEntitlements.finishOperation(operationId, success = false) }
-            .onFailure { android.util.Log.w("VitrineOutput", "Could not release failed operation reservation", it) }
-        recordLocalEvent("output.operation_failed", operationId)
-    }
-
-    /** Stable private identity for the rendered result; output destination is not part of identity. */
-    private fun outputCreationId(source: File): String {
-        val sameLastRender = lastRenderedMp4 != null &&
-            runCatching { lastRenderedMp4!!.canonicalFile == source.canonicalFile }.getOrDefault(false)
-        val indexed = runCatching { latestPrivateVideoStore.latest() }.getOrNull()
-        val known = if (sameLastRender) lastRenderedCreationId else null
-        return known?.takeIf { CREATION_ID_PATTERN.matches(it) }
-            ?: indexed?.takeIf { runCatching { it.file.canonicalFile == source.canonicalFile }.getOrDefault(false) }
-                ?.sessionId?.takeIf { CREATION_ID_PATTERN.matches(it) }
-            ?: source.parentFile?.name?.takeIf { CREATION_ID_PATTERN.matches(it) }
-            ?: UUID.nameUUIDFromBytes("creation:${source.canonicalPath}".toByteArray(Charsets.UTF_8)).toString()
-    }
-
-    private fun outputVideoId(source: File): String =
-        UUID.nameUUIDFromBytes("${outputCreationId(source)}:final".toByteArray(Charsets.UTF_8)).toString()
-
-    private fun countStreamBytes(input: java.io.InputStream): Long {
-        val buffer = ByteArray(32 * 1024)
-        var total = 0L
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) return total
-            if (read > 0) total += read
-        }
-    }
-
-    private fun hasValidatedNetwork(): Boolean {
-        val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        val network = manager.activeNetwork ?: return false
-        val caps = manager.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    }
-
-    private fun isCandidateTestBuild(): Boolean =
-        (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-
-    private fun entitlementJson(): JSONObject {
-        val snapshot = localTestEntitlements.snapshot()
-        return JSONObject().apply {
-            put("creditsRemaining", snapshot.creditsRemaining)
-            put("pass", snapshot.pass ?: JSONObject.NULL)
-            put("expiredPass", snapshot.expiredPass ?: JSONObject.NULL)
-            put("passExpiresAtSimulatedMs", snapshot.passExpiresAtSimulatedMs)
-            put("simulatedNowMs", snapshot.simulatedNowMs)
-            put("expressOperationsRemaining", snapshot.expressOperationsRemaining)
-            put("testOnly", true)
-            put("clockAcceleration", 60)
-        }
-    }
-
-    private fun notifyWebOutputResult(status: String, extra: JSONObject = JSONObject()) {
-        val result = JSONObject(extra.toString()).apply {
-            put("status", status)
-            val output = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-            val creationId = output?.let { outputCreationId(it) }
-            put("creationId", creationId ?: JSONObject.NULL)
-            put("videoId", output?.let { outputVideoId(it) } ?: JSONObject.NULL)
-            put("operationId", lastOutputOperationId ?: JSONObject.NULL)
-            put("entitlement", entitlementJson())
-            put("returnScreen", currentWebScreenId)
-        }
-        if (::webView.isInitialized) {
-            val quoted = JSONObject.quote(result.toString())
-            webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.onOutputResult($quoted);", null)
-        }
-    }
-
-    private fun notifyWebEntitlements() {
-        if (::webView.isInitialized) {
-            val quoted = JSONObject.quote(entitlementJson().toString())
-            webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.onEntitlementChanged($quoted);", null)
-        }
-    }
-
-    private fun validHostRequestId(value: String): Boolean =
-        value.isNotBlank() && value.length <= 256 && value.matches(Regex("[A-Za-z0-9._:-]+"))
-
-    private fun validHostVideoId(value: String): Boolean =
-        value.isNotBlank() && value.length <= 256 && value.matches(Regex("[A-Za-z0-9._:-]+"))
-
-    private fun sendHostCallback(callback: String, payload: JSONObject) {
-        val deliver = {
-            if (::webView.isInitialized) {
-                // callback is selected only from this class; payload is serialized by
-                // JSONObject, never interpolated from a page-provided script.
-                webView.evaluateJavascript(
-                    "window.vitrineParcours && typeof window.vitrineParcours.$callback === 'function' && window.vitrineParcours.$callback(${payload});",
-                    null
-                )
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
-    }
-
-    private fun rememberHostTerminal(requestId: String, callback: String, payload: JSONObject) {
-        if (!validHostRequestId(requestId)) return
-        hostTerminalResponses[requestId] = HostTerminalResponse(callback, payload.toString())
-        while (hostTerminalResponses.size > 96) {
-            hostTerminalResponses.remove(hostTerminalResponses.keys.firstOrNull())
-        }
-    }
-
-    private fun replayHostTerminal(
-        requestId: String,
-        callback: String,
-        action: String? = null,
-        scene: Int? = null,
-        videoId: String? = null
-    ): Boolean {
-        val response = hostTerminalResponses[requestId] ?: return false
-        if (response.callback != callback) return false
-        val payload = runCatching { JSONObject(response.payload) }.getOrNull() ?: return false
-        if (action != null && payload.optString("action") != action) return false
-        if (scene != null && payload.optInt("scene", -1) != scene) return false
-        if (videoId != null && payload.optString("videoId") != videoId) return false
-        runCatching { sendHostCallback(response.callback, payload) }
-        return true
-    }
-
-    private fun captureVideoId(take: CapturedSceneTake): String =
-        "capture-${sessionManager.creationId}-${take.sceneId}-${take.sha256.take(16)}"
-
-    private fun privateContentUri(file: File): Uri? = runCatching {
-        FileProvider.getUriForFile(this, "$packageName.fileprovider", file).also { uri ->
-            // WebView may read through its renderer process; grant only this
-            // app's package the read capability for this specific app-owned URI.
-            grantUriPermission(packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-    }.getOrNull()
-
-    private fun sendHostCaptureResponse(
-        request: HostCaptureRequest,
-        status: String,
-        take: CapturedSceneTake? = null,
-        message: String? = null
-    ) {
-        if (status !in setOf("success", "error", "cancelled")) return
-        val payload = JSONObject().apply {
-            put("requestId", request.requestId)
-            put("creationId", sessionManager.creationId)
-            put("scene", request.scene)
-            put("status", status)
-            if (take != null) {
-                val file = File(take.filePath)
-                val uri = privateContentUri(file)
-                if (uri != null && file.isFile && file.length() > 0L) {
-                    put("videoId", captureVideoId(take))
-                    put("videoUri", uri.toString())
-                    put("duration", take.durationUs / 1_000_000.0)
-                    if (take.width > 0 && take.height > 0) put("aspectRatio", "${take.width}:${take.height}")
-                } else {
-                    put("status", "error")
-                }
-            }
-            if (!message.isNullOrBlank()) put("errorMessage", message.take(300))
-        }
-        val actualStatus = payload.optString("status", status)
-        payload.put("status", actualStatus)
-        rememberHostTerminal(request.requestId, "receiveCapture", payload)
-        sendHostCallback("receiveCapture", payload)
-        if (hostCaptureRequest?.requestId == request.requestId) hostCaptureRequest = null
-    }
-
-    private fun completeHostCapture(take: CapturedSceneTake) {
-        val request = hostCaptureRequest ?: return
-        if (request.scene != take.sceneIndex + 1) return
-        sendHostCaptureResponse(request, "success", take)
-    }
-
-    private fun cancelHostCapture(message: String? = null) {
-        val request = hostCaptureRequest ?: return
-        sendHostCaptureResponse(request, "cancelled", message = message)
-    }
-
-    private fun actualCaptureVideoIds(): Map<Int, String> =
-        sessionManager.progression.allValidatedTakes().associate { it.sceneIndex + 1 to captureVideoId(it) }
-
-    private fun processHostCameraRequest(payload: JSONObject) {
-        val requestId = payload.optString("requestId", "")
-        val requestedCreationId = payload.optString("creationId", "")
-        val scene = payload.optInt("scene", 0)
-        if (!validHostRequestId(requestId) || scene !in 1..4 ||
-            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
-        if (replayHostTerminal(requestId, "receiveCapture", scene = scene)) return
-        val active = hostCaptureRequest
-        if (active != null) {
-            if (active.requestId == requestId && active.scene == scene) return
-            sendHostCaptureResponse(
-                HostCaptureRequest(requestId, scene),
-                "error",
-                message = if (fr()) "Une autre prise est déjà en cours." else "Another capture is already active."
-            )
-            return
-        }
-        if (!sessionManager.progression.canOpenSceneCamera(scene - 1)) {
-            sendHostCaptureResponse(
-                HostCaptureRequest(requestId, scene),
-                "error",
-                message = if (fr()) "Cette scène n’est pas encore disponible." else "This scene is not available yet."
-            )
-            return
-        }
-        hostCaptureRequest = HostCaptureRequest(requestId, scene)
-        try {
-            if (overlayState == OverlayState.CAMERA && activeSceneIndex == scene - 1 && !isRecordingNow) {
-                // The camera is already visible after a user cancellation; the new
-                // correlated request only arms the next real CameraX attempt.
-                onCameraActionClick()
-            } else {
-                openSceneCamera(scene - 1)
-            }
-        } catch (failure: Throwable) {
-            sendHostCaptureResponse(hostCaptureRequest!!, "error", message = failure.message)
-        }
-    }
-
-    private fun processHostRenderRequest(payload: JSONObject) {
-        val requestId = payload.optString("requestId", "")
-        val requestedCreationId = payload.optString("creationId", "")
-        if (!validHostRequestId(requestId) ||
-            (requestedCreationId.isNotBlank() && requestedCreationId != sessionManager.creationId)) return
-        if (replayHostTerminal(requestId, "receiveRender")) return
-        val active = hostRenderRequestId
-        if (active != null) {
-            if (active == requestId) return
-            sendHostRenderError(requestId, if (fr()) "Un autre montage est déjà en cours." else "Another render is already active.")
-            return
-        }
-        if (!sessionManager.progression.isAllScenesValidated()) {
-            sendHostRenderError(requestId, if (fr()) "Les quatre scènes doivent être validées." else "All four scenes must be validated.")
-            return
-        }
-        val expected = actualCaptureVideoIds()
-        val scenes = payload.optJSONArray("scenes")
-        if (scenes == null || scenes.length() != 4 || (1..4).any { scene ->
-                val item = scenes.optJSONObject(scene - 1)
-                item == null || item.optInt("scene", 0) != scene || item.optString("videoId", "") != expected[scene]
-            }) {
-            sendHostRenderError(requestId, if (fr()) "Les prises ne correspondent pas à la session native." else "The captures do not match the native session.")
-            return
-        }
-        hostRenderRequestId = requestId
-        hostRenderProgress = -1
-        try {
-            launchRealMontageRender(requestId)
-        } catch (failure: Throwable) {
-            sendHostRenderError(requestId, failure.message ?: "Render could not start")
-        }
-    }
-
-    private fun sendHostRenderProgress(requestId: String, progress: Int) {
-        val deliver = {
-            val visibleProgress = progress.coerceIn(0, 99)
-            if (hostRenderRequestId == requestId && visibleProgress >= hostRenderProgress) {
-                hostRenderProgress = visibleProgress
-                sendHostCallback("receiveRender", JSONObject().apply {
-                    put("requestId", requestId)
-                    put("creationId", sessionManager.creationId)
-                    put("renderStatus", "rendering")
-                    put("progress", hostRenderProgress)
-                })
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
-    }
-
-    private fun sendHostRenderError(requestId: String, message: String) {
-        if (!validHostRequestId(requestId)) return
-        val deliver = {
-            val payload = JSONObject().apply {
-                put("requestId", requestId)
-                put("creationId", sessionManager.creationId)
-                put("renderStatus", "error")
-                put("errorMessage", message.take(300))
-            }
-            rememberHostTerminal(requestId, "receiveRender", payload)
-            sendHostCallback("receiveRender", payload)
-            if (hostRenderRequestId == requestId) {
-                hostRenderRequestId = null
-                hostRenderProgress = -1
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
-    }
-
-    private fun sendHostRenderReady(
-        requestId: String,
-        success: RenderOutcome.Success,
-        file: File,
-        creationId: String
-    ): String? {
-        val uri = privateContentUri(file) ?: run {
-            sendHostRenderError(requestId, if (fr()) "La vidéo rendue n’est pas lisible." else "The rendered video is not readable.")
-            return null
-        }
-        val videoId = outputVideoId(file)
-        if (!validHostVideoId(videoId)) {
-            sendHostRenderError(requestId, if (fr()) "Identifiant vidéo invalide." else "Invalid video identifier.")
-            return null
-        }
-        val payload = JSONObject().apply {
-            put("requestId", requestId)
-            put("creationId", creationId)
-            put("renderStatus", "ready")
-            put("videoId", videoId)
-            put("videoUri", uri.toString())
-            put("duration", success.report.durationSec)
-            put("aspectRatio", if (success.report.height > 0) "${success.report.width}:${success.report.height}" else "9:16")
-        }
-        val deliver = {
-            rememberHostTerminal(requestId, "receiveRender", payload)
-            sendHostCallback("receiveRender", payload)
-            if (hostRenderRequestId == requestId) {
-                hostRenderRequestId = null
-                hostRenderProgress = -1
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post { deliver() }
-        return videoId
-    }
-
-    private fun sendHostActionResponse(request: HostActionRequest, status: String) {
-        if (status !in setOf("success", "error")) return
-        val operationId = hostOperationIds[request.requestId]
-        val payload = JSONObject().apply {
-            put("requestId", request.requestId)
-            put("creationId", request.creationId)
-            put("action", if (request.action == "share.whatsapp") "share" else "save")
-            put("videoId", request.videoId)
-            put("operationId", operationId ?: JSONObject.NULL)
-            put("status", status)
-        }
-        rememberHostTerminal(request.requestId, "receiveAction", payload)
-        sendHostCallback("receiveAction", payload)
-        if (hostShareRequest?.requestId == request.requestId) hostShareRequest = null
-        if (hostSaveRequest?.requestId == request.requestId) hostSaveRequest = null
-        hostOperationIds.remove(request.requestId)
-    }
-
-    private fun sendHostActionPending(request: HostActionRequest) {
-        sendHostCallback("receiveAction", JSONObject().apply {
-            put("requestId", request.requestId)
-            put("creationId", request.creationId)
-            put("action", if (request.action == "share.whatsapp") "share" else "save")
-            put("videoId", request.videoId)
-            put("operationId", hostOperationIds[request.requestId] ?: JSONObject.NULL)
-            put("status", "pending")
-        })
-    }
-
-    private fun processHostActionRequest(action: String, payload: JSONObject) {
-        val requestId = payload.optString("requestId", "")
-        val videoId = payload.optString("videoId", "")
-        val requestedCreationId = payload.optString("creationId", "")
-        if (!validHostRequestId(requestId) || !validHostVideoId(videoId) ||
-            (requestedCreationId.isNotBlank() && !CREATION_ID_PATTERN.matches(requestedCreationId))) return
-        val callbackAction = if (action == "share.whatsapp") "share" else "save"
-        if (replayHostTerminal(requestId, "receiveAction", callbackAction, videoId = videoId)) return
-        val creationId = requestedCreationId.takeIf { it.isNotBlank() }
-            ?: lastRenderedMp4?.let { outputCreationId(it) }
-            ?: return
-        if (!CREATION_ID_PATTERN.matches(creationId)) {
-            sendHostActionResponse(HostActionRequest(requestId, action, creationId, videoId), "error")
-            return
-        }
-        val request = HostActionRequest(requestId, action, creationId, videoId)
-        val current = if (action == "share.whatsapp") hostShareRequest else hostSaveRequest
-        if (current != null) {
-            if (current == request) return
-            sendHostActionResponse(request, "error")
-            return
-        }
-        val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        if (source == null || outputVideoId(source) != videoId ||
-            (lastRenderedCreationId != null && creationId != lastRenderedCreationId)) {
-            sendHostActionResponse(request, "error")
-            return
-        }
-        if (action == "share.whatsapp") {
-            hostShareRequest = request
-            requestVideoShareForHost(request)
+        val credit = success.result.musicCredit ?: defaultMusicCredit()
+        // Merchant-facing summary only: no technical format/codec diagnostics.
+        // The verified-format proof stays in the engine report and the logs.
+        finStatsText.text = if (fr()) {
+            "Ta vidéo est prête et enregistrée sur ton téléphone.\n" +
+                "Musique : $credit\n" +
+                "Enregistrée dans : $publishedLocation"
         } else {
-            hostSaveRequest = request
-            requestVideoSaveForHost(request)
+            "Your video is ready and saved on your phone.\n" +
+                "Music: $credit\n" +
+                "Saved to: $publishedLocation"
         }
-    }
 
-    private fun sendHostPaymentResponse(requestId: String, status: String) {
-        if (status !in setOf("success", "error", "cancelled")) return
-        val payload = JSONObject().apply {
-            put("requestId", requestId)
-            put("creationId", hostPaymentCreationId ?: sessionManager.creationId)
-            put("operationId", hostPaymentOperationId ?: JSONObject.NULL)
-            put("testOnly", true)
-            put("status", status)
-        }
-        rememberHostTerminal(requestId, "receivePayment", payload)
-        sendHostCallback("receivePayment", payload)
-        if (hostPaymentRequestId == requestId) {
-            hostPaymentRequestId = null
-            hostPaymentCreationId = null
-            hostPaymentOperationId = null
-            hostPaymentPass = null
-        }
-    }
-
-    private fun processHostPaymentRequest(payload: JSONObject) {
-        val requestId = payload.optString("requestId", "")
-        val requestedCreationId = payload.optString("creationId", "")
-        val pass = payload.optString("pass", "")
-        val acceptedCreationId = requestedCreationId.takeIf { it.isNotBlank() }
-            ?: lastRenderedCreationId
-            ?: sessionManager.creationId
-        val creationMatchesKnownState = acceptedCreationId == sessionManager.creationId ||
-            acceptedCreationId == lastRenderedCreationId
-        if (!validHostRequestId(requestId) || pass !in setOf("express", "pro") ||
-            !CREATION_ID_PATTERN.matches(acceptedCreationId) || !creationMatchesKnownState) return
-        if (!isCandidateTestBuild()) {
-            hostPaymentCreationId = acceptedCreationId
-            sendHostPaymentResponse(requestId, "error")
-            hostPaymentCreationId = null
-            return
-        }
-        if (replayHostTerminal(requestId, "receivePayment")) return
-        if (hostPaymentRequestId != null) {
-            if (hostPaymentRequestId == requestId) return
-            sendHostPaymentResponse(requestId, "error")
-            return
-        }
-        hostPaymentRequestId = requestId
-        hostPaymentCreationId = acceptedCreationId
-        hostPaymentOperationId = UUID.randomUUID().toString()
-        hostPaymentPass = pass
-        runCatching {
-            localTestEntitlements.activatePass(pass)
-            recordLocalEvent("test.pass_activated", hostPaymentOperationId)
-            notifyWebEntitlements()
-            sendHostPaymentResponse(requestId, "success")
-        }.onFailure {
-            sendHostPaymentResponse(requestId, "error")
-        }
-    }
-
-    private fun processHostRequest(raw: String) {
-        val root = runCatching { JSONObject(raw) }.getOrNull() ?: return
-        if (root.optInt("version", -1) != 1) return
-        val action = root.optString("action", "")
-        val payload = root.optJSONObject("payload") ?: return
-        when (action) {
-            "camera.open" -> processHostCameraRequest(payload)
-            "render.prepare" -> processHostRenderRequest(payload)
-            "share.whatsapp", "export.save" -> processHostActionRequest(action, payload)
-            "payment.request" -> processHostPaymentRequest(payload)
-            else -> Unit
-        }
-    }
-
-    private fun requestVideoSave() = requestVideoSaveForHost(null)
-
-    private fun rejectHostOutput(hostRequest: HostActionRequest?) {
-        hostRequest?.let { sendHostActionResponse(it, "error") }
-    }
-
-    private fun markAccepted(operationId: String) {
-        refreshFinalCreditLabel()
-        notifyWebEntitlements()
-        recordLocalEvent("output.accepted", operationId)
-    }
-
-    private fun finishOffline(operationId: String) {
-        localTestEntitlements.finishOperation(operationId, success = false)
-    }
-
-    private fun requestVideoSaveForHost(hostRequest: HostActionRequest?) {
-        if (pendingSaveOperationId != null) {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            return
-        }
-        val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        if (source == null) {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-            return
-        }
-        val sourceVideoId = outputVideoId(source)
-        if (hostRequest != null && hostRequest.videoId != sourceVideoId) {
-            sendHostActionResponse(hostRequest, "error")
-            return
-        }
-        val operationId = UUID.randomUUID().toString()
-        lastOutputOperationId = operationId
-        if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
-        if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
-        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        markAccepted(operationId)
-        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
-        if (hostRequest != null) sendHostActionPending(hostRequest)
-        pendingSaveOperationId = operationId
-        recordLocalEvent("video.save_requested", operationId)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            runCatching { ioExec.execute { saveVideoToMediaStore(source, operationId) } }
-                .onFailure {
-                    pendingSaveOperationId = null
-                    failOutputOperation(operationId)
-                    hostRequest?.let { sendHostActionResponse(it, "error") }
-                    notifyWebOutputResult("failed")
-                }
-        } else {
-            pendingLegacySaveOperationId = operationId
-            runCatching { createDocumentLauncher.launch("Vitrine_Video_${System.currentTimeMillis()}.mp4") }
-                .onFailure {
-                    pendingLegacySaveOperationId = null
-                    pendingSaveOperationId = null
-                    failOutputOperation(operationId)
-                    hostRequest?.let { sendHostActionResponse(it, "error") }
-                    notifyWebOutputResult("failed")
-                }
-        }
-    }
-
-    private fun saveVideoToMediaStore(source: File, operationId: String) {
-        var uri: Uri? = null
-        try {
-            val displayName = "Vitrine_${System.currentTimeMillis()}.mp4"
-            val values = ContentValues().apply {
-                put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
-                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/VitrineVideo")
-                put(MediaStore.Video.Media.IS_PENDING, 1)
-            }
-            val insertedUri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
-                ?: error("MediaStore insert returned null")
-            uri = insertedUri
-            val copied = contentResolver.openOutputStream(insertedUri, "w")?.use { out ->
-                source.inputStream().use { input -> input.copyTo(out, 32 * 1024) }
-            } ?: error("Cannot open MediaStore output")
-            check(copied == source.length()) { "MediaStore copy length mismatch" }
-            val publish = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
-            check(contentResolver.update(insertedUri, publish, null, null) > 0) { "MediaStore publish failed" }
-            val visible = contentResolver.query(insertedUri, arrayOf(MediaStore.Video.Media.SIZE), null, null, null)?.use { cursor ->
-                cursor.moveToFirst() && cursor.getLong(0) == source.length()
-            } ?: false
-            check(visible) { "Saved video could not be verified" }
-            check(localTestEntitlements.finishOperation(operationId, success = true))
-            recordLocalEvent("video.saved", operationId)
-            pendingSaveOperationId = null
-            runOnUiThread {
-                hostSaveRequest?.let { sendHostActionResponse(it, "success") }
-                refreshFinalCreditLabel()
-                notifyWebOutputResult("saved")
-            }
-        } catch (t: Throwable) {
-            uri?.let { runCatching { contentResolver.delete(it, null, null) } }
-            failOutputOperation(operationId)
-            pendingSaveOperationId = null
-            android.util.Log.e("VitrineExport", "Explicit gallery save failed", t)
-            runOnUiThread {
-                hostSaveRequest?.let { sendHostActionResponse(it, "error") }
-                notifyWebOutputResult("failed")
-            }
-        }
-    }
-
-    private fun finishLegacySave(uri: Uri?) {
-        val operationId = pendingLegacySaveOperationId ?: return
-        pendingLegacySaveOperationId = null
-        val source = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        if (uri == null || source == null) {
-            pendingSaveOperationId = null
-            failOutputOperation(operationId)
-            hostSaveRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-            return
-        }
-        try {
-            ioExec.execute {
-                try {
-                    val copied = contentResolver.openOutputStream(uri, "w")?.use { out ->
-                        source.inputStream().use { input -> input.copyTo(out, 32 * 1024) }
-                    } ?: error("Cannot open selected destination")
-                    check(copied == source.length()) { "Selected destination copy length mismatch" }
-                    val actualBytes = contentResolver.openInputStream(uri)?.use(::countStreamBytes)
-                        ?: error("Saved document could not be read back")
-                    check(actualBytes == source.length()) { "Selected destination read-back mismatch" }
-                    check(localTestEntitlements.finishOperation(operationId, success = true))
-                    recordLocalEvent("video.saved", operationId)
-                    pendingSaveOperationId = null
-                    runOnUiThread {
-                        hostSaveRequest?.let { sendHostActionResponse(it, "success") }
-                        refreshFinalCreditLabel()
-                        notifyWebOutputResult("saved")
+        mediaPlayer.playFile(
+            file = mp4File,
+            textureView = finTextureView,
+            loop = true,
+            autoPlay = true,
+            listener = object : VitrineMediaPlayer.Listener {
+                override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
+                    val p = (positionMs / 1000L).toInt()
+                    val d = (durationMs / 1000L).toInt().coerceAtLeast(30)
+                    finTimeText.text = "00:${p.toString().padStart(2, '0')} / 00:${d.toString().padStart(2, '0')}"
+                    if (durationMs > 0L) {
+                        finSeekBar.progress = ((positionMs * 1000L) / durationMs).toInt().coerceIn(0, 1000)
                     }
-                } catch (t: Throwable) {
-                    failOutputOperation(operationId)
-                    pendingSaveOperationId = null
-                    android.util.Log.e("VitrineExport", "Explicit document save failed", t)
-                    runOnUiThread {
-                        hostSaveRequest?.let { sendHostActionResponse(it, "error") }
-                        notifyWebOutputResult("failed")
-                    }
+                    finPlayPauseBtn.text = if (isPlaying) "⏸" else "▶"
+                }
+
+                override fun onPlaybackError(message: String) {
+                    // Technical playback text stays in the logcat/diagnostics;
+                    // the merchant only gets an actionable, plain message.
+                    android.util.Log.w("VitrineFinalPlayer", "playback error: $message")
+                    finStatsText.append(
+                        if (fr()) "\nImpossible de relire la vidéo ici. Tu peux quand même la partager."
+                        else "\nPlayback isn't available here. You can still share the video."
+                    )
                 }
             }
-        } catch (t: Throwable) {
-            failOutputOperation(operationId)
-            pendingSaveOperationId = null
-            android.util.Log.e("VitrineExport", "Could not schedule explicit document save", t)
-            hostSaveRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-        }
-    }
-
-    private fun requestVideoShare() = requestVideoShareForHost(null)
-
-    private fun requestVideoShareForHost(hostRequest: HostActionRequest?) {
-        if (pendingShareOperationId != null) {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            return
-        }
-        val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L }
-        if (file == null) {
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            notifyWebOutputResult("failed")
-            return
-        }
-        val sourceVideoId = outputVideoId(file)
-        if (hostRequest != null && hostRequest.videoId != sourceVideoId) {
-            sendHostActionResponse(hostRequest, "error")
-            return
-        }
-        val operationId = UUID.randomUUID().toString()
-        lastOutputOperationId = operationId
-        if (hostRequest != null) hostOperationIds[hostRequest.requestId] = operationId
-        val reservation = localTestEntitlements.acceptOutput(operationId, sourceVideoId)
-        if (reservation.status == "no_credit") { rejectHostOutput(hostRequest); notifyWebOutputResult("no_credit"); return }
-        if (reservation.status != "accepted") { rejectHostOutput(hostRequest); notifyWebOutputResult("failed"); return }
-        markAccepted(operationId)
-        if (!hasValidatedNetwork()) { finishOffline(operationId); rejectHostOutput(hostRequest); notifyWebOutputResult("offline"); return }
-        if (hostRequest != null) sendHostActionPending(hostRequest)
-        try {
-            val uri = privateContentUri(file) ?: error("Could not create a private share URI")
-            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "video/mp4"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                clipData = ClipData.newRawUri("video/mp4", uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val callbackIntent = Intent(ACTION_SHARE_CHOSEN).setPackage(packageName)
-                .putExtra(EXTRA_SHARE_OPERATION_ID, operationId)
-            val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-            val callback = PendingIntent.getBroadcast(
-                this,
-                operationId.hashCode(),
-                callbackIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag
-            )
-            pendingShareOperationId = operationId
-            recordLocalEvent("video.share_requested", operationId)
-            startActivity(Intent.createChooser(
-                sendIntent,
-                if (fr()) "Partager ta publicité" else "Share your ad",
-                callback.intentSender
-            ))
-            notifyWebOutputResult("share_opening")
-        } catch (t: Throwable) {
-            pendingShareOperationId = null
-            failOutputOperation(operationId)
-            hostRequest?.let { sendHostActionResponse(it, "error") }
-            android.util.Log.e("VitrineShare", "Could not open Android share chooser", t)
-            notifyWebOutputResult("failed")
-        }
-    }
-
-    private fun registerShareChooserReceiver() {
-        if (shareChooserReceiverRegistered) return
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                val data = intent ?: return
-                val operationId = data.getStringExtra(EXTRA_SHARE_OPERATION_ID) ?: return
-                if (operationId != pendingShareOperationId) return
-                @Suppress("DEPRECATION")
-                val chosen = if (Build.VERSION.SDK_INT >= 33) {
-                    data.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT, ComponentName::class.java)
-                } else {
-                    data.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT) as? ComponentName
-                }
-                pendingShareOperationId = null
-                val hostRequest = hostShareRequest
-                if (chosen == null) {
-                    failOutputOperation(operationId)
-                    hostRequest?.let { sendHostActionResponse(it, "error") }
-                    notifyWebOutputResult("share_unknown")
-                    return
-                }
-                localTestEntitlements.finishOperation(operationId, success = true)
-                hostRequest?.let { sendHostActionResponse(it, "success") }
-                refreshFinalCreditLabel()
-                recordLocalEvent("video.share_target_selected", operationId)
-                // Android reports which target the user selected, not whether that app
-                // ultimately delivered the video. Treat this only as a hand-off signal.
-                val label = runCatching {
-                    packageManager.getApplicationLabel(packageManager.getApplicationInfo(chosen.packageName, 0)).toString()
-                }.getOrDefault(if (fr()) "l’application choisie" else "the selected app")
-                notifyWebOutputResult("share_selected", JSONObject().put("appLabel", label))
-            }
-        }
-        shareChooserReceiver = receiver
-        val filter = IntentFilter(ACTION_SHARE_CHOSEN)
-        androidx.core.content.ContextCompat.registerReceiver(
-            this,
-            receiver,
-            filter,
-            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        shareChooserReceiverRegistered = true
     }
 
-    private fun openFinalPreviewFromWeb() {
-        val file = lastRenderedMp4?.takeIf { it.isFile && it.length() > 0L } ?: return
-        runCatching {
-            val uri = privateContentUri(file) ?: error("Could not create a private preview URI")
-            val videoId = outputVideoId(file)
-            val creationId = outputCreationId(file)
-            val payload = JSONObject().apply {
-                put("creationId", creationId)
-                put("videoId", videoId)
-                put("videoUri", uri.toString())
-                put("videoUrl", uri.toString())
-            }
-            showOverlay(OverlayState.NONE)
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.showFinalResult(${JSONObject.quote(payload.toString())});",
-                null
-            )
-        }.onFailure {
-            android.util.Log.e("VitrineResult", "Could not reopen the official Lot 17 result page", it)
+    private fun shareFinalMp4() {
+        val file = lastRenderedMp4 ?: return
+        if (!file.exists()) return
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
+        startActivity(Intent.createChooser(shareIntent, if (fr()) "Partager ta publicité" else "Share your ad"))
     }
 
     private fun startFreshSession() {
@@ -2667,13 +1535,6 @@ class MainActivity : AppCompatActivity() {
         if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
             sessionManager.startNewBlankSession()
         }
-        // An explicit Start over is a user decision to leave the previous result;
-        // keep its private bytes but do not restore that result on the next launch.
-        latestPrivateVideoStore.clearLatestPointer()
-        lastRenderedMp4 = null
-        lastRenderedCreationId = null
-        lastOutputOperationId = null
-        hostOperationIds.clear()
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
@@ -2692,6 +1553,7 @@ class MainActivity : AppCompatActivity() {
                             returnToSceneGuide(3)
                         }
                     }
+                    OverlayState.FINAL_PLAYER -> startFreshSession()
                     OverlayState.NONE -> {
                         webView.evaluateJavascript(
                             "window.VitrineNativeCallback ? window.VitrineNativeCallback.handleAndroidBack() : 'EXIT_APP';"
@@ -2728,16 +1590,6 @@ class MainActivity : AppCompatActivity() {
             webView.onResume()
         }
         guideAudioPlayer.onHostResume()
-        pendingShareOperationId?.let { operationId ->
-            mainHandler.postDelayed({
-                if (pendingShareOperationId == operationId) {
-                    pendingShareOperationId = null
-                    failOutputOperation(operationId)
-                    hostShareRequest?.let { sendHostActionResponse(it, "error") }
-                    notifyWebOutputResult("share_unknown")
-                }
-            }, 2_500L)
-        }
         if (overlayState == OverlayState.CAMERA && cameraRecorder.hasPermissions() && !isRecordingNow) {
             camPermissionPanel.visibility = View.GONE
             bindCameraPreview()
@@ -2752,19 +1604,12 @@ class MainActivity : AppCompatActivity() {
         guideAudioPlayer.onHostPause()
         mediaPlayer.pause()
         if (::webView.isInitialized) {
-            // Pause V10 WebView voice players on lifecycle interruption; never auto-resume
-            // them on returning. The next explicit Play resumes/starts from the saved position.
-            webView.evaluateJavascript("window.__vitrinePauseSpokenAudio && window.__vitrinePauseSpokenAudio();", null)
             webView.onPause()
         }
     }
 
     override fun onDestroy() {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
-        if (shareChooserReceiverRegistered) {
-            shareChooserReceiver?.let { runCatching { unregisterReceiver(it) } }
-            shareChooserReceiverRegistered = false
-        }
         super.onDestroy()
         cameraRecorder.unbind()
         guideAudioPlayer.release()
@@ -2775,27 +1620,10 @@ class MainActivity : AppCompatActivity() {
 
     inner class VitrineJsBridge {
         @JavascriptInterface
-        fun handleHostRequest(requestJson: String) {
-            mainHandler.post { processHostRequest(requestJson) }
-        }
-
-        @JavascriptInterface
         fun onWebReady() {
             mainHandler.post {
-                if (webRestoreStarted) {
-                    // A saved V17 checkpoint may have navigated to a second original
-                    // document before the first evaluateJavascript callback returned.
-                    // The new document is already restored by its sessionStorage marker.
-                    webView.visibility = View.VISIBLE
-                    return@post
-                }
-                webRestoreStarted = true
                 pushSystemInsetsToWeb()
                 pushSavedResponsesToWeb()
-                // Always restore once. Persistence remains disabled until the async JS
-                // callback confirms the applied state and native has durably recorded it.
-                restoreSessionUiInWeb()
-                notifyWebEntitlements()
                 guideAudioPlayer.onHostResume()
             }
         }
@@ -2804,24 +1632,10 @@ class MainActivity : AppCompatActivity() {
         fun onScreenChanged(screenId: String) {
             mainHandler.post {
                 currentWebScreenId = screenId
-                if (webScreenPersistenceEnabled) {
-                    v10UiCheckpointStore.record(sessionManager.creationId, screenId)
-                    sessionScreenCheckpointId(screenId)?.let(sessionManager::recordUiScreen)
-                }
                 if (screenId != "s-capture") {
                     guideAudioPlayer.stopAndReset()
                 }
                 updateSystemBarsAppearance()
-            }
-        }
-
-        @JavascriptInterface
-        fun saveUiCheckpoint(stateJson: String) {
-            mainHandler.post {
-                if (webScreenPersistenceEnabled) {
-                    runCatching { v10UiCheckpointStore.recordState(sessionManager.creationId, stateJson) }
-                        .onFailure { android.util.Log.w("VitrineUiCheckpoint", "Could not save V10 UI context", it) }
-                }
             }
         }
 
@@ -2866,69 +1680,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getValidatedNetwork(): Boolean = this@MainActivity.hasValidatedNetwork()
-
-        @JavascriptInterface
-        fun getTestEntitlementJson(): String = this@MainActivity.entitlementJson().toString()
-
-        @JavascriptInterface
-        fun isCandidateTestBuild(): Boolean = this@MainActivity.isCandidateTestBuild()
-
-        @JavascriptInterface
-        fun resetTestGiftCredits(): String {
-            if (!this@MainActivity.isCandidateTestBuild()) return this@MainActivity.entitlementJson().toString()
-            localTestEntitlements.resetGiftCredits()
-            recordLocalEvent("test.gift_credits_reset")
-            notifyWebEntitlements()
-            return this@MainActivity.entitlementJson().toString()
-        }
-
-        @JavascriptInterface
-        fun activateTestPass(pass: String) {
-            mainHandler.post {
-                if (!this@MainActivity.isCandidateTestBuild() || pass !in setOf("express", "pro")) return@post
-                localTestEntitlements.activatePass(pass)
-                recordLocalEvent("test.pass_activated")
-                notifyWebEntitlements()
-            }
-        }
-
-        @JavascriptInterface
-        fun recordUiScene(sceneIndex: Int) {
-            mainHandler.post { sessionManager.recordUiScene(sceneIndex) }
-        }
-
-        @JavascriptInterface
-        fun openFinalPreview() {
-            mainHandler.post { openFinalPreviewFromWeb() }
-        }
-
-        @JavascriptInterface
-        fun requestVideoSave() {
-            mainHandler.post { this@MainActivity.requestVideoSave() }
-        }
-
-        @JavascriptInterface
-        fun requestVideoShare() {
-            mainHandler.post { this@MainActivity.requestVideoShare() }
-        }
-
-        @JavascriptInterface
-        fun navigationBack() {
-            mainHandler.post {
-                webView.evaluateJavascript(
-                    "window.VitrineNativeCallback && window.VitrineNativeCallback.handleAndroidBack();",
-                    null
-                )
-            }
-        }
-
-        @JavascriptInterface
-        fun startNewSessionFromUi() {
-            mainHandler.post { startFreshSession() }
-        }
-
-        @JavascriptInterface
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
@@ -2936,22 +1687,6 @@ class MainActivity : AppCompatActivity() {
                 loadedPackage = null
                 preloadTemplatePackage(templateId)
             }
-        }
-
-        /** Resource evidence emitted by the separate Lot 17 Android binding. */
-        @JavascriptInterface
-        fun onV17ResourcesLoaded(manifestJson: String) {
-            android.util.Log.i("VitrineV17", manifestJson)
-        }
-
-        @JavascriptInterface
-        fun onV17OutOfScopeSelection(selection: String) {
-            android.util.Log.i("VitrineV17", "out_of_scope_selection=$selection")
-        }
-
-        @JavascriptInterface
-        fun onV17ReviewStop(screen: String, selectedFormat: String) {
-            android.util.Log.i("VitrineV17", "founder_review_stop screen=$screen format=$selectedFormat")
         }
 
         @JavascriptInterface
@@ -2966,12 +1701,6 @@ class MainActivity : AppCompatActivity() {
                 return JSONObject(sessionManager.responses as Map<*, *>).toString()
             }
         }
-
-        /** Form structure only: group/order/late metadata, never merchant answers or donor fields. */
-        @JavascriptInterface
-        fun getTemplateFormJson(): String =
-            loadedPackage?.formSpec?.toDisplayJson()?.toString()
-                ?: JSONObject().put("status", "NOT_READY").toString()
 
         @JavascriptInterface
         fun hasValidatedScene(sceneIndex: Int): Boolean {
@@ -2989,16 +1718,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openSceneCamera(sceneIndex: Int) {
-            mainHandler.post {
-                runCatching { this@MainActivity.openSceneCamera(sceneIndex) }
-                    .onFailure { error ->
-                        android.util.Log.e("VitrineCamera", "Could not open native scene camera", error)
-                        webView.evaluateJavascript(
-                            "window.VitrineNativeCallback && window.VitrineNativeCallback.showCaptureUnavailable();",
-                            null
-                        )
-                    }
-            }
+            mainHandler.post { this@MainActivity.openSceneCamera(sceneIndex) }
         }
 
         @JavascriptInterface

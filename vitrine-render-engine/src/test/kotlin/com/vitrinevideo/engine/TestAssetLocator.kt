@@ -14,14 +14,19 @@ internal object TestAssetLocator {
         error("Project file $relativePath not found from ${System.getProperty("user.dir")}")
     }
 
+    /** Operational packages always come from the actual APK source assets. */
     fun packageZip(name: String): File {
-        // The normalized founder-supplied Beauty T1 archive is a protected test fixture,
-        // not an Android runtime asset. Keep legacy contract tests pointed at those exact bytes.
-        val relativePath = if (name == "BEAUTE-T1-1.0.1.zip") {
-            "test-fixtures/beauty-t1-source/$name"
-        } else {
-            "vitrine-video-app/src/main/assets/packages/$name"
+        check(!name.startsWith("BEAUTE")) {
+            "Beauty has no operational APK package; use historicalPackageZip for its archived contract"
         }
-        return projectFile(relativePath).also { check(it.isFile) }
+        return projectFile("vitrine-video-app/src/main/assets/packages/$name")
+            .also { check(it.isFile) }
+    }
+
+    /** Explicit host-only input for the frozen Beauty engine contract. */
+    fun historicalPackageZip(name: String): File {
+        check(name.startsWith("BEAUTE")) { "not a historical Beauty package: $name" }
+        return projectFile("test-fixtures/historical-app-assets/packages/$name")
+            .also { check(it.isFile) }
     }
 }

@@ -1,6 +1,6 @@
 # Protected core baseline anchored at HEAD 223e5e4f54634de645cae9828e5ab7c4498be0be
 # SHA-256  path
-cdda7d415beffb854276a95bfd5df58b4a7ee7a0258b1a104b0b493975bd84e7  docs/BEAUTE_T2_PROTECTED_PACKAGE_SHA256.txt
+a9200edd44afac65ad2ef4fcc711f873012dce47fb66f52b15ff09c130c57619  docs/BEAUTE_T2_PROTECTED_PACKAGE_SHA256.txt
 01817bc2001b263651bc99cbf0b53d0a0fad77e40671b156a041c859747b6e31  docs/BEAUTE_T4_PROTECTED_SHA256_BASELINE.txt
 65446b5110b3367109db0465890d45ac7879a9de23223d3051824383ceefafb9  tools/verify_protected_package_hashes.py
 e7df3c1dfe484ed0a01cdc5299a4411b322ae976bf410526d97215d0d0502f5e  vitrine-render-engine/build.gradle.kts
@@ -289,16 +289,16 @@ ba27c8893b9f3bfae5042fc0ada5e6b4cc679c9beefcb0fdc4eeac864e15e06b  vitrine-video-
 a08b3383935a24f4152ebd245f110988cf66b874b6e7159f1f4592180c9cf14c  vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/library.json
 def2158270823ac7d26891a2818c9c90e58c09c674e6b538df80c027a6f9e7fe  vitrine-video-app/src/main/assets/music/global-catalog.json
 79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427  vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip
-05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
-620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030  vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip
-e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24  vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip
-2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
-8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip
+f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1  vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip
+3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b  vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip
+1b603b7db7db512b663e04ca36cb829a6c4d83dbdcbe40cafbc3078c8933e3c0  vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip
+cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0  vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip
+fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0  vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip
 7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98  vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip
-ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
-15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
-b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
-6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a  vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip
+7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96  vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
+76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2  vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip
+ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50  vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip
+c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e  vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip
 83e9b0b4ccd193be780a0e3e3b00d3af1d782f4fcc60f5a2a21d2f46a0cd69a7  vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/audio/GuideAudioPlayer.kt
 59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27  vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt
 74482cd3f7c9381041157201435b8ccb9a781877bd174d77e6f245f11b3d2759  vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/RecordingCountdown.kt

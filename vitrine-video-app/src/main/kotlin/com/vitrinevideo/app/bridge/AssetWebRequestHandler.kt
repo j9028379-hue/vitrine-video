@@ -64,17 +64,14 @@ internal class AssetResponseBuilder(
         val encoding = textEncodingForMime(mime)
         val isHead = method.equals("HEAD", ignoreCase = true)
         val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
-        val isVideo = assetPath.endsWith(".mp4", ignoreCase = true) ||
-            assetPath.endsWith(".webm", ignoreCase = true)
-        val supportsByteRanges = isAudio || isVideo
 
-        if (!rangeHeader.isNullOrBlank() && supportsByteRanges) {
+        if (!rangeHeader.isNullOrBlank() && isAudio) {
             return buildRangePayload(assetPath, mime, encoding, rangeHeader, isHead)
         }
 
-        val knownLength = if (supportsByteRanges) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
+        val knownLength = if (isAudio) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
         val headers = LinkedHashMap<String, String>()
-        if (supportsByteRanges) {
+        if (isAudio) {
             headers["Accept-Ranges"] = "bytes"
             headers["Cache-Control"] = "no-transform"
         }
@@ -245,11 +242,6 @@ internal class AssetResponseBuilder(
                 lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
                 lower.endsWith(".svg") -> "image/svg+xml"
                 lower.endsWith(".mp3") -> "audio/mpeg"
-                lower.endsWith(".mp4") -> "video/mp4"
-                lower.endsWith(".webm") -> "video/webm"
-                lower.endsWith(".woff2") -> "font/woff2"
-                lower.endsWith(".woff") -> "font/woff"
-                lower.endsWith(".ttf") -> "font/ttf"
                 lower.endsWith(".json") -> "application/json"
                 else -> "application/octet-stream"
             }
@@ -293,45 +285,8 @@ private class BoundedInputStream(
     }
 }
 
-/** Narrow diagnostics for the one guide clip that has failed in WebView playback. */
-private class GuideAudioDiagnosticInputStream(
-    private val source: InputStream,
-    private val assetPath: String,
-    private val rangeHeader: String?,
-    private val expectedBytes: Long?
-) : FilterInputStream(source) {
-    private var deliveredBytes = 0L
-    private var closed = false
-
-    override fun read(): Int {
-        return try {
-            source.read().also { if (it >= 0) deliveredBytes++ }
-        } catch (failure: Throwable) {
-            android.util.Log.e("VitrineAssetWeb", "Guide stream read failed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes", failure)
-            throw failure
-        }
-    }
-
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        return try {
-            source.read(buffer, offset, length).also { if (it > 0) deliveredBytes += it }
-        } catch (failure: Throwable) {
-            android.util.Log.e("VitrineAssetWeb", "Guide stream read failed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes", failure)
-            throw failure
-        }
-    }
-
-    override fun close() {
-        if (!closed) {
-            closed = true
-            android.util.Log.i("VitrineAssetWeb", "Guide stream closed asset=$assetPath range=${rangeHeader.orEmpty()} delivered=$deliveredBytes expected=$expectedBytes")
-        }
-        super.close()
-    }
-}
-
 /**
- * Serves bundled mockup HTML/CSS/JS/WebP/MP3/MP4 assets securely over https://appassets.vitrinevideo.local/
+ * Serves bundled mockup HTML/CSS/JS/WebP/MP3 assets securely over https://appassets.vitrinevideo.local/
  * with exact Content-Length on 200 OK, binary encoding=null for media, and RFC-compliant HTTP 206 Range support.
  */
 class AssetWebViewClient(
@@ -343,24 +298,15 @@ class AssetWebViewClient(
         AssetResponseBuilder(AndroidAssetDataSource(context.assets))
     }
 
-    private fun isOfficialLot17Uri(uri: Uri): Boolean =
-        uri.scheme == "https" && uri.host == HOST && isOfficialLot17Path(uri.path.orEmpty())
-
-    private fun isOfficialLot17Path(path: String): Boolean =
-        path == "/mockup/v17" || path.startsWith("/mockup/v17/")
-
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
-        const val ENTRY_URL = "https://$HOST/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
-        const val BRIDGE_URL = "https://$HOST/mockup/v17/android-v17-bridge.js?v=2"
+        const val ENTRY_URL = "https://$HOST/mockup/vitrine-video-maquette.html"
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         val uri = request?.url ?: return true
-        // Only the official Lot 17 tree is a valid in-app document. In particular,
-        // Historical mockup routes must never become reachable through an old
-        // link, Back navigation, or a malformed restored checkpoint.
-        return !isOfficialLot17Uri(uri)
+        // Block external navigation inside the app WebView
+        return uri.host != HOST
     }
 
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -368,23 +314,8 @@ class AssetWebViewClient(
         if (uri.scheme != "https" || uri.host != HOST) return null
 
         val rawPath = uri.path?.trimStart('/') ?: return null
-        if (!isOfficialLot17Path(uri.path.orEmpty()) || rawPath.contains("..")) {
-            return WebResourceResponse(
-                "text/plain",
-                "UTF-8",
-                404,
-                "Not Found",
-                emptyMap(),
-                ByteArrayInputStream("Lot 17 asset not found".toByteArray())
-            )
-        }
-        val assetPath = if (rawPath.isEmpty() || rawPath == "mockup/v17") {
-            "mockup/v17/index.html"
-        } else if (rawPath.endsWith('/')) {
-            "$rawPath/index.html"
-        } else {
-            rawPath
-        }
+        if (rawPath.contains("..")) return null
+        val assetPath = rawPath.ifEmpty { "mockup/vitrine-video-maquette.html" }
 
         val rangeHeader = request.requestHeaders?.entries
             ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }
@@ -392,37 +323,16 @@ class AssetWebViewClient(
         val method = request.method ?: "GET"
 
         return try {
-            val isSceneOneGuide = assetPath.endsWith("/audio/scene1-guide.mp3") ||
-                assetPath.endsWith("/audio/en/scene1-guide.mp3")
-            // A valid later 206 range for this guide was rejected by Android WebView's media
-            // pipeline before it read the body. Serve this small clip as a complete 200 response.
-            val payload = responseBuilder.build(assetPath, method, if (isSceneOneGuide) null else rangeHeader)
-            if (isSceneOneGuide) {
-                val contentLength = payload.headers["Content-Length"]
-                val contentRange = payload.headers["Content-Range"]
-                android.util.Log.i(
-                    "VitrineAssetWeb",
-                    "Guide response method=$method range=${rangeHeader.orEmpty()} status=${payload.statusCode} contentLength=$contentLength contentRange=$contentRange asset=$assetPath"
-                )
-            }
-            val responseBody = if (isSceneOneGuide) {
-                GuideAudioDiagnosticInputStream(
-                    payload.body,
-                    assetPath,
-                    rangeHeader,
-                    payload.headers["Content-Length"]?.toLongOrNull()
-                )
-            } else payload.body
+            val payload = responseBuilder.build(assetPath, method, rangeHeader)
             WebResourceResponse(
                 payload.mimeType,
                 payload.encoding,
                 payload.statusCode,
                 payload.reasonPhrase,
                 payload.headers,
-                responseBody
+                payload.body
             )
-        } catch (failure: Throwable) {
-            android.util.Log.e("VitrineAssetWeb", "Failed to serve $method $assetPath range=${rangeHeader.orEmpty()}", failure)
+        } catch (_: Throwable) {
             WebResourceResponse(
                 "text/plain",
                 "UTF-8",
@@ -432,28 +342,6 @@ class AssetWebViewClient(
                 ByteArrayInputStream("Asset not found: $assetPath".toByteArray())
             )
         }
-    }
-
-    override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
-        val uri = request?.url
-        if (uri?.host == HOST && uri.path?.endsWith(".mp3", ignoreCase = true) == true) {
-            android.util.Log.e(
-                "VitrineAssetWeb",
-                "MP3 request failed code=${error?.errorCode} description=${error?.description} url=$uri"
-            )
-        }
-        super.onReceivedError(view, request, error)
-    }
-
-    override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, response: WebResourceResponse?) {
-        val uri = request?.url
-        if (uri?.host == HOST && uri.path?.endsWith(".mp3", ignoreCase = true) == true) {
-            android.util.Log.e(
-                "VitrineAssetWeb",
-                "MP3 HTTP error status=${response?.statusCode} reason=${response?.reasonPhrase} url=$uri"
-            )
-        }
-        super.onReceivedHttpError(view, request, response)
     }
 
     override fun onPageFinished(view: WebView?, url: String?) {

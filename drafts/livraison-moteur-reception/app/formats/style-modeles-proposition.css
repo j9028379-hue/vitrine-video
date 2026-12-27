@@ -1,0 +1,137 @@
+/* Proposition provisoire (2026-12-24) : séparation nette des modèles Commerce général et Restauration, à valider. Même traitement que l'écran secteurs validé :
+   chaque modèle est sa propre zone — bordure nette, numéro, filet de séparation
+   entre les zones, photo entière, bouton orange pleine largeur.
+   Les !important de ce bloc contrent uniquement le bloc « cartes » du CSS
+   global, et seulement sur les écrans de modèles (data-sector). */
+/* Fond blanc uniforme : l'image d'en-tête a un fond blanc incrusté. */
+.vv-formats[data-sector] {background:#FFFFFF}
+.vv-formats[data-sector] .vv-content {padding:0 20px 20px}
+.vv-formats[data-sector] .vv-cards {flex:none;align-content:start;gap:30px!important;counter-reset:modele}
+html .vv-formats[data-sector] .vv-card {display:block!important;grid-template-columns:none!important;position:relative;counter-increment:modele;border:2px solid #042459!important;border-radius:18px;background:#FFFFFF;min-height:0!important;padding:0!important;overflow:visible!important;box-shadow:0 10px 22px rgba(4,36,89,.16)}
+.vv-formats[data-sector] .vv-card::before {content:counter(modele,decimal-leading-zero);position:absolute;top:12px;left:12px;z-index:2;background:#F95C0F;color:#FFFFFF;font-size:13px;font-weight:700;line-height:1;padding:7px 11px;border-radius:999px;box-shadow:0 4px 10px rgba(4,36,89,.35)}
+.vv-formats[data-sector] .vv-card:not(:last-child)::after {content:"";position:absolute;left:6%;right:6%;bottom:-17px;height:3px;border-radius:2px;background:linear-gradient(90deg,#042459 0 40%,#F95C0F 47% 53%,#042459 60% 100%)}
+html .vv-formats[data-sector] .vv-card > img {display:block;width:100%!important;height:148px!important;max-height:none!important;min-height:0!important;object-fit:contain!important;border-radius:16px 16px 0 0;background:#FFF3EB}
+html .vv-formats[data-sector] .vv-card-info {align-items:stretch!important;padding:14px 16px 16px!important;gap:8px}
+html .vv-formats[data-sector] .vv-card-title {font-size:19px!important}
+html .vv-formats[data-sector] .vv-choose {width:100%!important;background:#F95C0F!important;color:#FFFFFF!important;border:0!important;border-radius:12px!important;min-height:48px!important;padding:10px 16px;font-size:15px!important;font-weight:700!important;line-height:1.2;box-shadow:0 6px 14px rgba(249,92,15,.30);cursor:pointer}
+@media (max-height:700px) and (orientation:portrait) {
+ .vv-formats[data-sector] .vv-cards {gap:22px!important}
+ html .vv-formats[data-sector] .vv-card > img {height:110px!important}
+ .vv-formats[data-sector] .vv-card:not(:last-child)::after {bottom:-13px}
+}
+@media (max-height:800px) and (min-aspect-ratio:4/3) {
+ .vv-formats[data-sector] .vv-cards {gap:16px!important}
+ html .vv-formats[data-sector] .vv-card > img {height:104px!important}
+ .vv-formats[data-sector] .vv-card:not(:last-child)::after {display:none}
+}
+/* Commerce et Restauration : nouvelles photos 16:9 pleine largeur (comme les secteurs), jamais coupées au centre. */
+html .vv-formats[data-sector] .vv-card > img {height:182px!important;object-fit:cover!important;background:#FFFFFF}
+@media (max-height:700px) and (orientation:portrait) {
+ html .vv-formats[data-sector] .vv-card > img {height:150px!important}
+}
+@media (max-height:800px) and (min-aspect-ratio:4/3) {
+ html .vv-formats[data-sector] .vv-card > img {height:118px!important}
+}
+
+/* Même grosse police que le reste de l'app sur les modèles Commerce & Restauration */
+html .vv-content h1{font-size:32px!important;color:#16399B;font-weight:800;line-height:1.16}
+.vv-content h1::after{content:"";display:block;width:172px;max-width:60%;height:7px;border-radius:99px;background:linear-gradient(90deg,#F95C0F,#FF8A3D);margin:14px auto 2px}
+.vv-subtitle{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+.vv-status{font-size:16px!important}
+html .vv-formats[data-sector] .vv-card-title{font-size:24px!important;color:#16399B}
+html .vv-formats[data-sector] .vv-card-desc{font-size:18px!important;line-height:1.4}
+html .vv-formats[data-sector] .vv-choose{font-size:19px!important}
+
+/* En-têtes formats harmonisés (25/12, §24) : mêmes couleurs et grosseur que
+   les secteurs — pastille claire avec icône boutique, mot-clé du titre en
+   bande orange pleine, sous-titre en grosse police colorée. La règle
+   globale aplatissait .vv-sector et le span du titre en texte orange nu. */
+html .vv-content .vv-sector{display:inline-flex;align-items:center;gap:8px;background:#FFF1E3!important;color:#E85D04!important;border:2px solid #FFD9B8!important;border-radius:999px!important;padding:7px 16px!important;margin:2px 5px 4px;font-size:18px!important;font-weight:800;line-height:1.25}
+.vv-sector .sector-icon{width:20px;height:20px;flex:none}
+html .vv-content h1 span{background:#F95C0F!important;color:#FFFFFF!important;border-radius:10px!important;padding:1px 12px 4px!important;display:inline-block!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html .vv-content .vv-subtitle{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+@media(max-height:800px) and (min-aspect-ratio:4/3){html .vv-content .vv-sector{justify-self:start}}
+
+/* Validation visuelle des modèles : même bleu, même fond clair et même
+   contour que les secteurs. Aucune famille ou taille de police n'est modifiée. */
+.vv-formats[data-sector] .vv-card {
+ border:2px solid #042459!important;
+ background:#FFFFFF!important;
+}
+.vv-formats[data-sector] .vv-card-info {
+ background:transparent!important;
+ color:#16399B!important;
+}
+.vv-formats[data-sector] .vv-card-title,
+.vv-formats[data-sector] .vv-card-desc {
+ background:transparent!important;
+ color:#16399B!important;
+ -webkit-text-fill-color:#16399B!important;
+}
+.vv-formats[data-sector] .vv-card:focus-within,
+.vv-formats[data-sector] .vv-card.is-selected,
+.vv-formats[data-sector] .vv-card[aria-selected="true"] {
+ border-color:#F95C0F!important;
+}
+
+/* Bandeaux bleus des modèles et boutons orange, d'après les captures
+   ecran_bleu.png et ecran_modeles_bleu.png. */
+html .vv-formats[data-sector] .vv-content h1,
+html .vv-formats[data-sector] .vv-subtitle {
+ color:#0B1F4D!important;
+}
+html .vv-formats[data-sector] .vv-card-info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ border-radius:12px;
+ margin:14px 16px 0;
+ padding:14px 16px!important;
+}
+html .vv-formats[data-sector] .vv-card-title,
+html .vv-formats[data-sector] .vv-card-desc {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .vv-formats[data-sector] .vv-card > .vv-choose {
+ display:block;
+ width:calc(100% - 32px)!important;
+ margin:12px 16px 16px!important;
+ background:#FA5B0F!important;
+ color:#FFFFFF!important;
+ border:0!important;
+}
+
+/* Style des cartes de modèles demandé, sans modifier les photos, les textes,
+   les boutons, les polices ou la logique de navigation. */
+html .vv-formats[data-sector] .vv-cards > .vv-card {
+ border:1px solid #E5E7EB!important;
+ border-radius:22px!important;
+ box-shadow:0 8px 24px rgba(11,31,77,0.14)!important;
+ padding:12px!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > img {
+ border-radius:16px!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card::before {
+ top:24px;
+ left:24px;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card:not(:last-child)::after {
+ display:none;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info {
+ background:#0B1F4D!important;
+ color:#FFFFFF!important;
+ margin:12px 0 0;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info > .vv-card-title,
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-card-info > .vv-card-desc {
+ background:transparent!important;
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html .vv-formats[data-sector] .vv-cards > .vv-card > .vv-choose {
+ width:100%!important;
+ margin:12px 0!important;
+}

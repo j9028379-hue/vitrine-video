@@ -48,8 +48,9 @@ class VitrineDeclarativeFinalOverlay(private val plan: RenderPlan) : BitmapOverl
     }
 
     override fun release() {
-        // Do not recycle the last returned frame while Media3 may still have an upload queued.
         super.release()
+        if (!emptyBitmap.isRecycled) emptyBitmap.recycle()
+        frameBitmap?.takeIf { !it.isRecycled }?.recycle()
     }
 
     companion object {

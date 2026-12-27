@@ -155,8 +155,7 @@ object PartitionV1Parser {
                 endFrameExcluded = finExclue,
                 role = role,
                 raccordMode = raccordModeByStartFrame[debut].orEmpty(),
-                shots = sceneCuts,
-                minCaptureDurationUs = s.optDouble("capture_min_s", 0.0).takeIf { it > 0.0 }?.let { (it * 1_000_000.0).toLong() }
+                shots = sceneCuts
             )
         }
 
@@ -208,8 +207,7 @@ object PartitionV1Parser {
             requiredCapabilities = required,
             unknownCapabilities = unknown,
             frameStyleCuts = frameStyleCuts,
-            cutMode = cutMode,
-            includeCaptureAudio = json.optJSONObject("audio")?.optBoolean("include_capture_audio", true) ?: true
+            cutMode = cutMode
         )
     }
 
@@ -445,39 +443,7 @@ object PartitionV1Parser {
                 beforePriceFontPx = t.optDouble("prix_avant_px", 0.0).takeIf { it > 0 },
                 afterPriceFontPx = t.optDouble("prix_apres_px", 0.0).takeIf { it > 0 },
                 conditionTextTemplate = t.optString("condition", "").ifBlank { null },
-                conditionFontPx = t.optDouble("condition_px", 0.0).takeIf { it > 0 },
-                skipAutoWhatsappPrefix = w.optBoolean("sans_prefixe_whatsapp", false),
-                appendCurrencyWhenAbsent = w.optString("devise_absente", "").ifBlank { null },
-                groupNumericPrice = w.optBoolean("grouper_prix", false),
-                pricePrefixWhenAbsent = w.optString("prefixe_prix_absent", "").ifBlank { null },
-                joinSeparator = w.optString("separateur", "\n"),
-                editorialVariants = w.optJSONObject("editions")?.let { editions ->
-                    buildMap {
-                        val keys = editions.keys()
-                        while (keys.hasNext()) {
-                            val key = keys.next()
-                            put(key, editions.optString(key, ""))
-                        }
-                    }
-                }.orEmpty(),
-                variantStartFrames = w.optJSONObject("debut_par_edition")?.let { beats ->
-                    buildMap {
-                        val keys = beats.keys()
-                        while (keys.hasNext()) {
-                            val key = keys.next()
-                            put(key, beats.optInt(key))
-                        }
-                    }
-                }.orEmpty(),
-                variantEndFrames = w.optJSONObject("fin_par_edition")?.let { beats ->
-                    buildMap {
-                        val keys = beats.keys()
-                        while (keys.hasNext()) {
-                            val key = keys.next()
-                            put(key, beats.optInt(key))
-                        }
-                    }
-                }.orEmpty()
+                conditionFontPx = t.optDouble("condition_px", 0.0).takeIf { it > 0 }
             )
         }
 

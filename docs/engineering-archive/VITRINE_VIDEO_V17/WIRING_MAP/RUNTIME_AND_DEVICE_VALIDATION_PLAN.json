@@ -26,17 +26,17 @@
     },
     {
       "id": "RT-002",
-      "area": "Parle fort / CameraX gate",
+      "area": "CameraX direct opening",
       "cases": [
         "Tap Commencer à filmer",
         "Show Parle fort screen",
         "Explicit confirmation required before each CameraX launch",
         "Cancel/Back from Parle fort",
         "Direct openSceneCamera legacy request rejected",
-        "Retry requires a fresh one-use capability",
+        "Retry returns to the same scene with other takes intact",
         "Repeat S1,S2,S3,S4"
       ],
-      "pass": "No CameraX surface opens without a native one-use capability bound to creationId, scene and requestId, issued only after Parle fort confirmation."
+      "pass": "The start button opens CameraX directly after standard permissions; no sensor or gate."
     },
     {
       "id": "RT-003",
@@ -111,9 +111,9 @@
         "Same videoId output idempotent",
         "FREE_CREDITS_EXHAUSTED vs PAID_PASS_EXPIRED",
         "Paid renewal dedicated WAVs and FR/EN screen",
-        "Boutique remains non-activable"
+        "Any offer other than Express or Pro is refused"
       ],
-      "pass": "Free exhaustion and paid expiry use separate causes/screens/voices; Boutique cannot activate without approved quota/duration/conditions."
+      "pass": "Free exhaustion and paid expiry use separate causes/screens/voices; only Express and Pro exist."
     },
     {
       "id": "RT-009",
@@ -191,7 +191,7 @@
     "Do not use browser playback to claim Android playback.",
     "Do not claim Android Sharesheet target selection means WhatsApp delivered.",
     "Do not introduce real payments or server/network in Phase1.",
-    "Do not mark Boutique available before explicit founder policy approval."
+    "Do not add any offer other than Express and Pro."
   ],
   "execution_record": {
     "builds": 0,
@@ -203,7 +203,6 @@
     "reason": "Explicit mandate scope: documentation only."
   },
   "founder_decisions_pending": [
-    "OD-007 Android Back from Result: EXIT_APP or RETURN_TO_SECTOR",
-    "OD-014 Pass Boutique: approve quota/duration/conditions or keep out of scope"
+    "OD-007 Android Back from Result: EXIT_APP or RETURN_TO_SECTOR"
   ]
 }

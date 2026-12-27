@@ -1,0 +1,1 @@
+Archive de test contenant uniquement les huit ZIP origine, octet pour octet, sous le chemin attendu par generate_pack_contracts.py. Elle ne contient ni moteur ni gabarit Beauté et ne remplace pas LIVRAISON-MOTEUR.zip.

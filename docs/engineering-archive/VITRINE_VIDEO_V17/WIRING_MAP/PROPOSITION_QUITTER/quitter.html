@@ -1,0 +1,19 @@
+<!-- 1. L'en-tête de previsualisation/vue.html : le bouton s'ajoute après l'état. -->
+<header class="top">
+  <b id="scene-number"></b>
+  <span class="state" id="state"></span>
+  <button class="quit" id="flow-quit" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <span id="quit-label">Quitter</span>
+  </button>
+</header>
+
+<!-- 2. La confirmation : juste avant </body>. -->
+<dialog class="quit-dialog" id="quit-dialog" aria-labelledby="quit-title" aria-describedby="quit-text">
+  <h2 id="quit-title">Quitter ce modèle ?</h2>
+  <p id="quit-text">Les scènes déjà filmées seront supprimées.</p>
+  <div class="quit-actions">
+    <button class="quit-stay" id="quit-stay" type="button" autofocus>Rester</button>
+    <button class="quit-leave" id="quit-leave" type="button">Quitter</button>
+  </div>
+</dialog>

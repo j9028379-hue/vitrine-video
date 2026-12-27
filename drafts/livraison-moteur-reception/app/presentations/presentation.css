@@ -1,0 +1,87 @@
+
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#071558;background:#F2F6FC}*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.vv-presentation{width:100%;max-width:480px;min-height:100vh;min-height:100svh;margin:auto;display:flex;flex-direction:column;background:white;padding-bottom:env(safe-area-inset-bottom)}
+.vv-header{height:78px;min-height:78px;position:relative;display:flex;align-items:center;justify-content:center;background:white;overflow:hidden;padding-top:env(safe-area-inset-top)}.vv-header-accent{position:absolute;right:-40px;top:-95px;width:150px;height:150px;background:linear-gradient(140deg,#FF9200,#FF9200);border-radius:50%}.vv-brand{position:relative;width:42%;max-width:190px;max-height:90%;object-fit:contain}.vv-back{position:absolute;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;border-radius:50%;background:white;color:#071558;box-shadow:0 3px 12px #07155820;display:grid;place-items:center;cursor:pointer}.vv-back svg{width:25px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.vv-art{position:relative;isolation:isolate;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;padding:40px 25px 35px;background:radial-gradient(circle at 50% 30%,#123575,#123575 50%,#071558 100%);color:white}.vv-art-orbit{position:absolute;z-index:-1;width:290px;height:290px;border:1px solid #FFFFFF24;border-radius:50%;top:10px;left:50%;transform:translateX(-50%);box-shadow:0 0 0 38px #FFFFFF08,0 0 0 76px #FFFFFF07}.vv-category-icon{width:86px;height:86px;display:grid;place-items:center;border-radius:26px;background:linear-gradient(145deg,#FF9200,#FF9200);box-shadow:0 10px 28px #07155880;color:white}.vv-category-icon svg{width:48px;height:48px}.vv-eyebrow{display:inline-block;margin:21px 0 8px;padding:5px 13px;border:1px solid #FF920088;border-radius:50px;color:#FFD9AB;background:#FF920018;font-weight:800;font-size:13px;letter-spacing:.035em}.vv-art h2{max-width:330px;margin:0;font-size:clamp(27px,7.2vw,36px);letter-spacing:-.035em;line-height:1.12}.vv-art-copy{max-width:295px;margin:11px 0 0;color:#F2F6FC;line-height:1.4;font-size:15px}.vv-decoration{display:flex;align-items:center;gap:5px;margin-top:20px;height:20px}.vv-decoration span{display:block;width:4px;border-radius:4px;background:#FF9200;height:8px}.vv-decoration span:nth-child(2),.vv-decoration span:nth-child(4){height:15px}.vv-decoration span:nth-child(3){height:22px;background:#FF9200}.vv-spark{position:absolute;color:#A83200;font-size:22px}.vv-spark.one{top:40px;left:18%}.vv-spark.two{right:17%;top:110px;font-size:15px}
+.vv-controls{padding:22px 6% 25px;display:flex;flex-direction:column;align-items:center;gap:12px;background:white}.vv-audio-slot{width:100%;height:58px;max-width:420px}.vv-listen{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:11px;border:0;border-radius:16px;background:linear-gradient(180deg,#FF9200,#F14700);box-shadow:0 8px 18px #F147003D;color:white;font:800 19px/1.1 "Segoe UI",Arial,sans-serif;cursor:pointer}.vv-listen svg{width:30px;height:30px}.vv-audio-slot audio{width:100%;height:100%;border-radius:14px}.vv-next{width:100%;min-height:52px;max-width:420px;border:1.5px solid #BDCCE3;border-radius:15px;color:#071558;background:white;font-size:19px;font-weight:800;cursor:pointer}.vv-next span{padding-left:8px}.vv-status{margin:0;color:#071558;font-size:13px;line-height:1.35;text-align:center}.vv-wave{display:none}button:focus-visible,audio:focus-visible{outline:3px solid #2F5DA3;outline-offset:3px}@media(min-width:481px){.vv-presentation{box-shadow:0 4px 25px #07155822}}@media(max-height:800px) and (min-aspect-ratio:4/3){.vv-presentation{max-width:none;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:64px 1fr}.vv-header{grid-column:1/-1;height:64px;min-height:64px}.vv-art{grid-column:1;min-height:280px}.vv-controls{grid-column:2;justify-content:center}}
+
+/* Présentation unifiée au blanc de l'interface, sans photo ni personnage. */
+.vv-art{isolation:auto;min-height:365px;padding:42px 28px 32px;background:#FFFFFF;color:#071558}
+.vv-art-orbit,.vv-spark,.vv-decoration{display:none}.vv-category-icon{width:54px;height:54px;border-radius:16px;background:#FFF4E6;color:#A83200;box-shadow:none}.vv-category-icon svg{width:29px;height:29px}
+.vv-eyebrow{margin:16px 0 16px;padding:6px 14px;border-color:#FFD9AB;background:#FFFAF3;color:#A83200;letter-spacing:0}
+.vv-art h2{max-width:330px;font-size:clamp(27px,7vw,35px);line-height:1.15;letter-spacing:-.03em}.vv-art-copy{color:#071558;margin-top:15px}
+.vv-controls{padding:8px 6% 25px}.vv-listen{border-radius:999px;background:linear-gradient(#FF9200,#F14700)}.vv-next{border-radius:999px;color:#FFFFFF;background:#123575;border-color:#123575}.vv-next span{color:#FFFFFF}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.vv-art{min-height:260px;padding:22px}.vv-controls{padding:18px}}
+
+/* Photo métier réaliste par secteur (capture validée) + Roboto */
+.vv-art{padding:14px 14px 20px}
+.vv-photo{display:block;width:100%;height:235px;object-fit:cover;border-radius:20px;background:#E8EDF3}
+#category-icon,.vv-art-orbit,.vv-decoration,.vv-spark{display:none!important}
+.vv-eyebrow{position:absolute;top:88px;left:27px;margin:0;background:#0B2A4A;color:#fff;font-family:'Roboto',Arial,sans-serif;font-size:14px;font-weight:500;letter-spacing:.02em;padding:8px 15px;border-radius:999px;box-shadow:0 4px 14px rgba(11,42,74,.35)}
+.vv-listen{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+.vv-next{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+
+/* Design capture validée : couleurs vives, titre bleu + bande orange, pastille bas de photo, gros caractères */
+.vv-photo{height:250px;border-radius:24px}
+.vv-eyebrow{top:266px;left:27px;background:#FFFFFF;color:#173F9E;border:3px solid #F95C0F;font-size:17px;font-weight:700;padding:9px 18px;display:inline-flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(249,92,15,.28)}
+.vv-eyebrow svg{width:23px;height:23px;color:#F95C0F;flex:none}
+.vv-art h2{color:#173F9E;font-size:clamp(30px,8vw,38px);font-weight:800;max-width:350px}
+.vv-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vv-art h2::after{content:"";display:block;width:180px;height:7px;border-radius:99px;background:#F95C0F;margin:13px auto 0}
+.vv-art-copy{color:#173F9E;font-size:19px;font-weight:500;max-width:325px}
+.vv-art-orbit{display:block!important;position:absolute;top:50px;right:22px;width:62px;height:46px;background:repeating-linear-gradient(115deg,#F95C0F 0 9px,transparent 9px 22px);border:none;border-radius:8px}
+.vv-listen{font-size:21px}
+.vv-next{font-size:20px}
+.vv-presentation .vv-art h2{color:#16399B;font-size:clamp(31px,8.4vw,38px)}
+.vv-eyebrow{z-index:3}
+.vv-art-orbit{z-index:4}
+
+/* Correction 25/12 (retour terrain) : la pastille ne recouvre plus le titre (photo 250px,
+   bas à 264px, pastille centrée sur ce bord, titre décalé dessous) et l'écoute se fait
+   dans le bouton avec barres animées + progression, sans lecteur Android par défaut. */
+.vv-eyebrow{top:238px}
+.vv-art h2{margin-top:48px}
+.vv-audio-slot{height:auto}
+.vv-listen{height:58px}
+.vv-listen .vv-eq{display:none;align-items:flex-end;gap:3px;height:20px;flex:none}
+.vv-listen .vv-eq i{display:block;width:4px;height:8px;border-radius:99px;background:#fff}
+.vv-listen.is-playing .vv-eq{display:inline-flex}
+.vv-listen.is-playing .vv-eq i{animation:vv-eq-bounce .6s ease-in-out infinite alternate}
+.vv-listen.is-playing .vv-eq i:nth-child(2){animation-delay:.15s}
+.vv-listen.is-playing .vv-eq i:nth-child(3){animation-delay:.3s}
+.vv-listen.is-playing .vv-eq i:nth-child(4){animation-delay:.45s}
+@keyframes vv-eq-bounce{from{height:5px}to{height:19px}}
+.vv-playbar{display:flex;align-items:center;gap:10px;margin-top:9px}
+.vv-playbar[hidden]{display:none}
+.vv-playbar-track{flex:1;height:8px;border-radius:99px;background:#F3E2D3;overflow:hidden}
+#presentation-playbar-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FF7A26,#F95C0F);transition:width .25s linear}
+.vv-playbar-time{font:700 13px Roboto,Arial,sans-serif;color:#16399B;min-width:76px;text-align:right}
+.vv-art-orbit{display:none!important} /* le motif ne doit plus passer sur la photo */
+
+/* Icônes lecture/pause du bouton d'écoute (25/12) : pause pendant la lecture
+   (toucher pour arrêter), triangle quand on peut continuer, haut-parleur au repos. */
+.vv-listen .vv-icon-pause,.vv-listen .vv-icon-play{display:none}
+.vv-listen.is-playing .vv-icon-speak{display:none}
+.vv-listen.is-playing .vv-icon-pause{display:block}
+.vv-listen.is-paused .vv-icon-speak{display:none}
+.vv-listen.is-paused .vv-icon-play{display:block}
+
+/* Barre de progression cliquable (25/12) : zone de toucher large de 28px,
+   barre visible inchangée (8px) — la personne avance et revient où elle veut. */
+.vv-playbar-track{height:28px;position:relative;background:none;cursor:pointer;touch-action:none}
+.vv-playbar-track::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:8px;border-radius:99px;background:#F3E2D3}
+#presentation-playbar-fill{position:relative;top:50%;transform:translateY(-50%);height:8px}
+.vv-playbar-track.is-seeking #presentation-playbar-fill{transition:none}
+.vv-playbar-track:focus-visible{outline:3px solid #16399B;outline-offset:2px;border-radius:99px}
+
+/* Horodatage du lecteur en 16px (25/12, §25) : aucun petit texte. */
+.vv-playbar-time{font-size:16px;min-width:88px}
+
+/* Hauteurs courtes (25/12) : la présentation tient sans défilement — la photo
+   compresse au lieu de déborder; inchangé dès 821px de hauteur (design validé). */
+@media (max-height:820px) and (orientation:portrait) {
+  .vv-art {min-height:0;padding:24px 24px 12px}
+  .vv-photo {height:clamp(130px,22dvh,250px)}
+  .vv-eyebrow {top:calc(clamp(130px,22dvh,250px) - 30px)}
+  .vv-art-copy {margin-top:8px}
+  .vv-controls {padding:6px 6% 10px}
+}

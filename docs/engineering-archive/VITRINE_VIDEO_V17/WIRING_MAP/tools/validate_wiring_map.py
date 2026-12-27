@@ -157,7 +157,7 @@ def main() -> None:
     screens = screen_doc["screens"]
     screen_ids = [item["screen_id"] for item in screens]
     unique(screen_ids, "screen_id")
-    need(len(screens) == 29, f"SCREEN_COUNT:{len(screens)}")
+    need(len(screens) == 30, f"SCREEN_COUNT:{len(screens)}")
     for screen in screens:
         required(screen, SCREEN_REQUIRED, f"SCREEN:{screen.get('screen_id')}")
         for control in screen["controls"]:
@@ -167,19 +167,24 @@ def main() -> None:
 
     controls = control_doc["controls"]
     unique([item["control_id"] for item in controls], "control_id")
-    need(len(controls) == 156, f"CONTROL_COUNT:{len(controls)}")
+    need(len(controls) == 157, f"CONTROL_COUNT:{len(controls)}")
     need(len(controls) == sum(len(screen["controls"]) for screen in screens),
          "CONTROL_TOTAL_DIFFERS_FROM_SCREEN_MATRIX")
     binding = control_doc["screen_and_control_bindings"]
-    need(binding["statically_bound_active_controls"] == 141,
+    need(binding["statically_bound_active_controls"] == 142,
          "ACTIVE_BOUND_CONTROL_COUNT")
-    need(binding["legacy_remove_pending_controls"] == 15,
+    need(binding.get("required_android_controls") == 4,
+         "REQUIRED_ANDROID_CONTROL_COUNT")
+    need(binding["legacy_remove_pending_controls"] == 11,
          "LEGACY_CONTROL_COUNT")
     need(binding["open_or_unbound_controls"] == 0,
          "ACTIVE_OPEN_CONTROL_COUNT")
     legacy = [item for item in controls
               if item["evidence_status"] == "LEGACY_REMOVE_PENDING"]
-    need(len(legacy) == 15, "LEGACY_CONTROL_CLASSIFICATION_COUNT")
+    need(len(legacy) == 11, "LEGACY_CONTROL_CLASSIFICATION_COUNT")
+    blocked = [item for item in controls
+               if item["evidence_status"] == "BLOCKED_REQUIRED_ANDROID_WIRING"]
+    need(len(blocked) == 4, "BLOCKED_REQUIRED_ANDROID_CONTROL_COUNT")
 
     # Forward route source proof: source discovery and exact destination are
     # counted independently; a found trigger is not automatically a correct route.
@@ -187,8 +192,8 @@ def main() -> None:
     back_edges = graph["back_edges"]
     native_edges = graph["native_lifecycle_edges"]
     forbidden_edges = graph["forbidden_edges"]
-    need(len(edges) == 71, "FORWARD_EDGE_COUNT")
-    need(len(back_edges) == 38, "BACK_EDGE_COUNT")
+    need(len(edges) == 69, "FORWARD_EDGE_COUNT")
+    need(len(back_edges) == 41, "BACK_EDGE_COUNT")
     need(len(native_edges) == 11, "NATIVE_LIFECYCLE_EDGE_COUNT")
     need(len(forbidden_edges) == 8, "FORBIDDEN_EDGE_COUNT")
     for edge in edges:
@@ -212,23 +217,23 @@ def main() -> None:
 
     proof_rows = route_proof["transitions"]
     unique([item["edge_id"] for item in proof_rows], "forward_transition_proof_edge")
-    need(len(proof_rows) == 71, "FORWARD_PROOF_COUNT")
+    need(len(proof_rows) == 69, "FORWARD_PROOF_COUNT")
     need({item["edge_id"] for item in proof_rows}
          == {item["edge_id"] for item in edges}, "FORWARD_PROOF_EDGE_SET")
     found = sum(bool(item["source_trigger_found"]) for item in proof_rows)
     exact = sum(item["declared_destination_matches"] is True for item in proof_rows)
     mismatch = sum(item["declared_destination_matches"] is False for item in proof_rows)
     alias_boot = sum(item["proof_disposition"] == "BOOT_RUNTIME_ALIAS" for item in proof_rows)
-    need((found, exact, mismatch, alias_boot) == (52, 43, 27, 1),
+    need((found, exact, mismatch, alias_boot) == (55, 47, 21, 1),
          f"FORWARD_PROOF_COUNTS:{found}/{exact}/{mismatch}/{alias_boot}")
-    need(feature_matrix["linkage_counts"]["screens"] == 29,
+    need(feature_matrix["linkage_counts"]["screens"] == 30,
          "FEATURE_MATRIX_SCREEN_COUNT")
 
     # Evidence references are restricted to the frozen product evidence index.
     evidence = evidence_doc["evidence_records"]
     evidence_ids = [item["evidence_id"] for item in evidence]
     unique(evidence_ids, "evidence_id")
-    need(len(evidence) == 67, f"EVIDENCE_RECORD_COUNT:{len(evidence)}")
+    need(len(evidence) == 69, f"EVIDENCE_RECORD_COUNT:{len(evidence)}")
     known = set(evidence_ids)
     for name, document in documents.items():
         for reference in set(re.findall(r"EV[0-9]{3}",
@@ -296,17 +301,20 @@ def main() -> None:
          "INSTRUMENTATION_TEST_FILE_COUNT")
     need(ci_doc["workflow_count"] == 8 and ci_doc["total_jobs"] == 17,
          "CI_COUNTS")
-    need(len(ci_doc["anti_loop_current"]["missing_per_job_timeouts"]) == 5,
+    timeout_gaps = ci_doc["anti_loop_current"]["missing_per_job_timeouts"]
+    need((timeout_gaps if isinstance(timeout_gaps, int) else len(timeout_gaps)) == 5,
          "CI_TIMEOUT_GAPS")
 
-    # The two founder decisions remain intentionally unresolved.
+    # The two founder decisions were closed by the founder on 2026-12-23; none remain open.
     decisions = decision_doc["decisions"]
     unique([item["id"] for item in decisions], "OPEN_DECISION_ID")
     need(len(decisions) == 20, "OPEN_DECISION_COUNT")
-    need(decision_doc["founder_decisions_required"] == ["OD-007", "OD-014"],
+    need(decision_doc.get("founder_decisions_required", []) == [],
          "FOUNDER_DECISIONS")
+    need(set(decision_doc.get("founder_closed", [])) >= {"OD-004", "OD-007", "OD-014"},
+         "FOUNDER_CLOSED_RECONCILED")
     need(len(report["acceptance_gates"]) == 10, "G0_G9_GATE_COUNT")
-    need(report["counts"]["forward_edge_source_triggers_found"] == 52,
+    need(report["counts"]["forward_edge_source_triggers_found"] == 55,
          "REPORT_FORWARD_TRIGGER_COUNT")
     need(report["counts"]["assets_associated"] == 396,
          "REPORT_ASSOCIATED_ASSETS")
@@ -337,9 +345,9 @@ def main() -> None:
     print("DOCUMENTATION_VALIDATION=PASS")
     print(schema_result)
     print(f"JSON_FILES={len(documents)} SCHEMAS={len(SCHEMAS)} EVIDENCE_RECORDS={len(evidence)}")
-    print("SCREENS=29 CONTROL_RECORDS=156 ACTIVE_BOUND=141 LEGACY_REMOVE_PENDING=15")
-    print("FORWARD_EXITS=71 SOURCE_TRIGGERS=52 EXACT_DESTINATIONS=43 MISMATCHES=27 BOOT_ALIAS=1")
-    print("BACK_EDGES=38 NATIVE_LIFECYCLE_EDGES=11 FORBIDDEN=8")
+    print("SCREENS=30 CONTROL_RECORDS=157 ACTIVE_BOUND=142 REQUIRED_ANDROID=4 LEGACY_REMOVE_PENDING=11")
+    print("FORWARD_EXITS=69 SOURCE_TRIGGERS=55 EXACT_DESTINATIONS=47 MISMATCHES=21 BOOT_ALIAS=1")
+    print("BACK_EDGES=41 NATIVE_LIFECYCLE_EDGES=11 FORBIDDEN=8")
     print("PACKAGES=11 CHECKPOINT_TARGETS=20 LIVE_TARGET_IDS=19")
     print("ASSETS=431 ASSOCIATED=396 RETAINED_LEGACY=35 UNCLASSIFIED=0")
     print("ARCHIVE_AUDIO=144 APP_MP3=134 MATCHED_MP3=134 VIDEO_PAIRS=49 GUIDES=136")
@@ -347,7 +355,7 @@ def main() -> None:
     print("MUSIC_TRACKS=30 MUSIC_VERSIONS=31 MUSIC_VAULTS=24")
     print("ERROR_CODES=65 TECH_DIAGNOSTICS=49 UX_COPY_APPROVAL_REQUIRED=65")
     print("JVM_TEST_FILES=66 INSTRUMENTATION_TEST_FILES=10 STATIC_CONTRACT_SCRIPTS=4")
-    print("WORKFLOWS=8 JOBS=17 JOBS_WITHOUT_TIMEOUT=5 OPEN_FOUNDER_DECISIONS=2")
+    print("WORKFLOWS=8 JOBS=17 JOBS_WITHOUT_TIMEOUT=5 OPEN_FOUNDER_DECISIONS=0 FOUNDER_CLOSED=3")
     print("NO_PRODUCT_BUILDS_TESTS_OR_DEVICE_RUNS_EXECUTED")
 
 

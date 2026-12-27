@@ -1,32 +1,45 @@
 package com.vitrinevideo.app
 
-import androidx.test.core.app.ApplicationProvider
+import android.app.Activity
+import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.vitrinevideo.app.flow.T3PackageRepository
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Instrumented verification test for the real Vitrine Vidéo Android application.
- * Runs only on a real Android device or emulator (no device attached in sandbox).
- */
+/** Device-side smoke test for the actual V17 launcher and bundled assets. */
 @RunWith(AndroidJUnit4::class)
 class IntegratedAppInstrumentedTest {
 
     @Test
-    fun appContext_loadsBundledT3Package_andMockupAssets() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        assertEquals("com.vitrinevideo.app", context.packageName)
-
-        val pkg = T3PackageRepository.ensureLoaded(context)
-        assertEquals("COMMERCE-T3", pkg.templateId)
-        assertEquals("1.0.0", pkg.version)
-        assertEquals(4, pkg.captureGuides.size)
-
-        val htmlBytes = context.assets.open("mockup/v10/index.html").use { it.readBytes() }
-        assertTrue(htmlBytes.isNotEmpty())
-        assertTrue(String(htmlBytes, Charsets.UTF_8).contains("window.__vitrineOfficial"))
+    fun deliveryActivityLoadsV17EntryAndOperationalAssets() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val intent = Intent(context, com.vitrinevideo.delivery.DeliveryMainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent) as Activity
+        try {
+            assertEquals(context.packageName, activity.packageName)
+            val assets = context.assets
+            assertTrue(assets.open("mockup/v17/etapes/index.html").use { it.readBytes().isNotEmpty() })
+            for (name in listOf(
+                "pack-contracts.json", "pack-contracts.js",
+                "livraison-moteur-native.js", "livraison-moteur-adapter.js"
+            )) {
+                assertTrue(name, assets.open(name).use { it.readBytes().isNotEmpty() })
+            }
+            val packages = assets.list("packages").orEmpty().toSet()
+            assertEquals(8, packages.size)
+            assertFalse(packages.any { it.contains("BEAUTE", ignoreCase = true) })
+            val mockupEntries = assets.list("mockup").orEmpty()
+            assertFalse(mockupEntries.contains("vitrine-video-maquette.html"))
+            assertFalse(mockupEntries.contains("android-bridge.js"))
+            assertFalse(mockupEntries.contains("android-host.css"))
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
     }
 }

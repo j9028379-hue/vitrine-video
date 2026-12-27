@@ -1,0 +1,77 @@
+ M .github/workflows/assembly.yml
+ M docs/BEAUTE_T2_PROTECTED_PACKAGE_SHA256.txt
+ M docs/PHASE1_PROTECTED_CORE_SHA256.txt
+ M docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/05_TEMPLATE_PACKAGE_TARGET_MATRIX.json
+ M docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html
+ M docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT.json
+ M docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/serve_simulator.py
+ M docs/engineering/ASSEMBLY_WIRING_MAP_FR.md
+ M docs/engineering/GARDE_FOU_VISION_ANTI_ERREUR_FR.md
+ M docs/engineering/REFERENCE_781B3B2_DELIVERY_BUILD.md
+ M docs/engineering/assembly-wiring-map.json
+ M drafts/livraison-moteur-reception/POINTS-DE-BRANCHEMENT.md
+ M drafts/livraison-moteur-reception/SOURCE_MANIFEST.sha256
+ M drafts/livraison-moteur-reception/android/README.md
+ M drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/CaptureActivity.java
+ M drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java
+ M drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliverySession.java
+ M drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/PackContract.java
+ M drafts/livraison-moteur-reception/app/livraison-moteur-adapter.js
+ M drafts/livraison-moteur-reception/app/livraison-moteur-native.js
+ M drafts/livraison-moteur-reception/app/suite/suite.js
+ M drafts/livraison-moteur-reception/tests/contract.test.cjs
+ M drafts/livraison-moteur-reception/tests/pack-contract.test.cjs
+ M tools/build_restauration_t1_package.py
+ M tools/verify_beaute_t4_adaptation.py
+ M tools/verify_beauty_t2_t3_adaptation.py
+ M vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip
+?? .arena/
+?? docs/REFERENCE_APK_781B3B2_EXACT_CAMERA_ENGINE_INTEGRATION_GUIDE.md
+?? docs/engineering-archive/VITRINE_VIDEO_V17/COMPILATION_RECOVERY/
+?? docs/engineering/LOT3_REFERENCE_RECONCILIATION.md
+?? drafts/livraison-moteur-reception/_livraison-source/
+?? drafts/livraison-moteur-reception/android/reference/
+?? drafts/livraison-moteur-reception/app/assets/ecoute-bien.webp
+?? drafts/livraison-moteur-reception/app/assets/fleche-vitrine.woff2
+?? drafts/livraison-moteur-reception/app/assets/illustration-en.webp
+?? drafts/livraison-moteur-reception/app/assets/illustration.webp
+?? drafts/livraison-moteur-reception/app/assets/logo-reference.webp
+?? drafts/livraison-moteur-reception/app/assets/logo-vectoriel.svg
+?? drafts/livraison-moteur-reception/app/avant-tournage/assets/
+?? drafts/livraison-moteur-reception/app/etapes/assets/
+?? drafts/livraison-moteur-reception/app/formats/assets/
+?? drafts/livraison-moteur-reception/app/parcours/assets/
+?? drafts/livraison-moteur-reception/app/pass/assets/
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/bf.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/bj.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ci.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/cm.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/gh.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ke.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ml.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ne.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ng.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/rw.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/sn.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/tg.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/tz.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/ug.svg
+?? drafts/livraison-moteur-reception/app/pays/drapeaux/za.svg
+?? drafts/livraison-moteur-reception/app/presentations/assets/
+?? drafts/livraison-moteur-reception/app/renouvellement/assets/poppins-400.woff2
+?? drafts/livraison-moteur-reception/app/renouvellement/assets/poppins-600.woff2
+?? drafts/livraison-moteur-reception/app/renouvellement/assets/poppins-700.woff2
+?? drafts/livraison-moteur-reception/app/resultat/assets/
+?? drafts/livraison-moteur-reception/app/scenes/assets/
+?? drafts/livraison-moteur-reception/camera-ins-source-v2/
+?? drafts/separation-baseline-781b3b2/
+?? drafts/v17-browser-adaptation/
+?? drafts/v17-historical-engine/CURRENT_ENGINE_MANIFEST.sha256
+?? drafts/v17-historical-engine/HISTORICAL_ENGINE_MANIFEST.sha256
+?? drafts/v17-historical-engine/REVERSE_ENGINEERING_MAP.md
+?? drafts/v17-historical-engine/current-engine/
+?? drafts/v17-historical-engine/historical-engine/
+?? tools/sync_simulator_to_product.py
+?? tools/test_assembly_contract.py
+?? tools/verify_assembly_contract.py
+?? validation-cartes/

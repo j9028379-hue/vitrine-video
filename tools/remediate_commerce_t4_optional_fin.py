@@ -11,6 +11,11 @@ import json
 import zipfile
 from pathlib import Path
 
+raise SystemExit(
+    "RETIRED: every displayed question is now required (founder decision 2026-12-23). "
+    "Use tools/enforce_required_questions.py."
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip"
 
@@ -63,4 +68,6 @@ def rewrite() -> None:
 
 
 if __name__ == "__main__":
+    from approved_packages import refuse_overwrite
+    refuse_overwrite(PACKAGE)
     rewrite()

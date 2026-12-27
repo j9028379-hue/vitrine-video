@@ -1,0 +1,45 @@
+:root{font-family:Arial,Helvetica,sans-serif;color:#071558;background:#F2F6FC}*{box-sizing:border-box}body{margin:0}.vv-formats{max-width:480px;min-height:100vh;min-height:100svh;margin:auto;background:white;display:flex;flex-direction:column}.vv-header{position:relative;padding-top:env(safe-area-inset-top);line-height:0}.vv-header img{display:block;width:100%;height:auto}.vv-back{position:absolute;top:max(5%,env(safe-area-inset-top));left:2%;width:44px;height:44px;border:0;background:transparent;border-radius:50%;cursor:pointer}.vv-content{padding:0 9px 12px}.vv-sector{color:#FFFFFF;border-radius:999px;padding:6px 15px;background:linear-gradient(95deg,#FF9200,#FF9200);font-size:clamp(17px,5.8vw,23px);font-weight:800}.vv-content h1{font-size:clamp(23px,7.5vw,31px);line-height:.98;letter-spacing:-.04em;margin:8px 4px 6px;font-weight:900}.vv-content h1 span{color:#FFFFFF;background:#FF9200;border-radius:999px;padding:0 .22em}.vv-subtitle{font-size:clamp(12px,3.6vw,15px);font-weight:600;line-height:1.15;margin:4px 5px 8px}.vv-cards{display:grid;gap:8px}.vv-card{display:grid;grid-template-columns:51% 49%;min-height:110px;background:white;border-radius:17px;overflow:hidden;box-shadow:0 2px 9px #07155825}.vv-card img{width:100%;height:100%;max-height:145px;object-fit:cover}.vv-card-info{padding:7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:4px}.vv-card-title{margin:0;font-weight:900;font-size:clamp(15px,4.8vw,21px);letter-spacing:-.035em;line-height:1.02}.vv-card-desc{font-size:clamp(10px,3vw,13px);line-height:1.05;margin:0}.vv-choose{border:0;border-radius:999px;background:linear-gradient(#FF9200,#F14700);color:#FFFFFF;font-size:clamp(15px,4.5vw,19px);font-weight:800;min-height:40px;padding:3px 16px;cursor:pointer}.vv-status{text-align:center;font-size:13px}.vv-wave{margin-top:auto;line-height:0;background:#FF9200;padding-bottom:env(safe-area-inset-bottom)}.vv-wave svg{display:block;width:100%;height:28px}button:focus-visible{outline:3px solid #2F5DA3;outline-offset:2px}@media(min-width:481px){.vv-formats{box-shadow:0 4px 25px #07155822}}
+.vv-card img{object-fit:contain;background:#FFFFFF}.vv-choose{min-height:44px}
+
+/* Titres et descriptions restent lisibles lorsqu’ils passent sur plusieurs lignes. */
+.vv-content h1{line-height:1.23;letter-spacing:-.025em;margin:12px 5px 10px}.vv-content h1 span{box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.3;padding:.02em .22em}.vv-subtitle{line-height:1.35;margin:7px 5px 14px}.vv-card-info{gap:7px;padding:9px}.vv-card-title{line-height:1.15;letter-spacing:-.02em}.vv-card-desc{line-height:1.3}.vv-cards{gap:11px}.vv-wave{display:none}.vv-formats{padding-bottom:env(safe-area-inset-bottom)}
+/* La partie mise en évidence occupe sa propre ligne : aucun chevauchement. */
+.vv-content h1{font-size:clamp(23px,7.1vw,31px);line-height:1.22;letter-spacing:-.015em;margin:14px 5px 11px}
+.vv-content h1 span{display:table;max-width:100%;font-size:1em;line-height:1.22;margin-top:.14em;padding:.05em .24em;box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:break-word}
+.vv-subtitle{margin-top:9px;line-height:1.35}
+/* Une seule flèche : la version utilisée de l’en-tête ne contient aucun bouton. */
+.vv-back{top:50%;left:3%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;background:#FFFFFF;border:1px solid #BDCCE3;box-shadow:none}
+.vv-back svg{width:24px;height:24px;fill:none;stroke:#071558;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+/* Identité vectorielle séparée du fond et adaptable sans interpolation du bitmap. */
+.vv-header .vv-brand{position:absolute;z-index:1;left:50%;top:3%;transform:translateX(-50%);width:43%;height:94%;object-fit:contain;pointer-events:none}
+.vv-header .vv-back{z-index:2}
+/* V17 : préserver l'accès au bouton même lorsque la carte est étroite. */
+.vv-card{grid-template-columns:minmax(0,51fr) minmax(0,49fr)}
+.vv-card-title,.vv-card-desc{overflow-wrap:anywhere}
+.vv-choose{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-inline:clamp(4px,3vw,16px)}
+.vv-content h1,.vv-content h1 span,.vv-sector{overflow-wrap:anywhere}
+/* Fenêtre compacte : cartes plus courtes mais textes et cibles inchangés. */
+@media (max-width:400px) and (max-height:900px){
+ .vv-content h1{margin:7px 5px 6px}.vv-subtitle{margin:5px 5px 8px}
+ .vv-cards{gap:6px}.vv-card{grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:96px}.vv-card-info{padding:6px;gap:3px}.vv-choose{min-height:44px}
+}
+@media (max-width:350px) and (max-height:700px){
+ .vv-header{height:60px;overflow:hidden}.vv-header #header{height:100%;width:100%;object-fit:cover;object-position:center}
+ .vv-sector{padding-block:4px}.vv-content h1{font-size:21px;margin:5px 5px 4px}.vv-subtitle{margin:4px 5px 6px}
+ .vv-cards{gap:4px}.vv-card{min-height:94px}.vv-card-info{padding:4px;gap:1px}
+}
+/* Grand écran très bas : 4 cartes en deux colonnes, sans diminuer les cibles. */
+@media (max-height:800px) and (min-aspect-ratio:4/3){
+ .vv-formats{max-width:none;min-height:100svh}.vv-header{height:60px;overflow:hidden}.vv-header #header{height:100%;width:100%;object-fit:cover;object-position:center}.vv-header .vv-brand{height:94%;width:auto;max-width:43%}
+ .vv-content{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(400px,1.25fr);grid-template-rows:auto auto 1fr;gap:5px 14px;padding:8px 15px}
+ .vv-sector{grid-column:1;grid-row:1;font-size:17px}.vv-content h1{grid-column:1;grid-row:2;font-size:24px;margin:0}.vv-subtitle{grid-column:1;grid-row:3;font-size:13px;margin:4px 0}
+ .vv-cards{grid-column:2;grid-row:1/4;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:center}
+ .vv-card{grid-template-columns:minmax(0,40fr) minmax(0,60fr);min-height:106px}.vv-card-info{padding:5px;gap:3px}.vv-card-title{font-size:16px}.vv-card-desc{font-size:12px;line-height:1.15}.vv-choose{font-size:15px;min-height:44px;padding-inline:9px}
+}
+
+/* Tablette paysage : cartes lisibles centrées dans la hauteur disponible. */
+@media (min-height:501px) and (max-height:800px) and (min-aspect-ratio:4/3){
+ .vv-content{min-height:calc(100svh - 60px);grid-template-rows:auto auto auto;align-content:center}
+ .vv-sector{align-self:end}.vv-content h1{align-self:center}.vv-subtitle{align-self:start}
+ .vv-card{min-height:150px}.vv-card-title{font-size:18px}.vv-card-desc{font-size:14px;line-height:1.25}
+}

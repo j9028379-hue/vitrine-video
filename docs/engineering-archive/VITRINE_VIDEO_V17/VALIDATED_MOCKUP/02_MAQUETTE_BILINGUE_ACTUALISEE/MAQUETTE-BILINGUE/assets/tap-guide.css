@@ -1,0 +1,52 @@
+/* Superposition purement visuelle : elle ne capture jamais le toucher. */
+.vv-tap-guide {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  overflow: visible;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.vv-tap-hand {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
+  animation: vv-tap-hand-press 1.6s ease-in-out infinite;
+  transform-origin: 40% 8%;
+}
+.vv-tap-wave {
+  position: absolute;
+  left: 40.625%;
+  top: 10%;
+  width: 42%;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: vv-tap-wave 1.6s ease-out infinite;
+}
+/* La superposition ne modifie pas les couleurs des boutons. */
+.vv-tap-target {
+  animation: vv-tap-button-press 1.6s ease-in-out infinite !important;
+  transform-origin: center !important;
+}
+@keyframes vv-tap-hand-press {
+  0%, 35%, 75%, 100% { transform: translate(3px, 5px) scale(1); }
+  45%, 60% { transform: translate(0, 0) scale(.92); }
+}
+@keyframes vv-tap-button-press {
+  0%, 35%, 75%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+  45%, 60% { transform: translateY(2px) scale(.97); filter: brightness(.86); }
+}
+@keyframes vv-tap-wave {
+  0%, 48% { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
+  54% { opacity: .95; }
+  82%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-tap-hand, .vv-tap-wave, .vv-tap-target { animation: none !important; }
+  .vv-tap-wave { opacity: 0; }
+}

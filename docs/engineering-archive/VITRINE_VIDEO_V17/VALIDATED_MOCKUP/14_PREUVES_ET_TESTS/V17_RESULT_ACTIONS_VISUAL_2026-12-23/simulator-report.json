@@ -1,0 +1,329 @@
+{
+  "results": [
+    {
+      "lang": "fr",
+      "labels": [
+        "Partager sur WhatsApp",
+        "Enregistrer sur le téléphone"
+      ],
+      "images": [
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/466",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/467",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "guides": [
+        {
+          "hand": {
+            "left": 156,
+            "top": 685,
+            "right": 195,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 153,
+            "top": 680,
+            "right": 192,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        },
+        {
+          "hand": {
+            "left": 340,
+            "top": 685,
+            "right": 379,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 337,
+            "top": 680,
+            "right": 376,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        }
+      ],
+      "overlaps": [],
+      "balanceColor": "rgb(255, 98, 0)",
+      "oldInstructions": 0,
+      "parentMissing": [],
+      "action": "share",
+      "actionsAfterTap": [],
+      "actionStatus": ""
+    },
+    {
+      "lang": "fr",
+      "labels": [
+        "Partager sur WhatsApp",
+        "Enregistrer sur le téléphone"
+      ],
+      "images": [
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/466",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/467",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "guides": [
+        {
+          "hand": {
+            "left": 156,
+            "top": 685,
+            "right": 195,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 153,
+            "top": 680,
+            "right": 192,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        },
+        {
+          "hand": {
+            "left": 340,
+            "top": 685,
+            "right": 379,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 337,
+            "top": 680,
+            "right": 376,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        }
+      ],
+      "overlaps": [],
+      "balanceColor": "rgb(255, 98, 0)",
+      "oldInstructions": 0,
+      "parentMissing": [],
+      "action": "save",
+      "actionsAfterTap": [
+        "save"
+      ],
+      "actionStatus": "Vidéo enregistrée dans ton téléphone."
+    },
+    {
+      "lang": "en",
+      "labels": [
+        "Share on WhatsApp",
+        "Save on your phone"
+      ],
+      "images": [
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/466",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/467",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "guides": [
+        {
+          "hand": {
+            "left": 156,
+            "top": 685,
+            "right": 195,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 153,
+            "top": 680,
+            "right": 192,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        },
+        {
+          "hand": {
+            "left": 340,
+            "top": 685,
+            "right": 379,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 337,
+            "top": 680,
+            "right": 376,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        }
+      ],
+      "overlaps": [],
+      "balanceColor": "rgb(255, 98, 0)",
+      "oldInstructions": 0,
+      "parentMissing": [],
+      "action": "share",
+      "actionsAfterTap": [],
+      "actionStatus": ""
+    },
+    {
+      "lang": "en",
+      "labels": [
+        "Share on WhatsApp",
+        "Save on your phone"
+      ],
+      "images": [
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/466",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "http://127.0.0.1:8080/f/c1851e007421/m/467",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "guides": [
+        {
+          "hand": {
+            "left": 156,
+            "top": 685,
+            "right": 195,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 153,
+            "top": 680,
+            "right": 192,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        },
+        {
+          "hand": {
+            "left": 340,
+            "top": 685,
+            "right": 379,
+            "bottom": 731.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "guide": {
+            "left": 337,
+            "top": 680,
+            "right": 376,
+            "bottom": 726.3125,
+            "width": 39,
+            "height": 46.3125
+          }
+        }
+      ],
+      "overlaps": [],
+      "balanceColor": "rgb(255, 98, 0)",
+      "oldInstructions": 0,
+      "parentMissing": [],
+      "action": "save",
+      "actionsAfterTap": [
+        "save"
+      ],
+      "actionStatus": "Saved to your phone."
+    }
+  ],
+  "errors": []
+}

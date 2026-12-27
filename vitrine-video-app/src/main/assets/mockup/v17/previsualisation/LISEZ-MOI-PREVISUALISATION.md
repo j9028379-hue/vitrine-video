@@ -14,7 +14,7 @@ La consigne audio supplémentaire « Lire la consigne » existe **uniquement sur
 
 La caméra, la prise de vue, le moteur de montage, le parcours natif et les autres fonctionnalités n'ont pas été modifiés ni reliés. Aucun APK, push ou test Android n'a été effectué. Aucun mode d'intégration à l'agent autonome n'est autorisé sans feu vert du fondateur.
 
-Les boutons d'action émettent dans l'aperçu un événement `vitrine:review-action`, avec `format`, `specialty` (null hors Beauté), `language`, `scene` (1–4) et `action` (`back`, `retake`, `next-scene` ou `editing`). Ils ne déclenchent aucune caméra ni montage. Ces identifiants sont locaux à l'aperçu et ne prétendent pas définir un contrat natif.
+Les boutons d'action émettent dans l'aperçu un événement `vitrine:review-action`, avec `format`, `specialty` (null hors Beauté), `language`, `scene` (1–4) et `action` (`back`, `retake`, `next-scene`, `editing` ou `quit`). Ils ne déclenchent aucune caméra ni montage. Ces identifiants sont locaux à l'aperçu et ne prétendent pas définir un contrat natif.
 
 ## Contrôles
 

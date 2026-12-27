@@ -1,0 +1,2823 @@
+{
+  "reference_commit": "781b3b2667ae18704f0f1ceaa3ceb06646556b37",
+  "archive": "post-781b3b2-sources.zip",
+  "v17_untouched": true,
+  "files": {
+    "build.gradle.kts": {
+      "sha256": "c2454e2a53c949154c97fa3fd1f956d3a682700cce5332b9fe0977685913d067",
+      "bytes": 200
+    },
+    "settings.gradle.kts": {
+      "sha256": "0cd034560d61b2d74af73f46a7bf6aefb4d4a8b270e45b046cfd0d37461635f6",
+      "bytes": 394
+    },
+    "vitrine-render-engine/build.gradle.kts": {
+      "sha256": "e7df3c1dfe484ed0a01cdc5299a4411b322ae976bf410526d97215d0d0502f5e",
+      "bytes": 1424
+    },
+    "vitrine-render-engine/consumer-rules.pro": {
+      "sha256": "120d4e5f6f3aeba5bf28122aff90dea91fac1a0b07a00cbee0be753942c99c6c",
+      "bytes": 167
+    },
+    "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt": {
+      "sha256": "8c4f529032873fc10f6082b5a1a4f53d1d5ebd811e982a4f08243ffbd3ad449e",
+      "bytes": 2682
+    },
+    "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineRestaurationT3InstrumentedTest.kt": {
+      "sha256": "a9d11d7539ef0eedbad25e019094d068553b186eb508229ae9947d02f50c3263",
+      "bytes": 16163
+    },
+    "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt": {
+      "sha256": "a276be5c1d0dfed034690115fd70e29d7ed8050147e84eb75f93e0150b18b5be",
+      "bytes": 36276
+    },
+    "vitrine-render-engine/src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt": {
+      "sha256": "ef3f38889ae1d8a5191e9ffd6241a108c56f4e73ca862ee94989e126660f3546",
+      "bytes": 3218
+    },
+    "vitrine-render-engine/src/main/AndroidManifest.xml": {
+      "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066",
+      "bytes": 72
+    },
+    "vitrine-render-engine/src/main/assets/config/founder-audio-approvals.json": {
+      "sha256": "9848ea9ac492f7566e3c264db0ceea69ceb93a357ee3a848136ecb3e1c893798",
+      "bytes": 1105
+    },
+    "vitrine-render-engine/src/main/assets/fonts/DEJAVU-LICENSE.txt": {
+      "sha256": "d75938dec098f06f0ac3c00853065d94f020be1c3c62ef1dc2975ba15b4d9b0e",
+      "bytes": 4816
+    },
+    "vitrine-render-engine/src/main/assets/fonts/DejaVuSans.ttf": {
+      "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+      "bytes": 756072
+    },
+    "vitrine-render-engine/src/main/assets/fonts/DejaVuSerif.ttf": {
+      "sha256": "107244956e9962b9e96faccdc551825e0ae0898ae13737133e1b921a2fd35ffa",
+      "bytes": 379740
+    },
+    "vitrine-render-engine/src/main/assets/rotation/answer-slot-maps-1.0.0.json": {
+      "sha256": "397b14874df99a806a432e231da33cc60284ba2c937589cbe1258a79e962ff2e",
+      "bytes": 135931
+    },
+    "vitrine-render-engine/src/main/assets/rotation/internal-v17-creative-1.0.0.json": {
+      "sha256": "a020f15d11dfa37275a654c59cb5c41c1966d7a0dac5749a9724d5f7a601f027",
+      "bytes": 1635
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/EngineConfig.kt": {
+      "sha256": "ffe2fb0cda77bff1a5afa46fcd0e216dba535fea79f7fbddab0228a0aa78fe66",
+      "bytes": 589
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/RenderContracts.kt": {
+      "sha256": "825a228f37553bb08fe3ef1fdd325228c932d94b2111c48f727c6cf02acd3863",
+      "bytes": 5258
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/RenderRequest.kt": {
+      "sha256": "f81ce63c903e76043821807d7ecc12ef6dd3ae829e858870122efb1e579a104c",
+      "bytes": 2520
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt": {
+      "sha256": "0ccf8dd5efad7080e7efb6f49fa20c81578454270863fd302c1b5edf01d87caa",
+      "bytes": 39838
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt": {
+      "sha256": "de9489ac542b344ecee8aa09c0ee6336a9674182ff199ba5fd3118acb84aac77",
+      "bytes": 9511
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/BeautyT1CaptureAudioComposer.kt": {
+      "sha256": "3198f3ecdcd645fd5c345d73d5ffc178ffe32f7e55fe55041d8011d9f7e9aa47",
+      "bytes": 11079
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalog.kt": {
+      "sha256": "dfdaa9e12ceca519f5559cf7509be6fdb41995e6c7c2490d1910e1558d25a98e",
+      "bytes": 17308
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/LayeredCaptureAudioComposer.kt": {
+      "sha256": "e4efe52644fe3423cf03c75848a174573a623dc875b9b05d003e39c4ec872a9c",
+      "bytes": 6961
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/MusicAlternativeSelector.kt": {
+      "sha256": "b95531d32367d3198597ba8eca5b796fd0a4957d478e6bd027580fc3ecb94535",
+      "bytes": 3961
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt": {
+      "sha256": "10ede934330d1d2bd4c3e4d1afc97054b87b5a9921f57e402667e70131f3c4fd",
+      "bytes": 7558
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/SharedMusicCycle.kt": {
+      "sha256": "33b95836e229bf8496e6f3136831f2ddd5032049856f5c0b475471339571c8f6",
+      "bytes": 14450
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/SilentPcmWav.kt": {
+      "sha256": "5b177ef0059a4260ae21feec051f642202a856949215f991c84648745bdfca6b",
+      "bytes": 2338
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/StreamingStereoResampler.kt": {
+      "sha256": "1b25d7ebd11b38053d43fe90707bac20635dd15a45202fac9abe8a27ff80edde",
+      "bytes": 3672
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/TrackRotationStore.kt": {
+      "sha256": "a089f70e424c0cddb340af816d0e44be3daef507705e4b007361950cf25ff8f0",
+      "bytes": 8266
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/UniversalCaptureAudioComposer.kt": {
+      "sha256": "f5003577fda43f117c0fb1eecb73c33cab6646a134007f4e5ddda1bcd6ca87bb",
+      "bytes": 7978
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/VitrineAudioProcessor.kt": {
+      "sha256": "b4f6c5c0a918a19b0b6e9a3582bc198108ef1f1f0ef1c0b620b6e0397201dc40",
+      "bytes": 11137
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/VoiceCleaner.kt": {
+      "sha256": "f919d24633023c438f2a066ec1a28bac4773f694ba215413d8083c8c0d687a15",
+      "bytes": 9594
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capabilities/CapabilityId.kt": {
+      "sha256": "03185a70acfb3b8b8186cd96d7e58524f7d147bd7fe8312d90fcb1bde8294c15",
+      "bytes": 6503
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/GuidedCaptureContract.kt": {
+      "sha256": "8de20c164f8a8b75f62e3534731fafce9939d6e37f00252a98795997afa4debc",
+      "bytes": 25199
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt": {
+      "sha256": "53d24167183c557907d9941e705a07970fbb8023f47ad30359a0e8f8ff8cb15b",
+      "bytes": 5836
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/GoldenParityVerifier.kt": {
+      "sha256": "8f9bb804dfeef833b0bf5c9415b121b79e472615b7a0191453bcfe62e8ce5cff",
+      "bytes": 8275
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt": {
+      "sha256": "653bd214640b6f30ae98483fbcc20d525e9f58efec7da785c94214235311c8a5",
+      "bytes": 25724
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/MontageVideoEffects.kt": {
+      "sha256": "bb4fa192fc56e3d33740dac7904a4a60bbe3696c70eccae363cf434dc0185099",
+      "bytes": 2307
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt": {
+      "sha256": "90901de5953718e08a2bda047b24f3599461e01c9e130c18e3752288e5c7b5c6",
+      "bytes": 5684
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt": {
+      "sha256": "d2eced35a443d2b9e7979286dab2df6d07076055c122ed54d8fdd3005c485cc0",
+      "bytes": 26414
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt": {
+      "sha256": "414ce29e92c547068d158d3ef7fdfa176172d191aa3ab7eb3ca43dea03d728b8",
+      "bytes": 15442
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/CaptureFrameReader.kt": {
+      "sha256": "a3339d9996587da76235f28241327586a1c533eabfa56462ff1d237dc4d50506",
+      "bytes": 5612
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/EngineTypefaceFactory.kt": {
+      "sha256": "5ba1af35f418227c786c748d91090c2af9d3dc987a00a14bc9c4bb00cdcfdc22",
+      "bytes": 2041
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/PriceCurrency.kt": {
+      "sha256": "667c2635ffada87d95b12eca01d0ccc864460b8b5c1bf94684f543f65319cf45",
+      "bytes": 996
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextDecorationGeometry.kt": {
+      "sha256": "7d232a1ce845ad29ff9a72c77ead24ff21468b59a9c7184053385b037785798a",
+      "bytes": 578
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt": {
+      "sha256": "6d5a93de308d4f0a6fa524cfe47a14b7231361e76b33c11a5b5c1445b6504e0d",
+      "bytes": 9664
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextMotionEvaluator.kt": {
+      "sha256": "19d3a443201f6e74110798de689c18cc4072b49772c4a08479a953e33134c157",
+      "bytes": 2756
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextTypefaceRequest.kt": {
+      "sha256": "1a570e3c08eeba44f839cae6200aa5a33942ca79402e69763538c8c9ff9bea3d",
+      "bytes": 1572
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TrueTypeFontInspector.kt": {
+      "sha256": "b01b8895651ffa32f0e37f08eb53e50f4f6f4ce271d512e6f0bed1cece7d62e6",
+      "bytes": 4860
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineDeclarativeFinalOverlay.kt": {
+      "sha256": "ec09e763e229d324b694b3d8cb153adee5ba438cd5770f22bb2b77fdbf535f63",
+      "bytes": 2776
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineOverlayEffect.kt": {
+      "sha256": "5f22384602ab21e4ab58a309233a10281cf6981738b03a7df23fde9250af1d8d",
+      "bytes": 34654
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineTemporalFrameOverlay.kt": {
+      "sha256": "92bcff215bf83aad783985af09065b99bb26b630f59bdff807b4f41a30874981",
+      "bytes": 19402
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/WaveCurveEvaluator.kt": {
+      "sha256": "f5eccc31356eb12d773bd0696ce553fbcfc913860821111ebadfb4d899680c3b",
+      "bytes": 4238
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/ContratCandidatParser.kt": {
+      "sha256": "84e8a21cc87aafdb714349d07f3355df6a75a2872532a057218397dd827bb05f",
+      "bytes": 33726
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/EffectCurveEvaluator.kt": {
+      "sha256": "28c6ba005357daf1a6e53065b39869dfa5afec9b85734c4c056dfb8f60091672",
+      "bytes": 2706
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/EngineeringSpecParser.kt": {
+      "sha256": "5d07f8791ba14c460c29201c398f58b334aa3b545ffaa1878c6fe4e24b52ef6c",
+      "bytes": 11019
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/EvidenceMontageContractParser.kt": {
+      "sha256": "e42b1d65c2e9f020aab83ec80f2c8317c3f0d1d438e54845d0035d410a61d12a",
+      "bytes": 8554
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/FounderAudioApprovalParser.kt": {
+      "sha256": "f565f46883028a9efd77dfb845149e037a3ecc5e7c9d7561e198eb56cfac35eb",
+      "bytes": 2381
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/LayeredMontageSpec.kt": {
+      "sha256": "b21c2e51637d37f23651e223c2d3753fb0fe7fe4a2300c84787e2621b89dded5",
+      "bytes": 14554
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/MontageLook.kt": {
+      "sha256": "24d49fb92cc28a1338a64fff5b8b189b80c3f3d10d61c53bae248f0a9821d68b",
+      "bytes": 5632
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/MusicCatalogueParser.kt": {
+      "sha256": "5547801a1c58cefceb68afefd94784e0bded5642874480c132d210663d867181",
+      "bytes": 7778
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/NamedTransitionShape.kt": {
+      "sha256": "01f0e8949fdd7eb5029a2f4a7a236766c3eedb59f83a35a15261103649b5070d",
+      "bytes": 998
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/PartitionV1Parser.kt": {
+      "sha256": "a30eca92e2e600aa0a311037a34ff40ea1de3e253c8b9d339cee40d82a4cdf82",
+      "bytes": 23980
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt": {
+      "sha256": "948b17fa3550d0c63316ef5c39ac1614f05c061720f73034b19d47119e0fdbd6",
+      "bytes": 23462
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderRotationMetadata.kt": {
+      "sha256": "88980b9a1e391699836d5328e5060ecde96feb1d3808b88c29d339db5bb49275",
+      "bytes": 2083
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderScriptTextLayoutParser.kt": {
+      "sha256": "48ccad892bc79014cf18c30bc1f4ed6194c43e5ac358f582b81b547ed061a04f",
+      "bytes": 8949
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/SourceCurve.kt": {
+      "sha256": "2702a4cb187a03adec970a6069467e1b9e0dbb08d1e30baedd11388589a7b074",
+      "bytes": 1734
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt": {
+      "sha256": "a3d46b7df9345a681d887baabcb7cc00685a26bfc936d914392e264dee08758d",
+      "bytes": 8379
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt": {
+      "sha256": "734b5b7255ff809aca33dc5c15e71b6ffc9ee3e5391d6e74f72a64125e3b0c3c",
+      "bytes": 31700
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageModels.kt": {
+      "sha256": "f6d9353480a5e75b595dec6ddb3b6290b29efaeb237c5a2e14be59fab6b6aa9c",
+      "bytes": 3942
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt": {
+      "sha256": "dd01fe4f07210a8ff972f35a77b65c89a723a95edc06371430f11aab6d485076",
+      "bytes": 1836
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/preview/VitrinePreviewController.kt": {
+      "sha256": "fdfdf41b2a7e724c026baf2a8bfe37300567785aa3c7f981cc5ad58c703a9db1",
+      "bytes": 10196
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/AnswerSlotMaps.kt": {
+      "sha256": "989ec5f3303a8adc273b37eab51d08790172aeabc5847527828e1f7e2a880224",
+      "bytes": 10472
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MontageProfiles.kt": {
+      "sha256": "2efa6424a702eec3dc598bdd9ff6e589bfc07720943e791099770cac3fd151e3",
+      "bytes": 51592
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MusicCatalogueRegistry.kt": {
+      "sha256": "6dacc0507da58b79138ef2cc7e79632d3dde5e6f01b4fa6bd9a2ea820388f2e8",
+      "bytes": 8518
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/MusicSongFallback.kt": {
+      "sha256": "47d0bbe3e0ce62fd06f2731b3ff89c8cdb89839495aeba3a986f4e17002d2254",
+      "bytes": 1720
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt": {
+      "sha256": "5c0fc13e0bb1219f3d15ce53735028e5054d6b04390d409165e952d79588f532",
+      "bytes": 10905
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RotationCycle.kt": {
+      "sha256": "419b7d55f2191e9f5dc9451c446babc13aa33de144751ce383cbabac083e5879",
+      "bytes": 2767
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/RotationStateStore.kt": {
+      "sha256": "0e16bcb101e04a96c14ee19ec513ad1340fbdb7a78e240dfa06c58a2bedb145f",
+      "bytes": 33198
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/rotation/SemanticAnswerMapper.kt": {
+      "sha256": "56417e04ad7735a7b6e4d318179817c456f45310257848ef91ac76c1709a3c2f",
+      "bytes": 4704
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/security/InternalMusicLibrary.kt": {
+      "sha256": "3ace3e5077986baa52dee56c88e03c58521172a93738c647d6da4678a7542b4d",
+      "bytes": 9387
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/security/ProtectedResourceVault.kt": {
+      "sha256": "0cd20368be7f5d6fe5f20e4f5d13443deee1cd1728fe990097d32d77c87951db",
+      "bytes": 5733
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/server/ServerSyncContract.kt": {
+      "sha256": "fdc3c3cca1b7ceaeca55e778ffb737b07c0232faa8ec77d84d8f95b3c237a6ce",
+      "bytes": 12295
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/LayeredTimelineScheduler.kt": {
+      "sha256": "cbe27dffb875264fae441799d5a7942edec94c5b92652dbdc3b8f1affb858fad",
+      "bytes": 6320
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/Media3SourceClipWindow.kt": {
+      "sha256": "7d79fa99f11a98f7d371dcca81642242ac86663c6fb6d191add7613f145ab6e6",
+      "bytes": 2962
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt": {
+      "sha256": "3206623b5f95eac0551c059a24aac9a0223fb4e0d52fadf0acb520011f65e06b",
+      "bytes": 16195
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/timeline/TimelineEngine.kt": {
+      "sha256": "7f692c32288f953f31f2a1260e2e4e8323f4475a08f519280aea94fbad8b04a9",
+      "bytes": 2914
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/GridCellGeometry.kt": {
+      "sha256": "b5bf0125d75f819300f2f7bbd996231d294e6af8fb06b7398aae5131c927d228",
+      "bytes": 1127
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/LayeredClipGlEffect.kt": {
+      "sha256": "749cea46f66c01c7b8c7a44820a8f95e522963257a7e4d2c7d0f2f5fb90ec557",
+      "bytes": 10760
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/LayeredVideoCompositorSettings.kt": {
+      "sha256": "edb732d744c37615283062435cdf6b5c4b7d23652d5ac1cc164b9a31de9943ce",
+      "bytes": 1491
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/LowRamEncoderFactory.kt": {
+      "sha256": "217f375df76b8398acb471d4e628ec1f00ddbe0076a91a4897ad62f91440f96b",
+      "bytes": 2962
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/MontageFrames.kt": {
+      "sha256": "d8698154d9aa090e1416a886a0cdb757de8a29119053e2e20ba5fd31cb0aff9b",
+      "bytes": 9966
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/MontageLookShaders.kt": {
+      "sha256": "15acefcf17f68c7a15d0cda08b36c77b60faf9cd6455bfb64f93ffbc5c984412",
+      "bytes": 17701
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/RenderProfile.kt": {
+      "sha256": "d707609c304207bb8f637615de145051d73695cffec7509001bc20608e69c3e1",
+      "bytes": 5689
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt": {
+      "sha256": "b031e31675f7620e556e866295bb0a2f89140564dbc9127ae91ae78f466f2402",
+      "bytes": 6108
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineMontageLookGlEffect.kt": {
+      "sha256": "bf9fae6b2220afb5f77516239d065bfcf4b6a829e8a75bc0b0e697d22f4c214d",
+      "bytes": 25120
+    },
+    "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt": {
+      "sha256": "3a41fa0200a4b24ff9438712d9a47bdaecf406663095a36f54ce51d49e4955ac",
+      "bytes": 93208
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AnswerSlotMapGenerator.kt": {
+      "sha256": "ff9b06c06cc41d23c2faa755099ec872cad320cc4185ea46f0460d3069de9031",
+      "bytes": 10537
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt": {
+      "sha256": "3e14473c213c644924d40159ca15ba756fb7d80888a31eb382bb1eb79fa77679",
+      "bytes": 11575
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt": {
+      "sha256": "af8530d9d596126d6716c5830126a5ef4a481ff2ab8b331af3744a22cb0d98f6",
+      "bytes": 5762
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt": {
+      "sha256": "95f35ab2023b7b25a740dc68f95e382a4131a2012a7396d336673c7fdbb9ff0f",
+      "bytes": 8477
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt": {
+      "sha256": "8a98d53b66669dda1cf91ae29b13b80f24d72d462887ba963595ca897f38a9ad",
+      "bytes": 4311
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt": {
+      "sha256": "3fd6a58521313f4a832fc4269c1b5dd9bb3920588f5ea733860cf296c5eebfa9",
+      "bytes": 4206
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt": {
+      "sha256": "9b0620eed1a53c99a3182cda8f31fcacce887b5431abb90d9851a79487f1830b",
+      "bytes": 2578
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt": {
+      "sha256": "392cea271d76810755773e2ee0679d1fa70a728b557bec21151bbbd82e942d31",
+      "bytes": 8921
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt": {
+      "sha256": "d155c63c2f8e9495d144c8aa88e80a9d69b05a00a7ac72be82c99f213230024e",
+      "bytes": 1265
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/BorrowedMontageCarriesNoTextTest.kt": {
+      "sha256": "675323b0bc8151c09f94d633bc7af1ca86540fcfd6647d8c1186974883557a2b",
+      "bytes": 6090
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt": {
+      "sha256": "cd75bdb8a6f755d01844c180df56d42ee0346fdf2bdad70fb0a21db7e4379a81",
+      "bytes": 2626
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt": {
+      "sha256": "c44c5b18d3291c1380ca0c04baa9b59ac987708bdba4deb059eb971e3b49703f",
+      "bytes": 3569
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt": {
+      "sha256": "b446bdb4e107cd082ab53a088cc7c559867ac4233232773558e645c0342e0df4",
+      "bytes": 8646
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt": {
+      "sha256": "287e1577da1f8713ff32b2787fa874a2fc2544d257701cb3e1f96b505ac42aa1",
+      "bytes": 8016
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/EndingSequenceTest.kt": {
+      "sha256": "f8ad62932649b0ad6cdc97dd9ff13f81a1c475351e80d9545553a1511b69047c",
+      "bytes": 4226
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt": {
+      "sha256": "7f88546aeaffd6ca8fb831562065bd63d6088a945124cae9a359ff25c0773255",
+      "bytes": 6653
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt": {
+      "sha256": "13988c144a430c086b115cf3446f6c9e05e195f5667838e5e1bb3ff0482e7589",
+      "bytes": 8938
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt": {
+      "sha256": "b786dde5130ae41097c99c0dfc2f951b8349a9b07629d554e96f0fb875df5502",
+      "bytes": 1727
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt": {
+      "sha256": "3d2907048f24db2485a92f6e9982c5745c15bc5e5c76259ec896a6b9c6355e6b",
+      "bytes": 4975
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt": {
+      "sha256": "359304f93b3de89450f7c0b745ca57244ee68dda981b22dd2a137adea44827f7",
+      "bytes": 3576
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt": {
+      "sha256": "67ef31eeaffcf17125f9e95add3efbda6d8213b600825107ec47c50db7ffcd7b",
+      "bytes": 4379
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt": {
+      "sha256": "8fee413ab6ccdbe1ddfe1b20b435378b31e28e90af3a2440e60028fc5912c320",
+      "bytes": 4105
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt": {
+      "sha256": "be9402a7a478d3dfcf30216e009fe1043ac48cc49849268fc1f35c37994a1413",
+      "bytes": 3777
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MontageEffectsFidelityTest.kt": {
+      "sha256": "e10ae5024517280fa82b4a4d92cc9e05e856d6e18fc07e5e894538ffd06ffe79",
+      "bytes": 7511
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MontageFramesTest.kt": {
+      "sha256": "9fbc4b52cff1c5d7a2443d25cfdb3b0dd5e4e4d5177687d23aeb5d1155975742",
+      "bytes": 5454
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MontageRotationKeepsAnswersTest.kt": {
+      "sha256": "5583e3d82708780cb56dce3133140a936f331432cf6f8239efd1fccbbbaf06e9",
+      "bytes": 11588
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt": {
+      "sha256": "2cb00bf00c3a0c47cf0f30c6fc53bed3fead6b502ae4062ada48ef8d40f1ce58",
+      "bytes": 3029
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/MusicSongFallbackTest.kt": {
+      "sha256": "f8176607c138161f62f1d6d476adf59d18407a1254d032c09576b74b0c4c384a",
+      "bytes": 2697
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/PriceCurrencyTest.kt": {
+      "sha256": "4145370370c5740088564ec347555fcbdea8e27b115d454d2c80e77c37bb53e6",
+      "bytes": 3276
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt": {
+      "sha256": "4a27f3c98acd8993fce4539c470c6c85cc5c8ef9d3d8077a815f6142fe2c3027",
+      "bytes": 4221
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RenderProfileTest.kt": {
+      "sha256": "c7cc6d613357b54f24e9239594d0b128e68451f3b62f4b6bcd70c714485da8ab",
+      "bytes": 3856
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt": {
+      "sha256": "a942bd5c80157b91f956f1af8d69c3fd130783b2b2767e4aa7b2544b30728d1e",
+      "bytes": 5541
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt": {
+      "sha256": "5d476c2cf63c9d591de29a0e4bf815b0d812f40a1c86739ec07dc8a0b7ec1f78",
+      "bytes": 11777
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt": {
+      "sha256": "2449e02a13472f9522d349c70e749a56bcb4ee3c17ff08dc4b5dabc279e023a6",
+      "bytes": 7976
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt": {
+      "sha256": "9ba94298cddc013c2713f230c20b103c773fd7ccc10a86168a62963509299363",
+      "bytes": 18333
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationCycleTest.kt": {
+      "sha256": "e185ad5a05399050dc6d8699d77f35096a126cdd38c1441540cb13c1c13dfd4d",
+      "bytes": 2481
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationMetadataAndSemanticMapperTest.kt": {
+      "sha256": "ab3a3bb6c91cd8082c686552aa3ba938217c245d26102958e03c930984306b0d",
+      "bytes": 2862
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt": {
+      "sha256": "8288c3130b2b0418a299ff875ca158f7cbccd5616dcbd2bd209624a84d903c46",
+      "bytes": 4407
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt": {
+      "sha256": "d5d2ccf087697f929c6dbe1ee03f9943e64c155ea747895f959f28fe2a42511c",
+      "bytes": 4785
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt": {
+      "sha256": "f6b6cdffe0f60fa090f00fa6f3e51a8e539b69bb0cb223cb1960b9ae690ca4ee",
+      "bytes": 1659
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt": {
+      "sha256": "46984c33510102bf48741f3debee21d4909f218430db734773e8cc8a824006b2",
+      "bytes": 1561
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt": {
+      "sha256": "c36eac1a97e1d6d995507a46bf6a1824da3740a231f5f1924b0cef44cd25d38a",
+      "bytes": 3475
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt": {
+      "sha256": "36e69dbac83f8ef858b5e8246eecce9c72120b683cc08c6dc8d5a69c14f74a11",
+      "bytes": 8910
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt": {
+      "sha256": "1a74a6a7e03cc7d741eb6724f8f2c60be741a0928ebe404228de0ca4d6a52454",
+      "bytes": 5875
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt": {
+      "sha256": "b2e5914d906ee79ffb0172b5341e7b5dfb061bcfdf6cc5dd683fec3b63b6bcf4",
+      "bytes": 6859
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt": {
+      "sha256": "fa6dbac9e2795915a189a6dfcda94b7969975b204b5f640cde724ed79fa88950",
+      "bytes": 8652
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt": {
+      "sha256": "30622b7b64fd8d578b025256e501e9a8254d6a25d83130c5fc324c7be40cced4",
+      "bytes": 10874
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt": {
+      "sha256": "6c7d86c9252db22ac1d66892e1c49f265cb400058fcd743869d12af3d40ad304",
+      "bytes": 9743
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt": {
+      "sha256": "ee25836ef6f001dc58cc384208c6a2a6c45012e373fb8b83333167e4bcb913e3",
+      "bytes": 5002
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt": {
+      "sha256": "43c6b32820c704784cf86558ae9f20e4060b31bff8a07b546768dedbc1e3aaac",
+      "bytes": 8431
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt": {
+      "sha256": "dfe4ea4ef953c59daddde80d087d6faea50941c107d47d3a4cc3b5ac37e5b1b0",
+      "bytes": 5665
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt": {
+      "sha256": "a97edf30e7bd42411c3263f766beeb617a765a800b762d084edea5b15dff216d",
+      "bytes": 7290
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt": {
+      "sha256": "ec55c7eb1211cb1d250f39c0dcd5344c51b2ae0442fe36c0e0db8ed5f861d147",
+      "bytes": 7324
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt": {
+      "sha256": "abbdd2783c947fcf951159ac6e8c7fae1fa4e7a1d87fd00d29b946c5d5c4bf67",
+      "bytes": 1086
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt": {
+      "sha256": "bb367cbfdc8005e0b4bec893643799bde7540e38a36821a096d1b6d5c6023f0f",
+      "bytes": 3203
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt": {
+      "sha256": "cf4845da423c3222870bece3f1ec1d1716aea0190761ce405fb3770e7dd509ae",
+      "bytes": 2381
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt": {
+      "sha256": "0a5cd096afe453317dcee96559ebc05f23b0e6e11466b38124d8d14a4f2edde8",
+      "bytes": 8207
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt": {
+      "sha256": "dbbbaa556ba1b3f50643e61522883518eb87b1799ae605c8c762511dc05263ac",
+      "bytes": 3228
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt": {
+      "sha256": "bf73c484d3b3813b640a47168e1f6f2965d55428662b75118ad60ec91f9c23a5",
+      "bytes": 4306
+    },
+    "vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/VoiceCleanerTest.kt": {
+      "sha256": "b05e5ec3c00051a5b804087b408c6f60c82918cbdff5be0ac6d9af01e1d14bac",
+      "bytes": 3745
+    },
+    "vitrine-render-engine/src/test/resources/beauty-t2/official-plan.json": {
+      "sha256": "a4bcb1974da1bebb095a4e4b8b9edbbb7f3a889bf2adc7ad75a51afbe212054d",
+      "bytes": 4891
+    },
+    "vitrine-video-app/build.gradle.kts": {
+      "sha256": "ea56370b687c71cf4a14916abb6a147b77765dea2919c277c0f300e0b89d31fd",
+      "bytes": 7115
+    },
+    "vitrine-video-app/proguard-rules-androidTest.pro": {
+      "sha256": "859dc8552008b8837eb9a3add588e2b901c4bdd800a00a00c22ce9ba7e40510f",
+      "bytes": 330
+    },
+    "vitrine-video-app/proguard-rules-candidate.pro": {
+      "sha256": "e14ead7087e692b1f28d8160fdf7447b94ff183e9769a5cbbb1804bc05989866",
+      "bytes": 221
+    },
+    "vitrine-video-app/proguard-rules.pro": {
+      "sha256": "ed5b79c77f41b417b9c28b5b9d204762ea6139b2ba7483d213eeefdfc74989ab",
+      "bytes": 1491
+    },
+    "vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1/S1.mp4": {
+      "sha256": "36f6cbec83f7e9cabd4c6d29d6cb21c1bcf0bd61e0fa41a01cc3144e2b4971d4",
+      "bytes": 179601
+    },
+    "vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1/S2.mp4": {
+      "sha256": "b4febe8963a9414050ee3ceda034a3c23c56f9c3637f830e1487bde8922ca0e9",
+      "bytes": 173992
+    },
+    "vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1/S3.mp4": {
+      "sha256": "34c1b7e5fd6f4de2b6d101df8ef22cc1cdd0a697c0dd1b829f033f1f1050fe7d",
+      "bytes": 382309
+    },
+    "vitrine-video-app/src/androidTest/assets/engine-proof/beaute-t1/S4.mp4": {
+      "sha256": "8f4d7e074f003c5f430f0b3992b1fe8c6d4fcd06e8f17287c76d098110d26891",
+      "bytes": 237967
+    },
+    "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/EngineProofInstrumentedTest.kt": {
+      "sha256": "905ec5273fe12a2a794d4c1cfab053df6f7d0e491b3b7d4feb9a98cdcac76539",
+      "bytes": 7807
+    },
+    "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/ShippedTemplatesInstrumentedTest.kt": {
+      "sha256": "6b76f4fc4dd5bb063d798ba8db3a1cb78342f2cacec6f2f78bf5fbbf0cda3c9a",
+      "bytes": 3940
+    },
+    "vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt": {
+      "sha256": "51f5cfe2632eae95e41b0916879c88872f275c17f31aa7b15c82793adece9e1b",
+      "bytes": 19799
+    },
+    "vitrine-video-app/src/main/AndroidManifest.xml": {
+      "sha256": "fd67e24d5c9338dd08f7586bbff1dd9304a6294f1ec7262c019d97e789dcd7f2",
+      "bytes": 1690
+    },
+    "vitrine-video-app/src/main/assets/config/global-music-approval-policy.json": {
+      "sha256": "45cd1ee86b58da886fd922640b8332f2333ec9d2b507fe38f83b7dee6d865bb0",
+      "bytes": 2503
+    },
+    "vitrine-video-app/src/main/assets/fonts/vitrine-poppins-400.ttf": {
+      "sha256": "3e280f15bdfef21021e97112e658591f3655c8acc44faa32aebd0dd1e680d1f3",
+      "bytes": 159440
+    },
+    "vitrine-video-app/src/main/assets/fonts/vitrine-poppins-700.ttf": {
+      "sha256": "cdc4cf01028f31d258da29a7827b6247bdea670e69dad49b52fcd73b1a08e0e5",
+      "bytes": 155112
+    },
+    "vitrine-video-app/src/main/assets/mockup/android-bridge.js": {
+      "sha256": "a84ccedb35bfb45ba31abefbbd528dc6b5ea1e0d7bebcb507f01ac2297189ff2",
+      "bytes": 24175
+    },
+    "vitrine-video-app/src/main/assets/mockup/android-host.css": {
+      "sha256": "7c3f2c2c1087eae2a1f16779df1d89e8a32e9c3b9058d14604017c59e8511b3c",
+      "bytes": 17324
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-coiffeur-scene1-guide.mp3": {
+      "sha256": "625cef8257109abe4a7b5a125885445b4722b3c91f1b46ce2227e251a5d8ddcc",
+      "bytes": 303596
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-coiffeur-scene2-guide.mp3": {
+      "sha256": "90935b33e948de011c37bc144bdb1cbaae69aa10ab292c369d2a1bf99b126e89",
+      "bytes": 315884
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-coiffeur-scene3-guide.mp3": {
+      "sha256": "9966aaaae3bf74557956486ba7c8476c4ab9b1e0e6c3e405af4e6d75a48eade1",
+      "bytes": 291884
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-coiffeur-scene4-guide.mp3": {
+      "sha256": "475025d305cc359913c693724ef5cb1f9f8151957561c75f3b344fbf9610caa7",
+      "bytes": 349868
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-estheticienne-scene1-guide.mp3": {
+      "sha256": "ff7c28e933cfce61015a3a3fff2839ac3c46ed018afad8d67bb2e81a58fa9c22",
+      "bytes": 384044
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-estheticienne-scene2-guide.mp3": {
+      "sha256": "4d2d8698c61aefdf5e6924420dbb6d646a12fd35599ac98bfb6f4f56346cfd7a",
+      "bytes": 321260
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-estheticienne-scene3-guide.mp3": {
+      "sha256": "8c98fc625d2233dc105a367c5a79ad6977c6e2694a95d671d4b7ec33a5ea0014",
+      "bytes": 298988
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b1-estheticienne-scene4-guide.mp3": {
+      "sha256": "6a0b43764d14d3289998d38ec42eb4f3a6883c59e55699c28b41a2604d32b0cc",
+      "bytes": 350828
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b2-coiffeur-scene1-guide.mp3": {
+      "sha256": "857abcd96e455d0f2c153d06373bcec1d78dd52528d9a6d6de266b16571cbed9",
+      "bytes": 263468
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b2-coiffeur-scene2-guide.mp3": {
+      "sha256": "a703a670209767a7b7dc9862314a0e2b35069f7ce77281ed38fb60f0db7b3aea",
+      "bytes": 244844
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b2-coiffeur-scene3-guide.mp3": {
+      "sha256": "8b06212379839fb959dcb3d1ca7e4604313f98be73bffd58dac8b4cd436f7c62",
+      "bytes": 258284
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b2-coiffeur-scene4-guide.mp3": {
+      "sha256": "66ca359d6c6191ee0cfa262ee69b857c7ade51beed0ad985d2d352fd2de9a003",
+      "bytes": 221228
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b4-commun-scene1-guide-v2.mp3": {
+      "sha256": "ec1ed764488b8167b8505dca9c02d103c7a267139cecba273bae197275552a3a",
+      "bytes": 274220
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b4-commun-scene2-guide-v2.mp3": {
+      "sha256": "b38871b8b633ab8ea276801f7ca1fe93e275acae8ebf2f1bf84d58de10c38189",
+      "bytes": 250028
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b4-commun-scene3-guide-v2.mp3": {
+      "sha256": "3b6a207bae4df2b432b1867ca6e9c7802a64e0307681eeb3207b9acd1520a929",
+      "bytes": 225260
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/b4-commun-scene4-guide-v2.mp3": {
+      "sha256": "7ba1791ff25273dca8626b9a6651e94614df2e3135a2830079e2f0e09298ef6e",
+      "bytes": 255980
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/en/vo-recap-scene1.mp3": {
+      "sha256": "3099a927a9fbc51d9ef2fafb48e0a9948ea20858fcd892d877df2876c147c4d7",
+      "bytes": 109676
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r1-scene1-guide.mp3": {
+      "sha256": "cc962ec49c774f20eb0eff921a115cbb2e12d616fee1cd9ff7f98f4b2d67f3e3",
+      "bytes": 157293
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r1-scene2-guide.mp3": {
+      "sha256": "90fa07c472a2eafe0fa89d9900288f3ae20070728b1c34bf804156100fa91b08",
+      "bytes": 175821
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r1-scene3-guide.mp3": {
+      "sha256": "6694afb84ac605ffd3fef13f6018137c696817b69f7249d7e7a0b72eb9c74192",
+      "bytes": 148653
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r1-scene4-guide.mp3": {
+      "sha256": "30dd8ad67c75244e619db3cd68a298e2f7db3052a0324dda55cacb6a4e798062",
+      "bytes": 146541
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r2-scene1-guide.mp3": {
+      "sha256": "ed1df1846094adc737b3511f3d59e182d4f2717773492fd4ef3706ee50d9f9b4",
+      "bytes": 156621
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r2-scene2-guide.mp3": {
+      "sha256": "401b8bf913798c4b217f4da0e2ae1a0ed2ad84adf23fa15904c041d6a337039e",
+      "bytes": 171213
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r2-scene3-guide.mp3": {
+      "sha256": "dd950b24fc96594da204b5ffa9f2f547f374e76f904333587deb5d4ca0983be8",
+      "bytes": 161229
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r2-scene4-guide.mp3": {
+      "sha256": "52805e4d5f49f8edbef1ce421beef45902cd49b1ad75909718ba78bb41f3db6e",
+      "bytes": 171693
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r3-scene1-guide.mp3": {
+      "sha256": "fdf36b0975bce7ea13da2c1779f915f292140bc9ec608935b2df6b910b79271a",
+      "bytes": 120333
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r3-scene2-guide.mp3": {
+      "sha256": "73fb66c559b3721be2c0c5ef0bfb4f820343c73d5203d92e2dcfae1349e9a719",
+      "bytes": 135021
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r3-scene3-guide.mp3": {
+      "sha256": "5c27d5a4874075d10be42242c73afaac60f2d5c9e1999ec2191bc77674f3b53c",
+      "bytes": 125421
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r3-scene4-guide.mp3": {
+      "sha256": "a9f6ce88153bf21b4e30d26fbfa2de72e74597c0f86b477611b596c4567414ac",
+      "bytes": 160173
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r4-scene1-guide.mp3": {
+      "sha256": "ae068ff47688e67c710054364fdd4bc34250e237c959c032d9896c1068d42723",
+      "bytes": 149133
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r4-scene2-guide.mp3": {
+      "sha256": "86666e9d56f5104258b811240d2e843773ca8292cbffc4b824b476b7a3dabfb3",
+      "bytes": 113421
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r4-scene3-guide.mp3": {
+      "sha256": "933b579335e4bbd922392712fba16cbb08d62ae4ad3208cff7f64ebd3ec4e15d",
+      "bytes": 129453
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/r4-scene4-guide.mp3": {
+      "sha256": "f0661a66ad8637bc6bcf43e8faceb1c4f6fb3e879a58854f1f71a43ca59c41ba",
+      "bytes": 138573
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/scene1-guide.mp3": {
+      "sha256": "a8891f4cf4ee0089c1bfe771df19295d7a17026b356d4d73ef7b916d1958535e",
+      "bytes": 179661
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/scene2-guide.mp3": {
+      "sha256": "a7186cd5d4a3652b9121fc5758cbfa2f1c32fc3cc55ef50189df85f7000b740e",
+      "bytes": 169293
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/scene3-guide.mp3": {
+      "sha256": "04e792ac0c7015f47fa2a9f636f7aa4d4aa8b9796560ea208b9fcc5c097f82d6",
+      "bytes": 177741
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/scene4-guide.mp3": {
+      "sha256": "ced115a134fbb1ac54857b984bc5f67fa0a9dcbb60c8224d891ef3d7d1f24f7d",
+      "bytes": 143469
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t2-scene1-guide.mp3": {
+      "sha256": "748e0319d2a830b9f0f39ddfbe40215d606e971811066c58c071673f313080a3",
+      "bytes": 171693
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t2-scene2-guide.mp3": {
+      "sha256": "51f6f4503f55df5daa4b6d4ceebdad48ce625b94bd30572f810e219eeb24c1fa",
+      "bytes": 178701
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t2-scene3-guide.mp3": {
+      "sha256": "64f1b73e3a29b8f272e7d870b156f219120804924df3a2b855adaf425dcb2d32",
+      "bytes": 189549
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t2-scene4-guide.mp3": {
+      "sha256": "722fc7b5170b093a6fc9c5930572975ee010090ba465b74a29c4da2906a3e5e5",
+      "bytes": 174669
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t3-scene1-guide.mp3": {
+      "sha256": "6cf64d48a9929b68dd422652a90a3495f8aea5f0af9e33e662199d7d88bf78d4",
+      "bytes": 188013
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t3-scene2-guide.mp3": {
+      "sha256": "21b24798c2023ff278be83d97f8b05b6636b630f1f5c949fd28eeed32d08ca71",
+      "bytes": 166893
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t3-scene3-guide.mp3": {
+      "sha256": "799ffde0b689a02dbd47474154222c9179c8f3e54bb8a72876632fac4d8aa021",
+      "bytes": 171693
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t3-scene4-guide.mp3": {
+      "sha256": "82c0e1d2a8329cc3b908f4cea15c7881003b4567c7a6f8050ba2d8766fcbfa00",
+      "bytes": 194061
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t4-scene1-guide.mp3": {
+      "sha256": "060067afee4dd568682d265f5c7c302648207397f15a65b6b6c563ae32f2b199",
+      "bytes": 182253
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t4-scene2-guide.mp3": {
+      "sha256": "c49c00f89710a3721051906aa73ac832fff09ca8d661128fb38db7e6add98226",
+      "bytes": 155373
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t4-scene3-guide.mp3": {
+      "sha256": "6e9e413bf54cc4e1b439c650f56a8996dbc5b8943e312957fe52b71947e71740",
+      "bytes": 146253
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/t4-scene4-guide.mp3": {
+      "sha256": "24f918fa5865a85cc9eba6d9d7dafc911446bf8e9c871099cbb566dc48b9c2dc",
+      "bytes": 163149
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/audio/vo-recap-scene1.mp3": {
+      "sha256": "71d45cf0008d4ae30ff5dac79b077c0ae06f3b8a600b90fc2ff8e3c8adf94e2e",
+      "bytes": 103676
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeur-scene1-portrait.webp": {
+      "sha256": "4985e34bbcfa94f4b00db40c83ca40e595a723f7630169bb98e2576bf7654281",
+      "bytes": 96096
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeur-scene2-portrait.webp": {
+      "sha256": "8925355dcf022c6b00a69abdf72a7f2f65df66e230761cce28191cc53fdd120e",
+      "bytes": 94840
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeur-scene3-portrait.webp": {
+      "sha256": "4b209ae5c71b554a3a87a64e97c8f5d14969311d66ad4b19a1049cda6733fef5",
+      "bytes": 101778
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeur-scene4-portrait.webp": {
+      "sha256": "8b3034dcc276e9040b3d506f6f05ecc8453cf5fa3236e253a73e85b7ea13824f",
+      "bytes": 88790
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeuse-scene1-portrait.webp": {
+      "sha256": "69e2f712dcfb6a9c3c1cdfa6ca86191b0d4a294646f0995d911ec97d7903931d",
+      "bytes": 95268
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeuse-scene2-portrait.webp": {
+      "sha256": "980663cbeec5287c8c6775164b8941263e7c5accf9404342b89afa41d5aaa0ed",
+      "bytes": 98476
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeuse-scene3-portrait.webp": {
+      "sha256": "fcab8d8e2a2b2d679e46e7eb3ae9e05560cc7bff45aa935755969ba50f555715",
+      "bytes": 107910
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-coiffeuse-scene4-portrait.webp": {
+      "sha256": "9c56afed9f32a772cb5bd8adf5b5a2c3bac43389ed8e41cf6ff3a8e9f6ea0878",
+      "bytes": 99440
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-estheticienne-scene1-portrait.webp": {
+      "sha256": "3958c1727e7346cdc312617f63cbe3e5a6ceedf54d8806564b3b270aea803416",
+      "bytes": 114250
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-estheticienne-scene2-portrait.webp": {
+      "sha256": "cba7dc6226e7f46affa0ea161d4761171d1a30b1f6b6bc2c93dae8fd8700dcc3",
+      "bytes": 128650
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-estheticienne-scene3-portrait.webp": {
+      "sha256": "1262db0eee6ee97e0b0a112a594cac5b4b7155c3fdfbe3851a14d7ff405526fd",
+      "bytes": 123110
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b1-estheticienne-scene4-portrait.webp": {
+      "sha256": "14b6debf991c7f4e38d0817e4a0b768a47f4a49c81332f73468f79fd3ca18e16",
+      "bytes": 137548
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeur-scene1-portrait.webp": {
+      "sha256": "b740ba3f28575a9ee28da0cad40eda15d0e19b44dcb64c770e0f4beea0a56931",
+      "bytes": 142558
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeur-scene2-portrait.webp": {
+      "sha256": "45c7e1cd117c2c93953c084d6f5758ae8d8fab3bc7a50e3cffb7f85d49b93da2",
+      "bytes": 108742
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeur-scene3-portrait.webp": {
+      "sha256": "e67fc7e5be8fa4ca0ddc2c45ff59fbacc973ca9667aa8e066bd7fad523aa9c9e",
+      "bytes": 93196
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeur-scene4-portrait.webp": {
+      "sha256": "d15c720764d3c074ff93fc491b5292b5ace51878631b87ba1f799a969897b744",
+      "bytes": 93696
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeuse-scene1-portrait.webp": {
+      "sha256": "9367303ee8e67e1e0fa0b331df5044431240842aaf1461de9f75f9cff1a4e5ca",
+      "bytes": 123272
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeuse-scene2-portrait.webp": {
+      "sha256": "c8668ba75564c626d1fedcd8beae7ee74c813870784d0885c2b1b96e9b80141b",
+      "bytes": 89870
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeuse-scene3-portrait.webp": {
+      "sha256": "f176f40c1b1b1215f6f2b90e45bc78cc78ddabf1cd99b4e5a7d624b5161a0f9b",
+      "bytes": 93398
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-coiffeuse-scene4-portrait.webp": {
+      "sha256": "83b1ea13d2c58fb8738481e87fdebe48f0f49f8c119dcf035bbfb70ff6c373d0",
+      "bytes": 99700
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-estheticienne-scene1-portrait.webp": {
+      "sha256": "d775e3c8c8c1a03758e520fe2bdbd5f702e34b063400cad38ae9f23a1b188b00",
+      "bytes": 97280
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-estheticienne-scene2-portrait.webp": {
+      "sha256": "875a6e6d786569679b83c1ea8c3cc82ed19fb71388be65642f077d7404cb3de3",
+      "bytes": 72062
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-estheticienne-scene3-portrait.webp": {
+      "sha256": "b62575c07081a92a04ca630486a252b4dd79535a0c5b40e18bb2fb43b034c571",
+      "bytes": 92082
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b2-estheticienne-scene4-portrait.webp": {
+      "sha256": "0a7f46c3042df82fe71ec3548e96f465db2803bdb34e39ecaaf1d7c84ce5cea7",
+      "bytes": 144132
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeur-scene1-portrait.webp": {
+      "sha256": "55e422d8fa9792ffabbe46d375b4132352964e4745e4daa9cc5ee1ca76d12dc6",
+      "bytes": 78084
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeur-scene2-portrait.webp": {
+      "sha256": "cf7a0afdf93c59b60834aa400cf0057cc0d989bdc05d8d4ed3266dadb7fa255f",
+      "bytes": 146532
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeur-scene3-portrait.webp": {
+      "sha256": "0f291c29e7abf0f6e21c341551cf7025125df31b60122e1cacc6a7462862e691",
+      "bytes": 154426
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeur-scene4-portrait.webp": {
+      "sha256": "ea75b0c8b418fd6f7249baa83561f33efc0d9379ccd6dbc013cf483ce8bda656",
+      "bytes": 148674
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeuse-scene1-portrait.webp": {
+      "sha256": "e398b81e6d3de714c46797993d6df33224290febf41c66df423a46b145540e9a",
+      "bytes": 68244
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeuse-scene2-portrait.webp": {
+      "sha256": "c6f85f7afc80e781e8322abb204083ac212281511b1b22eae3a51c95b60ed19a",
+      "bytes": 133084
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeuse-scene3-portrait.webp": {
+      "sha256": "b30cc5b81176a8d52d15af5348751fdc9921a2707e1c152bdf6ea257ac267718",
+      "bytes": 117802
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-coiffeuse-scene4-portrait.webp": {
+      "sha256": "87eefd63a4b1d07239c7f31ac6ebb1b449981b31f48bf7f8cf37e09165befc18",
+      "bytes": 118158
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-estheticienne-scene1-portrait.webp": {
+      "sha256": "1c095e9859e6284526fbd852f47e9bd568b2df5b1d79f9ace490ce40405e406c",
+      "bytes": 72282
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-estheticienne-scene2-portrait.webp": {
+      "sha256": "b1da769bb2d22f5ce5d75c581b1de005340f837814887e2d6e26100fd678cb22",
+      "bytes": 137560
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-estheticienne-scene3-portrait.webp": {
+      "sha256": "d4ae541ab0bf3e6ed197ed9f5995e6304aee3b87a24d8cc619fcdfbe13b6fdd0",
+      "bytes": 104078
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/b4-estheticienne-scene4-portrait.webp": {
+      "sha256": "2041377e004e749995b98ed6f872c3f062e0103c4de9856aca19f0c22c6fdb5f",
+      "bytes": 117060
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png": {
+      "sha256": "67c421f2e7dff8a46acdba132ad7129347debaa1aeac2589d858728c8e717fcc",
+      "bytes": 1581822
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png": {
+      "sha256": "8da873fdd33eaf62c00658e86f9045cda3437399287862fd8e691bd8ace5191a",
+      "bytes": 1424418
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/icon-coiffeur.png": {
+      "sha256": "e6fb9be660d41045c66ecfcaaddd92c5b5bfc75514303e8d8f438c366006344e",
+      "bytes": 15467
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/icon-coiffeuse.png": {
+      "sha256": "dad554071f9cd4c452b6b779c8e1a6b7311131041d6ed22ae6541e4611ad39bc",
+      "bytes": 17528
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/icon-estheticienne.png": {
+      "sha256": "2b64cea079f219dfe795085784cb661807471be31b23101e3fcb37f07fea2582",
+      "bytes": 17450
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/icon-specialty-banner.png": {
+      "sha256": "ad493d43c786da3a0b0ae61a93bdce2c2d9ccb890d654edd3b422e18d0e21572",
+      "bytes": 19000
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/specialty-coiffeur.png": {
+      "sha256": "306d551741f93d22b147d68d750fc23840276936da5d3ae3f754896457cbe81d",
+      "bytes": 105645
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/specialty-coiffeuse.png": {
+      "sha256": "34e462ab3e0c4ec66d004d2c5147e9d4cca2d6acbe9648ea4da3f896c2451e6f",
+      "bytes": 88960
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/specialty-estheticienne.png": {
+      "sha256": "ddd64f19ac5b636267b9c158a93bea55d99d6d7f9beccca6bd9774892286e38c",
+      "bytes": 81431
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/template-b1.png": {
+      "sha256": "bc436e8d8699ba7c4f20951264945ec1e0b16c2dcf48a3049557afd4352fe666",
+      "bytes": 63573
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/template-b2.png": {
+      "sha256": "f25a679d89aba45d26c66273db702cfdffd47b0104bc795edce8442cbbdea63d",
+      "bytes": 71374
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/beauty-ui/template-b4.png": {
+      "sha256": "d975b8067645ebe2cf3cba399fcd4a9f7fd90449c9c3ba64d3f78f1f89e44f15",
+      "bytes": 103254
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/coiffure.webp": {
+      "sha256": "29a37778ae6b67f6c89ac435e4d12300e3eeb04d5fa840765444ccf4e765e71b",
+      "bytes": 147860
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/commerce.webp": {
+      "sha256": "9dfeb5e796f87e796efd6552c508432b8d358957f13647a8f5e15fd2b1409998",
+      "bytes": 200192
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/hero.webp": {
+      "sha256": "95a40e9b04eb8b147b1a0beebe42f81a81f94968a58dd7330129f4462520cb7f",
+      "bytes": 146228
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/home-reference-android.png": {
+      "sha256": "f0ef992a17487de1a213392076b22759e95ea6fc01924eb0d233c6a59c409cf7",
+      "bytes": 1774130
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/home-reference.webp": {
+      "sha256": "90d6dfff9f1cc5dfc8ce8df5feb76774fadc9369fe8cfaef1156ddf6771822d4",
+      "bytes": 195542
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/intro-collage.webp": {
+      "sha256": "0c7035e81a03d4c0bddf436b7b089e0baee35ff0c7b7246dbea1134fd80801c3",
+      "bytes": 136550
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/logo-intro.webp": {
+      "sha256": "9dd899988ea61913fe66812f7069295ddbfd47fd3fdf9916a0337ca110df968b",
+      "bytes": 34864
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/logo-mark.webp": {
+      "sha256": "50b9ead4fb1dbcb386959d7b85f8ed0195405737e88ae92bccc09759116088ef",
+      "bytes": 16014
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/logo.webp": {
+      "sha256": "1584002a79980ddb21a9a3a060d4049123dc2423baae8eed1b165aee2bcb1795",
+      "bytes": 37758
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/mode.webp": {
+      "sha256": "41529531dc53966e85a6a73f065ba6ea85cb23c38e9da719617c9900aa35fa64",
+      "bytes": 226174
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r1-scene1-portrait.webp": {
+      "sha256": "54da1db9744ee3d44e458b40bf904e6714fb42ac2b56e2feb303899cc2ff61ed",
+      "bytes": 171160
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r1-scene2-portrait.webp": {
+      "sha256": "31f2b82431598abe7f7bee42f704f964bd1ec97c0c919f1e6048d8ba6ef37840",
+      "bytes": 198184
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r1-scene3-portrait.webp": {
+      "sha256": "c3c83c734673a4ae657bc043368d00e2a982516b57d3fed38d517078364a65b6",
+      "bytes": 196590
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r1-scene4-portrait.webp": {
+      "sha256": "aa4825b2b0bb470808bb7296f4fa16f52ca2c9204dfafcda65ddf9b903115678",
+      "bytes": 247234
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r2-scene1-portrait.webp": {
+      "sha256": "15918624ad3c2c14910711dc72d9b7b1c920c07730640e59b325a37c4626354d",
+      "bytes": 263864
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r2-scene2-portrait.webp": {
+      "sha256": "62cfcad3264592227094c534792d64eaa4f64ae6ae555977506c7ae7594cadce",
+      "bytes": 195988
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r2-scene3-portrait.webp": {
+      "sha256": "8096e01aeaf12f10c980a78bee13ecc0554a408078e74197c57a329bc1da24c4",
+      "bytes": 226778
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r2-scene4-portrait.webp": {
+      "sha256": "47d61a33035e47e8f3f4933f6d8bf8750882cbb8fd49f10f9bde223785f9a52e",
+      "bytes": 219218
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r3-scene1-portrait.webp": {
+      "sha256": "35ab14d3b3c962c056b517547504351b15a2b26695e39b13b26724ff82ee18d4",
+      "bytes": 130150
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r3-scene2-portrait.webp": {
+      "sha256": "f076f91043ae1ee49fdc6446d50b9615cdbd3d597448f0d6c33c6a9c9e2aa1ce",
+      "bytes": 143698
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r3-scene3-portrait.webp": {
+      "sha256": "a785a31c29b2fa71ba8a0f63d2598ac5f154c544d9385737e018b00edc492e1e",
+      "bytes": 137736
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r3-scene4-portrait.webp": {
+      "sha256": "7b6c3271918ee646c9071f31381b01e34a4589a9497dd4652fb57162d12c2c4e",
+      "bytes": 139478
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r4-scene1-portrait.webp": {
+      "sha256": "e8e6f2b4cb01a5d07dc433467533317f8d87d78dd592297e5ea067da6f869225",
+      "bytes": 138848
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r4-scene2-portrait.webp": {
+      "sha256": "db8349a0582e5b85d623c72f917793162c302b65a163813ac8cde3eaa6acceed",
+      "bytes": 128434
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r4-scene3-portrait.webp": {
+      "sha256": "e8e6f2b4cb01a5d07dc433467533317f8d87d78dd592297e5ea067da6f869225",
+      "bytes": 138848
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/r4-scene4-portrait.webp": {
+      "sha256": "153735d7b5c11515a9424200d032d214430f5017a1e2da991426afdc7e076e7e",
+      "bytes": 126176
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/resto.webp": {
+      "sha256": "9b27da232ff8e53893fa7bc16b035391eae361044715f64627ff0d4c79430c08",
+      "bytes": 159618
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene1-guide.webp": {
+      "sha256": "442d32d6e3a21bb0306f371d4a9c8fcf043d788f4f2e344d1ccec747ad25b0ef",
+      "bytes": 193034
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene1-portrait.webp": {
+      "sha256": "38a7b4e7db195707ba78db080ecde38a89bddbb404adbcd8f51c60850a5e7abe",
+      "bytes": 192566
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene2-guide.webp": {
+      "sha256": "03691cc98a09ec219430960bd86bf401a03103479fca828c49e1b8d826f060ba",
+      "bytes": 88642
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene2-portrait.webp": {
+      "sha256": "b4e590164a0034456dd89031f3029bab4b7ceb4733e5a2ae2e47ddc3e091365b",
+      "bytes": 238054
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene3-guide.webp": {
+      "sha256": "901820fe0410edac88a66c20eaa7e9cd36bf82ddac523eada1af2e447e390081",
+      "bytes": 102900
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene3-portrait.webp": {
+      "sha256": "d5604a4a65a5071a40ed1e314d350bae18ccc6d2a700fd6e31545ce0d37edab2",
+      "bytes": 217470
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene4-guide.webp": {
+      "sha256": "e6430c9e4814c7c5e1ece3fa830debb4177cb24d909db68e7526fa12f87f9981",
+      "bytes": 103724
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/scene4-portrait.webp": {
+      "sha256": "1764c691bf2ecf53c3724e46e572345f151526531fc7eb8a4e726aac84e2e7cc",
+      "bytes": 245142
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/secteur-coiffure.webp": {
+      "sha256": "c8fd78b9c249c2f6dc8868d529b4af583eedd9c3aa5e8a187c2bb229ea3ae81d",
+      "bytes": 119762
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/secteur-commerce.webp": {
+      "sha256": "c7a20f1c4dc7e08370aab0653c53d65dbef2648e11b819c19738093f4b7870d1",
+      "bytes": 247554
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/secteur-resto.webp": {
+      "sha256": "8587916805946e355eba6dfce670833889eafa873d6621e81d2d4cd59799a580",
+      "bytes": 236432
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t2-scene1-portrait.webp": {
+      "sha256": "e900046d769556b8382aafd046f25c139d9ebb275e1ca4266bca956575c86d3d",
+      "bytes": 227850
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t2-scene2-portrait.webp": {
+      "sha256": "c28b39ef304a1012170d08934e8dedd87f99ca960e85a0f459992378dbe2546d",
+      "bytes": 257100
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t2-scene3-portrait.webp": {
+      "sha256": "e2c3e543b56daa62ad4403b75c62aee4dfc377c747466baf7331b894216dba3b",
+      "bytes": 255192
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t2-scene4-portrait.webp": {
+      "sha256": "937bbebcb84046d490c87270d9337556e3bd179a0cf1294026e7ecfe993df087",
+      "bytes": 212966
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t3-scene2-portrait.webp": {
+      "sha256": "aa78623257b34ea99de34cbb7d72e475a6d1929f4e6d22158add0fcb2aadde1e",
+      "bytes": 225544
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t3-scene3-portrait.webp": {
+      "sha256": "a52b984a5d649bdfcafb5fa46956a0dba7e34690ad90a0945d08f51cf3642680",
+      "bytes": 219482
+    },
+    "vitrine-video-app/src/main/assets/mockup/assets/images/t3-scene4-portrait.webp": {
+      "sha256": "38bc7018ab92de5b1d9b4cb0739653655e49983f6ee78cc578a16c9a5883a9c3",
+      "bytes": 165918
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.css": {
+      "sha256": "335ba4ea2473daf46f77edd6bb3d060132c2a5aa6ee20fbe65ce86668e9cdc8f",
+      "bytes": 79123
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/adaptive-v10-ui.js": {
+      "sha256": "3f0c1a3d5df26297a3f31fe9ffc5c4e72ffa2284f8416b24dabcd0960d61e7b5",
+      "bytes": 85235
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/android-v10-bridge.js": {
+      "sha256": "62307f9f74cee0ac3f45e5aaab63e37bb7b39005753f5186696a2bc093c1c10c",
+      "bytes": 33044
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene1-guide.mp3": {
+      "sha256": "1f9725e9a99f167ddb542efae2c218773db9537a194074f930867c054e91266a",
+      "bytes": 189716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene2-guide.mp3": {
+      "sha256": "79dfea3f630158f803c490f1188b21ab9703a653a551d075da0bea492b30907c",
+      "bytes": 197396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene3-guide.mp3": {
+      "sha256": "79eb0e5f83b6abcd664e7386f545346afdfecd23a1989bc2f8d606e5a179db8f",
+      "bytes": 182516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-coiffeur-scene4-guide.mp3": {
+      "sha256": "0cc3d2db73d8fd7771d1003c3c7dd16f902c3da1f7d8ac9829eca8bae9a83011",
+      "bytes": 218756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene1-guide.mp3": {
+      "sha256": "b4e9d7b905acdb52372bb7f64d8c9b20af9626abf14ed998be9f89286244de12",
+      "bytes": 240116
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene2-guide.mp3": {
+      "sha256": "1948de46cf2f86d3b16dd69cf8a6bdc637c4b5750d14129e19861fc27d49a2ca",
+      "bytes": 200996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene3-guide.mp3": {
+      "sha256": "bb4cadec86535b2daedc90932ea2a3dbb2cf9adb54378a20c18e4164d83b2a86",
+      "bytes": 186836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b1-estheticienne-scene4-guide.mp3": {
+      "sha256": "209eff0fe7dfc5a4133063c77ed6f489f9a5ba4e325f4a85723509165851f945",
+      "bytes": 219236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene1-guide.mp3": {
+      "sha256": "dac1131d0821162b055cf0f0cda9521bfdf7015fab6460538835f16cda1a7295",
+      "bytes": 164756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene2-guide.mp3": {
+      "sha256": "aba015a83c43c997c787df4b69f05ffb4bdf53471bd3265b31ae80d3c5e444af",
+      "bytes": 152996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene3-guide.mp3": {
+      "sha256": "6c8793c04b64529b0d4d1f7351ae8da7a02d4893d526d006ff2b82eac61df2ac",
+      "bytes": 161396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b2-coiffeur-scene4-guide.mp3": {
+      "sha256": "f4b91f6efa0c781c3459675c1e45e1264d332bbdb01ff2486a4f3016659c771c",
+      "bytes": 138356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene1-guide-v2.mp3": {
+      "sha256": "d091b4e0eef6d195c3da594dabe6adeeeb3dad7a84a32368339fe7a7510dedb6",
+      "bytes": 171476
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene2-guide-v2.mp3": {
+      "sha256": "0efc203a7b67e760f249c27f355d178147c8ab025253579e8b3d46e96f1296df",
+      "bytes": 156356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene3-guide-v2.mp3": {
+      "sha256": "64657ea50be38eb6dff15854e57b9b769f59dc552842b973f47fd7aba92b9efa",
+      "bytes": 140996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/b4-commun-scene4-guide-v2.mp3": {
+      "sha256": "3968ce593ca3452ade3f6eea6cc36fc90bf6ca198815a604ed5ced18bb473be1",
+      "bytes": 160196
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene1-guide.mp3": {
+      "sha256": "3d20e9f9aabceb38be66ef5df22f39a4371336715f4e4a6c2f37d233fe87c2ae",
+      "bytes": 179756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene2-guide.mp3": {
+      "sha256": "1a43550ec622e2082cbdbb5b18f3a620799071d27e714c5d9339b4c43203a67b",
+      "bytes": 176636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene3-guide.mp3": {
+      "sha256": "9a17ecdd6ffa191423fe098c06e42dbb060900308a02dbb522fbfc6d8e10f8e0",
+      "bytes": 178676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-coiffeur-scene4-guide.mp3": {
+      "sha256": "d3ce4653c89151f748e56ac75f3057dbdf749e27c9fcaae8739c4ddb1c7390c8",
+      "bytes": 219836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene1-guide.mp3": {
+      "sha256": "c243cce844076e9be7ab827d0cad26207a8c1ad100a45b07703e9d0783c77f35",
+      "bytes": 221876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene2-guide.mp3": {
+      "sha256": "e7616719a9b6fd396e42580e999003dfa228ffa541c46e9a7429bf149865bbf1",
+      "bytes": 202676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene3-guide.mp3": {
+      "sha256": "fad490ff235f604284581734a936f62e6eac9988417897d02024b8e7db435268",
+      "bytes": 176636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b1-estheticienne-scene4-guide.mp3": {
+      "sha256": "22c0c358b41a6ae189843d244b23eda131ba1241bd962b97b54d1bb328f064c7",
+      "bytes": 224636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene1-guide.mp3": {
+      "sha256": "caca63ea545a9d1bbc446388b7fbea953c77ef0937573c07702eaed7a3829536",
+      "bytes": 162356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene2-guide.mp3": {
+      "sha256": "e3406b1ca050df2feae5633fbcac30cc0527be56edcbfd39200cc2ef3a8d8f73",
+      "bytes": 149636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene3-guide.mp3": {
+      "sha256": "560f5218174338d4eba99485b2035e0f7846d1c485975636c5cc08c6e289f006",
+      "bytes": 171716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b2-coiffeur-scene4-guide.mp3": {
+      "sha256": "08c6963e0fadd6e7dc53f7819fc6bbd0bca599ab774fe8667f82e58010bd0d9e",
+      "bytes": 149156
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene1-guide-v2.mp3": {
+      "sha256": "8e84d3b52e4d02d301df2631803c70f75f3d466cabffba586f4ccb1af6dbd653",
+      "bytes": 145436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene2-guide-v2.mp3": {
+      "sha256": "d4a48cc668f876d5316b434692e159d2bba1d0ecfa114c47f8e534863270e9a1",
+      "bytes": 134876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene3-guide-v2.mp3": {
+      "sha256": "87e29b9664daa8dcc76d6d7193b26028d513e9b7df2ca33cf7b33090fd6291a8",
+      "bytes": 136556
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/b4-commun-scene4-guide-v2.mp3": {
+      "sha256": "8b760966d1e883f2c8bd6c92febbc41c9b8d9445d314d45b6bedaff8fb08ecb0",
+      "bytes": 160676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene1-guide.mp3": {
+      "sha256": "21924dff4f67db0a9cacf14f47c40b56d7a401b7d59a33b5304650aeba73e337",
+      "bytes": 193316
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene2-guide.mp3": {
+      "sha256": "f4db60ae4dabd1e1cb93cc49864c0dda7d149a8608f8059a20e740a243b9c80e",
+      "bytes": 218636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene3-guide.mp3": {
+      "sha256": "99f69b846c64d9393eb6a97018188917dafdb518a7ec054812a9f5f0090ad235",
+      "bytes": 170276
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r1-scene4-guide.mp3": {
+      "sha256": "d660f06dc4ce23f9f15fabd1f8361bdce5fa3faa4445411ce7b283eba7a9bbd6",
+      "bytes": 195356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene1-guide.mp3": {
+      "sha256": "d1ffab4d8bd5ae3122bc127bbfba306d2dcd08a5b6529bfbb839d2f983335817",
+      "bytes": 209156
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene2-guide.mp3": {
+      "sha256": "579056cc585b6776b66a1599ddcc6ede1345fb44fc7611a5f164a182b9b0c964",
+      "bytes": 219476
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene3-guide.mp3": {
+      "sha256": "f1649c8ecefd03c77818dce4e3d736ecf414d30bed5f0b008cc25f9bd904f36b",
+      "bytes": 171236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r2-scene4-guide.mp3": {
+      "sha256": "57583c15da1323f8b5d8464af51a34a248d64687b24d344ab6bd23f964344c10",
+      "bytes": 201236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene1-guide.mp3": {
+      "sha256": "de6a345df3986180c43fff38db1b81d16cb08121b0c1d848da88ef2cb40772e1",
+      "bytes": 209036
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene2-guide.mp3": {
+      "sha256": "ff60c2138c7e4b4a03493d78497d87465b6dcaeb091e5f9e790aec191c0eb552",
+      "bytes": 219356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene3-guide.mp3": {
+      "sha256": "082f9d89576a596aa178ae3c0cf6def0562777ff052c8eaffe8add40544c8669",
+      "bytes": 174236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r3-scene4-guide.mp3": {
+      "sha256": "96eb79120e1e025afbb7b848a1630b042c0adbd408f29be2a533757c8b93877e",
+      "bytes": 201836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene1-guide.mp3": {
+      "sha256": "f68f1a4b9fad2f9b1637d6367896fe906beb7ac01039b56e82bf266b40924ef9",
+      "bytes": 211316
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene2-guide.mp3": {
+      "sha256": "9e962f74c17cdd292f1a2542d0739eacc841cf2007c98faaa30cb38e24aa3e93",
+      "bytes": 237716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene3-guide.mp3": {
+      "sha256": "11388ab6fa68be6d8af55f8de17005a2ab6ee344e92c758437afb9d8d939fe77",
+      "bytes": 152876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/r4-scene4-guide.mp3": {
+      "sha256": "dd942ea46a9ac8f5ec5c957f2759816658567b870cd11c8096fc6bdd3eb2b27a",
+      "bytes": 177116
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene1-guide.mp3": {
+      "sha256": "4d4df9693735d87a80e0d5f9a332990551e46cbd0c5ad53b951c9299ad0f59e6",
+      "bytes": 210836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene2-guide.mp3": {
+      "sha256": "e3e211d507e45de96f32a76e90d8bc0ba568674519041116414f432ab5eefcb8",
+      "bytes": 217316
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene3-guide.mp3": {
+      "sha256": "a1a36bed82e3351a55abd760fdfb8792fb8032ec654a03bbc24d3aaa04a235fc",
+      "bytes": 241916
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/scene4-guide.mp3": {
+      "sha256": "2e78bc4b0e5982a3900b9ccf01b4d13be9e387b92168a96ff7fc24f22302450f",
+      "bytes": 172436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene1-guide.mp3": {
+      "sha256": "b5fa99978100924822fcba47fb75b9efffabcc687ae6d623df8e30c4feb7ef05",
+      "bytes": 198956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene2-guide.mp3": {
+      "sha256": "265c439ff242640c646a1bc58db21b30aba25f0d27c9d36f6d7fa860439e9c9b",
+      "bytes": 222716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene3-guide.mp3": {
+      "sha256": "f244a2d52f8f8cbc07ccbfa8ef3ea2501cfb346984deafef26f0b7a007ab2b4b",
+      "bytes": 213956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t2-scene4-guide.mp3": {
+      "sha256": "f2d593dd8b1f4be2d083b17b98c3e0e6b8cc1982d5de8ad2b2f474ecc5874991",
+      "bytes": 209516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene1-guide.mp3": {
+      "sha256": "5fe3c08c0b21c861f6c60be643de6a0acfa6d4474be2e8c17fe48e3500cf4235",
+      "bytes": 242516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene2-guide.mp3": {
+      "sha256": "91acad1d21abd3e9e38cd6aad7118a10a5ee9214610bcf017f11996a7bc7e20e",
+      "bytes": 204836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene3-guide.mp3": {
+      "sha256": "8dced3e1d508ca07cd340ce2a5306f2990f3f1da65956f02803080e121ad557e",
+      "bytes": 211916
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t3-scene4-guide.mp3": {
+      "sha256": "71f5edbe34b374df9be17df6a6b767978c6243d5458b2def774146a26d388f46",
+      "bytes": 242876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene1-guide.mp3": {
+      "sha256": "8835e2a61e451f88ebcda128cadaa7aa7d28a09260f1fd620f90fb23451406db",
+      "bytes": 193196
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene2-guide.mp3": {
+      "sha256": "cbc3947b7d1d0bf22f6ab154ae415ab9a1113ba1114d535a9211b9b2329b1ed8",
+      "bytes": 217196
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene3-guide.mp3": {
+      "sha256": "061e4300b9f169f75cc83c58166381090d31c1fba06aa7cfcf9f70a4f23968fc",
+      "bytes": 168236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/t4-scene4-guide.mp3": {
+      "sha256": "9253a85debc5704748898d9db5e2bd7ceda9525641646b7ff1c8a69b508a5c74",
+      "bytes": 215156
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-abonnement.mp3": {
+      "sha256": "d17c0998f2820bd01347bde72a1c6cb2c30bf0143dfd9e1296b553d1dd98b86e",
+      "bytes": 222836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-accueil-presentation.mp3": {
+      "sha256": "634efa568cebb2760467b24863ef38c8134c6c01041fc3d66be7a46e6844d7d1",
+      "bytes": 227396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r1.mp3": {
+      "sha256": "8cf87e5ab0705a9ffc011aacca674c75741bd48e24f3ee27a5e258fb6317f5f7",
+      "bytes": 63596
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r2.mp3": {
+      "sha256": "0e9752416c26065e652211fb0aba02a0c6453028512380e71db26caf54b01c3d",
+      "bytes": 62396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r3.mp3": {
+      "sha256": "1ca52f3ffb2bb506c276b1628ca08af5e753b0dc241c2927839c35694def99a2",
+      "bytes": 60596
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-r4.mp3": {
+      "sha256": "05ccd902b4d2ea3122bfb8dea7fb4de6b16bf09037eb463e476961b3ad27ad17",
+      "bytes": 64316
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t1.mp3": {
+      "sha256": "cac0432d8e73d33bcc795ec6cf59060d7dc956982cacbf3da360a561436c90e0",
+      "bytes": 62396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t2.mp3": {
+      "sha256": "bc83d12d9342183361bfe433f19f4c474e5e27edd55c6c32bca5704240be0a31",
+      "bytes": 52676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t3.mp3": {
+      "sha256": "c489bd710e6a5bebc6882ed9ca55131a2a1fc1cff865ca9134ec3b7b87742684",
+      "bytes": 49916
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-montre-t4.mp3": {
+      "sha256": "9c9d334a1702f66d931b467d0a22f2242bce78700b93c2a4c45d9106cc14eee8",
+      "bytes": 52676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-pass-express.mp3": {
+      "sha256": "25f1dda28d0c3ba39cb01430723421b9a5d7d891b6d3a93ef961fa10eab99f43",
+      "bytes": 108956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-pass-pro.mp3": {
+      "sha256": "7b14036cf2de16d62d602d94307455a2277a0b24d9664b093855acae419aa7c9",
+      "bytes": 138956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-beaute.mp3": {
+      "sha256": "59da4d199b9bc6f5050e1135aa549f43991f892241acf8dee793e5babf6f59d7",
+      "bytes": 241676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-coiffeur.mp3": {
+      "sha256": "bb1a30e556d3d54abe41464a17197e1b72b77e72da031a80e1a03ead1a681468",
+      "bytes": 54236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-coiffeuse.mp3": {
+      "sha256": "009ce8da56b8530d40ab91c422117c0ae0ad0e26ea7bba397312889d1fb33b4f",
+      "bytes": 57596
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-presentation-esth.mp3": {
+      "sha256": "e31558e2ab108681ce87084945630c3f660b42df5835548c535aa90424edd25d",
+      "bytes": 64916
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-recap-scene1.mp3": {
+      "sha256": "3099a927a9fbc51d9ef2fafb48e0a9948ea20858fcd892d877df2876c147c4d7",
+      "bytes": 109676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-secteur-commerce.mp3": {
+      "sha256": "4127b02af539f52d5bdb959ae8b9112249e2fb0c6c99c8f413b2b2a9bc2e8d96",
+      "bytes": 225716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/en/vo-secteur-resto.mp3": {
+      "sha256": "47dba484bbac2eecdbd8d55cf5bc64ac97456a07e63cd37bb1d05fd46d72bbfd",
+      "bytes": 227276
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene1-guide.mp3": {
+      "sha256": "3e631f581f74ef31102ead57d5b40409d1f887411c5a48a0f01650df4e57c33b",
+      "bytes": 196436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene2-guide.mp3": {
+      "sha256": "1286d67cce6dcdeb898d612e3b17f437aea1cbffaab3f4fd3326fdde3040af1d",
+      "bytes": 219716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene3-guide.mp3": {
+      "sha256": "2d0e11f8d3f922df744911ae9bf89262244c590a0ba404edbee2ee654d70b8f0",
+      "bytes": 185636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r1-scene4-guide.mp3": {
+      "sha256": "3d679b4cc2a0323f439e8fffb67bf10ad7ef53d569b51b3931216f32f4963563",
+      "bytes": 182996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene1-guide.mp3": {
+      "sha256": "cc4cb79dead83f1df587d4f6b23854a001e9630138c9ae1d559b04c532731c1c",
+      "bytes": 195716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene2-guide.mp3": {
+      "sha256": "c7ae49e7611b60e18440953b7ad4d088b95ea117a148f19b5d26793167637e6b",
+      "bytes": 213956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene3-guide.mp3": {
+      "sha256": "c7d53644ab918d228080122cab0b8fece1304539b7c4c8998b4de08b6787ede5",
+      "bytes": 201476
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r2-scene4-guide.mp3": {
+      "sha256": "43c35bc37fcb082649b21f207c2b4b91175efd623d56c1cd03899d1c1c174e18",
+      "bytes": 214436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene1-guide.mp3": {
+      "sha256": "323664b16280d3328c46ab0091de3dabca102b66dedfea9fbf5d5c321f5abbd8",
+      "bytes": 150356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene2-guide.mp3": {
+      "sha256": "a4bbc77a3ee8d756faede4c9019da5a19fe102c16b6cbd9ad49a91961777ece8",
+      "bytes": 168596
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene3-guide.mp3": {
+      "sha256": "2aa7020ce136f2cb3a0b5c6eadbe2b0bb88a80eb1c4a0a8324a75c22328260cc",
+      "bytes": 156596
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r3-scene4-guide.mp3": {
+      "sha256": "7c27c7c0685d3b5e1c73d8121281b0a03c6b4731f03d1bc2ffd7c0bc4679bf3d",
+      "bytes": 200036
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene1-guide.mp3": {
+      "sha256": "f409d53607331004800235a2c5927c3a7555973246b5b546a26f5c203113caff",
+      "bytes": 186356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene2-guide.mp3": {
+      "sha256": "b23981c643e71fe25b64c46c9fd251cc6bc466f38ebbf6c316a67694ec6edcab",
+      "bytes": 141716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene3-guide.mp3": {
+      "sha256": "e2dbb76cf0fd2ef0195d8859679506e12500d27ab1bbfce63a0a4016afa860de",
+      "bytes": 161636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/r4-scene4-guide.mp3": {
+      "sha256": "66a0217d85c1d07a39905d321db00b4b32652bc371fa5ecc80f8c23d6d171e6d",
+      "bytes": 173156
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene1-guide.mp3": {
+      "sha256": "7cc0b62b4325823a7391fe9fc8ccc9498bda5145e84b4d64238859e2ca25dc31",
+      "bytes": 224516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene2-guide.mp3": {
+      "sha256": "17c192ee1e094bc890ad7ad1a7490e5b301214b639efd84eb3367499ae204d95",
+      "bytes": 211556
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene3-guide.mp3": {
+      "sha256": "667cf75a9d5d4b4ab3c6e62cb08574c817fa718be7a2d25cf56f7b2ccdb4e42f",
+      "bytes": 222116
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/scene4-guide.mp3": {
+      "sha256": "dc9c82b849b1c3cef29932ce9ac2b7353f878a7c55e31bdc2d56ec63fc1d08d9",
+      "bytes": 179396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene1-guide.mp3": {
+      "sha256": "c53620da023f1e00308851062885d045087d907d73344e0b2e4974131bee4ac8",
+      "bytes": 214436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene2-guide.mp3": {
+      "sha256": "6911bb535b46533b4e8fdcb709a3799e60e86f25e51ceeaf00ec83a074dfc3f2",
+      "bytes": 223316
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene3-guide.mp3": {
+      "sha256": "afe41b71ee1fe73fe29be2bae8a332a931de0bf7eead7565e88cf62e5669a14e",
+      "bytes": 236996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t2-scene4-guide.mp3": {
+      "sha256": "68beaa8661101ca51bdcabe6ddbe4b0ac13f8d8f7577538e44afc386261048f3",
+      "bytes": 218276
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene1-guide.mp3": {
+      "sha256": "b81222f0fc4882fc295eb1f01c2ce54010dd77f9eca9c8f211fca675bf94ad79",
+      "bytes": 234836
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene2-guide.mp3": {
+      "sha256": "7fb32146d2cb31eb51b5d64fa495a33a37702756f2f09946d002e2025bd7b26a",
+      "bytes": 208436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene3-guide.mp3": {
+      "sha256": "dcf823497159f62232fbb3fa1b3cb736bfbbfe972156a59e11cf04ee394477aa",
+      "bytes": 214436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t3-scene4-guide.mp3": {
+      "sha256": "5673a43b7af05e1634dfd6b8b5713018ca13967b50c1e29f449dd4cd1c7e4d55",
+      "bytes": 242516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene1-guide.mp3": {
+      "sha256": "204e051adf8dc3afe67c33718ef54d44f31337e576bf03d9669f4360def4dfc7",
+      "bytes": 227636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene2-guide.mp3": {
+      "sha256": "c38d93598b726a375ca2c9ba0c7c5934302ec02028092832d2792912db932ac9",
+      "bytes": 194036
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene3-guide.mp3": {
+      "sha256": "c1be0dddbf18901e9d546760360f5e221d082851b39676a33f0525621f393f71",
+      "bytes": 182756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/t4-scene4-guide.mp3": {
+      "sha256": "f0ab202aed4fce5ac7dab9d5d3592f098979c8504d75d785d1bb0ff00e321e3a",
+      "bytes": 203876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-abonnement.mp3": {
+      "sha256": "10fc2d1f9221678047d1f547517185ac9e1b01cb0d20c11aff63421e0f442c43",
+      "bytes": 224276
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-accueil-presentation.mp3": {
+      "sha256": "6ed663bc807851a95fc12b8de910cf0d6af717c369dde07aecf5b407fcf49bbc",
+      "bytes": 229916
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r1.mp3": {
+      "sha256": "720110c3767dc11053b5a30a03c210c81ee22439f199b774c342ef1ab90e5bed",
+      "bytes": 64556
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r2.mp3": {
+      "sha256": "e74f15aa37667833d937152194c14c1e1a754a17e1874ee5d2b9f8a25e6ba8c0",
+      "bytes": 64556
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r3.mp3": {
+      "sha256": "d5a5dd15a36a2fed76f4ace140b38c329ae368d177a78a1f521360f3efbfa256",
+      "bytes": 63236
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-r4.mp3": {
+      "sha256": "9af7071e9afa3b004f8bea96148d3b0f1f6e02ac9f98c1edb57d01290966a764",
+      "bytes": 64556
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t1.mp3": {
+      "sha256": "743e6e0a8f97d75591f90bce7f2a7509437ec0b1389a5f990509598f6ef6624e",
+      "bytes": 65756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t2.mp3": {
+      "sha256": "a1601a58a7513c8537edd245690ba4f345dbe76a1aa30e0ff3dc610766a118b9",
+      "bytes": 53636
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t3.mp3": {
+      "sha256": "6e0dfa6874dfc6515d653ab65cb8c0ff738298cbcdb90a8b2f9aa079075e0cb8",
+      "bytes": 53396
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-montre-t4.mp3": {
+      "sha256": "5b561c2b2b09e6e35b20fce1c14e10dcd040a71a3f3cf36809c21e3946a8295c",
+      "bytes": 59756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-pass-express.mp3": {
+      "sha256": "78f1e2fadee90bc523ba777f3fd9974777dda2a45a4f0de3d42851c36cb4e2dc",
+      "bytes": 109076
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-pass-pro.mp3": {
+      "sha256": "277a1da5358a897680fa707d3b997eb028aa5a0b228705a2777f747c515ab1c8",
+      "bytes": 118436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-beaute.mp3": {
+      "sha256": "3eb776a811ac6b90591e9f03bc28869c88b178c148ad14cfaac606a1f4f576b3",
+      "bytes": 237356
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-coiffeur.mp3": {
+      "sha256": "3b1a9ad8e61abafb315456f4ca4a4a2eb24b2d6b3d8e644d5318d22d8824c2d7",
+      "bytes": 62756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-coiffeuse.mp3": {
+      "sha256": "9c058304ac07bfe052a9d1a60ed05faa02ca00676813ba985db4d4f422cb2380",
+      "bytes": 58676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-presentation-esth.mp3": {
+      "sha256": "def3ba95bfbe66e9a084055a169bc29b6e8c30e249342333740581a7d089d0cb",
+      "bytes": 65756
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-recap-scene1.mp3": {
+      "sha256": "71d45cf0008d4ae30ff5dac79b077c0ae06f3b8a600b90fc2ff8e3c8adf94e2e",
+      "bytes": 103676
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-secteur-commerce.mp3": {
+      "sha256": "f883914fa4898cd2385c9097e7feb77bd6ef187d1670554f0453e349d384995f",
+      "bytes": 208436
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/audio/vo-secteur-resto.mp3": {
+      "sha256": "416fdf9023b0362de9292d22b93ff02048126ca477b6904e19ad04c767acee9c",
+      "bytes": 215516
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/abo-choix.webp": {
+      "sha256": "bbbec362f6db20f40ba5ed595c514e6ddd83233b431418e04560a079e2a3c2e3",
+      "bytes": 116580
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/abonnement.webp": {
+      "sha256": "48a8908c076f98688898ad6e8c71c10054319204fcb44b40059f6bea57e5b06b",
+      "bytes": 127414
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/active-express.webp": {
+      "sha256": "9b20eebd365d479b7dfbb44e8f3fa8a47b7ee04da2a4ab63b1e3f7757e6634b1",
+      "bytes": 98096
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/active-pro.webp": {
+      "sha256": "61796ace6e800d80878a98abbc77e4597311f51d61af0afa289fe088720d954a",
+      "bytes": 99188
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/beauty-1.webp": {
+      "sha256": "ba059279d33de338bfbcdf0d43af0a623c0b8b140d61eb3f4fbd643802829dcf",
+      "bytes": 16360
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/beauty-2.webp": {
+      "sha256": "46e98990f89ec9025b9b2f7539f181b10ddd02d03ff83824691321f64ca15446",
+      "bytes": 14746
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/beauty-3.webp": {
+      "sha256": "74db1098b2a38da263fa75ad35d556c86ba42ed2d5a7b8308686c28ca82b294b",
+      "bytes": 18362
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/commerce-1.webp": {
+      "sha256": "9615754c394b9dff32d63756cb2ef936e8dfc06eb63cab833deee8f682f7608f",
+      "bytes": 21140
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/commerce-2.webp": {
+      "sha256": "6580614ec0c09f1ddc5a78f49d78d361b9ac9012eb1e8248510f2d3a140a548b",
+      "bytes": 31664
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/commerce-3.webp": {
+      "sha256": "c6ab726e79aa17ab18a0b45c79ab60d126434944f903f7497e3662cd9b38feaa",
+      "bytes": 19932
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/commerce-4.webp": {
+      "sha256": "48e175f91af608ac275580f1fc55a5341e0df387862a913217200eb597212f28",
+      "bytes": 36222
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/esthetician-salon.webp": {
+      "sha256": "4f5926ea126bd5f61f27a4949b41aff2af4030e0b314d36b01540374c5ec3b68",
+      "bytes": 19344
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/esthetician-tour.webp": {
+      "sha256": "e4e795e00742ec5c5a669506b20b24a64da903772c0d9f7ea19284d6cd1f46e1",
+      "bytes": 13562
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/esthetician-work.webp": {
+      "sha256": "96c90d570fc6ba46765ed839933d64e141e9c1e7e6dd4e7a504a9586431e7345",
+      "bytes": 16458
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/hairdresser-salon.webp": {
+      "sha256": "1ae606d69ad54d28506ea713908c0f584ee821313ff90768cdae8a93c90e5f3c",
+      "bytes": 21776
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/hairdresser-tour.webp": {
+      "sha256": "0d5219e2491c2d11ed26ccf5b6bd297f1ecd20c487ad67c7f406b1530c622020",
+      "bytes": 14124
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/hairdresser-work.webp": {
+      "sha256": "5d0d441829fecbd5c1943ba693846d956d8969c3bc9e33a19ea6c98b2e237417",
+      "bytes": 19826
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/montre-header.webp": {
+      "sha256": "4edc60a28e0f371ae7c4f36b94e327264af1b312f4b1ae05ce171829651f7005",
+      "bytes": 12456
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/montre-presenter.webp": {
+      "sha256": "e21cad1634fd909496fbbd0a823786f846fad7a2e9fff14403c8e3d1db7736bd",
+      "bytes": 65828
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/presenter-commerce.webp": {
+      "sha256": "f414f5af3b1ffe6bdebac97e7df85b60e4ac972840958038d35962dc705fa1f3",
+      "bytes": 42706
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/resto-1.webp": {
+      "sha256": "4a85fb475f463c6fd60488f9de0e39fa84bcc9dfcd87cb5d26a726a1d971bda1",
+      "bytes": 22956
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/resto-2.webp": {
+      "sha256": "5d740c2f254e2be46a89b0f0bc2df2aa78d81033a28ea60072de125f27678773",
+      "bytes": 26822
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/resto-3.webp": {
+      "sha256": "7fe04b492d0107b111564bf5e9b7a2a806357bf94aa2461d3b9e4e21d78a2bf8",
+      "bytes": 18378
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/resto-4.webp": {
+      "sha256": "7ac447ef9cb15c11188968ec7ee16e2c145e7e5719ccf8a679589705682586d5",
+      "bytes": 24510
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/specialty-coiffeur.webp": {
+      "sha256": "8bd83cf808cb0d7ee482fd062c21dcf759b9277c71b5fc14586a8a3705f5898e",
+      "bytes": 16106
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/specialty-coiffeuse.webp": {
+      "sha256": "3ff48040ce694e6f7d96fb7639530d04e88907d15c08320149f1acd9310bedad",
+      "bytes": 17424
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/adaptive-crops/specialty-esth.webp": {
+      "sha256": "86a325a824868904800fe4691487ce7957890d2a4c9590e21ea9fa629c4ba4af",
+      "bytes": 13512
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/choix-secteur-beaute.webp": {
+      "sha256": "d9dce021a49b6459d15831d781ec55aecf46afdac6d8d541aec2ba64b8203c48",
+      "bytes": 105646
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/coiffure.webp": {
+      "sha256": "8c550859d4770331f2c05558b4596ecbf46d5726cd2a634199486e468d1a2ba4",
+      "bytes": 62298
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/commerce.webp": {
+      "sha256": "a53e007d925a61c805f52645a86b7f5f2a3b6e7fb86e12d0530b7e7ea4521abe",
+      "bytes": 91348
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/echec.webp": {
+      "sha256": "173807b1170b1710eeaa3bebba1d85b760fd36b2d2f4c41723fbf660d299eba1",
+      "bytes": 99194
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/abo-choix-en.webp": {
+      "sha256": "982de731f3f9c5a78286aa904a8d8db52a48e0f1785a302aad262ecc8a77e8c2",
+      "bytes": 177390
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/abonnement-en.webp": {
+      "sha256": "0a552813471a7317b60a36896f50fea0fea01ba61f60cedc0978b0ff671fe46b",
+      "bytes": 107010
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/active-express-en.webp": {
+      "sha256": "e389928af4ef5d806c0bf12acc619ee0500caf7aecaca9d72f94340df96516d9",
+      "bytes": 87280
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/active-pro-en.webp": {
+      "sha256": "e6916c0c49953f9612cb92d3a6c9507e733a3878ff480dad06a8af2284bd3531",
+      "bytes": 89560
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/choix-secteur-beaute-en.webp": {
+      "sha256": "d0ff030540d905df208dcbce72319c2df393f32612a621504e112b36542040c6",
+      "bytes": 93914
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/echec-en.webp": {
+      "sha256": "861bafef56cd6a20887b0a44adc1455aa3732b577d8c24e9ee7283f8b9c4059b",
+      "bytes": 92970
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/fin-abo-en.webp": {
+      "sha256": "9951d9aa8312c07f8eea9d4874374eb5f69a8be910115d24c5ef20008d32815b",
+      "bytes": 43858
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/formats-coiffeur-en.webp": {
+      "sha256": "a4704b298f3333746a1aa6350be57f16bd690aed3c8b577d83a902843be9f2ba",
+      "bytes": 105590
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/formats-coiffeuse-en.webp": {
+      "sha256": "026f567d8105ebf064b0b87764731dbc98b3d75a20efc01664b9ba159d5eec6e",
+      "bytes": 105754
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/formats-commerce-en.webp": {
+      "sha256": "1145e51a3451286f7a10f6d6ea66292c2157850d6448618aecfb6fe6db82a7d8",
+      "bytes": 123774
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/formats-esth-en.webp": {
+      "sha256": "894700026aecd40e92743888e72da8132411a9996a5dd3c6715e5491f09b38bd",
+      "bytes": 105456
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/formats-resto-en.webp": {
+      "sha256": "03a5240844f20e5bf84e5a3584c51494f4b920b58c103989a69ab0a421f0ef45",
+      "bytes": 129154
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/montre-en.webp": {
+      "sha256": "a2887ac4e430c28145de65531f582387f03fbc2ed84d45a335e85a2e72ec2c3f",
+      "bytes": 97716
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/no-network-en.webp": {
+      "sha256": "f35bd87cd8385204ecaeb0908db13426ee85b2f5a7961f810194277ee6f55df3",
+      "bytes": 64782
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/payer-en.webp": {
+      "sha256": "fb8e80d47052f71a7e45d441e7d3d108002be2bc6e6fc4b32a3113e7c92831c1",
+      "bytes": 61844
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/pays-en.webp": {
+      "sha256": "69b65e1bd47e0c39e3be6859c07e15a8a85ef001423b016aef82e690e4e3d575",
+      "bytes": 105478
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-accueil-en.webp": {
+      "sha256": "0cc2a24419b7079b446dd3d90715479cf2461be48149de0031c5f2a8eb203dc1",
+      "bytes": 105634
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-coiffeur-en.webp": {
+      "sha256": "f222e98651fe3efe5d134224d4d44535919ed2ba91d8be172c5dd2e42ec4a4da",
+      "bytes": 104812
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-coiffeuse-en.webp": {
+      "sha256": "62ebd620aa50dc983d6b2f5863a518982d1957ecf053b44d3397ce2b38d49e04",
+      "bytes": 111938
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-commerce-en.webp": {
+      "sha256": "8c295bd66a8c6b04f74b96a3c70beb57dd8cf9f8951a99a314c8770b9f55872d",
+      "bytes": 106126
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-esth-en.webp": {
+      "sha256": "d504d721f7ddda3affd3c8488dfe1d932fbf2a4f893f0c041c26971e17e2fb7b",
+      "bytes": 105974
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/presentation-resto-en.webp": {
+      "sha256": "c36806848482157c38e18155282047da2617c08ef33c938d13435bd89c607cf0",
+      "bytes": 113576
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/result-express-en.webp": {
+      "sha256": "a471ca2508a6866da2673ee12a878c85008782050cb9df013458e6e5e025a50a",
+      "bytes": 61930
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/result-pro-en.webp": {
+      "sha256": "0c39b290c62b50dfd13957fbc9dfe89ee69e1b11c5cb58cc7116a8a98f89162f",
+      "bytes": 63350
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/scene-film-intro-en.webp": {
+      "sha256": "439f5c747a11b3d9cc514c4e67de2f8ea97deb2773f8f6cb15f232cdf5b789f8",
+      "bytes": 107508
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/secteurs-en.webp": {
+      "sha256": "c4c19c97d80dffe4f844d1c7ba7113026a4182d3fa62d10e1876535f02b467a8",
+      "bytes": 114044
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/video-loading-en.webp": {
+      "sha256": "d57c1a317d2e6492d37635006df436bbf1b9234d0353642f9cd73ce3ae676871",
+      "bytes": 57166
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/en/video-result-en.webp": {
+      "sha256": "138c8b47c2ad9d90b92a7c6d9d78621202fb794906c6db5a80703a967fbf8104",
+      "bytes": 53612
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/fin-abo.webp": {
+      "sha256": "ac1c99f1a134573d636b665c5da838d9fb83a0a7be71cff736598ce631c4b394",
+      "bytes": 52800
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/formats-coiffeur.webp": {
+      "sha256": "f90e6c3b39be8a0053c0a448464353666737383ba94071b6fc5b90ab308e1db5",
+      "bytes": 115892
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/formats-coiffeuse.webp": {
+      "sha256": "058e868eb468bce35247bcf2f35ce8686666d0d987e227feed8fcf79a28d3b03",
+      "bytes": 122218
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/formats-commerce.webp": {
+      "sha256": "1c1fc82838f3daddcb170544f36cf1da93b9b053488df4dee141d5c8296651da",
+      "bytes": 141654
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/formats-esth.webp": {
+      "sha256": "fe5e2cd665fc8071fe36d16444eccef7c4f2f553b7d482b26a1eb06f22f567e8",
+      "bytes": 120752
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/formats-resto.webp": {
+      "sha256": "1de3ca2041a335b636b8d0d9e99ca1dc5a74c5a3d681b40ead0c7197efb62cc1",
+      "bytes": 146110
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/intro-collage.webp": {
+      "sha256": "2a8d758b224ce4b1808b9bac4df929e8872cd46c9dd9484aa755777b2852e573",
+      "bytes": 89220
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/logo.webp": {
+      "sha256": "b456b0bb9ad49c9e2da0786131a3d95b7479492496aa1e28262b4f698c4808de",
+      "bytes": 40040
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/montre.webp": {
+      "sha256": "819c7c4cd8f298ed9f9397aef2c5830f60c7a551d71e2dad7053b3738ab1d178",
+      "bytes": 103944
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/no-network.webp": {
+      "sha256": "e0004a5b6a2df9070c9bdc4fae02649c1acf464e2327f253cef0dd9c26282e70",
+      "bytes": 71432
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/payer.webp": {
+      "sha256": "11138f23c90b7537a1f21d6eba428a0844a7757579c8c91e359e7a4f7f11ae70",
+      "bytes": 69258
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/pays.webp": {
+      "sha256": "7e26f51741b5898b00ba4bf44b15bf7f68ca337c11c86ea63ce2c1d68db67e00",
+      "bytes": 119564
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-accueil.webp": {
+      "sha256": "c770969f3eaec56f0d5a96cd1170879bbfcec27762344fe352b217f21624be9b",
+      "bytes": 117306
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-coiffeur.webp": {
+      "sha256": "1d1039d78fb19f06a58e695728641d7746c3a9e2583162f6f71f5dbf66458105",
+      "bytes": 111950
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-coiffeuse.webp": {
+      "sha256": "299f9f1e48b72de88489635026083a901f055298c1dfffe360011cfd2c2ec1e5",
+      "bytes": 121210
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-commerce.webp": {
+      "sha256": "1bc4927638a91320559df5723890157cd56ec641081203138c5378ca80029bd0",
+      "bytes": 115854
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-esth.webp": {
+      "sha256": "33915ad3510b2196a8c864fc6dd89247046e43337cabf5131727aa1624f2a77e",
+      "bytes": 114478
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-references/coiffeur-fr.webp": {
+      "sha256": "6b095612747710c51e2bc3a46af175235a79f70ff52e417b64d21905b04734ab",
+      "bytes": 185690
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-references/coiffeuse-fr.webp": {
+      "sha256": "0ed1a688f7dac9a8c24b46916342ebb8fe308adba9d2a9b102bdfa71a1acdae1",
+      "bytes": 481980
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-references/estheticienne-fr.webp": {
+      "sha256": "6c2164fc1d7946da8877f975f545069ffd55e26511304fae4bcc51be2bce1950",
+      "bytes": 436788
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/presentation-resto.webp": {
+      "sha256": "c8c8120a99600f24fc4d1a8f93a9fe5af7f7a2f9cff3103ecc0ca8eda2b2c7e9",
+      "bytes": 127846
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/resto.webp": {
+      "sha256": "2673046f02ccebc4456b2c17591e5762da7351c38e5d2c5656b4c8d5d731fbce",
+      "bytes": 66270
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/result-express.webp": {
+      "sha256": "1f7e6ebf2bb9df40a4681c9c8ee1dc0c1b84eefb219e99790df8c84472395fe5",
+      "bytes": 72378
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/result-pro.webp": {
+      "sha256": "6316d72a4251db2479255b02141a42478456b9bf44ab7c4913263b10c4b916df",
+      "bytes": 71930
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/scene-film-intro.webp": {
+      "sha256": "c0647546381f5fbb4b4a14e7cb1fc93ebc6f5f860209eedcbbeb56b36481df40",
+      "bytes": 118996
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/secteurs.webp": {
+      "sha256": "94875fc833d705689d57d4d83e0a590d977c083b3c92c89f55b44b6305364990",
+      "bytes": 124390
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/video-loading.webp": {
+      "sha256": "d2c479967c35ae93e4f7d57ba057dfac61ebdda71bc3349191a792eeea8bf336",
+      "bytes": 60796
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/images/video-result.webp": {
+      "sha256": "645552813b0551bcb9d7aab1406dd9b7cb17047adb651d6e25574d1357b833f4",
+      "bytes": 61874
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/accueil-motion.mp4": {
+      "sha256": "5100fb146276c5b646da27593e6a9833a3bc67fe1dd43aa47d489c75a0ffacc6",
+      "bytes": 24488
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S1.mp4": {
+      "sha256": "36f6cbec83f7e9cabd4c6d29d6cb21c1bcf0bd61e0fa41a01cc3144e2b4971d4",
+      "bytes": 179601
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S2.mp4": {
+      "sha256": "b4febe8963a9414050ee3ceda034a3c23c56f9c3637f830e1487bde8922ca0e9",
+      "bytes": 173992
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S3.mp4": {
+      "sha256": "34c1b7e5fd6f4de2b6d101df8ef22cc1cdd0a697c0dd1b829f033f1f1050fe7d",
+      "bytes": 382309
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T1/S4.mp4": {
+      "sha256": "8f4d7e074f003c5f430f0b3992b1fe8c6d4fcd06e8f17287c76d098110d26891",
+      "bytes": 237967
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T2/S1.mp4": {
+      "sha256": "90393aaf81b7bc5244918ef4dfdaaa19f2e79e20cbfd27348d4b8ac04099d228",
+      "bytes": 525848
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T2/S2.mp4": {
+      "sha256": "47197dbe82e4499177111e2db0880481cf523e093328e7ae02fed7f2dae20bed",
+      "bytes": 370487
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeur/T2/S4.mp4": {
+      "sha256": "5fe2ccb37166b0f5dda8e71b66135cca0b4e94c68605db6449a65db9e6ffb33a",
+      "bytes": 251933
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S1.mp4": {
+      "sha256": "4c70cd28ff0f63a268ab20f2ad6685c7801d11bad1738feac1fb5e9b655c4d1b",
+      "bytes": 184091
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S2.mp4": {
+      "sha256": "f0f222e3aba0b692b92e884f94942622ea5c63ae732946793dc00f1640cd919e",
+      "bytes": 252083
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S3.mp4": {
+      "sha256": "8f7a72d8f82667bc25192306a0337175f423bb17a2a074f92ec4967ca737481b",
+      "bytes": 237100
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T1/S4.mp4": {
+      "sha256": "f15c22166bdb25a914f2a48e4293ed5821ab9990750850b689669d4e1d6f9b3d",
+      "bytes": 253483
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S1.mp4": {
+      "sha256": "8f476716c2f9eb3e0f03727adb4115ca8a595687851257e38af8f790c4443510",
+      "bytes": 519270
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S2.mp4": {
+      "sha256": "78b600d14a0799a28b0ce8af107b93813e488f0e851271b0e63ed9564629d8b6",
+      "bytes": 596827
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S3.mp4": {
+      "sha256": "72dbec25ec1ac015cae4f9ce2f40008539a9417b0f130c7a70473531cd80001f",
+      "bytes": 582710
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/coiffeuse/T2/S4.mp4": {
+      "sha256": "0aa6d5a361c50bace475c783ad242a2ed5e414bbc4611500ec9d8b930cc58fa4",
+      "bytes": 309826
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T1/S1.mp4": {
+      "sha256": "ee2f0cd885f9b5b326ffb291218686f89657f22e1a1216e1d50b4fe6ea162a26",
+      "bytes": 233487
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T1/S2.mp4": {
+      "sha256": "a0ff00d34b20ea9b561442d1679692d73878ebe4045e82b90da2e42683f177fe",
+      "bytes": 199047
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T1/S3.mp4": {
+      "sha256": "7ed76bf0a9509864f20fad3a2596a89c6cadd161c4667a943824ab11b88fca3d",
+      "bytes": 489080
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T1/S4.mp4": {
+      "sha256": "8c8a8166933f8171264ae1560f6f23d4025028d3d0252e7744481400ffc702a7",
+      "bytes": 430457
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T2/S1.mp4": {
+      "sha256": "8c772c9e7f6e1bd923ab0fb89ed79255a4c8763598a2987a22e23259d68141c9",
+      "bytes": 258763
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T2/S2.mp4": {
+      "sha256": "abe21be34428bfcea66ea23ab3a9a139e1adf013092a4e90bb978c031218769a",
+      "bytes": 277876
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T2/S3.mp4": {
+      "sha256": "13b3fa81619e703b24ecf359f4c4a2eea14281e742680cf2465ab049fa28a9ad",
+      "bytes": 176272
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/coiffure_beaute/estheticienne/T2/S4.mp4": {
+      "sha256": "462336618419f14f87aea3e960971001dcfe2c3ac433dab127e934deb90cc7e0",
+      "bytes": 252728
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T1/S1.mp4": {
+      "sha256": "ef3618324433f95f4129828e1edf33e0fc2454219af1f4248b9b13401958097d",
+      "bytes": 315584
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T1/S2.mp4": {
+      "sha256": "1474beb4b6432db7892a2eeb4e210bf755aece39b0152d87a824b51913dc0146",
+      "bytes": 380502
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T1/S3.mp4": {
+      "sha256": "712d43fadc7219d414a5996a555349be6b913524b03477a061f89228e2fc9d3b",
+      "bytes": 590561
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T2/S1.mp4": {
+      "sha256": "c12eddbf1972afa4c5901aafe98caaea1cd8c5b4eadfdbb0a1bc7464dcdf269a",
+      "bytes": 522402
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T2/S2.mp4": {
+      "sha256": "e0a64fcb8f47c71cc3d3a7f7f65480577c451a33bade53374894dfbae2a14e76",
+      "bytes": 532354
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T2/S3.mp4": {
+      "sha256": "827ab2792089250415859356da0761bc3894301f923293d425c2dcb959edf8f6",
+      "bytes": 539025
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T3/S1.mp4": {
+      "sha256": "737705a0e6264346af9d8c717d0143a29bcbf8a53c6170909bec77ab2204f285",
+      "bytes": 236251
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T3/S2.mp4": {
+      "sha256": "bdd8a86ac62ca909db2fb245ef4f21cd9f9df96b92014ff6bf5467f60b30d2f1",
+      "bytes": 270183
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T3/S3.mp4": {
+      "sha256": "8696c8ec0f311d6f1fd0243e4ebe106a1c31407b89fff7de3017c5648a571e15",
+      "bytes": 490561
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T4/S1.mp4": {
+      "sha256": "878e5125c200e66e6f9dd4245bfd8a3b501f9e85f734f565423143f2e8059ca3",
+      "bytes": 366609
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T4/S2.mp4": {
+      "sha256": "0997b3b26d0000d9323218c4b32902d7f97d7d865be742f83a52b584d21c5002",
+      "bytes": 425174
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/commerce_general/T4/S3.mp4": {
+      "sha256": "02db26737c008d541d5f77b25e8b218ff6086594fc8ce0d058725b5311704e24",
+      "bytes": 520078
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T1/S1.mp4": {
+      "sha256": "dc6b588416f7e08fd1c827425aee02e4df5cdb9c28cc18b07d82c04e1b7903c9",
+      "bytes": 223647
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T1/S3.mp4": {
+      "sha256": "73e4f01f3969e5ba12a6623eb9a441d759dd4ceb1564cd3041bbe213c5d83631",
+      "bytes": 271437
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T1/S4.mp4": {
+      "sha256": "970d68d45dc920cf950c2bb29800ad17338392d7e3d87dd5c5f27da14cbdd3c5",
+      "bytes": 312685
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T2/S1.mp4": {
+      "sha256": "02a603099258b1522d09e2c50d8445876ef0ebe97c53b339190f11fcb6222e7c",
+      "bytes": 179627
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T2/S2.mp4": {
+      "sha256": "63855fe25de5b81db74dc537490a56236a8f093781dff6e761431d7ace533427",
+      "bytes": 376632
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T2/S3.mp4": {
+      "sha256": "3220dac3d400bfe1f6ce024673f39afbd887d001a2153c3c3ff5a3725a9c8045",
+      "bytes": 247737
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T2/S4.mp4": {
+      "sha256": "b95a3b2361e221c6486ddc5c8365739d78455293fadd1218afae726d8d9186eb",
+      "bytes": 260368
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T3/S1.mp4": {
+      "sha256": "faca765da8d29e9a3c2a39098168b68fd23710a4a758a6f49384d4f7cb0bce8a",
+      "bytes": 213209
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T3/S2.mp4": {
+      "sha256": "c2c154afdebfb3ab233048740c44fe0a9bc69f611426062981df3ec4a8cb2333",
+      "bytes": 365631
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T3/S3.mp4": {
+      "sha256": "b5b37e7b344f624c6ba06b0dea7f87209a8bd9b85f96b4bbf2e5e8d7afaa7820",
+      "bytes": 191344
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T3/S4.mp4": {
+      "sha256": "a8068f5ea9e887a771dd6ad03d48fa7341827d1c4a0779f4402cbc3958ce170f",
+      "bytes": 130842
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T4/S1.mp4": {
+      "sha256": "ea756668d9b62bda7393da025d0cac15f3cc22b6a93ad38b3f5720675092d277",
+      "bytes": 172808
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T4/S2.mp4": {
+      "sha256": "7cfbfa688284af00cb11a10738985da782616bcc1fe9247a9ac63127388db310",
+      "bytes": 161398
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/assets/video/scenes/restauration/T4/S4.mp4": {
+      "sha256": "68bedb48e65c78c7b29f261e5c747de14764082777ec32aff597bb0986874e3a",
+      "bytes": 277796
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/index.html": {
+      "sha256": "fe89b635964dec2b9e53044f54369eb51598f228eb765aca29c76192ff439547",
+      "bytes": 565926
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/v10-screen-registry.js": {
+      "sha256": "014b01cb6c7575ae544f3e0680a0dc94c329d8c01b9d6dcd7ee66a5af7e04c7c",
+      "bytes": 23161
+    },
+    "vitrine-video-app/src/main/assets/mockup/v10/v17-phase1.js": {
+      "sha256": "47e7240a41f20117615b2d4cc98f88c78c2f0f8d8fe2e319da772d164e23b3fa",
+      "bytes": 23945
+    },
+    "vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html": {
+      "sha256": "9d017fe83afa7a123be1b0a3b33e3139f13fef61e8efea555c0fabe985a34157",
+      "bytes": 468367
+    },
+    "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/01.mp3.vault": {
+      "sha256": "51c2322e889c331bdd203983eb1e810ceef8c54f71eecfeb79b43884f2ca94dd",
+      "bytes": 721382
+    },
+    "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/02.mp3.vault": {
+      "sha256": "a184b12a67326859ba9ae7c09402fc4f7017f1df4a6266f45974ab83a41f72e9",
+      "bytes": 721388
+    },
+    "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/03.mp3.vault": {
+      "sha256": "bca7b17b39ee5f4f7459706d9b6dae0e3813e53c2938a3beba1680759f99e88d",
+      "bytes": 721377
+    },
+    "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/04.mp3.vault": {
+      "sha256": "16d6b086a3d3734baddc0bbe98b0a2f4dba0be7b7b31d6739ce3de43861d9a21",
+      "bytes": 721393
+    },
+    "vitrine-video-app/src/main/assets/music/BEAUTE-T2/3.0.0/library.json": {
+      "sha256": "022fa3aa4e702b3a58be697c63c38bbebb1078d45f7e046d926e0cf129b03ef8",
+      "bytes": 2426
+    },
+    "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/01.mp3.vault": {
+      "sha256": "a7a005815d0763af3ac5dfc4e617ec762ee33f8e56ec313dfa66d92744cbdca5",
+      "bytes": 3297746
+    },
+    "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/02.mp3.vault": {
+      "sha256": "97ab018b1d506f8a275e026396c83f04169421638ad988bebf2ba9aa53284f1c",
+      "bytes": 5044815
+    },
+    "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/03.mp3.vault": {
+      "sha256": "9acd9280243d689d8e99ae7fe46dcad8166f4cc3a526779b028525eb428a397d",
+      "bytes": 4306992
+    },
+    "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/04.mp3.vault": {
+      "sha256": "9db98935890d89f98bfa64f9eda2ac21fdd9c5d3fedece49fbbc6c426b485746",
+      "bytes": 7680816
+    },
+    "vitrine-video-app/src/main/assets/music/COMMERCE-T2/1.0.0/library.json": {
+      "sha256": "a88ce3db28e945d8f9489916fd51ed75e8737a1411448daff793489de550ea41",
+      "bytes": 1596
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/01.mp3.vault": {
+      "sha256": "e03f152f5f9b75e84ff3f5cba2a7abad268ef915c5f54f508cb715854b3d10cd",
+      "bytes": 603383
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/02.mp3.vault": {
+      "sha256": "e6c64a47be4dce185ffa34bd4506e5d2a0bb7b4a8ee5d1f0a5f3739d6a7c9c28",
+      "bytes": 603380
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/03.mp3.vault": {
+      "sha256": "f7550b2b44f6311ade075c9fecb99cbf7147f0ca1646c441bba40b3e0f1e42cf",
+      "bytes": 603388
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/04.mp3.vault": {
+      "sha256": "fc574aa9bde5e23e8cee5c0167e4e7cae961e7011f56a3f6c7b113b46f246110",
+      "bytes": 601714
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T1/1.0.0/library.json": {
+      "sha256": "3ec49154fd93e28e0e965d98a5ea9f65a9860d10dad94fdb16551d980a753557",
+      "bytes": 2115
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/01.mp3.vault": {
+      "sha256": "cfd202231fefac2e4fe24aeba0b0978b33695f0b4f27d6f7336de835ba2d7d6f",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/02.mp3.vault": {
+      "sha256": "eb271c90a2da7b3a02028b2e187ad47e5a2df724f1eb146b9aca3f9d0583430f",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/03.mp3.vault": {
+      "sha256": "65e3044c57427ddc38cee3512333b4ebb8a5aad25313d9230f21d3db7d70c4e6",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/04.mp3.vault": {
+      "sha256": "0898faa1b0175ed29aee85aeee8553e3671488872002a4af85774faefea7648e",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T2/1.0.0/library.json": {
+      "sha256": "fc0b5ca45e831dce5c91bf16a0c7bea78e44e6956cdb42bc2c989b361775d850",
+      "bytes": 2012
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/01.mp3.vault": {
+      "sha256": "6a0229d983ccf38e9c7df0a02872a7b09f5ba0f2b8002e2db0762704b4b2ae96",
+      "bytes": 721382
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/02.mp3.vault": {
+      "sha256": "e7f7b32eef38f3d93dabfc9938c4c7d018e677614c94265718bd6edd4eab1ecf",
+      "bytes": 721388
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/03.mp3.vault": {
+      "sha256": "713427e603e8299beb9c7a4220d9c7eab0985150cf5f24677068723697808725",
+      "bytes": 721377
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/04.mp3.vault": {
+      "sha256": "2bf2c1a5d7f75f490aaae885b131950fc9d51e8f96eb7d8900f340c0de143978",
+      "bytes": 721393
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T3/1.0.0/library.json": {
+      "sha256": "3a7799c008840c4f525eab5e2bdad377b9070e65609ce9b92f07c5d76bf3dd7c",
+      "bytes": 2077
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/01.mp3.vault": {
+      "sha256": "bd7eff28edede8bcdea48eff8cfea632fe7adb143fbda85cd49cb21c2a3f04ff",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/02.mp3.vault": {
+      "sha256": "c0bdb8fc7a015033269621504a0d68082c85ad742f4c0d7f812eda9d5bfba66c",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/03.mp3.vault": {
+      "sha256": "4eb7bde49e3e0cbc414a5808b9be417b223787d6c6775254e3a9e2565d0c2ab2",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/04.mp3.vault": {
+      "sha256": "ba27c8893b9f3bfae5042fc0ada5e6b4cc679c9beefcb0fdc4eeac864e15e06b",
+      "bytes": 721244
+    },
+    "vitrine-video-app/src/main/assets/music/RESTAURATION-T5/1.0.0/library.json": {
+      "sha256": "a08b3383935a24f4152ebd245f110988cf66b874b6e7159f1f4592180c9cf14c",
+      "bytes": 2078
+    },
+    "vitrine-video-app/src/main/assets/music/global-catalog.json": {
+      "sha256": "68e059fae3512a9e68ab20e74b45a076c0642551bae0e6dba97669981c086953",
+      "bytes": 83617
+    },
+    "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip": {
+      "sha256": "e308fd997c70a9dbb4aa268767df11451ebba18454af2182ef3e5c4089e98e8f",
+      "bytes": 210412
+    },
+    "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip": {
+      "sha256": "f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1",
+      "bytes": 469100
+    },
+    "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip": {
+      "sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b",
+      "bytes": 433021
+    },
+    "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip": {
+      "sha256": "1b603b7db7db512b663e04ca36cb829a6c4d83dbdcbe40cafbc3078c8933e3c0",
+      "bytes": 2696575
+    },
+    "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip": {
+      "sha256": "cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0",
+      "bytes": 64358
+    },
+    "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip": {
+      "sha256": "fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0",
+      "bytes": 2768791
+    },
+    "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip": {
+      "sha256": "48cfc1a5e7ce9964b46331a882b03554b09e6cea9b14244d68b9d06246ea948f",
+      "bytes": 2468248
+    },
+    "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip": {
+      "sha256": "7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96",
+      "bytes": 486801
+    },
+    "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip": {
+      "sha256": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2",
+      "bytes": 1945579
+    },
+    "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip": {
+      "sha256": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50",
+      "bytes": 469735
+    },
+    "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip": {
+      "sha256": "c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e",
+      "bytes": 328644
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt": {
+      "sha256": "b9f575715659644b9106192278e53cf164d19799d27c51fd2c33ccef31a834e1",
+      "bytes": 181611
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/RenderProgressRingView.kt": {
+      "sha256": "a80b939a8cce6cc5fd8e855dab50accd619fdf21737f06fea2d45b226de6fd0b",
+      "bytes": 1895
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/audio/GuideAudioPlayer.kt": {
+      "sha256": "b9b3329f8bd8edebfe85e3a958c2f79ce63c9fdbe8475133d04b42c4ae36f61d",
+      "bytes": 18584
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt": {
+      "sha256": "0d435bcf2c08a78b4899a91b858c05a29f161711ca3e3c304ad768ad976f58bb",
+      "bytes": 21804
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt": {
+      "sha256": "59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27",
+      "bytes": 11274
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/RecordingCountdown.kt": {
+      "sha256": "d173c065c6debc6cfad48f35c20f8bed3ef1df24279944f5940e732f0eba7d4b",
+      "bytes": 3326
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt": {
+      "sha256": "4c73e37715ae32732add7e3dc5d507bf97afed17c171543b25ad49a9fa1a6739",
+      "bytes": 19962
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LatestPrivateVideoStore.kt": {
+      "sha256": "56f1ffcce837edce7c98878b715cd7ca0a1e7a7093732257fa8f786d890bf4ee",
+      "bytes": 6054
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt": {
+      "sha256": "ed0afc506b86e1d0f3a2f82f2e8c4b3456a2e38da6058769375560606d7f45f1",
+      "bytes": 12136
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt": {
+      "sha256": "e290ed426dbf494f9042864ee4e096bd7a3d3d1d29aa6ba1c021cb89a83eff70",
+      "bytes": 27549
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/T3PackageRepository.kt": {
+      "sha256": "907d455b8f50ab37adc7e0be2c2389e3bdb655b32cf1d0f66fe4699d95c496c5",
+      "bytes": 1578
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt": {
+      "sha256": "97981045becad9f0b15deff033f481fb0a91b27ecbec58bd44cc242cdc84dd1e",
+      "bytes": 4300
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt": {
+      "sha256": "10327d38f26cdb2991a2c905375adf82590d8a2e205777f1828c1d9d4f206c4f",
+      "bytes": 9157
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TestSceneLot.kt": {
+      "sha256": "95e111bce29ea5dc71327651008ac1442c28c6ce479b5a97b72a0c78369ccd0e",
+      "bytes": 3068
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/V10UiCheckpointStore.kt": {
+      "sha256": "007047ecd552817ef317f2ee0a8e658b48caaf460d3ff4da654cddeded3b4c6f",
+      "bytes": 4039
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/LocalFoundations.kt": {
+      "sha256": "83a0a441d92b5c2728a96b2d798532a001ba7502e1049e166670bd54e8982736",
+      "bytes": 2003
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/cloud/CloudContract.kt": {
+      "sha256": "19bfeeb0fb9265d6448c4ab93caa3a082385dcf5cd9962f98dbd10acd46f8810",
+      "bytes": 6186
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/cloud/PurchaseContract.kt": {
+      "sha256": "0a74c1c3950328427c75ac0319b8109e283378bba791b1467ef69589742c75ff",
+      "bytes": 3242
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/connectivity/Connectivity.kt": {
+      "sha256": "75d7b6b0610f4fefc1ce2ceb8fbe2ca56a17d7e7dfbda727f44deeedf1238926",
+      "bytes": 861
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/events/EventCatalogue.kt": {
+      "sha256": "bba3d4fc5c27cce9f5d6343e006b5d72d19046b8fc504c61ddcaa455d69606e3",
+      "bytes": 4498
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/events/LocalEventLog.kt": {
+      "sha256": "9b4f6413e8c7d85db891228cc40656e7f14d42eafc066e24c75dc4545631f356",
+      "bytes": 10889
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/DeviceMark.kt": {
+      "sha256": "d228e8fe4a63814e3bc682e4bff8fef73e9a14de72c400d17a4eed5b825171b5",
+      "bytes": 957
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/identity/LocalIdentityStore.kt": {
+      "sha256": "6862a518c202c42c25b917c75ded1b9cf45eeede15cf69939eb7e82e91906007",
+      "bytes": 4722
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/output/OutputGate.kt": {
+      "sha256": "26359fdf216544fea0ad6070c82f5d4f322aeae34fd28a158e34e9028c2c0b03",
+      "bytes": 7497
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/rights/RemoteDecision.kt": {
+      "sha256": "51d042c8414e75ad191c95b65c929f887c4516e1d9900b37466173feb76009cc",
+      "bytes": 1495
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/storage/PrivateStorage.kt": {
+      "sha256": "83f8c68e961090b73e9d4f049abd0fe9d911c80d9a96e7cd27865ffcd1b866e5",
+      "bytes": 2281
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/support/SupportDesk.kt": {
+      "sha256": "0fbe13ce4581c36e533106d90903dd91bec767fd4b0df554f2acab1bb38415cb",
+      "bytes": 3881
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/foundation/sync/EventSync.kt": {
+      "sha256": "04db617979132c8c603205ec7ef378a75de3cb5e4b969889afe6cbeb3b2c36e8",
+      "bytes": 4279
+    },
+    "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt": {
+      "sha256": "4a55e0d4af2269a3df02c28899f3cfce6d3f96ea27409d84c8c6b7e4fc3c9b56",
+      "bytes": 4575
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_back.xml": {
+      "sha256": "f9aa5e603707fad30e88a4c138c3348f108ed7b0fbf6799de4caa7cd4edfcc15",
+      "bytes": 416
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_clapper.xml": {
+      "sha256": "68a477436023390408139978bf010bedbe12d2d56cadd9f77629866de5063d6c",
+      "bytes": 639
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_expand.xml": {
+      "sha256": "af6884e68da3283b6ba59eeccf4ac7568f37b0bc1ce6fcc489d74fc48a3af800",
+      "bytes": 433
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_quit.xml": {
+      "sha256": "4b6fcdb32bc3958c11d62cda070c2bcb9c1f868851472fe80a05b5b2953b86e5",
+      "bytes": 491
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_refresh.xml": {
+      "sha256": "7206b17a9a60986b0b6bcd5a515cc2121b74fc3f949150664a5c0c0d2772a044",
+      "bytes": 529
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_video.xml": {
+      "sha256": "beebfe2a38fca20af5b33f05e96806f388e5936c35229640746f2538d8f9205a",
+      "bytes": 402
+    },
+    "vitrine-video-app/src/main/res/drawable/ic_review_volume.xml": {
+      "sha256": "83c7f4033178480b496b43156819379ce3262aabd02ba08da00bbc92ad200372",
+      "bytes": 449
+    },
+    "vitrine-video-app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+      "sha256": "807b0968bd16b5c34edfc39007f70553107f90c5d5f9992ea9fb61520f8db231",
+      "bytes": 2566
+    },
+    "vitrine-video-app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+      "sha256": "d0d1ebfb901264f3a8a73de9e685838a597e9172655d3c98e2f122ddbdf3e5fd",
+      "bytes": 1399
+    },
+    "vitrine-video-app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+      "sha256": "750ee4f61cc2dcc46400a7b9b25b909ad992328c46eabd1694f42325f53db0b5",
+      "bytes": 3724
+    },
+    "vitrine-video-app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+      "sha256": "fe4ca0d43959f74457a029899deea1681c500b3337576e6bc1d119e270e42803",
+      "bytes": 6811
+    },
+    "vitrine-video-app/src/main/res/values/strings.xml": {
+      "sha256": "0e16a4e2039fc362177c8352a265e0874d2075b1166ac0c91d185a8c7073a85e",
+      "bytes": 116
+    },
+    "vitrine-video-app/src/main/res/values/styles.xml": {
+      "sha256": "2d388c4eabd7588ca314ab1ad15fd0a8dce5b12f4324c9f90b7882bf944143ad",
+      "bytes": 514
+    },
+    "vitrine-video-app/src/main/res/values-v29/styles.xml": {
+      "sha256": "1779911124214808988a04fff75eab598e8ce905f91653179d9c1bf287118c72",
+      "bytes": 652
+    },
+    "vitrine-video-app/src/main/res/xml/file_paths.xml": {
+      "sha256": "9eebfa4cbdfc3ae4766291a1c307eee42ff8e4eb3ec8df92a5c0b9a31e78e413",
+      "bytes": 254
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt": {
+      "sha256": "104f82f749d81f50c65139ee750c34523e65d71912c0d8c1dbc9396ce9fa3b34",
+      "bytes": 40063
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/BeautyCaptureFlowTest.kt": {
+      "sha256": "c547cde39c3360403d4340df0b739f7e595ac82af2998c4166b019be28c4aeb0",
+      "bytes": 30006
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/CommerceFormatSelectionTest.kt": {
+      "sha256": "be33cc89326fc0f69ca9f6391207a132b239bc1a9821084a295bf38bf2ec04be",
+      "bytes": 2145
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/FormAnswersReachEngineTest.kt": {
+      "sha256": "bd2c0b4124dc30032483c506231bd9d088b561163616bdeb804c2ddf3933f06d",
+      "bytes": 5316
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/GuideAudioAndAssetTest.kt": {
+      "sha256": "1a4fd8a31b7f3d5b5b165d593df57d997ec7432788a588cfd8e6e15d760b3894",
+      "bytes": 15624
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LatestPrivateVideoStoreTest.kt": {
+      "sha256": "8b45ee4b0e30585ef6e90daa7fadc38c83251d9f88e8633ad26cf234741a4c44",
+      "bytes": 4579
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreAcceptanceTest.kt": {
+      "sha256": "2f76e8a7b0d1deba155aa20f2af744c017144c46b9227d30e5ba1247e1d20a5e",
+      "bytes": 1094
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt": {
+      "sha256": "c046b5a1159282f5399cbdebfece7c9d785717ceb22c9bb4b7f313577bf38232",
+      "bytes": 8861
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT1AppFlowTest.kt": {
+      "sha256": "2660546142afc8a777a8f3c0076013968692113841f9f11ce0b77a4290c1405d",
+      "bytes": 3178
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT2AppFlowTest.kt": {
+      "sha256": "fcf08a0bf3ef2af104de0492658f8d367d9d8344272d81b27ba2631b4ae34c41",
+      "bytes": 8594
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT3AppFlowTest.kt": {
+      "sha256": "bb30786141d33b3698458c9bebeeb794f8b1554f69a544e6517bf09795726c56",
+      "bytes": 8850
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/RestaurationT5AppFlowTest.kt": {
+      "sha256": "17ca14665bc11291432974159b4df17453262e34fac82d0433babd9b8e5dcd20",
+      "bytes": 12768
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt": {
+      "sha256": "9f827eb0fa74feff093b6d80d952dc7b97577c1273df4983e10d9f7e7a8b3dfd",
+      "bytes": 1260
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SingleCreationAndFullRestoreTest.kt": {
+      "sha256": "5d532fbe91eaf3bfd45c636b777971c2ea79781b9ab5e77c1e929eb52a978de4",
+      "bytes": 9749
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T2AppFlowTest.kt": {
+      "sha256": "b21e6a44c4d52a797df625c410e7e66b9c5680c5ca9bb7f1efb4996372d5fea1",
+      "bytes": 3934
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/T4ResponseContractTest.kt": {
+      "sha256": "50115cde15003ef7f5b65f02788088cdb7db4f60c6dfa070e561f5a4fc5b7976",
+      "bytes": 899
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/TestSceneLotTest.kt": {
+      "sha256": "a3165a1f103fc753c2ea7a43f0b9f0be34b1f9446596d1165c31f7522d5afab5",
+      "bytes": 3158
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10AndroidBindingContractTest.kt": {
+      "sha256": "dd9fb5aea9bed4b32a3ff94c26fb1ab4618021fc810863d3388af1c336a6f882",
+      "bytes": 8059
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/V10UiCheckpointStoreTest.kt": {
+      "sha256": "d5253e5a9c5fbac21a9b6550c0ac2330cdefb2deb5da255bcd10db37e93125ff",
+      "bytes": 3581
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/LocalFoundationsTest.kt": {
+      "sha256": "e6b309b4313e303a8c7665540ca4c9629696429b5414119018398cff3d0fdb54",
+      "bytes": 12604
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/OutputGateAndContractTest.kt": {
+      "sha256": "098b3d02545e4ff1c5465e04df1298af70863eddf53a1bd933e41391c499df7f",
+      "bytes": 12728
+    },
+    "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/foundation/SupportDeskTest.kt": {
+      "sha256": "a8e0cf9c8fed3db13cb7bbe97e63c7daad2947344b6b91a1d4a979c8c2c0aba8",
+      "bytes": 4688
+    }
+  }
+}

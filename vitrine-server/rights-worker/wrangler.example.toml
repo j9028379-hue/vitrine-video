@@ -1,0 +1,19 @@
+# EXAMPLE ONLY. Nothing is deployed. Copy to wrangler.toml on the day the founder approves the server.
+name = "vitrine-rights"
+main = "src/worker.mjs"
+compatibility_date = "2026-02-01"
+workers_dev = false
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vitrine_rights"
+database_id = "TO_CREATE"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]   # payments whose result was never received
+
+[vars]
+# Free videos, once per phone (founder decision 2026-12-23).
+WELCOME_CREDITS = "3"

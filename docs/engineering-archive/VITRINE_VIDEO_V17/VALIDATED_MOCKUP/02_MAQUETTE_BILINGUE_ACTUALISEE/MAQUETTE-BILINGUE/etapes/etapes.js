@@ -1,7 +1,8 @@
 (()=>{'use strict';
-const q=new URLSearchParams(location.search),view=q.get('ecran')||'langue';let lang=q.get('lang')||'fr';
+const q=new URLSearchParams(location.search),asked=q.get('ecran')||'langue';let lang=q.get('lang')==='en'?'en':'fr';
 const allowed=['langue','accueil','abonnement','actif-express','actif-pro','hors-ligne','expire'];
-if(!allowed.includes(view)||!['fr','en'].includes(lang)){document.body.textContent='Écran indisponible.';return}
+// Une adresse inconnue ouvre l'accueil, jamais un message d'erreur.
+const view=allowed.includes(asked)?asked:'accueil';
 const root=document.querySelector('#screen'),content=document.querySelector('#content'),back=document.querySelector('#back');
 let audio=null;const t=(fr,en)=>lang==='fr'?fr:en;
 function emit(action,extra={}){const accepted=root.dispatchEvent(new CustomEvent('vitrine:etapes-action',{bubbles:true,cancelable:true,detail:{screen:view,action,language:lang,...extra}}));if(accepted&&window.top===window&&view==='abonnement'&&action==='next')location.href='../pays/?lang='+lang}
@@ -40,8 +41,8 @@ back.setAttribute('aria-label',t('Retour','Back'));back.hidden=['langue','hors-l
 
 if(view==='langue'){
  content.innerHTML=`<div class="language-icon" aria-hidden="true">Aあ</div>
- <h1>${t('Choisis ta langue','Choose your language')}</h1>
- <p>${t('Sélectionne la langue de l’application pour continuer.','Select the application language to continue.')}</p>
+ <h1>${t('Choisis <span class="lang-hl">ta langue</span>','Choose <span class="lang-hl">your language</span>')}</h1>
+ <p class="lang-note">${t('Sélectionne la langue de l’application pour continuer.','Select the application language to continue.')}</p>
  <div class="languages">
   <button class="language" type="button" data-lang="fr" aria-pressed="${lang==='fr'}"><span class="flag" aria-hidden="true"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="white"/><rect width="10" height="30" fill="#1a3192"/><rect x="20" width="10" height="30" fill="#e32938"/></svg></span><span>Français</span><span class="tick">${lang==='fr'?'✓':''}</span></button>
   <button class="language" type="button" data-lang="en" aria-pressed="${lang==='en'}"><span class="flag" aria-hidden="true"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#123274"/><path d="M0 0l30 30M30 0L0 30" stroke="white" stroke-width="7"/><path d="M0 0l30 30M30 0L0 30" stroke="#d42736" stroke-width="3"/><path d="M15 0v30M0 15h30" stroke="white" stroke-width="10"/><path d="M15 0v30M0 15h30" stroke="#d42736" stroke-width="5"/></svg></span><span>English</span><span class="tick">${lang==='en'?'✓':''}</span></button>
@@ -49,7 +50,7 @@ if(view==='langue'){
  <div class="actions">${button(t('Continuer →','Continue →'),'next')}</div>`;
 
 }else if(view==='accueil'){
- content.innerHTML=`<div class="intro-space" aria-hidden="true"></div>
+ content.innerHTML=`<div class="welcome-art" aria-hidden="true"><div class="welcome-figure"><img class="welcome-base" src="assets/welcome-man.webp" width="1420" height="1007" alt="" decoding="async"><img class="welcome-blink" src="assets/welcome-blink.webp" width="1420" height="1007" alt=""><img class="welcome-wave" src="assets/welcome-wave.webp" width="1420" height="1007" alt=""></div></div>
  <span class="intro-chip">${I.clock}${t('Environ 1 minute','About 1 minute')}</span>
  <h1>${t('Écoute d’abord','Listen to the')} <span class="grad-text">${t('la présentation','presentation')}</span>${lang==='en'?' first':''}</h1>
  <p>${t('Découvre comment Vitrine Vidéo peut t’aider.','Discover how Vitrine Vidéo can help you.')}</p>
@@ -62,7 +63,7 @@ if(view==='langue'){
  <h1>${t('Continue à partager tes','Keep sharing your')} <span class="grad-text">${t('publicités !','advertisements!')}</span></h1>
  ${audioCard('vo-abonnement',t('Écouter la présentation','Listen to the presentation'))}
  <section class="abo-message">
-  <div class="abo-message-head"><img src="assets/portrait.webp" alt="" class="abo-portrait"><div><span class="abo-kicker">VITRINE VIDÉO</span><h2>${t('Continue à gagner des clients !','Keep winning customers!')}</h2></div></div>
+  <div class="abo-message-head"><img src="assets/portrait.webp" width="302" height="410" alt="" class="abo-portrait"><div><span class="abo-kicker">VITRINE VIDÉO</span><h2>${t('Continue à gagner des clients !','Keep winning customers!')}</h2></div></div>
   <ul class="abo-benefits">
    <li><span aria-hidden="true">▶</span><p>${t('Fais tes publicités en illimité à tout petit prix et partage-les sur WhatsApp, Facebook et TikTok.','Make unlimited ads at a small price and share them on WhatsApp, Facebook and TikTok.')}</p></li>
    <li><span aria-hidden="true">↗</span><p>${t('Paiement par Mobile Money dans la monnaie de ton pays, sans carte bancaire.','Payment by Mobile Money in your country’s currency, without a bank card.')}</p></li>

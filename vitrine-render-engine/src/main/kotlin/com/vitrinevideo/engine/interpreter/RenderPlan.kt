@@ -94,23 +94,8 @@ data class MotionSpec(
     val endPanY: Double = 0.0,
     val startAngleDeg: Double = 0.0,
     val endAngleDeg: Double = 0.0,
-    val easing: String = "smoothstep"
+    val easing: String = "easeInOutQuad"
 )
-
-/** Shared, explicit easing registry. Unknown values fail closed instead of becoming smoothstep. */
-object MotionEasing {
-    fun apply(name: String, raw: Double): Double {
-        val t = raw.coerceIn(0.0, 1.0)
-        return when (name) {
-            "linear" -> t
-            "smoothstep" -> t * t * (3.0 - 2.0 * t)
-            "easeInOutSine" -> -(kotlin.math.cos(Math.PI * t) - 1.0) / 2.0
-            "easeInOutQuad" -> if (t < 0.5) 2.0 * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 2.0) / 2.0
-            "easeInOutCubic" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - Math.pow(-2.0 * t + 2.0, 3.0) / 2.0
-            else -> throw IllegalArgumentException("Easing de mouvement non pris en charge: $name")
-        }
-    }
-}
 
 data class CutSegmentSpec(
     val shotId: String,
@@ -309,12 +294,7 @@ data class TextWindowSpec(
     /** Merchant-facing prefix for a price when the source policy calls for one and it is absent. */
     val pricePrefixWhenAbsent: String? = null,
     /** Field joiner declared by a layout window (e.g. city · price); defaults to a new line. */
-    val joinSeparator: String = "\n",
-    /** Fixed editorial copy keyed by the selected package music variant (A/B/C/D). */
-    val editorialVariants: Map<String, String> = emptyMap(),
-    /** Optional per-variant source beats; they never alter capture durations. */
-    val variantStartFrames: Map<String, Int> = emptyMap(),
-    val variantEndFrames: Map<String, Int> = emptyMap()
+    val joinSeparator: String = "\n"
 )
 
 data class ColorGradingSpec(
@@ -505,9 +485,7 @@ data class RenderPlan(
     /** Whether source capture audio may be retained; false still permits a silent AAC export track. */
     val includeCaptureAudio: Boolean = true,
     /** Exact source plan JSON for audit/replay when adapting a historical template identity. */
-    val sourcePlanJson: String = "",
-    /** Runtime assignment metadata; null before rotation preparation. */
-    val rotationMetadata: RenderRotationMetadata? = null
+    val sourcePlanJson: String = ""
 ) {
     val durationSec: Double get() = totalFrames.toDouble() / fps.toDouble()
 }

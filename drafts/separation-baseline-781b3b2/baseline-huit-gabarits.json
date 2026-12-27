@@ -1,0 +1,47 @@
+{
+  "reference_commit": "781b3b2667ae18704f0f1ceaa3ceb06646556b37",
+  "decision": "Les huit gabarits de la baseline principale sont COMMERCE-T1/T2/T3/T4 et RESTAURATION-T1/T2/T3/T5. Les sources Beauté et tous les développements postérieurs sont isolés et non livrés dans cette baseline. BEAUTE-T1-1.0.0.zip existe dans la référence Git mais n’est pas l’un de ces huit gabarits.",
+  "templates": {
+    "COMMERCE-T1-2.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+      "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "bytes": 2696573
+    },
+    "COMMERCE-T2-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+      "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+      "bytes": 64342
+    },
+    "COMMERCE-T3-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+      "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "bytes": 2768692
+    },
+    "COMMERCE-T4-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+      "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+      "bytes": 2468176
+    },
+    "RESTAURATION-T1-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+      "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "bytes": 490351
+    },
+    "RESTAURATION-T2-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+      "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "bytes": 1948598
+    },
+    "RESTAURATION-T3-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+      "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "bytes": 472737
+    },
+    "RESTAURATION-T5-1.0.0.zip": {
+      "git_path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+      "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "bytes": 329868
+    }
+  },
+  "preservation": {}
+}

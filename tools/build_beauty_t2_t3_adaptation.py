@@ -4,9 +4,12 @@
 The protected Restauration T3 package and its music vaults are read-only inputs. T3 music is
 verified/decrypted only in memory and resealed under the independent BEAUTE-T2/3.0.0 KDF namespace.
 No plaintext music is written to the repository.
+Then run tools/sequence_endings.py: the answers of scene 4 follow each other.
 """
 from __future__ import annotations
 
+import subprocess
+import sys
 import base64
 import hashlib
 import hmac
@@ -14,6 +17,7 @@ import json
 import zipfile
 from pathlib import Path
 from typing import Any
+from approved_packages import refuse_overwrite
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "vitrine-video-app/src/main/assets"
@@ -432,10 +436,13 @@ def build_package() -> None:
 
 
 def main() -> None:
+    refuse_overwrite(PACKAGE_OUT)
     if not SOURCE_PACKAGE.is_file() or not SOURCE_LIBRARY_DIR.is_dir():
         raise SystemExit("Validated Restauration T3 package or sealed music library is missing")
     build_music_library()
     build_package()
+    # Founder rule 2026-12-23: every displayed question is required.
+    subprocess.run([sys.executable, str(ROOT / "tools/enforce_required_questions.py"), str(PACKAGE_OUT)], check=True)
 
 
 if __name__ == "__main__":

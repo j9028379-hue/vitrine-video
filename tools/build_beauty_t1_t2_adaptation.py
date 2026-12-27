@@ -5,8 +5,11 @@ The founder package inputs are read-only. This emits a new versioned Beauty pack
 its own music rotation profile referencing Commerce T2's already-sealed tracks; audio bytes are not duplicated.
 """
 from __future__ import annotations
+import subprocess
+import sys
 import base64, hashlib, json, zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "vitrine-video-app/src/main/assets/packages"
@@ -27,6 +30,7 @@ def jread(z: zipfile.ZipFile, name: str):
 
 
 def main() -> None:
+    refuse_overwrite(DEST)
     if DEST.exists():
         DEST.unlink()
     with zipfile.ZipFile(BEAUTY_SOURCE) as beauty, zipfile.ZipFile(COMMERCE_SOURCE) as commerce:
@@ -107,7 +111,7 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
         # The effective schema/job schema below are rewritten from this exact four-field contract.
         def scrub_legacy_placeholders(value):
             if isinstance(value, str):
-                return value.replace("{service}", "ce que tu montres")
+                return value.replace("{service}", "{prestation}")
             if isinstance(value, list):
                 return [scrub_legacy_placeholders(item) for item in value]
             if isinstance(value, dict):
@@ -236,5 +240,7 @@ img=np.uint8(img*(1-.36*visibility*np.exp(-((yy-.745)/.15)**2)[:,:,None]))
             zip_write(out, "MANIFEST.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode()+b"\n")
     print(f"Built {DEST} ({DEST.stat().st_size} bytes), {len(manifest_files)} manifest files")
     print("Beauty T1 references Commerce T2 sealed vaults; no duplicate music payload emitted")
+    # Founder rule 2026-12-23: every displayed question is required.
+    subprocess.run([sys.executable, str(ROOT / "tools/enforce_required_questions.py"), str(DEST)], check=True)
 
 if __name__ == "__main__": main()

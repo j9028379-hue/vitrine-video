@@ -20,7 +20,6 @@ import com.vitrinevideo.engine.interpreter.EffectCurveEvaluator
 import com.vitrinevideo.engine.interpreter.EffectKind
 import com.vitrinevideo.engine.interpreter.EffectStage
 import com.vitrinevideo.engine.interpreter.MotionSpec
-import com.vitrinevideo.engine.interpreter.MotionEasing
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.interpreter.TransitionType
 import com.vitrinevideo.engine.interpreter.VisualEffectSpec
@@ -922,7 +921,7 @@ private class VitrineSceneShaderProgram(
         val m: MotionSpec = shot.motion
         val len = max(1, shot.outEndFrameExcluded - shot.outStartFrame - 1)
         val rawT = ((frame - shot.outStartFrame).toFloat() / len.toFloat()).coerceIn(0f, 1f)
-        val t = MotionEasing.apply(m.easing, rawT.toDouble()).toFloat()
+        val t = TransitionGeometry.smoothstep(rawT)
         val trajectoryCx = EffectCurveEvaluator.viewportCxAt(shot.viewportKeyframes, t.toDouble())
         val declaredZoom = plan.visualEffects.firstOrNull {
             it.kind == EffectKind.ZOOM && it.stage == EffectStage.COMPOSITE &&

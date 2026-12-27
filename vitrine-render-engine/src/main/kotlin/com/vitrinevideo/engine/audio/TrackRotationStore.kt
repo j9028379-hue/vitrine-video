@@ -135,7 +135,7 @@ class TrackRotationCoordinator(
         val existing = store.findTrackForJob(profile.id, runId)
         val availableNumbers = profile.approvedNumbers.filter { n -> profile.tracks.any { it.number == n } }
         require(availableNumbers.isNotEmpty()) { "Aucune piste approuvée avec fichier disponible pour ${profile.id}" }
-        val trackNumber = existing ?: if (isBalancedRotation(profile.rotationMode)) {
+        val trackNumber = existing ?: if (profile.rotationMode.contains("équilibré", ignoreCase = true) || profile.rotationMode.contains("balanced", ignoreCase = true)) {
             BalancedAvailableTrackRotationAlgorithm.choose(availableNumbers, store.getHistory(profile.id))
         } else {
             CyclicRotationAlgorithm.nextTrackNumber(
@@ -161,30 +161,16 @@ class TrackRotationCoordinator(
         profileId: String,
         runId: String,
         trackNumber: Int,
-        approvedNumbers: List<Int> = emptyList(),
-        rotationMode: String = "strict"
+        approvedNumbers: List<Int> = emptyList()
     ) {
         if (approvedNumbers.isNotEmpty()) {
-            // Replaying the same successful job must not advance rotation, and a
+            // Replaying the same successful job must not advance the cycle, and a
             // failed render never reaches this method (no commit, no state change).
             if (store.findTrackForJob(profileId, runId) != null) return
-            require(trackNumber in approvedNumbers) {
-                "La piste #$trackNumber n'est pas approuvée pour le profil $profileId"
-            }
-            // Balanced profiles deliberately choose a least-used playable track;
-            // validating them as a strict successor creates the reported
-            // expected=1/received=3 contradiction. Strict profiles retain their
-            // exact successor check.
-            if (!isBalancedRotation(rotationMode)) {
-                StrictMusicRotation.assertSuccess(store.getLastTrack(profileId), approvedNumbers, trackNumber)
-            }
+            StrictMusicRotation.assertSuccess(store.getLastTrack(profileId), approvedNumbers, trackNumber)
         }
         store.recordSuccess(profileId, runId, trackNumber)
     }
-
-    private fun isBalancedRotation(rotationMode: String): Boolean =
-        rotationMode.contains("équilibré", ignoreCase = true) ||
-            rotationMode.contains("balanced", ignoreCase = true)
 
     private fun resolveTrackFile(track: ApprovedTrack): File {
         val direct = File(resourcesDir, track.relativePath)

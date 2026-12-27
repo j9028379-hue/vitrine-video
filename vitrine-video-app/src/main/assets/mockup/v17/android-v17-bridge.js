@@ -18,6 +18,14 @@
   const STATE_KEY = 'vitrine-lot17-state';
   const RESULT_KEY = 'vitrine-lot17-result';
   const PENDING_RENDER_KEY = 'vitrine-lot17-pending-render';
+  const PENDING_CAPTURE_KEY = 'vitrine-lot17-pending-capture';
+  const CAPTURE_STATE_KEY = 'vitrine-lot17-capture-state';
+  const INSETS_KEY = 'vitrine-lot17-insets';
+  // Références de prises rendues par Android (ni fichier vidéo, ni validation).
+  // CAPTURE_REFS_KEY reste lu pour la reprise des anciennes sessions, mais ne
+  // devient jamais une preuve d’acceptation sans l’autorité native.
+  const CAPTURE_REFS_KEY = 'vitrine-lot17-capture-refs-v1';
+  const SELECTED_TEMPLATE_KEY = 'vitrine-lot17-native-template-v1';
   const native = () => window.VitrineAndroid || null;
   const hasNative = name => !!native() && typeof native()[name] === 'function';
   const callNative = (name, ...args) => {
@@ -37,11 +45,21 @@
     's-lang', 's-intro', 's-sector', 's-specialty',
     's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
-    's-guide-intro', 's-film-intro', 's-capture', 's-loading', 's-result'
+    's-guide-intro', 's-film-intro', 's-capture', 's-review', 's-loading', 's-free-preview',
+    's-result', 's-result-express', 's-result-pro', 's-abonnement', 's-pays', 's-abo-choix', 's-payer',
+    's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash'
   ]);
+  // Guide de scène et écran avant caméra : bouton Retour visible, autorisé.
+  // Revue et chargement : aucun retour (les prises ne se perdent jamais).
+  const NO_BACK_SCREENS = new Set(['s-review', 's-loading', 's-free-preview']);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
+  const hostOperationRecords = new Map();
+  // receiveCapture signifie seulement que CameraX a finalisé un fichier. Les
+  // prises acceptées et les prises encore en revue restent séparées : seule la
+  // session native peut promouvoir la seconde catégorie.
   let captureRecords = Object.create(null);
+  let provisionalCaptureRecords = Object.create(null);
   let renderState = {
     requestId: null,
     creationId: null,
@@ -84,6 +102,19 @@
     if (value && typeof value === 'object') return value;
     return parseJson(value, null);
   };
+  const nativeBoolean = (name, ...args) => {
+    if (!hasNative(name)) return null;
+    try { return native()[name](...args) === true; } catch (_) { return null; }
+  };
+  const nativeText = (name, ...args) => {
+    if (!hasNative(name)) return null;
+    try {
+      const value = native()[name](...args);
+      return typeof value === 'string' && value ? value : null;
+    } catch (_) {
+      return null;
+    }
+  };
 
   function emitHostRequest(action, payload) {
     const request = { version: HOST_PROTOCOL_VERSION, action, payload };
@@ -117,6 +148,245 @@
     };
   }
 
+  function persistPendingCapture() {
+    if (!hostPending.capture || !safeRequestId(hostPending.capture.requestId)) return;
+    writeJson(PENDING_CAPTURE_KEY, {
+      requestId: hostPending.capture.requestId,
+      creationId: state.creationId,
+      scene: hostPending.capture.scene
+    });
+  }
+
+  function clearPendingCapture() {
+    hostPending.capture = null;
+    try { sessionStorage.removeItem(PENDING_CAPTURE_KEY); } catch (_) {}
+  }
+
+  function captureRecordFromStorage(item, status) {
+    const scene = Number(item && item.scene);
+    const creationId = item && item.creationId ? item.creationId : state.creationId;
+    if (!item || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+        !safeCreationId(creationId) || !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri) ||
+        (item.posterUri != null && !absoluteMediaUri(item.posterUri))) return null;
+    // Les anciennes snapshots de sessionStorage ne contenaient pas requestId.
+    // Cette valeur de restauration ne sert jamais à corréler un callback CameraX.
+    const requestId = safeRequestId(item.requestId) ? item.requestId : `restored-capture-${scene}`;
+    return {
+      requestId,
+      creationId,
+      scene,
+      videoId: item.videoId,
+      videoUri: item.videoUri,
+      posterUri: item.posterUri || null,
+      status,
+      validated: status === 'accepted'
+    };
+  }
+
+  function persistCaptureState() {
+    const accepted = Object.values(captureRecords).map(item => ({ ...item, status: 'accepted', validated: true }));
+    const provisional = Object.values(provisionalCaptureRecords).map(item => ({ ...item, status: 'provisional', validated: false }));
+    if (!safeCreationId(state.creationId) || (!accepted.length && !provisional.length)) {
+      try {
+        sessionStorage.removeItem(CAPTURE_STATE_KEY);
+        sessionStorage.removeItem(CAPTURE_REFS_KEY);
+      } catch (_) {}
+      return;
+    }
+    writeJson(CAPTURE_STATE_KEY, {
+      version: 1,
+      creationId: state.creationId,
+      accepted,
+      provisional
+    });
+    // Ancienne clé de transport entre documents. Son indicateur validated est
+    // informatif seulement : restoreStoredCaptureState refait la requête native.
+    writeJson(CAPTURE_REFS_KEY, {
+      version: 1,
+      captures: [...accepted, ...provisional]
+    });
+  }
+
+  const hasNativeCaptureAuthority = () => hasNative('hasValidatedScene');
+  // Un objet natif partiel ne doit jamais transformer le fallback navigateur en
+  // autorisation implicite : sans l'API complète, l'état natif est inconnu.
+  const hasCompleteNativeCaptureAuthority = () => hasNativeCaptureAuthority() &&
+    hasNative('getValidatedSceneVideoId') && hasNative('hasPendingScene') &&
+    hasNative('getReviewableSceneVideoId');
+
+  function nativeCaptureVideoId(scene) {
+    if (!hasNative('getValidatedSceneVideoId')) return null;
+    const value = nativeText('getValidatedSceneVideoId', scene - 1);
+    return safeVideoId(value) ? value : null;
+  }
+
+  function nativeReviewableVideoId(scene) {
+    if (!hasNative('getReviewableSceneVideoId')) return null;
+    const value = nativeText('getReviewableSceneVideoId', scene - 1);
+    return safeVideoId(value) ? value : null;
+  }
+
+  // Une seule lecture native par scène évite de confondre une ancienne prise
+  // acceptée et une nouvelle prise en revue. "unknown" bloque le montage.
+  function nativeSceneState(scene) {
+    if (!hasNativeCaptureAuthority()) return null;
+    if (!hasNative('getValidatedSceneVideoId') || !hasNative('hasPendingScene') ||
+        !hasNative('getReviewableSceneVideoId')) return { status: 'unknown', videoId: null };
+    const validated = nativeBoolean('hasValidatedScene', scene - 1);
+    const pending = nativeBoolean('hasPendingScene', scene - 1);
+    if (validated === null || pending === null || (validated && pending)) return { status: 'unknown', videoId: null };
+    const acceptedId = validated ? nativeCaptureVideoId(scene) : null;
+    const reviewableId = pending ? nativeReviewableVideoId(scene) : null;
+    if ((validated && !acceptedId) || (pending && !reviewableId)) return { status: 'unknown', videoId: null };
+    if (validated) return { status: 'accepted', videoId: acceptedId };
+    if (pending) return { status: 'pending', videoId: reviewableId };
+    return { status: 'missing', videoId: null };
+  }
+
+  function nativeCaptureIsAccepted(scene, record) {
+    if (!record) return false;
+    const nativeState = nativeSceneState(scene);
+    return !!nativeState && nativeState.status === 'accepted' && nativeState.videoId === record.videoId;
+  }
+
+  function nativeCaptureIsPending(scene) {
+    const nativeState = nativeSceneState(scene);
+    // Une erreur ou une interface incomplete est une autorisation refusée.
+    return !nativeState || nativeState.status === 'unknown' || nativeState.status === 'pending';
+  }
+
+  function nativeAcceptedScene(scene) {
+    if (!hasCompleteNativeCaptureAuthority()) return false;
+    const key = String(scene);
+    const provisional = provisionalCaptureRecords[key];
+    if (provisional) {
+      if (provisional.creationId !== state.creationId || !nativeCaptureIsAccepted(scene, provisional)) return false;
+      // La revue native a déjà tranché avec la même identité : promotion ciblée,
+      // sans toucher aux autres scènes ni dépendre de l'ordre du callback de guide.
+      captureRecords[key] = { ...provisional, status: 'accepted', validated: true };
+      delete provisionalCaptureRecords[key];
+      persistCaptureState();
+      return true;
+    }
+    const record = captureRecords[key];
+    return !!record && record.creationId === state.creationId && nativeCaptureIsAccepted(scene, record);
+  }
+
+  function nativePendingMatches(scene, record) {
+    if (!record) return false;
+    const nativeState = nativeSceneState(scene);
+    return !!nativeState && nativeState.status === 'pending' && nativeState.videoId === record.videoId;
+  }
+
+  function restoreStoredCaptureState() {
+    const saved = readJson(CAPTURE_STATE_KEY, null);
+    const legacy = readJson(CAPTURE_REFS_KEY, null);
+    let candidates = [];
+    let savedCreationId = null;
+    if (saved && saved.version === 1 && safeCreationId(saved.creationId) &&
+        (!state.creationId || state.creationId === saved.creationId) &&
+        Array.isArray(saved.accepted) && Array.isArray(saved.provisional)) {
+      savedCreationId = saved.creationId;
+      candidates = saved.accepted.map(item => captureRecordFromStorage({ ...item, creationId: item.creationId || savedCreationId }, 'accepted'))
+        .concat(saved.provisional.map(item => captureRecordFromStorage({ ...item, creationId: item.creationId || savedCreationId }, 'provisional')));
+    } else if (legacy && legacy.version === 1 && Array.isArray(legacy.captures) &&
+        (!state.creationId || legacy.captures.every(item => !item || !item.creationId || item.creationId === state.creationId))) {
+      savedCreationId = state.creationId || (legacy.captures.find(item => item && safeCreationId(item.creationId)) || {}).creationId || null;
+      candidates = legacy.captures.map(item => captureRecordFromStorage({
+        ...item, creationId: item.creationId || savedCreationId
+      }, item && item.validated === true ? 'accepted' : 'provisional'));
+    } else {
+      return false;
+    }
+    if (!savedCreationId || candidates.some(item => !item || item.creationId !== savedCreationId)) return false;
+    if (native() && !hasCompleteNativeCaptureAuthority()) return false;
+    if (hasNativeCaptureAuthority()) {
+      for (let scene = 1; scene <= 4; scene += 1) {
+        const nativeState = nativeSceneState(scene);
+        if (!nativeState || nativeState.status === 'unknown') return false;
+      }
+    }
+
+    // Ne modifier l'état vivant qu'après avoir validé toute la snapshot.
+    const nextAccepted = Object.create(null);
+    const nextProvisional = Object.create(null);
+    const seenScenes = new Set();
+    for (const record of candidates) {
+      const key = String(record.scene);
+      if (seenScenes.has(key)) return false;
+      seenScenes.add(key);
+      let restored = null;
+      if (!native()) {
+        // Hors Android, l'ancienne maquette conserve son aperçu de prévisualisation.
+        restored = record;
+      } else {
+        const nativeState = nativeSceneState(record.scene);
+        if (nativeState.status === 'accepted' && nativeState.videoId === record.videoId) {
+          restored = { ...record, status: 'accepted', validated: true };
+        } else if (nativeState.status === 'pending' && nativeState.videoId === record.videoId) {
+          restored = { ...record, status: 'provisional', validated: false };
+        }
+        // Une référence absente ou différente du natif est obsolète : elle ne
+        // devient surtout pas une nouvelle prise provisoire.
+      }
+      if (!restored) continue;
+      if (nextAccepted[key] || nextProvisional[key]) return false;
+      if (restored.status === 'accepted') nextAccepted[key] = restored;
+      else nextProvisional[key] = restored;
+    }
+    if (hasNativeCaptureAuthority() && candidates.length > 0 &&
+        !Object.keys(nextAccepted).length && !Object.keys(nextProvisional).length &&
+        !Object.keys(captureRecords).length && !Object.keys(provisionalCaptureRecords).length) {
+      // Le bridge peut démarrer avant la relecture de la session Android. Ne pas
+      // effacer la snapshot ; restoreSessionUi ou une prochaine reconcile la tranchera.
+      return false;
+    }
+    state.creationId = state.creationId || savedCreationId;
+    captureRecords = nextAccepted;
+    provisionalCaptureRecords = nextProvisional;
+    persistCaptureState();
+    return true;
+  }
+
+  function nativeCaptureSnapshot(items, creationId) {
+    if (!Array.isArray(items) || items.length > 4 || (items.length > 0 && !safeCreationId(creationId))) return null;
+    const accepted = Object.create(null);
+    const provisional = Object.create(null);
+    const seen = new Set();
+    const browserProvisionalSnapshot = !native() && items.every(item => !item || item.validated !== true);
+    if (items.length > 0 && !browserProvisionalSnapshot && !hasCompleteNativeCaptureAuthority()) return null;
+    for (const item of items) {
+      const scene = Number(item && item.scene);
+      const captureCreationId = item && item.creationId ? item.creationId : creationId;
+      const claimedAccepted = !!(item && item.validated === true);
+      const record = captureRecordFromStorage({ ...item, creationId: captureCreationId }, claimedAccepted ? 'accepted' : 'provisional');
+      if (!record || record.creationId !== creationId || seen.has(String(scene))) return null;
+      seen.add(String(scene));
+      if (!native()) {
+        if (claimedAccepted) accepted[String(scene)] = { ...record, status: 'accepted', validated: true };
+        else provisional[String(scene)] = { ...record, status: 'provisional', validated: false };
+        continue;
+      }
+      const nativeState = nativeSceneState(scene);
+      if (!nativeState || nativeState.status === 'unknown') return null;
+      if (claimedAccepted) {
+        if (nativeState.status !== 'accepted' || nativeState.videoId !== record.videoId) return null;
+      } else if (nativeState.status === 'accepted' && nativeState.videoId === record.videoId) {
+        // La revue native a pu être acceptée entre l'envoi du snapshot et sa lecture.
+      } else if (nativeState.status !== 'pending' || nativeState.videoId !== record.videoId) {
+        return null;
+      }
+      if (nativeState.status === 'accepted' && nativeState.videoId === record.videoId) {
+        accepted[String(scene)] = { ...record, status: 'accepted', validated: true };
+      } else if (nativeState.status === 'pending' && nativeState.videoId === record.videoId) {
+        provisional[String(scene)] = { ...record, status: 'provisional', validated: false };
+      } else {
+        return null;
+      }
+    }
+    return { accepted, provisional };
+  }
+
   function requestCapture(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     if (hostPending.capture) {
@@ -124,40 +394,175 @@
       showStatus(state.language === 'en' ? 'Finish the current scene first.' : 'Termine la scène en cours avant de continuer.');
       return null;
     }
+    if (provisionalCaptureRecords[String(sceneNumber)]) {
+      showStatus(state.language === 'en' ? 'Review this take before filming it again.' : 'Vérifie cette prise avant de la refaire.');
+      return null;
+    }
+    if (sceneNumber > 1) {
+      const previousScene = sceneNumber - 1;
+      const previousAccepted = native()
+        ? nativeAcceptedScene(previousScene)
+        : !!(captureRecords[String(previousScene)] || provisionalCaptureRecords[String(previousScene)]);
+      if (!previousAccepted) {
+        showStatus(state.language === 'en' ? 'Accept the previous scene first.' : 'Accepte d’abord la scène précédente.');
+        return null;
+      }
+    }
     state.scene = sceneNumber - 1;
     const payload = scenePayload(sceneNumber);
     hostPending.capture = { requestId: payload.requestId, scene: sceneNumber };
+    persistPendingCapture();
     return emitHostRequest('camera.open', payload);
   }
 
   function requestCaptureRetry(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
-    delete captureRecords[String(sceneNumber)];
+    // Une annulation native ne supprime pas une prise déjà acceptée. Une nouvelle
+    // tentative ne peut pas non plus contourner une prise encore en revue.
+    if (provisionalCaptureRecords[String(sceneNumber)]) return null;
     return requestCapture(sceneNumber);
   }
 
   function invalidateCapture(scene) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    // Cet appel est fait après le retake natif (ou par l'ancien parcours Web).
+    // Il efface uniquement la scène demandée et ne touche pas aux autres prises.
     delete captureRecords[String(sceneNumber)];
+    delete provisionalCaptureRecords[String(sceneNumber)];
+    persistCaptureState();
     persistUiCheckpoint();
+    return true;
+  }
+
+  function reconcileNativeCaptures() {
+    if (!hasNativeCaptureAuthority()) return false;
+    if (!Object.keys(captureRecords).length && !Object.keys(provisionalCaptureRecords).length) {
+      restoreStoredCaptureState();
+    }
+    const recordsByScene = new Map();
+    [...Object.values(captureRecords), ...Object.values(provisionalCaptureRecords)].forEach(record => {
+      if (!recordsByScene.has(record.scene)) recordsByScene.set(record.scene, []);
+      recordsByScene.get(record.scene).push(record);
+    });
+    const nextAccepted = Object.create(null);
+    const nextProvisional = Object.create(null);
+    // Si une lecture échoue, on ne modifie pas l'état vivant : le prochain
+    // contrôle natif pourra réessayer sans effacer une prise valide.
+    for (let scene = 1; scene <= 4; scene += 1) {
+      const nativeState = nativeSceneState(scene);
+      if (!nativeState || nativeState.status === 'unknown') return false;
+      const candidates = recordsByScene.get(scene) || [];
+      const record = candidates.find(item => nativeState.videoId === item.videoId &&
+        ((nativeState.status === 'accepted') || (nativeState.status === 'pending')));
+      if (!record || (nativeState.status !== 'accepted' && nativeState.status !== 'pending')) continue;
+      if (nativeState.status === 'accepted') {
+        nextAccepted[String(scene)] = { ...record, status: 'accepted', validated: true };
+      } else {
+        nextProvisional[String(scene)] = { ...record, status: 'provisional', validated: false };
+      }
+    }
+    const ordered = records => Object.keys(records).sort().map(key => records[key]);
+    const before = JSON.stringify([ordered(captureRecords), ordered(provisionalCaptureRecords)]);
+    const after = JSON.stringify([ordered(nextAccepted), ordered(nextProvisional)]);
+    if (before === after) return false;
+    captureRecords = nextAccepted;
+    provisionalCaptureRecords = nextProvisional;
+    persistCaptureState();
+    persistUiCheckpoint();
+    return true;
+  }
+
+  function promoteNativeAcceptedCaptures() {
+    return reconcileNativeCaptures();
+  }
+
+  function reconcileNativeGuideReturn() {
+    return reconcileNativeCaptures();
+  }
+
+  function promoteBrowserCaptures() {
+    // Hors Android, la maquette doit rester utilisable. Cette simulation est
+    // explicitement impossible dès qu'un objet native est présent.
+    if (native() || hasNativeCaptureAuthority()) return false;
+    let changed = false;
+    Object.keys(provisionalCaptureRecords).forEach(key => {
+      const record = provisionalCaptureRecords[key];
+      captureRecords[key] = { ...record, status: 'accepted', validated: true };
+      delete provisionalCaptureRecords[key];
+      changed = true;
+    });
+    if (changed) persistCaptureState();
+    return changed;
+  }
+
+  function prepareCapturesForRender() {
+    if (hasNativeCaptureAuthority()) {
+      reconcileNativeCaptures();
+      return nativeBoolean('isAllScenesValidated') === true;
+    }
+    if (native()) return false;
+    promoteBrowserCaptures();
     return true;
   }
 
   function renderPayload() {
     const scenes = [];
+    const hasAuthority = hasNativeCaptureAuthority();
     for (let scene = 1; scene <= 4; scene += 1) {
       const record = captureRecords[String(scene)];
-      if (!record || !safeVideoId(record.videoId)) return null;
+      // Une nouvelle prise en revue bloque le montage, même si l'ancienne prise
+      // de cette scène était acceptée. La session native tranchera après revue.
+      if (provisionalCaptureRecords[String(scene)] || !record || record.status !== 'accepted' ||
+          record.validated !== true || record.creationId !== state.creationId ||
+          !safeVideoId(record.videoId)) return null;
+      if (hasAuthority) {
+        const nativeState = nativeSceneState(scene);
+        if (!nativeState || nativeState.status !== 'accepted' || nativeState.videoId !== record.videoId) return null;
+      }
       scenes.push({ scene, videoId: record.videoId });
     }
     return scenes;
   }
 
-  function requestRender() {
-    if (hostPending.render) return hostPending.render.requestId;
+  // Dernier contrôle avant la caméra ou le montage : l'application possède toutes les réponses.
+  function openMissingAnswers() {
+    if (!hasNative('getSavedResponsesJson')) return false;
+    const complete = answers => {
+      const values = Object.values(answers && typeof answers === 'object' ? answers : {});
+      return values.length > 0 && values.every(value => String(value == null ? '' : value).trim());
+    };
+    if (complete(parseJson(callNative('getSavedResponsesJson'), {}))) return false;
+    if (complete(state.answers)) {
+      callNative('saveResponses', JSON.stringify(state.answers));
+      return false;
+    }
+    navigate('suite/index.html', { ecran: 'questions', format: state.format });
+    return true;
+  }
+
+  function requestRender(force) {
+    // Conserver le retour au formulaire si les réponses manquent, avant tout
+    // contrôle de montage ou de promotion des prises.
+    if (openMissingAnswers()) return null;
+    // Le quatrième accept natif appelle requestRender(true). La promotion ne
+    // remplace une ancienne prise que lorsque MainActivity fournit aussi son
+    // identifiant exact ; otherwise une prise en refaire bloque le montage.
+    if (!prepareCapturesForRender()) {
+      showStatus(state.language === 'en'
+        ? 'All four scenes must be accepted before editing.'
+        : 'Les quatre scènes doivent être acceptées avant le montage.');
+      return null;
+    }
+    if (!safeCreationId(state.creationId)) return null;
+    if (hostPending.render) {
+      // Un ancien rendu restauré peut être relancé après la dernière revue, mais
+      // un rendu réellement en cours conserve son requestId et n'est pas dupliqué.
+      if (force === true && renderState.renderStatus !== 'rendering') hostPending.render = null;
+      else return hostPending.render.requestId;
+    }
     const scenes = renderPayload();
     if (!scenes) {
-      showStatus(state.language === 'en' ? 'The four recorded scenes are not ready.' : 'Les quatre scènes filmées ne sont pas prêtes.');
+      showStatus(state.language === 'en' ? 'The four accepted scenes are not ready.' : 'Les quatre scènes acceptées ne sont pas prêtes.');
       return null;
     }
     const requestId = nextRequestId('render');
@@ -195,19 +600,17 @@
     return request;
   }
 
-  function requestRenderRetry() {
-    if (hostPending.render) return hostPending.render.requestId;
-    if (renderState.renderStatus !== 'error') return requestRender();
-    return requestRender();
-  }
-
   function requestOutputAction(action, videoId) {
-    if (!['share', 'save'].includes(action) || !safeVideoId(videoId)) return null;
+    if (!['share', 'save'].includes(action) || !safeVideoId(videoId) ||
+        renderState.renderStatus !== 'ready' || renderState.videoId !== videoId ||
+        !absoluteMediaUri(renderState.videoUri) || renderState.creationId !== state.creationId) return null;
     const actionName = action === 'share' ? 'share.whatsapp' : 'export.save';
     const existing = hostPending.actions[actionName];
-    if (existing) return existing.requestId;
+    if (existing) {
+      return existing.videoId === videoId ? existing.requestId : null;
+    }
     const requestId = nextRequestId(action === 'share' ? 'share' : 'save');
-    hostPending.actions[actionName] = { requestId, videoId, action };
+    hostPending.actions[actionName] = { requestId, videoId, action, operationId: null };
     return emitHostRequest(actionName, { requestId, creationId: state.creationId, videoId, language: state.language });
   }
 
@@ -243,11 +646,20 @@
     }
   }
 
+  function rememberHostOperation(operationId, record) {
+    if (!safeId(operationId)) return;
+    hostOperationRecords.set(operationId, record);
+    while (hostOperationRecords.size > 96) {
+      const first = hostOperationRecords.keys().next().value;
+      hostOperationRecords.delete(first);
+    }
+  }
+
   function receiveCapture(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !Number.isInteger(Number(input.scene)) ||
         Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status) ||
-        !creationMatches(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const scene = Number(input.scene);
     const pending = hostPending.capture;
     if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
@@ -256,20 +668,27 @@
     if (input.status === 'success' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
-    hostPending.capture = null;
+    if (input.status === 'success' && provisionalCaptureRecords[String(scene)]) return false;
+    clearPendingCapture();
     if (input.status === 'success') {
       if (!adoptCreationId(input.creationId)) return false;
-      captureRecords[String(scene)] = {
+      // CameraX a seulement terminé la prise. Elle reste provisoire jusqu'à la
+      // revue native et l'appel SessionLifecycleManager.acceptScene.
+      provisionalCaptureRecords[String(scene)] = {
         requestId: input.requestId,
-        creationId: input.creationId || state.creationId,
+        creationId: input.creationId,
         scene,
         videoId: input.videoId,
         videoUri: input.videoUri,
-        posterUri: input.posterUri || null
+        posterUri: input.posterUri || null,
+        status: 'provisional',
+        validated: false
       };
       state.scene = scene - 1;
     }
     rememberTerminal(input.requestId, 'capture', input);
+    persistCaptureState();
+    persistState();
     persistUiCheckpoint();
     return true;
   }
@@ -279,10 +698,16 @@
       input.renderStatus === 'ready' && input.videoId === renderState.videoId && input.videoUri === renderState.videoUri;
   }
 
+  function genericRenderErrorMessage() {
+    return state.language === 'en'
+      ? 'The video could not be created. Your scenes are kept; try again.'
+      : 'La vidéo n’a pas pu être créée. Tes scènes sont conservées ; réessaie.';
+  }
+
   function receiveRender(raw) {
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !['pending', 'rendering', 'ready', 'error'].includes(input.renderStatus) ||
-        !creationMatches(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     if (renderResponseIsDuplicate(input)) return true;
     const pending = hostPending.render;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'render', input);
@@ -295,6 +720,7 @@
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
     if (!adoptCreationId(input.creationId)) return false;
+    persistState();
     renderState = {
       requestId: input.requestId,
       creationId: input.creationId || state.creationId,
@@ -305,7 +731,9 @@
       posterUri: input.posterUri || null,
       duration: input.duration == null ? null : Number(input.duration),
       aspectRatio: input.aspectRatio || null,
-      errorMessage: typeof input.errorMessage === 'string' ? input.errorMessage.slice(0, 300) : null
+      // Les exceptions, classes et chemins techniques restent dans Logcat. La
+      // page Résultat ne reçoit qu'un message commercial stable et générique.
+      errorMessage: input.renderStatus === 'error' ? genericRenderErrorMessage() : null
     };
     if (input.renderStatus === 'ready' || input.renderStatus === 'error') {
       hostPending.render = null;
@@ -317,6 +745,8 @@
     }
     syncLoadingSurface();
     if (input.renderStatus === 'ready') {
+      // Ne pas effacer les références des prises ou les réponses à la fin
+      // du montage. Leur conservation effective dépend aussi de l'hôte natif.
       showFinalResult({
         requestId: input.requestId,
         creationId: input.creationId || state.creationId,
@@ -326,8 +756,10 @@
         duration: input.duration,
         aspectRatio: input.aspectRatio
       });
-    } else if (input.renderStatus === 'error' && pageName() === 'suite/index.html') {
-      navigate('resultat/index.html');
+    } else if (input.renderStatus === 'error') {
+      // La création, les réponses, les quatre prises et la réservation restent
+      // intactes. L'hôte Android relance en arrière-plan ; aucun écran d'erreur.
+      showStatus('render_error_preserved');
     } else if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setRenderResult === 'function') {
       try { window.vitrineResultat.setRenderResult(renderState); } catch (_) {}
     }
@@ -338,24 +770,44 @@
     const input = protocolObject(raw);
     if (!input || !safeRequestId(input.requestId) || !safeVideoId(input.videoId) ||
         (input.operationId != null && !safeId(input.operationId)) ||
-        !['pending', 'success', 'error'].includes(input.status) || !creationMatches(input.creationId)) return false;
+        !['pending', 'success', 'error'].includes(input.status) ||
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const actionName = input.action === 'save' ? 'export.save' : input.action === 'share' ? 'share.whatsapp' : null;
     if (!actionName) return false;
-    if (!adoptCreationId(input.creationId)) return false;
     const pending = hostPending.actions[actionName];
     if (!pending || pending.requestId !== input.requestId || pending.videoId !== input.videoId) {
       return completedResponse(input.requestId, 'action', input);
     }
+    if (input.status === 'pending' && !safeId(input.operationId)) return false;
+    if (pending.operationId && pending.operationId !== input.operationId) return false;
+    if (!adoptCreationId(input.creationId)) return false;
+    persistState();
     if (input.status === 'pending') {
+      pending.operationId = input.operationId;
+      rememberHostOperation(input.operationId, {
+        requestId: input.requestId,
+        action: actionName,
+        creationId: input.creationId,
+        videoId: input.videoId
+      });
       if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-        try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: 'pending' }); } catch (_) {}
+        try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId, videoId: input.videoId, status: 'pending' }); } catch (_) {}
       }
       return true;
+    }
+    if (pending.operationId && input.operationId !== pending.operationId) return false;
+    if (input.operationId != null) {
+      rememberHostOperation(input.operationId, {
+        requestId: input.requestId,
+        action: actionName,
+        creationId: input.creationId,
+        videoId: input.videoId
+      });
     }
     delete hostPending.actions[actionName];
     rememberTerminal(input.requestId, 'action', input);
     if (window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
-      try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId || state.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
+      try { window.vitrineResultat.setActionState({ action: pending.action, creationId: input.creationId, videoId: input.videoId, status: input.status }); } catch (_) {}
     }
     return true;
   }
@@ -365,10 +817,11 @@
     if (!input || !safeRequestId(input.requestId) ||
         (input.operationId != null && !safeId(input.operationId)) ||
         !['success', 'error', 'cancelled'].includes(input.status) ||
-        !creationMatches(input.creationId)) return false;
-    if (!adoptCreationId(input.creationId)) return false;
+        !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const pending = hostPending.payment;
     if (!pending || pending.requestId !== input.requestId) return completedResponse(input.requestId, 'payment', input);
+    if (!adoptCreationId(input.creationId)) return false;
+    persistState();
     if (input.status === 'success') {
       hostPending.payment = null;
       rememberTerminal(input.requestId, 'payment', input);
@@ -379,7 +832,11 @@
     }
     hostPending.payment = null;
     rememberTerminal(input.requestId, 'payment', input);
-    if (pageName() === 'pass/index.html') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
+    if (window.vitrinePass && typeof window.vitrinePass.setPaymentPending === 'function') {
+      window.vitrinePass.setPaymentPending(false);
+    }
+    // Achat non confirmé : rien n'est activé et la vidéo reste conservée.
+    if (pageName() === 'pass/index.html') navigate('suite/index.html', { ecran: 'echec', format: state.format });
     return true;
   }
 
@@ -426,14 +883,51 @@
   function syncLoadingSurface() {
     if (pageName() !== 'suite/index.html' || !window.vitrineLoading || typeof window.vitrineLoading.setProgress !== 'function') return;
     try {
-      if (renderState.renderStatus === 'rendering' && Number.isFinite(renderState.progress)) {
-        window.vitrineLoading.setProgress(renderState.progress);
-      } else if (renderState.renderStatus === 'pending') {
-        window.vitrineLoading.setProgress(null);
+      if (renderState.renderStatus === 'rendering') {
+        // Le montage affiche 0 % dès son acceptation native, puis suit le moteur
+        // étape par étape (25/12) : jamais « — % » pendant un rendu en cours.
+        window.vitrineLoading.setProgress(Number.isFinite(renderState.progress) ? renderState.progress : 0);
       } else {
         window.vitrineLoading.setProgress(null);
       }
     } catch (_) {}
+  }
+
+  // Marges des barres système (WindowInsets) : assets/touch.css les applique à la page.
+  function showSystemInsets(insets) {
+    const root = document.documentElement;
+    if (!root || !root.style) return;
+    ['top', 'right', 'bottom', 'left', 'keyboard'].forEach(side => {
+      const size = Math.max(0, Number(insets[side]) || 0);
+      root.style.setProperty(`--vitrine-inset-${side}`, `${size}px`);
+    });
+    // Clavier ouvert : garder le champ en cours visible au-dessus.
+    const field = document.activeElement;
+    if (Number(insets.keyboard) > 0 && field && field.matches?.('input, textarea, select')) {
+      field.scrollIntoView?.({ block: 'center' });
+    }
+  }
+  // Même marges dès l'ouverture de la page suivante, sans saut visuel.
+  showSystemInsets({ ...readJson(INSETS_KEY, {}), keyboard: 0 });
+
+  function resumePendingRenderIfNeeded() {
+    if (!hostPending.render || renderState.renderStatus === 'error' ||
+        !hasNative('handleHostRequest') || nativeBoolean('isAllScenesValidated') !== true) return false;
+    if (!prepareCapturesForRender()) return false;
+    const scenes = renderPayload();
+    if (!scenes || !safeCreationId(state.creationId)) return false;
+    // Reprendre le même requestId après une recréation du processus. Le natif
+    // reste l'autorité qui compare les quatre identifiants à la session.
+    emitHostRequest('render.prepare', {
+      requestId: hostPending.render.requestId,
+      creationId: state.creationId,
+      format: state.format,
+      sector: state.sector,
+      specialty: state.specialty,
+      scenes,
+      language: state.language
+    });
+    return true;
   }
 
   function hasStoredResult() {
@@ -447,15 +941,124 @@
     return navigate('parcours/index.html', { ecran: 'secteurs' });
   }
 
-  function startNewCreation() {
-    clearPendingRender();
+  // Un vrai nouveau départ : réponses, prises, brouillon et vidéo en cours sont
+  // abandonnés, puis la page ouvre directement les modèles du même secteur.
+  function sectorModelsRoute() {
+    if (state.sector === 'beaute') {
+      return ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty || 'coiffeur' }];
+    }
+    if (state.sector === 'restauration' || state.sector === 'commerce') {
+      return ['formats/index.html', { secteur: state.sector }];
+    }
+    return ['parcours/index.html', { ecran: 'secteurs' }];
+  }
+
+  // Chaque page est un nouveau document : les références doivent la traverser,
+  // mais leur statut validé est toujours revérifié auprès d'Android.
+  function persistCaptureRefs() {
+    persistCaptureState();
+  }
+
+  function loadCaptureRefs(creationId) {
+    if (creationId && state.creationId !== creationId) return false;
+    return restoreStoredCaptureState();
+  }
+
+  const previewAnswerKeys = () => Object.keys(sessionStorage).filter(key => key.startsWith('vitrine-preview-answers-'));
+
+  // La vidéo déjà terminée reste gardée : seul « Recommencer » du résultat la quitte.
+  function openCreation(saved) {
+    const creationId = safeCreationId(saved.creationId) ? saved.creationId : null;
+    const snapshot = nativeCaptureSnapshot(Array.isArray(saved.captures) ? saved.captures : [], creationId);
+    if (!snapshot) return false;
+    // Nouvelle création : l'ancienne vidéo, déjà enregistrée ou partagée, quitte
+    // l'application seulement après validation complète de la nouvelle snapshot.
     try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
-    const nativeRestart = hasNative('startNewSessionFromUi');
-    callNative('startNewSessionFromUi');
-    // Android resets the official page through resetSessionToBlank; avoid racing
-    // that callback with a second browser navigation. Browser harnesses keep the
-    // existing visual route when no native host is present.
-    return nativeRestart ? true : navigate('parcours/index.html', { ecran: 'secteurs' });
+    state.creationId = creationId;
+    state.answers = saved.answers && typeof saved.answers === 'object' ? saved.answers : {};
+    state.__lastAnswers = '';
+    state.scene = Math.max(0, Math.min(3, Number(saved.scene) || 0));
+    restoredUi = {};
+    restoredCanonicalResponses = state.answers;
+    captureRecords = snapshot.accepted;
+    provisionalCaptureRecords = snapshot.provisional;
+    clearPendingCapture();
+    hostPending.render = null;
+    renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+    clearPendingRender();
+    try { previewAnswerKeys().forEach(key => sessionStorage.removeItem(key)); } catch (_) {}
+    persistCaptureState();
+    return true;
+  }
+
+  // Après les questions : première scène qui reste à faire. Les prises gardées ne
+  // sont jamais refilmées sans « Refaire ».
+  function continueScenes() {
+    const common = { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined };
+    const pending = [1, 2, 3, 4].find(scene => provisionalCaptureRecords[String(scene)]);
+    const missing = [1, 2, 3, 4].find(scene => !captureRecords[String(scene)]);
+    const scene = pending || missing || 4;
+    state.scene = scene - 1;
+    const record = captureRecords[String(scene)] || provisionalCaptureRecords[String(scene)];
+    if (record) {
+      if (hasNative('openSceneReview')) { persistState(); callNative('openSceneReview', scene - 1); return true; }
+      if (provisionalCaptureRecords[String(scene)] && native()) {
+        showStatus(state.language === 'en' ? 'Native review is required.' : 'La revue native est nécessaire.');
+        return false;
+      }
+      return navigate('previsualisation/vue.html', { ...common, scene });
+    }
+    if (scene === 1) return navigate('avant-tournage/guide-intro.html', { ...common, scene });
+    return navigate('scenes/guide.html', { ...common, scene });
+  }
+
+  function resetCreationState() {
+    state.answers = {};
+    state.__lastAnswers = '';
+    state.creationId = null;
+    state.scene = 0;
+    restoredUi = {};
+    captureRecords = Object.create(null);
+    provisionalCaptureRecords = Object.create(null);
+    clearPendingCapture();
+    hostPending.render = null;
+    hostPending.payment = null;
+    hostPending.actions = Object.create(null);
+    hostOperationRecords.clear();
+    renderState = { requestId: null, creationId: null, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
+    try {
+      [RESULT_KEY, CAPTURE_REFS_KEY, CAPTURE_STATE_KEY, SELECTED_TEMPLATE_KEY].forEach(key => sessionStorage.removeItem(key));
+      previewAnswerKeys().forEach(key => sessionStorage.removeItem(key));
+    } catch (_) {}
+    clearPendingRender();
+  }
+
+  // Autres boutons « Recommencer » (abonnement, fin de Pass, offres) : retour à la
+  // prévisualisation finale, rien n'est effacé. Sans vidéo, les modèles du secteur.
+  function returnToFinalPreview() {
+    return hasStoredResult() ? navigate('resultat/index.html') : navigate(...sectorModelsRoute());
+  }
+
+  // Réservé au bouton « Recommencer » de la prévisualisation finale.
+  function startNewCreation() {
+    pendingRestart = true;
+    // Android efface la session puis rappelle resetSessionToBlank : ne pas lancer
+    // une seconde navigation en parallèle. Sans hôte Android, faire la même chose ici.
+    if (hasNative('startNewSessionFromUi')) {
+      callNative('startNewSessionFromUi');
+      return true;
+    }
+    pendingRestart = false;
+    return exitToTemplates(false);
+  }
+
+  // Prises et vidéo supprimées. « Quitter » garde les réponses écrites ; « Recommencer » les efface aussi.
+  function exitToTemplates(keepAnswers = true) {
+    const answers = keepAnswers ? state.answers : {};
+    resetCreationState();
+    state.answers = answers;
+    persistState();
+    return navigate(...sectorModelsRoute());
   }
 
   const langOf = value => value === 'en' ? 'en' : 'fr';
@@ -471,9 +1074,27 @@
     scene: Math.max(0, (Number(params.get('scene')) || Number(stored.scene) || 1) - 1),
     creationId: safeCreationId(stored.creationId) ? stored.creationId : null,
     answers: stored.answers && typeof stored.answers === 'object' ? stored.answers : {},
+    offerOrigin: stored.offerOrigin === 'renouvellement' ? 'renouvellement' : 'abonnement',
     screenId: ''
   };
+  restoreStoredCaptureState();
+  const storedPendingCapture = readJson(PENDING_CAPTURE_KEY, {});
+  if (safeRequestId(storedPendingCapture.requestId) &&
+      Number.isInteger(Number(storedPendingCapture.scene)) &&
+      Number(storedPendingCapture.scene) >= 1 && Number(storedPendingCapture.scene) <= 4 &&
+      (storedPendingCapture.creationId == null || safeCreationId(storedPendingCapture.creationId)) &&
+      (!state.creationId || !storedPendingCapture.creationId || state.creationId === storedPendingCapture.creationId)) {
+    hostPending.capture = {
+      requestId: storedPendingCapture.requestId,
+      scene: Number(storedPendingCapture.scene)
+    };
+    if (!state.creationId && storedPendingCapture.creationId) state.creationId = storedPendingCapture.creationId;
+  } else {
+    try { sessionStorage.removeItem(PENDING_CAPTURE_KEY); } catch (_) {}
+  }
   const storedResult = readJson(RESULT_KEY, {});
+  // L'écran du résultat parle toujours de la vidéo terminée, pas du brouillon ouvert.
+  if (/\/resultat\/(?:index\.html)?$/.test(location.pathname) && safeCreationId(storedResult.creationId)) state.creationId = storedResult.creationId;
   if (safeVideoId(storedResult.videoId) && absoluteMediaUri(storedResult.videoUrl) &&
       (storedResult.creationId == null ||
         (safeCreationId(storedResult.creationId) && (!state.creationId || state.creationId === storedResult.creationId)))) {
@@ -504,7 +1125,7 @@
       posterUri: null,
       duration: null,
       aspectRatio: null,
-      errorMessage: typeof storedPendingRender.errorMessage === 'string' ? storedPendingRender.errorMessage : null
+      errorMessage: storedPendingRender.renderStatus === 'error' ? genericRenderErrorMessage() : null
     };
     if (!state.creationId) state.creationId = storedPendingRender.creationId;
     if (storedPendingRender.renderStatus !== 'error') hostPending.render = { requestId: storedPendingRender.requestId };
@@ -555,7 +1176,7 @@
     if (page === 'etapes/index.html') {
       return ({ langue: 's-lang', accueil: 's-intro', abonnement: 's-abonnement',
         'actif-express': 's-active-express', 'actif-pro': 's-active-pro',
-        'hors-ligne': 's-no-network', expire: 's-expire' })[view] || 's-lang';
+        'hors-ligne': 's-no-network' })[view] || 's-lang';
     }
     if (page === 'parcours/index.html') {
       return ({ secteurs: 's-sector', specialites: 's-specialty', 'formats-beaute': 's-formats-beaute' })[view] || 's-sector';
@@ -569,11 +1190,13 @@
     if (page === 'index.html' || page === '') return 's-montre';
     if (page === 'suite/index.html') return ({ questions: 's-questions', chargement: 's-loading', echec: 's-echec', demarrage: 's-loading' })[view] || 's-questions';
     if (page === 'avant-tournage/guide-intro.html') return 's-guide-intro';
+    if (page === 'renouvellement/index.html') return 's-renouvellement';
     if (page === 'avant-tournage/parle-fort.html') return 's-film-intro';
     if (page === 'scenes/guide.html') return 's-capture';
     if (page === 'previsualisation/vue.html') return 's-review';
     if (page === 'pays/index.html') return 's-pays';
     if (page === 'pass/index.html') return params.get('ecran') === 'payer' ? 's-payer' : 's-abo-choix';
+    if (page === 'apercu-gratuit/index.html') return 's-free-preview';
     if (page === 'resultat/index.html') return 's-result';
     return 's-lang';
   }
@@ -612,6 +1235,7 @@
       country: state.country,
       scene: state.scene + 1,
       answers: state.answers,
+      offerOrigin: state.offerOrigin,
       screenId: state.screenId
     });
   }
@@ -625,11 +1249,17 @@
     return url.href;
   }
 
+  let handlingBack = false;
   function navigate(path, extra = {}) {
     persistState();
+    if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = route(path, extra);
-    if (location.href !== target) location.replace(target);
-    else {
+    if (location.href !== target) {
+      if (handlingBack) {
+        try { sessionStorage.setItem('vv-back', '1'); } catch (_) {}
+      }
+      location.replace(target);
+    } else {
       updateStateFromLocation();
       notifyScreen(screenForLocation());
       applyRestoredPageState();
@@ -638,7 +1268,7 @@
 
   const FORM_INPUT_ALIASES = Object.freeze({
     salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
-    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', accroche: 'q-accroche',
+    commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', prestation: 'q-produit', accroche: 'q-accroche',
     demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
     localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
   });
@@ -657,7 +1287,8 @@
     if (nativeFormContract && Array.isArray(nativeFormContract.questions)) {
       nativeFormContract.questions.forEach(question => {
         const input = inputForContractKey(question.key);
-        if (input && (Object.prototype.hasOwnProperty.call(answers, question.key) || explicit == null)) {
+        // Le champ visible fait foi : la page nomme ses réponses « q-nom », le modèle « nom ».
+        if (input) {
           answers[question.key] = String(input.value || '').trim();
         }
       });
@@ -741,6 +1372,7 @@
     const answers = answerSnapshot(explicitAnswers);
     const missing = (nativeFormContract.questions || [])
       .filter(question => audit.questionVisibility[question.key] && question.required === true &&
+        inputForContractKey(question.key) &&
         !String(answers[question.key] == null ? '' : answers[question.key]).trim())
       .map(question => question.key);
     if (missing.length) {
@@ -799,9 +1431,17 @@
     }
     state.screenId = next;
     document.documentElement.dataset.vitrineScreen = next;
+    if (next === 's-intro') {
+      const intro = document.querySelector('#content > p');
+      if (intro) intro.textContent = state.language === 'en'
+        ? 'Discover how Vitrine Vidéo can help you.'
+        : 'Découvre comment Vitrine Vidéo peut t’aider.';
+    }
     persistState();
     callNative('setLanguage', state.language);
     callNative('onScreenChanged', next);
+    // Langue, secteur, modèle et pays suivent chaque écran dans la sauvegarde.
+    schedulePersistCheckpoint();
     requestNativeFormMetadata();
     reportLoadedResources();
     scheduleTestBadge();
@@ -811,9 +1451,9 @@
     const value = id => document.getElementById(id)?.value?.trim?.() || '';
     switch (state.format) {
       case 'b1':
-        // Beauty T1 has exactly four merchant answers. The selected specialty is
-        // already persisted as parcours context and is never copied into answers.
-        return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+        // Beauté T1 : cinq réponses. La prestation est toujours le texte du commerçant ;
+        // la spécialité choisie reste un contexte et n'est jamais recopiée ici.
+        return { salon: value('q-nom'), prestation: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 'b2':
       case 'b4': return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 't4': return { commerce: value('q-nom'), produit: value('q-produit'), habituel: value('q-prix'), promo: value('q-promo'), fin: value('q-fin'), localisation: value('q-quartier'), whatsapp: value('q-whatsapp') };
@@ -826,6 +1466,8 @@
   }
 
   function persistQuestions() {
+    // Sans formulaire à l'écran, relire les champs effacerait toutes les réponses.
+    if (!document.querySelector('#form, #s-questions')) return;
     const raw = collectRawAnswers();
     evaluateNativeFormVisibility(raw);
     state.answers = raw;
@@ -853,9 +1495,15 @@
       templateId: selectedTemplateId(),
       country: state.country,
       sceneIndex: state.scene,
+      offerOrigin: state.offerOrigin,
       inputs,
       answers: state.answers
     };
+  }
+
+  // Après le remplissage des champs : ne jamais enregistrer un formulaire encore vide.
+  function schedulePersistCheckpoint() {
+    window.setTimeout(persistUiCheckpoint, 60);
   }
 
   function persistUiCheckpoint() {
@@ -863,43 +1511,61 @@
     callNative('saveUiCheckpoint', JSON.stringify(currentUiCheckpoint()));
   }
 
+  // Diagnostic interne uniquement : aucun message technique n'est affiché au
+  // commerçant. L'hôte et les tests lisent cet attribut.
   function showStatus(message) {
-    if (!message) return;
-    let box = document.getElementById('vitrine-lot17-native-status');
-    if (!box) {
-      box = document.createElement('p');
-      box.id = 'vitrine-lot17-native-status';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
-      box.style.cssText = 'margin:10px auto;padding:10px 14px;max-width:640px;border-radius:12px;background:#fff5dc;color:#503700;font:600 13px/1.45 Arial,sans-serif;text-align:center;';
-      (document.querySelector('main') || document.body).prepend(box);
-    }
-    box.textContent = message;
-    box.hidden = false;
+    if (message) document.documentElement.dataset.vitrineDiagnostic = String(message);
   }
 
   function entitlementFrom(raw) {
     const data = parseJson(raw, null);
     if (!data) return null;
     const credits = Number(data.creditsRemaining);
-    const label = state.language === 'en'
-      ? `TEST ONLY · SIMULATION · ${Number.isFinite(credits) ? credits : 3} free export credits · no real payment`
-      : `TEST UNIQUEMENT · SIMULATION · ${Number.isFinite(credits) ? credits : 3} crédits d’export gratuits · aucun paiement réel`;
-    if (!['s-abonnement', 's-pays', 's-abo-choix', 's-payer', 's-active-express', 's-active-pro', 's-expire', 's-result'].includes(state.screenId)) return data;
-    let badge = document.getElementById('vitrine-lot17-test-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'vitrine-lot17-test-badge';
-      badge.setAttribute('role', 'status');
-      badge.style.cssText = 'margin:8px auto 12px;padding:6px 10px;max-width:calc(100% - 24px);border-radius:8px;background:#4a1700;color:#fff;font:700 10px/1.35 Arial,sans-serif;text-align:center;';
-      (document.querySelector('main') || document.body).prepend(badge);
-    }
-    badge.textContent = label;
-    badge.hidden = false;
+    if (!['s-abonnement', 's-pays', 's-abo-choix', 's-payer', 's-active-express', 's-active-pro', 's-renouvellement', 's-result'].includes(state.screenId)) return data;
+    // Aucun texte de test, de licence ou technique dans les écrans du commerçant.
+    syncTestPassEnd(data);
     if (window.vitrineResultat && typeof window.vitrineResultat.setState === 'function') {
       try { window.vitrineResultat.setState({ language: state.language, credits: Number.isFinite(credits) ? credits : null }); } catch (_) {}
     }
     return data;
+  }
+
+  // TEST_ONLY, à retirer avec le serveur : le point « Fin d'abonnement » termine le
+  // Pass simulé pour voir l'écran suivant du cycle. Absent sans Pass actif.
+  function syncTestPassEnd(data) {
+    let point = document.getElementById('vitrine-lot17-test-pass-end');
+    const shown = !!data.pass && state.screenId !== 's-result' && hasNative('expireTestPass') && callNative('isCandidateTestBuild') === true;
+    if (!shown) { point?.remove(); return; }
+    if (!point) {
+      point = document.createElement('button');
+      point.id = 'vitrine-lot17-test-pass-end';
+      point.type = 'button';
+      point.style.cssText = 'display:block;min-height:52px;margin:0 auto 10px;padding:8px 18px;border:2px solid #F95C0F;border-radius:999px;background:#FFF3EB;color:#B23A00;font:800 16px/1.3 Arial,sans-serif;cursor:pointer;';
+      point.addEventListener('click', () => callNative('expireTestPass'));
+    }
+    point.textContent = state.language === 'en' ? '● End of subscription (test)' : '● Fin d’abonnement (test)';
+    if (!point.isConnected) (document.querySelector('main') || document.body).prepend(point);
+  }
+
+  // TEST_ONLY (lot de scènes du testeur) : plus aucun bouton visible sur les écrans
+  // du commerçant (retrait demandé le 25/12 après retour sur téléphone).
+  function syncTestLot() {
+    document.getElementById('vitrine-test-lot')?.remove();
+  }
+
+  function onTestLot(raw) {
+    const answer = parseJson(raw, {});
+    if (answer.status !== 'ready') return syncTestLot(answer);
+    if (!safeCreationId(answer.creationId) || !Array.isArray(answer.captures) || answer.captures.length !== 4) return syncTestLot({ status: 'error' });
+    state.creationId = answer.creationId;
+    const snapshot = nativeCaptureSnapshot(answer.captures, answer.creationId);
+    if (!snapshot) return syncTestLot({ status: 'error' });
+    captureRecords = snapshot.accepted;
+    provisionalCaptureRecords = snapshot.provisional;
+    state.scene = 3;
+    persistCaptureState();
+    persistState();
+    return requestRender();
   }
 
   function scheduleTestBadge(raw) {
@@ -923,10 +1589,155 @@
     return selectedTemplateId();
   }
 
+  // Retour depuis une offre : la même vidéo et ses prises restent intactes. Seul
+  // « Recommencer » du résultat (startNewCreation) abandonne la création.
+  function returnToExistingResult() {
+    const result = readJson(RESULT_KEY, {});
+    if (safeVideoId(result.videoId) && absoluteMediaUri(result.videoUrl)) {
+      return navigate('resultat/index.html');
+    }
+    // Pas encore de vidéo : reprendre au choix du secteur, sans écran bloquant.
+    return navigate('parcours/index.html', { ecran: 'secteurs' });
+  }
+  let pendingRestart = false;
+
+  // The native dispatcher already handles CameraX/review overlays before
+  // calling this same controller. All visible web back actions enter here too.
+  // Support client : le téléphone connaît le lien et l'ouvre ; la page ne le voit jamais.
+  let supportAnswer = null;
+  const answerSupport = status => {
+    const answer = supportAnswer;
+    supportAnswer = null;
+    if (answer) answer(status);
+  };
+  window.vitrineSupport = {
+    isOnline: () => callNative('getValidatedNetwork') === true,
+    promise: lang => callNative('getSupportPromise', lang) || '',
+    contact: () => new Promise(resolve => {
+      if (!hasNative('requestSupportContact')) { resolve('unavailable'); return; }
+      supportAnswer = resolve;
+      callNative('requestSupportContact');
+      window.setTimeout(() => { if (supportAnswer === resolve) answerSupport('unavailable'); }, 15000);
+    })
+  };
+
+  function handleBack() {
+    handlingBack = true;
+    try { return handleBackRoutes(); }
+    finally { handlingBack = false; }
+  }
+
+  function handleBackRoutes() {
+    if (window.vitrineSupportPanel?.close()) return 'HANDLED';
+    const dialog = Array.from(document.querySelectorAll('dialog[open]')).pop();
+    if (dialog) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+      return 'HANDLED';
+    }
+    // Vidéo en grand : Retour ramène à la prévisualisation.
+    if (window.vitrineResultat?.closeFullscreen?.() || window.vitrineReview?.closeFullscreen?.()) return 'HANDLED';
+    const current = state.screenId || screenForLocation();
+    if (NO_BACK_SCREENS.has(current)) return 'HANDLED';
+    // Prévisualisation finale : le retour Android ne quitte jamais cet écran et n'efface rien.
+    if (current === 's-result' || pageName() === 'resultat/index.html') return 'HANDLED';
+    // Sans bouton Retour à l'écran, le retour Android ne fait rien.
+    if (['s-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) return 'HANDLED';
+    // Abonnement et renouvellement : retour à la même vidéo.
+    if (['s-abonnement', 's-renouvellement'].includes(current)) {
+      returnToExistingResult();
+      return 'HANDLED';
+    }
+    if (current === 's-questions') persistQuestions();
+    const common = { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined };
+    const back = {
+      's-intro': ['etapes/index.html', { ecran: 'langue' }],
+      's-sector': ['etapes/index.html', { ecran: 'accueil' }],
+      's-specialty': ['parcours/index.html', { ecran: 'secteurs' }],
+      's-presentation-commerce': ['parcours/index.html', { ecran: 'secteurs' }],
+      's-presentation-resto': ['parcours/index.html', { ecran: 'secteurs' }],
+      's-presentation-beaute': ['parcours/index.html', { ecran: 'specialites' }],
+      's-formats-commerce': ['presentations/index.html', { ecran: 'commerce' }],
+      's-formats-resto': ['presentations/index.html', { ecran: 'restauration' }],
+      's-formats-beaute': ['presentations/index.html', { ecran: state.specialty || 'coiffeur' }],
+      's-montre': state.sector === 'beaute'
+        ? ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty }]
+        : ['formats/index.html', { secteur: state.sector || 'commerce' }],
+      's-questions': ['index.html', common],
+      's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
+      's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
+      's-capture': state.scene > 0
+        ? ['scenes/guide.html', { ...common, scene: state.scene }]
+        : ['avant-tournage/guide-intro.html', { ...common, scene: 1 }],
+      's-pays': state.offerOrigin === 'renouvellement'
+        ? ['renouvellement/index.html', {}]
+        : ['etapes/index.html', { ecran: 'abonnement' }],
+      's-abo-choix': ['pays/index.html', {}],
+      's-payer': ['pass/index.html', { country: state.country || undefined }]
+    }[current];
+    // Seul le premier écran (langue) ferme l'application ; ailleurs, jamais.
+    if (!back) return current === 's-lang' && !/ecran=(?!langue)/.test(location.search) ? 'EXIT_APP' : 'HANDLED';
+    navigate(back[0], back[1]);
+    return 'HANDLED';
+  }
+
+  // Toucher un modèle n'ouvre aucune fenêtre. Un seul parcours à la fois : tant qu'il
+  // contient des scènes, on y revient ; elles ne passent jamais dans un autre modèle.
+  function chooseTemplate(sector, format, specialty) {
+    const templateId = selectedTemplateId(format, sector, specialty);
+    if (!templateId) return;
+    const open = () => {
+      state.sector = sector; state.format = format; state.specialty = specialty || null;
+      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, templateId); } catch (_) {}
+      return navigate('index.html', { format, specialite: sector === 'beaute' ? state.specialty : undefined });
+    };
+    // Android ouvre le modèle, puis répond par onTemplateOpened.
+    if (hasNative('openTemplate')) {
+      pendingTemplate = { templateId, open };
+      callNative('openTemplate', templateId);
+      return true;
+    }
+    if (native() && !hasNative('onTemplateSelected')) {
+      showStatus('onTemplateSelected unavailable');
+      return;
+    }
+    if (Object.keys(captureRecords).length) {
+      keepCurrentJourney();
+      return hasStoredResult() ? navigate('resultat/index.html') : continueScenes();
+    }
+    let known = '';
+    try { known = sessionStorage.getItem(SELECTED_TEMPLATE_KEY) || ''; } catch (_) {}
+    if (known !== templateId) {
+      openCreation({ answers: state.answers });
+      callNative('onTemplateSelected', templateId);
+    }
+    return open();
+  }
+  let pendingTemplate = null;
+
+  // Le parcours en cours continue : on reprend aussi son secteur et son modèle, pas celui touché.
+  function keepCurrentJourney() {
+    pendingTemplate = null;
+    try { Object.assign(state, selectionFromTemplate(sessionStorage.getItem(SELECTED_TEMPLATE_KEY))); } catch (_) {}
+  }
+
+  function onTemplateOpened(raw) {
+    const opened = protocolObject(raw);
+    const pending = pendingTemplate;
+    if (!pending || !opened || Number(opened.protocolVersion) !== HOST_PROTOCOL_VERSION ||
+        opened.templateId !== pending.templateId || !safeCreationId(opened.creationId)) return false;
+    pendingTemplate = null;
+    if (openCreation({ creationId: opened.creationId, answers: parseJson(opened.responses, {}), scene: opened.sceneIndex, captures: opened.captures }) === false) return false;
+    pending.open();
+    return true;
+  }
+
   function dispatchRoute(event) {
     const detail = event.detail || {};
     const action = detail.action;
     if (event.cancelable) event.preventDefault();
+    // Tous les boutons Retour visibles passent par le même gestionnaire qu'Android.
+    if (action === 'back') return handleBack();
 
     if (event.type === 'vitrine:etapes-action') {
       state.language = langOf(detail.selected || detail.language || state.language);
@@ -937,26 +1748,19 @@
       }
       if (detail.screen === 'langue' && action === 'next') return navigate('etapes/index.html', { ecran: 'accueil' });
       if (detail.screen === 'accueil' && action === 'next') return navigate('parcours/index.html', { ecran: 'secteurs' });
-      if (detail.screen === 'accueil' && action === 'back') return navigate('etapes/index.html', { ecran: 'langue' });
-      if (detail.screen === 'abonnement' && action === 'next') return navigate('pays/index.html');
-      if (detail.screen === 'abonnement' && action === 'back') return navigate('parcours/index.html', { ecran: 'secteurs' });
+      if (detail.screen === 'abonnement' && action === 'next') {
+        state.offerOrigin = 'abonnement';
+        persistState();
+        return navigate('pays/index.html');
+      }
       if (action === 'plans') return navigate('etapes/index.html', { ecran: 'abonnement' });
-      if (action === 'restart') return startNewCreation();
-      if (action === 'continue') return continueToExistingResult();
-      if (action === 'retry') return hasStoredResult()
-        ? navigate('resultat/index.html')
-        : navigate('etapes/index.html', { ecran: 'accueil' });
+      if (action === 'restart') return returnToFinalPreview();
+      if (action === 'continue' || action === 'retry') return continueToExistingResult();
       return;
     }
 
     if (event.type === 'vitrine:parcours-action') {
       state.language = langOf(detail.language || state.language);
-      if (action === 'back') {
-        if (detail.screen === 'secteurs') return navigate('etapes/index.html', { ecran: 'accueil' });
-        if (detail.screen === 'specialites') return navigate('parcours/index.html', { ecran: 'secteurs' });
-        if (detail.screen === 'formats-beaute') return navigate('presentations/index.html', { ecran: state.specialty || 'coiffeur' });
-        return;
-      }
       if (action !== 'select') return;
       if (detail.screen === 'secteurs') {
         if (detail.choice === 'beaute') {
@@ -971,19 +1775,13 @@
         return navigate('presentations/index.html', { ecran: state.specialty });
       }
       if (detail.screen === 'formats-beaute') {
-        state.sector = 'beaute'; state.format = detail.choice || state.format;
-        callNative('onTemplateSelected', selectedTemplateId());
-        return navigate('index.html', { format: state.format, specialite: state.specialty });
+        return chooseTemplate('beaute', detail.choice || state.format, detail.specialty || state.specialty);
       }
       return;
     }
 
     if (event.type === 'vitrine:presentation-action') {
       const screen = detail.screen || params.get('ecran');
-      if (action === 'back') {
-        if (['commerce', 'restauration'].includes(screen)) return navigate('parcours/index.html', { ecran: 'secteurs' });
-        return navigate('parcours/index.html', { ecran: 'specialites' });
-      }
       if (action === 'next') {
         if (screen === 'restauration') { state.sector = 'restauration'; return navigate('formats/index.html', { secteur: 'restauration' }); }
         if (screen === 'commerce') { state.sector = 'commerce'; return navigate('formats/index.html', { secteur: 'commerce' }); }
@@ -995,12 +1793,8 @@
 
     if (event.type === 'vitrine:formats-action') {
       const sector = detail.sector === 'restauration' ? 'restauration' : 'commerce';
-      state.sector = sector;
-      if (action === 'back') return navigate('presentations/index.html', { ecran: sector });
       if (action === 'select' && detail.format) {
-        state.format = detail.format;
-        callNative('onTemplateSelected', selectedTemplateId());
-        return navigate('index.html', { format: state.format });
+        return chooseTemplate(sector, detail.format, null);
       }
       return;
     }
@@ -1008,10 +1802,6 @@
     if (event.type === 'vitrine:montre-action') {
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
-      if (action === 'back') {
-        if (state.sector === 'beaute') return navigate('parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty });
-        return navigate('formats/index.html', { secteur: state.sector === 'restauration' ? 'restauration' : 'commerce' });
-      }
       if (action === 'next') return navigate('suite/index.html', { ecran: 'questions', format: state.format });
       return;
     }
@@ -1019,25 +1809,23 @@
     if (event.type === 'vitrine:suite-action') {
       state.format = detail.format || state.format;
       state.language = langOf(detail.language || state.language);
-      if (action === 'back') return navigate('index.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined });
-      if (action === 'restart') return startNewCreation();
-      if (action === 'retry') return detail.screen === 'echec'
-        ? navigate('pass/index.html', { country: state.country || undefined })
-        : navigate('pays/index.html');
+      // Paiement non confirmé : « Continuer gratuitement » garde la vidéo en cours.
+      if (action === 'restart') return detail.screen === 'echec' ? returnToExistingResult() : returnToFinalPreview();
+      // Réessayer après un achat non confirmé ouvre directement les offres.
+      if (action === 'retry') return navigate('pass/index.html', { country: state.country || undefined });
       if (action === 'next' && detail.screen === 'questions') {
         const submittedAnswers = detail.answers && typeof detail.answers === 'object' ? detail.answers : collectRawAnswers();
         const validation = validateNativeFormAnswers(submittedAnswers);
         if (!validation.ok) {
-          showStatus(state.language === 'en'
-            ? `Complete the required fields: ${validation.missing.join(', ')}`
-            : `Complète les champs obligatoires : ${validation.missing.join(', ')}`);
+          // Ramener au champ manquant, sans changer d'écran.
+          document.getElementById(validation.missing[0])?.focus();
+          showStatus(`required_fields:${validation.missing.join(',')}`);
           return false;
         }
         state.answers = submittedAnswers;
         state.__lastAnswers = '';
         persistQuestions();
-        state.scene = 0;
-        return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+        return continueScenes();
       }
       return;
     }
@@ -1046,15 +1834,23 @@
       state.language = langOf(detail.language || state.language);
       const screen = detail.screen;
       if (screen === 'guide-intro') {
-        if (action === 'back') return navigate('suite/index.html', { ecran: 'questions', format: state.format });
-        if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+          if (action === 'next') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       } else if (screen === 'parle-fort') {
-        if (action === 'back') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
-        if (action === 'start') {
-          persistQuestions();
+          if (action === 'start') {
+          if (openMissingAnswers()) return;
           return requestCapture(state.scene + 1);
         }
       }
+      return;
+    }
+
+    if (event.type === 'vitrine:renouvellement-action') {
+      if (action === 'next') {
+        state.offerOrigin = 'renouvellement';
+        persistState();
+        return navigate('pays/index.html');
+      }
+      if (action === 'restart') return returnToFinalPreview();
       return;
     }
 
@@ -1067,11 +1863,11 @@
     }
 
     if (event.type === 'vitrine:pass-action') {
-      if (action === 'back') {
-        if (detail.screen === 'payer') return navigate('pass/index.html', { country: state.country || undefined });
-        return navigate('pays/index.html');
-      }
-      if (action === 'restart') return startNewCreation();
+      if (action === 'decline') return navigate('suite/index.html', { ecran: 'echec', format: state.format });
+      if (action === 'restart') return returnToFinalPreview();
+      // La maquette confirme dans sa propre fenêtre ; l'ancienne page du produit
+      // passe encore par la surface « payer ». Même contrat pour les deux.
+      if (action === 'choose' && detail.pass && detail.screen == null) return requestPayment(detail.pass);
       if (action === 'choose' && detail.pass) {
         // The first tap selects the existing pass surface; payment is a separate
         // correlated step and remains test-only in the native host.
@@ -1087,14 +1883,12 @@
       state.language = langOf(detail.language || state.language);
       const sceneOneBased = Number(detail.scene) || (state.scene + 1);
       state.scene = Math.max(0, Math.min(3, sceneOneBased - 1));
-      if (action === 'back') {
-        if (state.scene === 0) return navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.specialty, scene: 1 });
-        return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene });
-      }
       if (action === 'start-filming') {
         persistUiCheckpoint();
         return navigate('avant-tournage/parle-fort.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
       }
+      // Bouton Retour visible de la scène : même gestionnaire que le Retour Android.
+      if (action === 'back') return handleBack();
       return;
     }
 
@@ -1102,7 +1896,18 @@
       state.format = detail.format || state.format;
       state.specialty = detail.specialty || state.specialty;
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
-      if (action === 'back' || action === 'retake') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 });
+      if (action === 'quit') {
+        // Android supprime les prises, puis rappelle exitToTemplates.
+        if (hasNative('quitTemplateFromUi')) { callNative('quitTemplateFromUi'); return true; }
+        return exitToTemplates();
+      }
+      // « Refaire » : seul retour permis, pour cette scène uniquement.
+      if (action === 'retake') invalidateCapture(state.scene + 1);
+      if (action === 'next-scene' && native() && !nativeAcceptedScene(state.scene + 1)) {
+        showStatus(state.language === 'en' ? 'Accept this scene before continuing.' : 'Accepte cette scène avant de continuer.');
+        return false;
+      }
+      if (action === 'retake') return requestCapture(state.scene + 1);
       if (action === 'next-scene') return navigate('scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 2 });
       if (action === 'editing') return requestRender();
       return;
@@ -1111,8 +1916,9 @@
     if (event.type === 'vitrine:result-action') {
       if (action === 'share') return requestOutputAction('share', detail.videoId);
       if (action === 'save') return requestOutputAction('save', detail.videoId);
-      if (action === 'render-retry') return requestRenderRetry();
-      if (action === 'restart') return startNewCreation();
+      if (action === 'restart') {
+        return startNewCreation();
+      }
     }
   }
 
@@ -1129,9 +1935,11 @@
       }
     };
     put('q-nom', 'nom', 'commerce', 'salon');
-    put('q-produit', 'produit', 'offre');
+    put('q-produit', 'produit', 'offre', 'prestation');
     put('q-prix', 'prix', 'habituel');
-    put('q-accroche', 'accroche', 'demonstration', 'contenu', 'promo');
+    put('q-accroche', 'accroche', 'demonstration', 'contenu');
+    put('q-promo', 'promo');
+    put('q-fin', 'fin');
     put('q-quartier', 'quartier', 'localisation', 'ville');
     put('q-whatsapp', 'whatsapp', 'contact');
     if (restoredUi.inputs && typeof restoredUi.inputs === 'object') {
@@ -1167,7 +1975,8 @@
     if (pageName() === 'suite/index.html') {
       window.setTimeout(() => {
         restoredUi.__applying = true;
-        applyAnswerMap(restoredCanonicalResponses);
+        // Chaque page est un nouveau document : les réponses gardées reviennent de l'état commun.
+        applyAnswerMap({ ...state.answers, ...restoredCanonicalResponses });
         restoredUi.__applying = false;
         syncLoadingSurface();
       }, 0);
@@ -1179,6 +1988,7 @@
       }
     }, 0);
     scheduleTestBadge();
+    syncTestLot();
   }
 
   function routeForScreen(screenId, saved) {
@@ -1191,7 +2001,8 @@
       case 's-active-express': return ['etapes/index.html', { ecran: 'actif-express' }];
       case 's-active-pro': return ['etapes/index.html', { ecran: 'actif-pro' }];
       case 's-no-network': return ['etapes/index.html', { ecran: 'hors-ligne' }];
-      case 's-expire': return ['etapes/index.html', { ecran: 'expire' }];
+      case 's-echec': return ['suite/index.html', { ecran: 'echec', format }];
+      case 's-renouvellement': return ['renouvellement/index.html', {}];
       case 's-sector': return ['parcours/index.html', { ecran: 'secteurs' }];
       case 's-specialty': return ['parcours/index.html', { ecran: 'specialites' }];
       case 's-formats-beaute': return ['parcours/index.html', { ecran: 'formats-beaute', specialite: state.specialty || 'coiffeur' }];
@@ -1210,6 +2021,11 @@
       case 's-pays': return ['pays/index.html', {}];
       case 's-abo-choix': return ['pass/index.html', { country: state.country || undefined }];
       case 's-payer': return ['pass/index.html', { country: state.country || undefined, ecran: 'payer' }];
+      case 's-free-preview': return ['apercu-gratuit/index.html', {
+        demo: params.get('demo') === '1' ? '1' : undefined,
+        mode: params.get('mode') || undefined,
+        credits: params.get('credits') || undefined
+      }];
       case 's-result': return ['resultat/index.html', {}];
       default: return ['etapes/index.html', { ecran: 'langue' }];
     }
@@ -1231,37 +2047,39 @@
     const fromTemplate = selectionFromTemplate(saved.templateId || fromUi.templateId);
     const candidateScreen = String(saved.screenId || fromUi.screenId || 's-lang');
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
-    const candidateCaptures = Object.create(null);
     const nativeCaptures = Array.isArray(saved.validatedCaptures) ? saved.validatedCaptures : [];
-    let expectedCaptureScene = 1;
+    const snapshotCreationId = saved.creationId || fromUi.creationId || state.creationId ||
+      (nativeCaptures[0] && nativeCaptures[0].creationId) || null;
+    if (nativeCaptures.length && !safeCreationId(snapshotCreationId)) throw Error('Identifiant de création des prises invalide');
+    const normalizedCaptures = [];
+    let lastCaptureScene = 0;
     for (const item of nativeCaptures) {
       const scene = Number(item && item.scene);
-      const captureCreationId = item.creationId || saved.creationId || state.creationId || null;
-      if (scene !== expectedCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
-          (captureCreationId != null && !safeCreationId(captureCreationId)) ||
-          (saved.creationId && captureCreationId !== saved.creationId) ||
+      const captureCreationId = item.creationId || snapshotCreationId;
+      if (scene <= lastCaptureScene || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
+          captureCreationId !== snapshotCreationId || !safeCreationId(captureCreationId) ||
           !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri)) {
         throw Error('État natif de prise invalide ou hors ordre');
       }
-      expectedCaptureScene += 1;
+      lastCaptureScene = scene;
       if (item.posterUri != null && !absoluteMediaUri(item.posterUri)) throw Error('URI poster native invalide');
-      if (candidateCaptures[String(scene)]) throw Error('Scène native dupliquée');
-      candidateCaptures[String(scene)] = {
+      normalizedCaptures.push({
+        ...item,
         requestId: safeRequestId(item.requestId) ? item.requestId : `restored-capture-${scene}`,
-        creationId: captureCreationId,
-        scene,
-        videoId: item.videoId,
-        videoUri: item.videoUri,
-        posterUri: item.posterUri || null
-      };
+        creationId: snapshotCreationId,
+        validated: item.validated !== false
+      });
     }
+    const candidateSnapshot = nativeCaptureSnapshot(normalizedCaptures, snapshotCreationId);
+    if (!candidateSnapshot) throw Error('État natif de prise invalide');
     // Validate the complete snapshot before changing the live controller state.
+    const restoredCreationId = saved.creationId || fromUi.creationId || state.creationId || snapshotCreationId || null;
     const wantsLatestResult = saved.restoreLatestResult === true;
     if (wantsLatestResult && (!saved.videoUrl || !safeVideoId(saved.videoId) || saved.renderStatus !== 'ready')) {
       throw Error('Résultat natif incomplet');
     }
     const candidateResult = wantsLatestResult
-      ? { creationId: saved.creationId || fromUi.creationId || state.creationId || null, videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
+      ? { creationId: restoredCreationId, videoUrl: saved.videoUrl, videoId: saved.videoId, credits: saved.credits, posterUri: saved.posterUri }
       : null;
     if (candidateResult && candidateResult.creationId != null && !safeCreationId(candidateResult.creationId)) {
       throw Error('Identifiant de création du résultat invalide');
@@ -1281,10 +2099,19 @@
       specialty: fromUi.specialty || saved.specialty || fromTemplate.specialty || state.specialty,
       format: fromUi.format || saved.format || fromTemplate.format || state.format,
       country: fromUi.country || saved.country || state.country,
+      offerOrigin: fromUi.offerOrigin === 'renouvellement' ? 'renouvellement' : state.offerOrigin,
       scene: candidateScene,
-      creationId: saved.creationId || fromUi.creationId || state.creationId || null
+      creationId: restoredCreationId
     });
-    captureRecords = candidateCaptures;
+    if (saved.responses && typeof saved.responses === 'object') restoredCanonicalResponses = state.answers = saved.responses;
+    captureRecords = candidateSnapshot.accepted;
+    provisionalCaptureRecords = candidateSnapshot.provisional;
+    persistCaptureState();
+    clearPendingCapture();
+    // Reprise après fermeture : le modèle en cours reste reconnu comme le même.
+    if (saved.templateId && (saved.templateId === selectedTemplateId() || /^BEAUTE-(?:T1-ADAPTE|T2)$/i.test(String(saved.templateId)))) {
+      try { sessionStorage.setItem(SELECTED_TEMPLATE_KEY, selectedTemplateId()); } catch (_) {}
+    }
     nativeProtocolRestored = true;
     if (candidateResult) {
       const result = readJson(RESULT_KEY, {});
@@ -1296,12 +2123,14 @@
     const targetUrl = route(target[0], target[1]);
     try { sessionStorage.setItem(NATIVE_RESTORE_MARKER, '1'); } catch (_) {}
     persistState();
-    if (location.href !== targetUrl) location.replace(targetUrl);
+    const opensAnotherPage = location.href !== targetUrl;
+    if (opensAnotherPage) location.replace(targetUrl);
     else {
       notifyScreen(savedScreen);
       applyRestoredPageState();
     }
-    return JSON.stringify({ screenId: savedScreen, sceneIndex: state.scene, templateId: selectedTemplateId() });
+    // État complet : une seconde fermeture juste après la reprise ne perd rien non plus.
+    return JSON.stringify({ ...currentUiCheckpoint(), screenId: savedScreen, inputs: fromUi.inputs || {}, opensAnotherPage });
   }
 
   function showFinalResult(raw) {
@@ -1315,6 +2144,8 @@
       showStatus(state.language === 'en' ? 'The verified video is not available.' : 'La vidéo vérifiée n’est pas disponible.');
       return false;
     }
+    // Un modèle touché alors que la vidéo attend encore : Android rouvre l'aperçu final.
+    if (pendingTemplate) { keepCurrentJourney(); state.creationId = creationId; }
     if (creationId != null && !adoptCreationId(creationId)) return false;
     const storedResult = readJson(RESULT_KEY, {});
     const sameStoredVideo = storedResult.videoId === data.videoId && storedResult.videoUrl === videoUrl;
@@ -1345,8 +2176,10 @@
       errorMessage: null
     };
     if (hostPending.render && (!data.requestId || hostPending.render.requestId === data.requestId)) hostPending.render = null;
-    state.screenId = 's-result';
-    navigate('resultat/index.html');
+    const existingResult = sameStoredVideo && hasStoredResult() &&
+      pageName() !== 'apercu-gratuit/index.html' && state.screenId !== 's-free-preview';
+    state.screenId = existingResult ? 's-result' : 's-free-preview';
+    navigate(existingResult ? 'resultat/index.html' : 'apercu-gratuit/index.html');
     return true;
   }
 
@@ -1380,6 +2213,9 @@
 
   function parcoursState() {
     const captures = Object.values(captureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
+    const provisionalCaptures = Object.values(provisionalCaptureRecords).sort((a, b) => a.scene - b.scene).map(item => ({ ...item }));
+    const validatedScenes = captures.filter(item => item.status === 'accepted' && item.validated === true &&
+      (!native() || (hasCompleteNativeCaptureAuthority() && nativeCaptureIsAccepted(item.scene, item)))).map(item => item.scene);
     return {
       version: HOST_PROTOCOL_VERSION,
       creationId: state.creationId,
@@ -1392,7 +2228,8 @@
       answers: { ...(state.answers || {}) },
       instruction: currentInstruction(),
       captures,
-      validatedScenes: captures.filter(item => item.videoId).map(item => item.scene),
+      provisionalCaptures,
+      validatedScenes,
       renderStatus: renderState.renderStatus,
       render: { ...renderState },
       player: playerState()
@@ -1401,13 +2238,21 @@
 
   function onOutputResult(raw) {
     const result = parseJson(raw, {});
+    // La réponse peut parler de la vidéo terminée alors qu'un autre brouillon est ouvert.
+    const finished = result.creationId != null && readJson(RESULT_KEY, {}).creationId === result.creationId;
     if ((result.creationId != null && (!safeCreationId(result.creationId) ||
-        (state.creationId && state.creationId !== result.creationId))) ||
-        (result.videoId != null && renderState.videoId && result.videoId !== renderState.videoId) ||
+        (!finished && state.creationId && state.creationId !== result.creationId))) ||
+        (result.videoId != null && renderState.renderStatus === 'ready' && result.videoId !== renderState.videoId) ||
         (result.operationId != null && !safeId(result.operationId))) return false;
-    if (!adoptCreationId(result.creationId)) return false;
+    if (result.operationId != null) {
+      const operation = hostOperationRecords.get(result.operationId);
+      if (operation && ((operation.creationId && operation.creationId !== result.creationId) ||
+          (operation.videoId && operation.videoId !== result.videoId))) return false;
+    }
+    if (!finished && !adoptCreationId(result.creationId)) return false;
     entitlementFrom(result.entitlement || {});
     const english = state.language === 'en';
+    if (result.status === 'paid_pass_expired') return navigate('renouvellement/index.html');
     if (result.status === 'no_credit') return navigate('etapes/index.html', { ecran: 'abonnement' });
     if (result.status === 'offline') return navigate('etapes/index.html', { ecran: 'hors-ligne' });
     const messages = {
@@ -1435,7 +2280,6 @@
     requestCapture,
     requestCaptureRetry: nativeCaptureRetry,
     requestRender,
-    requestRenderRetry,
     invalidateCapture,
     evaluateFormVisibility: answers => evaluateNativeFormVisibility(answers),
     getFormVisibilityAudit: () => lastFormVisibilityAudit ? { ...lastFormVisibilityAudit } : null,
@@ -1449,61 +2293,83 @@
     markNativeRestoreComplete: () => {
       nativeRestoreComplete = true;
       window.__vitrineNativeRestoreComplete = true;
+      schedulePersistCheckpoint();
+      window.setTimeout(resumePendingRenderIfNeeded, 0);
     },
     applySystemInsets: (top, right, bottom, left, keyboard) => {
-      window.__vitrineAndroidInsets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
+      const insets = { top: Number(top) || 0, right: Number(right) || 0, bottom: Number(bottom) || 0, left: Number(left) || 0, keyboard: Number(keyboard) || 0 };
+      window.__vitrineAndroidInsets = insets;
+      writeJson(INSETS_KEY, insets);
+      showSystemInsets(insets);
     },
     onGuideAudioState: () => {},
     onEntitlementChanged: raw => entitlementFrom(raw),
     onOutputResult,
+    onSupportResult: status => answerSupport(status),
+    onTestLot,
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
+    onTemplateOpened,
+    // Retour depuis la caméra de la scène 1 : la prise est supprimée, on sort des scènes.
+    exitSceneJourney: () => {
+      hostPending.capture = null;
+      state.scene = 0;
+      invalidateCapture(1);
+      navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+    },
+    exitToTemplates,
     goToSceneGuide: sceneIndex => {
+      if (pendingTemplate) keepCurrentJourney();
+      // Ce callback vient du natif après la revue. Ne jamais marquer les prises
+      // comme validées à partir de leur présence dans sessionStorage.
+      reconcileNativeGuideReturn(sceneIndex);
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
+      persistCaptureState();
       navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
     },
-    setBeautyCaptureComplete: () => navigate('resultat/index.html'),
+    setBeautyCaptureComplete: () => {
+      if (!prepareCapturesForRender() || !renderPayload()) {
+        showStatus(state.language === 'en' ? 'The four scenes are not accepted yet.' : 'Les quatre scènes ne sont pas encore acceptées.');
+        return false;
+      }
+      navigate('resultat/index.html');
+      return true;
+    },
     resetSessionToBlank: screen => {
-      state.answers = {};
-      state.creationId = null;
-      state.scene = 0;
-      captureRecords = Object.create(null);
-      hostPending.capture = null;
-      hostPending.render = null;
-      hostPending.payment = null;
-      hostPending.actions = Object.create(null);
-      renderState = { requestId: null, creationId: state.creationId, renderStatus: 'pending', progress: null, videoId: null, videoUri: null, posterUri: null, duration: null, aspectRatio: null, errorMessage: null };
-      try { sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
-      clearPendingRender();
+      const restarting = pendingRestart;
+      pendingRestart = false;
+      if (restarting) return exitToTemplates(false);
+      resetCreationState();
       navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
     },
-    handleAndroidBack: () => {
-      const current = state.screenId || screenForLocation();
-      if (current === 's-result') return 'EXIT_APP';
-      const back = {
-        's-intro': ['etapes/index.html', { ecran: 'langue' }],
-        's-sector': ['etapes/index.html', { ecran: 'accueil' }],
-        's-specialty': ['parcours/index.html', { ecran: 'secteurs' }],
-        's-presentation-commerce': ['parcours/index.html', { ecran: 'secteurs' }],
-        's-presentation-resto': ['parcours/index.html', { ecran: 'secteurs' }],
-        's-presentation-beaute': ['parcours/index.html', { ecran: 'specialites' }],
-        's-formats-commerce': ['presentations/index.html', { ecran: 'commerce' }],
-        's-formats-resto': ['presentations/index.html', { ecran: 'restauration' }],
-        's-formats-beaute': ['presentations/index.html', { ecran: state.specialty || 'coiffeur' }],
-        's-montre': ['formats/index.html', { secteur: state.sector || 'commerce' }],
-        's-questions': ['index.html', { format: state.format }],
-        's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
-        's-film-intro': ['scenes/guide.html', { format: state.format, specialite: state.specialty, scene: state.scene + 1 }],
-        's-capture': ['avant-tournage/guide-intro.html', { format: state.format, scene: state.scene + 1 }],
-        's-abo-choix': ['pays/index.html', {}],
-        's-payer': ['pass/index.html', { country: state.country || undefined }],
-        's-result': ['parcours/index.html', { ecran: 'secteurs' }]
-      }[current];
-      if (!back) return 'EXIT_APP';
-      navigate(back[0], back[1]);
-      return 'HANDLED';
-    }
+    // Bouton Retour de la maquette et retour Android : un seul gestionnaire.
+    handleAndroidBack: () => handleBack()
   };
+
+  // The supplied free-preview document deliberately has no navigation handler.
+  // Keep its OK button in the V17 controller so the saved render is reused.
+  function openFreePreviewResult() {
+    if (pageName() !== 'apercu-gratuit/index.html') return false;
+    const query = new URLSearchParams(location.search);
+    if (query.get('demo') === '1') {
+      navigate('resultat/apercu.html', {
+        demo: '1', lang: state.language,
+        mode: query.get('mode') || 'credits', credits: query.get('credits') || '0'
+      });
+      return true;
+    }
+    state.screenId = 's-result';
+    navigate('resultat/index.html', { lang: state.language });
+    return true;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target?.closest?.('#ok-voir-video');
+    if (!button || pageName() !== 'apercu-gratuit/index.html') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openFreePreviewResult();
+  }, true);
 
   document.addEventListener('vitrine:etapes-action', dispatchRoute, true);
   document.addEventListener('vitrine:parcours-action', dispatchRoute, true);
@@ -1514,12 +2380,17 @@
   document.addEventListener('vitrine:avant-tournage-action', dispatchRoute, true);
   document.addEventListener('vitrine:pays-action', dispatchRoute, true);
   document.addEventListener('vitrine:pass-action', dispatchRoute, true);
+  document.addEventListener('vitrine:renouvellement-action', dispatchRoute, true);
   document.addEventListener('vitrine:result-action', dispatchRoute, true);
+  for (const type of ['vitrine:result-fullscreen', 'vitrine:review-fullscreen']) document.addEventListener(type, event => {
+    if (hasNative('setVideoFullscreen')) callNative('setVideoFullscreen', !!event.detail?.open);
+  });
   window.addEventListener('vitrine:scene-action', dispatchRoute, true);
   window.addEventListener('vitrine:review-action', dispatchRoute, true);
 
   document.addEventListener('input', event => {
     if (event.target && event.target.closest && event.target.closest('#form, #s-questions')) {
+      event.target.setCustomValidity?.('');
       evaluateNativeFormVisibility();
       window.setTimeout(persistQuestions, 100);
     }
@@ -1531,9 +2402,36 @@
     }
   }, true);
 
+  // Fluidité (25/12, §18) : décodage des images hors thread principal, chargement
+  // paresseux seulement sous le premier écran (l'image du haut reste immédiate et
+  // prioritaire), et classe .vv-scrolling pendant le geste de défilement — retirée
+  // 140 ms après le dernier événement, écoute passive pour ne jamais retarder le scroll.
+  try {
+    document.querySelectorAll('img').forEach(img => {
+      if (!img.hasAttribute('decoding')) img.decoding = 'async';
+      const hero = img.classList.contains('vv-photo') || img.classList.contains('ecoute-photo');
+      if (hero) {
+        img.loading = 'eager';
+        if ('fetchPriority' in img) img.fetchPriority = 'high';
+        return;
+      }
+      if (!img.hasAttribute('loading') && img.getBoundingClientRect().top > window.innerHeight * 1.5) {
+        img.loading = 'lazy';
+      }
+    });
+  } catch (_) {}
+  let vvScrollTimer = null;
+  window.addEventListener('scroll', () => {
+    const rootEl = document.documentElement;
+    if (!rootEl.classList.contains('vv-scrolling')) rootEl.classList.add('vv-scrolling');
+    if (vvScrollTimer) clearTimeout(vvScrollTimer);
+    vvScrollTimer = setTimeout(() => rootEl.classList.remove('vv-scrolling'), 140);
+  }, { passive: true });
+
   updateStateFromLocation();
   state.screenId = screenForLocation();
   notifyScreen(state.screenId);
   applyRestoredPageState();
+  if (nativeRestoreComplete) window.setTimeout(resumePendingRenderIfNeeded, 0);
   callNative('onWebReady');
 })();

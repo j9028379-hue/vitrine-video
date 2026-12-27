@@ -19,11 +19,7 @@ import java.io.File
 /** Restauration T2 reachable in the existing app, with neutral cards and six exact fields. */
 class RestaurationT2AppFlowTest {
 
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory }
-            ?: error("assets root not found from ${File(".").absolutePath}")
-    }
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     @Test
     fun restaurationIdsAreT1T2T3T5AndNoDomainIdCollides() {
@@ -34,8 +30,8 @@ class RestaurationT2AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T3"))
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T4"))
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T2"))
-        assertEquals(19, TemplateCatalogue.SUPPORTED_IDS.size)
-        assertEquals(10, TemplateCatalogue.BEAUTY_IDS.size)
+        assertEquals(17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T3"))
         assertEquals(
             setOf("RESTAURATION-T1", "RESTAURATION-T2", "RESTAURATION-T3", "RESTAURATION-T5"),
@@ -98,8 +94,7 @@ class RestaurationT2AppFlowTest {
         assertFalse("No card may be preselected in markup", html.contains("format-card--featured"))
         assertTrue(html.contains("selectedFormat: null"))
         assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
+        assertTrue(html.contains("card.classList.toggle(\"is-selected\", card.dataset.format===state.selectedFormat)"))
         assertTrue(html.contains("state.selectedFormat=selectedFormat"))
         assertTrue(html.contains(".format-card.is-selected"))
         assertTrue(html.contains("state.selectedFormat=null"))

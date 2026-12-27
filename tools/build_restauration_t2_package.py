@@ -16,6 +16,7 @@ import json
 import os
 import zipfile
 from pathlib import Path
+from approved_packages import refuse_overwrite
 
 ARCHIVE = Path("google_drive/vitrine-video-t2-avant-apres-d33956670f702c968bac2a034783007568aab655.zip")
 ARCHIVE_SHA = "360c01d0bd91c76614abcc1df31ddf4373eae8e360f7b3b41a891628552e820e"
@@ -488,6 +489,7 @@ def build_catalogue() -> dict:
 
 
 def main() -> None:
+    refuse_overwrite(PACKAGE_ZIP)
     raw = ARCHIVE.read_bytes()
     if sha(raw) != ARCHIVE_SHA:
         raise SystemExit("official Restauration T2 archive SHA-256 mismatch")

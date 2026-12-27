@@ -1,0 +1,127 @@
+{
+  "reference": "/tmp/arena-coding-uploads/image-141.png",
+  "cases": [
+    {
+      "type": "result",
+      "lang": "fr",
+      "ok": true,
+      "colors": {
+        "share": "rgb(1, 48, 125)",
+        "save": "rgb(1, 48, 125)",
+        "border": "rgb(255, 98, 0)",
+        "orange": "rgb(255, 98, 0)",
+        "balance": "rgb(255, 98, 0)"
+      },
+      "note": "1 seul crédit par vidéo",
+      "play": true,
+      "fullscreen": true,
+      "actions": [
+        "share",
+        "save",
+        "restart"
+      ]
+    },
+    {
+      "type": "result",
+      "lang": "en",
+      "ok": true,
+      "colors": {
+        "share": "rgb(1, 48, 125)",
+        "save": "rgb(1, 48, 125)",
+        "border": "rgb(255, 98, 0)",
+        "orange": "rgb(255, 98, 0)",
+        "balance": "rgb(255, 98, 0)"
+      },
+      "note": "1 credit per video",
+      "play": true,
+      "fullscreen": true,
+      "actions": [
+        "share",
+        "save",
+        "restart"
+      ]
+    },
+    {
+      "type": "result-mode",
+      "mode": "express",
+      "note": "1 place par vidéo",
+      "ok": true
+    },
+    {
+      "type": "result-mode",
+      "mode": "pro",
+      "note": "Vidéos illimitées",
+      "ok": true
+    },
+    {
+      "type": "result-mode",
+      "mode": "expire",
+      "note": "Prenez un abonnement",
+      "ok": true
+    },
+    {
+      "type": "pass",
+      "lang": "fr",
+      "ok": true
+    },
+    {
+      "type": "pass",
+      "lang": "en",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "fr",
+      "view": "abonnement",
+      "action": "next",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "fr",
+      "view": "actif-express",
+      "action": "continue",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "fr",
+      "view": "actif-pro",
+      "action": "continue",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "en",
+      "view": "abonnement",
+      "action": "next",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "en",
+      "view": "actif-express",
+      "action": "continue",
+      "ok": true
+    },
+    {
+      "type": "etapes",
+      "lang": "en",
+      "view": "actif-pro",
+      "action": "continue",
+      "ok": true
+    },
+    {
+      "type": "renouvellement",
+      "lang": "fr",
+      "ok": true
+    },
+    {
+      "type": "renouvellement",
+      "lang": "en",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

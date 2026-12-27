@@ -54,19 +54,19 @@
     },
     {
       "id": "OD-004",
-      "title": "Parle fort pas exigé par le host natif",
+      "title": "« Parle fort » : consigne visuelle",
       "severity": "BLOCKS_CAMERA_FLOW_ACCEPTANCE",
-      "status": "FOUNDER_POLICY_RESOLVED_NATIVE_GUARD_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV003",
         "EV004",
         "EV010",
         "EV016"
       ],
-      "verified_fact": "WebView normal route is start-filming -> parle-fort -> start -> camera.open; MainActivity host does not validate previous screen/confirmation and legacy openSceneCamera path can bypass it.",
-      "contradiction": "Le mandat impose Parle fort après Commencer à filmer et immédiatement avant chaque CameraX launch, sans possibilité de contournement.",
-      "required_decision": "No founder choice. Design one-time native capability/nonce bound to creationId, scene, requestId; issue after Parle fort confirmation, consume at CameraX, require fresh token on retry; implementation not performed.",
-      "impact": "Native guard gap blocks guarantee of founder sequence."
+      "verified_fact": "The Web route is start-filming -> parle-fort -> start -> camera.open.",
+      "contradiction": "Aucune : le fondateur confirme une consigne visuelle seulement.",
+      "required_decision": "CLOSED by founder on 2026-12-23: no sensor, no gate; standard permissions then CameraX.",
+      "impact": "None."
     },
     {
       "id": "OD-005",
@@ -94,12 +94,13 @@
         "EV002",
         "EV004"
       ],
-      "verified_fact": "Catalogue 29; current RESTORABLE_SCREENS 17; historical count 16 superseded. Mandate mentions allowlist 14 but no separate current authoritative 14-ID list was found. s-review is non-restorable review surface; s-expire is runtime/restorable but absent from 29; s-fin-abo is catalogue alias.",
-      "contradiction": "Trois scopes/époques de listes sont mélangés dans les rapports; le catalogue contient aussi s-fin-abo.",
-      "required_decision": "No founder choice currently. Locate or retire 14-list; document resume policy for s-review/s-expire; process-death validation remains future.",
-      "impact": "17/16 explained; 14 allowlist and runtime restore policy open.",
+      "verified_fact": "Current mapped surface is 30 screens; current RESTORABLE_SCREENS 17; historical count 16 superseded. Mandate mentions allowlist 14 but no separate current authoritative 14-ID list was found. s-review is non-restorable review surface; s-expire is generic runtime/restorable; s-fin-abo is archived and absent from current controls; s-renouvellement is the only paid-pass end screen but Android PAID_PASS_EXPIRED delivery remains missing.",
+      "contradiction": "Trois scopes/époques de listes sont mélangés dans les rapports; le catalogue archive contenait aussi s-fin-abo.",
+      "required_decision": "No founder choice currently. Locate or retire 14-list; document resume policy for s-review/s-expire and PAID_PASS_EXPIRED delivery; process-death validation remains future.",
+      "impact": "17/16 explained; current 30 mapped screens; 14 allowlist, renewal delivery and runtime restore policy open.",
       "reconciled_sets": {
-        "catalogue_29": 29,
+        "current_surface": 30,
+        "catalogue_archived": 29,
         "restorable_current": 17,
         "historical": 16,
         "ui_allowlist_reported": 14
@@ -110,15 +111,15 @@
       "id": "OD-007",
       "title": "Retour système sur le résultat : EXIT_APP contre retour secteur",
       "severity": "OPEN_NAVIGATION_DECISION",
-      "status": "DECISION_FOUNDER_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV003",
         "EV004"
       ],
-      "verified_fact": "handleAndroidBack returns EXIT_APP immediately for s-result; later s-result -> s-sector mapping is unreachable.",
-      "contradiction": "Deux comportements incompatibles existent dans la même fonction; le comportement effectif statique est sortie de l'application.",
-      "required_decision": "Choose one system/gesture Back behaviour from result: EXIT_APP or RETURN_TO_SECTOR. Do not keep both branches.",
-      "impact": "Single founder choice required before final Back implementation.",
+      "verified_fact": "The unified bridge now returns to s-sector from the result, everything preserved.",
+      "contradiction": "Aucune : choix du fondateur.",
+      "required_decision": "CLOSED by founder on 2026-12-23: RETURN_TO_SECTOR with creation and video preserved.",
+      "impact": "MainActivity must delegate Back to the bridge (APK-003).",
       "options": [
         {
           "value": "EXIT_APP",
@@ -135,7 +136,7 @@
     },
     {
       "id": "OD-008",
-      "title": "15 contrôles de catalogue sans gestionnaire actif prouvé",
+      "title": "11 sélecteurs legacy courants; #finabo-* archivés",
       "severity": "BLOCKS_CONTROL_COMPLETENESS",
       "status": "RECONCILED_LEGACY_CONTROLS_REMOVE_PENDING",
       "evidence": [
@@ -146,10 +147,10 @@
         "EV013",
         "EV015"
       ],
-      "verified_fact": "15 historical selectors were individually checked against active page DOM/JS and current source. They are absent from active pages and classified LEGACY_REMOVE_PENDING; generic data-action controls are not guessed as replacements.",
+      "verified_fact": "11 historical selectors were individually checked against active page DOM/JS and current source. They are absent from active pages and classified LEGACY_REMOVE_PENDING; the four archived #finabo-* selectors are removed from current records; generic data-action controls are not guessed as replacements.",
       "contradiction": "Les anciens sélecteurs s-result-express/pro (#resx-*) et fin d'abonnement (#finabo-*) ne correspondent pas au DOM result/etapes actuel; #echec-video également absent.",
-      "required_decision": "No founder choice. Preserve records as LEGACY_REMOVE_PENDING; do not rebind or delete source during this mission. Remove catalog entries only in a separately reviewed, versioned change.",
-      "impact": "All 15 historical records classified; 141 active controls source-bound and zero active controls left unclassified. No product source was modified."
+      "required_decision": "No founder choice. Preserve historical records as archived traceability; do not rebind or delete source during this mission. Remove catalog entries only in a separately reviewed, versioned change.",
+      "impact": "All current legacy records classified; 142 active controls source-bound; 4 renewal controls source-mapped but blocked on Android host wiring; zero active controls left unclassified. No product source was modified by this archive reconciliation."
     },
     {
       "id": "OD-009",
@@ -228,21 +229,21 @@
     },
     {
       "id": "OD-014",
-      "title": "Contrat boutique non approuvé",
+      "title": "Liste des Pass",
       "severity": "COMMERCIAL_POLICY",
-      "status": "DECISION_FOUNDER_REQUIRED",
+      "status": "CLOSED_BY_FOUNDER",
       "evidence": [
         "EV018",
         "EV020",
         "EV021"
       ],
-      "verified_fact": "No approved source establishes Boutique quota/duration/conditions. Current Pass screen proves Express 6 operations/24h and Pro unlimited displayed/30 days only.",
-      "contradiction": "Aucune règle de crédit ou quota Boutique ne peut être déduite des templates, anciens rapports ou labels de maquette.",
-      "required_decision": "Approve Boutique quota, duration, conditions (and price only if present in official approved mockup), or explicitly keep Boutique out of scope.",
-      "impact": "Boutique entitlement cannot be implemented while unknown.",
+      "verified_fact": "Express: 500 FCFA, 24 h, 6 videos. Pro: 3 000 FCFA, 30 days, unlimited.",
+      "contradiction": "Aucune : seulement deux offres.",
+      "required_decision": "CLOSED by founder on 2026-12-23: Express and Pro only.",
+      "impact": "Any other offer id is INVALID_OFFER.",
       "options": [
-        "APPROVE_QUOTA_DURATION_AND_CONDITIONS",
-        "KEEP_BOUTIQUE_OUT_OF_SCOPE"
+        "EXPRESS",
+        "PRO"
       ]
     },
     {
@@ -350,22 +351,18 @@
       "duplicate_of": "OD-007"
     }
   ],
-  "gate_impact": "See MAPPING_COMPLETION_REPORT.json G0-G9. The documentary mapping and evidence are reconciled; product implementation/runtime acceptance remain blocked by OD-001..004, OD-006, OD-009..013 and OD-016..019, plus founder decisions OD-007/OD-014.",
+  "gate_impact": "See MAPPING_COMPLETION_REPORT.json G0-G9. The documentary mapping and evidence are reconciled; product implementation/runtime acceptance remain blocked by OD-001..003, OD-006, OD-009..013 and OD-016..019. Founder-closed on 2026-12-23: OD-004 (Parle fort is a visual instruction), OD-007 (Android Back from s-result returns to sector; creation and video preserved), OD-014 (Express and Pro passes only).",
   "resolved_by_source": [
     {
       "id": "OD-005",
       "resolution": "PARENT_PACKAGE_WITH_THREE_SPECIALTY_RUNTIME_ALIASES"
     }
   ],
-  "founder_decisions_required": [
-    "OD-007",
-    "OD-014"
-  ],
+  "founder_decisions_required": [],
   "technical_open_or_runtime_gaps": [
     "OD-001",
     "OD-002",
     "OD-003",
-    "OD-004",
     "OD-006",
     "OD-009",
     "OD-010",
@@ -382,9 +379,16 @@
     "OD-002",
     "OD-003",
     "OD-004",
-    "OD-015"
+    "OD-015",
+    "OD-007",
+    "OD-014"
   ],
   "duplicate_decisions": [
     "OD-020 -> OD-007"
+  ],
+  "founder_closed": [
+    "OD-004",
+    "OD-007",
+    "OD-014"
   ]
 }

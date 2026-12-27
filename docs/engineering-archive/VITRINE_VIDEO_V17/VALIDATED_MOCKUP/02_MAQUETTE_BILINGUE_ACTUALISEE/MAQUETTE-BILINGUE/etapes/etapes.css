@@ -368,7 +368,7 @@ h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
 .screen:not([data-view="langue"]):not([data-view="accueil"])>.header>.brand{display:none!important}
 
 /* Confirmations : bleu et orange, dans l'esprit clair de « Parle fort ». */
-.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:linear-gradient(180deg,#F2F6FC 0%,#FFFFFF 42%);border-top:5px solid #123575}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:#F2F6FC;border-top:5px solid #123575}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .header{height:64px}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .header::after{display:none}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{padding-top:4px}
@@ -390,7 +390,7 @@ h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
 @media(max-height:800px) and (min-aspect-ratio:4/3){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success,.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:55px;height:55px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{margin:4px auto}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1{margin:4px}.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .pass-band{padding:8px}}
 
 /* Confirmation : pastille orange, couronnes et rayons en pur CSS. */
-.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:radial-gradient(ellipse at 50% 4%,#FFFAF3 0,#F2F6FC 36%,#FFFFFF 75%)}
+.screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:#F2F6FC}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:100px;height:100px;margin:14px auto 19px}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:100px;height:100px;background:#FF9200;border:8px solid #FF9200;box-shadow:inset 0 0 0 2px #FF9200,0 0 0 2px #FF9200,0 0 0 9px #FFF4E6,0 0 0 11px #FFF4E6}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:42px;height:42px;stroke:#FFFFFF;stroke-width:5}
@@ -414,3 +414,165 @@ h1,.grad-text,.abo-message h2,.abo-benefits p{overflow-wrap:anywhere}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{flex:1;display:flex;flex-direction:column;align-items:stretch;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:auto;padding-top:18px}
 @media(max-height:620px){.screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:10px}}
+
+/* Accueil présentation : contenu centré verticalement, texte bien visible */
+.screen[data-view="accueil"]{display:flex;flex-direction:column}
+.screen[data-view="accueil"] .intro-space{display:none!important}
+.screen[data-view="accueil"] main{margin-top:auto!important;margin-bottom:auto!important}
+html .screen[data-view="accueil"] main p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+.screen[data-view="accueil"] #content{margin-top:auto!important;margin-bottom:auto!important}
+html .screen[data-view="accueil"] #content p{font-size:20px!important;line-height:1.45;color:#2A4A8F}
+.screen[data-view="accueil"] #content{display:flex;flex-direction:column;justify-content:center}
+.screen[data-view="accueil"] #content .actions{margin-top:22px!important}
+
+/* Écran langue : la première chose que voit la personne — aucun petit texte.
+   Phrase en grosse police Roboto bleu soutenu, mot-clé du titre en bande
+   orange (même grammaire que §20). L'ancienne règle globale l'écrasait
+   à 14px : !important la remplace ici, sur cet écran seulement. */
+.screen[data-view="langue"] .lang-note{font-size:22px!important;font-weight:600;line-height:1.45;color:#16399B;margin:8px 4px 6px}
+.lang-hl{background:#F95C0F;color:#FFFFFF;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Personnage d'accueil animé (25/12, §22) : élément indépendant en haut de
+   l'écran « Écoute d'abord » — apparition douce, respiration discrète,
+   clignement naturel (~3,2s et ~6,3s), inclinaison + petit signe de
+   bienvenue en fondu vers 7s, boucle de 9s. Aucun texte ni bouton ne bouge.
+   Le mot-clé du titre passe en bande orange, comme partout (§20). */
+.welcome-art{position:relative;width:calc(100% + 36px);margin:-10px -18px 16px;height:clamp(205px,56vw,250px);border-radius:0 0 26px 26px;overflow:hidden;background:#DCE8F8;animation:welcomeIn .8s ease .05s both}
+.welcome-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,#FFFFFF);pointer-events:none;z-index:3}
+.welcome-figure{position:absolute;left:0;right:0;top:-6px;bottom:-6px;animation:welcomeBob 4.6s ease-in-out infinite alternate}
+.welcome-figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.welcome-blink,.welcome-wave{opacity:0}
+.welcome-blink{animation:welcomeBlink 9s linear infinite}
+.welcome-wave{animation:welcomeWave 9s linear infinite}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes welcomeBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes welcomeBlink{0%,34%{opacity:0}35.6%,37.4%{opacity:1}39%,68%{opacity:0}69.6%,71.4%{opacity:1}73%,100%{opacity:0}}
+@keyframes welcomeWave{0%,75%{opacity:0}80%,92%{opacity:1}97%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.welcome-art,.welcome-figure{animation:none}.welcome-blink,.welcome-wave{display:none}}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .welcome-art{grid-column:1;grid-row:1/6;align-self:center;width:100%;margin:0;height:min(53svh,230px)}}
+.screen[data-view="accueil"] .grad-text{background:#F95C0F;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;-webkit-background-clip:border-box;background-clip:border-box;border-radius:10px;padding:1px 12px 4px;display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Titre accueil : la règle globale aplatit les span des h1 en texte orange
+   nu (!important) — ici on impose la bande orange pleine, comme partout (§20).
+   Pastille durée en 17px. Cadrage personnage revu (tête entière + mains). */
+.screen[data-view="accueil"] .grad-text{background:#F95C0F!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;padding:2px 12px 5px!important;border-radius:10px!important;display:inline-block!important}
+.screen[data-view="accueil"] .intro-chip{font-size:17px}
+.screen[data-view="accueil"] .welcome-art{height:clamp(215px,55vw,252px)}
+.welcome-figure img{object-position:50% 28%}
+
+/* Personnage détouré (25/12, §23) : fond blanc uniquement (le fond de la
+   page), personnage rétréci posé juste au-dessus de la pastille « Environ
+   1 minute », avant-bras appuyés sur son bord supérieur. Boucle rapide de
+   4s : clignement vers 1,2s, petit signe de bienvenue vers 2,2-3,4s —
+   la scène est terminée en 4 secondes. */
+.screen[data-view="accueil"] .welcome-art{align-self:center;width:min(232px,62vw);height:auto;aspect-ratio:980/720;margin:4px auto -16px;background:transparent;border-radius:0;overflow:visible;z-index:2;animation:welcomeIn .55s ease both}
+.welcome-art::after{display:none}
+.welcome-figure{inset:0;animation:none}
+.welcome-figure img{object-fit:contain;object-position:center bottom}
+.welcome-blink{animation:welcomeBlink 4s linear infinite}
+.welcome-wave{animation:welcomeWave 4s linear infinite}
+@keyframes welcomeBlink{0%,26%{opacity:0}28.5%,31.5%{opacity:1}34%,100%{opacity:0}}
+@keyframes welcomeWave{0%,48%{opacity:0}54%,86%{opacity:1}94%,100%{opacity:0}}
+@media(max-height:800px) and (min-aspect-ratio:4/3){.screen[data-view="accueil"] .welcome-art{grid-column:1;grid-row:1/6;align-self:center;width:min(230px,32vw);height:auto;margin:0 auto -14px}}
+
+/* Cadres détourés alignés sur le visage (25/12, §23 suite) : les 3 images
+   sources ne partageaient pas le même cadrage — elles sont normalisées
+   sur la même taille de visage et le même centre, canvas commun 1420x1007,
+   pour que les fondus ne montrent jamais de « double » personnage. */
+.screen[data-view="accueil"] .welcome-art{width:min(240px,64vw);aspect-ratio:1420/1007;margin:4px auto -16px}
+
+/* Pendant le signe de bienvenue, la couche de base s'efface complètement :
+   la pose tête inclinée prend toute la place le temps du geste, jamais
+   de personnage dédoublé visible (boucle de 4s, §23). */
+.welcome-base{animation:welcomeBase 4s linear infinite}
+@keyframes welcomeBase{0%,48%{opacity:1}54%,86%{opacity:0}94%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.welcome-base{animation:none}}
+
+/* Aucun petit texte (25/12, §25) : les textes lisibles de l'écran
+   abonnement et les messages passent en grosse police. */
+.screen[data-view="abonnement"] .abo-benefits p{font-size:17px!important;line-height:1.4}
+.screen[data-view="abonnement"] .pass-note{font-size:16px!important}
+.screen[data-view="abonnement"] .abo-kicker{font-size:13px}
+.screen[data-view="abonnement"] .chip{font-size:14px}
+.info-card p{font-size:17px!important}
+.audio-error{font-size:16px}
+
+/* Hauteurs courtes (25/12) : langue et accueil tiennent sans défilement —
+   resserrements discrets sous 821px; inchangés dès 821px (design validé). */
+@media (max-height:820px) and (orientation:portrait) {
+  .screen[data-view="langue"] .language-icon {width:58px;height:58px}
+  .screen[data-view="langue"] .languages {gap:4px}
+  .screen[data-view="langue"] .language {min-height:50px}
+  .screen[data-view="accueil"] .intro-chip {margin-top:2px}
+  .screen[data-view="accueil"] h1 {margin-top:10px}
+  .screen[data-view="accueil"] .content > p {margin:8px auto 12px}
+  .screen[data-view="accueil"] .audio-card {margin-top:10px}
+}
+
+/* REFERENCE_141_START — langage visuel des abonnements */
+html #pass-screen{background:#FFFFFF!important;color:#072f7a!important}
+html #pass-screen .content{padding:12px 15px 20px!important}
+html #pass-screen h1{margin:8px 0 10px!important;color:#072f7a!important;font-size:26px!important;line-height:1.15!important;font-weight:800!important;letter-spacing:-.02em!important}
+html #pass-screen h1::after{content:"";display:block;width:130px;max-width:60%;height:5px;margin:12px auto 0!important;border-radius:99px;background:#ff6200!important}
+html #pass-screen #intro,html #pass-screen p{color:#072f7a!important}
+html #pass-screen .price-country{background:#f1f4fc!important;color:#072f7a!important;border-radius:999px!important}
+html #pass-screen .card{ margin:0 0 22px!important;padding:14px!important;border:2px solid #ff6200!important;border-radius:20px!important;background:#f1f4fc!important;box-shadow:0 5px 14px #072f7a12!important}
+html #pass-screen .card h2{margin:0 0 8px!important;padding:0!important;border-radius:0!important;background:transparent!important;color:#072f7a!important;font-size:21px!important;line-height:1.2!important;font-style:italic!important;font-weight:800!important}
+html #pass-screen .card-body{gap:9px!important;padding:8px 0 12px!important;color:#072f7a!important}
+html #pass-screen .card-body strong{color:#072f7a!important;font-size:18px!important;line-height:1.25!important}
+html #pass-screen .card-body i{color:#ff6200!important}
+html #pass-screen .card.pro{margin-top:31px!important;border-color:#ff6200!important;background:#01307d!important;box-shadow:0 8px 20px #01307d26!important}
+html #pass-screen .card.pro h2,html #pass-screen .card.pro .card-body strong{color:#FFFFFF!important}
+html #pass-screen .card.pro .card-body i{color:#ff9a62!important}
+html #pass-screen .price:not([hidden]){padding:4px 6px 12px!important;color:#ff6200!important;line-height:1.08!important}
+html #pass-screen .pro .price:not([hidden]){color:#FFFFFF!important}
+html #pass-screen .price .price-amount{font-size:38px!important}
+html #pass-screen .price .price-currency{font-size:21px!important}
+html #pass-screen .audio-slot{height:56px!important}
+html #pass-screen .listen{height:56px!important;min-height:56px!important;padding:5px 11px 5px 7px!important;border:1px solid #ff6200!important;border-radius:14px!important;background:#FFFFFF!important;color:#072f7a!important;box-shadow:none!important}
+html #pass-screen .listen .audio-play{width:38px!important;height:38px!important;background:#ff6200!important;color:#FFFFFF!important}
+html #pass-screen .listen .audio-play svg{fill:#FFFFFF!important;stroke:#FFFFFF!important}
+html #pass-screen .listen .audio-wave{stroke:#ff6200!important}
+html #pass-screen .listen .audio-label{color:#072f7a!important;font-size:17px!important;font-weight:700!important}
+html #pass-screen .choose,html #pass-screen .card .choose,html #pass-screen .card.pro .choose,html #pass-screen #simulation-confirm{width:100%!important;min-height:48px!important;margin-top:8px!important;padding:9px 14px!important;border:0!important;border-radius:14px!important;background:#ff6200!important;color:#FFFFFF!important;box-shadow:none!important;font-size:16px!important;line-height:1.2!important;font-weight:700!important}
+html #pass-screen .restart{width:100%!important;min-height:52px!important;padding:10px 14px!important;border:0!important;border-radius:14px!important;background:#ff6200!important;color:#FFFFFF!important;box-shadow:none!important;font-size:16px!important;line-height:1.25!important;font-weight:700!important}
+html #pass-screen .simulation-cancel{border:1.5px solid #ff6200!important;border-radius:12px!important;background:#FFFFFF!important;color:#072f7a!important}
+html #pass-screen #payment-simulation{border:1px solid #e4e9f2!important;border-radius:20px!important;background:#FFFFFF!important;color:#072f7a!important}
+
+html #screen[data-view="abonnement"]{background:#FFFFFF!important;color:#072f7a!important}html #screen:is([data-view="actif-express"],[data-view="actif-pro"]){background:#f1f4fc!important;color:#072f7a!important}
+html #screen[data-view="abonnement"] .content,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .content{padding:8px 18px 20px!important}
+html #screen[data-view="abonnement"] h1,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1{color:#072f7a!important;font-size:28px!important;line-height:1.16!important;font-weight:800!important;letter-spacing:-.025em!important}
+html #screen[data-view="abonnement"] h1::after,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) h1::after{content:"";display:block;width:150px;max-width:60%;height:6px;margin:14px auto 3px!important;border-radius:99px;background:#ff6200!important}
+html #screen[data-view="abonnement"] .grad-text,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .grad-text{background:none!important;color:#ff6200!important;-webkit-text-fill-color:#ff6200!important}
+html #screen[data-view="abonnement"] .audio-card,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .audio-card{padding:10px!important;border:0!important;border-radius:20px!important;background:#f1f4fc!important;box-shadow:0 5px 14px #072f7a12!important}
+html #screen[data-view="abonnement"] .listen,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .listen{min-height:56px!important;padding:6px 12px 6px 8px!important;border:0!important;border-radius:14px!important;background:#ff6200!important;color:#FFFFFF!important;box-shadow:none!important}
+html #screen[data-view="abonnement"] .listen-disc,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .listen-disc{background:#FFFFFF!important;color:#ff6200!important;box-shadow:none!important}
+html #screen[data-view="abonnement"] .listen-disc svg,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .listen-disc svg{fill:#ff6200!important;stroke:#ff6200!important}
+html #screen[data-view="abonnement"] .listen-label,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .listen-label{color:#FFFFFF!important;font-size:17px!important;font-weight:700!important}
+html #screen[data-view="abonnement"] .listen-wave,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .listen-wave{stroke:#FFFFFF!important}
+html #screen[data-view="abonnement"] .abo-message{margin:14px 0!important;padding:16px!important;border:1px solid #e1e7f0!important;border-radius:20px!important;background:#FFFFFF!important;box-shadow:0 5px 14px #072f7a10!important}
+html #screen[data-view="abonnement"] .abo-message h2{color:#072f7a!important;font-size:20px!important;line-height:1.2!important}
+html #screen[data-view="abonnement"] .abo-kicker{color:#ff6200!important;font-size:13px!important;font-weight:800!important}
+html #screen[data-view="abonnement"] .abo-benefits p,html #screen[data-view="abonnement"] .abo-benefits li{color:#072f7a!important;font-size:15px!important;line-height:1.4!important}
+html #screen[data-view="abonnement"] .abo-benefits li>span{color:#ff6200!important}
+html #screen[data-view="abonnement"] .actions,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions{margin-top:16px!important;padding-top:0!important;gap:10px!important}
+html #screen[data-view="abonnement"] .actions .btn,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions .btn{min-height:54px!important;padding:10px 16px!important;border-radius:14px!important;font-size:17px!important;line-height:1.25!important;font-weight:700!important}
+html #screen[data-view="abonnement"] .actions .btn:not(.ghost),html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions .btn:not(.ghost){border:0!important;background:#ff6200!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;box-shadow:0 5px 12px #ff620026!important}
+html #screen[data-view="abonnement"] .actions .btn.ghost,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions .btn.ghost{border:2px solid #ff6200!important;background:#FFFFFF!important;color:#072f7a!important;box-shadow:none!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success{width:100px!important;height:100px!important;margin:14px auto 18px!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check{width:100px!important;height:100px!important;border:7px solid #ff6200!important;background:#ff6200!important;box-shadow:0 0 0 8px #fff3eb,0 0 0 10px #ffd9c4!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .badge-check svg{width:48px!important;height:48px!important;stroke:#FFFFFF!important;stroke-width:5!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .success::after{inset:-18px!important;border:2px solid #ffd9c4!important;opacity:.8!important;animation:none!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .confetti{display:none!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card{margin-top:10px!important;overflow:hidden!important;border:1px solid #e1e7f0!important;border-radius:20px!important;background:#FFFFFF!important;box-shadow:0 8px 22px #072f7a12!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .pass-band,html #screen[data-view="actif-pro"] .pass-card.pro .pass-band{padding:15px!important;border:0!important;border-bottom:4px solid #ff6200!important;background:#01307d!important;color:#FFFFFF!important;font-size:20px!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-band svg,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-symbol{color:#ff9a62!important;fill:currentColor!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-body{padding:20px 18px!important;gap:12px!important;background:#FFFFFF!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.ok,html #screen[data-view="actif-pro"] .pass-card.pro .chip.ok{border:1px solid #dce5f1!important;background:#f1f4fc!important;color:#072f7a!important;box-shadow:none!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-card .chip.time,html #screen[data-view="actif-pro"] .pass-card.pro .chip.time{border:1px solid #ffd9c4!important;background:#fff3eb!important;color:#ff6200!important;box-shadow:none!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-line{color:#072f7a!important;font-size:18px!important;line-height:1.3!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-emphasis{color:#ff6200!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .pass-note,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{color:#42597c!important;font-size:15px!important;line-height:1.45!important;font-weight:400!important}
+html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .state-copy{margin:18px auto!important}
+html #screen[data-view="abonnement"] .actions .btn.ghost,html #screen:is([data-view="actif-express"],[data-view="actif-pro"]) .actions .btn.ghost{-webkit-text-fill-color:#072f7a!important}
+/* REFERENCE_141_END */

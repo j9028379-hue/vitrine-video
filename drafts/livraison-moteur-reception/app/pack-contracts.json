@@ -1,0 +1,664 @@
+{
+  "source": "LIVRAISON-MOTEUR.zip",
+  "engineSha256": "ee7799c1e219d93633947cef3472494a959f639613940fd62a8aee7feb30488f",
+  "templates": {
+    "t1": {
+      "templateId": "COMMERCE-T1",
+      "version": "2.0.0",
+      "asset": "packages/COMMERCE-T1-2.0.0.zip",
+      "title": "",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "en": "What do you want to showcase in your ad?",
+          "pfr": "Riz au poulet, tresses, robe, sac...",
+          "pen": "Chicken and rice, braids, dress, bag...",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Quel prix veux-tu afficher ?",
+          "en": "What is its price?",
+          "pfr": "8 000 FCFA",
+          "pen": "8,000 FCFA",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "accroche",
+          "fr": "Qu'est-ce que tu veux dire aux clients ?",
+          "en": "What message do you want to give customers?",
+          "pfr": "Disponible dès aujourd'hui !",
+          "pen": "Available today!",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        }
+      ],
+      "durations": [
+        8,
+        10,
+        9,
+        11
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24"
+    },
+    "t2": {
+      "templateId": "COMMERCE-T2",
+      "version": "1.0.0",
+      "asset": "packages/COMMERCE-T2-1.0.0.zip",
+      "title": "PRÉPARE TA PUBLICITÉ — NOUVEL ARRIVAGE",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Quel nouvel article veux-tu présenter ?",
+          "en": "Which new item do you want to showcase?",
+          "pfr": "Sac à main pour femme",
+          "pen": "Women's handbag",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Quel est son prix ?",
+          "en": "What is its price?",
+          "pfr": "8 000 FCFA",
+          "pen": "8,000 FCFA",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "accroche",
+          "fr": "Quel message veux-tu donner aux clients ?",
+          "en": "What message do you want to give customers?",
+          "pfr": "Nos nouveaux sacs sont disponibles !",
+          "pen": "Our new bags are now available!",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e"
+    },
+    "t3": {
+      "templateId": "COMMERCE-T3",
+      "version": "1.0.0",
+      "asset": "packages/COMMERCE-T3-1.0.0.zip",
+      "title": "PRÉPARE TA DÉMONSTRATION",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Quel produit veux-tu présenter ?",
+          "en": "Which product do you want to present?",
+          "pfr": "Lampe rechargeable",
+          "pen": "Rechargeable lamp",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Quel est le prix de ce produit ?",
+          "en": "What is the price of this product?",
+          "pfr": "12 000 FCFA",
+          "pen": "12,000 FCFA",
+          "required": false,
+          "requiredKey": false
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "demonstration",
+          "fr": "Qu'est-ce que tu veux montrer avec ce produit ?",
+          "en": "What do you want to show with this product?",
+          "pfr": "Comment allumer la lampe et régler sa lumière.",
+          "pen": "How to turn on the lamp and adjust its light.",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871"
+    },
+    "t4": {
+      "templateId": "COMMERCE-T4",
+      "version": "1.0.0",
+      "asset": "packages/COMMERCE-T4-1.0.0.zip",
+      "title": "",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "commerce",
+          "fr": "Nom du commerce",
+          "en": "What is your business called?",
+          "pfr": "Boutique Grâce",
+          "pen": "Grâce Boutique",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Produit",
+          "en": "Which product do you want to put on promotion?",
+          "pfr": "Sac à main, chaussures, robe, téléphone",
+          "pen": "Handbag, shoes, dress, phone",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "habituel",
+          "fr": "Prix habituel",
+          "en": "What is its usual price?",
+          "pfr": "10 000 F",
+          "pen": "10,000 F",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-promo",
+          "engineKey": "promo",
+          "fr": "Prix en promotion",
+          "en": "What is its promotional price?",
+          "pfr": "7 000 F",
+          "pen": "7,000 F",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-fin",
+          "engineKey": "fin",
+          "fr": "Date ou condition (facultatif)",
+          "en": "When does the promotion end?",
+          "pfr": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+          "pen": "November 30 or until stock runs out",
+          "required": false,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "localisation",
+          "fr": "Adresse ou quartier",
+          "en": "Where can people find your shop?",
+          "pfr": "Abomey-Calavi, Arconville",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Numéro WhatsApp",
+          "en": "What is your WhatsApp number?",
+          "pfr": "01 XX XX XX XX",
+          "pen": "01 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98"
+    },
+    "r1": {
+      "templateId": "RESTAURATION-T1",
+      "version": "1.0.0",
+      "asset": "packages/RESTAURATION-T1-1.0.0.zip",
+      "title": "Plat du jour — informations commerçant",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Nom de ton restaurant ou maquis",
+          "en": "What is your restaurant called?",
+          "pfr": "Chez Maman",
+          "pen": "Chez Maman",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Nom du plat du jour",
+          "en": "Which dish or special do you want to present?",
+          "pfr": "Riz au poulet, mafé, brochette...",
+          "pen": "Chicken rice, mafé, kebab...",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Prix du plat",
+          "en": "At what price do you offer it?",
+          "pfr": "1 500 F",
+          "pen": "1,500 F",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Numéro WhatsApp",
+          "en": "What is your WhatsApp number?",
+          "pfr": "01 XX XX XX XX",
+          "pen": "01 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Quartier ou adresse",
+          "en": "Where can customers find you?",
+          "pfr": "Abomey-Calavi, Arconville",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "accroche",
+          "fr": "Accroche facultative",
+          "en": "What do you want to tell customers?",
+          "pfr": "Le plat du jour est servi jusqu'à 14h !",
+          "pen": "The daily special is served until 2pm!",
+          "required": false,
+          "requiredKey": false
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76"
+    },
+    "r2": {
+      "templateId": "RESTAURATION-T2",
+      "version": "1.0.0",
+      "asset": "packages/RESTAURATION-T2-1.0.0.zip",
+      "title": "Questions commerçant — T2 Avant / Après",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s’appelle ton restaurant ou ton maquis ?",
+          "en": "What is your restaurant called?",
+          "pfr": "",
+          "pen": "Chez Maman",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Quel plat allons-nous montrer avant et après ?",
+          "en": "Which dish or special do you want to present?",
+          "pfr": "",
+          "pen": "Chicken rice, mafé, kebab...",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Quel est le prix de ce plat ?",
+          "en": "At what price do you offer it?",
+          "pfr": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+          "pen": "1,500 F",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "",
+          "pen": "01 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Dans quel quartier peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "accroche",
+          "fr": "Veux-tu ajouter une petite phrase ?",
+          "en": "What do you want to tell customers?",
+          "pfr": "",
+          "pen": "The daily special is served until 2pm!",
+          "required": false,
+          "requiredKey": false
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c"
+    },
+    "r3": {
+      "templateId": "RESTAURATION-T3",
+      "version": "1.0.0",
+      "asset": "packages/RESTAURATION-T3-1.0.0.zip",
+      "title": "Coulisses de préparation — questions commerçant",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+          "en": "What is your restaurant, maquis, or activity called?",
+          "pfr": "Chez Afi",
+          "pen": "Chez Afi",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "produit",
+          "fr": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+          "en": "Which dish or preparation are we showing behind the scenes?",
+          "pfr": "Poulet braisé et alloco",
+          "pen": "Braised chicken and alloco",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Quel est le prix de ce plat ou de cette portion ?",
+          "en": "What is the price of this dish or portion?",
+          "pfr": "2500",
+          "pen": "2500",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "en": "Which WhatsApp number should customers use?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Dans quel quartier peut-on te trouver ?",
+          "en": "In which neighborhood can we find you?",
+          "pfr": "Kandi, près du marché central",
+          "pen": "Kandi, near the central market",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "accroche",
+          "fr": "Qu'est-ce qui rend cette préparation spéciale ?",
+          "en": "What makes this preparation special?",
+          "pfr": "Préparé à la commande avec nos épices maison",
+          "pen": "Made to order with our homemade spices",
+          "required": false,
+          "requiredKey": false
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99"
+    },
+    "r4": {
+      "templateId": "RESTAURATION-T5",
+      "version": "1.0.0",
+      "asset": "packages/RESTAURATION-T5-1.0.0.zip",
+      "title": "6 questions simples avant de filmer — T5 Formule, combo ou offre",
+      "fields": [
+        {
+          "id": "q-nom",
+          "engineKey": "nom",
+          "fr": "Comment s'appelle ton restaurant ?",
+          "en": "What is your restaurant called?",
+          "pfr": "Burger Atelier Kandi",
+          "pen": "Burger Atelier Kandi",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-produit",
+          "engineKey": "offre",
+          "fr": "Comment tu appelles cette formule ?",
+          "en": "What do you call this set menu?",
+          "pfr": "Formule Double Burger",
+          "pen": "Double Burger Set Menu",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-accroche",
+          "engineKey": "contenu",
+          "fr": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+          "en": "What goes into this set menu? Tell us how many of each item.",
+          "pfr": "1 double burger\n1 portion de frites\n1 verre de cola",
+          "pen": "1 double burger, 1 portion of fries, 1 glass of cola",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-prix",
+          "engineKey": "prix",
+          "fr": "Tu vends cette formule à combien ?",
+          "en": "How much do you sell this set menu for?",
+          "pfr": "5 000 FCFA",
+          "pen": "5,000 FCFA",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-whatsapp",
+          "engineKey": "whatsapp",
+          "fr": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+          "en": "What is your WhatsApp number so customers can order?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "requiredKey": true
+        },
+        {
+          "id": "q-quartier",
+          "engineKey": "quartier",
+          "fr": "Les clients peuvent venir chercher leur commande où ?",
+          "en": "Where can customers pick up their order?",
+          "pfr": "Kandi, près du marché central",
+          "pen": "Kandi, near the central market",
+          "required": true,
+          "requiredKey": true
+        }
+      ],
+      "durations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "keptDurations": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "packSha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a"
+    }
+  }
+}

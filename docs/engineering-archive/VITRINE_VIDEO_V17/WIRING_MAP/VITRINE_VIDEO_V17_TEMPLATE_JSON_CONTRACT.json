@@ -1,6 +1,6 @@
 {
   "document_id": "VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "NORMATIVE",
   "authority": "validated V1.7 mockup + founder directive; generic engine executes JSON and does not invent creative data",
   "physical_package_count": 11,
@@ -26,21 +26,25 @@
       ],
       "form": {
         "path": "form/questions.json",
-        "sha256": "c4e0bf79b995aecba81e28412e3a631137419b13768ca901a4201ee41dedd370",
-        "question_count": 4,
+        "sha256": "477a7b1da9b59061ef17394438baceb2be33194735f58e14d3946ae2b2132ac0",
+        "question_count": 5,
         "keys": [
           "salon",
+          "prestation",
           "ville",
           "contact",
           "prix"
         ],
         "required_flags": {
           "salon": true,
+          "prestation": true,
           "ville": true,
           "contact": true,
-          "prix": false
-        }
-      }
+          "prix": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "e308fd997c70a9dbb4aa268767df11451ebba18454af2182ef3e5c4089e98e8f"
     },
     {
       "package_file": "BEAUTE-T2-3.0.0.zip",
@@ -60,7 +64,7 @@
       ],
       "form": {
         "path": "templates/beauty/beaute-t2/form/questions.json",
-        "sha256": "0d55c23b24d714c8350ade2042cf6115cadeab84413c4bbab51fcab5cc7c4a80",
+        "sha256": "698cbf20427f5c9d3c104db063bd9c566c9a2387e517b4fa24f3aeb9fead7756",
         "question_count": 4,
         "keys": [
           "salon",
@@ -72,9 +76,11 @@
           "salon": true,
           "ville": true,
           "contact": true,
-          "prix": false
-        }
-      }
+          "prix": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1"
     },
     {
       "package_file": "BEAUTE-T4-ADAPTE-1.0.0.zip",
@@ -94,7 +100,7 @@
       ],
       "form": {
         "path": "templates/beauty/beaute-t4/form/questions.json",
-        "sha256": "ff9c82a081b6903930c51df05af855da57db12f647b486aa6d8231cc733ce9b8",
+        "sha256": "00c6805f55f4dd30cc3ccfeff5b629d76858513f203cf57cae685b0a0128e121",
         "question_count": 4,
         "keys": [
           "salon",
@@ -106,9 +112,11 @@
           "salon": true,
           "ville": true,
           "contact": true,
-          "prix": false
-        }
-      }
+          "prix": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b"
     },
     {
       "package_file": "COMMERCE-T1-2.0.0.zip",
@@ -125,17 +133,34 @@
       "form": {
         "path": "templates/commerce/commerce-t1/form/questions.json",
         "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486",
-        "question_count": 0,
-        "keys": [],
-        "required_flags": {}
-      }
+        "question_count": 6,
+        "keys": [
+          "nom",
+          "produit",
+          "prix",
+          "accroche",
+          "quartier",
+          "whatsapp"
+        ],
+        "required_flags": {
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "accroche": true,
+          "quartier": true,
+          "whatsapp": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt",
+      "package_sha256": "1b603b7db7db512b663e04ca36cb829a6c4d83dbdcbe40cafbc3078c8933e3c0"
     },
     {
       "package_file": "COMMERCE-T2-1.0.0.zip",
       "package_id": "COMMERCE-T2-1.0.0.zip",
       "template_id": "COMMERCE-T2",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T2",
       "scene_ids": [
         "S1",
         "S2",
@@ -155,21 +180,24 @@
           "whatsapp"
         ],
         "required_flags": {
-          "nom": null,
-          "produit": null,
-          "prix": null,
-          "accroche": null,
-          "quartier": null,
-          "whatsapp": null
-        }
-      }
+          "nom": true,
+          "produit": true,
+          "prix": true,
+          "accroche": true,
+          "quartier": true,
+          "whatsapp": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt",
+      "package_sha256": "cf11c645345bc9343bb88df7083737fcf7a51fa664e4ee903f4789bb5e73bcf0"
     },
     {
       "package_file": "COMMERCE-T3-1.0.0.zip",
       "package_id": "COMMERCE-T3-1.0.0.zip",
       "template_id": "COMMERCE-T3",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T3",
       "scene_ids": [
         "S1",
         "S2",
@@ -178,7 +206,7 @@
       ],
       "form": {
         "path": "form/questions.json",
-        "sha256": "f83c746d55891aa94c0b15f9c064708ef2b895eebf9d9556a4ac7576b059c4fc",
+        "sha256": "edbeb45dddd2329abba3a2298a4bbbb8f4c216b629ac2f42f60285cd42f7723c",
         "question_count": 6,
         "keys": [
           "nom",
@@ -191,19 +219,22 @@
         "required_flags": {
           "nom": true,
           "produit": true,
-          "prix": false,
+          "prix": true,
           "demonstration": true,
           "quartier": true,
           "whatsapp": true
-        }
-      }
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt",
+      "package_sha256": "fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0"
     },
     {
       "package_file": "COMMERCE-T4-1.0.0.zip",
       "package_id": "COMMERCE-T4-1.0.0.zip",
       "template_id": "COMMERCE-T4",
       "compatible_template_ids": [],
-      "render_plan_id": null,
+      "render_plan_id": "COMMERCE-T4",
       "scene_ids": [
         "S1",
         "S2",
@@ -212,7 +243,7 @@
       ],
       "form": {
         "path": "form/questions.json",
-        "sha256": "d72326c3a2564c278f5651f95c6deebcd7f24c2104587c76597e60120ba7d57c",
+        "sha256": "17ab7083b7e3833aaedf13b18b78a95c3b1672bc9cc1f1308ce9d1e0ef6fed0d",
         "question_count": 7,
         "keys": [
           "commerce",
@@ -228,11 +259,14 @@
           "produit": true,
           "habituel": true,
           "promo": true,
-          "fin": false,
+          "fin": true,
           "localisation": true,
           "whatsapp": true
-        }
-      }
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "render_plan_id_source": "template_id declared by the package montage plan and by TemplateCatalogue.kt",
+      "package_sha256": "48cfc1a5e7ce9964b46331a882b03554b09e6cea9b14244d68b9d06246ea948f"
     },
     {
       "package_file": "RESTAURATION-T1-1.0.0.zip",
@@ -248,7 +282,7 @@
       ],
       "form": {
         "path": "templates/restauration/restauration-t1/form/questions.json",
-        "sha256": "ca285262d23ae995470cbaed967decba98511c4d3a4c25437f4dfe74bc529da8",
+        "sha256": "cee9987002accc99235bdab8e96dd789109cfdd3cfc55581141fa8ec8d2d5087",
         "question_count": 6,
         "keys": [
           "nom",
@@ -264,9 +298,11 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true,
-          "accroche": false
-        }
-      }
+          "accroche": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96"
     },
     {
       "package_file": "RESTAURATION-T2-1.0.0.zip",
@@ -282,7 +318,7 @@
       ],
       "form": {
         "path": "templates/restauration/restauration-t2/form/questions.json",
-        "sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5",
+        "sha256": "8cf80c6007478eaa5dbbb17ed55a83731e223aa19b749f113005deebf873b26d",
         "question_count": 6,
         "keys": [
           "nom",
@@ -298,9 +334,11 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true,
-          "accroche": false
-        }
-      }
+          "accroche": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2"
     },
     {
       "package_file": "RESTAURATION-T3-1.0.0.zip",
@@ -316,7 +354,7 @@
       ],
       "form": {
         "path": "templates/restauration/restauration-t3/form/questions.json",
-        "sha256": "8d7ba25cf3d2bef91e289fb9e77fef28ca395ab478f6e66e94ff6fb56282a1a3",
+        "sha256": "2a759f78946669f9db82f968f238bb5d69e9c65e118178f17ec986381c44cfb1",
         "question_count": 6,
         "keys": [
           "nom",
@@ -332,9 +370,11 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true,
-          "accroche": false
-        }
-      }
+          "accroche": true
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50"
     },
     {
       "package_file": "RESTAURATION-T5-1.0.0.zip",
@@ -367,8 +407,10 @@
           "prix": true,
           "whatsapp": true,
           "quartier": true
-        }
-      }
+        },
+        "package_file_flags": "ALL_REQUIRED"
+      },
+      "package_sha256": "c09efbe7bbf475342067031c64ecbddb2086196ec19ac8e4ee69250daac30e1e"
     }
   ],
   "target_to_package": {
@@ -465,27 +507,29 @@
     "required": [
       "salon",
       "ville",
-      "contact"
-    ],
-    "optional": [
+      "contact",
       "prix"
     ],
-    "specialty_rule": "specialty is target context, not a fifth question"
+    "optional": [],
+    "specialty_rule": "specialty is target context, not a fifth question",
+    "beauty_t1_fields": [
+      "salon",
+      "prestation",
+      "ville",
+      "contact",
+      "prix"
+    ],
+    "beauty_t1_required": [
+      "salon",
+      "prestation",
+      "ville",
+      "contact",
+      "prix"
+    ],
+    "fields_apply_to": "Beauté T2 and T4",
+    "prestation_rule": "typed by the merchant (#q-produit), never copied from the specialty. Collected and carried by the render job; by founder decision it is not displayed in any of the 12 montages, borrowed ones included."
   },
-  "known_optional_fields": [
-    {
-      "target_family": "Commerce T3",
-      "field": "prix"
-    },
-    {
-      "target_family": "Commerce T4",
-      "field": "fin"
-    },
-    {
-      "target_family": "Beauté",
-      "field": "prix"
-    }
-  ],
+  "known_optional_fields": [],
   "validation_order": [
     "resolve target/package",
     "load schema and resources",
@@ -500,7 +544,8 @@
   "prohibitions": [
     "Do not synthesize answers, packages, donor content, hidden values or fallback languages.",
     "Do not make a generic parent target selectable when runtime IDs expose aliases only.",
-    "Do not encode template-specific fields in a shared UI branch."
+    "Do not encode template-specific fields in a shared UI branch.",
+    "Never replace the selected template silently; a template change needs the merchant’s explicit confirmation."
   ],
   "source_evidence": [
     "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt",
@@ -511,5 +556,66 @@
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
     "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt",
     "vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js"
-  ]
+  ],
+  "required_policy": {
+    "rule": "ALL_DISPLAYED_QUESTIONS_REQUIRED",
+    "authority": "founder decision 2026-12-23",
+    "applied_in": [
+      "mockup suite/questions-v10.js",
+      "product suite/questions-v10.js",
+      "8 ZIP packages: form, schemas and manifests",
+      "AppCaptureContract.kt"
+    ],
+    "enforced_by": "tools/enforce_required_questions.py --check",
+    "package_sha256_before_after": {
+      "BEAUTE-T1-ADAPTE-1.0.0.zip": {
+        "before": "556cca863f12887d237f981dfff581b614db41ca071e0540a0c4f51d658eda1f",
+        "after": "e308fd997c70a9dbb4aa268767df11451ebba18454af2182ef3e5c4089e98e8f"
+      },
+      "BEAUTE-T2-3.0.0.zip": {
+        "before": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+        "after": "f7386298b92d69e78cafa36352d5acc2e07743e9c640e7535a529bd4311f95d1"
+      },
+      "BEAUTE-T4-ADAPTE-1.0.0.zip": {
+        "before": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+        "after": "3a54660d42d7535a230a608757fbaa9c31152c40b73979c35da5450b8a3bf14b"
+      },
+      "COMMERCE-T3-1.0.0.zip": {
+        "before": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+        "after": "fd4a50b91ca460478b5b9b49004ef3ea5a1b2cd203fd28342f7e9884254729c0"
+      },
+      "COMMERCE-T4-1.0.0.zip": {
+        "before": "1ed1f049a6f3a3f21f5c56194199ee0109d736d2ef05d012b707c6be90e27e30",
+        "after": "48cfc1a5e7ce9964b46331a882b03554b09e6cea9b14244d68b9d06246ea948f"
+      },
+      "RESTAURATION-T1-1.0.0.zip": {
+        "before": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+        "after": "7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96"
+      },
+      "RESTAURATION-T2-1.0.0.zip": {
+        "before": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+        "after": "76c34880e3e180f5d025ac663cbf60ae829abcd1b10c74309b5eba8bd68c08b2"
+      },
+      "RESTAURATION-T3-1.0.0.zip": {
+        "before": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+        "after": "ed2b4ba379deb192b4bfa723d845048e40f574cf3bc4c1e4522fb5f7876e9c50"
+      }
+    }
+  },
+  "montage_loop": {
+    "scope": "one independent loop per target template and per montage JSON; never a shared loop",
+    "positions": 12,
+    "first_position": "package native plan (original version)",
+    "order": "1, 2, 3 … 12, then 1",
+    "counter": "persisted per targetId; advances only after a verified MP4",
+    "retry": "keeps the same position"
+  },
+  "sector_scope": {
+    "beauty_models": [
+      "Ton travail",
+      "Présente ton salon",
+      "Visite guidée du salon"
+    ],
+    "physical_products": "A beauty merchant who sells physical products (creams, wigs, extensions) uses the sector Commerce général. No fourth beauty model is created."
+  }
 }

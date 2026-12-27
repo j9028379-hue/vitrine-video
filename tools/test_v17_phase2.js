@@ -42,8 +42,8 @@ assert.match(main, /private lateinit var revTextureView: TextureView/,
   'the review overlay retains its native TextureView');
 assert.doesNotMatch(main, /finTextureView|private lateinit var finalOverlay/,
   'the final overlay has no native TextureView');
-assert.match(main, /private fun showFinalResult[\s\S]{0,1500}privateContentUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
-  'verified render hands its private URI to the WebView result callback');
+assert.match(main, /private fun showFinalResult[\s\S]{0,1500}webVideoUri\(mp4File\)[\s\S]{0,1500}showFinalResult/,
+  'verified render hands its local HTTPS preview URL to the WebView result callback');
 assert.match(main, /UUID\.nameUUIDFromBytes\("\$\{outputCreationId\(source\)\}:final/,
   'the final video identity is stable but distinct from the creation identity');
 assert.match(main, /creationId[\s\S]{0,300}videoId[\s\S]{0,300}operationId/,
@@ -57,10 +57,8 @@ assert.match(main, /put\("operationId", hostPaymentOperationId/,
 assert.match(player, /official WebView result page/,
   'native Media3 player is documented as review-only');
 
-assert.match(suiteJs, /input\.required=item\.required!==false/,
-  'form requiredness comes from the package-facing question metadata');
-assert.match(suiteJs, /input\.required&&\!input\.value\.trim\(\)/,
-  'optional package fields remain submit-able when blank');
+assert.match(suiteJs, /input\.required=true/,
+  'every displayed question is required (founder rule)');
 assert.doesNotMatch(contract, /out\["fin"\] = ""/,
   'Commerce T4 fin is never synthesized when the package schema requires it');
 
@@ -68,32 +66,60 @@ const errors = [];
 const virtualConsole = new VirtualConsole();
 virtualConsole.on('jsdomError', error => errors.push(error.message));
 const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></body></html>', {
-  url: 'https://appassets.vitrinevideo.local/mockup/v17/avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr',
+  url: 'https://appassets.vitrinevideo.local/mockup/v17/resultat/index.html?lang=fr',
   runScripts: 'outside-only',
   pretendToBeVisual: true,
   virtualConsole,
 });
 try {
   const requests = [];
+  const acceptedScenes = new Map();
+  const pendingScenes = new Map();
+  dom.window.VitrineAndroid = {
+    hasValidatedScene: sceneIndex => acceptedScenes.has(sceneIndex),
+    getValidatedSceneVideoId: sceneIndex => acceptedScenes.get(sceneIndex) || null,
+    hasPendingScene: sceneIndex => pendingScenes.has(sceneIndex),
+    getReviewableSceneVideoId: sceneIndex => pendingScenes.get(sceneIndex) || acceptedScenes.get(sceneIndex) || null,
+    isAllScenesValidated: () => acceptedScenes.size === 4,
+  };
   dom.window.addEventListener('vitrine:host-request', event => requests.push(event.detail));
   dom.window.eval(bridge);
-  const requestId = dom.window.vitrineParcours.requestCapture(1);
+  const creationId = '11111111-1111-4111-8111-111111111111';
+  const capture = scene => {
+    const requestId = dom.window.vitrineParcours.requestCapture(scene);
+    assert.ok(requestId);
+    const videoId = `capture-${scene}`;
+    pendingScenes.set(scene - 1, videoId);
+    assert.equal(dom.window.vitrineParcours.receiveCapture({
+      requestId, creationId, scene, status: 'success', videoId,
+      videoUri: `content://com.vitrinevideo.app/captures/${scene}.mp4`,
+    }), true);
+    assert.equal(dom.window.vitrineParcours.getState().validatedScenes.includes(scene), false);
+    pendingScenes.delete(scene - 1);
+    acceptedScenes.set(scene - 1, videoId);
+    return requestId;
+  };
+  const requestId = capture(1);
   assert.equal(requests.at(-1).action, 'camera.open');
   assert.equal(requests.at(-1).payload.requestId, requestId);
-  const creationId = '11111111-1111-4111-8111-111111111111';
-  assert.equal(dom.window.vitrineParcours.receiveCapture({
-    requestId,
-    creationId,
-    scene: 1,
-    status: 'success',
-    videoId: 'capture-1',
-    videoUri: 'content://com.vitrinevideo.app/captures/1.mp4',
-  }), true);
   assert.equal(dom.window.vitrineParcours.getState().creationId, creationId);
   assert.equal(dom.window.vitrineParcours.receiveCapture({
     requestId: 'wrong-creation', creationId: '22222222-2222-4222-8222-222222222222', scene: 1,
     status: 'success', videoId: 'capture-x', videoUri: 'content://x/capture-x.mp4',
   }), false, 'a response from another creation is rejected');
+  for (let scene = 2; scene <= 4; scene += 1) capture(scene);
+  const renderRequestId = dom.window.vitrineParcours.requestRender(true);
+  assert.ok(renderRequestId);
+  assert.equal(requests.at(-1).action, 'render.prepare');
+  assert.deepEqual(Array.from(requests.at(-1).payload.scenes, item => item.videoId),
+    ['capture-1', 'capture-2', 'capture-3', 'capture-4']);
+  assert.equal(dom.window.vitrineParcours.receiveRender({
+    requestId: renderRequestId, creationId, renderStatus: 'rendering', progress: 50,
+  }), true);
+  assert.equal(dom.window.vitrineParcours.receiveRender({
+    requestId: renderRequestId, creationId, renderStatus: 'ready',
+    videoId: 'final-video-1', videoUri: 'content://com.vitrinevideo.app/exports/result.mp4',
+  }), true);
 
   dom.window.document.dispatchEvent(new dom.window.CustomEvent('vitrine:result-action', {
     detail: { action: 'save', videoId: 'final-video-1' },

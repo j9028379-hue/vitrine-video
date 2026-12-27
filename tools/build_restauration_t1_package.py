@@ -143,10 +143,10 @@ def make_runtime(source: Path):
     fields=[{"cle":f["id"],"question":{"nom":"Nom de ton restaurant ou maquis","produit":"Nom du plat du jour","prix":"Prix du plat","whatsapp":"Numéro WhatsApp","quartier":"Quartier ou adresse","accroche":"Accroche facultative"}[f["id"]],"obligatoire":f["required"],"type":"texte"} for f in canon_fields]
     form={"schema_version":"1.0.0","template_id":TEMPLATE_ID,"version":VERSION,"titre":"Plat du jour — informations commerçant","champs":fields}
     required_fields=[f["cle"] for f in fields if f["obligatoire"]]
-    form_schema={"type":"object","additionalProperties":True,"required":required_fields,"properties":{f["cle"]:{"type":"string"} for f in fields}}
+    form_schema={"type":"object","additionalProperties":False,"required":required_fields,"properties":{f["cle"]:{"type":"string"} for f in fields}}
     job_schema={"type":"object","required":["template_id","template_version","merchant_payload","captures","ecrans"],"properties":{
       "template_id":{"const":TEMPLATE_ID},"template_version":{"const":VERSION},"merchant_payload":{"type":"object","required":required_fields,
-       "additionalProperties":True,"properties":{f["cle"]:{"type":"string"} for f in fields}},
+       "additionalProperties":False,"properties":{f["cle"]:{"type":"string"} for f in fields}},
       "captures":{"type":"object","required":["S1","S2","S3","S4"],"properties":{f"S{i}":{"type":"object","required":["uri","sha256"],"properties":{"uri":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}} for i in range(1,5)}},
       "ecrans":{"type":"array","minItems":12,"maxItems":12}}}
 
@@ -256,6 +256,8 @@ def make_runtime(source: Path):
     print(f"built {ZIP_PATH} ({ZIP_PATH.stat().st_size} bytes), tracks={len(tracks)}")
 
 if __name__ == "__main__":
+    from approved_packages import refuse_overwrite
+    refuse_overwrite(ZIP_PATH)
     ap=argparse.ArgumentParser(); ap.add_argument("--source",default="/tmp/vitrine-video-t1-pilot",help="read-only checkout pinned to the T1 source commit")
     args=ap.parse_args(); source=Path(args.source)
     got=subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()

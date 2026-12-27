@@ -1,0 +1,1111 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "VITRINE_VIDEO_V17_HISTORICAL_ENGINE_INVENTORY",
+  "language": "fr",
+  "status": "SOURCE_INVENTORY_COMPLETE_NO_ADAPTATION_NO_BUILD",
+  "date_utc": "2026-12-23",
+  "archive": {
+    "original_path": "/tmp/VITRINE_VIDEO_V17_COMPILATION_ENGINEERING_2026-12-14.zip",
+    "delivered_path": "docs/engineering-archive/VITRINE_VIDEO_V17/COMPILATION_RECOVERY/VITRINE_VIDEO_V17_COMPILATION_ENGINEERING_2026-12-14.zip",
+    "bytes": 83211432,
+    "sha256": "0c81892fcd5f4247e1d8844651722999caf1497a9403235358642e5fbf751b0e",
+    "zip_entries": 645,
+    "source_snapshot_commit": "223e5e4f54634de645cae9828e5ab7c4498be0be",
+    "source_snapshot_parent": "4eb0f7bc59d8def57b3764ca8eb4944a7ca33484",
+    "archive_publication_commit_claimed_by_founder": "8e0ed3cd3f2f07ccb8019224f7c593acaecbc33f",
+    "archive_publication_commit_locally_verified": false,
+    "extraction_root": "/tmp/vitrine-historical-223e5e4",
+    "extracted_files": 507,
+    "path_traversal_entries": 0
+  },
+  "scope": {
+    "included": "Exact Gradle/Android source, both modules, 11 historical template ZIPs, music vaults/catalogues, tools, CI recipes, fixtures and provenance.",
+    "excluded_by_archive": "Generated APK/AAR and render-evidence outputs; raw test-only video/audio/font fixtures; server module (not included by historical settings.gradle.kts).",
+    "current_validated_engine_modified": false,
+    "validated_mockup_modified": false,
+    "build_or_device_test_executed": false
+  },
+  "toolchain": {
+    "gradle_wrapper": "8.10.2",
+    "android_gradle_plugin": "8.7.3",
+    "kotlin": "2.0.21",
+    "java_bytecode": "17",
+    "compile_sdk": 35,
+    "target_sdk": 35,
+    "min_sdk": 23,
+    "media3": "1.5.1",
+    "camerax": "1.4.0",
+    "gradle_workers": 1,
+    "modules": [
+      ":vitrine-render-engine",
+      ":vitrine-video-app"
+    ]
+  },
+  "compilation_recipe": [
+    {
+      "phase": "prepare_catalog",
+      "commands": [
+        "python3 tools/build_global_music_catalog.py",
+        "python3 tools/test_global_music_catalog.py",
+        "python3 tools/verify_global_music_catalog.py"
+      ],
+      "purpose": "Build and verify the global 30-track/31-version catalog."
+    },
+    {
+      "phase": "verify_packages",
+      "commands": [
+        "python3 tools/verify_protected_package_hashes.py"
+      ],
+      "purpose": "Ensure protected template archives remain byte-for-byte unchanged."
+    },
+    {
+      "phase": "toolchain",
+      "commands": [
+        "chmod +x gradlew",
+        "./gradlew --version"
+      ],
+      "purpose": "Confirm the pinned Gradle wrapper/toolchain."
+    },
+    {
+      "phase": "engine_jvm",
+      "commands": [
+        "./gradlew :vitrine-render-engine:testDebugUnitTest --stacktrace"
+      ],
+      "purpose": "Run renderer and audio/rotation JVM tests."
+    },
+    {
+      "phase": "engine_android_test_compile",
+      "commands": [
+        "./gradlew :vitrine-render-engine:assembleDebugAndroidTest --stacktrace"
+      ],
+      "purpose": "Compile the engine instrumentation APK."
+    },
+    {
+      "phase": "app_jvm",
+      "commands": [
+        "./gradlew :vitrine-video-app:testDebugUnitTest --stacktrace"
+      ],
+      "purpose": "Run application contract tests."
+    },
+    {
+      "phase": "app_android_test_compile",
+      "commands": [
+        "./gradlew :vitrine-video-app:assembleDebug :vitrine-video-app:assembleDebugAndroidTest --stacktrace"
+      ],
+      "purpose": "Compile the app debug APK and instrumentation APK."
+    },
+    {
+      "phase": "release_build",
+      "commands": [
+        "./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace"
+      ],
+      "purpose": "Historical CI release assembly and test payload."
+    }
+  ],
+  "historical_engine": {
+    "path": "vitrine-render-engine",
+    "file_count": 116,
+    "byte_count": 993208,
+    "main_kotlin_file_count": 61,
+    "package_file_counts": {
+      "api": 4,
+      "assets_and_build": 5,
+      "audio": 11,
+      "capabilities": 1,
+      "capture": 2,
+      "export": 3,
+      "form": 2,
+      "graphics": 10,
+      "interpreter": 11,
+      "pkg": 3,
+      "preview": 1,
+      "root": 50,
+      "security": 2,
+      "server": 1,
+      "timeline": 4,
+      "video": 6
+    },
+    "files": [
+      {
+        "path": "build.gradle.kts",
+        "category": "build_or_resource",
+        "bytes": 1424,
+        "sha256": "e7df3c1dfe484ed0a01cdc5299a4411b322ae976bf410526d97215d0d0502f5e"
+      },
+      {
+        "path": "consumer-rules.pro",
+        "category": "build_or_resource",
+        "bytes": 167,
+        "sha256": "120d4e5f6f3aeba5bf28122aff90dea91fac1a0b07a00cbee0be753942c99c6c"
+      },
+      {
+        "path": "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+        "category": "android_test_kotlin",
+        "bytes": 2682,
+        "sha256": "8c4f529032873fc10f6082b5a1a4f53d1d5ebd811e982a4f08243ffbd3ad449e"
+      },
+      {
+        "path": "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineRestaurationT3InstrumentedTest.kt",
+        "category": "android_test_kotlin",
+        "bytes": 15883,
+        "sha256": "005f605ae13b1774db462dbdba45c081fa898d719666c508098e4fc360366c29"
+      },
+      {
+        "path": "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+        "category": "android_test_kotlin",
+        "bytes": 36276,
+        "sha256": "a276be5c1d0dfed034690115fd70e29d7ed8050147e84eb75f93e0150b18b5be"
+      },
+      {
+        "path": "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt",
+        "category": "android_test_kotlin",
+        "bytes": 3218,
+        "sha256": "ef3f38889ae1d8a5191e9ffd6241a108c56f4e73ca862ee94989e126660f3546"
+      },
+      {
+        "path": "src/main/AndroidManifest.xml",
+        "category": "build_or_resource",
+        "bytes": 72,
+        "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066"
+      },
+      {
+        "path": "src/main/assets/config/founder-audio-approvals.json",
+        "category": "main_asset",
+        "bytes": 1105,
+        "sha256": "9848ea9ac492f7566e3c264db0ceea69ceb93a357ee3a848136ecb3e1c893798"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/api/EngineConfig.kt",
+        "category": "main_kotlin",
+        "bytes": 589,
+        "sha256": "ffe2fb0cda77bff1a5afa46fcd0e216dba535fea79f7fbddab0228a0aa78fe66"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/api/RenderContracts.kt",
+        "category": "main_kotlin",
+        "bytes": 4899,
+        "sha256": "3c7812078fcfc66848ae0ca0499424b7cd9062655e2c878823bc07955cd180b3"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/api/RenderRequest.kt",
+        "category": "main_kotlin",
+        "bytes": 1391,
+        "sha256": "9ee395a00ec0db37e2950449f3252647561f596d7652e81d4a2ee118701bff56"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+        "category": "main_kotlin",
+        "bytes": 21232,
+        "sha256": "3a4c93332d14f40eddc6bd47602c25c1c78b769611a8f7e41a1405465fe07b9b"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+        "category": "main_kotlin",
+        "bytes": 9511,
+        "sha256": "de9489ac542b344ecee8aa09c0ee6336a9674182ff199ba5fd3118acb84aac77"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/BeautyT1CaptureAudioComposer.kt",
+        "category": "main_kotlin",
+        "bytes": 10080,
+        "sha256": "df9cd576c348d35048c8547dc514ce53428adaf216e7bdc001b1eba47531307d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalog.kt",
+        "category": "main_kotlin",
+        "bytes": 10297,
+        "sha256": "112801d0e405a7e41e9694cb8a3465db5bdbe453058d489a949f634faa2e6c52"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/LayeredCaptureAudioComposer.kt",
+        "category": "main_kotlin",
+        "bytes": 6892,
+        "sha256": "55a093d5f673248d2cfec2c9f9a93e7b4e0c908b8c506f6f0490ad7d0dcd03a0"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+        "category": "main_kotlin",
+        "bytes": 7558,
+        "sha256": "10ede934330d1d2bd4c3e4d1afc97054b87b5a9921f57e402667e70131f3c4fd"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/SharedMusicCycle.kt",
+        "category": "main_kotlin",
+        "bytes": 8289,
+        "sha256": "4d31257d4c2221324de093851d78f09f9924659aa58c9b08bce4b81baa98ffe0"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/SilentPcmWav.kt",
+        "category": "main_kotlin",
+        "bytes": 2338,
+        "sha256": "5b177ef0059a4260ae21feec051f642202a856949215f991c84648745bdfca6b"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/StreamingStereoResampler.kt",
+        "category": "main_kotlin",
+        "bytes": 3672,
+        "sha256": "1b25d7ebd11b38053d43fe90707bac20635dd15a45202fac9abe8a27ff80edde"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/TrackRotationStore.kt",
+        "category": "main_kotlin",
+        "bytes": 8266,
+        "sha256": "a089f70e424c0cddb340af816d0e44be3daef507705e4b007361950cf25ff8f0"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/UniversalCaptureAudioComposer.kt",
+        "category": "main_kotlin",
+        "bytes": 7909,
+        "sha256": "f801d4214f859ec5bd5f69dde254dcfc20665049e4c63677e8329a5c382e205d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/audio/VitrineAudioProcessor.kt",
+        "category": "main_kotlin",
+        "bytes": 11137,
+        "sha256": "b4f6c5c0a918a19b0b6e9a3582bc198108ef1f1f0ef1c0b620b6e0397201dc40"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/capabilities/CapabilityId.kt",
+        "category": "main_kotlin",
+        "bytes": 6355,
+        "sha256": "b0511d55407b2130c5cf45aee80d090a2904fd82813f384b4f537a339b46d9e0"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/capture/GuidedCaptureContract.kt",
+        "category": "main_kotlin",
+        "bytes": 24614,
+        "sha256": "14c8e2e56d39bbc4b0fa82e0c1a3cffbebb29474c1b7614d4208fb5a361f66c9"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt",
+        "category": "main_kotlin",
+        "bytes": 5751,
+        "sha256": "1523e372690ad596c79cbaa9139acd7d4a79dbe1bfd9978b66199eb260853932"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/export/GoldenParityVerifier.kt",
+        "category": "main_kotlin",
+        "bytes": 8220,
+        "sha256": "6510924e0b69604673b604a287281367dbc24e65b3161ac24e9357b49869803f"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+        "category": "main_kotlin",
+        "bytes": 24021,
+        "sha256": "85d6bea8ff5d46c0aa66b5be71b7f4f56cf3efaea7e605ae6c5b06d796841a42"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+        "category": "main_kotlin",
+        "bytes": 5434,
+        "sha256": "ad2da42ec70b53836336fd6a17242552c180b568e8378c5b292ecc0cdd5ab33f"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+        "category": "main_kotlin",
+        "bytes": 11182,
+        "sha256": "96c4d7301c30e6bce0b35fa1717bcaf4e3ef78db64bb7aa5b05f660151340335"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+        "category": "main_kotlin",
+        "bytes": 13519,
+        "sha256": "f86880abf9b2b340e2f60b0b79fa86c8b6d50ca94f5b1b2d9b4256a31eeef926"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/EngineTypefaceFactory.kt",
+        "category": "main_kotlin",
+        "bytes": 1427,
+        "sha256": "2770eff882e0d5abc7d0ace1ed78e4dfe284d2ed60add15f5cc83f584fb8b9ab"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/TextDecorationGeometry.kt",
+        "category": "main_kotlin",
+        "bytes": 578,
+        "sha256": "7d232a1ce845ad29ff9a72c77ead24ff21468b59a9c7184053385b037785798a"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt",
+        "category": "main_kotlin",
+        "bytes": 9107,
+        "sha256": "e06ce2e57e4842cd8a1b37924d1a2fee58d19f124937b0fed2fdc2013ae606f2"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/TextMotionEvaluator.kt",
+        "category": "main_kotlin",
+        "bytes": 2756,
+        "sha256": "19d3a443201f6e74110798de689c18cc4072b49772c4a08479a953e33134c157"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/TextTypefaceRequest.kt",
+        "category": "main_kotlin",
+        "bytes": 1572,
+        "sha256": "1a570e3c08eeba44f839cae6200aa5a33942ca79402e69763538c8c9ff9bea3d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/TrueTypeFontInspector.kt",
+        "category": "main_kotlin",
+        "bytes": 4860,
+        "sha256": "b01b8895651ffa32f0e37f08eb53e50f4f6f4ce271d512e6f0bed1cece7d62e6"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineDeclarativeFinalOverlay.kt",
+        "category": "main_kotlin",
+        "bytes": 2776,
+        "sha256": "ec09e763e229d324b694b3d8cb153adee5ba438cd5770f22bb2b77fdbf535f63"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineOverlayEffect.kt",
+        "category": "main_kotlin",
+        "bytes": 32558,
+        "sha256": "12b900c80e3ef092040b0cdd6e5db04630bc9a6cd025993865325e2b19783664"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineTemporalFrameOverlay.kt",
+        "category": "main_kotlin",
+        "bytes": 20379,
+        "sha256": "0289902df127b110b2e357a1e04eddb741ee542e321d197eb31763311867bb8d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/graphics/WaveCurveEvaluator.kt",
+        "category": "main_kotlin",
+        "bytes": 4238,
+        "sha256": "f5eccc31356eb12d773bd0696ce553fbcfc913860821111ebadfb4d899680c3b"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/ContratCandidatParser.kt",
+        "category": "main_kotlin",
+        "bytes": 29274,
+        "sha256": "16484c10452dbf92dcfa30621e297e834ad7dc81062562483e56632ad0b5963e"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/EffectCurveEvaluator.kt",
+        "category": "main_kotlin",
+        "bytes": 2706,
+        "sha256": "28c6ba005357daf1a6e53065b39869dfa5afec9b85734c4c056dfb8f60091672"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/EngineeringSpecParser.kt",
+        "category": "main_kotlin",
+        "bytes": 11019,
+        "sha256": "5d07f8791ba14c460c29201c398f58b334aa3b545ffaa1878c6fe4e24b52ef6c"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/EvidenceMontageContractParser.kt",
+        "category": "main_kotlin",
+        "bytes": 8554,
+        "sha256": "e42b1d65c2e9f020aab83ec80f2c8317c3f0d1d438e54845d0035d410a61d12a"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/FounderAudioApprovalParser.kt",
+        "category": "main_kotlin",
+        "bytes": 2381,
+        "sha256": "f565f46883028a9efd77dfb845149e037a3ecc5e7c9d7561e198eb56cfac35eb"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/LayeredMontageSpec.kt",
+        "category": "main_kotlin",
+        "bytes": 14554,
+        "sha256": "b21c2e51637d37f23651e223c2d3753fb0fe7fe4a2300c84787e2621b89dded5"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/MusicCatalogueParser.kt",
+        "category": "main_kotlin",
+        "bytes": 7778,
+        "sha256": "5547801a1c58cefceb68afefd94784e0bded5642874480c132d210663d867181"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/PartitionV1Parser.kt",
+        "category": "main_kotlin",
+        "bytes": 23930,
+        "sha256": "baf55369f2bdb6f6fb6532d5fd996de1e12d17012499bd82c3ae6a41261c364d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt",
+        "category": "main_kotlin",
+        "bytes": 20227,
+        "sha256": "53674ab8f983ecea58fe4d6a070a8d2414870257f86df454ea6beaf657b1a311"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderScriptTextLayoutParser.kt",
+        "category": "main_kotlin",
+        "bytes": 8380,
+        "sha256": "4609454fc426771ea0d32714b80f1c296b14996e56f61fc2b8779e529c492770"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt",
+        "category": "main_kotlin",
+        "bytes": 8379,
+        "sha256": "a3d46b7df9345a681d887baabcb7cc00685a26bfc936d914392e264dee08758d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+        "category": "main_kotlin",
+        "bytes": 31700,
+        "sha256": "734b5b7255ff809aca33dc5c15e71b6ffc9ee3e5391d6e74f72a64125e3b0c3c"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageModels.kt",
+        "category": "main_kotlin",
+        "bytes": 3942,
+        "sha256": "f6d9353480a5e75b595dec6ddb3b6290b29efaeb237c5a2e14be59fab6b6aa9c"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt",
+        "category": "main_kotlin",
+        "bytes": 1836,
+        "sha256": "dd01fe4f07210a8ff972f35a77b65c89a723a95edc06371430f11aab6d485076"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/preview/VitrinePreviewController.kt",
+        "category": "main_kotlin",
+        "bytes": 9377,
+        "sha256": "d2f20eeef7204eb75c485dee5709fbff80ff7dcb62552a43bf77dd53ab919514"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/security/InternalMusicLibrary.kt",
+        "category": "main_kotlin",
+        "bytes": 9387,
+        "sha256": "3ace3e5077986baa52dee56c88e03c58521172a93738c647d6da4678a7542b4d"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/security/ProtectedResourceVault.kt",
+        "category": "main_kotlin",
+        "bytes": 5733,
+        "sha256": "0cd20368be7f5d6fe5f20e4f5d13443deee1cd1728fe990097d32d77c87951db"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/server/ServerSyncContract.kt",
+        "category": "main_kotlin",
+        "bytes": 12295,
+        "sha256": "fdc3c3cca1b7ceaeca55e778ffb737b07c0232faa8ec77d84d8f95b3c237a6ce"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/timeline/LayeredTimelineScheduler.kt",
+        "category": "main_kotlin",
+        "bytes": 6320,
+        "sha256": "cbe27dffb875264fae441799d5a7942edec94c5b92652dbdc3b8f1affb858fad"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/timeline/Media3SourceClipWindow.kt",
+        "category": "main_kotlin",
+        "bytes": 2962,
+        "sha256": "7d79fa99f11a98f7d371dcca81642242ac86663c6fb6d191add7613f145ab6e6"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+        "category": "main_kotlin",
+        "bytes": 16146,
+        "sha256": "7ecfa1743bb105ade9e764512f22305ed6387908e1cfdfa486dbe3bb6b1e1568"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/timeline/TimelineEngine.kt",
+        "category": "main_kotlin",
+        "bytes": 2914,
+        "sha256": "7f692c32288f953f31f2a1260e2e4e8323f4475a08f519280aea94fbad8b04a9"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/GridCellGeometry.kt",
+        "category": "main_kotlin",
+        "bytes": 1127,
+        "sha256": "b5bf0125d75f819300f2f7bbd996231d294e6af8fb06b7398aae5131c927d228"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/LayeredClipGlEffect.kt",
+        "category": "main_kotlin",
+        "bytes": 10760,
+        "sha256": "749cea46f66c01c7b8c7a44820a8f95e522963257a7e4d2c7d0f2f5fb90ec557"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/LayeredVideoCompositorSettings.kt",
+        "category": "main_kotlin",
+        "bytes": 1491,
+        "sha256": "edb732d744c37615283062435cdf6b5c4b7d23652d5ac1cc164b9a31de9943ce"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/LowRamEncoderFactory.kt",
+        "category": "main_kotlin",
+        "bytes": 2962,
+        "sha256": "217f375df76b8398acb471d4e628ec1f00ddbe0076a91a4897ad62f91440f96b"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt",
+        "category": "main_kotlin",
+        "bytes": 6108,
+        "sha256": "b031e31675f7620e556e866295bb0a2f89140564dbc9127ae91ae78f466f2402"
+      },
+      {
+        "path": "src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt",
+        "category": "main_kotlin",
+        "bytes": 97958,
+        "sha256": "e5cb059d43451385f67cbfc627fa21d8d75cc1e6f3c8bc472c78df42dab3e4fa"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 11575,
+        "sha256": "3e14473c213c644924d40159ca15ba756fb7d80888a31eb382bb1eb79fa77679"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 5739,
+        "sha256": "cfa312a2eb3170464feabef5614135bcdfdad0a8525064b68ba81a20f03987d8"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8477,
+        "sha256": "95f35ab2023b7b25a740dc68f95e382a4131a2012a7396d336673c7fdbb9ff0f"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4311,
+        "sha256": "8a98d53b66669dda1cf91ae29b13b80f24d72d462887ba963595ca897f38a9ad"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4206,
+        "sha256": "3fd6a58521313f4a832fc4269c1b5dd9bb3920588f5ea733860cf296c5eebfa9"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 2578,
+        "sha256": "9b0620eed1a53c99a3182cda8f31fcacce887b5431abb90d9851a79487f1830b"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8923,
+        "sha256": "d41d181ab88d30d4f2d7efb4ce5964aec6a725078c8a182081c6b0b7e4c4134b"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 1265,
+        "sha256": "d155c63c2f8e9495d144c8aa88e80a9d69b05a00a7ac72be82c99f213230024e"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 2626,
+        "sha256": "cd75bdb8a6f755d01844c180df56d42ee0346fdf2bdad70fb0a21db7e4379a81"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3569,
+        "sha256": "c44c5b18d3291c1380ca0c04baa9b59ac987708bdba4deb059eb971e3b49703f"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8646,
+        "sha256": "b446bdb4e107cd082ab53a088cc7c559867ac4233232773558e645c0342e0df4"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8016,
+        "sha256": "287e1577da1f8713ff32b2787fa874a2fc2544d257701cb3e1f96b505ac42aa1"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 6653,
+        "sha256": "7f88546aeaffd6ca8fb831562065bd63d6088a945124cae9a359ff25c0773255"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8938,
+        "sha256": "13988c144a430c086b115cf3446f6c9e05e195f5667838e5e1bb3ff0482e7589"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 1727,
+        "sha256": "b786dde5130ae41097c99c0dfc2f951b8349a9b07629d554e96f0fb875df5502"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4975,
+        "sha256": "3d2907048f24db2485a92f6e9982c5745c15bc5e5c76259ec896a6b9c6355e6b"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3576,
+        "sha256": "359304f93b3de89450f7c0b745ca57244ee68dda981b22dd2a137adea44827f7"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4379,
+        "sha256": "67ef31eeaffcf17125f9e95add3efbda6d8213b600825107ec47c50db7ffcd7b"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4105,
+        "sha256": "8fee413ab6ccdbe1ddfe1b20b435378b31e28e90af3a2440e60028fc5912c320"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3777,
+        "sha256": "be9402a7a478d3dfcf30216e009fe1043ac48cc49849268fc1f35c37994a1413"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4221,
+        "sha256": "4a27f3c98acd8993fce4539c470c6c85cc5c8ef9d3d8077a815f6142fe2c3027"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 5536,
+        "sha256": "45f5d9dab9ab1b9e65eefc0a8d7eea159b4ed50ab172271530a9fd00b65c3735"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 11765,
+        "sha256": "929368ef211d1b8b6956c8d16752e246a7e4cd137c492487887ee7db04384740"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 7737,
+        "sha256": "b129c012eba0b6444b99b8067962715532f64bd498777332c3342e9ef7ee4d57"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 18333,
+        "sha256": "9ba94298cddc013c2713f230c20b103c773fd7ccc10a86168a62963509299363"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4407,
+        "sha256": "8288c3130b2b0418a299ff875ca158f7cbccd5616dcbd2bd209624a84d903c46"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 4785,
+        "sha256": "d5d2ccf087697f929c6dbe1ee03f9943e64c155ea747895f959f28fe2a42511c"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 1659,
+        "sha256": "f6b6cdffe0f60fa090f00fa6f3e51a8e539b69bb0cb223cb1960b9ae690ca4ee"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 1561,
+        "sha256": "46984c33510102bf48741f3debee21d4909f218430db734773e8cc8a824006b2"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3475,
+        "sha256": "c36eac1a97e1d6d995507a46bf6a1824da3740a231f5f1924b0cef44cd25d38a"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8910,
+        "sha256": "36e69dbac83f8ef858b5e8246eecce9c72120b683cc08c6dc8d5a69c14f74a11"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 5875,
+        "sha256": "1a74a6a7e03cc7d741eb6724f8f2c60be741a0928ebe404228de0ca4d6a52454"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 6859,
+        "sha256": "df87d0af47b7557e7891f69922e044e6e2de678c267492cebd5cdb7ab3226cad"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8652,
+        "sha256": "9b44267cfa5e6ff1301179dc73a1c0f06577e94feec38895966e7ea9dfde55e9"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 10874,
+        "sha256": "30622b7b64fd8d578b025256e501e9a8254d6a25d83130c5fc324c7be40cced4"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 9409,
+        "sha256": "14690538786fbc2de3a6cc07167ebec3d8ea008e3fc23e64b9b293d00b0873ab"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 5002,
+        "sha256": "ee25836ef6f001dc58cc384208c6a2a6c45012e373fb8b83333167e4bcb913e3"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8410,
+        "sha256": "29de4624f1094242b07e48caf881dd85558fb0d38001c1dd3a56d2e5868f0232"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 5648,
+        "sha256": "05d91ec842c8d830f95d624bcf3be08911415602af13a424f9cf08f9d2030ecf"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 7275,
+        "sha256": "e1e7129a4a5178f74c025efa1be18f5258bae4f7a432d9054ae7b65b485ebb13"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 7324,
+        "sha256": "ec55c7eb1211cb1d250f39c0dcd5344c51b2ae0442fe36c0e0db8ed5f861d147"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 1086,
+        "sha256": "abbdd2783c947fcf951159ac6e8c7fae1fa4e7a1d87fd00d29b946c5d5c4bf67"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3203,
+        "sha256": "bb367cbfdc8005e0b4bec893643799bde7540e38a36821a096d1b6d5c6023f0f"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 2381,
+        "sha256": "cf4845da423c3222870bece3f1ec1d1716aea0190761ce405fb3770e7dd509ae"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 8207,
+        "sha256": "0a5cd096afe453317dcee96559ebc05f23b0e6e11466b38124d8d14a4f2edde8"
+      },
+      {
+        "path": "src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+        "category": "jvm_test_kotlin",
+        "bytes": 3228,
+        "sha256": "dbbbaa556ba1b3f50643e61522883518eb87b1799ae605c8c762511dc05263ac"
+      },
+      {
+        "path": "src/test/resources/beauty-t2/official-plan.json",
+        "category": "other",
+        "bytes": 4891,
+        "sha256": "a4bcb1974da1bebb095a4e4b8b9edbbb7f3a889bf2adc7ad75a51afbe212054d"
+      }
+    ]
+  },
+  "current_engine_comparison": {
+    "path": "vitrine-render-engine",
+    "file_count": 156,
+    "common_file_count": 116,
+    "identical_file_count": 77,
+    "different_file_count": 39,
+    "historical_only_count": 0,
+    "current_only_count": 40,
+    "historical_only": [],
+    "current_only": [
+      "src/main/assets/fonts/DEJAVU-LICENSE.txt",
+      "src/main/assets/fonts/DejaVuSans.ttf",
+      "src/main/assets/fonts/DejaVuSerif.ttf",
+      "src/main/assets/rotation/answer-slot-maps-1.0.0.json",
+      "src/main/assets/rotation/internal-v17-creative-1.0.0.json",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/MusicAlternativeSelector.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/VoiceCleaner.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/export/MontageVideoEffects.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/CaptureFrameReader.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/PriceCurrency.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/MontageLook.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/NamedTransitionShape.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderRotationMetadata.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/SourceCurve.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/AnswerSlotMaps.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/MontageProfiles.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/MusicCatalogueRegistry.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/MusicSongFallback.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/RenderRotationCoordinator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/RotationCycle.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/RotationStateStore.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/rotation/SemanticAnswerMapper.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/MontageFrames.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/MontageLookShaders.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/RenderProfile.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/VitrineMontageLookGlEffect.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/AnswerSlotMapGenerator.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BorrowedMontageCarriesNoTextTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/EndingSequenceTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MontageEffectsFidelityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MontageFramesTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MontageRotationKeepsAnswersTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MusicAlternativeSelectorTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MusicSongFallbackTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/PriceCurrencyTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RenderProfileTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RotationCycleTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RotationMetadataAndSemanticMapperTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/UniversalMontageCreativeFingerprintTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/VoiceCleanerTest.kt"
+    ],
+    "different_common_files": [
+      "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineRestaurationT3InstrumentedTest.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/api/RenderContracts.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/api/RenderRequest.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/BeautyT1CaptureAudioComposer.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalog.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/LayeredCaptureAudioComposer.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/SharedMusicCycle.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/UniversalCaptureAudioComposer.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/capabilities/CapabilityId.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/capture/GuidedCaptureContract.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/capture/SceneCaptureValidator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/export/GoldenParityVerifier.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/form/TemplateFormContract.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/EngineTypefaceFactory.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineOverlayEffect.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineTemporalFrameOverlay.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/ContratCandidatParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/PartitionV1Parser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderPlan.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/RenderScriptTextLayoutParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/preview/VitrinePreviewController.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/timeline/PreFlightValidator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT1CommerceT2AdaptationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT2RuntimePackageTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RestaurationT1PackageTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RestaurationT2PackageTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RestaurationT3ContractFidelityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T2PackageIntegrationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T3AndroidEvaluatorTraceTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T4AudioMixFidelityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T4JsonFidelityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T4PackageIntegrationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TemplateFormAndJobTest.kt"
+    ],
+    "identical_common_files": [
+      "build.gradle.kts",
+      "consumer-rules.pro",
+      "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineEngineInstrumentedTest.kt",
+      "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT1PipelineComparisonInstrumentedTest.kt",
+      "src/androidTest/kotlin/com/vitrinevideo/engine/VitrineT4InstrumentedTest.kt",
+      "src/main/AndroidManifest.xml",
+      "src/main/assets/config/founder-audio-approvals.json",
+      "src/main/kotlin/com/vitrinevideo/engine/api/EngineConfig.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/AudioDuckingEngine.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/PcmTrackDecoder.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/SilentPcmWav.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/StreamingStereoResampler.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/TrackRotationStore.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/audio/VitrineAudioProcessor.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/TextDecorationGeometry.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/TextMotionEvaluator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/TextTypefaceRequest.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/TrueTypeFontInspector.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineDeclarativeFinalOverlay.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/graphics/WaveCurveEvaluator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/EffectCurveEvaluator.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/EngineeringSpecParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/EvidenceMontageContractParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/FounderAudioApprovalParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/LayeredMontageSpec.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/MusicCatalogueParser.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/interpreter/UniversalJsonInterpreter.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageLoader.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplatePackageModels.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/pkg/TemplateRegistry.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/security/InternalMusicLibrary.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/security/ProtectedResourceVault.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/server/ServerSyncContract.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/timeline/LayeredTimelineScheduler.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/timeline/Media3SourceClipWindow.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/timeline/TimelineEngine.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/GridCellGeometry.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/LayeredClipGlEffect.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/LayeredVideoCompositorSettings.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/LowRamEncoderFactory.kt",
+      "src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/AudioDuckingAndRotationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT1ContractTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT1SharedContractTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT1VoiceStemTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT2MusicLibraryTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/BeautyT4VoiceStemScheduleTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/CapabilitiesRejectionTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/CaptureDurationContractTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/CommerceT1PackageTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/CommerceT3GoldenParityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/FounderAudioRenderPathTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/GuidedCaptureContractTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/JsonVisualFidelityTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/LayeredCaptureAudioComposerTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/LayeredMontageParserTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/LayeredTimelineSchedulerTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/LocalPreviewAndVaultTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/MemoryAndErrorGuardTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/ProductionPackageAuditTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RestaurationT5PackageTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/RotationPolicyEngineTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/ServerSyncContractTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/SharedMusicCycleTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/SilentPcmWavTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/SourcePlaybackSpeedTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T2AudioAndNonRegressionTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T2MusicLibraryTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T3SyntheticAudioEvidenceTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/T4GraphicApplicationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TemplatePackageLoaderTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TestAssetLocator.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TextResolverAndWaveTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TimelineAndGeometryTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/TrackRotationIsolationTest.kt",
+      "src/test/kotlin/com/vitrinevideo/engine/UniversalInterpreterTest.kt",
+      "src/test/resources/beauty-t2/official-plan.json"
+    ],
+    "adaptation_rule": "Preserve all current-only rotation/montage/effect contracts and current public integration APIs; port historical internals selectively in an isolated draft."
+  },
+  "camera_camerax": {
+    "historical_path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+    "current_path": "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt",
+    "historical_sha256": "59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27",
+    "current_sha256": "59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27",
+    "byte_identical": true,
+    "observed_flow": "CameraX back camera then front fallback; Preview + VideoCapture<Recorder>; HD with SD fallback; audio when permission granted; target duration plus warm-up; MediaExtractor probe; SHA-256; SceneCaptureValidator; CapturedSceneTake with CAMERAX_REAL."
+  },
+  "template_packages": [
+    {
+      "name": "BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T1-ADAPTE-1.0.0.zip",
+      "bytes": 210629,
+      "sha256": "79bdaed0b2e39629f7d6444343080f59fe5e1a97a46d49b50682bbc31895a427",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "BEAUTE-T2-3.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T2-3.0.0.zip",
+      "bytes": 468874,
+      "sha256": "05f38258ea5c483cc1be9e9ec671056ccb42ac2576ef069f1fbc945772ea557c",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/BEAUTE-T4-ADAPTE-1.0.0.zip",
+      "bytes": 432895,
+      "sha256": "620c0cd0b88907335ff8bfec744861ea7d4e9018f1c752ec91af24465ff1c030",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "COMMERCE-T1-2.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+      "bytes": 2696573,
+      "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "COMMERCE-T2-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+      "bytes": 64342,
+      "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "COMMERCE-T3-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+      "bytes": 2768692,
+      "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "COMMERCE-T4-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+      "bytes": 2468176,
+      "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "RESTAURATION-T1-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+      "bytes": 490351,
+      "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "RESTAURATION-T2-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+      "bytes": 1948598,
+      "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "RESTAURATION-T3-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+      "bytes": 472737,
+      "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    },
+    {
+      "name": "RESTAURATION-T5-1.0.0.zip",
+      "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+      "bytes": 329868,
+      "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "manifest_bytes_match": true,
+      "manifest_sha256_match": true
+    }
+  ],
+  "music": {
+    "global_catalog_path": "vitrine-video-app/src/main/assets/music/global-catalog.json",
+    "global_catalog_sha256": "def2158270823ac7d26891a2818c9c90e58c09c674e6b538df80c027a6f9e7fe",
+    "declared_song_count": 30,
+    "declared_audio_version_count": 31,
+    "policy": "stable sequential order 1..N; one successful render consumes one song; no repeats within a cycle or at cycle boundaries"
+  },
+  "evidence_limits": [
+    "The archive is a source recovery, not an APK and not a decompilation.",
+    "Historical reports are not fresh build, emulator, physical-device, or render proof.",
+    "No generated APK was retrieved or validated during this inventory.",
+    "The founder-reported French presentation-button defect belongs to the old UI; this inventory does not alter the validated mockup."
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "results": [
+    {
+      "lang": "fr",
+      "mode": "credits",
+      "filename": "apercu-fr-credits.png",
+      "labels": [
+        "Partager sur WhatsApp",
+        "Enregistrer sur le téléphone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Démonstration : aucune action réelle n’est effectuée."
+    },
+    {
+      "lang": "fr",
+      "mode": "express",
+      "filename": "apercu-fr-express.png",
+      "labels": [
+        "Partager sur WhatsApp",
+        "Enregistrer sur le téléphone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Démonstration : aucune action réelle n’est effectuée."
+    },
+    {
+      "lang": "fr",
+      "mode": "pro",
+      "filename": "apercu-fr-pro.png",
+      "labels": [
+        "Partager sur WhatsApp",
+        "Enregistrer sur le téléphone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Démonstration : aucune action réelle n’est effectuée."
+    },
+    {
+      "lang": "en",
+      "mode": "credits",
+      "filename": "apercu-en-credits.png",
+      "labels": [
+        "Share on WhatsApp",
+        "Save on your phone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Demo: no real action is performed."
+    },
+    {
+      "lang": "en",
+      "mode": "express",
+      "filename": "apercu-en-express.png",
+      "labels": [
+        "Share on WhatsApp",
+        "Save on your phone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Demo: no real action is performed."
+    },
+    {
+      "lang": "en",
+      "mode": "pro",
+      "filename": "apercu-en-pro.png",
+      "labels": [
+        "Share on WhatsApp",
+        "Save on your phone"
+      ],
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128
+        }
+      ],
+      "guides": 2,
+      "overlaps": [],
+      "buttons": [
+        {
+          "action": "share",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "action": "save",
+          "background": "rgb(1, 48, 125)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "balanceColor": "rgb(255, 98, 0)",
+      "orangeElements": [],
+      "oldInstructions": 0,
+      "demoMessage": "Demo: no real action is performed."
+    }
+  ],
+  "errors": []
+}

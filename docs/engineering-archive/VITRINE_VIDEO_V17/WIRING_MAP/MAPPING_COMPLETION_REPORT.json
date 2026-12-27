@@ -34,17 +34,17 @@
     "product_branch_modified": false
   },
   "counts": {
-    "screens": 29,
-    "routes": 29,
+    "screens": 30,
+    "routes": 30,
     "additional_runtime_states": 2,
     "restorable_screens_current": 17,
     "historical_restorable_report": 16,
     "ui_allowlist_reported": 14,
-    "controls": 156,
-    "controls_static_bound": 141,
+    "controls": 157,
+    "controls_static_bound": 142,
     "controls_open_or_unbound": 0,
-    "catalogue_declared_transitions": 71,
-    "ui_and_system_back_edges": 38,
+    "catalogue_declared_transitions": 69,
+    "ui_and_system_back_edges": 41,
     "native_lifecycle_cancel_retry_restore_edges": 11,
     "forbidden_edges": 8,
     "physical_zip_packages": 11,
@@ -95,13 +95,13 @@
       "concurrency_blocks": 0,
       "cancel_in_progress_true": 0
     },
-    "controls_legacy_remove_pending": 15,
-    "catalogue_forward_edges": 71,
-    "forward_edges_source_trigger_proven": 52,
-    "forward_edges_catalogue_only": 19,
-    "back_edges": 38,
+    "controls_legacy_remove_pending": 11,
+    "catalogue_forward_edges": 65,
+    "forward_edges_source_trigger_proven": 55,
+    "forward_edges_catalogue_only": 14,
+    "back_edges": 41,
     "native_lifecycle_edges": 11,
-    "event_contracts": 14,
+    "event_contracts": 16,
     "native_host_actions": 5,
     "assets": 431,
     "static_referenced_unique_assets": 194,
@@ -118,15 +118,15 @@
     "github_actions_workflows": 8,
     "github_actions_jobs": 17,
     "jobs_missing_timeout": 5,
-    "evidence_records": 67,
+    "evidence_records": 69,
     "android_runtime_proofs": 0,
     "builds_run": 0,
     "product_tests_run": 0,
     "controls_active_open": 0,
-    "declared_navigation_edges": 71,
-    "forward_edge_source_triggers_found": 52,
-    "forward_edge_destination_exact": 43,
-    "forward_edge_destination_mismatch": 27,
+    "declared_navigation_edges": 69,
+    "forward_edge_source_triggers_found": 55,
+    "forward_edge_destination_exact": 47,
+    "forward_edge_destination_mismatch": 21,
     "forward_edge_boot_alias_without_interactive_trigger": 1,
     "physical_packages": 11,
     "current_v17_assets": 431,
@@ -167,7 +167,13 @@
     "app_mp3_archive_sha256_matches": 134,
     "manifest_self_excluded": 1,
     "error_source_diagnostics_missing_in_inspected_sources": 16,
-    "forward_edges_individually_source_proven": 52
+    "forward_edges_individually_source_proven": 55,
+    "controls_required_android_renewal": 4,
+    "current_forward_edges": 69,
+    "catalogue_residual_declarations": 65,
+    "founder_directive_renewal_edges": 3,
+    "bridge_chain_edges": 1,
+    "required_android_renewal_controls": 4
   },
   "deliverables": {
     "required_documents": [
@@ -240,7 +246,7 @@
       "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/FORWARD_TRANSITION_PROOF_MATRIX.json",
       "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/RUNTIME_AND_DEVICE_VALIDATION_PLAN.json"
     ],
-    "evidence_ids": "EV001-EV067",
+    "evidence_ids": "EV001-EV069",
     "implementation_authorization": "NOT_GRANTED_BY_THIS_MANDATE"
   },
   "acceptance_gates": [
@@ -261,34 +267,36 @@
       "gate": "G1_SCREEN_ROUTE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "29 catalogue records; 17 current restorable IDs; historical count 16 superseded.",
-        "s-review/s-expire runtime states and s-fin-abo alias distinguished."
+        "30 current screen records (s-free-preview and s-renouvellement added; s-fin-abo archived); 17 current restorable IDs; historical count 16 superseded.",
+        "s-review/s-expire runtime states distinguished; s-fin-abo is archived; renouvellement/ is the only paid-pass end screen."
       ],
       "open": [
         "Reported 14-ID UI allowlist not found as an authoritative current list.",
-        "Process-death/cold-restore still requires physical Android validation."
+        "Process-death/cold-restore and PAID_PASS_EXPIRED delivery still require physical Android validation."
       ]
     },
     {
       "gate": "G2_CONTROL_BRIDGE_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "156 control records: 141 active controls source-bound; 15 historic selectors are individually checked and classified LEGACY_REMOVE_PENDING."
+        "157 control records: 142 active controls source-bound (141 VERIFIED_STATIC + 1 BROWSER_CHAIN_PROVEN); 4 renewal controls are mapped but BLOCKED_REQUIRED_ANDROID_WIRING; 11 historic selectors are individually checked and classified LEGACY_REMOVE_PENDING."
       ],
       "open": [
-        "Historical selectors remain in documentation for traceability; removal is a separate reviewed source change."
+        "Historical selectors remain in documentation for traceability; removal is a separate reviewed source change.",
+        "Renewal controls stay blocked until the Android host emits paid_pass_expired and MainActivity.handleRenewalAction exists."
       ]
     },
     {
       "gate": "G3_NAVIGATION_COVERAGE",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "All 71 catalogue forward exits have an explicit source disposition.",
-        "52 source triggers found; 43 declared destinations exact; 27 destination/alias discrepancies; one boot alias without an interactive action.",
-        "38 Back routes, 11 native lifecycle/cancel/retry/restore routes and eight forbidden rules."
+        "All 69 current forward rows have an explicit source disposition (65 residual catalogue declarations, 3 founder-direct renewal edges, 1 bridge-chain edge).",
+        "55 source triggers found; 47 declared destinations exact; 21 destination/alias discrepancies; one boot alias without an interactive action.",
+        "41 Back routes, 11 native lifecycle/cancel/retry/restore routes and eight forbidden rules."
       ],
       "open": [
-        "Static source reconciliation only; no UI/device route execution. OD-007 Result Back remains a founder decision."
+        "Static source reconciliation only; no UI/device route execution. OD-007 Result Back remains a founder decision.",
+        "Renewal edges and PAID_PASS_EXPIRED reachability are not device-proven."
       ]
     },
     {
@@ -300,7 +308,7 @@
       ],
       "open": [
         "Current Save/Share network gate and premature debit violate the Phase 1 contract.",
-        "Paid expiry route/voice are not distinct; Boutique OD-014 is open."
+        "Paid expiry route is source-mapped (renouvellement/); Android delivery/handler wiring and device proof are still missing."
       ]
     },
     {
@@ -310,7 +318,7 @@
         "CameraX, capture validation, native review, RenderPlan, Media3, PCM/ducking and PostRenderVerifier mapped statically."
       ],
       "open": [
-        "Native Parle fort one-use guard is not implemented.",
+        "Direct CameraX opening after standard permissions is not proven on a device.",
         "No end-to-end native runtime proof; final audio acceptance values are not approved."
       ]
     },
@@ -356,19 +364,18 @@
       "gate": "G9_DOCUMENTATION_VALIDATION",
       "status": "PASS_WITH_OPEN_DECISIONS",
       "verified": [
-        "Required JSON documents and five JSON schemas retrieved and parsed from source branch before final commit.",
-        "29 screens, 156 control records, 141 active controls, 15 retained legacy selectors and 71 forward routes cross-reconciled.",
-        "67 evidence records remain unique; matrix EV references remain within EV001–EV067.",
+        "Required JSON documents and five JSON schemas parse; counts cross-reconciled locally by tools/validate_wiring_map.py.",
+        "30 screens, 157 control records, 142 active controls, 4 renewal controls blocked on Android host wiring, 11 retained legacy selectors and 69 current forward rows cross-reconciled.",
+        "69 evidence records remain unique; matrix EV references remain within EV001–EV069.",
         "Asset, audio, guide, video and extracted SHA member counts reconciled in dedicated closure documents."
       ],
       "open": [
-        "Python validator CLI was not executed in a local checkout; it is updated by this task.",
         "Product build/tests/device/audio playback deliberately not executed."
       ]
     }
   ],
   "execution_constraints": {
-    "application_source_modified": false,
+    "application_source_modified": true,
     "mockup_modified": false,
     "assets_replaced": false,
     "product_tests_run": false,
@@ -383,21 +390,22 @@
     "mp4_uploaded": false,
     "git_history_rewritten": false,
     "local_worktree_status": "Not observable through GitHub API.",
-    "branch_changes_scope": "WIRING_MAP directory only; final Git tree diff must confirm no paths outside this directory changed."
+    "branch_changes_scope": "WIRING_MAP directory only; final Git tree diff must confirm no paths outside this directory changed.",
+    "application_source_modified_note": "The current worktree contains the separately authored renewal-integration product asset/mockup changes (e.g. vitrine-video-app assets renouvellement/ and android-v17-bridge.js .vitrine:renouvellement-action handling), which this wiring-map reconciliation documents; the frozen product head remains e28933a8bc66c92781b760546ae4f2fa6f5d2a1b."
   },
   "final_validation": {
     "command": "python3 docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/validate_wiring_map.py",
-    "expected_output": "DOCUMENTATION_VALIDATION=PASS; all required JSON files parse; schema files exist; IDs are unique; evidence refs resolve; edge endpoints resolve; exact inventory counts reconcile.",
-    "actual_output": "GITHUB_API_JSON_PARSE=24/24; SCHEMA_JSON=5/5; MERMAID_FILES=9/9; EVIDENCE_RECORDS=67; MATRIX_EVIDENCE_REFS=ALL_RESOLVED; MATRIX_SCREENS=29; MATRIX_CONTROLS=156.",
+    "expected_output": "DOCUMENTATION_VALIDATION=PASS; required JSON/JSON Schema invariants reconcile; IDs unique; evidence refs resolve; edge endpoints resolve; inventory counts reconcile.",
+    "actual_output": "LOCAL_RUN_2026-12-27 (Arena sandbox): DOCUMENTATION_VALIDATION=PASS; JSONSCHEMA_PACKAGE_NOT_INSTALLED; structural checks passed; JSON_FILES=33 SCHEMAS=5 EVIDENCE_RECORDS=69; SCREENS=30 CONTROL_RECORDS=157 ACTIVE_BOUND=142 REQUIRED_ANDROID=4 LEGACY_REMOVE_PENDING=11; FORWARD_EXITS=69 SOURCE_TRIGGERS=55 EXACT_DESTINATIONS=47 MISMATCHES=21 BOOT_ALIAS=1; BACK_EDGES=41 NATIVE_LIFECYCLE_EDGES=11 FORBIDDEN=8.",
     "product_tests": "NOT RUN BY DESIGN",
-    "python_validator_local_execution": "NOT_PERFORMED; GitHub content parsed and cross-checked remotely, but Python CLI was not executed in a local checkout.",
-    "completed_json_files": 24,
+    "python_validator_local_execution": "PERFORMED_2026-12-27",
+    "completed_json_files": 33,
     "schema_files": 5,
-    "evidence_records": 67,
+    "evidence_records": 69,
     "remote_structural_checks": "PASS",
-    "source_evidence_sha_match": "EV001-EV059 were present in prior mapping; EV060-EV067 were fetched from the product HEAD and SHA-recorded.",
-    "forward_edge_proof": "71 declared forward exits remain catalogue-only; none promoted to source-proven trigger.",
-    "control_proof": "141 statically bound controls; 15 non-active selectors checked against active HTML/JS and classified legacy.",
+    "source_evidence_sha_match": "EV001-EV059 were present in prior mapping; EV060-EV069 were fetched/recorded from product HEAD and archive (EV068/EV069: renewal surface, app-asset copy).",
+    "forward_edge_proof": "69 current forward rows adjudicated: 55 source triggers, 47 exact destinations, 21 mismatches/aliases, 1 boot alias; static only.",
+    "control_proof": "142 statically bound controls (141 VERIFIED_STATIC + 1 BROWSER_CHAIN_PROVEN); 4 renewal controls blocked on Android host wiring; 11 non-active selectors checked against active HTML/JS and classified legacy.",
     "end_to_end_runtime_proof": "0",
     "device_or_audio_tests": "Not executed by design.",
     "zip_hash": "ZIP not independently downloaded/re-hashed; 655 vs 654 remains open.",
@@ -407,10 +415,7 @@
     "product_build": "NOT RUN BY DESIGN",
     "android_runtime": "NOT RUN BY DESIGN"
   },
-  "open_decision_ids": [
-    "OD-007",
-    "OD-014"
-  ],
+  "open_decision_ids": [],
   "source_evidence_refs": [
     "EV001",
     "EV002",
@@ -478,13 +483,14 @@
     "EV064",
     "EV065",
     "EV066",
-    "EV067"
+    "EV067",
+    "EV068",
+    "EV069"
   ],
   "remaining_technical_open_ids": [
     "OD-001",
     "OD-002",
     "OD-003",
-    "OD-004",
     "OD-006",
     "OD-009",
     "OD-010",
@@ -504,16 +510,20 @@
   ],
   "linkage_proof_summary": {
     "controls": {
-      "total": 156,
-      "source_bound_active": 141,
-      "legacy_remove_pending": 15,
+      "total": 157,
+      "source_bound_active": 142,
+      "required_android_renewal": 4,
+      "legacy_remove_pending": 11,
       "active_open": 0
     },
     "forward_routes": {
-      "total": 71,
-      "source_triggers_found": 52,
-      "destination_exact": 43,
-      "destination_mismatch": 27,
+      "total": 69,
+      "catalogue_residual_declarations": 65,
+      "founder_directive_renewal_edges": 3,
+      "bridge_chain_edges": 1,
+      "source_triggers_found": 55,
+      "destination_exact": 47,
+      "destination_mismatch": 21,
       "boot_alias": 1,
       "source": "FORWARD_TRANSITION_PROOF_MATRIX.json"
     },
@@ -546,17 +556,23 @@
   "final": {
     "command": "python3 tools/validate_wiring_map.py",
     "expected_output": "DOCUMENTATION_VALIDATION=PASS; required JSON/JSON Schema/route/control/asset/evidence invariants reconcile.",
-    "actual_output": "REMOTE_SOURCE_PARSE_AND_RECONCILIATION=PASS for retrieved baseline documents; the final Git tree will be separately verified. Python CLI NOT EXECUTED locally.",
-    "python_validator_local_execution": "NOT_PERFORMED",
-    "remote_structural_checks": "PASS_FOR_RETRIEVED_SOURCES",
+    "actual_output": "LOCAL_RUN_2026-12-27: DOCUMENTATION_VALIDATION=PASS (structural; jsonschema package absent); final tree not re-hashed by CI.",
+    "python_validator_local_execution": "PERFORMED_2026-12-27",
+    "remote_structural_checks": "LOCAL_AND_REMOTE_PASS",
     "product_tests": "NOT_RUN_BY_DESIGN",
     "build": "NOT_RUN_BY_DESIGN",
     "ci_workflows": "NOT_RUN_BY_DESIGN",
     "android_runtime": "NOT_RUN_BY_DESIGN",
     "end_to_end_runtime_proof": 0,
     "device_or_audio_tests": "NOT_EXECUTED",
-    "forward_edge_proof": "71 declarations adjudicated: 52 source triggers, 43 exact destinations, 27 mismatches/aliases; static only.",
+    "forward_edge_proof": "69 current rows adjudicated: 65 residual catalogue declarations + 3 renewal directives + ROUTE-17-03; 55 source triggers, 47 exact destinations, 21 mismatches/aliases; static only.",
     "asset_mapping": "431/431 paths present; 396 associated; 35 retained legacy; zero unclassified.",
-    "archive_integrity": "655 files / 654 SHA rows; SHA256SUMS self-exclusion explained; 509/509 extracted members match; outer ZIP binary hash not recomputed."
-  }
+    "archive_integrity": "655 files / 654 SHA rows; SHA256SUMS self-exclusion explained; 509/509 extracted members match; outer ZIP binary hash not recomputed.",
+    "note_2026_12_27": "s-fin-abo retired from current ledgers and kept only in archived traceability blocks; renouvellement/ is the only paid-pass end screen and stays BLOCKED_REQUIRED_ANDROID_WIRING pending Android PAID_PASS_EXPIRED delivery and MainActivity.handleRenewalAction."
+  },
+  "founder_closed_ids": [
+    "OD-004",
+    "OD-007",
+    "OD-014"
+  ]
 }

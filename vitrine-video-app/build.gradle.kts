@@ -8,13 +8,15 @@ plugins {
 val lot17AssetsDir = layout.buildDirectory.dir("generated/lot17-assets").get().asFile
 val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
     from(layout.projectDirectory.dir("src/main/assets")) {
+        // Old mockups are not an Android delivery surface. V17 is the sole
+        // validated screen tree; keep its media and Beauty visuals intact even
+        // though Beauty capture/render is disabled by the native adapter.
         exclude("mockup/v10/**")
         exclude("mockup/assets/**")
         exclude("mockup/vitrine-video-maquette.html")
         exclude("mockup/android-bridge.js")
         exclude("mockup/android-host.css")
-        exclude("mockup/v17/**/*.webm")
-        exclude("mockup/v17/avant-tournage/assets/personnage-original-detoure.png")
+        exclude("config/global-music-approval-policy.json")
     }
     into(lot17AssetsDir)
 }
@@ -22,9 +24,10 @@ val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
 android {
     namespace = "com.vitrinevideo.app"
     compileSdk = 35
-    // The phase-1 evidence APK and its instrumentation APK must share the
-    // debuggable founderqa applicationId; do not silently fall back to debug.
-    testBuildType = "candidate"
+    // Candidate remains the default for the historical QA workflow. The delivery
+    // workflow sets ORG_GRADLE_PROJECT_vitrineTestBuildType=debug so its exact
+    // assembleDebugAndroidTest command targets the Debug application and test APK.
+    testBuildType = providers.gradleProperty("vitrineTestBuildType").orElse("candidate").get()
 
     defaultConfig {
         applicationId = "com.vitrinevideo.app"
@@ -33,12 +36,10 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // The founder QA Candidate and its x86_64 emulator smoke share the
-        // two 64-bit ABIs used by delivery and CI. Excluding obsolete 32-bit
-        // and x86 libraries leaves a material transfer margin without touching
-        // the approved media boundary.
+        // Phones: 64-bit and 32-bit ARM (founder decision, 2026-12-24: many entry-level
+        // phones are 32-bit). x86_64 serves the CI emulator.
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 
@@ -46,7 +47,7 @@ android {
         release {
             // The APK carries the approved private media/catalogue payloads. Keep the
             // executable part optimized so the CI-only candidate stays below the
-            // documented 100 MB transfer ceiling without removing any package or media.
+            // documented 110 MB transfer ceiling without removing any package or media.
             isMinifyEnabled = true
             // Keep all approved XML drawables/resources; the size guard is met by
             // code shrinking, while asset/package audits remain byte-for-byte exact.
@@ -69,6 +70,7 @@ android {
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            proguardFile("proguard-rules-candidate.pro")
             resValue("string", "app_name", "Vitrine Vidéo — candidat")
         }
     }
@@ -97,6 +99,12 @@ android {
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
     }
+
+    // QaSubscriptionPreviewActivity uses BuildConfig.DEBUG as an explicit
+    // fail-closed guard in addition to its debug-only source set and manifest.
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 tasks.configureEach {
@@ -115,6 +123,8 @@ dependencies {
 
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.13.0")
+    implementation("androidx.activity:activity:1.7.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.6")
 
     // Media3 (ExoPlayer for review/final playback + Transformer via engine)
     implementation("androidx.media3:media3-common:1.5.1")

@@ -11,13 +11,12 @@ creationId / answers / takes / returnContext"]
 targetId/packageId/form/guide/render/audio"]
 
   JSON --> FORM["Form resolver
-visible required fields only
-masked fields absent"]
+all displayed fields required"]
   FORM --> GUIDE["Scene guide S1-S4
 FR/EN guide + voice"]
-  GUIDE --> PARLE["Parle fort capability
-one-use {creationId, sceneId, requestId}"]
-  PARLE --> CAMERA["CameraXSceneRecorder
+  GUIDE --> PARLE["Parle fort
+visual instruction only"]
+  PARLE -->|"standard permissions, direct opening"| CAMERA["CameraXSceneRecorder
 CAMERA + RECORD_AUDIO
 permission/bind/countdown/record"]
   CAMERA --> VALIDATE["SceneCaptureValidator
@@ -31,7 +30,8 @@ Refaire or Valider"]
 12 effective variants per target"]
 
   PLAN --> ROT["RenderRotationCoordinator
-independent target cursor
+own loop per template: 1, 2, 3 … 12, then 1
+position 1 = original version
 reserve; retry does not advance"]
   ROT --> MUSIC["GlobalMusicCatalog
 30 stableTrackId / 31 versions
@@ -48,7 +48,7 @@ MP4 readable, duration, tracks, dimensions, bytes"]
   VERIFY -- "FAIL" --> PRESERVE["FAILED_PRESERVED
 keep creationId, answers, four takes, reservations"] -->|"new requestId"| PLAN
   VERIFY -- "PASS" --> RESULTSTATE["READY
-videoId + private content URI + result state"]
+videoId + app-private file, not in gallery + result state"]
   RESULTSTATE --> HTMLRESULT["Official resultat/index.html
 HTML video player"]
   HTMLRESULT --> SAVE["Save action
@@ -56,7 +56,7 @@ MediaStore/SAF
 exact bytes + read-back + commit"]
   HTMLRESULT --> SHARE["Share action
 Content URI + ClipData + Sharesheet
-handoff only"]
+debit only after confirmed target"]
 
   BRIDGE --> ENT["Entitlement adapter
 Phase 1 local TEST_ONLY
@@ -69,16 +69,15 @@ then country -> offer -> activation"]
   PASS --> PAYMENT["No real payment in Phase 1
 TEST_ONLY activation result"]
   PAYMENT --> HTMLRESULT
-  ENT --> EXPIRED{"Paid Pass expired?"}
+  ENT --> EXPIRED{"Paid Pass ended?
+date, or 6 Express videos used"}
   EXPIRED -- "Yes" --> RENEW["Dedicated renewal screen
-FR/EN voice + same video"] --> ABO
+FR/EN voice + same video"] --> PASS
 
-  ERR["Any error"] --> COPY["Localized FR/EN error
-no silent fallback"]
-  COPY --> ROLLBACK["Rollback pending operation
-no debit on failure/abort"]
-  ROLLBACK --> RECOVER["retry same state or Back
-never new creation implicitly"]
+  CONT["Continuité et reprise
+answers, 4 takes, step, reservation, creationId, template"] --> AUTO["Automatic background retry
+no blocking screen, no template substitution"]
+  AUTO --> SESSION
 
   subgraph PH1["Phase 1 boundary"]
     LOCAL["No server / no upload / no cloud auth / no real payment"]

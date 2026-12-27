@@ -1,0 +1,49 @@
+LIVRAISON-MOTEUR v1.0.0 (26/12/2026)
+=====================================
+
+Intégration du moteur Vitrine Vidéo dans une AUTRE application, sans le modifier.
+
+CONTENU
+-------
+moteur/
+  vitrine-engine.jar          LE moteur complet (237 classes, bytecode de l'APK, gelé)
+  vitrine-capture-chain.jar   chaîne de prise de vue compilée (30 classes : camera, player, audio)
+  vitrine-app-reference.jar   référence binaire de l'ancienne app (121 classes, consultation)
+  sources-reference/          sources décompilées du moteur + contrats flow (LECTURE SEULE)
+  GEL-SHA256.txt              empreinte SHA-256 de CHAQUE fichier de cette livraison
+
+chaine-capture/
+  sources/                    sources Java de la caméra, du compte à rebours et du lecteur
+  NOTES-CAPTURE.md            réglages observés (résolution, orientation, son), contrôle des prises
+
+adaptateur-reference/        l'ANCIEN adaptateur (MainActivity + pont WebView + bridge assets)
+                              comme référence de comportement — 5 stubs jadx signalés
+
+assets-runtime/              à copier TEL QUEL dans src/main/assets/ de l'app hôte
+  packages/                   8 packs COMMERCE + RESTAURATION (polices incluses dans les packs)
+  music/                      20 coffres chiffrés + 5 library.json (COMMERCE-T2, RESTAURATION x4)
+  shaders/                    18 shaders GLES (noms verrouillés)
+  config/                     founder-audio-approvals.json
+
+config-app/
+  MANIFEST-snippet.xml        permissions + composants (FileProvider optionnel)
+  xml/file_paths.xml          config FileProvider
+  build-dependencies.gradle.kts   dépendances aux versions exactes de l'APK d'origine
+  NOTE-DECHIFFREMENT-MUSIQUE.md   comment fonctionnent les coffres + risque clé
+
+apk-preuve/                  projet Gradle COMPLET : filme 4 scènes puis REND la vidéo
+                              avec RESTAURATION-T1 (musique chiffrée) et joue le résultat
+INTEGRATION.md               LA spécification : appels, ordre, champs, réponses, erreurs, config, rotation
+
+RÈGLE D'OR
+----------
+MAQUETTE/APPELANT → INTEGRATION.md → méthodes publiques du jar → MOTEUR (jamais modifié).
+
+CE QUI MANQUE (honnêteté)
+-------------------------
+- Aucune APK compilée n'est incluse : il n'y a pas d'Android SDK dans le sandbox de préparation.
+  apk-preuve/ est un projet Gradle complet à compiler sur ta machine (Android Studio, AGP 8.7.3,
+  Gradle 8.9+, JDK 17). Voir apk-preuve/LISEZMOI-PREUVE.md.
+- Le déchiffrement des coffres musicaux dans une nouvelle application est INCONNU jusqu'au test
+  (clé dérivée via AndroidKeyStore au runtime). L'APK de preuve sert précisément à le vérifier.
+- BEAUTE-T1 est exclu de cette livraison (ta demande : 8 packs commerce + restauration).

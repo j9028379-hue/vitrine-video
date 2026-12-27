@@ -17,42 +17,14 @@ import kotlin.math.min
  * Automatically adapts to Media3's pipeline sample rate (e.g., 44100 Hz or 48000 Hz) and channel count
  * with constant O(1) memory chunks and real-time ducking.
  */
-data class AudioMixTelemetry(
-    val sampleRateHz: Int,
-    val channels: Int,
-    val totalDuckingHops: Long,
-    val activeDuckingHops: Long,
-    val musicOpenGainDbMeasured: Double,
-    val musicUnderVoiceGainDbMeasured: Double,
-    val duckDepthMeasuredDb: Double,
-    val voiceGainDb: Double,
-    val maxOutputPeakDbfs: Double,
-    val minSpeechToMusicDbMeasured: Double?
-) {
-    fun toJson(): org.json.JSONObject = org.json.JSONObject().apply {
-        put("sample_rate_hz", sampleRateHz)
-        put("channels", channels)
-        put("total_ducking_hops", totalDuckingHops)
-        put("active_ducking_hops", activeDuckingHops)
-        put("music_open_gain_db_measured", musicOpenGainDbMeasured)
-        put("music_under_voice_gain_db_measured", musicUnderVoiceGainDbMeasured)
-        put("duck_depth_measured_db", duckDepthMeasuredDb)
-        put("voice_gain_db", voiceGainDb)
-        put("max_output_peak_dbfs", maxOutputPeakDbfs)
-        put("min_speech_to_music_db_measured", minSpeechToMusicDbMeasured ?: org.json.JSONObject.NULL)
-    }
-}
-
 @OptIn(UnstableApi::class)
 class VitrineAudioProcessor(
     private val musicPcmFile: File?,
     private val mixConfig: AudioMixConfig,
-    private val musicPcmSampleRateHz: Int = 48_000,
-    private val requireStereo48kPcm: Boolean = false
+    private val musicPcmSampleRateHz: Int = 48_000
 ) : BaseAudioProcessor() {
 
     private var duckingEngine: AudioDuckingEngine? = null
-    private var cachedTelemetry: AudioMixTelemetry? = null
     private var sourceAudioFormat: AudioProcessor.AudioFormat = AudioProcessor.AudioFormat.NOT_SET
     private var captureResampler: StreamingStereoResampler? = null
     private var musicRaf: RandomAccessFile? = null
@@ -75,14 +47,6 @@ class VitrineAudioProcessor(
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.sampleRate <= 0 || inputAudioFormat.channelCount <= 0) {
             throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
-        }
-        if (requireStereo48kPcm) {
-            require(inputAudioFormat.sampleRate == 48_000 && inputAudioFormat.channelCount == 2) {
-                "Beauté T2 exige une piste PCM 16 bits 48 kHz stéréo, reçue: $inputAudioFormat"
-            }
-            require(musicPcmSampleRateHz == 48_000) {
-                "Beauté T2 exige une sortie PCM du mixeur à 48 kHz, reçue: $musicPcmSampleRateHz"
-            }
         }
         sourceAudioFormat = inputAudioFormat
         captureResampler = if (inputAudioFormat.sampleRate == musicPcmSampleRateHz && inputAudioFormat.channelCount == 2) {
@@ -227,27 +191,7 @@ class VitrineAudioProcessor(
         // but the T4 bed must stay continuous instead of restarting at 0.
     }
 
-    fun telemetrySnapshot(): AudioMixTelemetry? {
-        val engine = duckingEngine ?: return cachedTelemetry
-        if (engine.totalDuckingHops == 0L || engine.maxAppliedMusicGain <= 0f || engine.minAppliedMusicGain <= 0f) return cachedTelemetry
-        val openDb = AudioDuckingEngine.linearToDb(engine.maxAppliedMusicGain.toDouble())
-        val underVoiceDb = AudioDuckingEngine.linearToDb(engine.minAppliedMusicGain.toDouble())
-        return AudioMixTelemetry(
-            sampleRateHz = musicPcmSampleRateHz,
-            channels = 2,
-            totalDuckingHops = engine.totalDuckingHops,
-            activeDuckingHops = engine.activeDuckingHops,
-            musicOpenGainDbMeasured = openDb,
-            musicUnderVoiceGainDbMeasured = underVoiceDb,
-            duckDepthMeasuredDb = openDb - underVoiceDb,
-            voiceGainDb = mixConfig.voiceGainDb,
-            maxOutputPeakDbfs = AudioDuckingEngine.linearToDb(engine.maxPeakLinear.toDouble()),
-            minSpeechToMusicDbMeasured = engine.minMeasuredSpeechToMusicDb.takeIf { it.isFinite() }
-        ).also { cachedTelemetry = it }
-    }
-
     override fun onReset() {
-        cachedTelemetry = telemetrySnapshot() ?: cachedTelemetry
         closeMusicStream()
         musicDataBytes = 0L
         musicFrameCursor = 0.0

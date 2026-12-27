@@ -8,7 +8,7 @@
 }
 /* Toutes les commandes qui avancent ou confirment utilisent le même couple. */
 .btn:not(.ghost),.choose,.vv-choose,.vv-next,.guide-intro-continue,.start,.guide-readable-start,
-.review .next,.hero-new+.actions .next,.action.whatsapp,.action.save,#render-retry,
+.review .next,.hero-new+.actions .next,.action.whatsapp,.action.save,
 .previsualisation-index button:not(:disabled) {
  background:var(--vv-primary)!important;color:var(--vv-primary-text)!important;border-color:var(--vv-primary)!important;
 }

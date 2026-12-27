@@ -1,0 +1,1019 @@
+{
+  "report": [
+    {
+      "lang": "fr",
+      "mode": "credits",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=fr&mode=credits",
+      "filename": "fr-credits.png",
+      "title": "Ta publicité est prête !",
+      "shareLabel": "Partager sur WhatsApp",
+      "saveLabel": "Enregistrer sur le téléphone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 706.8125,
+            "right": 152,
+            "bottom": 763.3125,
+            "width": 89,
+            "height": 56.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 708.8125,
+            "right": 335,
+            "bottom": 761.3125,
+            "width": 89,
+            "height": 52.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    },
+    {
+      "lang": "fr",
+      "mode": "express",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=fr&mode=express",
+      "filename": "fr-express.png",
+      "title": "Ta publicité est prête !",
+      "shareLabel": "Partager sur WhatsApp",
+      "saveLabel": "Enregistrer sur le téléphone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 706.8125,
+            "right": 152,
+            "bottom": 763.3125,
+            "width": 89,
+            "height": 56.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 708.8125,
+            "right": 335,
+            "bottom": 761.3125,
+            "width": 89,
+            "height": 52.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    },
+    {
+      "lang": "fr",
+      "mode": "pro",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=fr&mode=pro",
+      "filename": "fr-pro.png",
+      "title": "Ta publicité est prête !",
+      "shareLabel": "Partager sur WhatsApp",
+      "saveLabel": "Enregistrer sur le téléphone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 706.8125,
+            "right": 152,
+            "bottom": 763.3125,
+            "width": 89,
+            "height": 56.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 708.8125,
+            "right": 335,
+            "bottom": 761.3125,
+            "width": 89,
+            "height": 52.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    },
+    {
+      "lang": "en",
+      "mode": "credits",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=en&mode=credits",
+      "filename": "en-credits.png",
+      "title": "Your ad is ready!",
+      "shareLabel": "Share on WhatsApp",
+      "saveLabel": "Save on your phone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 706.8125,
+            "right": 152,
+            "bottom": 763.3125,
+            "width": 89,
+            "height": 56.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 708.8125,
+            "right": 335,
+            "bottom": 761.3125,
+            "width": 89,
+            "height": 52.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    },
+    {
+      "lang": "en",
+      "mode": "express",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=en&mode=express",
+      "filename": "en-express.png",
+      "title": "Your ad is ready!",
+      "shareLabel": "Share on WhatsApp",
+      "saveLabel": "Save on your phone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 700.8125,
+            "right": 152,
+            "bottom": 769.3125,
+            "width": 89,
+            "height": 68.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 702.8125,
+            "right": 335,
+            "bottom": 767.3125,
+            "width": 89,
+            "height": 64.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    },
+    {
+      "lang": "en",
+      "mode": "pro",
+      "url": "http://127.0.0.1:4262/mockup/v17/resultat/index.html?lang=en&mode=pro",
+      "filename": "en-pro.png",
+      "title": "Your ad is ready!",
+      "shareLabel": "Share on WhatsApp",
+      "saveLabel": "Save on your phone",
+      "images": [
+        {
+          "src": "assets/whatsapp-logo.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 33.849998474121094,
+            "top": 720.1624755859375,
+            "right": 66.1500015258789,
+            "bottom": 752.4625244140625,
+            "width": 32.30000305175781,
+            "height": 32.300048828125
+          }
+        },
+        {
+          "src": "assets/save-gallery-phone.png",
+          "complete": true,
+          "naturalWidth": 128,
+          "naturalHeight": 128,
+          "rect": {
+            "left": 218.39999389648438,
+            "top": 721.5225219726562,
+            "right": 245.60000610351562,
+            "bottom": 751.1024780273438,
+            "width": 27.20001220703125,
+            "height": 29.5799560546875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "action": "share",
+          "disabled": false,
+          "rect": {
+            "left": 18,
+            "top": 692.3125,
+            "right": 189,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 63,
+            "top": 706.8125,
+            "right": 152,
+            "bottom": 763.3125,
+            "width": 89,
+            "height": 56.5
+          },
+          "zone": {
+            "left": 156,
+            "top": 712.3125,
+            "right": 182,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        },
+        {
+          "action": "save",
+          "disabled": false,
+          "rect": {
+            "left": 201,
+            "top": 692.3125,
+            "right": 372,
+            "bottom": 780.3125,
+            "width": 171,
+            "height": 88
+          },
+          "copy": {
+            "left": 246,
+            "top": 708.8125,
+            "right": 335,
+            "bottom": 761.3125,
+            "width": 89,
+            "height": 52.5
+          },
+          "zone": {
+            "left": 339,
+            "top": 712.3125,
+            "right": 365,
+            "bottom": 760.3125,
+            "width": 26,
+            "height": 48
+          },
+          "background": "rgb(1, 48, 125)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(255, 98, 0)"
+        }
+      ],
+      "topLine": "linear-gradient(90deg, rgb(18, 53, 117) 0px, rgb(18, 53, 117) 55%, rgb(108, 142, 191) 55%, rgb(108, 142, 191) 100%)",
+      "balanceColor": "rgb(255, 98, 0)",
+      "restartColor": "rgb(255, 255, 255)",
+      "orangeElements": [],
+      "guides": [
+        {
+          "guide": {
+            "left": 153,
+            "top": 719,
+            "right": 192,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 156,
+            "top": 724,
+            "right": 195,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 166.796875,
+            "top": 721.578125,
+            "right": 170.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        },
+        {
+          "guide": {
+            "left": 336,
+            "top": 719,
+            "right": 375,
+            "bottom": 765.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "hand": {
+            "left": 339,
+            "top": 724,
+            "right": 378,
+            "bottom": 770.3125,
+            "width": 39,
+            "height": 46.3125
+          },
+          "wave": {
+            "left": 349.796875,
+            "top": 721.578125,
+            "right": 353.890625,
+            "bottom": 725.671875,
+            "width": 4.09375,
+            "height": 4.09375
+          }
+        }
+      ],
+      "overlaps": [],
+      "oldInstructions": 0,
+      "actionsAfterTaps": [
+        "share",
+        "save"
+      ]
+    }
+  ],
+  "errors": []
+}

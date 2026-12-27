@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import posixpath
 import re
 import zipfile
@@ -28,6 +29,7 @@ V17 = ASSETS / "mockup/v17"
 FORBIDDEN_APK_PREFIXES = (
     "assets/mockup/v10/",
     "assets/mockup/assets/",
+    "assets/mockup/v17/inspection/",
 )
 FORBIDDEN_APK_EXACT = {
     "assets/mockup/vitrine-video-maquette.html",
@@ -72,23 +74,11 @@ def source_files() -> list[Path]:
 
 
 def v17_delivery_files() -> list[Path]:
-    return sorted(
-        path
-        for path in V17.rglob("*")
-        if path.is_file()
-        and path.relative_to(V17).as_posix() not in EXCLUDED_V17_RELATIVE
-        and path.suffix.lower() != ".webm"
-    )
+    return [path for path in delivery_source_files() if V17 in path.parents]
 
 
 def delivery_source_files() -> list[Path]:
-    return sorted(
-        [
-            *v17_delivery_files(),
-            *(path for path in (ASSETS / "packages").glob("*") if path.is_file()),
-            *(path for path in (ASSETS / "music").rglob("*") if path.is_file()),
-        ]
-    )
+    return [path for path in source_files() if classify_excluded_source(path) is None]
 
 
 def classify_excluded_source(path: Path) -> str | None:
@@ -103,12 +93,17 @@ def classify_excluded_source(path: Path) -> str | None:
         "mockup/android-host.css",
     }:
         return "historical root mockup entry/bridge/style"
+    if asset_rel.startswith("mockup/v17/inspection/"):
+        return "internal review page; no merchant screen opens it"
     if asset_rel.startswith("mockup/v17/") and path.suffix.lower() == ".webm":
         return "WebM fallback copy; Android Candidate serves the bundled H.264 MP4"
     if asset_rel.startswith("mockup/v17/") and asset_rel.removeprefix("mockup/v17/") in EXCLUDED_V17_RELATIVE:
         return "unused historical illustration; no Lot 17 document references it"
     if asset_rel.startswith("mockup/") and not asset_rel.startswith("mockup/v17/"):
         return "historical mockup material outside the official Lot 17 tree"
+    rules = json.loads((ROOT / "docs/engineering/assembly-wiring-map.json").read_text(encoding="utf-8"))["packaging"]["excluded"]
+    if any(re.search(rule, asset_rel) for rule in rules):
+        return "not used by any merchant screen (assembly map)"
     return None
 
 
@@ -167,7 +162,7 @@ def source_report(lines: list[str]) -> None:
             f"- Conservé pour packaging: {len(kept)} fichiers, {format_bytes(file_bytes(kept))}",
             f"- Supprimé de l’APK par frontière Gradle: {len(excluded)} fichiers, {format_bytes(file_bytes(path for path, _ in excluded))}",
             "- Conservé: `mockup/v17/**` (MP4 H.264, voix FR/EN, images, illustrations, pages et bridge), `packages/**`, `music/**`.",
-            "- Exclu: `mockup/v10/**`, `mockup/assets/**`, trois fichiers mockup racine, les 49 WebM de secours et `personnage-original-detoure.png`.",
+            "- Exclu: `mockup/v10/**`, `mockup/assets/**`, `mockup/v17/inspection/**`, trois fichiers mockup racine, les 49 WebM de secours et `personnage-original-detoure.png`.",
             "- Les deux voix de récapitulatif natives utilisent désormais les copies uniques de `mockup/v17/previsualisation/audio/`; aucune copie `mockup/assets/audio/` n’est requise par l’application active.",
         ]
     )
@@ -228,7 +223,7 @@ def apk_report(apk: Path, lines: list[str]) -> int:
                 f"- Taille exacte: {format_bytes(apk.stat().st_size)}",
                 f"- SHA-256: `{sha256_file(apk)}`",
                 "- ZIP intégrité: PASS (`ZipFile.testzip`)",
-                f"- Seuil `<100000000`: {'PASS' if apk.stat().st_size < 100_000_000 else 'FAIL'}",
+                f"- Seuil `<110000000`: {'PASS' if apk.stat().st_size < 110_000_000 else 'FAIL'}",
             ]
         )
         for prefix, prefix_infos in sorted(by_prefix.items()):

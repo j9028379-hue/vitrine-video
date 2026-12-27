@@ -8,11 +8,6 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-class SessionCheckpointRestoreException(cause: Throwable) :
-    IllegalStateException("The saved creation checkpoint could not be read; it was retained", cause)
-
-private val SESSION_ID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-
 enum class CreationSessionStatus {
     DRAFT,
     RECORDING,
@@ -58,13 +53,6 @@ class SessionLifecycleManager(
         private set
     var status: CreationSessionStatus = CreationSessionStatus.DRAFT
         private set
-    var lastUiScreenId: String = "s-intro"
-        private set
-    var lastSceneIndex: Int = 0
-        private set
-    var hasRestorableUiState: Boolean = false
-        private set
-    private var uiRestorePending: Boolean = false
 
     val responses: MutableMap<String, String> = linkedMapOf()
     val progression: CaptureProgressionStateMachine =
@@ -86,7 +74,6 @@ class SessionLifecycleManager(
         legacyCheckpointFile.delete()
 
         val restored = tryRestoreUnfinishedCheckpoint()
-        uiRestorePending = restored && hasRestorableUiState
         sweepOrphanedTempSessions(keepSessionId = if (restored) creationId else null)
         if (!restored) {
             startNewBlankSession(templateId)
@@ -97,32 +84,6 @@ class SessionLifecycleManager(
     fun getClosedSessionIds(): Set<String> = closedSessionIds.toSet()
 
     fun getConsumedCaptureHashes(): Set<String> = consumedCaptureHashes.toSet()
-
-    /** Persist the visible mockup screen without changing answers, captures, or session identity. */
-    fun recordUiScreen(screenId: String) {
-        if (uiRestorePending) return
-        if (screenId !in setOf(
-                "s-lang", "s-intro", "s-sector", "s-specialty",
-                "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
-                "s-presentation-beaute", "s-formats-beaute", "s-montre",
-                "s-questions", "s-guide-intro", "s-film-intro", "s-capture"
-            )) return
-        lastUiScreenId = screenId
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
-    /** Native camera/review overlays are restored safely to this scene's guide, never to an active recording. */
-    fun recordUiScene(sceneIndex: Int) {
-        if (uiRestorePending) return
-        lastSceneIndex = sceneIndex.coerceIn(0, 3)
-        hasRestorableUiState = true
-        persistActiveCheckpoint()
-    }
-
-    fun markUiRestoreComplete() {
-        uiRestorePending = false
-    }
 
     /**
      * Starts a blank session when the merchant explicitly selects a different template.
@@ -142,7 +103,8 @@ class SessionLifecycleManager(
      * "4 scenes ready" button can never appear on an unrenderable session.
      */
     fun configureForPackage(pkg: LoadedTemplatePackage) {
-        if (!pkg.acceptsSessionTemplateId(templateId)) return
+        if (pkg.templateId != templateId &&
+            !com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, templateId)) return
         progression.configureRequirements(pkg)
         val invalid = progression.invalidReadySceneIndexes()
         if (invalid.isNotEmpty()) {
@@ -303,10 +265,6 @@ class SessionLifecycleManager(
         responses.clear()
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
-        lastUiScreenId = "s-intro"
-        lastSceneIndex = 0
-        hasRestorableUiState = false
-        uiRestorePending = false
         return completedId
     }
 
@@ -326,10 +284,6 @@ class SessionLifecycleManager(
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
-        lastUiScreenId = "s-intro"
-        lastSceneIndex = 0
-        hasRestorableUiState = false
-        uiRestorePending = false
     }
 
     fun persistActiveCheckpoint() {
@@ -351,8 +305,6 @@ class SessionLifecycleManager(
                 put("creation_id", creationId)
                 put("template_id", templateId)
                 put("status", status.name)
-                put("screen_id", lastUiScreenId)
-                put("scene_index", lastSceneIndex)
                 put("session_state", mappedState.name)
                 put("responses", JSONObject().apply {
                     for ((k, v) in responses) put(k, v)
@@ -369,7 +321,6 @@ class SessionLifecycleManager(
                             put("rotation", t.rotation)
                             put("audio_present", t.audioPresent)
                             put("sha256", t.sha256)
-                            put("video_id", "capture-${creationId}-${t.sceneId}-${t.sha256.take(16)}")
                             put("source", t.source.name)
                             put("validated_by_merchant", t.validatedByMerchant)
                             put("recorded_at_epoch_ms", t.recordedAtEpochMs)
@@ -383,14 +334,13 @@ class SessionLifecycleManager(
 
     private fun tryRestoreUnfinishedCheckpoint(): Boolean {
         if (!activeCheckpointFile.exists()) return false
-        return try {
+        return runCatching {
             val obj = JSONObject(activeCheckpointFile.readText())
             val savedId = obj.optString("creation_id", "").trim()
             val savedStatus = obj.optString("status", "")
             val legacyState = obj.optString("session_state", "")
-            require(savedId.matches(SESSION_ID_PATTERN)) { "Saved creation_id is missing or invalid" }
 
-            if (
+            if (savedId.isBlank() ||
                 savedId in closedSessionIds ||
                 savedStatus == CreationSessionStatus.COMPLETED_CLEANED.name ||
                 legacyState == CaptureSessionState.RENDERED.name
@@ -399,20 +349,8 @@ class SessionLifecycleManager(
                 return false
             }
 
-            val restorableScreens = setOf(
-                "s-lang", "s-intro", "s-sector", "s-specialty",
-                "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
-                "s-presentation-beaute", "s-formats-beaute", "s-montre",
-                "s-questions", "s-guide-intro", "s-film-intro", "s-capture"
-            )
-            val savedScreenId = obj.optString("screen_id", "")
-            require(savedScreenId.isBlank() || savedScreenId in restorableScreens) { "Saved screen_id is invalid" }
-
             creationId = savedId
             templateId = obj.optString("template_id", "COMMERCE-T3")
-            lastUiScreenId = savedScreenId.takeIf(String::isNotBlank) ?: "s-intro"
-            lastSceneIndex = obj.optInt("scene_index", 0).coerceIn(0, 3)
-            hasRestorableUiState = obj.has("screen_id")
             status = runCatching { CreationSessionStatus.valueOf(savedStatus) }
                 .getOrDefault(CreationSessionStatus.DRAFT)
 
@@ -465,12 +403,10 @@ class SessionLifecycleManager(
                 }
             }
 
-            val hasProgress = responses.isNotEmpty() || progression.allValidatedTakes().isNotEmpty()
-            require(!hasProgress || savedScreenId.isNotBlank()) { "Saved creation has work but no restorable screen id" }
-            hasProgress
-        } catch (failure: Throwable) {
-            // Never erase a checkpoint simply because its contents could not be restored.
-            throw SessionCheckpointRestoreException(failure)
+            responses.isNotEmpty() || progression.allValidatedTakes().isNotEmpty()
+        }.getOrElse {
+            activeCheckpointFile.delete()
+            false
         }
     }
 

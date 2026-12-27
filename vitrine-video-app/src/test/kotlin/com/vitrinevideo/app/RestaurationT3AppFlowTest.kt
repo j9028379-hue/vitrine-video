@@ -14,10 +14,7 @@ import java.util.zip.ZipFile
 
 /** RESTAURATION-T3 selective package, existing merchant flow and shared engine integration. */
 class RestaurationT3AppFlowTest {
-    private fun assetsRoot(): File {
-        val candidates = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
-        return candidates.firstOrNull { it.isDirectory } ?: error("assets root not found")
-    }
+    private fun assetsRoot(): File = TestAssets.historicalRoot()
 
     private fun packageFile() = File(assetsRoot(), "packages/RESTAURATION-T3-1.0.0.zip")
 
@@ -31,8 +28,8 @@ class RestaurationT3AppFlowTest {
         assertTrue(TemplateCatalogue.isSupported(TemplateCatalogue.RESTAURATION_T3))
         assertEquals("Coulisses de préparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, true))
         assertEquals("Behind the preparation", TemplateCatalogue.displayName(TemplateCatalogue.RESTAURATION_T3, false))
-        assertEquals(19, TemplateCatalogue.SUPPORTED_IDS.size)
-        assertEquals(10, TemplateCatalogue.BEAUTY_IDS.size)
+        assertEquals(17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         assertFalse(TemplateCatalogue.SUPPORTED_IDS.contains("RESTAURATION-T4"))
         val repository = File(
             listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },

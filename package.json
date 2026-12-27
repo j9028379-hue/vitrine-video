@@ -3,10 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test:v10-native-flow": "node tools/test_v10_native_flow.js",
+    "test:baseline-v17": "node tools/test_baseline_v17.js",
     "test:v17-phase1": "node tools/test_v17_phase1.js",
     "test:v17-remediation": "node tools/test_v17_remediation_contract.js",
-    "test:v17-visibility": "node tools/test_v17_visibility_contract.js"
+    "test:v17-native-acceptance": "node tools/test_v17_native_acceptance_contract.js",
+    "test:v17-visibility": "node tools/test_v17_visibility_contract.js",
+    "test:v17-resume-and-scenes": "node tools/test_v17_resume_and_scenes.js",
+    "test:v17-restart-and-display": "node tools/test_v17_restart_and_display.js",
+    "test:v17-delivery-adapter": "node tools/test_v17_delivery_adapter.js",
+    "test:lot3-static": "node tools/test_lot3_static_contract.js",
+    "test:v17-operational": "npm run test:baseline-v17 && npm run test:v17-remediation && npm run test:v17-native-acceptance && npm run test:v17-visibility && npm run test:lot3-static && npm run test:v17-resume-and-scenes && npm run test:v17-restart-and-display && npm run test:v17-delivery-adapter",
+    "test:screens-inventory": "node tools/check_screens_inventory.js",
+    "test": "npm run test:screens-inventory && npm run test:v17-operational"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

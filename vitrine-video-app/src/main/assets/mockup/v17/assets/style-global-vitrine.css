@@ -1,0 +1,160 @@
+/* Direction validée : mêmes couleurs, typographie et comportements mobiles. */
+/* Poppins n'a pas la flèche : certains téléphones la remplaçaient par un signe ressemblant à « 'n ». */
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins VV';src:url('../avant-tournage/assets/poppins-700.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins VV';src:url('fleche-vitrine.woff2') format('woff2');font-weight:400;unicode-range:U+2192;font-display:block}
+@font-face{font-family:'Poppins VV';src:url('fleche-vitrine.woff2') format('woff2');font-weight:600;unicode-range:U+2192;font-display:block}
+@font-face{font-family:'Poppins VV';src:url('fleche-vitrine.woff2') format('woff2');font-weight:700;unicode-range:U+2192;font-display:block}
+:root{--vv-navy:#042459;--vv-orange:#F95C0F;--vv-pale:#FFF3EB;--vv-edge:#EEF0F5;--vv-ink:#042459;--vv-primary:#F95C0F;--vv-primary-text:#FFFFFF;--vv-surface:#FFFFFF;--vv-soft:#F8F9FC;--vv-warm:#FFF3EB;--vv-border:#EEF0F5;--vv-muted:#42597C;--vv-orange-text:#F95C0F;--vv-error:#A62A20;--navy:#042459;--navy-deep:#042459;--ink:#042459;--orange:#F95C0F;--orange-deep:#F95C0F;--amber:#F95C0F;--amber-soft:#FFF3EB;--card-warm:#FFF3EB;--line:#EEF0F5;--grad-brand:linear-gradient(#F95C0F,#F95C0F);--grad-btn:linear-gradient(#F95C0F,#F95C0F)}
+html,body {background:#FFFFFF;color:#042459;font-family:'Roboto',Arial,sans-serif}
+body :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon):not(g):not(defs):not(stop){font-family:'Roboto',Arial,sans-serif!important;letter-spacing:normal!important}
+h1 {font-size:26px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important;color:#042459}
+h2,.card h2,.vv-card-title {font-size:17px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:normal!important}
+p,.intro,.lead,.vv-card-desc,.vv-subtitle {font-size:14px;line-height:1.45;letter-spacing:normal}
+button,input,select,textarea {font-family:'Roboto',Arial,sans-serif!important;letter-spacing:normal}
+button {font-weight:600}
+/* Titres sans cartouche ; le mot mis en valeur porte seul l'accent. */
+h1 .highlight,.vv-content h1 span {background:transparent!important;color:#F95C0F!important;border-radius:0;padding:0!important}
+.grad-text {background:none!important;color:#F95C0F!important;-webkit-text-fill-color:#F95C0F!important}
+.banner,.vv-sector {background:transparent!important;color:#F95C0F!important;padding:0!important;border-radius:0;font-size:14px;font-weight:600}
+.card h2,.vv-card h2 {background:transparent!important;color:#042459!important}
+/* Cartes et sélections : bordure fine et ombre discrète. */
+.card,.vv-card,.language,.country,.audio-card,.abo-message,.info-card {border:1px solid #EEF0F5;box-shadow:0 2px 12px rgba(4,36,89,.09)}
+.language[aria-pressed="true"],.country[aria-pressed="true"],.country.is-selected {background:#FFF3EB!important;border-color:#F95C0F!important}
+.page .card,.vv-card {cursor:pointer}
+.page .card:focus-within,.vv-card:focus-within {outline:2px solid #042459;outline-offset:2px}
+/* Action principale, puis actions d'écoute et choix secondaires. */
+.btn:not(.ghost),.vv-next,.guide-intro-continue,.start,.guide-readable-start,.review .next,
+.hero-new+.actions .next,.action.whatsapp,.action.save,form[action="vue.html"] button,
+.pass .choose,.card.pro .choose {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.btn:not(.ghost) span,.vv-next span,.guide-intro-continue span,.guide-readable-start span,.review .next span,
+.action.whatsapp span,.action.save span {color:inherit!important}
+.choose,.vv-choose {background:#FFFFFF!important;color:#042459!important;border:1.5px solid #F95C0F!important;font-size:14px!important;font-weight:600!important;min-height:44px}
+.listen,.vv-listen,.guide-audio-button,.recap-button {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.listen-disc,.listen .audio-play {background:#FFFFFF!important;color:#F95C0F!important}
+.listen-disc svg,.listen .audio-play svg {fill:#F95C0F!important;stroke:#F95C0F!important}
+.guide-audio-button.is-playing,.recap-button.is-playing {background:#042459!important;color:#FFFFFF!important}
+.btn.ghost,.restart,.redo,.media-actions button,.back,.vv-back,.round-btn,.guide-readable-back {background:#FFFFFF!important;color:#042459!important;border-color:#EEF0F5!important}
+.back svg,.vv-back svg,.round-btn svg,.guide-readable-back svg {stroke:#042459!important}
+.language-icon,.badge-check {background:#F95C0F!important;color:#FFFFFF!important}
+.screen[data-view^="actif-"] .badge-check svg {stroke:#FFFFFF!important}
+.screen[data-view^="actif-"] .pass-band,.card.pro {background:#042459!important;color:#FFFFFF!important}
+.card.pro h2,.card.pro .price {color:#FFFFFF!important}
+.screen[data-view="chargement"] h1,.screen[data-view="chargement"] h1 strong {color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.screen[data-view="chargement"] .content,.screen[data-view="chargement"],.screen[data-view="chargement"] .loading-ring {background-color:#042459}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline-color:#042459!important}
+/* Écran secteurs : format d'image 42 %, image entière (pas de visage coupé). */
+.page[data-view="secteurs"] {font-family:'Roboto',Arial,sans-serif!important}
+.page[data-view="secteurs"] .cards {gap:16px}
+.page[data-view="secteurs"] .card {grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:clamp(172px,calc((100svh - 300px)/3),220px);border:1px solid #EEF0F5;box-shadow:0 3px 12px rgba(4,36,89,.11)}
+.page[data-view="secteurs"] .card img {min-height:100%;height:100%;object-fit:contain;object-position:center;background:#FFF3EB}
+.page[data-view="secteurs"] .info {padding:12px}
+.page[data-view="secteurs"] .choose {background:#FFFFFF!important;color:#042459!important}
+/* En portrait : les actions terminent l'écran lorsqu'il reste de la place ; sinon on défile. */
+@media (orientation:portrait){
+ .screen:not([data-view="chargement"]) {display:flex;flex-direction:column;min-height:100dvh}
+ .screen:not([data-view="chargement"])>.content {flex:1;display:flex;flex-direction:column;align-items:stretch;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .screen:not([data-view="chargement"])>.content>.actions,.screen:not([data-view="chargement"])>.content>.state-actions {margin-top:auto;padding-top:16px}
+}
+/* Sur hauteur limitée on laisse le contenu défiler plutôt que de le couper. */
+@media (max-height:700px){.screen:not([data-view="chargement"])>.content>.actions,.screen:not([data-view="chargement"])>.content>.state-actions{margin-top:10px;padding-top:0}}
+/* Supprimer aussi les anciennes pastilles orange des autres cartes. */
+.page .card:not(.pro) h2,.card:not(.pro) h2 {background:transparent!important;color:#042459!important;padding:0!important}
+.card:not(.pro) .choose,.card.pro .choose {background:#F95C0F!important;color:#FFFFFF!important;border-color:#F95C0F!important}
+.page .card .choose {background:#FFFFFF!important;color:#042459!important;border-color:#F95C0F!important}
+.page .lead,.vv-subtitle {font-weight:400!important}
+.header::after,.vv-header-accent {background:#F95C0F!important}
+/* Les contenus s'étirent vers le bas au lieu de laisser le bas de l'écran vide. */
+@media (orientation:portrait){
+ .vv-presentation .vv-art {flex:1}
+ .vv-presentation .vv-controls {margin-top:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .screen:not([data-view])>.actions {margin-top:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .vv-formats .vv-content {flex:1;display:flex;flex-direction:column}
+ .vv-formats .vv-cards {flex:1;align-content:space-evenly;gap:16px}
+ .page:not([data-view="secteurs"]) {min-height:100dvh;display:flex;flex-direction:column}
+ .page:not([data-view="secteurs"]) .content {flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:8px 20px 20px}
+ .page:not([data-view="secteurs"]) .banner {margin-bottom:6px}
+ .page:not([data-view="secteurs"]) h1 {margin:0 0 10px}
+ .page:not([data-view="secteurs"]) .lead {margin:0 0 20px}
+ .page:not([data-view="secteurs"]) .cards {flex:1;gap:16px;align-content:space-evenly}
+ .page:not([data-view="secteurs"]) .card {min-height:clamp(150px,calc((100svh - 300px)/3),210px)}
+ .page:not([data-view="secteurs"]) .card img {max-height:none;height:100%;object-fit:contain;background:#FFF3EB}
+}
+/* Les titres principaux gardent 26 px, y compris quand le HTML utilise h2. */
+.vv-art h2,.hero-new h2 {font-size:26px!important;line-height:1.3!important;font-weight:700!important;color:#042459}
+.page h1 {text-wrap:balance;overflow-wrap:normal}
+.abo-benefits li p,.pass-note,.intro,.vv-subtitle,.vv-art-copy,.hero-new p:not(.hero-eyebrow),.info p,.vv-card-desc {font-weight:400!important;line-height:1.45!important}
+/* Petit téléphone : pas de pied fixe qui recouvre la vidéo ou ses commandes. */
+@media (max-height:700px) and (orientation:portrait){.review .footer{position:static}}
+#simulation-confirm,#vitrine-template-confirm button:last-of-type {background:#F95C0F!important;color:#FFFFFF!important;border:1px solid #F95C0F!important}
+.simulation-cancel,#vitrine-template-confirm button:first-of-type {background:#FFFFFF!important;color:#042459!important;border:1px solid #F95C0F!important}
+
+/* « Recommencer » : le même bouton partout, celui de l'écran « Bravo ! Tu as terminé ton pass ». */
+html button[data-action="restart"]:is(.restart,.btn) {
+ display:block!important;width:100%;min-height:56px!important;padding:12px 16px!important;text-align:center;
+ background:#FA5B0F!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1.5px solid #FA5B0F!important;border-radius:14px!important;box-shadow:none!important;
+ font-size:16px!important;font-weight:700!important;line-height:1.35!important;
+}
+button[data-action="restart"] small {display:inline!important;margin:0!important;color:inherit!important;font:inherit!important}
+@media (max-height:700px) {html button[data-action="restart"]:is(.restart,.btn) {min-height:48px!important;padding-top:8px!important;padding-bottom:8px!important}}
+
+/* ===== CARTES À TOUCHER (retour du fondateur, 2026-12-24) =====
+   Photo entière à ses vraies proportions : ni visage coupé, ni bande vide. Toute la carte se touche. */
+html .vv-content {padding:0 16px 16px}
+html .vv-content :is(h1,.vv-subtitle) {margin-left:0;margin-right:0}
+html .page .cards .card,html .vv-cards .vv-card {
+ display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:center;gap:14px;
+ min-height:0!important;padding:12px;border:1.5px solid #FFD9C4;border-radius:20px;background:#FFFFFF;overflow:hidden;
+ box-shadow:0 6px 18px rgba(4,36,89,.13);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
+}
+html .page .cards .card:active,html .vv-cards .vv-card:active {transform:scale(.98);border-color:#F95C0F;box-shadow:0 2px 8px rgba(4,36,89,.16)}
+html .page .cards .card > img,html .vv-cards .vv-card > img {
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ border-radius:14px;object-fit:contain;background:transparent!important;
+}
+html .page .cards .card .info,html .vv-cards .vv-card .vv-card-info {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-width:0;padding:0}
+html .page .cards .card .choose,html .vv-cards .vv-card .vv-choose {
+ min-height:44px;margin-top:4px;padding:8px 18px;border:0!important;border-radius:999px;background:#F95C0F!important;color:#FFFFFF!important;
+ font-size:15px!important;font-weight:700!important;line-height:1.2;box-shadow:0 4px 10px rgba(249,92,15,.32);
+}
+
+/* ===== QUESTIONS : chaque réponse est une zone à toucher, plus un tableau. ===== */
+html .screen[data-view="questions"] .fields {gap:14px}
+html .screen[data-view="questions"] .field {gap:10px;padding:14px;border:1.5px solid #EEF0F5;border-radius:20px;background:#FFFFFF;box-shadow:0 4px 14px rgba(4,36,89,.09);transition:border-color .15s ease,box-shadow .15s ease}
+html .screen[data-view="questions"] .field:focus-within {border-color:#F95C0F;box-shadow:0 6px 20px rgba(249,92,15,.2)}
+html .screen[data-view="questions"] .field label {padding:10px 12px 10px 18px;border-radius:10px;border:1.5px solid #F9A03F;background:linear-gradient(90deg,#FFDFB5,#FFF1DE);color:#042459;font-size:19px;font-weight:800;line-height:1.35}
+html .screen[data-view="questions"] .field label::before {content:"";position:absolute;left:0;top:6px;bottom:6px;width:7px;min-height:16px;border-radius:0 4px 4px 0;background:#F95C0F}
+html .screen[data-view="questions"] .field input {
+ min-height:62px;padding:15px 46px 15px 16px;border:2px solid #D5DEEC;border-radius:14px;color:#042459;font-size:19px;font-weight:600;
+ background:#F8F9FC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F95C0F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'/%3E%3C/svg%3E") no-repeat right 14px center/22px;
+}
+html .screen[data-view="questions"] .field input:focus {outline:0;border-color:#F95C0F;background-color:#FFFFFF}
+html .screen[data-view="questions"] .field input::placeholder {color:#6B7C99;font-size:17px;font-weight:400;opacity:1}
+html .screen[data-view="questions"] .field .currency {min-height:56px;border:2px solid #F95C0F;border-radius:14px;background:#FFF3EB}
+
+/* Roboto partout dans l'application : titres/boutons Bold, textes Regular, catégories Medium */
+html *{font-family:'Roboto',Arial,sans-serif!important}
+h1,h2,h3,h4{font-family:'Roboto',Arial,sans-serif;font-weight:700}
+button{font-weight:700}
+html .screen[data-view="questions"] .intro{font-size:19px;line-height:1.45}
+html .page[data-view="secteurs"] .choose,html .page[data-view="formats-beaute"] .choose,html .page[data-view="specialites"] .choose{font-size:19px!important}
+html .page[data-view="secteurs"] .card .choose,html .page[data-view="formats-beaute"] .card .choose,html .page[data-view="specialites"] .card .choose{font-size:19px!important}
+
+/* ===== DESIGN PARTOUT : même mise en page que l'écran de présentation validé, du début à la fin ===== */
+html .screen:not([data-view="chargement"]):not([data-view="echec"]) h1,html .page h1{color:#16399B!important;font-size:clamp(30px,8vw,36px)!important;font-weight:800;line-height:1.16;letter-spacing:-.01em}
+html .screen:not([data-view="chargement"]):not([data-view="echec"]) h1::after,html .page h1::after{content:"";display:block;width:172px;max-width:60%;height:7px;border-radius:99px;background:linear-gradient(90deg,#F95C0F,#FF8A3D);margin:15px auto 3px}
+html .screen .lead,html .page .lead,html .screen .intro{font-size:19px!important;line-height:1.45;color:#2A4A8F}
+html .screen .banner,html .page .banner{font-size:17px!important;font-weight:700}
+html .page .card h2{font-size:24px!important;color:#16399B}
+html .page .card .info p{font-size:18px!important;line-height:1.42}
+html .screen .btn{font-size:20px!important;min-height:58px}
+
+/* Petits textes : plus aucun texte minuscule dans l'app */
+html .screen main p{font-size:18px}
+.capture-status{font-size:17px!important}
+.currency-list span{font-size:17px!important}
+.currency-more span{font-size:16px!important}
+.audio-error{font-size:17px!important}
+.guide-audio-button,.guide-readable-start{font-size:18px!important}
+html .screen[data-view="echec"] .intro{font-size:18px!important}

@@ -192,9 +192,6 @@ class VitrineBitmapTextOverlay(
 
     private var bandBitmap: Bitmap = Bitmap.createBitmap(plan.width, bandHeightPx, Bitmap.Config.ARGB_8888)
     private var bandCanvas: Canvas = Canvas(bandBitmap)
-    // Media3 may retain the bitmap returned before configure(videoSize) resizes it.
-    // Keep superseded backing stores alive until release() instead of recycling them eagerly.
-    private val retiredBandBitmaps = mutableListOf<Bitmap>()
     private val emptyBitmap: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     private val glyphCache = HashMap<GlyphCacheKey, CachedGlyph>(64)
     private var lastRenderedKey: String? = null
@@ -215,7 +212,7 @@ class VitrineBitmapTextOverlay(
     override fun configure(videoSize: Size) {
         super.configure(videoSize)
         if (bandBitmap.width != videoSize.width || bandBitmap.height != bandHeightPx) {
-            retiredBandBitmaps += bandBitmap
+            bandBitmap.recycle()
             bandBitmap = Bitmap.createBitmap(videoSize.width, bandHeightPx, Bitmap.Config.ARGB_8888)
             bandCanvas = Canvas(bandBitmap)
             lastRenderedKey = null
@@ -599,11 +596,13 @@ class VitrineBitmapTextOverlay(
     }
 
     override fun release() {
-        // A GL upload can outlive the effect callback by a short interval. Returned glyph and
-        // frame bitmaps are reclaimed by GC with the effect, not recycled while Media3 may use them.
         super.release()
+        if (!bandBitmap.isRecycled) bandBitmap.recycle()
+        if (!emptyBitmap.isRecycled) emptyBitmap.recycle()
+        glyphCache.values.forEach { g ->
+            if (!g.bitmap.isRecycled) g.bitmap.recycle()
+        }
         glyphCache.clear()
-        retiredBandBitmaps.clear()
     }
 
     companion object {

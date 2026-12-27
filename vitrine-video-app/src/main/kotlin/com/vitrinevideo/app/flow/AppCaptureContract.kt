@@ -97,8 +97,9 @@ object MockupResponseMapper {
         val out = LinkedHashMap(raw)
         when (templateId) {
             "COMMERCE-T4" -> {
-                // `fin` remains a merchant-authored optional key. The package assembler
-                // omits it when blank and never manufactures a promotion end condition.
+                // `fin` is optional in the founder's form, while its v1 render-job schema
+                // includes the key in `required`; preserve omission as an empty optional value.
+                if (!out.containsKey("fin")) out["fin"] = ""
             }
             "COMMERCE-T1", "COMMERCE-T2" -> {
                 // T1/T2 render-job contracts both require `accroche`. The shared mockup
@@ -117,31 +118,15 @@ object MockupResponseMapper {
                 val legacyUiValue = out.remove("demonstration")
                 if (!out.containsKey("accroche") && legacyUiValue != null) out["accroche"] = legacyUiValue
             }
-            TemplateCatalogue.BEAUTY_COIFFEUR_T4,
-            TemplateCatalogue.BEAUTY_COIFFEUSE_T4,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4,
-            "BEAUTE-T4-ADAPTE" -> {
-                // Ma boutique & mon service is exactly the verified four-field form;
-                // the optional price remains empty when omitted, never synthesized.
-                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
-            }
-            TemplateCatalogue.BEAUTY_COIFFEUR_T2,
-            TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2,
-            TemplateCatalogue.BEAUTY_T2_PACKAGE_ID -> {
-                // Beauté T2 is intentionally a four-answer contract; no hidden consent,
-                // channel, or price-mode response can enter its RenderJob.
-                val allowed = setOf("salon", "ville", "contact", "prix")
-                out.keys.retainAll(allowed)
-            }
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1,
-            TemplateCatalogue.BEAUTY_T1_PACKAGE_ID -> {
-                // Beauty T1 has exactly four merchant answers. The selected specialty is
-                // parcours context, not a fifth answer and never a synthesized prestation.
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 -> {
+                // The shared merchant form still emits its established UI keys. Convert only
+                // those aliases to the official T1 contract names; values (including blank
+                // optional answers) remain byte-for-byte merchant text and no channel is inferred.
                 val aliases = listOf(
                     "nom" to "salon",
+                    "produit" to "service",
                     "quartier" to "ville",
                     "whatsapp" to "contact"
                 )
@@ -149,10 +134,13 @@ object MockupResponseMapper {
                     val value = out.remove(legacy)
                     if (!out.containsKey(contract) && value != null) out[contract] = value
                 }
-                // Drop legacy shared-form residue. No value is moved into a missing target field.
-                out.remove("produit")
-                out.remove("demonstration")
-                out.keys.retainAll(setOf("salon", "ville", "contact", "prix"))
+                // `demonstration` is not a Beauty T1 merchant question. Accept it only
+                // as a legacy/internal alias for service, and never let it override the
+                // actual service answer supplied by the five-field form.
+                val legacyDemonstration = out.remove("demonstration")
+                if (!out.containsKey("service") && legacyDemonstration != null) {
+                    out["service"] = legacyDemonstration
+                }
             }
         }
         return out
@@ -420,7 +408,6 @@ object RealSessionGuard {
                 rotation = take.rotation,
                 audioPresent = take.audioPresent,
                 sha256 = take.sha256.lowercase(),
-                videoId = "capture-${sessionId}-${sc.id}-${take.sha256.take(16)}",
                 recordingStatus = SceneRecordingStatus.COMPLETED,
                 validatedByMerchant = true,
                 recordedAtEpochMs = take.recordedAtEpochMs

@@ -33,19 +33,15 @@ class VitrineRestaurationT3InstrumentedTest {
     @Test
     fun rendersRestorationT3AndRecordsTransitionAndMotionProbeFrames() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val root = File(context.filesDir, "t3_fixture")
+        val root = File(context.getExternalFilesDir(null), "t3_fixture")
         val zip = File(root, "RESTAURATION-T3-1.0.0.zip")
         val musicRoot = File(root, "music")
         assertTrue("CI T3 package missing", zip.isFile && zip.length() > 0)
         assertTrue("CI T3 vault missing", File(musicRoot, "RESTAURATION-T3/1.0.0/library.json").isFile)
 
-        // Keep the package store below the same fixture root as the sealed music
-        // vault. The engine resolves the global catalogue from the verified
-        // package-resource ancestry, so this mirrors the app-private fixture
-        // layout used by the other Android render tests.
         val pkg = TemplatePackageLoader.importZip(
             zip,
-            File(root, "package-store"),
+            File(context.cacheDir, "t3-package-store"),
             musicRoot
         )
         assertEquals("RESTAURATION-T3", pkg.templateId)
@@ -126,7 +122,7 @@ class VitrineRestaurationT3InstrumentedTest {
                         })
                     }
                 }
-                put(JSONObject().apply {
+                transitionProbes.put(JSONObject().apply {
                     put("source_family", spec.sourceFamily)
                     put("source_variant", spec.sourceVariant)
                     put("source_profile", spec.sourceProfile)

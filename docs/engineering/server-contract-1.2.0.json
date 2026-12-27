@@ -1,0 +1,693 @@
+{
+  "document_id": "VITRINE_VIDEO_SERVER_CONTRACT",
+  "contract": "1.2",
+  "status": "SERVER_WRITTEN_AND_TESTED_LOCALLY_NOT_DEPLOYED",
+  "warning": "No endpoint below is online and the app does not call any of them. Code: vitrine-server/rights-worker. The older vitrine-server/cloudflare-worker uses other paths (/v1) and must not be used for rights.",
+  "transport": {
+    "format": "HTTPS + JSON UTF-8",
+    "authentication": "Authorization: Bearer <installation secret> on every call. The phone creates the secret (32 random bytes, base64url) and keeps it in the Android Keystore; the server keeps only its SHA-256.",
+    "rule": "installation_id and local_user_id are labels, never proof of identity"
+  },
+  "identifiers": {
+    "installation_id": "UUID created by the phone on first launch; one per installation",
+    "local_user_id": "UUID created by the phone; local profile; null on events recorded before this version",
+    "user_id": "official identifier, created or confirmed by the server only",
+    "event_id": "UUID; same value and same content on every resend",
+    "operation_id": "one Save or Share request; reused when the reply was lost",
+    "video_id": "stable identifier of one finished video; one video is charged once",
+    "batch_id": "one network send; a resend has a new batch_id",
+    "transaction_id": "reservation created by the server for one operation_id; sent back with the outcome"
+  },
+  "endpoints": {
+    "register_installation": {
+      "method": "POST",
+      "path": "/v2/installations",
+      "request": {
+        "contract": "1.2",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "app_version": "1.0.0",
+        "device_mark": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "response": {
+        "contract": "1.2",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "user_id": "user_00000001",
+        "free_offer": "granted"
+      },
+      "server_rules": [
+        "Same installation_id and same secret: same user_id, nothing granted again.",
+        "Same installation_id with another secret: 409 already_registered.",
+        "A new installation is a new user_id. No credit, Pass or subscription is ever recovered from an older installation.",
+        "The three free videos (WELCOME_CREDITS) are given once per device_mark and once per local_user_id.",
+        "Same device_mark: the partner link is copied to the new user_id. The first month discount is not given again."
+      ],
+      "refusals": {
+        "401": "unauthorized",
+        "403": "installation_blocked",
+        "409": "already_registered"
+      },
+      "device_mark": "SHA-256 of a fixed text plus the identifier Android gives to this app on this phone (Settings.Secure.ANDROID_ID). It survives a reinstall and changes after a factory reset. null when Android has none. It is a persistent identifier: mention it in the privacy policy.",
+      "free_offer": {
+        "granted": "the three free videos belong to this installation",
+        "already_used": "this phone or local profile already received them",
+        "unavailable": "no phone mark: not given"
+      }
+    },
+    "send_events": {
+      "method": "POST",
+      "path": "/v2/events/batch",
+      "request": {
+        "contract": "1.2",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "batch_id": "33333333-3333-4333-8333-333333333333",
+        "events": [
+          {
+            "event_id": "44444444-4444-4444-8444-444444444444",
+            "event_type": "app.opened",
+            "category": "journey",
+            "sequence": 1,
+            "occurred_at_ms": 1798000000000,
+            "installation_id": "11111111-1111-4111-8111-111111111111",
+            "local_user_id": "22222222-2222-4222-8222-222222222222",
+            "app_version": "1.0.0",
+            "rights_source": "local_test",
+            "operation_id": null,
+            "attributes": {}
+          }
+        ]
+      },
+      "response": {
+        "contract": "1.2",
+        "batch_id": "33333333-3333-4333-8333-333333333333",
+        "receipts": [
+          {
+            "event_id": "44444444-4444-4444-8444-444444444444",
+            "status": "processed",
+            "receipt_id": "receipt_00000001"
+          }
+        ]
+      },
+      "receipt_status": {
+        "processed": "done now; the phone marks the event synced",
+        "duplicate": "already done earlier; the phone marks it synced",
+        "received": "not done yet; the phone sends it again",
+        "rejected": "final refusal; kept on the phone, not sent again"
+      },
+      "server_rules": [
+        "events.event_id is a primary key; the event and its effect are written in one D1 batch.",
+        "A known event_id with the same content returns duplicate and the first receipt_id.",
+        "A known event_id with other content returns rejected / event_conflict.",
+        "installation_id must be the one that owns the secret; local_user_id must match or be null.",
+        "rights_source=local_test never changes a credit, a Pass or a payment.",
+        "output.completed: the reserved right is consumed, once per video.",
+        "output.not_completed: the reserved right is released.",
+        "The first outcome of a transaction wins; a second one changes nothing.",
+        "Late output.completed after expiry: consumed once only if the right is still free and the video not already paid; never negative, never taken from another reservation.",
+        "Unknown transaction, or one from another installation: rejected / unknown_transaction."
+      ]
+    },
+    "authorize_output": {
+      "method": "POST",
+      "path": "/v2/outputs/authorize",
+      "request": {
+        "contract": "1.2",
+        "installation_id": "11111111-1111-4111-8111-111111111111",
+        "local_user_id": "22222222-2222-4222-8222-222222222222",
+        "operation_id": "55555555-5555-4555-8555-555555555555",
+        "video_id": "66666666-6666-4666-8666-666666666666",
+        "output": "save"
+      },
+      "responses": {
+        "allowed": {
+          "contract": "1.2",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "proceed",
+          "screen": null,
+          "reason": null,
+          "valid_for_ms": 120000,
+          "rights": {
+            "credits_remaining": 3,
+            "credits_reserved": 1,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          },
+          "transaction_id": "77777777-7777-4777-8777-777777777777"
+        },
+        "no_rights": {
+          "contract": "1.2",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "show_screen",
+          "screen": "subscription",
+          "reason": "no_credit",
+          "valid_for_ms": 120000,
+          "rights": {
+            "credits_remaining": 0,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          },
+          "transaction_id": null
+        },
+        "pass_ended": {
+          "contract": "1.2",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "show_screen",
+          "screen": "pass_ended",
+          "reason": "pass_expired",
+          "valid_for_ms": 120000,
+          "transaction_id": null,
+          "rights": {
+            "credits_remaining": 0,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          }
+        },
+        "later": {
+          "contract": "1.2",
+          "operation_id": "55555555-5555-4555-8555-555555555555",
+          "video_id": "66666666-6666-4666-8666-666666666666",
+          "output": "save",
+          "action": "retry_later",
+          "screen": null,
+          "reason": "operation_finished",
+          "valid_for_ms": 120000,
+          "transaction_id": null,
+          "rights": {
+            "credits_remaining": 3,
+            "credits_reserved": 0,
+            "pass": null,
+            "pass_expires_at_ms": null,
+            "pass_videos_remaining": null
+          }
+        }
+      },
+      "known_actions": [
+        "proceed",
+        "show_screen",
+        "retry_later"
+      ],
+      "known_screens": [
+        "subscription",
+        "pass_ended"
+      ],
+      "max_valid_for_ms": 300000,
+      "server_rules": [
+        "Order of use: video already paid (free), video already reserved (same right), Pass, then credit.",
+        "One SQL statement checks and reserves: two simultaneous requests cannot take the same last credit.",
+        "UNIQUE(user_id, operation_id): the same operation keeps the same transaction_id and one reservation.",
+        "Saving and sharing one video uses one right.",
+        "A reservation past its delay stops counting at that instant: the credit is free again without a scheduled job.",
+        "A refusal is not stored: after a purchase, the same operation can be accepted."
+      ],
+      "reservation_ms": 1800000
+    },
+    "read_rights": {
+      "method": "GET",
+      "path": "/v2/rights",
+      "response": {
+        "contract": "1.2",
+        "rights": {
+          "credits_remaining": 3,
+          "credits_reserved": 1,
+          "pass": null,
+          "pass_expires_at_ms": null,
+          "pass_videos_remaining": null
+        }
+      }
+    }
+  },
+  "open_decisions": [
+    "Payment providers and priority countries: chosen when payments are connected. None is installed.",
+    "What to show for a provider that forces its own page.",
+    "How long events stay on the phone and on the server.",
+    "Support number or link."
+  ],
+  "events": {
+    "app.opened": {
+      "sent": true,
+      "attributes": []
+    },
+    "template.selected": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "scene.accepted": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id",
+        "scene"
+      ]
+    },
+    "creation.quit": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "creation.restarted": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "render.requested": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "video.rendered": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "render.failed": {
+      "sent": true,
+      "attributes": [
+        "creation_id",
+        "template_id"
+      ]
+    },
+    "video.save_requested": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.saved": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.share_requested": {
+      "sent": true,
+      "attributes": []
+    },
+    "video.share_target_selected": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.accepted": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.operation_failed": {
+      "sent": true,
+      "attributes": []
+    },
+    "output.blocked": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorization_requested": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorization_failed": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.authorized": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "output.refused": {
+      "sent": true,
+      "attributes": [
+        "reason",
+        "output",
+        "video_id"
+      ]
+    },
+    "output.completed": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "output.not_completed": {
+      "sent": true,
+      "attributes": [
+        "output",
+        "video_id",
+        "transaction_id"
+      ]
+    },
+    "test.pass_activated": {
+      "sent": false,
+      "attributes": [
+        "pass"
+      ]
+    },
+    "test.pass_expired": {
+      "sent": false,
+      "attributes": []
+    },
+    "test.gift_credits_reset": {
+      "sent": false,
+      "attributes": []
+    }
+  },
+  "decided": {
+    "interrupted_operation": "Server reservation of 30 minutes, then the credit is released automatically (founder decision 2026-12-23).",
+    "lost_phone": "No recovery of credits or subscriptions: no Gmail, password, phone number, SMS or recovery code (founder decision 2026-12-23).",
+    "local_functions": "Creation, filming, editing and preview never depend on Cloudflare.",
+    "free_videos": "Three, once per phone, not after each reinstall (founder decision 2026-12-23).",
+    "partner_code": "Permanent link merchant-partner; discount on the first month only; correction by the central system only (founder decision 2026-12-23).",
+    "payments": "Cloudflare coordinates the providers; purchase stays inside the app when the provider allows it (founder decision 2026-12-23).",
+    "first_month_discount": "Pass Pro only. A code typed for Pass Express is recorded, without discount on that purchase. The percentage belongs to each code; no general value (founder decision 2026-12-23).",
+    "refunds": "None. A Pass starts only after a fully confirmed payment (founder decision 2026-12-23)."
+  },
+  "purchase": {
+    "principle": "The server returns one known step. The app shows its own screen for that step; it never receives a page, code or link. Unknown step: general error with retry.",
+    "known_steps": [
+      "partner_code_entry",
+      "partner_code_accepted",
+      "partner_code_rejected",
+      "payment_methods",
+      "payment_pending",
+      "payment_succeeded",
+      "payment_failed",
+      "payment_under_review",
+      "payment_unavailable"
+    ],
+    "routes": {
+      "POST /v2/checkouts/start": "country and Pass chosen; checkout_id created by the phone",
+      "POST /v2/checkouts/partner-code": "code typed, or null to continue without",
+      "POST /v2/checkouts/continue": "after the accepted code, or try again after a failure",
+      "POST /v2/checkouts/pay": "method chosen; attempt_id created by the phone, kept when the reply was lost",
+      "POST /v2/checkouts/status": "after a restart, a lost reply, or while waiting",
+      "POST /v2/payments/webhook/{provider}": "signal from the provider; the official state is then asked to the provider"
+    },
+    "merchant_fields": [
+      "phone",
+      "otp"
+    ],
+    "examples": [
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/start",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_entry",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 0,
+            "amount_due": 3000
+          },
+          "partner": null,
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/partner-code",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "code": "WRONG1"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_rejected",
+          "reason": "unknown_code",
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 0,
+            "amount_due": 3000
+          },
+          "partner": null,
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/partner-code",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "code": "AWA2026"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "partner_code_accepted",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/continue",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_methods",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [
+            {
+              "method_id": "alpha.mobile",
+              "label": "Mobile Money",
+              "fields": [
+                "phone"
+              ]
+            },
+            {
+              "method_id": "alpha.otp_wallet",
+              "label": "Portefeuille",
+              "fields": [
+                "phone",
+                "otp"
+              ]
+            }
+          ],
+          "payment": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/pay",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "attempt_id": "77777777-7777-4777-8777-777777777777",
+          "method_id": "alpha.mobile",
+          "expected_amount": 2400,
+          "fields": {
+            "phone": "+22900000000"
+          }
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_pending",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": {
+            "payment_id": "99999999-9999-4999-8999-999999999999",
+            "state": "pending",
+            "amount": 2400
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v2/checkouts/status",
+        "request": {
+          "contract": "1.2",
+          "installation_id": "11111111-1111-4111-8111-111111111111",
+          "local_user_id": "22222222-2222-4222-8222-222222222222",
+          "checkout_id": "88888888-8888-4888-8888-888888888888"
+        },
+        "response": {
+          "contract": "1.2",
+          "checkout_id": "88888888-8888-4888-8888-888888888888",
+          "country": "BJ",
+          "pass": "pro",
+          "step": "payment_pending",
+          "reason": null,
+          "quote": {
+            "currency": "XOF",
+            "currency_label": "FCFA",
+            "amount": 3000,
+            "discount": 600,
+            "amount_due": 2400
+          },
+          "partner": {
+            "code": "AWA2026",
+            "discount_percent": 20,
+            "discount_available": true
+          },
+          "methods": [],
+          "payment": {
+            "payment_id": "99999999-9999-4999-8999-999999999999",
+            "state": "pending",
+            "amount": 2400
+          }
+        }
+      }
+    ],
+    "example_note": "Provider alpha, code AWA2026 and 20 % exist in tests only.",
+    "rules": [
+      "A linked merchant never sees partner_code_entry again.",
+      "The link is permanent: the database refuses update and delete without a logged correction.",
+      "The discount applies to the first confirmed Pass Pro only, once per merchant and per phone.",
+      "The amount seen must equal the amount charged, otherwise payment_methods returns with price_changed.",
+      "One running payment per merchant; the same attempt_id never sends twice.",
+      "A running payment from another purchase is returned first: the app adopts the checkout_id of the answer.",
+      "Confirmed only when the provider answers with our payment_id, the exact amount and currency, and a reference never used before. Otherwise payment_under_review, no Pass.",
+      "The payment confirmation and the Pass are written in one D1 batch.",
+      "No answer after 15 minutes: payment_failed / no_answer. A late confirmation still gives the Pass.",
+      "The phone number and one-time code go to the provider only; the server neither stores nor logs them."
+    ]
+  },
+  "support": {
+    "method": "GET",
+    "path": "/v2/support",
+    "authentication": "none: public, no identifier sent",
+    "response": {
+      "contract": "1.2",
+      "support": {
+        "revision": 1,
+        "kind": "whatsapp",
+        "url": "https://wa.me/22900000000",
+        "promise": null
+      }
+    },
+    "example_note": "Not a real number.",
+    "kinds": {
+      "whatsapp": "https://wa.me/<digits>, optional ?text=",
+      "link": "https:// address, any other support",
+      "phone": "tel:+<digits>, opens the dialler",
+      "email": "mailto:<address>"
+    },
+    "closed": {
+      "contract": "1.2",
+      "support": null
+    },
+    "refusals": {
+      "503": [
+        "support_not_configured",
+        "support_misconfigured"
+      ]
+    },
+    "phone_rules": [
+      "Every link is checked again by the phone; an unknown kind or an unexpected link is refused.",
+      "A valid link replaces the saved one. support: null erases it. Any failure or refusal keeps the last valid one.",
+      "Offline: the small support message only, never the export connection screen.",
+      "The link is opened by Android outside the WebView, only after the merchant taps the contact button."
+    ],
+    "promise": "null, or {\"fr\",\"en\"} of 1 to 160 characters: replaces the sentence of the app. Shown as plain text."
+  }
+}
