@@ -4,7 +4,7 @@ Statuts : **OBSERVÉ** (lu dans les sources/tests) · **DÉCLARÉ** (contrat WIR
 
 ## 1. Questionnaires (maquette) — OBSERVÉ
 
-Source : `vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js` — `window.vitrineQuestionsV10` : 10 formats visibles au choix utilisateur : **t1, t2, t3, t4, r1, r2, r3, r4, b1, b2, b4**.
+Source : `vitrine-video-app/src/main/assets/mockup/v17/suite/questions-v10.js` — `window.vitrineQuestionsV10` : 11 formats visibles au choix utilisateur : **t1, t2, t3, t4, r1, r2, r3, r4, b1, b2, b4**.
 
 Format d'une question : `{id: q-*, fr, en, pfr, pen}` (pfr/pen = exemples FR/EN). `suite/suite.js` force `input.required=true` **au rendu** ; l'adapter de baseline (`livraison-moteur-adapter.js`) adapte ensuite **uniquement** l'attribut `required` aux flags du pack — **sans réécrire questionnaire ni devise**. La validation de soumission suit `required` adapté (valeur vide → blocage, focus sur le premier champ requis manquant).
 

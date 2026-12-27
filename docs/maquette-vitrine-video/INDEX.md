@@ -37,10 +37,10 @@ node tools/check_screens_inventory.js   # contrôle déterministe 30+2+5=37
 | SCREENS_REFERENCE.md | lecture rapide des écrans | id. | OBSERVÉ |
 | USER_FLOWS.mmd | parcours (Mermaid) | WIRING_MAP/18_COMPLETE_USER_JOURNEY.mmd | OBSERVÉ |
 | USER_FLOWS.json | graphe machine : 69 transitions + 41 retours | WIRING_MAP/02_NAVIGATION_DIRECTED_GRAPH.json | OBSERVÉ |
-| DATA_CONTRACTS.md / .json | questionnaires (10 formats), scènes, contrat résultat | suite/questions-v10.js ; scenes/donnees-scenes.js ; resultat/resultat.js | OBSERVÉ (+déclaré pour TEMPLATE_JSON) |
+| DATA_CONTRACTS.md / .json | questionnaires (11 formats), scènes, contrat résultat | suite/questions-v10.js ; scenes/donnees-scenes.js ; resultat/resultat.js | OBSERVÉ (+déclaré pour TEMPLATE_JSON) |
 | CAMERA_SIMULATION.md | caméra simulée vs CameraX futur | scenes/, avant-tournage/, WIRING_MAP/06_CAMERA_SESSION_CAPTURE_FLOW.json | SIMULÉ / DÉDUIT |
 | PREVIEW_PROGRESS_EDIT_RESULT.md | résultat/progression/règles | resultat/, suite/, etapes/ | OBSERVÉ (+SIMULÉ) |
-| TEMPLATE_RULES.md | règles des 10 gabarits visibles | formats/, 05_TEMPLATE_PACKAGE_TARGET_MATRIX.json | OBSERVÉ (+déclaré) |
+| TEMPLATE_RULES.md | règles des 11 gabarits visibles | formats/, 05_TEMPLATE_PACKAGE_TARGET_MATRIX.json | OBSERVÉ (+déclaré) |
 | COMMUNICATION_CONTRACTS.md | événements `vitrine:*`, bridge | mockup js, android-v17-bridge.js | OBSERVÉ |
 | PASSES_SUBSCRIPTIONS_CREDITS.md | passes/abo/crédits/paiement simulé | pass/, pays/, etapes (abonnement*), renouvellement/ | SIMULÉ + OBSERVÉ |
 | SIMULATION_AND_SERVER_BOUNDARY.md | ce qui est local/simulé/futur serveur | vitrine-server/ (non câblé), pass.js | OBSERVÉ + INCONNU |
