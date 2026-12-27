@@ -5,6 +5,12 @@ on:
     branches:
       - arena/e215e9ae-vitrine-video
   workflow_dispatch:
+    inputs:
+      compile_only:
+        description: "Exécuter A–C sans artefact APK, signature ni transfert"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -187,7 +193,7 @@ jobs:
             done
           fi
       - name: Stage the exact build outputs
-        if: success()
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
         shell: bash
         run: |
           set -euo pipefail
@@ -207,7 +213,7 @@ jobs:
           cp build.log ci-build/build.log
           for apk in ci-build/*.apk; do test -s "$apk"; done
       - name: Upload build outputs
-        if: success()
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
         uses: actions/upload-artifact@v4
         with:
           name: vitrine-v17-build-${{ github.sha }}
@@ -228,6 +234,7 @@ jobs:
   D:
     name: D. Signature, audits et artefact par empreinte
     needs: C
+    if: github.event_name != 'workflow_dispatch' || inputs.compile_only != true
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -356,6 +363,7 @@ jobs:
   E:
     name: E. Émulateur et tests device — non bloquant
     needs: D
+    if: github.event_name != 'workflow_dispatch' || inputs.compile_only != true
     continue-on-error: true
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -407,7 +415,7 @@ jobs:
   F:
     name: F. Transfert release-apk-transfer après compilation et signature
     needs: [A, B, C, D]
-    if: success()
+    if: success() && (github.event_name != 'workflow_dispatch' || inputs.compile_only != true)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:

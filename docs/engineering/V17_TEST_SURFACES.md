@@ -91,3 +91,8 @@ QA. Le job C de `delivery-motor.yml` définit
 Ainsi la tâche DebugAndroidTest demandée existe et son APK de test correspond à
 l’APK Debug `com.vitrinevideo.app`. Le job E utilise ce couple exact ; il ne
 fabrique pas une seconde variante Candidate.
+
+Pour une vérification CI limitée aux gates A à C, sans artefact APK uploadé,
+signature, émulation ou transfert `release-apk-transfer`, lancer le workflow avec
+l’entrée `compile_only=true`. En push, ou en dispatch avec `compile_only=false`,
+les gates D à F conservent leur comportement normal.
