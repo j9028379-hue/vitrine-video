@@ -24,9 +24,10 @@ val prepareLot17Assets = tasks.register<Sync>("prepareLot17Assets") {
 android {
     namespace = "com.vitrinevideo.app"
     compileSdk = 35
-    // The phase-1 evidence APK and its instrumentation APK must share the
-    // debuggable founderqa applicationId; do not silently fall back to debug.
-    testBuildType = "candidate"
+    // Candidate remains the default for the historical QA workflow. The delivery
+    // workflow sets ORG_GRADLE_PROJECT_vitrineTestBuildType=debug so its exact
+    // assembleDebugAndroidTest command targets the Debug application and test APK.
+    testBuildType = providers.gradleProperty("vitrineTestBuildType").orElse("candidate").get()
 
     defaultConfig {
         applicationId = "com.vitrinevideo.app"

@@ -16,10 +16,11 @@ Les tests suivants décrivent cette surface :
   `test:v17-native-acceptance`, `test:v17-visibility`, `test:lot3-static`,
   `tools/test_v17_resume_and_scenes.js` et
   `tools/test_v17_restart_and_display.js` ;
-- `DeliveryBaselineOperationalTest` et `T4ResponseContractTest` pour la porte
-  JVM application ;
-- les tests moteur opérationnels lancés par
-  `tools/run_v17_operational_jvm_tests.sh` ;
+- la tâche complète `:vitrine-video-app:testDebugUnitTest`, qui comprend
+  `DeliveryBaselineOperationalTest`, `T4ResponseContractTest` et les diagnostics
+  historiques séparés par `TestAssets` ;
+- la tâche complète `:vitrine-render-engine:testDebugUnitTest`, lancée sans
+  filtre par `tools/run_v17_operational_jvm_tests.sh` ;
 - `IntegratedAppInstrumentedTest`, `ShippedTemplatesInstrumentedTest` et
   `BeautyScreensInstrumentedTest` pour les tests device, lorsque CI ou un
   appareil les exécute réellement.
@@ -40,10 +41,10 @@ Sont notamment concernés les anciens tests `BeautyCaptureFlowTest`,
 `CommerceFormatSelectionTest`, `GuideAudioAndAssetTest`, les assertions de
 maquette dans les tests Restauration/AppIntegration/T2, ainsi que
 `tools/test_v17_phase1.js`, `tools/test_v17_phase2.js` et
-`tools/test_v17_answers_reach_engine.js`. Ils ne sont pas présentés comme des
-résultats V17 livrés et ne sont pas exécutés par la porte opérationnelle.
-Leur fixture Beauty diffère de la référence Git : ne pas la modifier pour masquer
-un diagnostic.
+`tools/test_v17_answers_reach_engine.js`. Les tâches JVM complètes les exécutent
+aussi, mais leurs résultats restent des diagnostics historiques et ne sont pas
+présentés comme des preuves V17 livrées. Leur fixture Beauty diffère de la
+référence Git : ne pas la modifier pour masquer un diagnostic.
 
 ### Décision de périmètre explicite
 
@@ -76,3 +77,17 @@ d'échec. Le transfert de l'APK ne dépend pas du résultat de l'émulateur, mai
 ne peut avoir lieu que si les gates A à D (contrats, JVM, compilation, signature
 et audits) ont réussi. Un échec device doit donc être lu comme
 `ANDROID_DEVICE_UNPROVEN`, jamais comme une validation réussie.
+
+## Variant de test de livraison
+
+Le défaut Gradle historique reste `candidate` pour ne pas casser l’autre workflow
+QA. Le job C de `delivery-motor.yml` définit
+`ORG_GRADLE_PROJECT_vitrineTestBuildType=debug` uniquement pour sa commande :
+
+```bash
+./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace
+```
+
+Ainsi la tâche DebugAndroidTest demandée existe et son APK de test correspond à
+l’APK Debug `com.vitrinevideo.app`. Le job E utilise ce couple exact ; il ne
+fabrique pas une seconde variante Candidate.

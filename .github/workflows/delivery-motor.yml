@@ -166,6 +166,8 @@ jobs:
         with:
           gradle-version: wrapper
       - name: Compile Debug, Release and DebugAndroidTest
+        env:
+          ORG_GRADLE_PROJECT_vitrineTestBuildType: "debug"
         shell: bash
         run: |
           set -o pipefail
@@ -176,7 +178,10 @@ jobs:
         run: |
           if [ -f build.log ]; then
             tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 30 build.log | while IFS= read -r line; do
+            {
+              grep -Ei 'what went wrong|execution failed|could not|error:|exception|failed|caused by:|unresolved|no such|permission|ssl|out of memory' build.log | head -n 6 || true
+              tail -n 4 build.log
+            } | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
               echo "::error title=Gradle build::$safe"
             done
