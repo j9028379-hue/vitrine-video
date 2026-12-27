@@ -5,7 +5,7 @@
 - Commit Git de référence : `781b3b2667ae18704f0f1ceaa3ceb06646556b37`.
 - APK local `google_drive/VitrineVideo-APK-ORIGINALE-reference.apk` : 76 433 869 octets ; SHA-256 `8f1f704888ac3006d59beefb4e2afffc165cd4b63911a1d99c15bcd8ffc7df78`.
 - Les huit ZIP d'exécution de `android/assets-runtime/packages/` correspondent octet pour octet aux ZIP du commit de référence.
-- Le module `delivery` compile 61 sources Kotlin copiées verbatim depuis ce commit ; `SOURCE_EXACT_781B3B2.sha256` et `verify_exact_reference_sources.py` controlent chaque blob Git.
+- Le module `delivery` contient 61 sources Kotlin copiées verbatim depuis ce commit ; `SOURCE_EXACT_781B3B2.sha256` et `verify_exact_reference_sources.py` controlent chaque blob Git. Cette provenance ne signifie pas que les sources ont été compilées.
 - Les JAR du moteur (`ee7799c1…`) et de la capture (`d113af81…`) restent uniquement dans le projet de preuve historique, pas dans l'APK `delivery`.
 - `CameraXSceneRecorder.kt` du projet V17 est identique octet pour octet à celui du commit de référence.
 
@@ -19,11 +19,11 @@ Les adaptations locales de défilement, de retour, de reprise et de nouvelle dem
 
 ## Contrôles disponibles
 
-- Préflight CI local : `prepare_webview_assets.py`, puis `verify_frozen_inputs.py --repo . --web-root <generated> --require-tracked --no-zip` : PASS, 465 fichiers WebView et 521 entrées requises.
+- Préflight local : `prepare_webview_assets.py`, puis `verify_frozen_inputs.py --repo . --web-root <generated> --require-tracked --no-zip` : contrôles de fusion et de manifestes ; à rejouer après toute modification des sources Web.
 - Provenance : `verify_exact_reference_sources.py --repo . --require-tracked` : 61 sources, SHA-256 et blobs Git identiques, aucun JAR moteur/capture dans `delivery`.
-- Contrats Node/jsdom de livraison, de reprise, d'acceptation native et de défilement : PASS.
-- Compilation locale javac avec stubs : PASS, mais ce n'est pas un build Gradle Android complet.
-- Build et publication : workflow GitHub `delivery-motor.yml`, deux APK Release signés avec une clé temporaire du runner et publiés dans une pré-release.
+- Contrats Node/JSDOM de livraison, de reprise, d’acceptation native et de défilement : les tests du module passent après les dernières modifications ; JSDOM ne valide pas Android.
+- Compilation locale : aucun `javac`, Gradle ou `adb` exploitable dans ce sandbox après les dernières modifications. L’ancienne mention d’un javac avec stubs ne prouve pas les sources actuelles.
+- Build et publication : le workflow `delivery-motor.yml` est présent, mais aucun nouveau run GitHub n’a été exécuté sur ce worktree dans cette passe. Un ancien run `SUCCESS` ne constitue pas une preuve du worktree actuel.
 
 ## Limites de preuve
 

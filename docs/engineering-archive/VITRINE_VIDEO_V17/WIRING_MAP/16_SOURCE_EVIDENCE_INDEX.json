@@ -511,6 +511,20 @@
       "blob_sha": "4c89cc3d666ecf8c058cb0e19add02b4a0373e18",
       "ref": "arena/dd66abee-vitrine-video",
       "proof": "VERIFIED_STATIC"
+    },
+    {
+      "evidence_id": "EV068",
+      "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/index.html",
+      "blob_sha": "204672b030a4b6c917e4b5e71aba817cda664bc5",
+      "ref": "working tree",
+      "proof": "VERIFIED_STATIC: validated renewal surface exists with #back, #listen, #next and #restart; Android PAID_PASS_EXPIRED reachability is not claimed."
+    },
+    {
+      "evidence_id": "EV069",
+      "path": "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/index.html",
+      "blob_sha": "97a884a143191502ab0c34478d024d52a9db12f9",
+      "ref": "working tree",
+      "proof": "VERIFIED_STATIC: renewal page copied into product assets; MainActivity paid_pass_expired delivery/native handler remains BLOCKED and device proof is absent."
     }
   ],
   "limitations": [
@@ -519,6 +533,7 @@
     "No APK build, product test, browser simulation, emulator, Android device, audio listening or media playback was run.",
     "Blob SHA values identify files at the stated product ref; archive SHA-256 values identify archive file bytes and are not interchangeable with Git blob SHA.",
     "Per-screen evidence references were corrected to the matching page script where a live binding is shown; selector-only legacy controls remain OPEN. `preview.js` is indexed as EV059.",
-    "EV060-EV067 added after direct HTML/JS/AudioMixConfig source inspection to reconcile the 15 stale selectors, current DOM controls, paid/free expiration routing and numeric audio model defaults."
+    "EV060-EV067 added after direct HTML/JS/AudioMixConfig source inspection to reconcile the 15 stale selectors, current DOM controls, paid/free expiration routing and numeric audio model defaults.",
+    "EV068-EV069 record local static file-existence inspection for the renewal page only; they do not prove Android/runtime activation or audio playout."
   ]
 }

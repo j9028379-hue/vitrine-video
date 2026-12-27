@@ -90,6 +90,19 @@ final class PackContract {
             return false;
         }
 
+        /** Map native engine responses back to the stable WebView q-* field IDs. */
+        JSONObject webFields(Map<String, String> responses) throws JSONException {
+            JSONObject result = new JSONObject();
+            for (int i = 0; i < fields.length(); i++) {
+                JSONObject field = fields.getJSONObject(i);
+                String engineKey = field.getString("engineKey");
+                if (responses.containsKey(engineKey)) {
+                    result.put(field.getString("id"), responses.get(engineKey));
+                }
+            }
+            return result;
+        }
+
         /** Copy and verify the exact ZIP asset before handing it to the engine. */
         File copyPackage(Context context, File destination, String requestedSha) throws Exception {
             String expected = sha256(context, asset);
@@ -158,6 +171,12 @@ final class PackContract {
             return candidate;
         }
         throw new Exception("unknown template: " + templateId);
+    }
+
+    static Contract loadForTemplate(Context context, String templateId) throws Exception {
+        JSONObject request = new JSONObject();
+        request.put("templateId", templateId);
+        return load(context, request);
     }
 
     static String readAsset(Context context, String name) throws Exception {

@@ -1,7 +1,7 @@
 {
   "document_id": "VITRINE_VIDEO_V17_CONTROL_EVENT_BRIDGE_MATRIX",
-  "schema_version": "1.1.0",
-  "total_controls": 156,
+  "schema_version": "1.2.0",
+  "total_controls": 157,
   "controls": [
     {
       "control_id": "s-lang::.lang-card[data-lang=fr]",
@@ -1755,8 +1755,8 @@
       "open_questions": []
     },
     {
-      "control_id": "s-result::#result-play",
-      "selector": "#result-play",
+      "control_id": "s-result::#video-play",
+      "selector": "#video-play",
       "component_kind": "final HTML video player",
       "event": "LOCAL_HTML_VIDEO",
       "action": "play/pause/seek",
@@ -1774,8 +1774,8 @@
       "open_questions": []
     },
     {
-      "control_id": "s-result::#credit-digit",
-      "selector": "#credit-digit",
+      "control_id": "s-result::#balance-value",
+      "selector": "#balance-value",
       "component_kind": "credit counter display",
       "event": "DISPLAY_ONLY",
       "action": "display update",
@@ -1793,8 +1793,8 @@
       "open_questions": []
     },
     {
-      "control_id": "s-result::#result-whatsapp",
-      "selector": "#result-whatsapp",
+      "control_id": "s-result::#share",
+      "selector": "#share",
       "component_kind": "share",
       "event": "vitrine:result-action",
       "action": "share",
@@ -1812,8 +1812,8 @@
       "open_questions": []
     },
     {
-      "control_id": "s-result::#result-save",
-      "selector": "#result-save",
+      "control_id": "s-result::#save",
+      "selector": "#save",
       "component_kind": "save",
       "event": "vitrine:result-action",
       "action": "save",
@@ -1831,8 +1831,8 @@
       "open_questions": []
     },
     {
-      "control_id": "s-result::#result-restart",
-      "selector": "#result-restart",
+      "control_id": "s-result::#restart",
+      "selector": "#restart",
       "component_kind": "new creation",
       "event": "vitrine:result-action",
       "action": "restart",
@@ -2730,8 +2730,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-express::#resx-play",
-      "selector": "#resx-play",
+      "control_id": "s-result-express::#video-play",
+      "selector": "#video-play",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2752,8 +2752,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-express::#resx-whatsapp",
-      "selector": "#resx-whatsapp",
+      "control_id": "s-result-express::#share",
+      "selector": "#share",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2774,8 +2774,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-express::#resx-restart",
-      "selector": "#resx-restart",
+      "control_id": "s-result-express::#restart",
+      "selector": "#restart",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2796,8 +2796,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-express::#vitrine-save-express",
-      "selector": "#vitrine-save-express",
+      "control_id": "s-result-express::#save",
+      "selector": "#save",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2818,8 +2818,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-pro::#resx-play-pro",
-      "selector": "#resx-play-pro",
+      "control_id": "s-result-pro::#video-play",
+      "selector": "#video-play",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2840,8 +2840,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-pro::#resx-whatsapp-pro",
-      "selector": "#resx-whatsapp-pro",
+      "control_id": "s-result-pro::#share",
+      "selector": "#share",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2862,8 +2862,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-pro::#resx-restart-pro",
-      "selector": "#resx-restart-pro",
+      "control_id": "s-result-pro::#restart",
+      "selector": "#restart",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2884,8 +2884,8 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-result-pro::#vitrine-save-pro",
-      "selector": "#vitrine-save-pro",
+      "control_id": "s-result-pro::#save",
+      "selector": "#save",
       "component_kind": "catalogue-only Express/Pro result selector",
       "event": "OPEN",
       "action": "OPEN",
@@ -2906,92 +2906,93 @@
       "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
     },
     {
-      "control_id": "s-fin-abo::#finabo-whatsapp",
-      "selector": "#finabo-whatsapp",
-      "component_kind": "catalogue-only paid expiration selector",
-      "event": "OPEN",
-      "action": "OPEN",
-      "payload_schema": "OPEN",
-      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
-      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
-      "native_handler": null,
-      "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "LEGACY_REMOVE_PENDING",
+      "control_id": "s-renouvellement::#back",
+      "selector": "#back",
+      "component_kind": "navigation",
+      "event": "vitrine:renouvellement-action",
+      "action": "back",
+      "payload_schema": "{screen,action,language}",
+      "handler": "renouvellement/app.js::emit; android-v17-bridge.js dispatchRoute -> handleBack",
+      "bridge_event_or_method": "vitrine:renouvellement-action",
+      "native_handler": "MainActivity.handleRenewalAction (required)",
+      "validation_or_guard": "PAID_PASS_EXPIRED origin; language fr/en; stored result returns to final preview, sector selector only when absent.",
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
       "evidence_refs": [
-        "EV002",
-        "EV004"
+        "EV004",
+        "EV068",
+        "EV069"
       ],
-      "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
+      "test_id": "CTRL-s-renouvellement-back",
       "open_questions": [
-        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
-      ],
-      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+        "Android host does not deliver paid_pass_expired; MainActivity.handleRenewalAction is absent.",
+        "No device/runtime proof exists; bind only to the validated renewal surface."
+      ]
     },
     {
-      "control_id": "s-fin-abo::#finabo-abo",
-      "selector": "#finabo-abo",
-      "component_kind": "catalogue-only paid expiration selector",
-      "event": "OPEN",
-      "action": "OPEN",
-      "payload_schema": "OPEN",
-      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
-      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
+      "control_id": "s-renouvellement::#listen",
+      "selector": "#listen",
+      "component_kind": "renewal voice player",
+      "event": "HTMLAudioElement event/action: play",
+      "action": "play",
+      "payload_schema": "{screen,language}",
+      "handler": "renouvellement/app.js::listen click + audio listeners",
+      "bridge_event_or_method": "NONE_OR_LOCAL",
       "native_handler": null,
-      "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "LEGACY_REMOVE_PENDING",
+      "validation_or_guard": "Language selects the approved FR or EN MP3 before metadata load; local error is merchant-safe.",
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
       "evidence_refs": [
-        "EV002",
-        "EV004"
+        "EV004",
+        "EV068",
+        "EV069"
       ],
-      "test_id": "CTRL-s-fin-abo-_finabo-abo",
+      "test_id": "CTRL-s-renouvellement-listen",
       "open_questions": [
-        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
-      ],
-      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+        "Android host does not open the renewal screen; device audio playout is unproven."
+      ]
     },
     {
-      "control_id": "s-fin-abo::#finabo-save",
-      "selector": "#finabo-save",
-      "component_kind": "catalogue-only paid expiration selector",
-      "event": "OPEN",
-      "action": "OPEN",
-      "payload_schema": "OPEN",
-      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
-      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
-      "native_handler": null,
-      "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "LEGACY_REMOVE_PENDING",
+      "control_id": "s-renouvellement::#next",
+      "selector": "#next",
+      "component_kind": "navigation/action",
+      "event": "vitrine:renouvellement-action",
+      "action": "next",
+      "payload_schema": "{screen,action,language,creationId,videoId,returnContext}",
+      "handler": "renouvellement/app.js::emit; android-v17-bridge.js sets offerOrigin=renouvellement and navigates to pays/index.html",
+      "bridge_event_or_method": "vitrine:renouvellement-action",
+      "native_handler": "MainActivity.handleRenewalAction (required)",
+      "validation_or_guard": "PAID_PASS_EXPIRED only; same creationId, videoId and returnContext preserved.",
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
       "evidence_refs": [
-        "EV002",
-        "EV004"
+        "EV004",
+        "EV068",
+        "EV069"
       ],
-      "test_id": "CTRL-s-fin-abo-_finabo-save",
+      "test_id": "CTRL-s-renouvellement-next",
       "open_questions": [
-        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
-      ],
-      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+        "Android host does not deliver paid_pass_expired; route is source-mapped only."
+      ]
     },
     {
-      "control_id": "s-fin-abo::#finabo-restart",
-      "selector": "#finabo-restart",
-      "component_kind": "catalogue-only paid expiration selector",
-      "event": "OPEN",
-      "action": "OPEN",
-      "payload_schema": "OPEN",
-      "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
-      "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
-      "native_handler": null,
-      "validation_or_guard": "See exact handler and native contract where applicable.",
-      "evidence_status": "LEGACY_REMOVE_PENDING",
+      "control_id": "s-renouvellement::#restart",
+      "selector": "#restart",
+      "component_kind": "navigation/action",
+      "event": "vitrine:renouvellement-action",
+      "action": "restart",
+      "payload_schema": "{screen,action,language,creationId,videoId,returnContext}",
+      "handler": "renouvellement/app.js::emit; android-v17-bridge.js returnToFinalPreview",
+      "bridge_event_or_method": "vitrine:renouvellement-action",
+      "native_handler": "MainActivity.handleRenewalAction (required)",
+      "validation_or_guard": "PAID_PASS_EXPIRED only; keep the current video and creation; sector models only when no stored result exists.",
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
       "evidence_refs": [
-        "EV002",
-        "EV004"
+        "EV004",
+        "EV068",
+        "EV069"
       ],
-      "test_id": "CTRL-s-fin-abo-_finabo-restart",
+      "test_id": "CTRL-s-renouvellement-restart",
       "open_questions": [
-        "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
-      ],
-      "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+        "Android host does not deliver paid_pass_expired; route is source-mapped only."
+      ]
     },
     {
       "control_id": "s-no-network::#nn-retry",
@@ -3011,6 +3012,27 @@
       ],
       "test_id": "CTRL-s-no-network-_nn-retry",
       "open_questions": []
+    },
+    {
+      "control_id": "s-free-preview::#ok-voir-video",
+      "selector": "#ok-voir-video",
+      "component_kind": "navigation / final confirmation",
+      "event": "vitrine:free-preview-action",
+      "action": "ok",
+      "payload_schema": "{action:'ok',creationId,videoId,language}",
+      "handler": "apercu-gratuit/index.html click delegation -> android-v17-bridge.js openFreePreviewResult",
+      "bridge_event_or_method": "vitrine:free-preview-action",
+      "native_handler": null,
+      "validation_or_guard": "See exact handler and native contract where applicable.",
+      "evidence_status": "BROWSER_CHAIN_PROVEN",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "test_id": "CTRL-s-free-preview-_ok-voir-video",
+      "open_questions": [
+        "Page copy ships in French in both languages; EN copy pending founder approval."
+      ]
     }
   ],
   "event_contracts": [
@@ -3131,6 +3153,27 @@
     {
       "event": "DOM input/change",
       "detail": "Question input change -> conditional visibility evaluator, sessionStorage, native saveResponses."
+    },
+    {
+      "event": "vitrine:free-preview-action",
+      "detail": [
+        "screen",
+        "action",
+        "language",
+        "creationId?",
+        "videoId?"
+      ]
+    },
+    {
+      "event": "vitrine:renouvellement-action",
+      "detail": [
+        "screen",
+        "action",
+        "language",
+        "creationId?",
+        "videoId?",
+        "returnContext?"
+      ]
     }
   ],
   "native_host_actions": [
@@ -3209,14 +3252,16 @@
     }
   ],
   "screen_and_control_bindings": {
-    "total_catalogue_screens": 29,
-    "total_controls": 156,
-    "direct_event_controls": 141,
+    "total_catalogue_screens": 30,
+    "total_controls": 157,
+    "direct_event_controls": 146,
     "open_or_unbound_controls": 0,
-    "rule": "Selector has a page-level handler only when source shows it. A catalog-only selector is reported OPEN; no synthetic event is assigned.",
-    "legacy_remove_pending_controls": 15,
-    "statically_bound_active_controls": 141,
-    "classification": "141 current DOM controls are source-bound; the remaining 15 are historical selectors absent from the current active DOM/JS, classified LEGACY_REMOVE_PENDING and not active controls."
+    "rule": "Selector has a page-level handler only when source shows it. A historical selector is reported LEGACY_REMOVE_PENDING; the renewal surface is source-mapped but BLOCKED_REQUIRED_ANDROID_WIRING until the Android host delivers PAID_PASS_EXPIRED.",
+    "legacy_remove_pending_controls": 11,
+    "statically_bound_active_controls": 142,
+    "classification": "142 active controls are source-bound (141 VERIFIED_STATIC + 1 BROWSER_CHAIN_PROVEN); 4 renewal controls are source-mapped but BLOCKED_REQUIRED_ANDROID_WIRING; 11 historical selectors are LEGACY_REMOVE_PENDING.",
+    "required_android_controls": 4,
+    "update_2026_12_27": "s-fin-abo removed; s-renouvellement added as the only paid-pass end screen. Current records: 30 screens, 157 controls = 142 active bound +4 required-Android renewal controls +11 legacy."
   },
   "evidence_refs": [
     "EV001",
@@ -3234,5 +3279,114 @@
     "EV013",
     "EV014",
     "EV015"
-  ]
+  ],
+  "required_host_integrations": [
+    {
+      "integration": "PAID_PASS_EXPIRED",
+      "required_by": [
+        "s-renouvellement",
+        "CTRL-s-renouvellement-back",
+        "CTRL-s-renouvellement-listen",
+        "CTRL-s-renouvellement-next",
+        "CTRL-s-renouvellement-restart"
+      ],
+      "current_source": "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js handles the WebView event, but MainActivity/Android source does not emit paid_pass_expired or register MainActivity.handleRenewalAction.",
+      "status": "BLOCKED_REQUIRED_ANDROID_WIRING",
+      "device_proof": "ABSENT"
+    }
+  ],
+  "archived_legacy_finabo_controls": {
+    "disposition": "ARCHIVED_NOT_CURRENT",
+    "reason": "Founder decision removed the fin d’abonnement alias; #finabo-* selectors are not product controls and must never be rebound.",
+    "controls": [
+      {
+        "control_id": "s-fin-abo::#finabo-whatsapp",
+        "selector": "#finabo-whatsapp",
+        "component_kind": "catalogue-only paid expiration selector",
+        "event": "OPEN",
+        "action": "OPEN",
+        "payload_schema": "OPEN",
+        "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+        "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
+        "native_handler": null,
+        "validation_or_guard": "See exact handler and native contract where applicable.",
+        "evidence_status": "LEGACY_REMOVE_PENDING",
+        "evidence_refs": [
+          "EV002",
+          "EV004"
+        ],
+        "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
+        "open_questions": [
+          "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+        ],
+        "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+      },
+      {
+        "control_id": "s-fin-abo::#finabo-abo",
+        "selector": "#finabo-abo",
+        "component_kind": "catalogue-only paid expiration selector",
+        "event": "OPEN",
+        "action": "OPEN",
+        "payload_schema": "OPEN",
+        "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+        "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
+        "native_handler": null,
+        "validation_or_guard": "See exact handler and native contract where applicable.",
+        "evidence_status": "LEGACY_REMOVE_PENDING",
+        "evidence_refs": [
+          "EV002",
+          "EV004"
+        ],
+        "test_id": "CTRL-s-fin-abo-_finabo-abo",
+        "open_questions": [
+          "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+        ],
+        "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+      },
+      {
+        "control_id": "s-fin-abo::#finabo-save",
+        "selector": "#finabo-save",
+        "component_kind": "catalogue-only paid expiration selector",
+        "event": "OPEN",
+        "action": "OPEN",
+        "payload_schema": "OPEN",
+        "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+        "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
+        "native_handler": null,
+        "validation_or_guard": "See exact handler and native contract where applicable.",
+        "evidence_status": "LEGACY_REMOVE_PENDING",
+        "evidence_refs": [
+          "EV002",
+          "EV004"
+        ],
+        "test_id": "CTRL-s-fin-abo-_finabo-save",
+        "open_questions": [
+          "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+        ],
+        "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+      },
+      {
+        "control_id": "s-fin-abo::#finabo-restart",
+        "selector": "#finabo-restart",
+        "component_kind": "catalogue-only paid expiration selector",
+        "event": "OPEN",
+        "action": "OPEN",
+        "payload_schema": "OPEN",
+        "handler": "NO_ACTIVE_HANDLER_PROVEN; DO NOT REBIND",
+        "bridge_event_or_method": "NONE_FOR_LEGACY_SELECTOR",
+        "native_handler": null,
+        "validation_or_guard": "See exact handler and native contract where applicable.",
+        "evidence_status": "LEGACY_REMOVE_PENDING",
+        "evidence_refs": [
+          "EV002",
+          "EV004"
+        ],
+        "test_id": "CTRL-s-fin-abo-_finabo-restart",
+        "open_questions": [
+          "Retain this historical catalogue record for traceability. Do not rebind to a generic data-action or delete from source during this mapping task; review removal in a separately approved change."
+        ],
+        "as_built_classification": "LEGACY_CONTROL_SELECTOR_NOT_PRESENT_IN_ACTIVE_DOM"
+      }
+    ]
+  }
 }

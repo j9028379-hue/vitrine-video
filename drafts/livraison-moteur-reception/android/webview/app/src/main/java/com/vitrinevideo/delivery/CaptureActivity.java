@@ -70,6 +70,8 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     public static final String EXTRA_GUIDE_SCENE = "guideScene";
     public static final String EXTRA_RETAKE = "retake";
     public static final String EXTRA_RETAKE_REQUEST = "retakeRequest";
+    /** V17 returns the real take to the Web review instead of opening the historical native review. */
+    public static final String EXTRA_WEB_REVIEW = "webReview";
 
     private static final int PERMISSIONS_CODE = 42;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -129,6 +131,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     private boolean finishing;
     private boolean cameraBound;
     private boolean retakeRequested;
+    private boolean webReview;
     private String currentLang = "fr";
     private String templateId = "";
 
@@ -158,6 +161,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
             loadCapturePackage();
             durationSec = guideFor(activeSceneIndex).getDurationSec();
             retakeRequested = getIntent().getBooleanExtra(EXTRA_RETAKE_REQUEST, false);
+            webReview = getIntent().getBooleanExtra(EXTRA_WEB_REVIEW, false);
             if (retakeRequested
                     && sessionManager.getProgression().getReviewableTake(activeSceneIndex) != null) {
                 sessionManager.retakeScene(activeSceneIndex);
@@ -590,6 +594,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     }
 
     private void showOverlay(OverlayState target) {
+        if (webReview && target == OverlayState.REVIEW) target = OverlayState.NONE;
         overlayState = target;
         cameraOverlay.setVisibility(target == OverlayState.CAMERA ? View.VISIBLE : View.GONE);
         reviewOverlay.setVisibility(target == OverlayState.REVIEW ? View.VISIBLE : View.GONE);
@@ -852,6 +857,14 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     }
 
     private void openSceneReview(int sceneIndex) {
+        if (webReview) {
+            // Ne jamais afficher le player/review natif dans le parcours V17.
+            // Le WebView recevra cette prise et appellera vitrineReview.setCapture.
+            CapturedSceneTake webTake = reviewableTake(sceneIndex);
+            if (webTake != null) finishWithTake(webTake, false, "");
+            else returnToSceneGuide(sceneIndex);
+            return;
+        }
         CapturedSceneTake take = reviewableTake(sceneIndex);
         if (take == null) {
             returnToSceneGuide(sceneIndex);
@@ -939,6 +952,12 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     }
 
     private void onAcceptCurrentScene() {
+        if (webReview) {
+            // La validation native est demandée par la page V17, jamais par cette
+            // ancienne interface de revue.
+            finishWithTake(reviewableTake(activeSceneIndex), false, "");
+            return;
+        }
         if (mediaPlayer != null) mediaPlayer.release();
         currentTake = reviewableTake(activeSceneIndex);
         if (currentTake == null) {
@@ -974,7 +993,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
         if (finishing) return;
         try {
             if (cameraRecorder == null) cameraRecorder = new CameraXSceneRecorder(this, this);
-            if (mediaPlayer == null) mediaPlayer = new VitrineMediaPlayer(this);
+            if (mediaPlayer == null && !webReview) mediaPlayer = new VitrineMediaPlayer(this);
             if (countdown == null) countdown = new RecordingCountdown(cameraOverlay, this::fr);
             openSceneCamera(activeSceneIndex);
         } catch (Throwable error) {
@@ -1005,7 +1024,9 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     private void finishWithTake(CapturedSceneTake take, boolean accepted, String advance) {
         if (finishing) return;
         // The manager, not the result extra, decides whether this take is valid.
-        accepted = take != null && take.getValidatedByMerchant();
+        // Web review never asserts acceptance: DeliveryMainActivity validates it
+        // later through validateScene before allowing a scene transition.
+        accepted = !webReview && take != null && take.getValidatedByMerchant();
         if (take == null) {
             finishWithError("Aucune prise à retourner");
             return;
@@ -1025,6 +1046,7 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
                     .putExtra(EXTRA_SHA256, take.getSha256())
                     .putExtra(EXTRA_RECORDED_AT, take.getRecordedAtEpochMs())
                     .putExtra(EXTRA_ACCEPTED, accepted)
+                    .putExtra(EXTRA_WEB_REVIEW, webReview)
                     .putExtra(EXTRA_ADVANCE, advance == null ? "" : advance);
             finishing = true;
             setResult(RESULT_OK, result);

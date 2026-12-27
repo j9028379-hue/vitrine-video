@@ -1,0 +1,277 @@
+{
+  "results": [
+    {
+      "lang": "fr",
+      "width": 390,
+      "height": 667,
+      "initial": {
+        "save": {
+          "top": 519.890625,
+          "bottom": 589.890625,
+          "left": 199,
+          "right": 375,
+          "width": 176,
+          "height": 70
+        },
+        "copy": {
+          "top": 532.09375,
+          "bottom": 577.6875,
+          "left": 240,
+          "right": 336,
+          "width": 96,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 540.890625,
+          "bottom": 568.890625,
+          "left": 208,
+          "right": 236,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 667,
+        "scrollY": 0
+      },
+      "final": {
+        "save": {
+          "top": 519.890625,
+          "bottom": 589.890625,
+          "left": 199,
+          "right": 375,
+          "width": 176,
+          "height": 70
+        },
+        "copy": {
+          "top": 532.09375,
+          "bottom": 577.6875,
+          "left": 240,
+          "right": 336,
+          "width": 96,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 540.890625,
+          "bottom": 568.890625,
+          "left": 208,
+          "right": 236,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 667,
+        "scrollY": 0
+      },
+      "ok": true
+    },
+    {
+      "lang": "fr",
+      "width": 360,
+      "height": 800,
+      "initial": {
+        "save": {
+          "top": 572.390625,
+          "bottom": 657.203125,
+          "left": 184,
+          "right": 345,
+          "width": 161,
+          "height": 84.8125
+        },
+        "copy": {
+          "top": 585.09375,
+          "bottom": 644.484375,
+          "left": 225,
+          "right": 306,
+          "width": 81,
+          "height": 59.390625
+        },
+        "icon": {
+          "top": 600.796875,
+          "bottom": 628.796875,
+          "left": 193,
+          "right": 221,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 800,
+        "scrollY": 0
+      },
+      "final": {
+        "save": {
+          "top": 572.390625,
+          "bottom": 657.203125,
+          "left": 184,
+          "right": 345,
+          "width": 161,
+          "height": 84.8125
+        },
+        "copy": {
+          "top": 585.09375,
+          "bottom": 644.484375,
+          "left": 225,
+          "right": 306,
+          "width": 81,
+          "height": 59.390625
+        },
+        "icon": {
+          "top": 600.796875,
+          "bottom": 628.796875,
+          "left": 193,
+          "right": 221,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 800,
+        "scrollY": 0
+      },
+      "ok": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "height": 667,
+      "initial": {
+        "save": {
+          "top": 519.890625,
+          "bottom": 589.890625,
+          "left": 199,
+          "right": 375,
+          "width": 176,
+          "height": 70
+        },
+        "copy": {
+          "top": 532.09375,
+          "bottom": 577.6875,
+          "left": 240,
+          "right": 336,
+          "width": 96,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 540.890625,
+          "bottom": 568.890625,
+          "left": 208,
+          "right": 236,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 667,
+        "scrollY": 0
+      },
+      "final": {
+        "save": {
+          "top": 519.890625,
+          "bottom": 589.890625,
+          "left": 199,
+          "right": 375,
+          "width": 176,
+          "height": 70
+        },
+        "copy": {
+          "top": 532.09375,
+          "bottom": 577.6875,
+          "left": 240,
+          "right": 336,
+          "width": 96,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 540.890625,
+          "bottom": 568.890625,
+          "left": 208,
+          "right": 236,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 667,
+        "scrollY": 0
+      },
+      "ok": true
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "height": 800,
+      "initial": {
+        "save": {
+          "top": 549.890625,
+          "bottom": 619.890625,
+          "left": 184,
+          "right": 345,
+          "width": 161,
+          "height": 70
+        },
+        "copy": {
+          "top": 562.09375,
+          "bottom": 607.6875,
+          "left": 225,
+          "right": 306,
+          "width": 81,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 570.890625,
+          "bottom": 598.890625,
+          "left": 193,
+          "right": 221,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 800,
+        "scrollY": 0
+      },
+      "final": {
+        "save": {
+          "top": 549.890625,
+          "bottom": 619.890625,
+          "left": 184,
+          "right": 345,
+          "width": 161,
+          "height": 70
+        },
+        "copy": {
+          "top": 562.09375,
+          "bottom": 607.6875,
+          "left": 225,
+          "right": 306,
+          "width": 81,
+          "height": 45.59375
+        },
+        "icon": {
+          "top": 570.890625,
+          "bottom": 598.890625,
+          "left": 193,
+          "right": 221,
+          "width": 28,
+          "height": 28
+        },
+        "guides": 2,
+        "saveTarget": true,
+        "overlap": false,
+        "innerHeight": 800,
+        "scrollY": 0
+      },
+      "ok": true
+    }
+  ],
+  "errors": []
+}

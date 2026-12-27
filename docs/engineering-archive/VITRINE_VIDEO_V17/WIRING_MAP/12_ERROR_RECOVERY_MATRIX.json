@@ -3064,7 +3064,7 @@
       "preserved_state": "Preserve same creationId, videoId, final media reference, answers, captures, language and return context.",
       "discarded_state": "Do not clear the current result or debit again to view preview.",
       "retry_allowed": true,
-      "retry_action": "Dedicated approved renewal page/audio; Next -> country -> offers; secondary -> same video preview. Current s-fin-abo page and voice mapping is not wired.",
+      "retry_action": "Dedicated approved renewal page/audio; Next -> country -> offers; secondary -> same final preview of the same video, sector models only when no stored result exists. Android PAID_PASS_EXPIRED delivery and MainActivity.handleRenewalAction remain missing/unproven.",
       "destination": [
         "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
       ],

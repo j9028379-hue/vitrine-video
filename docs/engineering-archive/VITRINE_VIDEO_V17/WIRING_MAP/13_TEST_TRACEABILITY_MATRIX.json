@@ -482,10 +482,29 @@
       "coverage_status": "STATIC_OR_UNIT_COVERAGE_PRESENT_RUNTIME_NOT_EXECUTED"
     },
     {
-      "screen_id": "s-fin-abo",
-      "test_ids": [],
-      "test_refs": [],
-      "coverage_status": "OPEN_NO_DIRECT_SCREEN_TEST"
+      "screen_id": "s-renouvellement",
+      "test_ids": [
+        "CTRL-s-renouvellement-back",
+        "CTRL-s-renouvellement-listen",
+        "CTRL-s-renouvellement-next",
+        "CTRL-s-renouvellement-restart",
+        "NAV-30-1",
+        "NAV-30-2",
+        "NAV-30-3",
+        "BACK-s-renouvellement-uiback-1",
+        "BACK-s-renouvellement-sysback-1"
+      ],
+      "test_refs": [
+        {
+          "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/tests-renouvellement/test-demo.cjs",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED_IN_THIS_SESSION"
+        },
+        {
+          "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/tests-renouvellement/test-voix-bilingue.cjs",
+          "status": "SOURCE_PRESENT_NOT_EXECUTED_IN_THIS_SESSION"
+        }
+      ],
+      "coverage_status": "BLOCKED_REQUIRED_ANDROID_WIRING_NO_DEVICE_PROOF"
     },
     {
       "screen_id": "s-formats-beaute",
@@ -764,6 +783,20 @@
       "test_ids": [],
       "test_refs": [],
       "coverage_status": "OPEN_BOOT_ALIAS_NO_DIRECT_TEST"
+    },
+    {
+      "screen_id": "s-free-preview",
+      "test_ids": [
+        "NAV-17-3",
+        "CTRL-s-free-preview-_ok-voir-video"
+      ],
+      "test_refs": [
+        {
+          "path": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/apercu-gratuit/index.html",
+          "status": "EXECUTED_BROWSER_12_OF_12 (local harness, not committed)"
+        }
+      ],
+      "coverage_status": "BROWSER_CHAIN_PROVEN_ANDROID_DEVICE_NOT_EXECUTED"
     }
   ],
   "edge_to_test": [
@@ -772,7 +805,7 @@
       "test_refs": [
         "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/AppIntegrationContractTest.kt"
       ],
-      "status": "PARTIAL_STATIC; individual 71 catalogue edges not all independently asserted"
+      "status": "PARTIAL_STATIC; individual 69 current transition rows not all independently asserted"
     },
     {
       "edge_kind": "Android system/gesture Back",
@@ -926,26 +959,38 @@
       "test_refs": [
         "vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/LocalTestEntitlementStoreTest.kt"
       ]
+    },
+    {
+      "state_id": "s-free-preview",
+      "test_ids": [
+        "NAV-17-3"
+      ],
+      "status": "BROWSER_CHAIN_PROVEN_ANDROID_DEVICE_NOT_EXECUTED"
     }
   ],
-  "evidence_note": "The screen_to_test array mirrors the 29 catalogue IDs exactly; additional runtime states are listed separately.",
+  "evidence_note": "The screen_to_test array lists the 30 current screens (28 archived catalogue IDs + s-free-preview + s-renouvellement); s-fin-abo is archived and absent. Additional runtime states are listed separately.",
   "forward_transition_proof": {
     "source_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
-    "catalogue_edges": 71,
-    "source_triggers_found": 52,
-    "declared_destinations_exact": 43,
-    "destination_mismatches_or_non_live_aliases": 27,
+    "catalogue_edges": 65,
+    "source_triggers_found": 55,
+    "declared_destinations_exact": 47,
+    "destination_mismatches_or_non_live_aliases": 21,
     "boot_alias_without_interactive_trigger": 1,
     "details_ref": "FORWARD_TRANSITION_PROOF_MATRIX.json",
-    "runtime_execution": "NOT_EXECUTED"
+    "runtime_execution": "NOT_EXECUTED",
+    "bridge_chain_edges": 1,
+    "bridge_chain_ref": "ROUTE-17-03 — android-v17-bridge.js openFreePreviewResult; browser harness green (12/12)",
+    "current_forward_rows": 69,
+    "founder_directive_renewal_edges": 3
   },
   "screen_and_control_reconciliation": {
-    "screens": 29,
-    "control_records": 156,
-    "active_source_bound_controls": 141,
-    "legacy_remove_pending": 15,
+    "screens": 30,
+    "control_records": 157,
+    "active_source_bound_controls": 142,
+    "legacy_remove_pending": 11,
     "active_open_controls": 0,
-    "classification_ref": "03_CONTROL_EVENT_BRIDGE_MATRIX.json"
+    "classification_ref": "03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+    "required_android_renewal_controls": 4
   },
   "error_recovery_traceability": {
     "codes": 65,
@@ -956,5 +1001,11 @@
     "source": "12_ERROR_RECOVERY_MATRIX.json",
     "runtime_execution": "NOT_EXECUTED"
   },
-  "runtime_acceptance_plan": "RUNTIME_AND_DEVICE_VALIDATION_PLAN.json"
+  "runtime_acceptance_plan": "RUNTIME_AND_DEVICE_VALIDATION_PLAN.json",
+  "archived_legacy_finabo_screen": {
+    "screen_id": "s-fin-abo",
+    "disposition": "ARCHIVED_NOT_CURRENT",
+    "reason": "Founder decision removed the fin d’abonnement alias; renouvellement/ is the only paid-pass end screen.",
+    "test_ids": []
+  }
 }

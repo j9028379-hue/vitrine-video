@@ -14,7 +14,7 @@
 
 ## 1. État
 
-Vérifié sur ordinateur : 29 branchements, 29 écrans, 11 modèles, 110 montages croisés. Aucun APK, aucun essai sur téléphone.
+Inventaire source relu : 29 écrans catalogue, les surfaces runtime/natives et 11 modèles, avec 110 correspondances de rotation. Aucun APK ni essai sur téléphone n’a été produit dans cette passe. La carte est complète comme inventaire, mais elle n’est pas une autorisation de compilation : les écarts de routes listés au §40 restent ouverts.
 
 **Contrôle du code Android** (sans produire d'APK) :
 
@@ -34,7 +34,7 @@ CameraX et AndroidX ont été contrôlés avec leurs définitions publiques, don
 | 📱 | Branché, à prouver sur Android |
 | 🔌 | Préparé, pas encore branché |
 
-**Plus aucun blocage connu avant de lancer l'APK de test** (partie 9). Seule la compilation dira s'il reste des erreurs de code Android.
+**La cartographie ne vaut pas feu vert pour l'APK de test.** Le contrôle source du §39 est vert pour les schémas et les paquets ; les écarts de routes du §40 restent à trancher avant toute compilation Candidate.
 
 ## 2. Vue d'ensemble
 
@@ -311,7 +311,7 @@ intégralement : audit fichier par fichier = **0 différence** avec la maquette,
 | s-result, s-result-express, s-result-pro | `resultat/index.html` | Aperçu final, partage WhatsApp / enregistrement (1 crédit), crédits |
 | s-pays | `pays/index.html` | Choix du pays et de la devise d'affichage des prix |
 | s-abo-choix, s-payer | `pass/index.html` | Cartes Pass Express / Pass Pro (contours orange), achat |
-| s-active-express, s-active-pro, s-abonnement, s-fin-abo, s-renouvellement | `etapes/…`, `renouvellement/…` | États d'abonnement |
+| s-active-express, s-active-pro, s-abonnement, s-renouvellement | `etapes/…`, `renouvellement/…` | États d'abonnement (s-fin-abo archivé ; renouvellement/ est le seul écran de fin de Pass payé) |
 | s-loading | `suite/index.html?ecran=chargement` | Progression du rendu |
 | s-echec | `suite/index.html?ecran=echec` | Échec + reprise ciblée |
 | s-no-network | `etapes/index.html?ecran=hors-ligne` | Hors-ligne : message honnête, aucune fausse confirmation |
@@ -970,6 +970,33 @@ fondateur définira.
   compressions). Empreintes des tests ré-épinglées (phase1 JS +
   androidTest). Vérification officielle complète relancée en local.
 
+### Amendement maquette — captures image-82, image-83 et image-88 (sans compilation)
+
+Les captures ont été revues et les comportements ont été mesurés dans Chromium,
+avec des marges système simulées de 24 px. Le verrou était mesuré pendant que
+`overflow:hidden` était actif et la barre audio passait de `display:none` à
+`display:flex`, ce qui pouvait déplacer le bouton de 36 px. La correction limite
+est dans `assets/touch.css` et `assets/touch.js`, dans la maquette source et sa
+copie produit :
+
+- le débordement est mesuré après retrait temporaire de `.vv-fit-locked`, puis le
+  verrou est réappliqué seulement si l'écran tient réellement ;
+- un écran verrouillé utilise un en-tête relative, pour ne pas doubler la marge
+  haute dans le WebView ; les listes longues comme les secteurs restent défilantes ;
+- les barres audio masquées gardent leur place avec `visibility:hidden`, sans
+  déplacer le bouton ni « Suivant » à l'apparition de la progression ;
+- `::selection` et `::-moz-selection` sont des règles séparées, et tous les
+  descendants des deux barres conservent la protection tactile.
+
+Mesures après correction à 411×915 et 360×740 : coordonnées du bouton identiques
+avant/après lecture sur « Écoute bien » et la présentation, en-tête des secteurs
+à 24 px pendant le défilement, sélection transparente. Les MP3 validés existants
+sont toujours ceux référencés ; aucun son nouveau n'a été généré. Un balayage de
+11 routes à deux formats ne trouve aucun écran verrouillé avec débordement réel.
+Ces mesures valent pour la maquette dans Chromium, pas pour une preuve sur
+téléphone réel. Les contrôles `test_v17_remediation_contract.js` et
+`verify_vision_guardrails.py` (49 contrôles) sont verts.
+
 ## 28. Audit reverse complet 25/12 : cartographie vision, code relu, simulation rejouée — aucune compilation
 
 À la demande du fondateur (« pas de go compilation, d'abord le fond »),
@@ -1327,3 +1354,275 @@ chargée. » et le seek de la barre restent à prouver sur Android WebView au pr
 Le critère de seek du §21 reste donc une validation appareil obligatoire, pas une affirmation
 fabriquée ici. Aucune compilation lancée ; `ASSEMBLY_REQUEST` et le verrou Internet des
 sorties sont inchangés.
+
+---
+
+## §39 — Contrat exécutable de la porte d’assemblage — 23/12/2026
+
+Cette section fige les règles lues par `tools/verify_assembly_contract.py` et par
+`assembly-wiring-map.json` (`assembly_contract`, version 1.0.0). Elle ne change ni les ZIP
+approuvés, ni le verrou Internet des sorties, ni `design-demo/`. **Aucune compilation Android
+n’a été lancée pour cette section.**
+
+### 39.1 Preuves et limites
+
+- Un contrôle Python, un test Node, une lecture d’APK ou une simulation ne prouve pas le
+  fonctionnement sur Android. Les tests Kotlin et les tests device restent nécessaires.
+- Les voix off doivent être des fichiers validés embarqués et lus localement. À « Écouter » :
+  absence d’erreur de chargement, voix jouable et barre avançable. Le correctif `ee49331`
+  n’est pas déclaré prouvé sur Android par cette porte. Ne pas restaurer l’ancienne exigence
+  de réponses 206 pour les voix.
+- L’acquisition est native CameraX dans l’application, in situ, sans scène fournie. La caméra
+  doit s’arrêter à la durée écrite pour la scène. Le montage utilise directement les prises et
+  la logique enregistrées ; il ne rejoue pas une simulation et ne refait pas le montage.
+- Parcours obligatoire : langue → scènes **1→2→3→4** → montage → vidéo créée affichée. Zéro
+  échec visible et zéro réessai du montage. `Refaire` est possible uniquement avant validation
+  de la scène en cours. Enregistrer et Partager conservent leur verrou Internet au moment de
+  l’appui : hors connexion, rien ne démarre, aucun crédit n’est débité, aucune vidéo de sortie
+  n’est produite et la réservation en attente est libérée. Le chemin réel utilise
+  `beginOutput()` puis `finishOperation()` ; `acceptOutput()` existe dans le store et ses tests,
+  mais n’est pas appelé par `MainActivity`.
+
+### 39.2 Moteurs et algorithmes propres aux gabarits
+
+Le contrat de chaque paquet est sa partition/contrat déclaré, ses plans ou effets, son profil
+audio et son `schemas/render-job.json`. Les algorithmes et les simulations propres à chaque
+gabarit sont ceux de ces artefacts immuables, épinglés par SHA-256 dans la carte ; aucun
+algorithme générique ne les remplace et aucun texte d’un gabarit donneur n’est injecté. Un
+montage emprunté apporte la structure visuelle, jamais les réponses du commerçant. Le
+vérificateur contrôle l’identité, les chemins, les scènes, les formulaires et les empreintes ;
+il ne prétend pas valider visuellement un rendu. Les rendus et leurs algorithmes doivent être
+exécutés par les tests Kotlin/device avant toute affirmation de conformité.
+
+| Paquet | Contrat lu | Profil audio déclaré | Clés de formulaire exactes |
+|---|---|---|---|
+| BEAUTE-T1-ADAPTE | `montage/partition.json` | `beauty_t1_commerce_t2_cycle_v1` | salon, prestation, ville, contact, prix |
+| BEAUTE-T2 | `templates/beauty/beaute-t2/montage/contrat-candidat.json` | `beaute_T2_t3_afrobeat_v1_0_0` | salon, ville, contact, prix |
+| BEAUTE-T4-ADAPTE | `templates/beauty/beaute-t4/montage/contrat-candidat.json` | `beaute_t4_t1_music_cycle_v1` | salon, ville, contact, prix |
+| COMMERCE-T1 | `templates/commerce/commerce-t1/montage/contrat-candidat.json` | `afrobeat_amapiano_commerce` | nom, produit, prix, accroche, quartier, whatsapp |
+| COMMERCE-T2 | `reverse-engineering/effets.json` | `afrobeat_arrivage_commerce` | nom, produit, prix, accroche, quartier, whatsapp |
+| COMMERCE-T3 | `montage/partition.json` | `afrobeat_demo_commerce` | nom, produit, prix, demonstration, quartier, whatsapp |
+| COMMERCE-T4 | `montage/partition.json` | `promo_afrobeats` | commerce, produit, habituel, promo, fin, localisation, whatsapp |
+| RESTAURATION-T1 | `templates/restauration/restauration-t1/montage/contrat-candidat.json` | `restaurants_maquis_T1_afrobeat_amapiano_v1_0_0` | nom, produit, prix, whatsapp, quartier, accroche |
+| RESTAURATION-T2 | `templates/restauration/restauration-t2/montage/contrat-candidat.json` | `afrobeat_restaurants_maquis` | nom, produit, prix, whatsapp, quartier, accroche |
+| RESTAURATION-T3 | `templates/restauration/restauration-t3/montage/contrat-candidat.json` | `restauration_T3_afrobeat_music_v1_0_0` | nom, produit, prix, whatsapp, quartier, accroche |
+| RESTAURATION-T5 | `templates/restauration/restauration-t5/montage/contrat-candidat.json` | `restauration_T5_afrobeat_music_v1_0_0` | nom, offre, contenu, prix, whatsapp, quartier |
+
+Pour chaque paquet, les quatre scènes doivent être exactement `S1`, `S2`, `S3`, `S4`, dans
+cet ordre, avec des intervalles continus et une durée de capture positive déclarée. Le guide
+et le schéma de commande doivent couvrir les mêmes quatre scènes. Les formes `champs`/`fields`,
+`cle`/`id`, les objets de prompts et les groupes sont lus selon le chargeur réel ; aucune clé
+n’est inventée. Les réponses du job doivent avoir les mêmes propriétés et les mêmes clés
+requises que le formulaire. **La porte exige `additionalProperties: false` pour le schéma du formulaire et pour ces réponses.**
+
+### 39.3 Devise, boutons de test et Cloudflare
+
+- `FCFA` est la première devise et l’initialisation du champ ; le choix explicite d’une autre
+  devise reste possible. Le pont et `PriceCurrency.kt` sont contrôlés séparément.
+- Aucun bouton de test commercial est admissible. Le point local `vitrine-lot17-test-pass-end`
+  n’est pas un bouton commercial : il ne peut apparaître que dans un build debuggable
+  Candidate, avec un Pass actif et hors `s-result`, derrière
+  `callNative('isCandidateTestBuild') === true` et `ApplicationInfo.FLAG_DEBUGGABLE`. Le build
+  commercial release ne doit pas être debuggable. Aucun second bouton de fin d’abonnement de
+  test et aucun bouton visible du lot de test ne sont autorisés.
+- Une commande Cloudflare effective (`wrangler deploy`, `pages deploy`, `workers deploy` ou
+  action équivalent), une étape CI de déploiement ou `workers_dev`/`preview_urls` activé est
+  bloquant. `--dry-run` ne déploie rien. Les sources/prototypes, les README et les configurations
+  inertes ne sont pas assimilés à un déploiement et ne sont pas supprimés par cette règle. Les
+  ZIP livrés et les ZIP imbriqués sont lus récursivement ; la porte teste aussi les actions et
+  commandes de déploiement dans ces archives, ainsi que les boutons de test génériques.
+
+### 39.4 Ordre du pipeline et contrôle APK
+
+1. `map` exécute la carte et les 15 commandes de gate, dont le nouveau vérificateur et ses tests négatifs ;
+2. `build` réexécute le vérificateur avant Java/Gradle et avant toute fabrication ;
+3. `assembleCandidate` et `assembleCandidateAndroidTest` exigent `success()` : tout échec
+   antérieur bloque l’APK ;
+4. après génération, `verify_assembly_contract.py --apk delivery/VitrineVideo-test.apk` lit
+   les assets et les ZIP imbriqués en lecture seule, avant l’artifact et la publication.
+
+**Résultat du contrôle source après la révision T1 autorisée :** 11 paquets lus, quatre scènes par
+paquet, `FCFA` exécuté par Node et aucun déploiement Cloudflare effectif détecté.
+**`RESULT contract=PASS errors=0`**. Les deux schémas T1 sont fermés, le builder produit les mêmes
+valeurs, les empreintes du manifest sont recalculées et les **7 tests hôtes passent**. Le nouveau SHA
+du paquet est `7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96` ; le contrat de
+montage conserve son SHA `153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb`.
+Les écarts de routes du §40 restent séparément ouverts.
+
+Toujours **NON PROUVÉ SUR TÉLÉPHONE RÉEL (8 liens) : UI-2, UI-3, CAM-1, CAM-2, OUT-1, OUT-2,
+SHOP-1, ADAPT-1.**
+
+---
+
+## §40 — Cartographie complète actuelle du câblage — 23/12/2026
+
+**Statut : `INVENTORY_COMPLETE_WITH_OPEN_GATES`, pas `READY_TO_BUILD`.** Cette section
+finit l’inventaire demandé à partir du code actuel, pas à partir du seul archive V17.
+HEAD audité : `c3dc8165f949d7cdc3bbf248fcc3277dcad96fe4`. Aucun build, APK, rendu Android,
+test sur téléphone ou déploiement Cloudflare n’a été lancé pour cette passe. Les cinq
+chemins de travail déjà présents ne sont pas annulés.
+
+### 40.1 Comment lire les états
+
+- **S** : source relue et lien statique présent ; ce n’est pas une preuve d’exécution Android.
+- **D** : source relue, mais preuve téléphone/CameraX/Media3/sortie manquante.
+- **O** : écart de route ou décision produit encore ouverte ; il ne faut pas le masquer pour
+  déclarer la carte verte.
+
+La carte distingue les **29 écrans catalogue**, les états runtime et les surfaces natives.
+Un alias n’est pas une page supplémentaire. Les 157 contrôles et les 69 transitions de
+historique restent dans `docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/` (s-free-preview et
+s-renouvellement inclus ; s-fin-abo archivé), mais leurs chiffres ne sont pas repris comme preuves
+du HEAD actuel.
+
+### 40.2 Écrans, routes et sorties
+
+| ID | Page / surface | Sortie ou handler relu | État |
+|---|---|---|---|
+| `s-splash` | `etapes/index.html?ecran=langue` | alias de boot vers `s-lang` | S |
+| `s-lang` | `etapes/index.html?ecran=langue` | FR/EN puis `s-intro` | S |
+| `s-intro` | `etapes/index.html?ecran=accueil` | audio local puis `s-sector` | S |
+| `s-sector` | `parcours/index.html?ecran=secteurs` | Commerce/Restauration → présentation ; Beauté → spécialités | S |
+| `s-presentation-commerce` | `presentations/index.html?ecran=commerce` | audio local puis `s-formats-commerce` | S |
+| `s-formats-commerce` | `formats/index.html?secteur=commerce` | choix du modèle → `s-montre` | S |
+| `s-presentation-resto` | `presentations/index.html?ecran=restauration` | audio local puis `s-formats-resto` | S |
+| `s-formats-resto` | `formats/index.html?secteur=restauration` | choix du modèle → `s-montre` | S |
+| `s-specialty` | `parcours/index.html?ecran=specialites` | coiffeur/coiffeuse/esthéticienne → présentation Beauté | S |
+| `s-presentation-beaute` | `presentations/index.html?ecran=…` | audio local puis `s-formats-beaute` | S |
+| `s-formats-beaute` | `parcours/index.html?ecran=formats-beaute` | choix du modèle → `s-montre` | S |
+| `s-montre` | `index.html?format=…` | « Écoute bien » local puis `s-questions` | S |
+| `s-questions` | `suite/index.html?ecran=questions` | validation des réponses, `saveResponses`, puis continuation des scènes | D |
+| `s-guide-intro` | `avant-tournage/guide-intro.html` | `next` → `s-capture` | S |
+| `s-capture` | `scenes/guide.html` | `start-filming` → `s-film-intro`, puis CameraX | D |
+| `s-film-intro` | `avant-tournage/parle-fort.html` | `start` → `camera.open` dans `MainActivity` | D |
+| `s-review` | `previsualisation/vue.html` + overlay natif | Refaire cette scène, scène suivante ou `render.prepare` | D |
+| `s-loading` | `suite/index.html?ecran=chargement` + overlay natif | progression, puis `s-result` seulement après vérification | D |
+| `s-result` | `resultat/index.html` | Enregistrer, Partager, Recommencer, plein écran | D |
+| `s-abonnement` | `etapes/index.html?ecran=abonnement` | `next` → `s-pays` ; recommencer conserve la sortie | S |
+| `s-pays` | `pays/index.html` | pays → `s-abo-choix` | S |
+| `s-abo-choix` | `pass/index.html` | Express/Pro → `s-payer` | D |
+| `s-payer` | `pass/index.html?ecran=payer` | `payment.request` TEST_ONLY → activation ou `s-echec` | D |
+| `s-active-express` | `etapes/index.html?ecran=actif-express` | retour au résultat ou aux offres | D |
+| `s-active-pro` | `etapes/index.html?ecran=actif-pro` | retour au résultat ou aux offres | D |
+| `s-echec` | `suite/index.html?ecran=echec` | offres ou retour à la vidéo existante | S |
+| `s-result-express` | alias catalogue de `s-result` | même page résultat ; route de restauration à trancher | O |
+| `s-result-pro` | alias catalogue de `s-result` | même page résultat ; route de restauration à trancher | O |
+| `s-no-network` | `etapes/index.html?ecran=hors-ligne` | Réessayer → reprises existante, sans file d’attente | D |
+| `s-renouvellement` | `renouvellement/index.html` | audio local, `next` → `s-pays`, ou retour au résultat | D |
+| `s-expire` | `etapes/index.html?ecran=expire` (état autorisé par `etapes.js`) | plans/recommencer dans la page ; mapping du pont absent | O |
+| `native-camera` | overlay CameraX de `MainActivity` | permissions, décompte, enregistrement, arrêt à la durée du paquet | D |
+| `native-review` | overlay de revue de `MainActivity` | lecture, Refaire, valider, quitter ; pas de retour après validation | D |
+| `native-render` | overlay de rendu de `MainActivity` | progression, pause/Quitter interne, résultat vérifié | D |
+
+**Écarts runtime à ne pas perdre dans une version courte :**
+
+1. `s-review` est bien dans le pont actuel (`RESTORABLE_SCREENS`, `screenForLocation` et
+   `routeForScreen`) mais absent des 29 lignes catalogue : il est ajouté ci-dessus comme état
+   runtime, sans inventer une nouvelle page.
+2. `s-result-express` et `s-result-pro` sont dans les ensembles restaurables Web et natif, mais
+   `routeForScreen` n’a pas de `case` pour eux ; le `default` renvoie la langue. C’est un écart
+   statique à corriger avec un test, ou à trancher en retirant ces alias des ensembles si le
+   produit les abandonne. Je ne choisis pas silencieusement entre les deux.
+3. `s-splash` est un alias de boot ; son `default` vers la langue est compatible avec cet usage,
+   mais le mapper explicitement serait plus lisible. `s-expire` est un état autorisé par la page
+   `etapes.js`, pas le chemin actuel de `paid_pass_expired`, qui va vers `renouvellement`.
+   Il faut décider s’il s’agit d’un ancien état à retirer de la carte ou d’un écran à relier.
+
+### 40.3 Gabarits, formulaires et rotation
+
+Les chemins de contrat et les empreintes SHA-256 des 11 paquets sont ceux du tableau §39.2 et
+du champ `templates` du JSON. Les clés de formulaire sont :
+
+| Gabarit | Clés exactes |
+|---|---|
+| BEAUTE-T1-ADAPTE | salon, prestation, ville, contact, prix (`prestation` jamais affichée) |
+| BEAUTE-T2 | salon, ville, contact, prix |
+| BEAUTE-T4-ADAPTE | salon, ville, contact, prix |
+| COMMERCE-T1 / T2 | nom, produit, prix, accroche, quartier, whatsapp |
+| COMMERCE-T3 | nom, produit, prix, demonstration, quartier, whatsapp |
+| COMMERCE-T4 | commerce, produit, habituel, promo, fin, localisation, whatsapp |
+| RESTAURATION-T1 / T2 / T3 | nom, produit, prix, whatsapp, quartier, accroche |
+| RESTAURATION-T5 | nom, offre, contenu, prix, whatsapp, quartier |
+
+La rotation est bien câblée dans les sources :
+
+- `rotation/answer-slot-maps-1.0.0.json` contient **110 paires** : 11 cibles × 10 autres
+  paquets physiques. T1 a 10 maps en cible et 10 maps comme donneur.
+- Dans cette passe, les **110 `montage_plan_sha256`** ont été comparés aux octets du contrat
+  déclaré dans les ZIP : **0 divergence**. Cela ne valide pas un rendu.
+- Le registre déduplique les plans identiques. Le slot 1 est le plan natif de la cible ; les
+  donneurs et les recettes internes complètent le cycle à 12 empreintes distinctes. Les captures,
+  les réponses et les scènes restent celles de la cible ; un donneur ne fournit que son style.
+- Les tests Kotlin qui doivent vérifier cette adaptation et les 12 positions ne sont pas
+  exécutés sur ce poste. Leur présence dans le dépôt n’est pas déclarée comme un PASS local.
+
+#### Restauration T1 : schéma corrigé, montage conservé
+
+Le paquet actuel conserve des faits de montage lisibles dans son contrat : canvas 720 × 1280,
+30 fps, 900 images, quatre scènes de 6/8/7/9 s, 14 plans de prise, 32 effets visuels, les polices
+`DMSerifDisplay-Regular.ttf`, `Montserrat-Variable.ttf` et `PlusJakartaSans-Variable.ttf`.
+La fin actuelle est `prix` frames 634–708, `quartier` 708–782, puis le contact et l’appel fixe
+782–900 ; le nom d’ouverture est à 56 px avec minimum 34 px. **Ce sont des valeurs JSON relues,
+pas une preuve visuelle du rendu.**
+
+**Révision contrôlée appliquée : « Corriger le schéma seul ».** Dans `form/schema.json` et
+`schemas/render-job.json`, les deux drapeaux `additionalProperties` sont maintenant `false` ; les
+six clés required et leurs propriétés sont inchangées. Le builder
+`tools/build_restauration_t1_package.py` produit également ces deux valeurs `false`.
+
+Le `MANIFEST.json` a été recalculé pour ces deux fichiers. Le nouveau SHA du paquet est
+`7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96`. La comparaison avec l’archive
+avant révision confirme que seuls les deux schémas et le manifest ont changé ; les **19 autres
+membres sont identiques**, notamment `contrat-candidat.json`, les plans, les polices, les effets et
+l’audio. Le SHA du contrat de montage reste
+`153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb`.
+
+Le contrôle source est donc **`RESULT contract=PASS errors=0`** et les **7 tests hôtes passent**.
+Les routes `s-result-express`, `s-result-pro` et `s-expire` restent des décisions séparées listées
+au §40.2 ; elles ne sont pas masquées par cette correction.
+
+### 40.4 Flux de données et sorties réelles
+
+| Étape | Émetteur → récepteur / travailleur | Limite de preuve |
+|---|---|---|
+| Événement UI | page → `android-v17-bridge.js` → `MainActivity` | source relue ; WebView Android à tester |
+| Formulaire | réponses → `TemplateFormContract` → `TemplateJobAssembler` | clés relues ; validation device à tester |
+| Capture | guide → `camera.open` → CameraX → `SessionLifecycleManager` | CameraX et arrêt de durée non prouvés sur téléphone |
+| Montage | `renderPackage` → rotation → pré-vol → audio → `Media3RenderPipeline` | code relu, aucun rendu local |
+| Vérification | `PostRenderVerifier` → publication privée → `onRenderSucceededAndVerified` | MP4 réel et lecture device à tester |
+| Commit rotation | `commitAfterVerifiedRender` après SHA final et quatre prises distinctes | comportement device/idempotence à tester |
+| Serveur | fondations et contrats écrits, `OutputGate` non branché | aucun déploiement ni paiement réel |
+
+### 40.5 Crédits, Enregistrer et Partager — chemin réellement appelé
+
+Le chemin de production est `beginOutput()` puis `finishOperation()` dans
+`MainActivity`/`LocalTestEntitlementStore`. `acceptOutput()` existe dans le store et ses tests,
+mais **n’est pas appelé par `MainActivity`** ; son commentaire ne doit pas être pris pour le
+comportement du chemin réel.
+
+| Action | Ordre réel relu | Débit / libération |
+|---|---|---|
+| Première sortie d’une vidéo | `beginOutput(operationId, videoId)` réserve par `videoId`, partagée Save/Partage | réservation, pas encore de débit définitif |
+| Enregistrer | contrôle réseau → copie MediaStore → longueur copiée → relecture → publication → visibilité | `finishOperation(success=true)` après ces vérifications |
+| Échec Enregistrer | suppression de la copie incomplète et `failOutputOperation` | `finishOperation(success=false)` libère la réservation en attente |
+| Partager | contrôle réseau → chooser Android → application choisie | `finishOperation(success=true)` au choix ; ce n’est pas une preuve de livraison |
+| Annulation/inconnu du partage | `failOutputOperation` | réservation libérée, aucun crédit consommé |
+| Hors connexion | `finishOffline` avant toute copie/partage | réservation libérée, aucune file d’attente, aucun débit |
+| Même vidéo déjà sortie | la vidéo est dans `unlockedVideos` | sorties suivantes gratuites |
+| Pass de test | Express : 6 opérations/24 h simulées ; Pro : 30 jours | TEST_ONLY, pas un paiement réel |
+
+### 40.6 Blocages et suite avant le feu vert
+
+| Élément | Statut actuel | Action requise |
+|---|---|---|
+| T1 `additionalProperties` | **corrigé**, deux schémas fermés et gate source vert | conserver la révision limitée au schéma et ses empreintes |
+| Alias `s-result-express` / `s-result-pro` | **O**, routes de restauration absentes | correction avec test, ou retrait délibéré des alias |
+| `s-expire` | **O**, état de page non mappé au pont actuel | décider s’il est historique ou à relier ; ne pas confondre avec `renouvellement` |
+| UI-2, UI-3, CAM-1, CAM-2, OUT-1, OUT-2, SHOP-1, ADAPT-1 | **D**, huit preuves device manquantes | tests Candidate sur téléphone/émulateur autorisé |
+| Compilation Candidate et comparaison au rendu validé | **non exécutée** | seulement après gates verts et ton feu vert explicite |
+| Signature release / Internet serveur | blockers commerciaux/serveur, distincts du gate T1 | ne pas les déclarer résolus par une compilation Candidate |
+
+**Ordre convenu :** d’abord cette restitution des écrans et du câblage, puis les corrections ou
+décisions nécessaires, puis seulement les gates hôtes. Je ne modifierai pas
+`.github/ASSEMBLY_REQUEST`, ne lancerai pas Gradle/APK/run CI et ne publierai rien tant que les
+gates ne sont pas verts et que tu n’as pas donné ton feu vert.

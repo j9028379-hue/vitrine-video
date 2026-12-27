@@ -602,12 +602,13 @@
   "validated_mockup_surface": {
     "catalogue_screens_from_existing_index": 28,
     "new_updated_renewal_screen": 1,
-    "contract_screen_records": 29,
-    "control_records_in_csv": 156,
-    "active_or_expected_records": 145,
+    "contract_screen_records": 30,
+    "control_records_in_csv": 157,
+    "active_or_expected_records": 146,
     "legacy_non_bindable_records": 11,
-    "note": "Historical selectors remain rows only to prevent accidental rebinding; they are correction tasks, not product controls.",
-    "removed_records": "s-fin-abo (1 screen, 4 selectors) removed by founder decision; renouvellement/ is the only paid-pass end screen"
+    "note": "Historical selectors remain rows only to prevent accidental rebinding; they are correction tasks, not product controls. 142 controls have active source bindings and 4 renewal controls await the Android host wiring.",
+    "removed_records": "s-fin-abo (1 screen, 4 selectors) removed by founder decision; renouvellement/ is the only paid-pass end screen",
+    "new_free_preview_screen": 1
   },
   "fixed_product_contract": {
     "sectors": [
@@ -705,7 +706,7 @@
     "restart_for_free": {
       "authority": "founder decision 2026-12-23 (third message)",
       "from": [
-        "s-result #result-restart"
+        "s-result #restart"
       ],
       "effect": "private video, four takes and answers deleted; native reset by startNewSessionFromUi",
       "destination": "models screen of the same sector: commerce, restauration, or beaute with the same specialty; sectors only when no sector is known",
@@ -1140,6 +1141,18 @@
       "status": "RUNTIME_SCREEN_CONTRACT"
     },
     {
+      "screenId": "s-free-preview",
+      "screenNameFR": "Aperçu gratuit",
+      "screenNameEN": "Free, unlimited preview",
+      "route": "apercu-gratuit/index.html?lang=fr",
+      "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/apercu-gratuit/index.html",
+      "controlCount": 1,
+      "selectors": [
+        "#ok-voir-video"
+      ],
+      "status": "RUNTIME_SCREEN_CONTRACT"
+    },
+    {
       "screenId": "s-result",
       "screenNameFR": "Résultat",
       "screenNameEN": "Final result",
@@ -1147,11 +1160,11 @@
       "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
       "controlCount": 5,
       "selectors": [
-        "#result-play",
-        "#credit-digit",
-        "#result-whatsapp",
-        "#result-save",
-        "#result-restart"
+        "#video-play",
+        "#balance-value",
+        "#share",
+        "#save",
+        "#restart"
       ],
       "status": "RUNTIME_SCREEN_CONTRACT"
     },
@@ -1286,10 +1299,10 @@
       "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
       "controlCount": 4,
       "selectors": [
-        "#resx-play",
-        "#resx-whatsapp",
-        "#resx-restart",
-        "#vitrine-save-express"
+        "#video-play",
+        "#share",
+        "#restart",
+        "#save"
       ],
       "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
     },
@@ -1301,10 +1314,10 @@
       "sourcePath": "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
       "controlCount": 4,
       "selectors": [
-        "#resx-play-pro",
-        "#resx-whatsapp-pro",
-        "#resx-restart-pro",
-        "#vitrine-save-pro"
+        "#video-play",
+        "#share",
+        "#restart",
+        "#save"
       ],
       "status": "ALIAS_OR_LEGACY_CATALOGUE_RECORD"
     },
@@ -1387,7 +1400,7 @@
     "authority": "founder decision 2026-12-23 (V4.4)",
     "scope": "every screen, including the native camera, the scene review and an interrupted render, after a full process death",
     "storage": "app-private files written by SessionLifecycleManager and V10UiCheckpointStore; one active creation",
-    "erasure": "#result-restart (final preview) deletes the video, the scenes and the answers",
+    "erasure": "#restart (final preview) deletes the video, the scenes and the answers",
     "not_resumed": "a take that was still being recorded when Android closed the app: the camera reopens on the same scene"
   },
   "bridge_contract": {
@@ -1730,10 +1743,11 @@
     ],
     "routes": {
       "s-result": "blocked, same screen: never the sectors, never linked to the restart; nothing is erased",
+      "s-free-preview": "blocked, same screen: no Back button; nothing happens, no message",
       "s-montre": "models of the selected sector",
       "s-questions": "s-montre, answers preserved",
       "CameraX scene 1": "system Back: s-guide-intro only when idle and without a take, otherwise nothing; the visible Back button also deletes the scene 1 take",
-      "s-capture, s-film-intro, s-review, s-loading, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation",
+      "s-capture, s-film-intro, s-review, s-loading, s-free-preview, CameraX scenes 2 to 4": "blocked, same screen; no Back button. Only « Refaire » on a scene review, straight to the camera of that scene. « Quitter » leaves the scenes after confirmation",
       "s-active-express, s-active-pro, s-echec, s-no-network": "no Back button: nothing happens, no message",
       "s-result, full-screen video": "closes the full-screen video and stays on the final preview",
       "scene review, full-screen video": "closes the full-screen video and stays on the scene review"

@@ -1,0 +1,40 @@
+<!-- SNIPPET MANIFESTE — à fusionner dans le manifeste de l'app hôte -->
+<!-- Permissions du moteur + chaîne de capture (observées dans l'APK d'origine) -->
+<uses-permission android:name="android.permission.CAMERA"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<!-- La permission signature ci-dessous existait dans l'APK d'origine (receveur dynamique non exporté) :
+     ne l'inclure que si tu copies aussi ces composants. -->
+<!--
+<permission android:name="TON_PACKAGE.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
+<uses-permission android:name="TON_PACKAGE.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+-->
+
+<!-- Activity de capture : portrait verrouillé (les réglages caméra supposent rotation 0 = portrait) -->
+<!--
+<activity
+    android:name=".TonCaptureActivity"
+    android:exported="true"
+    android:screenOrientation="portrait"
+    android:configChanges="screenSize|orientation|keyboardHidden"
+    android:windowSoftInputMode="adjustResize">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+    </intent-filter>
+</activity>
+-->
+
+<!-- FileProvider pour PARTAGER le MP4 final (authority à adapter) -->
+<!--
+<provider
+    android:name="androidx.core.content.FileProvider"
+    android:exported="false"
+    android:authorities="TON_PACKAGE.fileprovider"
+    android:grantUriPermissions="true">
+    <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths"/>
+</provider>
+-->

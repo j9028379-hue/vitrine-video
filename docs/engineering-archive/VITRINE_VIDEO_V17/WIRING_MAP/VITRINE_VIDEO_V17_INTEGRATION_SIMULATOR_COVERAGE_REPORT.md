@@ -1,5 +1,8 @@
 # Rapport de couverture : simulateur d'intégration VITRINE VIDÉO V1.7
 
+> **DOCUMENT HISTORIQUE — 2026-12-23, version 4. Les chiffres ci-dessous ne décrivent pas le simulateur courant.**
+> Simulateur courant après la passe 2026-12-27 (retrait de s-fin-abo, renouvellement intégré, ledger régénéré) : 30 écrans, 157 contrôles (142 source-bound + 4 `BLOCKED_REQUIRED_ANDROID_WIRING` + 11 legacy), 69 transitions (65 résiduelles + 3 actions fondateur + 1 chaîne intercepteur), 16 contrats d’événements, 65 erreurs. Ledger à jour : `docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/` ; pack de comparaison : `docs/APK_SIMULATOR_V17_COMPARISON/` (Addendum §8). Ce document est conservé pour traçabilité.
+
 Date : 2026-12-23. Version 4, après les décisions et les corrections du fondateur.
 
 - Simulateur : `VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html`, fichier unique de 45245881 octets, utilisable hors ligne.

@@ -22,9 +22,12 @@ def load():
         files, mime = {}, {str(i): t for t, i in grab('vf').values()}
 
         def media(x):
+            payload = base64.b64decode(x[2])
+            # Les blocs texte restent dans la page pour vtxt(); les exposer aussi
+            # permet aux audits HTTP de vérifier tous les identifiants de vf.
+            files['m/' + x[1]] = (mime[x[1]], payload)
             if mime[x[1]] in TEXT:
                 return x[0]
-            files['m/' + x[1]] = (mime[x[1]], base64.b64decode(x[2]))
             return ''
         for k, v in grab('imgs').items():
             files['i/' + k] = ('image/webp', base64.b64decode(v))
@@ -37,6 +40,12 @@ def load():
         s = re.sub(r'(<script type="application/json" id="data">).*?(</script>)', lambda x: x[1] + blob + x[2], s, flags=re.S)
         for d in ('img-src', 'font-src', 'media-src'):
             s = s.replace(d + ' ', d + " 'self' ", 1)
+        # Les audits et les appels du simulateur utilisent fetch()/HEAD sur la
+        # même origine ; default-src 'none' seul les bloquerait.
+        csp_anchor = "default-src 'none';"
+        if csp_anchor not in s:
+            raise ValueError('SIMULATOR_CSP_DEFAULT_SRC_MISSING')
+        s = s.replace(csp_anchor, csp_anchor + " connect-src 'self';", 1)
         s = s.replace('</head>', '<script>window.__NET="/f/%s/"</script></head>' % ver, 1)
         STATE.update(m=m, page=gzip.compress(s.encode(), 9), files=files)
         return STATE['page'], files
@@ -52,18 +61,32 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         if self.command != 'HEAD':
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # Les lecteurs média annulent leurs Range quand une page est
+                # fermée ; ce n'est pas une erreur de ressource ou de serveur.
+                pass
 
     def do_GET(self):
         page, files = load()
         path = self.path.split('?')[0]
         if path in ('/', '/index.html'):
-            return self.reply(200, page, Content_Type='text/html; charset=utf-8', Content_Encoding='gzip', Cache_Control='no-cache')
+            return self.reply(
+                200, page,
+                Content_Type='text/html; charset=utf-8', Content_Encoding='gzip',
+                Cache_Control='no-store, no-cache, must-revalidate, max-age=0',
+                Pragma='no-cache', Expires='0', Clear_Site_Data='"cache"',
+            )
         f = files.get(path.split('/', 3)[3]) if path.startswith('/f/') and path.count('/') >= 4 else None
         if not f:
             return self.reply(404)
         mime, b = f
-        h = dict(Content_Type=mime, Cache_Control='public, max-age=31536000, immutable', Accept_Ranges='bytes', Access_Control_Allow_Origin='*')
+        # Une ancienne page peut encore être conservée par le navigateur ou le
+        # proxy de l'aperçu. Ne jamais figer les CSS/JS : la version du document
+        # change, mais un rechargement doit aussi récupérer les styles actuels.
+        cache = 'no-store' if mime in TEXT else 'public, max-age=31536000, immutable'
+        h = dict(Content_Type=mime, Cache_Control=cache, Accept_Ranges='bytes', Access_Control_Allow_Origin='*')
         r = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range', ''))
         if r and (r[1] or r[2]):
             a = int(r[1]) if r[1] else max(0, len(b) - int(r[2]))

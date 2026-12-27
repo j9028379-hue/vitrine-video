@@ -1,0 +1,2797 @@
+{
+  "scope": "Comparaison statique des ZIP Git/APK, du contrat courant et des champs déclarés par le simulateur. Aucun formulaire n’est exécuté.",
+  "counts": {
+    "reference_git_zip": 9,
+    "reference_apk_zip": 9,
+    "current_worktree_zip": 8,
+    "all_reference_zip_identical_to_apk": true,
+    "current_zip_identical_to_reference_git": {
+      "BEAUTE-T1-1.0.1.zip": false,
+      "COMMERCE-T1-2.0.0.zip": true,
+      "COMMERCE-T2-1.0.0.zip": true,
+      "COMMERCE-T3-1.0.0.zip": true,
+      "COMMERCE-T4-1.0.0.zip": true,
+      "RESTAURATION-T1-1.0.0.zip": true,
+      "RESTAURATION-T2-1.0.0.zip": true,
+      "RESTAURATION-T3-1.0.0.zip": true,
+      "RESTAURATION-T5-1.0.0.zip": true
+    }
+  },
+  "pack_contract_json_js_identical": true,
+  "current_contract_operational_template_ids": [
+    "COMMERCE-T1",
+    "COMMERCE-T2",
+    "COMMERCE-T3",
+    "COMMERCE-T4",
+    "RESTAURATION-T1",
+    "RESTAURATION-T2",
+    "RESTAURATION-T3",
+    "RESTAURATION-T5"
+  ],
+  "current_contract_beauty_policy": "BEAUTE-T1-1.0.1.zip et toutes les sources Beauté sont conservés hors du moteur opérationnel.",
+  "packages": [
+    {
+      "package_file": "BEAUTE-T1-1.0.1.zip",
+      "template_id": "BEAUTE-T1-1.0.1",
+      "simulator_format": "b1",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/BEAUTE-T1-1.0.1.zip",
+        "bytes": 216988,
+        "sha256": "38333a00c3f6591c25fc8a6ffbadf4f41130c69c1bce3fce50b4f6664fab53ca"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/BEAUTE-T1-1.0.1.zip",
+        "present": true,
+        "sha256": "38333a00c3f6591c25fc8a6ffbadf4f41130c69c1bce3fce50b4f6664fab53ca",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": null,
+        "present": false,
+        "bytes": null,
+        "sha256": null,
+        "identical_to_reference_git": false
+      },
+      "reference_form": {
+        "form_path": "form/questions.json",
+        "raw": {
+          "titre": "Informations de ton activité",
+          "champs": [
+            {
+              "cle": "salon",
+              "question": "Quel est le nom de ton salon ou de ton activité ?",
+              "exemple": "Studio Vitrine",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "service",
+              "question": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+              "exemple": "Ex. Coupe homme",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "ville",
+              "question": "Dans quelle ville se trouve ton salon ?",
+              "exemple": "Cotonou",
+              "obligatoire": false,
+              "type": "texte"
+            },
+            {
+              "cle": "contact",
+              "question": "Quel est ton numéro WhatsApp ou téléphone ?",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": false,
+              "type": "telephone"
+            },
+            {
+              "cle": "prix",
+              "question": "Quel prix souhaites-tu afficher pour cette prestation ?",
+              "exemple": "À partir de 2 500 FCFA",
+              "obligatoire": false,
+              "type": "texte"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "salon",
+            "label": "Quel est le nom de ton salon ou de ton activité ?",
+            "required_raw": true,
+            "example_fr": "Studio Vitrine",
+            "type": "texte"
+          },
+          {
+            "key": "service",
+            "label": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+            "required_raw": true,
+            "example_fr": "Ex. Coupe homme",
+            "type": "texte"
+          },
+          {
+            "key": "ville",
+            "label": "Dans quelle ville se trouve ton salon ?",
+            "required_raw": false,
+            "example_fr": "Cotonou",
+            "type": "texte"
+          },
+          {
+            "key": "contact",
+            "label": "Quel est ton numéro WhatsApp ou téléphone ?",
+            "required_raw": false,
+            "example_fr": "+229 XX XX XX XX",
+            "type": "telephone"
+          },
+          {
+            "key": "prix",
+            "label": "Quel prix souhaites-tu afficher pour cette prestation ?",
+            "required_raw": false,
+            "example_fr": "À partir de 2 500 FCFA",
+            "type": "texte"
+          }
+        ]
+      },
+      "current_pack_contract": {},
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Quel est le nom de ton salon ou de ton activité ?",
+          "en": "What is your salon or activity called?",
+          "pfr": "Studio Vitrine",
+          "pen": "Studio Vitrine",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quelle prestation veux-tu présenter dans ta vidéo ?",
+          "en": "Which service do you want to feature in your video?",
+          "pfr": "Ex. Coupe homme",
+          "pen": "Ex. Men's cut",
+          "required": true,
+          "hint": "Par exemple : tresses africaines, maquillage ou coupe homme.",
+          "hen": "For example: African braids, makeup or men's cut."
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Dans quelle ville se trouve ton salon ?",
+          "en": "Which city is your salon in?",
+          "pfr": "Cotonou",
+          "pen": "Cotonou",
+          "required": true,
+          "hint": "Par exemple : Cotonou.",
+          "hen": "For example: Cotonou."
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ou téléphone ?",
+          "en": "What is your WhatsApp or phone number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true,
+          "hint": "Indique seulement un numéro que les clients peuvent voir.",
+          "hen": "Only add a number customers can see."
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel prix souhaites-tu afficher pour cette prestation ?",
+          "en": "What price do you want to display for this service?",
+          "pfr": "À partir de 2 500 FCFA",
+          "pen": "From 2,500 FCFA",
+          "required": true,
+          "hint": "Le prix est affiché tel que saisi ; précise « À partir de » uniquement si nécessaire.",
+          "hen": "The price is shown as entered; only say “From” if needed."
+        }
+      ],
+      "required_field_comparison": [],
+      "notes": [
+        "Pas de current_pack_contract pour BEAUTE-T1-1.0.1 : les cinq champs bruts ne sont pas fictivement rapprochés aux q-* du simulateur. Leur required est donc non comparable par absence de correspondance.",
+        "Les identifiants salon/service/ville/contact/prix du ZIP brut diffèrent des identifiants d’interface simulés q-nom/q-produit/q-quartier/q-whatsapp/q-prix ; un mapping explicite serait nécessaire.",
+        "required du ZIP : salon/service=true ; ville/contact/prix=false ; required du simulateur : les cinq=true."
+      ]
+    },
+    {
+      "package_file": "COMMERCE-T1-2.0.0.zip",
+      "template_id": "COMMERCE-T1",
+      "simulator_format": "t1",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+        "bytes": 2696573,
+        "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/COMMERCE-T1-2.0.0.zip",
+        "present": true,
+        "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T1-2.0.0.zip",
+        "present": true,
+        "bytes": 2696573,
+        "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "templates/commerce/commerce-t1/form/questions.json",
+        "raw": {
+          "nom": "Comment s'appelle ton commerce ?",
+          "produit": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "prix": "Quel prix veux-tu afficher ?",
+          "accroche": "Qu'est-ce que tu veux dire aux clients ?",
+          "quartier": "Où peut-on te trouver ?",
+          "whatsapp": "Quel est ton numéro WhatsApp ?"
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          },
+          {
+            "key": "produit",
+            "label": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          },
+          {
+            "key": "prix",
+            "label": "Quel prix veux-tu afficher ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          },
+          {
+            "key": "accroche",
+            "label": "Qu'est-ce que tu veux dire aux clients ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          },
+          {
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "required_raw": null,
+            "example_fr": null,
+            "type": null
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "COMMERCE-T1",
+        "version": "2.0.0",
+        "asset": "packages/COMMERCE-T1-2.0.0.zip",
+        "title": "",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s'appelle ton commerce ?",
+            "en": "What is your business called?",
+            "pfr": "Boutique Élégance",
+            "pen": "Elegance Boutique",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+            "en": "What do you want to showcase in your ad?",
+            "pfr": "Riz au poulet, tresses, robe, sac...",
+            "pen": "Chicken and rice, braids, dress, bag...",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Quel prix veux-tu afficher ?",
+            "en": "What is its price?",
+            "pfr": "8 000 FCFA",
+            "pen": "8,000 FCFA",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "accroche",
+            "fr": "Qu'est-ce que tu veux dire aux clients ?",
+            "en": "What message do you want to give customers?",
+            "pfr": "Disponible dès aujourd'hui !",
+            "pen": "Available today!",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Où peut-on te trouver ?",
+            "en": "Where can customers find you?",
+            "pfr": "Cotonou, Akpakpa",
+            "pen": "Cotonou, Akpakpa",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel est ton numéro WhatsApp ?",
+            "en": "What is your WhatsApp number?",
+            "pfr": "+229 XX XX XX XX",
+            "pen": "+229 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          }
+        ],
+        "durations": [
+          8,
+          10,
+          9,
+          11
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique"
+        },
+        {
+          "id": "q-produit",
+          "fr": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "en": "What do you want to showcase in your ad?",
+          "pfr": "Riz au poulet, tresses, robe, sac...",
+          "pen": "Chicken and rice, braids, dress, bag..."
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel est son prix ?",
+          "en": "What is its price?",
+          "pfr": "8 000 FCFA",
+          "pen": "8,000 FCFA"
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Quel message veux-tu donner aux clients ?",
+          "en": "What message do you want to give customers?",
+          "pfr": "Disponible dès aujourd'hui !",
+          "pen": "Available today!"
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa"
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX"
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": null,
+          "reference_label": "Comment s'appelle ton commerce ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s'appelle ton commerce ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Comment s'appelle ton commerce ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": null,
+          "reference_label": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Qu'est-ce que tu veux présenter dans ta publicité ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": null,
+          "reference_label": "Quel prix veux-tu afficher ?",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel prix veux-tu afficher ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel est son prix ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "accroche",
+          "reference_required_raw": null,
+          "reference_label": "Qu'est-ce que tu veux dire aux clients ?",
+          "contract_id": "q-accroche",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Qu'est-ce que tu veux dire aux clients ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel message veux-tu donner aux clients ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": null,
+          "reference_label": "Où peut-on te trouver ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Où peut-on te trouver ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Où peut-on te trouver ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": null,
+          "reference_label": "Quel est ton numéro WhatsApp ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est ton numéro WhatsApp ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "COMMERCE-T2-1.0.0.zip",
+      "template_id": "COMMERCE-T2",
+      "simulator_format": "t2",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+        "bytes": 64342,
+        "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/COMMERCE-T2-1.0.0.zip",
+        "present": true,
+        "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T2-1.0.0.zip",
+        "present": true,
+        "bytes": 64342,
+        "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "form/questions.json",
+        "raw": {
+          "titre": "PRÉPARE TA PUBLICITÉ — NOUVEL ARRIVAGE",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Comment s'appelle ton commerce ?",
+              "exemple": "Boutique Élégance"
+            },
+            {
+              "cle": "produit",
+              "question": "Quel nouvel article veux-tu présenter ?",
+              "exemple": "Sac à main pour femme"
+            },
+            {
+              "cle": "prix",
+              "question": "Quel est son prix ?",
+              "exemple": "8 000 FCFA"
+            },
+            {
+              "cle": "accroche",
+              "question": "Quel message veux-tu donner aux clients ?",
+              "exemple": "Nos nouveaux sacs sont disponibles !"
+            },
+            {
+              "cle": "quartier",
+              "question": "Où peut-on te trouver ?",
+              "exemple": "Cotonou, Akpakpa"
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Quel est ton numéro WhatsApp ?",
+              "exemple": "+229 XX XX XX XX"
+            }
+          ],
+          "regles": [
+            "Six réponses obligatoires. Les exemples ne sont pas préremplis.",
+            "Un seul article, pas une liste de produits.",
+            "Le prix et sa devise sont saisis librement et conservés tels quels.",
+            "Le numéro masqué est un exemple, pas un contact valide."
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "required_raw": null,
+            "example_fr": "Boutique Élégance",
+            "type": null
+          },
+          {
+            "key": "produit",
+            "label": "Quel nouvel article veux-tu présenter ?",
+            "required_raw": null,
+            "example_fr": "Sac à main pour femme",
+            "type": null
+          },
+          {
+            "key": "prix",
+            "label": "Quel est son prix ?",
+            "required_raw": null,
+            "example_fr": "8 000 FCFA",
+            "type": null
+          },
+          {
+            "key": "accroche",
+            "label": "Quel message veux-tu donner aux clients ?",
+            "required_raw": null,
+            "example_fr": "Nos nouveaux sacs sont disponibles !",
+            "type": null
+          },
+          {
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "required_raw": null,
+            "example_fr": "Cotonou, Akpakpa",
+            "type": null
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "required_raw": null,
+            "example_fr": "+229 XX XX XX XX",
+            "type": null
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "COMMERCE-T2",
+        "version": "1.0.0",
+        "asset": "packages/COMMERCE-T2-1.0.0.zip",
+        "title": "PRÉPARE TA PUBLICITÉ — NOUVEL ARRIVAGE",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s'appelle ton commerce ?",
+            "en": "What is your business called?",
+            "pfr": "Boutique Élégance",
+            "pen": "Elegance Boutique",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Quel nouvel article veux-tu présenter ?",
+            "en": "Which new item do you want to showcase?",
+            "pfr": "Sac à main pour femme",
+            "pen": "Women's handbag",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Quel est son prix ?",
+            "en": "What is its price?",
+            "pfr": "8 000 FCFA",
+            "pen": "8,000 FCFA",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "accroche",
+            "fr": "Quel message veux-tu donner aux clients ?",
+            "en": "What message do you want to give customers?",
+            "pfr": "Nos nouveaux sacs sont disponibles !",
+            "pen": "Our new bags are now available!",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Où peut-on te trouver ?",
+            "en": "Where can customers find you?",
+            "pfr": "Cotonou, Akpakpa",
+            "pen": "Cotonou, Akpakpa",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel est ton numéro WhatsApp ?",
+            "en": "What is your WhatsApp number?",
+            "pfr": "+229 XX XX XX XX",
+            "pen": "+229 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique"
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel nouvel article veux-tu présenter ?",
+          "en": "Which new item do you want to showcase?",
+          "pfr": "Sac à main pour femme",
+          "pen": "Women's handbag"
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel est son prix ?",
+          "en": "What is its price?",
+          "pfr": "8 000 FCFA",
+          "pen": "8,000 FCFA"
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Quel message veux-tu donner aux clients ?",
+          "en": "What message do you want to give customers?",
+          "pfr": "Nos nouveaux sacs sont disponibles !",
+          "pen": "Our new bags are now available!"
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa"
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX"
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": null,
+          "reference_label": "Comment s'appelle ton commerce ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s'appelle ton commerce ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Comment s'appelle ton commerce ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": null,
+          "reference_label": "Quel nouvel article veux-tu présenter ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel nouvel article veux-tu présenter ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel nouvel article veux-tu présenter ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": null,
+          "reference_label": "Quel est son prix ?",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est son prix ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel est son prix ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "accroche",
+          "reference_required_raw": null,
+          "reference_label": "Quel message veux-tu donner aux clients ?",
+          "contract_id": "q-accroche",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel message veux-tu donner aux clients ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel message veux-tu donner aux clients ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": null,
+          "reference_label": "Où peut-on te trouver ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Où peut-on te trouver ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Où peut-on te trouver ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": null,
+          "reference_label": "Quel est ton numéro WhatsApp ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est ton numéro WhatsApp ?",
+          "simulator_required": null,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "non comparable : indicateur absent dans une source brute"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "COMMERCE-T3-1.0.0.zip",
+      "template_id": "COMMERCE-T3",
+      "simulator_format": "t3",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+        "bytes": 2768692,
+        "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/COMMERCE-T3-1.0.0.zip",
+        "present": true,
+        "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T3-1.0.0.zip",
+        "present": true,
+        "bytes": 2768692,
+        "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "form/questions.json",
+        "raw": {
+          "titre": "PRÉPARE TA DÉMONSTRATION",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Comment s'appelle ton commerce ?",
+              "exemple": "Boutique Élégance",
+              "obligatoire": true
+            },
+            {
+              "cle": "produit",
+              "question": "Quel produit veux-tu présenter ?",
+              "exemple": "Lampe rechargeable",
+              "obligatoire": true
+            },
+            {
+              "cle": "prix",
+              "question": "Quel est le prix de ce produit ?",
+              "exemple": "12 000 FCFA",
+              "obligatoire": false
+            },
+            {
+              "cle": "demonstration",
+              "question": "Qu'est-ce que tu veux montrer avec ce produit ?",
+              "exemple": "Comment allumer la lampe et régler sa lumière.",
+              "obligatoire": true
+            },
+            {
+              "cle": "quartier",
+              "question": "Où peut-on te trouver ?",
+              "exemple": "Cotonou, Akpakpa",
+              "obligatoire": true
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Quel est ton numéro WhatsApp ?",
+              "exemple": "+229 XX XX XX XX",
+              "obligatoire": true
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s'appelle ton commerce ?",
+            "required_raw": true,
+            "example_fr": "Boutique Élégance",
+            "type": null
+          },
+          {
+            "key": "produit",
+            "label": "Quel produit veux-tu présenter ?",
+            "required_raw": true,
+            "example_fr": "Lampe rechargeable",
+            "type": null
+          },
+          {
+            "key": "prix",
+            "label": "Quel est le prix de ce produit ?",
+            "required_raw": false,
+            "example_fr": "12 000 FCFA",
+            "type": null
+          },
+          {
+            "key": "demonstration",
+            "label": "Qu'est-ce que tu veux montrer avec ce produit ?",
+            "required_raw": true,
+            "example_fr": "Comment allumer la lampe et régler sa lumière.",
+            "type": null
+          },
+          {
+            "key": "quartier",
+            "label": "Où peut-on te trouver ?",
+            "required_raw": true,
+            "example_fr": "Cotonou, Akpakpa",
+            "type": null
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp ?",
+            "required_raw": true,
+            "example_fr": "+229 XX XX XX XX",
+            "type": null
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "COMMERCE-T3",
+        "version": "1.0.0",
+        "asset": "packages/COMMERCE-T3-1.0.0.zip",
+        "title": "PRÉPARE TA DÉMONSTRATION",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s'appelle ton commerce ?",
+            "en": "What is your business called?",
+            "pfr": "Boutique Élégance",
+            "pen": "Elegance Boutique",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Quel produit veux-tu présenter ?",
+            "en": "Which product do you want to present?",
+            "pfr": "Lampe rechargeable",
+            "pen": "Rechargeable lamp",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Quel est le prix de ce produit ?",
+            "en": "What is the price of this product?",
+            "pfr": "12 000 FCFA",
+            "pen": "12,000 FCFA",
+            "required": false,
+            "requiredKey": false
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "demonstration",
+            "fr": "Qu'est-ce que tu veux montrer avec ce produit ?",
+            "en": "What do you want to show with this product?",
+            "pfr": "Comment allumer la lampe et régler sa lumière.",
+            "pen": "How to turn on the lamp and adjust its light.",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Où peut-on te trouver ?",
+            "en": "Where can customers find you?",
+            "pfr": "Cotonou, Akpakpa",
+            "pen": "Cotonou, Akpakpa",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel est ton numéro WhatsApp ?",
+            "en": "What is your WhatsApp number?",
+            "pfr": "+229 XX XX XX XX",
+            "pen": "+229 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Élégance",
+          "pen": "Elegance Boutique",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel produit veux-tu présenter ?",
+          "en": "Which product do you want to present?",
+          "pfr": "Lampe rechargeable",
+          "pen": "Rechargeable lamp",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel est le prix de ce produit ?",
+          "en": "What is the price of this product?",
+          "pfr": "12 000 FCFA",
+          "pen": "12,000 FCFA",
+          "required": true
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Qu'est-ce que tu veux montrer avec ce produit ?",
+          "en": "What do you want to show with this product?",
+          "pfr": "Comment allumer la lampe et régler sa lumière.",
+          "pen": "How to turn on the lamp and adjust its light.",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Cotonou, Akpakpa",
+          "pen": "Cotonou, Akpakpa",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "+229 XX XX XX XX",
+          "pen": "+229 XX XX XX XX",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": true,
+          "reference_label": "Comment s'appelle ton commerce ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s'appelle ton commerce ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton commerce ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": true,
+          "reference_label": "Quel produit veux-tu présenter ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel produit veux-tu présenter ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel produit veux-tu présenter ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": false,
+          "reference_label": "Quel est le prix de ce produit ?",
+          "contract_id": "q-prix",
+          "contract_required": false,
+          "contract_requiredKey": false,
+          "contract_label_fr": "Quel est le prix de ce produit ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est le prix de ce produit ?",
+          "required_comparison": "DIVERGENT"
+        },
+        {
+          "engine_key": "demonstration",
+          "reference_required_raw": true,
+          "reference_label": "Qu'est-ce que tu veux montrer avec ce produit ?",
+          "contract_id": "q-accroche",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Qu'est-ce que tu veux montrer avec ce produit ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Qu'est-ce que tu veux montrer avec ce produit ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": true,
+          "reference_label": "Où peut-on te trouver ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Où peut-on te trouver ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Où peut-on te trouver ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Quel est ton numéro WhatsApp ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est ton numéro WhatsApp ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "concordant"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "COMMERCE-T4-1.0.0.zip",
+      "template_id": "COMMERCE-T4",
+      "simulator_format": "t4",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+        "bytes": 2468176,
+        "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/COMMERCE-T4-1.0.0.zip",
+        "present": true,
+        "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/COMMERCE-T4-1.0.0.zip",
+        "present": true,
+        "bytes": 2468176,
+        "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "form/questions.json",
+        "raw": [
+          {
+            "numero": 1,
+            "question": "Comment s’appelle ton commerce ?",
+            "champs": [
+              {
+                "cle": "commerce",
+                "libelle": "Nom du commerce",
+                "exemple": "Boutique Grâce",
+                "obligatoire": true
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "question": "Quel produit veux-tu mettre en promotion ?",
+            "champs": [
+              {
+                "cle": "produit",
+                "libelle": "Produit",
+                "exemple": "Sac à main, chaussures, robe, téléphone",
+                "obligatoire": true
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "question": "Quel est son prix habituel et quel est son prix en promotion ?",
+            "champs": [
+              {
+                "cle": "habituel",
+                "libelle": "Prix habituel",
+                "exemple": "10 000 F",
+                "obligatoire": true
+              },
+              {
+                "cle": "promo",
+                "libelle": "Prix en promotion",
+                "exemple": "7 000 F",
+                "obligatoire": true
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "question": "La promotion se termine quand ?",
+            "champs": [
+              {
+                "cle": "fin",
+                "libelle": "Date ou condition (facultatif)",
+                "exemple": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+                "obligatoire": false
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "question": "Où peut-on trouver ta boutique ?",
+            "champs": [
+              {
+                "cle": "localisation",
+                "libelle": "Adresse ou quartier",
+                "exemple": "Abomey-Calavi, Arconville",
+                "obligatoire": true
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "question": "Quel est ton numéro WhatsApp ?",
+            "champs": [
+              {
+                "cle": "whatsapp",
+                "libelle": "Numéro WhatsApp",
+                "exemple": "01 XX XX XX XX",
+                "obligatoire": true
+              }
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "key": "commerce",
+            "label": "Nom du commerce",
+            "required_raw": true,
+            "example_fr": "Boutique Grâce",
+            "type": null
+          },
+          {
+            "key": "produit",
+            "label": "Produit",
+            "required_raw": true,
+            "example_fr": "Sac à main, chaussures, robe, téléphone",
+            "type": null
+          },
+          {
+            "key": "habituel",
+            "label": "Prix habituel",
+            "required_raw": true,
+            "example_fr": "10 000 F",
+            "type": null
+          },
+          {
+            "key": "promo",
+            "label": "Prix en promotion",
+            "required_raw": true,
+            "example_fr": "7 000 F",
+            "type": null
+          },
+          {
+            "key": "fin",
+            "label": "Date ou condition (facultatif)",
+            "required_raw": false,
+            "example_fr": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+            "type": null
+          },
+          {
+            "key": "localisation",
+            "label": "Adresse ou quartier",
+            "required_raw": true,
+            "example_fr": "Abomey-Calavi, Arconville",
+            "type": null
+          },
+          {
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "required_raw": true,
+            "example_fr": "01 XX XX XX XX",
+            "type": null
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "COMMERCE-T4",
+        "version": "1.0.0",
+        "asset": "packages/COMMERCE-T4-1.0.0.zip",
+        "title": "",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "commerce",
+            "fr": "Nom du commerce",
+            "en": "What is your business called?",
+            "pfr": "Boutique Grâce",
+            "pen": "Grâce Boutique",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Produit",
+            "en": "Which product do you want to put on promotion?",
+            "pfr": "Sac à main, chaussures, robe, téléphone",
+            "pen": "Handbag, shoes, dress, phone",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "habituel",
+            "fr": "Prix habituel",
+            "en": "What is its usual price?",
+            "pfr": "10 000 F",
+            "pen": "10,000 F",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-promo",
+            "engineKey": "promo",
+            "fr": "Prix en promotion",
+            "en": "What is its promotional price?",
+            "pfr": "7 000 F",
+            "pen": "7,000 F",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-fin",
+            "engineKey": "fin",
+            "fr": "Date ou condition (facultatif)",
+            "en": "When does the promotion end?",
+            "pfr": "Le 30 novembre, dimanche prochain ou jusqu’à épuisement du stock",
+            "pen": "November 30 or until stock runs out",
+            "required": false,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "localisation",
+            "fr": "Adresse ou quartier",
+            "en": "Where can people find your shop?",
+            "pfr": "Abomey-Calavi, Arconville",
+            "pen": "Abomey-Calavi, Arconville",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Numéro WhatsApp",
+            "en": "What is your WhatsApp number?",
+            "pfr": "01 XX XX XX XX",
+            "pen": "01 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton commerce ?",
+          "en": "What is your business called?",
+          "pfr": "Boutique Grâce",
+          "pen": "Grâce Boutique",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel produit veux-tu mettre en promotion ?",
+          "en": "Which product do you want to put on promotion?",
+          "pfr": "Sac à main, chaussures, robe, téléphone",
+          "pen": "Handbag, shoes, dress, phone",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel est son prix habituel ?",
+          "en": "What is its usual price?",
+          "pfr": "10 000 F",
+          "pen": "10,000 F",
+          "required": true
+        },
+        {
+          "id": "q-promo",
+          "fr": "Quel est son prix en promotion ?",
+          "en": "What is its promotional price?",
+          "pfr": "7 000 F",
+          "pen": "7,000 F",
+          "required": true
+        },
+        {
+          "id": "q-fin",
+          "fr": "La promotion se termine quand ?",
+          "en": "When does the promotion end?",
+          "pfr": "Le 30 novembre ou jusqu'à épuisement du stock",
+          "pen": "November 30 or until stock runs out",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on trouver ta boutique ?",
+          "en": "Where can people find your shop?",
+          "pfr": "Abomey-Calavi, Arconville",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "01 XX XX XX XX",
+          "pen": "01 XX XX XX XX",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "commerce",
+          "reference_required_raw": true,
+          "reference_label": "Nom du commerce",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Nom du commerce",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton commerce ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": true,
+          "reference_label": "Produit",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Produit",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel produit veux-tu mettre en promotion ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "habituel",
+          "reference_required_raw": true,
+          "reference_label": "Prix habituel",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Prix habituel",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est son prix habituel ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "promo",
+          "reference_required_raw": true,
+          "reference_label": "Prix en promotion",
+          "contract_id": "q-promo",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Prix en promotion",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est son prix en promotion ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "fin",
+          "reference_required_raw": false,
+          "reference_label": "Date ou condition (facultatif)",
+          "contract_id": "q-fin",
+          "contract_required": false,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Date ou condition (facultatif)",
+          "simulator_required": true,
+          "simulator_label_fr": "La promotion se termine quand ?",
+          "required_comparison": "DIVERGENT"
+        },
+        {
+          "engine_key": "localisation",
+          "reference_required_raw": true,
+          "reference_label": "Adresse ou quartier",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Adresse ou quartier",
+          "simulator_required": true,
+          "simulator_label_fr": "Où peut-on trouver ta boutique ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Numéro WhatsApp",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Numéro WhatsApp",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "concordant"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "RESTAURATION-T1-1.0.0.zip",
+      "template_id": "RESTAURATION-T1",
+      "simulator_format": "r1",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+        "bytes": 490351,
+        "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/RESTAURATION-T1-1.0.0.zip",
+        "present": true,
+        "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T1-1.0.0.zip",
+        "present": true,
+        "bytes": 490351,
+        "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "templates/restauration/restauration-t1/form/questions.json",
+        "raw": {
+          "schema_version": "1.0.0",
+          "template_id": "RESTAURATION-T1",
+          "version": "1.0.0",
+          "titre": "Plat du jour — informations commerçant",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Nom de ton restaurant ou maquis",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "produit",
+              "question": "Nom du plat du jour",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "prix",
+              "question": "Prix du plat",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Numéro WhatsApp",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "quartier",
+              "question": "Quartier ou adresse",
+              "obligatoire": true,
+              "type": "texte"
+            },
+            {
+              "cle": "accroche",
+              "question": "Accroche facultative",
+              "obligatoire": false,
+              "type": "texte"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Nom de ton restaurant ou maquis",
+            "required_raw": true,
+            "example_fr": null,
+            "type": "texte"
+          },
+          {
+            "key": "produit",
+            "label": "Nom du plat du jour",
+            "required_raw": true,
+            "example_fr": null,
+            "type": "texte"
+          },
+          {
+            "key": "prix",
+            "label": "Prix du plat",
+            "required_raw": true,
+            "example_fr": null,
+            "type": "texte"
+          },
+          {
+            "key": "whatsapp",
+            "label": "Numéro WhatsApp",
+            "required_raw": true,
+            "example_fr": null,
+            "type": "texte"
+          },
+          {
+            "key": "quartier",
+            "label": "Quartier ou adresse",
+            "required_raw": true,
+            "example_fr": null,
+            "type": "texte"
+          },
+          {
+            "key": "accroche",
+            "label": "Accroche facultative",
+            "required_raw": false,
+            "example_fr": null,
+            "type": "texte"
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "RESTAURATION-T1",
+        "version": "1.0.0",
+        "asset": "packages/RESTAURATION-T1-1.0.0.zip",
+        "title": "Plat du jour — informations commerçant",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Nom de ton restaurant ou maquis",
+            "en": "What is your restaurant called?",
+            "pfr": "Chez Maman",
+            "pen": "Chez Maman",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Nom du plat du jour",
+            "en": "Which dish or special do you want to present?",
+            "pfr": "Riz au poulet, mafé, brochette...",
+            "pen": "Chicken rice, mafé, kebab...",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Prix du plat",
+            "en": "At what price do you offer it?",
+            "pfr": "1 500 F",
+            "pen": "1,500 F",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Numéro WhatsApp",
+            "en": "What is your WhatsApp number?",
+            "pfr": "01 XX XX XX XX",
+            "pen": "01 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Quartier ou adresse",
+            "en": "Where can customers find you?",
+            "pfr": "Abomey-Calavi, Arconville",
+            "pen": "Abomey-Calavi, Arconville",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "accroche",
+            "fr": "Accroche facultative",
+            "en": "What do you want to tell customers?",
+            "pfr": "Le plat du jour est servi jusqu'à 14h !",
+            "pen": "The daily special is served until 2pm!",
+            "required": false,
+            "requiredKey": false
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton restaurant ?",
+          "en": "What is your restaurant called?",
+          "pfr": "Chez Maman",
+          "pen": "Chez Maman",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel plat ou spécialité veux-tu présenter ?",
+          "en": "Which dish or special do you want to present?",
+          "pfr": "Riz au poulet, mafé, brochette...",
+          "pen": "Chicken rice, mafé, kebab...",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "À quel prix le proposes-tu ?",
+          "en": "At what price do you offer it?",
+          "pfr": "1 500 F",
+          "pen": "1,500 F",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "01 XX XX XX XX",
+          "pen": "01 XX XX XX XX",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Abomey-Calavi, Arconville",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Que veux-tu dire aux clients ?",
+          "en": "What do you want to tell customers?",
+          "pfr": "Le plat du jour est servi jusqu'à 14h !",
+          "pen": "The daily special is served until 2pm!",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": true,
+          "reference_label": "Nom de ton restaurant ou maquis",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Nom de ton restaurant ou maquis",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton restaurant ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": true,
+          "reference_label": "Nom du plat du jour",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Nom du plat du jour",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel plat ou spécialité veux-tu présenter ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": true,
+          "reference_label": "Prix du plat",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Prix du plat",
+          "simulator_required": true,
+          "simulator_label_fr": "À quel prix le proposes-tu ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Numéro WhatsApp",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Numéro WhatsApp",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": true,
+          "reference_label": "Quartier ou adresse",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quartier ou adresse",
+          "simulator_required": true,
+          "simulator_label_fr": "Où peut-on te trouver ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "accroche",
+          "reference_required_raw": false,
+          "reference_label": "Accroche facultative",
+          "contract_id": "q-accroche",
+          "contract_required": false,
+          "contract_requiredKey": false,
+          "contract_label_fr": "Accroche facultative",
+          "simulator_required": true,
+          "simulator_label_fr": "Que veux-tu dire aux clients ?",
+          "required_comparison": "DIVERGENT"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "RESTAURATION-T2-1.0.0.zip",
+      "template_id": "RESTAURATION-T2",
+      "simulator_format": "r2",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+        "bytes": 1948598,
+        "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/RESTAURATION-T2-1.0.0.zip",
+        "present": true,
+        "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T2-1.0.0.zip",
+        "present": true,
+        "bytes": 1948598,
+        "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "templates/restauration/restauration-t2/form/questions.json",
+        "raw": {
+          "schema_version": "1.0.0",
+          "template_id": "RESTAURATION-T2",
+          "version": "1.0.0",
+          "titre": "Questions commerçant — T2 Avant / Après",
+          "source_contract": "contracts/form/questions_T2.json",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Comment s’appelle ton restaurant ou ton maquis ?",
+              "obligatoire": true,
+              "exemple": "",
+              "type": "texte"
+            },
+            {
+              "cle": "produit",
+              "question": "Quel plat allons-nous montrer avant et après ?",
+              "obligatoire": true,
+              "exemple": "",
+              "type": "texte"
+            },
+            {
+              "cle": "prix",
+              "question": "Quel est le prix de ce plat ?",
+              "obligatoire": true,
+              "exemple": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+              "type": "texte"
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "obligatoire": true,
+              "exemple": "",
+              "type": "texte"
+            },
+            {
+              "cle": "quartier",
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "obligatoire": true,
+              "exemple": "",
+              "type": "texte"
+            },
+            {
+              "cle": "accroche",
+              "question": "Veux-tu ajouter une petite phrase ?",
+              "obligatoire": false,
+              "exemple": "",
+              "type": "texte"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s’appelle ton restaurant ou ton maquis ?",
+            "required_raw": true,
+            "example_fr": "",
+            "type": "texte"
+          },
+          {
+            "key": "produit",
+            "label": "Quel plat allons-nous montrer avant et après ?",
+            "required_raw": true,
+            "example_fr": "",
+            "type": "texte"
+          },
+          {
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ?",
+            "required_raw": true,
+            "example_fr": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+            "type": "texte"
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "required_raw": true,
+            "example_fr": "",
+            "type": "texte"
+          },
+          {
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "required_raw": true,
+            "example_fr": "",
+            "type": "texte"
+          },
+          {
+            "key": "accroche",
+            "label": "Veux-tu ajouter une petite phrase ?",
+            "required_raw": false,
+            "example_fr": "",
+            "type": "texte"
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "RESTAURATION-T2",
+        "version": "1.0.0",
+        "asset": "packages/RESTAURATION-T2-1.0.0.zip",
+        "title": "Questions commerçant — T2 Avant / Après",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s’appelle ton restaurant ou ton maquis ?",
+            "en": "What is your restaurant called?",
+            "pfr": "",
+            "pen": "Chez Maman",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Quel plat allons-nous montrer avant et après ?",
+            "en": "Which dish or special do you want to present?",
+            "pfr": "",
+            "pen": "Chicken rice, mafé, kebab...",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Quel est le prix de ce plat ?",
+            "en": "At what price do you offer it?",
+            "pfr": "Écris seulement le nombre. FCFA sera ajouté plus tard.",
+            "pen": "1,500 F",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "en": "What is your WhatsApp number?",
+            "pfr": "",
+            "pen": "01 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Dans quel quartier peut-on te trouver ?",
+            "en": "Where can customers find you?",
+            "pfr": "",
+            "pen": "Abomey-Calavi, Arconville",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "accroche",
+            "fr": "Veux-tu ajouter une petite phrase ?",
+            "en": "What do you want to tell customers?",
+            "pfr": "",
+            "pen": "The daily special is served until 2pm!",
+            "required": false,
+            "requiredKey": false
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton restaurant ?",
+          "en": "What is your restaurant called?",
+          "pfr": "Chez Maman",
+          "pen": "Chez Maman",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel plat ou spécialité veux-tu présenter ?",
+          "en": "Which dish or special do you want to present?",
+          "pfr": "Riz au poulet, mafé, brochette...",
+          "pen": "Chicken rice, mafé, kebab...",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "À quel prix le proposes-tu ?",
+          "en": "At what price do you offer it?",
+          "pfr": "1 500 F",
+          "pen": "1,500 F",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp ?",
+          "en": "What is your WhatsApp number?",
+          "pfr": "01 XX XX XX XX",
+          "pen": "01 XX XX XX XX",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Où peut-on te trouver ?",
+          "en": "Where can customers find you?",
+          "pfr": "Abomey-Calavi, Arconville",
+          "pen": "Abomey-Calavi, Arconville",
+          "required": true
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Que veux-tu dire aux clients ?",
+          "en": "What do you want to tell customers?",
+          "pfr": "Le plat du jour est servi jusqu'à 14h !",
+          "pen": "The daily special is served until 2pm!",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": true,
+          "reference_label": "Comment s’appelle ton restaurant ou ton maquis ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s’appelle ton restaurant ou ton maquis ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton restaurant ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": true,
+          "reference_label": "Quel plat allons-nous montrer avant et après ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel plat allons-nous montrer avant et après ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel plat ou spécialité veux-tu présenter ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": true,
+          "reference_label": "Quel est le prix de ce plat ?",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est le prix de ce plat ?",
+          "simulator_required": true,
+          "simulator_label_fr": "À quel prix le proposes-tu ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": true,
+          "reference_label": "Dans quel quartier peut-on te trouver ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Dans quel quartier peut-on te trouver ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Où peut-on te trouver ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "accroche",
+          "reference_required_raw": false,
+          "reference_label": "Veux-tu ajouter une petite phrase ?",
+          "contract_id": "q-accroche",
+          "contract_required": false,
+          "contract_requiredKey": false,
+          "contract_label_fr": "Veux-tu ajouter une petite phrase ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Que veux-tu dire aux clients ?",
+          "required_comparison": "DIVERGENT"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "RESTAURATION-T3-1.0.0.zip",
+      "template_id": "RESTAURATION-T3",
+      "simulator_format": "r3",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+        "bytes": 472737,
+        "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/RESTAURATION-T3-1.0.0.zip",
+        "present": true,
+        "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T3-1.0.0.zip",
+        "present": true,
+        "bytes": 472737,
+        "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "templates/restauration/restauration-t3/form/questions.json",
+        "raw": {
+          "schema_version": "1.0.0",
+          "template_id": "RESTAURATION-T3",
+          "version": "1.0.0",
+          "titre": "Coulisses de préparation — questions commerçant",
+          "source_contract": "contracts/form/questions_T3.json",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+              "obligatoire": true,
+              "exemple": "Chez Afi",
+              "type": "texte"
+            },
+            {
+              "cle": "produit",
+              "question": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+              "obligatoire": true,
+              "exemple": "Poulet braisé et alloco",
+              "type": "texte"
+            },
+            {
+              "cle": "prix",
+              "question": "Quel est le prix de ce plat ou de cette portion ?",
+              "obligatoire": true,
+              "exemple": "2500",
+              "type": "texte"
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+              "obligatoire": true,
+              "exemple": "+229 01 97 00 00 00",
+              "type": "texte"
+            },
+            {
+              "cle": "quartier",
+              "question": "Dans quel quartier peut-on te trouver ?",
+              "obligatoire": true,
+              "exemple": "Kandi, près du marché central",
+              "type": "texte"
+            },
+            {
+              "cle": "accroche",
+              "question": "Qu'est-ce qui rend cette préparation spéciale ?",
+              "obligatoire": false,
+              "exemple": "Préparé à la commande avec nos épices maison",
+              "type": "texte"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+            "required_raw": true,
+            "example_fr": "Chez Afi",
+            "type": "texte"
+          },
+          {
+            "key": "produit",
+            "label": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+            "required_raw": true,
+            "example_fr": "Poulet braisé et alloco",
+            "type": "texte"
+          },
+          {
+            "key": "prix",
+            "label": "Quel est le prix de ce plat ou de cette portion ?",
+            "required_raw": true,
+            "example_fr": "2500",
+            "type": "texte"
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "required_raw": true,
+            "example_fr": "+229 01 97 00 00 00",
+            "type": "texte"
+          },
+          {
+            "key": "quartier",
+            "label": "Dans quel quartier peut-on te trouver ?",
+            "required_raw": true,
+            "example_fr": "Kandi, près du marché central",
+            "type": "texte"
+          },
+          {
+            "key": "accroche",
+            "label": "Qu'est-ce qui rend cette préparation spéciale ?",
+            "required_raw": false,
+            "example_fr": "Préparé à la commande avec nos épices maison",
+            "type": "texte"
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "RESTAURATION-T3",
+        "version": "1.0.0",
+        "asset": "packages/RESTAURATION-T3-1.0.0.zip",
+        "title": "Coulisses de préparation — questions commerçant",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+            "en": "What is your restaurant, maquis, or activity called?",
+            "pfr": "Chez Afi",
+            "pen": "Chez Afi",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "produit",
+            "fr": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+            "en": "Which dish or preparation are we showing behind the scenes?",
+            "pfr": "Poulet braisé et alloco",
+            "pen": "Braised chicken and alloco",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Quel est le prix de ce plat ou de cette portion ?",
+            "en": "What is the price of this dish or portion?",
+            "pfr": "2500",
+            "pen": "2500",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+            "en": "Which WhatsApp number should customers use?",
+            "pfr": "+229 XX XX XX XX",
+            "pen": "+229 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Dans quel quartier peut-on te trouver ?",
+            "en": "In which neighborhood can we find you?",
+            "pfr": "Kandi, près du marché central",
+            "pen": "Kandi, near the central market",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "accroche",
+            "fr": "Qu'est-ce qui rend cette préparation spéciale ?",
+            "en": "What makes this preparation special?",
+            "pfr": "Préparé à la commande avec nos épices maison",
+            "pen": "Made to order with our homemade spices",
+            "required": false,
+            "requiredKey": false
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+          "en": "What is your restaurant, maquis, or activity called?",
+          "pfr": "Chez Afi",
+          "pen": "Chez Afi",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+          "en": "Which dish or preparation are we showing behind the scenes?",
+          "pfr": "Poulet braisé et alloco",
+          "pen": "Braised chicken and alloco",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "Quel est le prix de ce plat ou de cette portion ?",
+          "en": "What is the price of this dish or portion?",
+          "pfr": "2500",
+          "pen": "2500",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "en": "Which WhatsApp number should customers use?",
+          "pfr": "+229 01 97 00 00 00",
+          "pen": "+229 01 97 00 00 00",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Dans quel quartier peut-on te trouver ?",
+          "en": "In which neighborhood can we find you?",
+          "pfr": "Kandi, près du marché central",
+          "pen": "Kandi, near the central market",
+          "required": true
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Qu'est-ce qui rend cette préparation spéciale ?",
+          "en": "What makes this preparation special?",
+          "pfr": "Préparé à la commande avec nos épices maison",
+          "pen": "Made to order with our homemade spices",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": true,
+          "reference_label": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton restaurant, ton maquis ou ton activité ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "produit",
+          "reference_required_raw": true,
+          "reference_label": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel plat ou quelle préparation allons-nous montrer en coulisses ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": true,
+          "reference_label": "Quel est le prix de ce plat ou de cette portion ?",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est le prix de ce plat ou de cette portion ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est le prix de ce plat ou de cette portion ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel numéro WhatsApp les clients doivent-ils utiliser ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": true,
+          "reference_label": "Dans quel quartier peut-on te trouver ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Dans quel quartier peut-on te trouver ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Dans quel quartier peut-on te trouver ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "accroche",
+          "reference_required_raw": false,
+          "reference_label": "Qu'est-ce qui rend cette préparation spéciale ?",
+          "contract_id": "q-accroche",
+          "contract_required": false,
+          "contract_requiredKey": false,
+          "contract_label_fr": "Qu'est-ce qui rend cette préparation spéciale ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Qu'est-ce qui rend cette préparation spéciale ?",
+          "required_comparison": "DIVERGENT"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "package_file": "RESTAURATION-T5-1.0.0.zip",
+      "template_id": "RESTAURATION-T5",
+      "simulator_format": "r4",
+      "reference_git": {
+        "path": ".cache/reference-781b3b2/vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+        "bytes": 329868,
+        "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a"
+      },
+      "reference_apk_embedded": {
+        "entry": "assets/packages/RESTAURATION-T5-1.0.0.zip",
+        "present": true,
+        "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+        "identical_to_reference_git": true
+      },
+      "current_worktree": {
+        "path": "vitrine-video-app/src/main/assets/packages/RESTAURATION-T5-1.0.0.zip",
+        "present": true,
+        "bytes": 329868,
+        "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+        "identical_to_reference_git": true
+      },
+      "reference_form": {
+        "form_path": "templates/restauration/restauration-t5/form/questions.json",
+        "raw": {
+          "schema_version": "1.0.0",
+          "template_id": "RESTAURATION-T5",
+          "version": "1.0.0",
+          "titre": "6 questions simples avant de filmer — T5 Formule, combo ou offre",
+          "source_contract": "contracts/form/questions_T5.json",
+          "champs": [
+            {
+              "cle": "nom",
+              "question": "Comment s'appelle ton restaurant ?",
+              "obligatoire": true,
+              "exemple": "Burger Atelier Kandi",
+              "type": "texte"
+            },
+            {
+              "cle": "offre",
+              "question": "Comment tu appelles cette formule ?",
+              "obligatoire": true,
+              "exemple": "Formule Double Burger",
+              "type": "texte"
+            },
+            {
+              "cle": "contenu",
+              "question": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+              "obligatoire": true,
+              "exemple": "1 double burger\n1 portion de frites\n1 verre de cola",
+              "type": "texte"
+            },
+            {
+              "cle": "prix",
+              "question": "Tu vends cette formule à combien ?",
+              "obligatoire": true,
+              "exemple": "5 000 FCFA",
+              "type": "texte"
+            },
+            {
+              "cle": "whatsapp",
+              "question": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+              "obligatoire": true,
+              "exemple": "+229 01 97 00 00 00",
+              "type": "texte"
+            },
+            {
+              "cle": "quartier",
+              "question": "Les clients peuvent venir chercher leur commande où ?",
+              "obligatoire": true,
+              "exemple": "Kandi, près du marché central",
+              "type": "texte"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "key": "nom",
+            "label": "Comment s'appelle ton restaurant ?",
+            "required_raw": true,
+            "example_fr": "Burger Atelier Kandi",
+            "type": "texte"
+          },
+          {
+            "key": "offre",
+            "label": "Comment tu appelles cette formule ?",
+            "required_raw": true,
+            "example_fr": "Formule Double Burger",
+            "type": "texte"
+          },
+          {
+            "key": "contenu",
+            "label": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+            "required_raw": true,
+            "example_fr": "1 double burger\n1 portion de frites\n1 verre de cola",
+            "type": "texte"
+          },
+          {
+            "key": "prix",
+            "label": "Tu vends cette formule à combien ?",
+            "required_raw": true,
+            "example_fr": "5 000 FCFA",
+            "type": "texte"
+          },
+          {
+            "key": "whatsapp",
+            "label": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+            "required_raw": true,
+            "example_fr": "+229 01 97 00 00 00",
+            "type": "texte"
+          },
+          {
+            "key": "quartier",
+            "label": "Les clients peuvent venir chercher leur commande où ?",
+            "required_raw": true,
+            "example_fr": "Kandi, près du marché central",
+            "type": "texte"
+          }
+        ]
+      },
+      "current_pack_contract": {
+        "templateId": "RESTAURATION-T5",
+        "version": "1.0.0",
+        "asset": "packages/RESTAURATION-T5-1.0.0.zip",
+        "title": "6 questions simples avant de filmer — T5 Formule, combo ou offre",
+        "fields": [
+          {
+            "id": "q-nom",
+            "engineKey": "nom",
+            "fr": "Comment s'appelle ton restaurant ?",
+            "en": "What is your restaurant called?",
+            "pfr": "Burger Atelier Kandi",
+            "pen": "Burger Atelier Kandi",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-produit",
+            "engineKey": "offre",
+            "fr": "Comment tu appelles cette formule ?",
+            "en": "What do you call this set menu?",
+            "pfr": "Formule Double Burger",
+            "pen": "Double Burger Set Menu",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-accroche",
+            "engineKey": "contenu",
+            "fr": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+            "en": "What goes into this set menu? Tell us how many of each item.",
+            "pfr": "1 double burger\n1 portion de frites\n1 verre de cola",
+            "pen": "1 double burger, 1 portion of fries, 1 glass of cola",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-prix",
+            "engineKey": "prix",
+            "fr": "Tu vends cette formule à combien ?",
+            "en": "How much do you sell this set menu for?",
+            "pfr": "5 000 FCFA",
+            "pen": "5,000 FCFA",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-whatsapp",
+            "engineKey": "whatsapp",
+            "fr": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+            "en": "What is your WhatsApp number so customers can order?",
+            "pfr": "+229 XX XX XX XX",
+            "pen": "+229 XX XX XX XX",
+            "required": true,
+            "requiredKey": true
+          },
+          {
+            "id": "q-quartier",
+            "engineKey": "quartier",
+            "fr": "Les clients peuvent venir chercher leur commande où ?",
+            "en": "Where can customers pick up their order?",
+            "pfr": "Kandi, près du marché central",
+            "pen": "Kandi, near the central market",
+            "required": true,
+            "requiredKey": true
+          }
+        ],
+        "durations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "keptDurations": [
+          6,
+          8,
+          7,
+          9
+        ],
+        "packSha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a"
+      },
+      "simulator_fields": [
+        {
+          "id": "q-nom",
+          "fr": "Comment s'appelle ton restaurant ?",
+          "en": "What is your restaurant called?",
+          "pfr": "Burger Atelier Kandi",
+          "pen": "Burger Atelier Kandi",
+          "required": true
+        },
+        {
+          "id": "q-produit",
+          "fr": "Comment tu appelles cette formule ?",
+          "en": "What do you call this set menu?",
+          "pfr": "Formule Double Burger",
+          "pen": "Double Burger Set Menu",
+          "required": true
+        },
+        {
+          "id": "q-accroche",
+          "fr": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+          "en": "What goes into this set menu? Tell us how many of each item.",
+          "pfr": "1 double burger, 1 portion de frites, 1 verre de cola",
+          "pen": "1 double burger, 1 portion of fries, 1 glass of cola",
+          "required": true
+        },
+        {
+          "id": "q-prix",
+          "fr": "Tu vends cette formule à combien ?",
+          "en": "How much do you sell this set menu for?",
+          "pfr": "5 000 FCFA",
+          "pen": "5,000 FCFA",
+          "required": true
+        },
+        {
+          "id": "q-whatsapp",
+          "fr": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+          "en": "What is your WhatsApp number so customers can order?",
+          "pfr": "+229 01 97 00 00 00",
+          "pen": "+229 01 97 00 00 00",
+          "required": true
+        },
+        {
+          "id": "q-quartier",
+          "fr": "Les clients peuvent venir chercher leur commande où ?",
+          "en": "Where can customers pick up their order?",
+          "pfr": "Kandi, près du marché central",
+          "pen": "Kandi, near the central market",
+          "required": true
+        }
+      ],
+      "required_field_comparison": [
+        {
+          "engine_key": "nom",
+          "reference_required_raw": true,
+          "reference_label": "Comment s'appelle ton restaurant ?",
+          "contract_id": "q-nom",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment s'appelle ton restaurant ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment s'appelle ton restaurant ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "offre",
+          "reference_required_raw": true,
+          "reference_label": "Comment tu appelles cette formule ?",
+          "contract_id": "q-produit",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Comment tu appelles cette formule ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Comment tu appelles cette formule ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "contenu",
+          "reference_required_raw": true,
+          "reference_label": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+          "contract_id": "q-accroche",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+          "simulator_required": true,
+          "simulator_label_fr": "Dans cette formule, tu mets quoi ? Dis-nous aussi combien il y a de chaque chose.",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "prix",
+          "reference_required_raw": true,
+          "reference_label": "Tu vends cette formule à combien ?",
+          "contract_id": "q-prix",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Tu vends cette formule à combien ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Tu vends cette formule à combien ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "whatsapp",
+          "reference_required_raw": true,
+          "reference_label": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+          "contract_id": "q-whatsapp",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Quel est ton numéro WhatsApp pour que les clients puissent commander ?",
+          "required_comparison": "concordant"
+        },
+        {
+          "engine_key": "quartier",
+          "reference_required_raw": true,
+          "reference_label": "Les clients peuvent venir chercher leur commande où ?",
+          "contract_id": "q-quartier",
+          "contract_required": true,
+          "contract_requiredKey": true,
+          "contract_label_fr": "Les clients peuvent venir chercher leur commande où ?",
+          "simulator_required": true,
+          "simulator_label_fr": "Les clients peuvent venir chercher leur commande où ?",
+          "required_comparison": "concordant"
+        }
+      ],
+      "notes": [
+        "Les indicateurs null sont absents du JSON brut ; ils ne sont pas convertis en false.",
+        "La correspondance r4 → RESTAURATION-T5 est un identifiant interne, pas un RESTAURATION-T4."
+      ]
+    }
+  ]
+}

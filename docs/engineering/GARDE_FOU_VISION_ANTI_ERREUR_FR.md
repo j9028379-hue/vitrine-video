@@ -92,7 +92,7 @@ l'appui. La simulation prouve l'affichage ; elle ne prouve jamais le téléphone
 
 ### Checklist pré-compilation (avant tout « go »)
 1. `python3 tools/sync_mockup_to_product.py --check` vert (SRC = produit, 0 orphelin).
-2. `python3 tools/verify_vision_guardrails.py` vert (41/41) — nouveau contrôle présent pour
+2. `python3 tools/verify_vision_guardrails.py` vert (49/49) — nouveau contrôle présent pour
    toute erreur du lot.
 3. `NODE_PATH=… python3 tools/verify_assembly_map.py` → `links=PASS` (inclut le garde-fou).
 4. Diff complet relu ligne par ligne : imports Kotlin, signatures appelées, sélecteurs des tests
@@ -155,3 +155,16 @@ l'ancienne regex ne voyait pas la forme `textSize = 15f`, et 9 textes natifs de 
 (overlay caméra natif `cam*` exempté par décision fondateur, inchangé), regex durcie (forme `=`
 et `setTextSize(`, propriétaire `cam*` exempté nommément). Le contrôle a échoué sur les 9 avant
 correction, puis 41/41 — le garde-fou a mordu sur son propre angle mort avant le « go ».
+
+### Amendement E-07/E-08/E-09 — retour image-82, image-83 et image-88
+
+La maquette a été mesurée dans Chromium avec des marges hautes et basses de 24 px.
+Avant correction, l'ouverture de la barre audio déplaçait le bouton de 36 px et le
+verrou déplaçait l'en-tête de 24 px. Après correction, aux formats 411×915 et
+360×740, les coordonnées du bouton sont identiques avant/après lecture ; l'en-tête
+des secteurs reste à 24 px pendant le défilement. La barre masquée conserve sa
+place avec `visibility:hidden`, sans modifier les voix. Les règles `::selection`
+et `::-moz-selection` sont séparées et les descendants des deux barres sont
+neutralisés. Le test `test_v17_remediation_contract.js` simule aussi un débordement
+apparu après un verrou et impose son déverrouillage. Ce sont des mesures de maquette
+dans Chromium, pas une preuve de rendu sur téléphone réel.

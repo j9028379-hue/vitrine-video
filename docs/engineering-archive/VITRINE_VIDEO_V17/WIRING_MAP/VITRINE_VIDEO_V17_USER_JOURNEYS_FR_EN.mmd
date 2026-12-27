@@ -62,7 +62,11 @@ Lire, écouter, refaire, valider"]
   REVIEW4 -->|"Refaire / Retake"| G4
   REVIEW4 -->|"Passer au montage / Create video"| RENDER
   RENDER["s-loading
-le cercle compte de 1 à 100 %"] -->|"100 %, vidéo vérifiée"| RESULT["s-result
+le cercle compte de 1 à 100 %"] -->|"100 %, vidéo vérifiée"| FREE["s-free-preview
+aperçu gratuit et illimité
+FR: La vidéo est offerte et illimitée
+EN: Free, unlimited preview"]
+  FREE -->|"OK, voir ma vidéo / OK, watch my video"| RESULT["s-result
 FR: Ta publicité est prête !
 EN: Your ad is ready!"]
   RENDER -.->|"réessai automatique en arrière-plan, mêmes prises"| RENDER

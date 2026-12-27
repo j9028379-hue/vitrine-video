@@ -1,0 +1,6 @@
+# Le brouillon référence les médias validés sans dupliquer leurs octets.
+!app/**/*.mp3
+!app/**/*.mp4
+!app/**/*.webm
+!app/**/*.wav
+!app/**/*.mov

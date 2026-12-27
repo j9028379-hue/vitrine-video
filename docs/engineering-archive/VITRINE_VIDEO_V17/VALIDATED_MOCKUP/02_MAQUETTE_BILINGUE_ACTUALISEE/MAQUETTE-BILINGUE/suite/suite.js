@@ -45,7 +45,7 @@ else if(view==='chargement'){
   const timer=setInterval(()=>{
    step=Math.min(100,step+5);setProgress(step);
    if(step===100){clearInterval(timer);setTimeout(()=>{
-    const target=new URL('../resultat/apercu.html',location.href);
+    const target=new URL('../apercu-gratuit/index.html',location.href);
     target.search=new URLSearchParams({lang,demo:'1',mode:'credits',credits:'0'}).toString();location.assign(target.href);
    },800)}
   },400);

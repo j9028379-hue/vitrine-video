@@ -50,9 +50,9 @@
     "no_product_code_or_media_changes": true
   },
   "counts": {
-    "screens": 29,
-    "controls": 156,
-    "declared_navigation_edges": 71,
+    "screens": 30,
+    "controls": 157,
+    "declared_navigation_edges": 69,
     "physical_packages": 11,
     "checkpoint_targets": 20,
     "live_supported_target_ids": 19,
@@ -63,9 +63,9 @@
     "restorable_screens_current": 17,
     "historical_restorable_screens": 16,
     "reported_ui_allowlist": 14,
-    "controls_static_bound": 141,
+    "controls_static_bound": 142,
     "controls_open_or_unbound": 0,
-    "ui_and_system_back_edges": 38,
+    "ui_and_system_back_edges": 41,
     "native_lifecycle_edges": 11,
     "forbidden_edges": 8,
     "music_tracks": 30,
@@ -88,14 +88,14 @@
     "github_actions_workflows": 8,
     "github_actions_jobs": 17,
     "jobs_missing_timeout": 5,
-    "evidence_records": 67,
-    "controls_legacy_remove_pending": 15,
-    "forward_edge_declarations": 71,
-    "forward_edges_individually_source_proven": 52,
-    "forward_edges_catalogue_only": 19,
-    "back_edges_documented": 38,
+    "evidence_records": 69,
+    "controls_legacy_remove_pending": 11,
+    "forward_edge_declarations": 65,
+    "forward_edges_individually_source_proven": 55,
+    "forward_edges_catalogue_only": 14,
+    "back_edges_documented": 41,
     "native_lifecycle_edges_documented": 11,
-    "event_contracts": 14,
+    "event_contracts": 16,
     "native_host_actions": 5,
     "error_copy_open": 65,
     "error_copy_source_confirmed": 0,
@@ -107,9 +107,9 @@
     "runtime_end_to_end_proofs": 0,
     "device_validation_executed": 0,
     "controls_active_open": 0,
-    "forward_edge_source_triggers_found": 52,
-    "forward_edge_destination_exact": 43,
-    "forward_edge_destination_mismatch": 27,
+    "forward_edge_source_triggers_found": 55,
+    "forward_edge_destination_exact": 47,
+    "forward_edge_destination_mismatch": 21,
     "forward_edge_boot_alias_without_interactive_trigger": 1,
     "associated_assets": 396,
     "retained_legacy_or_alternate_assets": 35,
@@ -144,12 +144,17 @@
     "ci_workflows_run": 0,
     "android_device_runs": 0,
     "audio_playback_sessions": 0,
-    "forward_edges_exact_destination": 43,
-    "forward_edges_declared_destination_mismatch": 27,
+    "forward_edges_exact_destination": 47,
+    "forward_edges_declared_destination_mismatch": 21,
     "error_source_diagnostics_missing": 16,
     "error_copy_approved": 0,
     "extraction_members_sha256_match": 509,
-    "zip_binary_independent_rehash": 0
+    "zip_binary_independent_rehash": 0,
+    "controls_required_android_renewal": 4,
+    "current_forward_edges": 69,
+    "founder_directive_renewal_edges": 3,
+    "bridge_chain_edges": 1,
+    "archived_screens": 1
   },
   "document_map": [
     "00_MASTER_WIRING_MAP.json",
@@ -190,7 +195,7 @@
     "tools/validate_wiring_map.py"
   ],
   "primary_gaps": [
-    "OD-001 — Le Pass payant expiré et l’épuisement des trois crédits gratuits doivent conserver des causes, écrans, textes et voix distincts. Le runtime utilise encore une expiration générique; les deux WAV payants existent mais ne sont pas câblés.",
+    "OD-001 — Le Pass payant expiré et l’épuisement des trois crédits gratuits doivent conserver des causes, écrans, textes et voix distincts. La page validée renouvellement/ et ses voix FR/EN existent dans les assets produit et le pont WebView source-mappé, mais Android ne livre toujours pas paid_pass_expired; la preuve sur téléphone reste absente.",
     "OD-002/OD-003 — Save/Share Phase 1 est bloqué par le contrôle réseau et un débit est accepté trop tôt. Le contrat cible est une réservation puis un commit après Save vérifié ou handoff Share OS, rollback en cas d’échec/annulation et idempotence par videoId.",
     "OD-004 — Clos par le fondateur : « Parle fort » est une consigne visuelle, sans contrôle natif.",
     "OD-006 — Les 17 états restaurables actuels sont distingués des 16 historiques; l’allowlist 14 du mandat n’a pas été retrouvée comme liste courante faisant autorité et la reprise process-death reste à valider.",
@@ -271,7 +276,9 @@
     "EV064",
     "EV065",
     "EV066",
-    "EV067"
+    "EV067",
+    "EV068",
+    "EV069"
   ],
   "authorization_matrix": {
     "implementation_authorized": false,
@@ -350,16 +357,22 @@
     "EV064",
     "EV065",
     "EV066",
-    "EV067"
+    "EV067",
+    "EV068",
+    "EV069"
   ],
   "forward_transition_reconciliation": {
-    "catalogue_declarations": 71,
-    "source_triggers_found": 52,
-    "exact_declared_destination": 43,
-    "declared_destination_mismatch": 27,
+    "catalogue_declarations": 65,
+    "source_triggers_found": 55,
+    "exact_declared_destination": 47,
+    "declared_destination_mismatch": 21,
     "boot_alias_without_interactive_trigger": 1,
+    "current_forward_rows": 69,
+    "founder_directive_renewal_edges": 3,
+    "bridge_chain_edges": 1,
     "proof_matrix": "FORWARD_TRANSITION_PROOF_MATRIX.json",
-    "method": "Réconciliation statique des sources; aucune exécution UI/device revendiquée."
+    "method": "Réconciliation statique des sources; aucune exécution UI/device revendiquée.",
+    "note_2026_12_27": "s-fin-abo retiré du ledger courant; renouvellement/ est le seul écran de fin de Pass payé. Android PAID_PASS_EXPIRED reste absent."
   },
   "asset_reconciliation_summary": {
     "associated": 396,
@@ -375,6 +388,7 @@
     "Aucun build APK/AAB, test produit, CI, simulation navigateur, émulateur, appareil Android ou playback audio n’a été exécuté.",
     "Le validateur Python a été mis à jour mais sa CLI n’a pas été lancée dans un checkout local.",
     "Le SHA-256 du ZIP conteneur n’a pas été recalculé; les 509 membres extraits correspondent au manifeste.",
-    "La cartographie décrit les sources et écarts présents; elle ne certifie pas une version commercialisable."
+    "La cartographie décrit les sources et écarts présents; elle ne certifie pas une version commercialisable.",
+    "2026-12-27 — s-fin-abo retiré du ledger courant; les 4 sélecteurs #finabo-* et les 6 déclarations ROUTE-26/27/28 sont archivés hors du graphe courant. La surface renouvellement/ est source-mappée mais bloquée par le câblage Android PAID_PASS_EXPIRED."
   ]
 }

@@ -1,0 +1,351 @@
+{
+ "document": "APK 781b3b2 / simulateur V17 — sources et limites",
+ "language": "fr",
+ "audit_mode": "LECTURE_STATIQUE_ET_INSPECTION_NAVIGATEUR_LIMITEE",
+ "branch": "arena/e215e9ae-vitrine-video",
+ "base_commit": "3b2de8bb87ab201799fda86ec7dd93e3f7f2f15f",
+ "head_commit": "6ba31751956be15faa84383f869c2854141c6e74",
+ "reference_commit": "781b3b2667ae18704f0f1ceaa3ceb06646556b37",
+ "reference_parent": "7c8e62d506fcc0a066f031630b1aa2232c9f59ef",
+ "reference_author_date": "2026-12-04T14:09:00+00:00",
+ "source_1_simulator": {
+  "role": "maquette/cartographie navigateur et faux hôte ; pas un APK ni une preuve Android",
+  "path": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html",
+  "bytes": 131265540,
+  "sha256": "049cbd346ae91f4c483feb22cf3128ee99967f8d847a30a79f5dc491d14d89d0",
+  "server_path": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/serve_simulator.py",
+  "server_sha256": "21f674ec962aec25de2782830c2b165f23e76c645afbdc0a833960b98a6d3482",
+  "known_server_port": 8080,
+  "embedded_heads": {
+   "current_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
+   "known_documentation_head": "f88defa50bc4f08c9cb77687ba4a25725ed61261",
+   "baseline_remote_ref": "origin/architecture/v17-wiring-map"
+  },
+  "matches_git_HEAD": false,
+  "worktree_diff_from_HEAD": [
+   ".github/workflows/assembly.yml",
+   "docs/BEAUTE_T2_PROTECTED_PACKAGE_SHA256.txt",
+   "docs/PHASE1_PROTECTED_CORE_SHA256.txt",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/04_ROUTE_CATALOG_29.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/android-v17-bridge.js",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/guide-intro.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/avant-tournage/parle-fort.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/etapes.css",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/etapes/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/formats/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/parcours/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pass/pass.css",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/pays/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/presentations/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/previsualisation/vue.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/renouvellement/style.css",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/apercu.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/resultat.css",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/resultat/resultat.js",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/guide.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/scenes/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/exemple-questions-orange.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/index.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/MAQUETTE-BILINGUE/suite/suite.js",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/serveur-apercu.cjs",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/00_MASTER_WIRING_MAP.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/02_NAVIGATION_DIRECTED_GRAPH.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/04_BUSINESS_RULES_AND_ENTITLEMENTS.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/05_TEMPLATE_PACKAGE_TARGET_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/12_ERROR_RECOVERY_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/13_TEST_TRACEABILITY_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/15_CONTRADICTIONS_OPEN_DECISIONS.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/16_SOURCE_EVIDENCE_INDEX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/19_SCREEN_TO_FEATURE_WIRING.mmd",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/26_SCREEN_FEATURE_WIRING_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/FORWARD_TRANSITION_PROOF_MATRIX.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/MAPPING_COMPLETION_REPORT.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/README_EN.md",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/README_FR.md",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_INTEGRATION_CONTRACT.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_INTEGRATION_SIMULATOR.html",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_SCREEN_CONTROL_WIRING.csv",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_TEMPLATE_JSON_CONTRACT.json",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/VITRINE_VIDEO_V17_USER_JOURNEYS_FR_EN.mmd",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/serve_simulator.py",
+   "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/tools/validate_wiring_map.py",
+   "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md",
+   "docs/engineering/GARDE_FOU_VISION_ANTI_ERREUR_FR.md",
+   "docs/engineering/REFERENCE_781B3B2_DELIVERY_BUILD.md",
+   "docs/engineering/assembly-wiring-map.json",
+   "drafts/livraison-moteur-reception/POINTS-DE-BRANCHEMENT.md",
+   "drafts/livraison-moteur-reception/SOURCE_MANIFEST.sha256",
+   "drafts/livraison-moteur-reception/android/README.md",
+   "drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/CaptureActivity.java",
+   "drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java",
+   "drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliverySession.java",
+   "drafts/livraison-moteur-reception/android/webview/app/src/main/java/com/vitrinevideo/delivery/PackContract.java",
+   "drafts/livraison-moteur-reception/app/etapes/etapes.css",
+   "drafts/livraison-moteur-reception/app/livraison-moteur-adapter.js",
+   "drafts/livraison-moteur-reception/app/livraison-moteur-native.js",
+   "drafts/livraison-moteur-reception/app/pass/pass.css",
+   "drafts/livraison-moteur-reception/app/renouvellement/style.css",
+   "drafts/livraison-moteur-reception/app/resultat/index.html",
+   "drafts/livraison-moteur-reception/app/resultat/resultat.css",
+   "drafts/livraison-moteur-reception/app/resultat/resultat.js",
+   "drafts/livraison-moteur-reception/app/suite/suite.js",
+   "drafts/livraison-moteur-reception/tests/contract.test.cjs",
+   "drafts/livraison-moteur-reception/tests/pack-contract.test.cjs",
+   "tools/build_restauration_t1_package.py",
+   "tools/verify_beaute_t4_adaptation.py",
+   "tools/verify_beauty_t2_t3_adaptation.py",
+   "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+   "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/guide-intro.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/avant-tournage/parle-fort.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/etapes/etapes.css",
+   "vitrine-video-app/src/main/assets/mockup/v17/etapes/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/formats/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/parcours/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/pass/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/pass/pass.css",
+   "vitrine-video-app/src/main/assets/mockup/v17/pays/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/presentations/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/previsualisation/vue.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/style.css",
+   "vitrine-video-app/src/main/assets/mockup/v17/resultat/index.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.css",
+   "vitrine-video-app/src/main/assets/mockup/v17/resultat/resultat.js",
+   "vitrine-video-app/src/main/assets/mockup/v17/scenes/guide.html",
+   "vitrine-video-app/src/main/assets/mockup/v17/suite/index.html"
+  ],
+  "extraction": "script application/json id=data, relu depuis le fichier actuel",
+  "worktree_size_bytes_current": 131265540
+ },
+ "source_2_reference_apk": {
+  "role": "APK originale de référence ; inspection statique des entrées et DEX",
+  "path": "google_drive/VitrineVideo-APK-ORIGINALE-reference.apk",
+  "bytes": 76433869,
+  "sha256": "8f1f704888ac3006d59beefb4e2afffc165cd4b63911a1d99c15bcd8ffc7df78",
+  "entry_count": 646,
+  "dex_entries": [
+   "classes.dex",
+   "classes2.dex",
+   "classes3.dex"
+  ],
+  "mockup_file_count": 142,
+  "v17_asset_count": 0,
+  "packages": {
+   "assets/packages/BEAUTE-T1-1.0.1.zip": {
+    "bytes": 216988,
+    "sha256": "38333a00c3f6591c25fc8a6ffbadf4f41130c69c1bce3fce50b4f6664fab53ca"
+   },
+   "assets/packages/COMMERCE-T1-2.0.0.zip": {
+    "bytes": 2696573,
+    "sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24"
+   },
+   "assets/packages/COMMERCE-T2-1.0.0.zip": {
+    "bytes": 64342,
+    "sha256": "2701b6de07e9446a65cc2b9f928401b12b756147d64ee20f4bdc5411162d4b0e"
+   },
+   "assets/packages/COMMERCE-T3-1.0.0.zip": {
+    "bytes": 2768692,
+    "sha256": "8c60f4a4dc3dea3582bafd62a802f0ce242c6c8474adbb9ffc819ce42aaf6871"
+   },
+   "assets/packages/COMMERCE-T4-1.0.0.zip": {
+    "bytes": 2468176,
+    "sha256": "7cb0971386d9797e988e8a227ed7fc7447e1ab584852ea41f7f4893b68c88f98"
+   },
+   "assets/packages/RESTAURATION-T1-1.0.0.zip": {
+    "bytes": 490351,
+    "sha256": "ce24c214d3a2e3f95030c80b003ed8b14bed9634d1b6532f161b15f71259ca76"
+   },
+   "assets/packages/RESTAURATION-T2-1.0.0.zip": {
+    "bytes": 1948598,
+    "sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c"
+   },
+   "assets/packages/RESTAURATION-T3-1.0.0.zip": {
+    "bytes": 472737,
+    "sha256": "b4a257a8888324faa0540610bae8ce04fdbb398cde6e6bee5c46b50689b8fd99"
+   },
+   "assets/packages/RESTAURATION-T5-1.0.0.zip": {
+    "bytes": 329868,
+    "sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a"
+   }
+  },
+  "reference_git_commit": "781b3b2667ae18704f0f1ceaa3ceb06646556b37",
+  "dex_class_inspection": {
+   "classes.dex": {
+    "class_count": 7520,
+    "wanted": {
+     "Lcom/vitrinevideo/app/MainActivity;": false,
+     "Lcom/vitrinevideo/delivery/DeliveryMainActivity;": false,
+     "Lcom/vitrinevideo/app/camera/CameraXSceneRecorder;": false,
+     "Lcom/vitrinevideo/app/flow/SessionLifecycleManager;": false,
+     "Lcom/vitrinevideo/engine/api/VitrineRenderEngine;": false
+    },
+    "delivery_markers": []
+   },
+   "classes2.dex": {
+    "class_count": 26,
+    "wanted": {
+     "Lcom/vitrinevideo/app/MainActivity;": false,
+     "Lcom/vitrinevideo/delivery/DeliveryMainActivity;": false,
+     "Lcom/vitrinevideo/app/camera/CameraXSceneRecorder;": false,
+     "Lcom/vitrinevideo/app/flow/SessionLifecycleManager;": false,
+     "Lcom/vitrinevideo/engine/api/VitrineRenderEngine;": false
+    },
+    "delivery_markers": []
+   },
+   "classes3.dex": {
+    "class_count": 4134,
+    "wanted": {
+     "Lcom/vitrinevideo/app/MainActivity;": true,
+     "Lcom/vitrinevideo/delivery/DeliveryMainActivity;": false,
+     "Lcom/vitrinevideo/app/camera/CameraXSceneRecorder;": true,
+     "Lcom/vitrinevideo/app/flow/SessionLifecycleManager;": true,
+     "Lcom/vitrinevideo/engine/api/VitrineRenderEngine;": true
+    },
+    "delivery_markers": []
+   }
+  },
+  "inspection_note": "La présence de classes dans les DEX ne prouve pas l’exécution sur un appareil."
+ },
+ "git_source_identity": {
+  "reference_app_kotlin_tree": "8eaff7ff66dfc192c58c3360bf9255edeb4dfdd5",
+  "head_app_kotlin_tree": "8eaff7ff66dfc192c58c3360bf9255edeb4dfdd5",
+  "app_kotlin_identical": true,
+  "reference_engine_kotlin_tree": "9d5f544b8f427a361a52abca0068220e1a7f0840",
+  "head_engine_kotlin_tree": "9d5f544b8f427a361a52abca0068220e1a7f0840",
+  "engine_kotlin_identical": true,
+  "active_source_diff_from_HEAD": [],
+  "meaning": "Identité des arbres Git, pas équivalence bytecode d’un APK recompilé et pas validation runtime."
+ },
+ "key_file_sha256": {
+  "vitrine-video-app/src/main/AndroidManifest.xml": "017b65a21692f6078399d22d8e55ba2853e52af2b9136b6c81cb9ff0a3a6d64c",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt": "d935d01f3f7dcec51b9b4ce039413e2d8455e06a6f35a9e0fbd09bf3725ef4f2",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt": "7e2c687c5c2f234082059c32be4a36263a7c4e95b8287137763bf1856eef1e02",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/camera/CameraXSceneRecorder.kt": "59d06a513d97993dc0c4aa1f4f604e261bb589c74df05e8669dc5d3e475b7b27",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt": "6b75de7f4f643b4885c03de5add00ad16131e5b7dfa608af58573c6f1d0a3851",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplateCatalogue.kt": "3adbd0987d84d0ef6df2ae543d5332a09f658a7f1b96e49bf63bb9364093eedf",
+  "vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt": "eb2b795d2bc41e24b5e66fe481d26b5b71a2eef085b1c198c6eb76e74fec2d72",
+  "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/DeliveryMainActivity.java": "14fb64578fe868a572026f7b83cb94c8539762b2bff02d6035bb81f20ff7e3fd",
+  "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/CaptureActivity.java": "fde6d46848e4d083b1a5e24203552ec266d2aa52dafd4062788e0fa67928af94",
+  "vitrine-video-app/src/main/java/com/vitrinevideo/delivery/CreditLedger.java": "df943df3d50eaf7532c834cdf7488a80a4d891fdcc9a7ce6534c9dd467026014",
+  "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js": "98b2293381b6c8e709d045f122d80787436739fefd42f50dd579bf69553010f9",
+  "vitrine-video-app/src/main/assets/livraison-moteur-adapter.js": "ff11c22e2025cc9af4ae59fdb312fcdd50994cbfe7ee57200db748061d0ea996",
+  "vitrine-video-app/src/main/assets/livraison-moteur-native.js": "05290eb59914c10ec7145de56f2ac2522d77b5eb6fe4b09e622c681c2def030e",
+  "vitrine-video-app/src/main/assets/pack-contracts.json": "d530c4849583eec878150b942039f5ccdf3c0dd8ad62b3e9d1b644b055521677",
+  "vitrine-video-app/src/main/assets/pack-contracts.js": "1e5d869df429c67d48806f84a963f9e5cbc9d831d907024db022520774473eb9",
+  "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/api/VitrineRenderEngine.kt": "1e5fc002249009e47b0902edb12cfa732371ace9799eaafa011942820c664c40",
+  "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/Media3RenderPipeline.kt": "438082c3dedb37b10b1b7ad711129d26cb6faba8f3a9fe962bbed5a88204304c",
+  "vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/export/PostRenderVerifier.kt": "ad2da42ec70b53836336fd6a17242552c180b568e8378c5b292ecc0cdd5ab33f",
+  "reference:vitrine-video-app/src/main/assets/mockup/android-bridge.js": "11433c2488834ffff8156aa5b6d26395c07910fc2976b64a3fa7768419a703f3"
+ },
+ "reference_old_ui": {
+  "path": "vitrine-video-app/src/main/assets/mockup/vitrine-video-maquette.html",
+  "entry_url": "https://appassets.vitrinevideo.local/mockup/vitrine-video-maquette.html",
+  "sections": [
+   "s-splash",
+   "s-lang",
+   "s-intro",
+   "s-sector",
+   "s-specialty",
+   "s-formats",
+   "s-questions",
+   "s-guide-intro",
+   "s-capture"
+  ],
+  "additional_screen": "beauty-reference-screen",
+  "bridge_object": "VitrineAndroid",
+  "callback_object": "VitrineNativeCallback",
+  "audio_adapter": "__vitrineNativeGuideAudio",
+  "source": "source Git 781b3b2 et APK ; lecture statique"
+ },
+ "current_android_host": {
+  "launcher": "com.vitrinevideo.delivery.DeliveryMainActivity",
+  "reference_launcher": ".MainActivity",
+  "entry_url": "file:///android_asset/mockup/v17/etapes/index.html?ecran=langue&lang=fr",
+  "javascript_interface": "__vitrineNative",
+  "native_response_function": "__vitrineNativeReceive",
+  "injected_assets": [
+   "pack-contracts.js",
+   "livraison-moteur-native.js",
+   "livraison-moteur-adapter.js"
+  ],
+  "official_v17_bridge_expected_object": "window.VitrineAndroid",
+  "official_v17_bridge_expected_method": "handleHostRequest",
+  "static_search_note": "Le Java actif inspecté enregistre __vitrineNative, pas window.VitrineAndroid/handleHostRequest ; aucune alias n’est déduit sans exécution."
+ },
+ "counts_from_simulator_payload": {
+  "screens": 30,
+  "controls": 157,
+  "transitions": 72,
+  "errors": 65,
+  "control_status": {
+   "NON_PROUVE": 139,
+   "A_CORRIGER": 13,
+   "BLOQUANT_APK": 5
+  },
+  "legacy_controls": 11,
+  "transition_destination_match": {
+   "concordant": 44,
+   "different": 27,
+   "non_comparable": 1
+  },
+  "screen_status": {
+   "ALIAS_OR_LEGACY_CATALOGUE_RECORD": 3,
+   "RUNTIME_SCREEN_CONTRACT": 26,
+   "VALIDATED_UPDATED_MOCKUP_REQUIRED_ANDROID_WIRING": 1
+  },
+  "error_categories": {
+   "camera": 10,
+   "capture_session": 13,
+   "form_package": 12,
+   "audio": 10,
+   "render_export": 13,
+   "host_protocol": 7
+  },
+  "error_runtime_status": {
+   "NOT_EXECUTED": 65
+  },
+  "error_copy_approval": {
+   "USER_FACING_FR_EN_COPY_APPROVAL_OPEN": 65
+  },
+  "route_proof_disposition": {
+   "EXACT_ROUTE_PROVEN": 31,
+   "CONDITIONAL_ROUTE_PROVEN": 7
+  }
+ },
+ "browser_observation": {
+  "performed": true,
+  "scope": "inspection Playwright limitée déjà exécutée dans cette session sur 127.0.0.1:8080",
+  "observed": [
+   "titre de page",
+   "16 sections",
+   "s-sector avec quatre contrôles",
+   "iframe vivante",
+   "erreurs JS capturées : []"
+  ],
+  "not_performed": [
+   "parcours JSONIAF complet",
+   "CameraX",
+   "Media3",
+   "MP4 réel",
+   "paiement",
+   "test appareil"
+  ],
+  "meaning": "inspection navigateur seulement, pas validation Android"
+ },
+ "evidence_limits": [
+  "Les captures visuelles et rapports historiques ne sont pas des preuves Android.",
+  "Les aperçus d’autres ports ne sont pas substitués au simulateur 8080.",
+  "Les brouillons et adaptateurs V17 ne sont pas attribués au DEX original.",
+  "Aucun build Gradle, test CameraX/Media3, rendu MP4, paiement ou test appareil n’est revendiqué dans cette passe."
+ ],
+ "head_parent_commit": "0bb1be362720c22282dc366b35ec28fb52846a3a",
+ "note_2026_12_27": "2026-12-27: s-fin-abo retired (founder directive); renouvellement/ is the only paid-pass end screen. Simulator payload now 30 screens / 157 controls / 69 forward rows / 16 event contracts; simulator sha supersedes 6b6ca950… recorded in Addendum 2026-12-23 (preserved, not rewritten). Wiring-map ledger regenerated and python3 tools/validate_wiring_map.py PASS (structural; jsonschema absent). OD-007/OD-014 closed by founder on record 2026-12-23. Browser re-smoke NOT executed here: no browser binaries in this sandbox; static verification only."
+}

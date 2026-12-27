@@ -109,6 +109,7 @@
       result[String(scene)] = {
         requestId: text(item.requestId) || null,
         creationId: text(item.creationId) || null,
+        sceneId: text(item.sceneId) || null,
         videoId,
         videoUri,
         posterUri: allowedUri(item.posterUri) ? item.posterUri : null,
@@ -116,6 +117,18 @@
       };
     }
     return result;
+  }
+
+  function nativeCaptures(value) {
+    if (Array.isArray(value)) {
+      const keyed = {};
+      value.forEach(item => {
+        const scene = item && Number(item.scene);
+        if (Number.isInteger(scene) && scene >= 1 && scene <= 4) keyed[String(scene)] = item;
+      });
+      return cleanCaptures(keyed);
+    }
+    return cleanCaptures(value);
   }
 
   function cleanRender(value) {
@@ -156,17 +169,53 @@
     captures: cleanCaptures(stored.captures),
     pendingCapture: stored.pendingCapture && typeof stored.pendingCapture === 'object' ? {
       requestId: text(stored.pendingCapture.requestId) || null,
+      creationId: text(stored.pendingCapture.creationId) || null,
       scene: Math.max(1, Math.min(4, Number(stored.pendingCapture.scene) || 1)),
       operation: stored.pendingCapture.operation === 'refaire' ? 'refaire' : 'filmer',
       previousVideoId: text(stored.pendingCapture.previousVideoId) || null
     } : null,
     pendingReview: stored.pendingReview && typeof stored.pendingReview === 'object' ? {
       requestId: text(stored.pendingReview.requestId) || null,
+      creationId: text(stored.pendingReview.creationId) || null,
       scene: Math.max(1, Math.min(4, Number(stored.pendingReview.scene) || 1)),
+      videoId: text(stored.pendingReview.videoId) || null,
+      sceneId: text(stored.pendingReview.sceneId) || null,
       advance: stored.pendingReview.advance === 'editing' ? 'editing' : 'next-scene'
+    } : null,
+    pendingReviewRequest: stored.pendingReviewRequest && typeof stored.pendingReviewRequest === 'object' ? {
+      requestId: text(stored.pendingReviewRequest.requestId) || null,
+      creationId: text(stored.pendingReviewRequest.creationId) || null,
+      scene: Math.max(1, Math.min(4, Number(stored.pendingReviewRequest.scene) || 1)),
+      videoId: text(stored.pendingReviewRequest.videoId) || null,
+      sceneId: text(stored.pendingReviewRequest.sceneId) || null
+    } : null,
+    pendingSession: stored.pendingSession && typeof stored.pendingSession === 'object' ? {
+      requestId: text(stored.pendingSession.requestId) || null,
+      operation: ['reponses', 'reprise'].includes(stored.pendingSession.operation)
+        ? stored.pendingSession.operation : 'choix',
+      templateId: text(stored.pendingSession.templateId) || null,
+      previousTemplateId: text(stored.pendingSession.previousTemplateId) || null,
+      creationId: text(stored.pendingSession.creationId) || null,
+      allowNewSession: stored.pendingSession.allowNewSession === true
+    } : null,
+    pendingOutput: stored.pendingOutput && typeof stored.pendingOutput === 'object' ? {
+      requestId: text(stored.pendingOutput.requestId) || null,
+      creationId: text(stored.pendingOutput.creationId) || null,
+      action: stored.pendingOutput.action === 'partager' ? 'partager' : 'enregistrer',
+      videoId: text(stored.pendingOutput.videoId) || null
     } : null,
     render: cleanRender(stored.render)
   };
+  if (state.render.renderStatus === 'ready' && (!state.render.videoId || !state.render.videoUri)) {
+    state.render = emptyRender();
+  }
+  // Une session native clôturée ne doit jamais réutiliser les prises d'une
+  // création précédente après une reprise du stockage Web.
+  if (state.creationId) {
+    Object.entries(state.captures).forEach(([scene, capture]) => {
+      if (capture.creationId && capture.creationId !== state.creationId) delete state.captures[scene];
+    });
+  }
 
   function persist() {
     try {
@@ -183,6 +232,9 @@
         captures: state.captures,
         pendingCapture: state.pendingCapture,
         pendingReview: state.pendingReview,
+        pendingReviewRequest: state.pendingReviewRequest,
+        pendingSession: state.pendingSession,
+        pendingOutput: state.pendingOutput,
         render: state.render
       }));
     } catch (_) {
@@ -319,20 +371,34 @@
     if (sector === 'beaute' || String(format || '').startsWith('b')) return beautyUnavailable();
     if (!FORMATS[sector] || !FORMATS[sector].includes(format)) return false;
     const sameTemplate = state.sector === sector && state.format === format;
+    const previousTemplateId = templateIdFor(state.sector, state.format);
+    const nextTemplateId = templateIdFor(sector, format);
+    const previousCreationId = state.creationId;
+    const requestId = makeRequestId('choix');
     if (!sameTemplate) {
       state.answers = {};
       state.captures = {};
       state.render = emptyRender();
       state.pendingCapture = null;
       state.pendingReview = null;
+      state.pendingReviewRequest = null;
+      state.pendingOutput = null;
       state.creationId = null;
       state.scene = 1;
     }
     state.sector = sector;
     state.format = format;
     state.specialty = null;
+    state.pendingSession = {
+      requestId,
+      operation: 'choix',
+      templateId: nextTemplateId,
+      previousTemplateId,
+      creationId: sameTemplate ? previousCreationId : null,
+      allowNewSession: !sameTemplate
+    };
     persist();
-    emit('choix', { choice: format, format, sector, specialty: null, fields: {} });
+    emit('choix', { requestId, choice: format, format, sector, specialty: null, fields: {} });
     if (sameTemplate && Object.keys(state.captures).length) return continueScenes();
     return navigate('index.html', { format });
   }
@@ -349,42 +415,64 @@
   }
 
   function requestReview() {
+    invalidatePendingSession();
     if (state.sector === 'beaute' || state.format.startsWith('b')) return beautyUnavailable();
     const capture = state.captures[String(state.scene)];
-    return emit('relire', {
+    const requestId = makeRequestId('relire');
+    state.pendingReviewRequest = {
+      requestId,
+      creationId: state.creationId,
       scene: state.scene,
-      videoId: capture && capture.videoId ? capture.videoId : null
+      videoId: capture && capture.videoId ? capture.videoId : null,
+      sceneId: capture && capture.sceneId ? capture.sceneId : null
+    };
+    persist();
+    return emit('relire', {
+      requestId,
+      creationId: state.creationId,
+      scene: state.scene,
+      videoId: capture && capture.videoId ? capture.videoId : null,
+      sceneId: capture && capture.sceneId ? capture.sceneId : null
     });
   }
 
   function requestFilming() {
+    invalidatePendingSession();
     if (state.sector === 'beaute' || state.format.startsWith('b')) return beautyUnavailable();
     const scene = state.scene;
     const requestId = makeRequestId('filmer');
-    state.pendingCapture = { requestId, scene, operation: 'filmer', previousVideoId: null };
+    state.pendingCapture = {
+      requestId, creationId: state.creationId, scene, operation: 'filmer', previousVideoId: null
+    };
     state.pendingReview = null;
+    state.pendingReviewRequest = null;
     persist();
-    return emit('filmer', { requestId, scene });
+    return emit('filmer', { requestId, creationId: state.creationId, scene });
   }
 
   function requestRetake() {
+    invalidatePendingSession();
     if (state.sector === 'beaute' || state.format.startsWith('b')) return beautyUnavailable();
     const scene = state.scene;
     const previous = state.captures[String(scene)];
     const previousVideoId = previous && previous.videoId ? previous.videoId : null;
     const requestId = makeRequestId('refaire');
-    state.pendingCapture = { requestId, scene, operation: 'refaire', previousVideoId };
+    state.pendingCapture = {
+      requestId, creationId: state.creationId, scene, operation: 'refaire', previousVideoId
+    };
     state.pendingReview = null;
+    state.pendingReviewRequest = null;
     // Invalider avant l’événement évite qu’une réponse synchrone soit effacée ensuite.
     delete state.captures[String(scene)];
     persist();
     if (window.vitrineReview && typeof window.vitrineReview.clearCapture === 'function') {
       window.vitrineReview.clearCapture();
     }
-    return emit('refaire', { requestId, scene, previousVideoId });
+    return emit('refaire', { requestId, creationId: state.creationId, scene, previousVideoId });
   }
 
   function requestValidation(advance) {
+    invalidatePendingSession();
     if (state.sector === 'beaute' || state.format.startsWith('b')) return beautyUnavailable();
     const scene = state.scene;
     const capture = state.captures[String(scene)];
@@ -394,7 +482,15 @@
     const nativeAdvance = scene === 4 ? 'editing' : 'next-scene';
     if (requestedAdvance !== nativeAdvance) return false;
     const requestId = makeRequestId('valider');
-    state.pendingReview = { requestId, scene, advance: nativeAdvance };
+    state.pendingReview = {
+      requestId,
+      creationId: state.creationId,
+      scene,
+      videoId: capture.videoId,
+      sceneId: capture.sceneId || null,
+      advance: nativeAdvance
+    };
+    state.pendingReviewRequest = null;
     persist();
     if (window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') {
       window.vitrineReview.setCapturePending(true);
@@ -404,11 +500,13 @@
       scene,
       creationId: state.creationId,
       videoId: capture.videoId,
+      sceneId: capture.sceneId || null,
       advance: nativeAdvance
     });
   }
 
   function requestMontage(retry = false) {
+    invalidatePendingSession();
     if (state.sector === 'beaute' || state.format.startsWith('b')) return beautyUnavailable();
     const scenes = [];
     const missing = [];
@@ -456,6 +554,9 @@
     state.render = emptyRender();
     state.pendingCapture = null;
     state.pendingReview = null;
+    state.pendingReviewRequest = null;
+    state.pendingSession = null;
+    state.pendingOutput = null;
     state.creationId = null;
     state.scene = 1;
     persist();
@@ -523,6 +624,7 @@
     if (pageName() !== 'previsualisation/vue.html') return;
     const capture = state.captures[String(state.scene)];
     if (capture && capture.videoUri && window.vitrineReview && typeof window.vitrineReview.setCapture === 'function') {
+      state.pendingReviewRequest = null;
       try {
         window.vitrineReview.setCapture({
           scene: state.scene,
@@ -542,12 +644,37 @@
     }
   }
 
+  // Le moteur garde ses événements 0..100. Seule la présentation V17 applique
+  // le seuil commercial : rien sous 20 %, et 100 % n'est pas un succès tant que
+  // le rendu n'a pas encore été vérifié et publié par le natif.
+  function visibleProgress(value, finalVerified = false) {
+    if (value === null || value === undefined) return null;
+    const number = Number(value);
+    if (!Number.isFinite(number)) return null;
+    if (finalVerified && number === 100) return 100;
+    if (number < 20 || number >= 100) return null;
+    return Math.floor(number);
+  }
+
+  function setLoadingProgress(value, finalVerified = false) {
+    if (pageName() !== 'suite/index.html' || params().get('ecran') !== 'chargement'
+      || !window.vitrineLoading || typeof window.vitrineLoading.setProgress !== 'function') return;
+    const displayed = visibleProgress(value, finalVerified);
+    if (displayed === 100 && typeof window.vitrineLoading.setFinalProgress === 'function') {
+      window.vitrineLoading.setFinalProgress();
+    } else {
+      window.vitrineLoading.setProgress(displayed, finalVerified === true);
+    }
+  }
+
   function applyLoading() {
     if (pageName() !== 'suite/index.html' || params().get('ecran') !== 'chargement' || !window.vitrineLoading) return;
     if (state.render.renderStatus === 'error' && typeof window.vitrineLoading.setError === 'function') {
       window.vitrineLoading.setError({ message: state.render.errorMessage, retryable: true });
+    } else if (state.render.renderStatus === 'ready') {
+      setLoadingProgress(100, true);
     } else if (typeof window.vitrineLoading.setProgress === 'function') {
-      window.vitrineLoading.setProgress(state.render.renderStatus === 'rendering' ? state.render.progress : null);
+      setLoadingProgress(state.render.renderStatus === 'rendering' ? state.render.progress : null);
     }
   }
 
@@ -573,6 +700,28 @@
     });
   }
 
+  function requestResume() {
+    // DeliveryMainActivity démarre toujours sur cette page. Ne pas demander une
+    // restauration à chaque navigation interne, qui pourrait écraser une action.
+    if (pageName() !== 'etapes/index.html' || params().get('ecran') !== 'langue') return null;
+    if (!window.__vitrineNative || typeof window.__vitrineNative.request !== 'function') return null;
+    const requestId = makeRequestId('reprise');
+    const templateId = templateIdFor(state.sector, state.format);
+    state.pendingSession = {
+      requestId,
+      operation: 'reprise',
+      templateId,
+      previousTemplateId: templateId,
+      creationId: state.creationId,
+      allowNewSession: true
+    };
+    state.pendingCapture = null;
+    state.pendingReview = null;
+    state.pendingReviewRequest = null;
+    persist();
+    return emit('reprise', { requestId });
+  }
+
   let initialized = false;
   function init() {
     if (initialized) return;
@@ -584,70 +733,138 @@
     applyReview();
     applyLoading();
     applyResult();
+    requestResume();
     persist();
   }
 
   function matchingRenderRequest(detail) {
-    if (!state.render.requestId || !detail.requestId) return true;
-    return state.render.requestId === detail.requestId;
+    return !!(state.render.requestId && text(detail.requestId)
+      && state.render.requestId === text(detail.requestId));
+  }
+
+  // Les réponses natives sont toujours corrélées à une demande persistée. Une
+  // réponse isolée ne doit jamais devenir une nouvelle authority Web.
+  function matchingPendingRequest(requestId) {
+    const id = text(requestId);
+    if (!id) return null;
+    const candidates = [];
+    if (state.pendingCapture && state.pendingCapture.requestId === id) {
+      candidates.push({ kind: 'capture', value: state.pendingCapture });
+    }
+    if (state.pendingReviewRequest && state.pendingReviewRequest.requestId === id) {
+      candidates.push({ kind: 'review', value: state.pendingReviewRequest });
+    }
+    if (state.pendingReview && state.pendingReview.requestId === id) {
+      candidates.push({ kind: 'validation', value: state.pendingReview });
+    }
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  // false signifie une identité incompatible ; null signifie qu'aucun identifiant
+  // n'était connu encore et qu'il pourra être adopté depuis le natif.
+  function creationForResponse(detail, expected) {
+    const actual = text(detail.creationId);
+    if (expected && actual !== expected) return false;
+    return actual || expected || null;
+  }
+
+  function clearPending(kind) {
+    if (kind === 'capture') state.pendingCapture = null;
+    else if (kind === 'review') state.pendingReviewRequest = null;
+    else if (kind === 'validation') state.pendingReview = null;
   }
 
   function handleProgress(detail) {
-    if (!matchingRenderRequest(detail) || !Number.isFinite(detail.progress) || detail.progress < 0 || detail.progress > 100) return false;
+    if (!state.render.requestId || !detail.requestId
+      || state.render.requestId !== detail.requestId) return false;
+    const expectedCreation = state.render.creationId || state.creationId || null;
+    if (creationForResponse(detail, expectedCreation) === false) return false;
+    if (!Number.isFinite(detail.progress) || detail.progress < 0 || detail.progress >= 100) return false;
     if (state.render.renderStatus === 'ready' || state.render.renderStatus === 'error') return false;
     if (state.render.progress != null && detail.progress < state.render.progress) return false;
     state.render.renderStatus = 'rendering';
     state.render.progress = detail.progress;
     state.render.errorMessage = null;
     persist();
-    if (pageName() === 'suite/index.html' && window.vitrineLoading) window.vitrineLoading.setProgress(detail.progress);
-    if (pageName() === 'resultat/index.html' && window.vitrineResultat) window.vitrineResultat.setRenderResult({ ...state.render });
+    const displayedProgress = visibleProgress(detail.progress);
+    setLoadingProgress(detail.progress);
+    if (pageName() === 'resultat/index.html' && window.vitrineResultat) {
+      window.vitrineResultat.setRenderResult({ ...state.render, progress: displayedProgress });
+    }
     return true;
   }
 
   function handleError(detail) {
-    const pendingReview = state.pendingReview;
-    if (pendingReview && detail.requestId === pendingReview.requestId
-      && (detail.kind === 'validation' || detail.kind === 'capture')) {
-      state.pendingReview = null;
+    const requestId = text(detail.requestId);
+    if (!requestId) return false;
+    const pending = matchingPendingRequest(requestId);
+    const message = typeof detail.message === 'string' && detail.message.trim()
+      ? detail.message.trim().slice(0, 300)
+      : state.language === 'en' ? 'The operation could not be completed. Your data is kept.' : 'L’opération n’a pas abouti. Vos données sont conservées.';
+    let expectedCreation = state.render.creationId || state.creationId || null;
+    let expectedKind = 'render';
+    if (pending) {
+      expectedCreation = pending.value.creationId || state.creationId || null;
+      expectedKind = pending.kind === 'validation' ? 'validation' : pending.kind === 'capture' ? 'capture' : 'review';
+    } else if (state.pendingSession && state.pendingSession.requestId === requestId) {
+      expectedCreation = state.pendingSession.allowNewSession
+        ? null : state.pendingSession.creationId || state.creationId || null;
+      expectedKind = 'session';
+    } else if (state.pendingOutput && state.pendingOutput.requestId === requestId) {
+      expectedCreation = state.pendingOutput.creationId || state.render.creationId || state.creationId || null;
+      expectedKind = 'output';
+    }
+    if (creationForResponse(detail, expectedCreation) === false) return false;
+    if (detail.kind && detail.kind !== expectedKind) return false;
+
+    if (pending) {
+      clearPending(pending.kind);
       persist();
       if (window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') {
         window.vitrineReview.setCapturePending(false);
       }
-      const reviewStatus = document.getElementById('review-media-status');
-      if (reviewStatus) reviewStatus.textContent = typeof detail.message === 'string'
-        ? detail.message.slice(0, 300) : 'La validation a échoué. La prise est conservée.';
-      return true;
-    }
-    const pending = state.pendingCapture;
-    const captureError = detail.kind === 'capture' || detail.operation === 'capture' || detail.operation === 'camera'
-      || (pending && detail.requestId === pending.requestId);
-    if (captureError) {
-      if (pending && detail.requestId && detail.requestId !== pending.requestId) return false;
-      const message = typeof detail.message === 'string' && detail.message.trim()
-        ? detail.message.trim().slice(0, 300)
-        : state.language === 'en' ? 'The recording could not be created. The other scenes are kept.' : 'La prise n’a pas pu être créée. Les autres scènes sont conservées.';
-      state.pendingCapture = null;
-      persist();
       const status = document.getElementById('review-media-status');
       if (status) status.textContent = message;
-      if (window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') window.vitrineReview.setCapturePending(false);
       return true;
     }
-    if (!matchingRenderRequest(detail)) return false;
-    const message = typeof detail.message === 'string' && detail.message.trim()
+
+    if (state.pendingSession && state.pendingSession.requestId === requestId) {
+      state.pendingSession = null;
+      persist();
+      const status = document.getElementById('status') || document.getElementById('review-media-status');
+      if (status) status.textContent = message;
+      return true;
+    }
+
+    if (state.pendingOutput && state.pendingOutput.requestId === requestId) {
+      const output = state.pendingOutput;
+      state.pendingOutput = null;
+      persist();
+      if (pageName() === 'resultat/index.html' && window.vitrineResultat
+        && typeof window.vitrineResultat.setActionState === 'function') {
+        window.vitrineResultat.setActionState({
+          action: output.action === 'partager' ? 'share' : 'save',
+          status: 'error', videoId: output.videoId
+        });
+      }
+      return true;
+    }
+
+    if (!matchingRenderRequest(detail) || state.render.renderStatus === 'ready'
+      || state.render.renderStatus === 'error') return false;
+    const renderMessage = typeof detail.message === 'string' && detail.message.trim()
       ? detail.message.trim().slice(0, 300)
       : state.language === 'en' ? 'The video could not be created. Your four scenes are kept.' : 'La vidéo n’a pas pu être créée. Vos quatre scènes sont conservées.';
     state.render.renderStatus = 'error';
-    state.render.errorMessage = message;
+    state.render.errorMessage = renderMessage;
     persist();
     if (pageName() === 'suite/index.html' && window.vitrineLoading && typeof window.vitrineLoading.setError === 'function') {
-      window.vitrineLoading.setError({ message, code: detail.code || null, retryable: detail.retryable !== false });
+      window.vitrineLoading.setError({ message: renderMessage, code: detail.code || null, retryable: detail.retryable !== false });
     } else if (pageName() === 'resultat/index.html' && window.vitrineResultat) {
       window.vitrineResultat.setRenderResult({ ...state.render, renderStatus: 'error' });
     } else {
       const status = document.getElementById('review-media-status');
-      if (status) status.textContent = message;
+      if (status) status.textContent = renderMessage;
     }
     // Ne jamais effacer state.captures ici : les quatre prises restent disponibles.
     return true;
@@ -655,44 +872,55 @@
 
   function handleSceneVideo(detail) {
     const scene = Number(detail.scene);
-    if (!Number.isInteger(scene) || scene < 1 || scene > 4 || !text(detail.videoId) || !allowedUri(detail.videoUri)) return false;
-    const pending = state.pendingCapture;
-    const pendingReview = state.pendingReview;
-    if (pending && (pending.scene !== scene || (detail.requestId && detail.requestId !== pending.requestId))) return false;
-    if (pendingReview && (pendingReview.scene !== scene
-      || detail.requestId !== pendingReview.requestId)) return false;
-    if (detail.creationId && state.creationId && detail.creationId !== state.creationId) return false;
-    // A validation response must answer the native validation request. A new
-    // recording can still return validated=false for the Web review page.
-    if (pendingReview && detail.validated !== true) return false;
-    const requestId = detail.requestId || (pending ? pending.requestId : pendingReview ? pendingReview.requestId : null);
-    const advance = detail.advance || (pendingReview ? pendingReview.advance : '');
-    if (pendingReview && advance !== pendingReview.advance) return false;
+    const requestId = text(detail.requestId);
+    if (!Number.isInteger(scene) || scene < 1 || scene > 4 || !requestId
+      || !text(detail.videoId) || !allowedUri(detail.videoUri)) return false;
+    const pending = matchingPendingRequest(requestId);
+    if (!pending || pending.value.scene !== scene) return false;
+    const expectedCreation = pending.value.creationId || state.creationId || null;
+    const creationId = creationForResponse(detail, expectedCreation);
+    if (creationId === false) return false;
+    const existing = state.captures[String(scene)];
+    const expectedVideoId = pending.kind === 'validation' || pending.kind === 'review'
+      ? pending.value.videoId : null;
+    if (expectedVideoId && detail.videoId !== expectedVideoId) return false;
+    const expectedSceneId = pending.value.sceneId || (pending.kind === 'validation' && existing
+      ? existing.sceneId : null);
+    if (expectedSceneId && detail.sceneId !== expectedSceneId) return false;
+    if (existing && existing.sceneId && detail.sceneId && existing.sceneId !== detail.sceneId
+      && pending.kind !== 'capture') return false;
+    if (pending.kind === 'validation') {
+      if (detail.validated !== true || detail.advance !== pending.value.advance) return false;
+    } else if (detail.advance) {
+      // Capture and review responses never advance the native scene themselves.
+      return false;
+    }
+    const validated = pending.kind === 'validation' ? true : detail.validated === true;
     state.scene = scene;
     state.captures[String(scene)] = {
       requestId,
-      creationId: detail.creationId || state.creationId || null,
+      creationId: creationId || state.creationId || null,
+      sceneId: detail.sceneId || expectedSceneId || (existing && existing.sceneId) || null,
       videoId: detail.videoId,
       videoUri: detail.videoUri,
       posterUri: allowedUri(detail.posterUri) ? detail.posterUri : null,
-      validated: detail.validated === true
+      validated
     };
-    if (detail.creationId) state.creationId = text(detail.creationId) || state.creationId;
-    if (pending) state.pendingCapture = null;
-    if (pendingReview) state.pendingReview = null;
+    if (creationId) state.creationId = creationId;
+    clearPending(pending.kind);
     if (window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') {
       window.vitrineReview.setCapturePending(false);
     }
     persist();
     // Only the native manager has validated the take. Follow its route; never
     // turn a Web button click into a second, local validation state.
-    if (detail.validated === true && advance === 'next-scene') {
+    if (pending.kind === 'validation' && pending.value.advance === 'next-scene') {
       state.scene = Math.min(4, scene + 1);
       persist();
       navigate('scenes/guide.html', modelParams({ scene: state.scene }));
       return true;
     }
-    if (detail.validated === true && advance === 'editing') {
+    if (pending.kind === 'validation' && pending.value.advance === 'editing') {
       state.scene = 4;
       persist();
       return requestMontage();
@@ -707,11 +935,16 @@
 
   function handleGuideScene(detail) {
     const scene = Number(detail.scene);
-    if (!Number.isInteger(scene) || scene < 1 || scene > 4) return false;
+    const requestId = text(detail.requestId);
+    if (!Number.isInteger(scene) || scene < 1 || scene > 4 || !requestId) return false;
     const pending = state.pendingCapture;
-    if (pending && detail.requestId && detail.requestId !== pending.requestId) return false;
+    if (!pending || pending.requestId !== requestId || pending.scene !== scene) return false;
+    const creationId = creationForResponse(detail, pending.creationId || state.creationId || null);
+    if (creationId === false) return false;
+    if (detail.retake === true && pending.operation !== 'refaire') return false;
     if (detail.retake === true) delete state.captures[String(scene)];
     state.pendingCapture = null;
+    if (creationId) state.creationId = creationId;
     state.scene = scene;
     persist();
     navigate('scenes/guide.html', modelParams({ scene }));
@@ -719,11 +952,16 @@
   }
 
   function handleFinalVideo(detail) {
-    if (!text(detail.videoId) || !allowedUri(detail.videoUri)) return false;
-    if (!matchingRenderRequest(detail)) return false;
+    const requestId = text(detail.requestId);
+    if (!requestId || !text(detail.videoId) || !allowedUri(detail.videoUri)) return false;
+    if (!state.render.requestId || state.render.requestId !== requestId
+      || state.render.renderStatus === 'ready' || state.render.renderStatus === 'error') return false;
+    const expectedCreation = state.render.creationId || state.creationId || null;
+    const creationId = creationForResponse(detail, expectedCreation);
+    if (creationId === false) return false;
     state.render = {
-      requestId: detail.requestId || state.render.requestId,
-      creationId: detail.creationId || state.creationId,
+      requestId,
+      creationId: creationId || state.creationId,
       renderStatus: 'ready',
       progress: 100,
       videoId: detail.videoId,
@@ -734,10 +972,25 @@
       errorMessage: null
     };
     const nextCreationId = text(detail.nextCreationId);
-    if (nextCreationId) state.creationId = nextCreationId;
-    else if (!state.creationId) state.creationId = state.render.creationId;
+    if (nextCreationId && nextCreationId !== state.creationId) {
+      // The frozen manager has deleted the old takes and responses and allocated
+      // a fresh blank session. The final result remains attached to the old
+      // render.creationId, while new captures use nextCreationId.
+      state.creationId = nextCreationId;
+      state.captures = {};
+      state.answers = {};
+      state.scene = 1;
+      state.pendingCapture = null;
+      state.pendingReview = null;
+      state.pendingReviewRequest = null;
+      state.pendingSession = null;
+    } else if (!state.creationId) {
+      state.creationId = state.render.creationId;
+    }
     if (Number.isInteger(detail.credits) && detail.credits >= 0) state.credits = detail.credits;
     persist();
+    // 100 % devient visible uniquement ici, après la vérification native du MP4.
+    setLoadingProgress(100, true);
     if (pageName() === 'resultat/index.html' && window.vitrineResultat) {
       if (state.credits !== null && typeof window.vitrineResultat.setState === 'function') window.vitrineResultat.setState({ credits: state.credits });
       window.vitrineResultat.setRenderResult(state.render);
@@ -748,26 +1001,112 @@
 
   function handleOutput(detail) {
     const action = detail.action === 'partager' ? 'share' : detail.action === 'enregistrer' ? 'save' : detail.action;
-    if (!['share', 'save'].includes(action)) return false;
-    if (Number.isInteger(detail.credits) && detail.credits >= 0) {
-      state.credits = detail.credits;
-      persist();
-      if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setState === 'function') {
-        window.vitrineResultat.setState({ credits: state.credits });
-      }
+    const requestId = text(detail.requestId);
+    const pending = state.pendingOutput;
+    const videoId = text(detail.videoId);
+    if (!['share', 'save'].includes(action) || !requestId || !pending || !videoId
+      || pending.requestId !== requestId || pending.videoId !== videoId
+      || (action === 'share') !== (pending.action === 'partager')) return false;
+    const expectedCreation = pending.creationId || state.render.creationId || state.creationId || null;
+    const creationId = creationForResponse(detail, expectedCreation);
+    if (creationId === false || state.render.videoId !== pending.videoId) return false;
+    if (!['success', 'error', 'cancelled', 'no_credit'].includes(detail.status)) return false;
+    state.pendingOutput = null;
+    if (Number.isInteger(detail.credits) && detail.credits >= 0) state.credits = detail.credits;
+    persist();
+    if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setState === 'function') {
+      if (state.credits !== null) window.vitrineResultat.setState({ credits: state.credits });
     }
     if (pageName() === 'resultat/index.html' && window.vitrineResultat && typeof window.vitrineResultat.setActionState === 'function') {
       window.vitrineResultat.setActionState({
         action,
         status: detail.status === 'success' ? 'success' : 'error',
-        videoId: detail.videoId || state.render.videoId
+        videoId: pending.videoId
       });
     }
     return true;
   }
 
+  function handleSession(detail) {
+    const requestId = text(detail.requestId);
+    const pending = state.pendingSession;
+    if (!requestId || !pending || pending.requestId !== requestId) return false;
+    const creationId = text(detail.creationId);
+    const templateId = text(detail.templateId);
+    if (!creationId || !templateId || (pending.operation !== 'reprise' && templateId !== pending.templateId)) return false;
+    if (pending.creationId && creationId !== pending.creationId && !pending.allowNewSession) return false;
+    if (state.creationId && creationId !== state.creationId && !pending.allowNewSession) return false;
+    const resume = pending.operation === 'reprise';
+    const templateChanged = resume && templateId !== pending.templateId;
+    const changed = state.creationId !== creationId || templateChanged;
+    const nativeAnswers = detail.answers && typeof detail.answers === 'object' && !Array.isArray(detail.answers)
+      ? qFields(detail.answers) : null;
+    const restoredCaptures = detail.captures ? nativeCaptures(detail.captures) : null;
+    if (restoredCaptures) {
+      Object.entries(restoredCaptures).forEach(([scene, capture]) => {
+        // Never restore a take from another native creation, even if a stale
+        // Web checkpoint contains the same scene number.
+        if (capture.creationId !== creationId) delete restoredCaptures[scene];
+      });
+    }
+    const preserveFinal = resume && !templateChanged && state.render.renderStatus === 'ready'
+      && state.render.videoUri && state.render.creationId !== creationId;
+    if (preserveFinal && !state.render.creationId && state.creationId) {
+      // Older checkpoints may have the final video but not its render creation.
+      // Keep that creation on the render so save/share cannot use the new blank
+      // native session identity for an older MP4.
+      state.render = { ...state.render, creationId: state.creationId };
+    }
+    if (resume || changed || pending.operation === 'reponses') {
+      if (resume || changed) {
+        state.captures = restoredCaptures || {};
+        if (!preserveFinal) state.render = emptyRender();
+        state.pendingCapture = null;
+        state.pendingReview = null;
+        state.pendingReviewRequest = null;
+        state.scene = 1;
+        if (nativeAnswers) state.answers = nativeAnswers;
+        else if (changed) state.answers = {};
+        if (changed) state.pendingOutput = null;
+      } else {
+        // The form response is a native snapshot, including cleared optional
+        // values. It must not be merged with stale Web answers.
+        if (nativeAnswers) state.answers = nativeAnswers;
+        if (restoredCaptures) Object.entries(restoredCaptures).forEach(([scene, capture]) => {
+          if (!state.captures[scene]) state.captures[scene] = capture;
+        });
+      }
+    } else {
+      // A same-session choice response only fills gaps. A newer user action
+      // would have invalidated pendingSession before this response arrived.
+      if (nativeAnswers) Object.entries(nativeAnswers).forEach(([key, value]) => {
+        if (!Object.prototype.hasOwnProperty.call(state.answers, key)) state.answers[key] = value;
+      });
+      if (restoredCaptures) Object.entries(restoredCaptures).forEach(([scene, capture]) => {
+        if (!state.captures[scene]) state.captures[scene] = capture;
+      });
+    }
+    if (detail.formatId && FORMATS.commerce.includes(detail.formatId)
+      && templateIdFor('commerce', detail.formatId) === templateId) {
+      state.format = detail.formatId;
+      state.sector = 'commerce';
+    } else if (detail.formatId && FORMATS.restauration.includes(detail.formatId)
+      && templateIdFor('restauration', detail.formatId) === templateId) {
+      state.format = detail.formatId;
+      state.sector = 'restauration';
+    }
+    if (templateChanged) state.specialty = null;
+    state.creationId = creationId;
+    state.pendingSession = null;
+    persist();
+    applyReview();
+    applyResult();
+    return true;
+  }
+
   function handleInbound(event) {
     const detail = event.detail || {};
+    if (detail.operation === 'session') return handleSession(detail);
     if (detail.operation === 'sortie') return handleOutput(detail);
     if (detail.operation === 'progression') return handleProgress(detail);
     if (detail.operation === 'erreur') return handleError(detail);
@@ -777,7 +1116,16 @@
     return false;
   }
 
+  function invalidatePendingSession() {
+    if (!state.pendingSession) return;
+    state.pendingSession = null;
+    persist();
+  }
+
   function dispatchRoute(event) {
+    // Any new visible action supersedes an older session choice/resume request.
+    // Its late native snapshot must not overwrite the action that followed it.
+    invalidatePendingSession();
     const detail = event.detail || {};
     const action = detail.action;
     if (event.cancelable) event.preventDefault();
@@ -839,14 +1187,25 @@
     }
 
     if (event.type === 'vitrine:suite-action') {
+      const previousTemplateId = templateIdFor(state.sector, state.format);
       if (detail.format) state.format = detail.format;
       if (detail.language) state.language = detail.language === 'en' ? 'en' : 'fr';
       if (action === 'next' && detail.screen === 'questions') {
         const fields = qFields(detail.answers);
         if (Object.keys(fields).length) state.answers = fields;
         else document.querySelectorAll('#form input[name^="q-"]').forEach(input => { state.answers[input.name] = input.value.trim(); });
+        const requestId = makeRequestId('reponses');
+        const nextTemplateId = templateIdFor(state.sector, state.format);
+        state.pendingSession = {
+          requestId,
+          operation: 'reponses',
+          templateId: nextTemplateId,
+          previousTemplateId,
+          creationId: state.creationId,
+          allowNewSession: previousTemplateId !== nextTemplateId
+        };
         persist();
-        emit('reponses', { fields: state.answers });
+        emit('reponses', { requestId, fields: state.answers });
         return continueScenes();
       }
       if (action === 'retry-render') return requestMontage(true);
@@ -892,7 +1251,15 @@
 
     if (event.type === 'vitrine:result-action') {
       if (action === 'share' || action === 'save') {
-        return emit(action === 'share' ? 'partager' : 'enregistrer', { videoId: detail.videoId || state.render.videoId });
+        const videoId = detail.videoId || state.render.videoId;
+        const creationId = state.render.creationId || state.creationId;
+        if (state.render.renderStatus !== 'ready' || !videoId || videoId !== state.render.videoId
+          || state.pendingOutput || (detail.creationId && creationId && detail.creationId !== creationId)) return false;
+        const operation = action === 'share' ? 'partager' : 'enregistrer';
+        const requestId = makeRequestId(operation);
+        state.pendingOutput = { requestId, creationId, action: operation, videoId };
+        persist();
+        return emit(operation, { requestId, creationId, videoId });
       }
       if (action === 'restart') {
         resetCreation(false);
@@ -929,6 +1296,7 @@
   document.addEventListener('input', event => {
     const input = event.target;
     if (input && input.name && input.name.startsWith('q-')) {
+      invalidatePendingSession();
       state.answers[input.name] = input.value;
       persist();
     }

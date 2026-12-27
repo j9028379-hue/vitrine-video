@@ -5,14 +5,14 @@
   "source_product_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
   "method": "Each catalogue declaration is cross-checked against the current screen's active selector/event, android-v17-bridge.js dispatchRoute and, where relevant, MainActivity/native callback. 'Source trigger found' does not mean the declared destination is correct. All proofs are static; no route was executed on device.",
   "summary": {
-    "catalogue_declarations": 71,
-    "source_triggers_found": 52,
-    "declared_destination_exact": 43,
-    "declared_destination_mismatch": 27,
+    "catalogue_declarations": 65,
+    "source_triggers_found": 55,
+    "declared_destination_exact": 47,
+    "declared_destination_mismatch": 21,
     "by_disposition": {
       "BOOT_RUNTIME_ALIAS": 1,
       "EXACT_ROUTE_PROVEN": 31,
-      "CONDITIONAL_ROUTE_PROVEN": 6,
+      "CONDITIONAL_ROUTE_PROVEN": 7,
       "NATIVE_CAMERA_TRANSITION_GUARD_GAP": 1,
       "CONDITIONAL_NATIVE_RENDER_PROVEN": 1,
       "UNSUPPORTED_DIRECT_SHORTCUT": 1,
@@ -25,15 +25,20 @@
       "NATIVE_PAYMENT_FAILURE_PROVEN": 1,
       "CONDITIONAL_ALIAS_DESTINATION_RECONCILED": 2,
       "LEGACY_CONTROL_NO_SOURCE_ROUTE": 1,
-      "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN": 8,
-      "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN": 1,
-      "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT": 3
-    }
+      "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN": 6,
+      "CONDITIONAL_RENEWAL_WEB_ROUTE_SOURCE_PROVEN": 3
+    },
+    "bridge_chain_edges": 1,
+    "current_forward_rows": 69,
+    "founder_directive_renewal_edges": 3,
+    "note_2026_12_27": "Six archived s-fin-abo catalogue declarations were removed; the current rows add ROUTE-30-01..03 for the founder-approved renewal surface. Android PAID_PASS_EXPIRED delivery remains absent/unproven."
   },
   "definitions": {
     "source_trigger_found": "A current source control, native callback or documented boot/runtime alias corresponding to the declaration is present.",
     "declared_destination_matches": "True only when the current source resolves to the declared destination. False denotes an explicitly reconciled mismatch or non-live catalogue alias.",
-    "static_not_runtime": "A source path is not an executed UI/device path. End-to-end runtime remains unproven."
+    "static_not_runtime": "A source path is not an executed UI/device path. End-to-end runtime remains unproven.",
+    "bridge_chain_edge": "Edge enforced by the V17 bridge outside the catalogue: montage terminé → s-free-preview (interceptor), OK → s-result (#ok-voir-video).",
+    "founder_directive_renewal_edge": "Renewal action declared by the validated mockup/product bridge source; not reachable until the Android host emits PAID_PASS_EXPIRED, so it is CONDITIONAL_RENEWAL_WEB_ROUTE_SOURCE_PROVEN, not runtime proof."
   },
   "transitions": [
     {
@@ -1500,7 +1505,7 @@
         "detail": "Exact values are documented per control; unknown values remain OPEN."
       },
       "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-result",
+      "destination": "s-free-preview",
       "preserved_state": [
         "language",
         "selected format/sector where URL carries them"
@@ -1526,10 +1531,58 @@
       "proof_disposition": "NATIVE_RENDER_SUCCESS_PROVEN",
       "source_trigger_found": true,
       "verified_trigger": "Media3 success + PostRenderVerifier PASS",
-      "verified_event": "MainActivity.showFinalResult -> VitrineNativeCallback.showFinalResult",
-      "as_built_behavior": "A successful verified native render publishes the final MP4 and navigates to the result page.",
-      "as_built_destination": "s-result",
+      "verified_event": "receiveRender (renderStatus ready) -> android-v17-bridge.js showFinalResult -> apercu-gratuit/index.html",
+      "as_built_behavior": "A successful verified native render publishes the final MP4; the WebView navigates to the free, unlimited preview (s-free-preview / apercu-gratuit). The final result opens only from « OK, voir ma vidéo » (#ok-voir-video).",
+      "as_built_destination": "s-free-preview",
       "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-17-03",
+      "kind": "BRIDGE_CHAIN",
+      "from": "s-free-preview",
+      "trigger": "The free, unlimited preview page emits the OK action; the result stays one tap away, never automatic.",
+      "guard": "#ok-voir-video visible; stored verified MP4; creationId correlation",
+      "event": "vitrine:free-preview-action {action: ok} (document click delegation, android-v17-bridge.js)",
+      "handler": "apercu-gratuit/index.html click delegation -> window CustomEvent vitrine:free-preview-action -> V17 controller -> resultat/index.html",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "creationId",
+        "videoId",
+        "answers",
+        "four accepted takes",
+        "stored MP4"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "s-free-preview stays open; the verified video is kept",
+      "back_behavior": "Android Back does nothing on this screen; same policy as s-result",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-17-3",
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "evidence_status": "BROWSER_CHAIN_PROVEN",
+      "proof_disposition": "CONDITIONAL_ROUTE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#ok-voir-video (tap)",
+      "verified_event": "android-v17-bridge.js openFreePreviewResult (document click listener, capture phase) -> resultat/index.html",
+      "as_built_behavior": "The OK button opens the final preview page, which restores the stored video; playback, fullscreen, share/save, restart and touch guidance behave exactly as on the validated result page.",
+      "as_built_destination": "s-result",
+      "declared_destination_matches": true,
+      "payload": {
+        "screen": "s-free-preview",
+        "action": "ok",
+        "creationId": "current",
+        "videoId": "current",
+        "language": "fr|en"
+      }
     },
     {
       "edge_id": "ROUTE-17-02",
@@ -2404,48 +2457,6 @@
       "declared_destination_matches": false
     },
     {
-      "edge_id": "ROUTE-26-01",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-result-express",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-result-express",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-fin-abo",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-26-1",
-      "evidence_refs": [
-        "EV004",
-        "EV015",
-        "EV063"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
-      "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-play",
-      "verified_event": "NONE",
-      "as_built_behavior": "Current resultat/index.html maps to s-result irrespective of mode; legacy #resx-* selectors are absent from active DOM.",
-      "as_built_destination": "s-result shared alias only",
-      "declared_destination_matches": false
-    },
-    {
       "edge_id": "ROUTE-26-02",
       "kind": "CATALOGUE_DECLARED_EXIT",
       "from": "s-result-express",
@@ -2481,9 +2492,9 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-whatsapp",
+      "verified_trigger": "legacy #share",
       "verified_event": "NONE",
-      "as_built_behavior": "No active #resx-whatsapp control; active share control is #result-whatsapp and it performs an OS share handoff.",
+      "as_built_behavior": "No active #share control; active share control is #share and it performs an OS share handoff.",
       "as_built_destination": "s-result shared alias only",
       "declared_destination_matches": false
     },
@@ -2523,9 +2534,9 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-restart",
+      "verified_trigger": "legacy #restart",
       "verified_event": "NONE",
-      "as_built_behavior": "No active #resx-restart control; active Restart begins a new creation through native reset.",
+      "as_built_behavior": "No active #restart control; active Restart begins a new creation through native reset.",
       "as_built_destination": "s-result shared alias only",
       "declared_destination_matches": false
     },
@@ -2565,51 +2576,9 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #vitrine-save-express",
+      "verified_trigger": "legacy #save",
       "verified_event": "NONE",
-      "as_built_behavior": "No active Express-specific save selector; active Save is #result-save on the shared result page.",
-      "as_built_destination": "s-result shared alias only",
-      "declared_destination_matches": false
-    },
-    {
-      "edge_id": "ROUTE-27-01",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-result-pro",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-result-pro",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-fin-abo",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-27-1",
-      "evidence_refs": [
-        "EV004",
-        "EV015",
-        "EV063"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
-      "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-play-pro",
-      "verified_event": "NONE",
-      "as_built_behavior": "Current result page is shared; no separate Pro result screen or active #resx-play-pro selector exists.",
+      "as_built_behavior": "No active Express-specific save selector; active Save is #save on the shared result page.",
       "as_built_destination": "s-result shared alias only",
       "declared_destination_matches": false
     },
@@ -2649,9 +2618,9 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-whatsapp-pro",
+      "verified_trigger": "legacy #share",
       "verified_event": "NONE",
-      "as_built_behavior": "No active Pro-specific WhatsApp selector; active share control is shared #result-whatsapp.",
+      "as_built_behavior": "No active Pro-specific WhatsApp selector; active share control is shared #share.",
       "as_built_destination": "s-result shared alias only",
       "declared_destination_matches": false
     },
@@ -2691,7 +2660,7 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #resx-restart-pro",
+      "verified_trigger": "legacy #restart",
       "verified_event": "NONE",
       "as_built_behavior": "No active Pro-specific restart selector; active Restart begins a new creation.",
       "as_built_destination": "s-result shared alias only",
@@ -2733,178 +2702,10 @@
       "evidence_status": "CATALOGUE_EXIT_DECLARATION",
       "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
       "source_trigger_found": false,
-      "verified_trigger": "legacy #vitrine-save-pro",
+      "verified_trigger": "legacy #save",
       "verified_event": "NONE",
-      "as_built_behavior": "No active Pro-specific save selector; active Save is shared #result-save.",
+      "as_built_behavior": "No active Pro-specific save selector; active Save is shared #save.",
       "as_built_destination": "s-result shared alias only",
-      "declared_destination_matches": false
-    },
-    {
-      "edge_id": "ROUTE-28-01",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-fin-abo",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-fin-abo",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-abonnement",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-28-1",
-      "evidence_refs": [
-        "EV004",
-        "EV005",
-        "EV021"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN",
-      "source_trigger_found": true,
-      "verified_trigger": "[data-action=plans] on ecran=expire",
-      "verified_event": "vitrine:etapes-action plans",
-      "as_built_behavior": "s-fin-abo is a catalogue alias for the additional runtime state s-expire. The actual current expiry page has a Plans action that opens s-abonnement; paid copy/voice are still not separated.",
-      "as_built_destination": "s-abonnement through s-expire alias",
-      "declared_destination_matches": false
-    },
-    {
-      "edge_id": "ROUTE-28-02",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-fin-abo",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-fin-abo",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-formats-commerce",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-28-2",
-      "evidence_refs": [
-        "EV004",
-        "EV005",
-        "EV021"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
-      "source_trigger_found": false,
-      "verified_trigger": "NONE",
-      "verified_event": "NONE",
-      "as_built_behavior": "No paid-expiry path directly opens commerce formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
-      "as_built_destination": "No direct source route found",
-      "declared_destination_matches": false
-    },
-    {
-      "edge_id": "ROUTE-28-03",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-fin-abo",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-fin-abo",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-formats-resto",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-28-3",
-      "evidence_refs": [
-        "EV004",
-        "EV005",
-        "EV021"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
-      "source_trigger_found": false,
-      "verified_trigger": "NONE",
-      "verified_event": "NONE",
-      "as_built_behavior": "No paid-expiry path directly opens restaurant formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
-      "as_built_destination": "No direct source route found",
-      "declared_destination_matches": false
-    },
-    {
-      "edge_id": "ROUTE-28-04",
-      "kind": "CATALOGUE_DECLARED_EXIT",
-      "from": "s-fin-abo",
-      "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
-      "guard": "OPEN unless a specific dispatchRoute branch exists.",
-      "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
-      "payload": {
-        "screen": "s-fin-abo",
-        "detail": "Exact values are documented per control; unknown values remain OPEN."
-      },
-      "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
-      "destination": "s-formats-beaute",
-      "preserved_state": [
-        "language",
-        "selected format/sector where URL carries them"
-      ],
-      "mutated_state": [
-        "screenId",
-        "route parameters"
-      ],
-      "failure_destination": "OPEN",
-      "back_behavior": "This edge is not automatically a back/system-back edge.",
-      "language": [
-        "fr",
-        "en"
-      ],
-      "test_id": "NAV-28-4",
-      "evidence_refs": [
-        "EV004",
-        "EV005",
-        "EV021"
-      ],
-      "evidence_status": "CATALOGUE_EXIT_DECLARATION",
-      "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
-      "source_trigger_found": false,
-      "verified_trigger": "NONE",
-      "verified_event": "NONE",
-      "as_built_behavior": "No paid-expiry path directly opens beauty formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
-      "as_built_destination": "No direct source route found",
       "declared_destination_matches": false
     },
     {
@@ -2989,6 +2790,154 @@
       "as_built_behavior": "Without a valid stored result, retry routes to the onboarding introduction (accueil), not to the free completion screen.",
       "as_built_destination": "s-intro",
       "declared_destination_matches": false
+    },
+    {
+      "edge_id": "ROUTE-30-01",
+      "kind": "FOUNDER_DIRECTIVE_RENEWAL_ACTION",
+      "from": "s-renouvellement",
+      "trigger": "#back visible Back control",
+      "guard": "PAID_PASS_EXPIRED origin and language fr/en; Android host delivery is absent",
+      "event": "vitrine:renouvellement-action {action:'back'}",
+      "payload": {
+        "screen": "s-renouvellement",
+        "action": "back",
+        "language": "fr|en"
+      },
+      "handler": "renouvellement/app.js::emit -> android-v17-bridge.js dispatchRoute -> handleBack",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "creationId",
+        "videoId",
+        "answers",
+        "four accepted takes",
+        "stored MP4",
+        "returnContext"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "s-renouvellement remains open",
+      "back_behavior": "Returns to the stored final preview; sector selector is used only when no stored result exists.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-30-1",
+      "evidence_refs": [
+        "EV004",
+        "EV068",
+        "EV069"
+      ],
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
+      "proof_disposition": "CONDITIONAL_RENEWAL_WEB_ROUTE_SOURCE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#back",
+      "verified_event": "vitrine:renouvellement-action back",
+      "as_built_behavior": "The page and bridge source map back to the stored final preview; native paid_pass_expired delivery remains absent, so this is not a runtime Android claim.",
+      "as_built_destination": "s-result (sector selector fallback if no stored result)",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-30-02",
+      "kind": "FOUNDER_DIRECTIVE_RENEWAL_ACTION",
+      "from": "s-renouvellement",
+      "trigger": "#next visible Next control",
+      "guard": "PAID_PASS_EXPIRED origin and language fr/en; Android host delivery is absent",
+      "event": "vitrine:renouvellement-action {action:'next'}",
+      "payload": {
+        "screen": "s-renouvellement",
+        "action": "next",
+        "language": "fr|en",
+        "creationId": "current",
+        "videoId": "current",
+        "returnContext": "current"
+      },
+      "handler": "renouvellement/app.js::emit -> android-v17-bridge.js dispatchRoute sets offerOrigin=renouvellement and navigates to pays/index.html",
+      "destination": "s-pays",
+      "preserved_state": [
+        "language",
+        "creationId",
+        "videoId",
+        "answers",
+        "returnContext"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters",
+        "state.offerOrigin"
+      ],
+      "failure_destination": "s-renouvellement remains open",
+      "back_behavior": "Country selection returns to the renewal screen while offerOrigin=renouvellement.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-30-2",
+      "evidence_refs": [
+        "EV004",
+        "EV068",
+        "EV069"
+      ],
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
+      "proof_disposition": "CONDITIONAL_RENEWAL_WEB_ROUTE_SOURCE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#next",
+      "verified_event": "vitrine:renouvellement-action next",
+      "as_built_behavior": "The page and bridge source open country selection; the Android paid_pass_expired callback that makes this page reachable is absent and unproven.",
+      "as_built_destination": "s-pays",
+      "declared_destination_matches": true
+    },
+    {
+      "edge_id": "ROUTE-30-03",
+      "kind": "FOUNDER_DIRECTIVE_RENEWAL_ACTION",
+      "from": "s-renouvellement",
+      "trigger": "#restart visible Recommencer control",
+      "guard": "PAID_PASS_EXPIRED origin and language fr/en; Android host delivery is absent",
+      "event": "vitrine:renouvellement-action {action:'restart'}",
+      "payload": {
+        "screen": "s-renouvellement",
+        "action": "restart",
+        "language": "fr|en",
+        "creationId": "current",
+        "videoId": "current",
+        "returnContext": "current"
+      },
+      "handler": "renouvellement/app.js::emit -> android-v17-bridge.js dispatchRoute -> returnToFinalPreview",
+      "destination": "s-result",
+      "preserved_state": [
+        "language",
+        "creationId",
+        "videoId",
+        "answers",
+        "four accepted takes",
+        "stored MP4"
+      ],
+      "mutated_state": [
+        "screenId",
+        "route parameters"
+      ],
+      "failure_destination": "s-renouvellement remains open",
+      "back_behavior": "Opens the existing final preview; sector models only when no stored result exists; nothing is erased.",
+      "language": [
+        "fr",
+        "en"
+      ],
+      "test_id": "NAV-30-3",
+      "evidence_refs": [
+        "EV004",
+        "EV068",
+        "EV069"
+      ],
+      "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
+      "proof_disposition": "CONDITIONAL_RENEWAL_WEB_ROUTE_SOURCE_PROVEN",
+      "source_trigger_found": true,
+      "verified_trigger": "#restart",
+      "verified_event": "vitrine:renouvellement-action restart",
+      "as_built_behavior": "The page and bridge source return to the stored final preview, with a sector-model fallback when no stored result exists; nothing is erased. Native PAID_PASS_EXPIRED delivery is absent/unproven.",
+      "as_built_destination": "s-result (sector selector fallback if no stored result)",
+      "declared_destination_matches": true
     }
   ],
   "non_negotiable_invariants": [
@@ -2996,12 +2945,272 @@
     "Render succeeds through s-loading and a verified native render callback; there is no direct guide-to-result shortcut.",
     "Pass choice opens payer first; only a successful TEST_ONLY payment callback activates Express or Pro.",
     "The current shared result page is s-result irrespective of `mode`; s-result-express and s-result-pro are not separate active screens.",
-    "FREE_CREDITS_EXHAUSTED routes to the free completion screen. PAID_PASS_EXPIRED remains a separate approved cause and requires its separate page/copy/voice path; current s-expire is generic.",
-    "Android system Back from s-result currently returns EXIT_APP before any later return-to-sector route; OD-007 remains a founder decision."
+    "Android system Back from s-result currently returns EXIT_APP before any later return-to-sector route; OD-007 remains a founder decision.",
+    "FREE_CREDITS_EXHAUSTED routes to the free completion screen. PAID_PASS_EXPIRED is a distinct approved cause and opens renouvellement/ (copy, voix FR/EN); the Android delivery path remains missing/unproven.",
+    "s-fin-abo is archived only; do not rebind #finabo-* selectors to generic controls."
   ],
   "limitations": [
     "No emulator, browser automation or physical Android route execution was performed.",
     "Selector #pay-later remains a legacy/open selector mapping; generic payer back event is visible in pass.js but the old selector was not proven.",
-    "The forward graph is an as-built adjudication of declarations, not a revised navigation specification. Do not silently rewrite source or founder-approved behaviour here."
-  ]
+    "The forward graph is an as-built adjudication of declarations, not a revised navigation specification. Do not silently rewrite source or founder-approved behaviour here.",
+    "2026-12-27: ROUTE-17-01 remains retargeted to s-free-preview; renewal rows are static source-mapped only. Browser harness green (12/12) for free preview, not device proof."
+  ],
+  "archived_legacy_finabo_transitions": {
+    "disposition": "ARCHIVED_NOT_CURRENT",
+    "reason": "Founder decision removed the fin d’abonnement catalogue alias; renouvellement/ is the only paid-pass end screen.",
+    "transitions": [
+      {
+        "edge_id": "ROUTE-26-01",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-result-express",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-result-express",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-fin-abo",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-26-1",
+        "evidence_refs": [
+          "EV004",
+          "EV015",
+          "EV063"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+        "source_trigger_found": false,
+        "verified_trigger": "legacy #video-play",
+        "verified_event": "NONE",
+        "as_built_behavior": "Current resultat/index.html maps to s-result irrespective of mode; legacy #resx-* selectors are absent from active DOM.",
+        "as_built_destination": "s-result shared alias only",
+        "declared_destination_matches": false
+      },
+      {
+        "edge_id": "ROUTE-27-01",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-result-pro",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-result-pro",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-fin-abo",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-27-1",
+        "evidence_refs": [
+          "EV004",
+          "EV015",
+          "EV063"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "LEGACY_RESULT_ALIAS_NO_DISTINCT_SCREEN",
+        "source_trigger_found": false,
+        "verified_trigger": "legacy #video-play",
+        "verified_event": "NONE",
+        "as_built_behavior": "Current result page is shared; no separate Pro result screen or active #video-play selector exists.",
+        "as_built_destination": "s-result shared alias only",
+        "declared_destination_matches": false
+      },
+      {
+        "edge_id": "ROUTE-28-01",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-fin-abo",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-fin-abo",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-abonnement",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-28-1",
+        "evidence_refs": [
+          "EV004",
+          "EV005",
+          "EV021"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "RUNTIME_EXPIRY_ALIAS_ROUTE_PROVEN",
+        "source_trigger_found": true,
+        "verified_trigger": "[data-action=plans] on ecran=expire",
+        "verified_event": "vitrine:etapes-action plans",
+        "as_built_behavior": "s-fin-abo is a catalogue alias for the additional runtime state s-expire. The actual current expiry page has a Plans action that opens s-abonnement; paid copy/voice are still not separated.",
+        "as_built_destination": "s-abonnement through s-expire alias",
+        "declared_destination_matches": false
+      },
+      {
+        "edge_id": "ROUTE-28-02",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-fin-abo",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-fin-abo",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-formats-commerce",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-28-2",
+        "evidence_refs": [
+          "EV004",
+          "EV005",
+          "EV021"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+        "source_trigger_found": false,
+        "verified_trigger": "NONE",
+        "verified_event": "NONE",
+        "as_built_behavior": "No paid-expiry path directly opens commerce formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+        "as_built_destination": "No direct source route found",
+        "declared_destination_matches": false
+      },
+      {
+        "edge_id": "ROUTE-28-03",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-fin-abo",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-fin-abo",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-formats-resto",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-28-3",
+        "evidence_refs": [
+          "EV004",
+          "EV005",
+          "EV021"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+        "source_trigger_found": false,
+        "verified_trigger": "NONE",
+        "verified_event": "NONE",
+        "as_built_behavior": "No paid-expiry path directly opens restaurant formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+        "as_built_destination": "No direct source route found",
+        "declared_destination_matches": false
+      },
+      {
+        "edge_id": "ROUTE-28-04",
+        "kind": "CATALOGUE_DECLARED_EXIT",
+        "from": "s-fin-abo",
+        "trigger": "Catalog declares this destination; exact selector/guard must be found in the screen/control matrix.",
+        "guard": "OPEN unless a specific dispatchRoute branch exists.",
+        "event": "See 03_CONTROL_EVENT_BRIDGE_MATRIX.json",
+        "payload": {
+          "screen": "s-fin-abo",
+          "detail": "Exact values are documented per control; unknown values remain OPEN."
+        },
+        "handler": "android-v17-bridge.js::dispatchRoute only when a page event is emitted; otherwise OPEN",
+        "destination": "s-formats-beaute",
+        "preserved_state": [
+          "language",
+          "selected format/sector where URL carries them"
+        ],
+        "mutated_state": [
+          "screenId",
+          "route parameters"
+        ],
+        "failure_destination": "OPEN",
+        "back_behavior": "This edge is not automatically a back/system-back edge.",
+        "language": [
+          "fr",
+          "en"
+        ],
+        "test_id": "NAV-28-4",
+        "evidence_refs": [
+          "EV004",
+          "EV005",
+          "EV021"
+        ],
+        "evidence_status": "CATALOGUE_EXIT_DECLARATION",
+        "proof_disposition": "UNSUPPORTED_PAID_EXPIRY_FORMAT_SHORTCUT",
+        "source_trigger_found": false,
+        "verified_trigger": "NONE",
+        "verified_event": "NONE",
+        "as_built_behavior": "No paid-expiry path directly opens beauty formats. The founder-approved secondary action returns to the same preview; Next goes through country and offers.",
+        "as_built_destination": "No direct source route found",
+        "declared_destination_matches": false
+      }
+    ]
+  }
 }

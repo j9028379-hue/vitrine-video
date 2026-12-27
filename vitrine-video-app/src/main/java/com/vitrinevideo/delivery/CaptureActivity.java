@@ -1111,13 +1111,6 @@ public final class CaptureActivity extends AppCompatActivity implements CameraXS
     }
 
     @Override
-    public void onBackPressed() {
-        // Keep the legacy entry point for older Android versions; the dispatcher
-        // callback installed in buildUi() is the primary route on current Android.
-        handleBackPressed();
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
         if (finishing || cameraRecorder == null) return;

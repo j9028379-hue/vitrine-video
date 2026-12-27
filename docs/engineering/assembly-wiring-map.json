@@ -6,9 +6,154 @@
   "server_contract": "1.2.0",
   "readable_version": "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md",
   "rule": "The pipeline copies approved files. It never rebuilds a package, a page or a song.",
+  "complete_wiring": {
+    "state": "INVENTORY_COMPLETE_WITH_OPEN_GATES",
+    "readable_section": "docs/engineering/ASSEMBLY_WIRING_MAP_FR.md §40",
+    "audited_head": "c3dc8165f949d7cdc3bbf248fcc3277dcad96fe4",
+    "build_authorized": false,
+    "screen_inventory_scope": "screens contains the 29 catalogue entries; runtime and native surfaces are listed separately below",
+    "runtime_screen_ids": [
+      "s-review",
+      "s-expire"
+    ],
+    "native_surface_ids": [
+      "native-camera",
+      "native-review",
+      "native-render"
+    ],
+    "alias_notes": {
+      "s-splash": "boot alias to s-lang; default route is the language screen",
+      "s-result-express": "catalogue alias of s-result but restorable without an explicit routeForScreen case",
+      "s-result-pro": "catalogue alias of s-result but restorable without an explicit routeForScreen case",
+      "s-expire": "etapes.js allows ecran=expire, but the current bridge does not map it; paid_pass_expired currently goes to renouvellement"
+    },
+    "open_findings": [
+      {
+        "id": "RESULT_ALIAS_ROUTES",
+        "state": "OPEN_SOURCE_DECISION",
+        "detail": "s-result-express and s-result-pro are restorable but have no explicit routeForScreen case; correct with tests or deliberately remove the aliases."
+      },
+      {
+        "id": "EXPIRE_ROUTE",
+        "state": "OPEN_PRODUCT_DECISION",
+        "detail": "Decide whether ecran=expire is a legacy state to remove from the map or a screen to wire; do not confuse it with the current renouvellement route."
+      }
+    ],
+    "resolved_findings": [
+      {
+        "id": "T1_CONTRACT",
+        "state": "RESOLVED_SCHEMA_ONLY",
+        "detail": "RESTAURATION-T1 form/schema.json and render-job merchant_payload.additionalProperties are false; the six answer keys and the montage contract are preserved."
+      }
+    ],
+    "device_proof_required": [
+      "UI-2",
+      "UI-3",
+      "CAM-1",
+      "CAM-2",
+      "OUT-1",
+      "OUT-2",
+      "SHOP-1",
+      "ADAPT-1"
+    ],
+    "no_build_apk_device_test_or_deploy_performed": true
+  },
+  "t1_adaptation": {
+    "package": "RESTAURATION-T1-1.0.0.zip",
+    "package_sha256": "7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96",
+    "source_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb",
+    "rotation_target_maps": 10,
+    "rotation_donor_maps": 10,
+    "all_rotation_plan_hash_mismatches": 0,
+    "native_contract_facts": {
+      "canvas": "720x1280",
+      "fps": 30,
+      "frames": 900,
+      "scene_capture_seconds": [
+        6,
+        8,
+        7,
+        9
+      ],
+      "shot_plans": 14,
+      "visual_effects": 32,
+      "fonts": [
+        "DMSerifDisplay-Regular.ttf",
+        "Montserrat-Variable.ttf",
+        "PlusJakartaSans-Variable.ttf"
+      ],
+      "ending_frames": {
+        "prix": [
+          634,
+          708
+        ],
+        "quartier": [
+          708,
+          782
+        ],
+        "contact_and_fixed_cta": [
+          782,
+          900
+        ]
+      },
+      "opening_name_px": 56,
+      "opening_name_min_px": 34
+    },
+    "contract_correction": {
+      "files": [
+        "templates/restauration/restauration-t1/form/schema.json",
+        "templates/restauration/restauration-t1/schemas/render-job.json"
+      ],
+      "additionalProperties": false,
+      "required": "Both merchant-response schemas are closed; preserve the six declared answer keys",
+      "preserved_montage_plan_sha256": "153f156f2850908b1307fee9518350a83cbb10eec2f60cd1ec7e7a73ea66a9bb"
+    },
+    "decision": "Corriger le schéma seul, autorisé par l’utilisateur ; aucune modification du montage, des polices, de la forme, des transitions, des effets ou de l’audio.",
+    "visual_render_proven": false
+  },
+  "output_credit_contract": {
+    "production_path": "MainActivity beginOutput followed by finishOperation; acceptOutput is store/test-only and is not called by MainActivity",
+    "save": "Debit only after MediaStore copy, read-back, publication and visibility checks; failure releases the pending reservation",
+    "share": "Debit after an application is chosen; chooser selection is not proof of delivery; cancellation or unknown result releases the reservation",
+    "offline": "No output starts, no queue is created, no credit is debited and the pending reservation is released",
+    "same_video": "Later Save/Share outputs are free after the video is unlocked",
+    "test_passes": {
+      "express": "6 operations per 24 simulated hours",
+      "pro": "30 simulated days",
+      "real_payment": false
+    }
+  },
   "only_workflows": [
     "assembly.yml"
   ],
+  "assembly_contract": {
+    "version": "1.0.0",
+    "scene_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "form_keys_source": "templates[].answers; exact ordered form keys and required keys must match the render job",
+    "closed_render_job_responses": true,
+    "closed_form_schemas": true,
+    "default_currency": "FCFA",
+    "commercial_test_button_ids": [],
+    "candidate_test_controls": {
+      "pass_end_id": "vitrine-lot17-test-pass-end",
+      "visibility": "Only a debuggable Candidate with an active Pass, outside s-result; never a commercial release control",
+      "required_bridge_guard": "callNative('isCandidateTestBuild') === true",
+      "required_native_guard": "ApplicationInfo.FLAG_DEBUGGABLE"
+    },
+    "cloudflare_deployment": {
+      "effective_deploy_commands_forbidden": true,
+      "dry_run_is_not_a_deployment": true,
+      "inert_sources_and_documentation_are_not_deployments": true,
+      "public_workers_dev_or_preview_urls_forbidden": true,
+      "nested_zip_assets_in_scope": true
+    },
+    "proof_boundary": "Source, Node and APK audits do not prove phone audio, CameraX stop, rendering or output behavior; Kotlin and device tests remain required"
+  },
   "packaging": {
     "pages_besides_screens": [
       "previsualisation/vue.html"
@@ -334,7 +479,7 @@
       "id": "RESTAURATION-T1",
       "engine_id": "RESTAURATION-T1",
       "package": "RESTAURATION-T1-1.0.0.zip",
-      "sha256": "51b51a19702788a755e499119723fb928b2b4a0c98fe044198c19a24ca233890",
+      "sha256": "7a73bea67e37002852df9e05c783fd0c7bc00110b7c4a642620a586a3e59bc96",
       "targets": [
         "RESTAURATION-T1"
       ],
@@ -963,6 +1108,8 @@
           "has": [
             "verify_assembly_map.py --ready test",
             "verify_assembly_map.py --links-only --ready test --apk",
+            "tools/verify_assembly_contract.py",
+            "if: success()",
             ".github/ASSEMBLY_REQUEST",
             "arena/e215e9ae-vitrine-video"
           ],
@@ -1182,6 +1329,18 @@
         "test"
       ],
       "cwd": "vitrine-server/rights-worker"
+    },
+    {
+      "run": [
+        "python3",
+        "tools/verify_assembly_contract.py"
+      ]
+    },
+    {
+      "run": [
+        "python3",
+        "tools/test_assembly_contract.py"
+      ]
     }
   ],
   "blockers": [

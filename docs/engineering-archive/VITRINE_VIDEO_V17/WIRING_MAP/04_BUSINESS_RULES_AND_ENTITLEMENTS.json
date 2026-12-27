@@ -224,7 +224,7 @@
         "next": "Suivant -> country -> offers",
         "secondary": "Return to the same preview/videoId; do not silently create a new video."
       },
-      "current_as_built": "Current runtime route is s-expire; catalog includes s-fin-abo. Current etapes.js shows generic expiry and vo-abonnement; dedicated paid renewal audio is not wired."
+      "current_as_built": "Current WebView assets and android-v17-bridge.js map vitrine:renouvellement-action to country selection (#next), stored final preview/sector fallback (#restart) and existing result/sector fallback (#back). The Android host still does not emit paid_pass_expired or MainActivity.handleRenewalAction, so the renewal surface is not device-proven reachable."
     },
     "target_reconciliation": {
       "checkpoint_targets": 20,

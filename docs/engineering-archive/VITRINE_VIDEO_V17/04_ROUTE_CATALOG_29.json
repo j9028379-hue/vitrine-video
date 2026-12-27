@@ -940,11 +940,11 @@
         "native_boundary": true,
         "v17_bridge_id": "s-result",
         "live_controls": [
-          "#result-play",
-          "#credit-digit",
-          "#result-whatsapp",
-          "#result-save",
-          "#result-restart"
+          "#video-play",
+          "#balance-value",
+          "#share",
+          "#save",
+          "#restart"
         ],
         "exits": [
           "s-abonnement",
@@ -1334,10 +1334,10 @@
         "native_boundary": true,
         "v17_bridge_id": "s-result",
         "live_controls": [
-          "#resx-play",
-          "#resx-whatsapp",
-          "#resx-restart",
-          "#vitrine-save-express"
+          "#video-play",
+          "#share",
+          "#restart",
+          "#save"
         ],
         "exits": [
           "s-fin-abo",
@@ -1381,10 +1381,10 @@
         "native_boundary": true,
         "v17_bridge_id": "s-result",
         "live_controls": [
-          "#resx-play-pro",
-          "#resx-whatsapp-pro",
-          "#resx-restart-pro",
-          "#vitrine-save-pro"
+          "#video-play",
+          "#share",
+          "#restart",
+          "#save"
         ],
         "exits": [
           "s-fin-abo",
@@ -1515,5 +1515,9 @@
     "Ne pas déduire 29 écrans distincts à restaurer à partir du seul catalogue.",
     "Le catalogue conserve les alias et les surfaces de test-only afin de ne pas les effacer.",
     "La valeur 16 provenant d’une note d’audit antérieure n’est pas recopiée comme compteur live: l’extraction littérale au HEAD donne 17."
-  ]
+  ],
+  "status": "SUPERSEDED_BY_CURRENT_WIRING_LEDGER",
+  "superseded_by": "docs/engineering-archive/VITRINE_VIDEO_V17/WIRING_MAP/01_SCREEN_ROUTE_CATALOG.json",
+  "superseded_date": "2026-12-27",
+  "superseded_note": "Ce catalogue figé (29 écrans, branche et HEAD historiques) est conservé pour traçabilité. s-fin-abo est archivé : renouvellement/ est désormais le seul écran de fin de Pass payé (directive fondateur appliquée 2026-12-27) et le ledger courant liste 30 écrans. Les sélecteurs résultat ont été alignés sur le DOM courant; les entrées s-fin-abo (#finabo-*) ne doivent pas être réutilisées."
 }

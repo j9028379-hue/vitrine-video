@@ -45,13 +45,13 @@
     's-lang', 's-intro', 's-sector', 's-specialty',
     's-presentation-commerce', 's-formats-commerce', 's-presentation-resto', 's-formats-resto',
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
-    's-guide-intro', 's-film-intro', 's-capture', 's-review', 's-loading',
+    's-guide-intro', 's-film-intro', 's-capture', 's-review', 's-loading', 's-free-preview',
     's-result', 's-result-express', 's-result-pro', 's-abonnement', 's-pays', 's-abo-choix', 's-payer',
     's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash'
   ]);
   // Guide de scène et écran avant caméra : bouton Retour visible, autorisé.
   // Revue et chargement : aucun retour (les prises ne se perdent jamais).
-  const NO_BACK_SCREENS = new Set(['s-review', 's-loading']);
+  const NO_BACK_SCREENS = new Set(['s-review', 's-loading', 's-free-preview']);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
   const hostOperationRecords = new Map();
@@ -1196,6 +1196,7 @@
     if (page === 'previsualisation/vue.html') return 's-review';
     if (page === 'pays/index.html') return 's-pays';
     if (page === 'pass/index.html') return params.get('ecran') === 'payer' ? 's-payer' : 's-abo-choix';
+    if (page === 'apercu-gratuit/index.html') return 's-free-preview';
     if (page === 'resultat/index.html') return 's-result';
     return 's-lang';
   }
@@ -2020,6 +2021,11 @@
       case 's-pays': return ['pays/index.html', {}];
       case 's-abo-choix': return ['pass/index.html', { country: state.country || undefined }];
       case 's-payer': return ['pass/index.html', { country: state.country || undefined, ecran: 'payer' }];
+      case 's-free-preview': return ['apercu-gratuit/index.html', {
+        demo: params.get('demo') === '1' ? '1' : undefined,
+        mode: params.get('mode') || undefined,
+        credits: params.get('credits') || undefined
+      }];
       case 's-result': return ['resultat/index.html', {}];
       default: return ['etapes/index.html', { ecran: 'langue' }];
     }
@@ -2170,8 +2176,10 @@
       errorMessage: null
     };
     if (hostPending.render && (!data.requestId || hostPending.render.requestId === data.requestId)) hostPending.render = null;
-    state.screenId = 's-result';
-    navigate('resultat/index.html');
+    const existingResult = sameStoredVideo && hasStoredResult() &&
+      pageName() !== 'apercu-gratuit/index.html' && state.screenId !== 's-free-preview';
+    state.screenId = existingResult ? 's-result' : 's-free-preview';
+    navigate(existingResult ? 'resultat/index.html' : 'apercu-gratuit/index.html');
     return true;
   }
 
@@ -2337,6 +2345,31 @@
     // Bouton Retour de la maquette et retour Android : un seul gestionnaire.
     handleAndroidBack: () => handleBack()
   };
+
+  // The supplied free-preview document deliberately has no navigation handler.
+  // Keep its OK button in the V17 controller so the saved render is reused.
+  function openFreePreviewResult() {
+    if (pageName() !== 'apercu-gratuit/index.html') return false;
+    const query = new URLSearchParams(location.search);
+    if (query.get('demo') === '1') {
+      navigate('resultat/apercu.html', {
+        demo: '1', lang: state.language,
+        mode: query.get('mode') || 'credits', credits: query.get('credits') || '0'
+      });
+      return true;
+    }
+    state.screenId = 's-result';
+    navigate('resultat/index.html', { lang: state.language });
+    return true;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target?.closest?.('#ok-voir-video');
+    if (!button || pageName() !== 'apercu-gratuit/index.html') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openFreePreviewResult();
+  }, true);
 
   document.addEventListener('vitrine:etapes-action', dispatchRoute, true);
   document.addEventListener('vitrine:parcours-action', dispatchRoute, true);

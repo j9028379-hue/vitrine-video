@@ -49,8 +49,8 @@ function makeDom(url, html = '<!doctype html><html><head></head><body></body></h
   return { dom, navigationErrors };
 }
 
-function loadAdapter(dom) {
-  dom.window.eval(adapter);
+function loadAdapter(dom, source = adapter) {
+  dom.window.eval(source);
   dom.window.dispatchEvent(new dom.window.Event('load'));
 }
 
@@ -125,16 +125,35 @@ function testBeauty() {
 }
 
 function testFilmingAndFields() {
-  const stored = baseState({ scene: 2, answers: { 'q-nom': 'Boutique', nom: 'ancien-alias' } });
-  const { dom, navigationErrors } = makeDom('https://app.test/mockup/v17/avant-tournage/parle-fort.html?format=t1&scene=2&lang=fr', undefined, stored);
+  const stored = baseState({ scene: 1, answers: { 'q-nom': 'Boutique', nom: 'ancien-alias' } });
+  const introHtml = fs.readFileSync(path.join(app, 'avant-tournage/parle-fort.html'), 'utf8');
+  assert.match(introHtml, /Dans ta vidéo,/);
+  assert.match(introHtml, /parle fort !/);
+  const navigationAdapter = adapter.replace('location.replace(target.href);', 'window.__testNavigation = target.href;');
+
+  const guideIntro = makeDom('https://app.test/mockup/v17/avant-tournage/guide-intro.html?format=t1&scene=1&lang=fr', undefined, stored);
+  loadAdapter(guideIntro.dom, navigationAdapter);
+  outEvent(guideIntro.dom, 'vitrine:avant-tournage-action', { screen: 'guide-intro', action: 'next' });
+  assert.match(guideIntro.dom.window.__testNavigation, /scenes\/guide\.html/, 'le guide de scène suit l’introduction audio');
+  guideIntro.dom.window.close();
+
+  const guide = makeDom('https://app.test/mockup/v17/scenes/guide.html?format=t1&scene=1&lang=fr', undefined, stored);
+  const guideRequests = captureRequests(guide.dom);
+  loadAdapter(guide.dom, navigationAdapter);
+  outEvent(guide.dom, 'vitrine:scene-action', { action: 'start-filming', scene: 1, format: 't1' }, 'window');
+  assert.match(guide.dom.window.__testNavigation, /avant-tournage\/parle-fort\.html/, 'le guide ouvre Parle fort avant CameraX');
+  assert.equal(guideRequests.some(item => item.operation === 'filmer'), false, 'le guide ne lance pas la caméra à sa place');
+  guide.dom.window.close();
+
+  const { dom, navigationErrors } = makeDom('https://app.test/mockup/v17/avant-tournage/parle-fort.html?format=t1&scene=1&lang=fr', undefined, stored);
   const requests = captureRequests(dom);
   loadAdapter(dom);
   outEvent(dom, 'vitrine:avant-tournage-action', { screen: 'parle-fort', action: 'start' });
   const request = requests.find(item => item.operation === 'filmer');
-  assert.ok(request, 'le bouton Parle fort envoie filmer');
+  assert.ok(request, 'Parle fort déclenche la capture après le guide');
   assert.equal(request.format, 't1');
   assert.equal(request.templateId, 'COMMERCE-T1');
-  assert.equal(request.scene, 2);
+  assert.equal(request.scene, 1);
   assert.deepEqual({ ...request.fields }, { 'q-nom': 'Boutique' }, 'les champs q- sont conservés, sans ancien alias');
   assert.equal(request.fields.nom, undefined);
   assert.equal(navigationErrors.length, 0);
@@ -234,7 +253,7 @@ function testReviewRequest() {
 }
 
 function testProgressErrorRetryAndFinal() {
-  const render = { ...baseState().render, requestId: 'render-1', renderStatus: 'rendering', progress: 10 };
+  const render = { ...baseState().render, requestId: 'render-1', renderStatus: 'rendering', progress: 20 };
   const stored = baseState({ format: 't1', captures: captures(), render });
   const { dom } = makeDom('https://app.test/mockup/v17/suite/index.html?ecran=chargement&format=t1&lang=fr', '<!doctype html><html><body><div id="content"></div></body></html>', stored);
   const requests = captureRequests(dom);
@@ -243,7 +262,7 @@ function testProgressErrorRetryAndFinal() {
   dom.window.vitrineLoading = { setProgress: value => progress.push(value), setError: value => errors.push(value) };
   loadAdapter(dom);
   inbound(dom, { operation: 'progression', requestId: 'render-1', progress: 42 });
-  assert.deepEqual(progress, [10, 42], 'la reprise et la progression réelle sont transmises');
+  assert.deepEqual(progress, [20, 42], 'la reprise et la progression réelle sont transmises');
   inbound(dom, { operation: 'erreur', requestId: 'render-1', message: 'Erreur du moteur', retryable: true });
   assert.equal(errors[0].message, 'Erreur du moteur');
   assert.equal(Object.keys(dom.window.vitrineLivraisonMoteur.getState().captures).length, 4, 'l’erreur conserve les quatre scènes');
@@ -268,6 +287,60 @@ function testProgressErrorRetryAndFinal() {
   result.dom.window.close();
 }
 
+function testVisibleProgressAndNativeAdvance() {
+  const render = { ...baseState().render, requestId: 'render-visible', renderStatus: 'rendering', progress: null };
+  const { dom } = makeDom('https://app.test/mockup/v17/suite/index.html?ecran=chargement&format=t1&lang=fr', '<div id="content"></div>', baseState({ render }));
+  const progress = [];
+  dom.window.vitrineLoading = {
+    setProgress: (value, finalVerified = false) => progress.push([value, finalVerified]),
+    setFinalProgress: () => progress.push([100, 'final']),
+    setError: () => {}
+  };
+  loadAdapter(dom);
+  for (const value of [0, 19, 20, 42, 99, 100]) {
+    inbound(dom, { operation: 'progression', requestId: 'render-visible', progress: value });
+  }
+  assert.deepEqual(progress.slice(1), [
+    [null, false], [null, false], [20, false], [42, false], [99, false]
+  ], 'seuls les pourcentages réels entre 20 et 99 sont visibles');
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().render.renderStatus, 'rendering');
+  inbound(dom, { operation: 'video-finale', requestId: 'autre-rendu', videoId: 'film-bad', videoUri: 'https://media.test/film-bad.mp4' });
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().render.renderStatus, 'rendering', 'une fin d’un autre rendu est ignorée');
+  inbound(dom, { operation: 'video-finale', requestId: 'render-visible', videoId: 'film-1', videoUri: 'https://media.test/film.mp4' });
+  assert.deepEqual(progress.at(-1), [100, 'final'], '100 % est réservé au MP4 vérifié');
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().render.renderStatus, 'ready');
+  const beforeLateFinal = JSON.stringify(dom.window.vitrineLivraisonMoteur.getState().render);
+  inbound(dom, { operation: 'video-finale', requestId: 'render-visible', videoId: 'film-2', videoUri: 'https://media.test/film-2.mp4' });
+  assert.equal(JSON.stringify(dom.window.vitrineLivraisonMoteur.getState().render), beforeLateFinal, 'une seconde fin ne remplace pas le MP4 vérifié');
+  dom.window.close();
+
+  const stored = baseState({ captures: { '1': { videoId: 'take-1', videoUri: 'https://media.test/take.mp4', validated: false } } });
+  const review = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, stored);
+  review.dom.window.vitrineReview = { setCapture: () => {} };
+  loadAdapter(review.dom);
+  inbound(review.dom, { operation: 'video-scene', scene: 1, videoId: 'take-1', videoUri: 'https://media.test/take.mp4', validated: true, advance: 'next-scene' });
+  const state = review.dom.window.vitrineLivraisonMoteur.getState();
+  assert.equal(state.scene, 1, 'aucune réponse isolée ne change de scène');
+  assert.equal(state.captures['1'].validated, false, 'la validation reste native et corrélée');
+  review.dom.window.close();
+}
+
+function testReviewCorrelation() {
+  const { dom } = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, baseState());
+  const requests = captureRequests(dom);
+  let received = null;
+  dom.window.vitrineReview = { setCapture: value => { received = value; } };
+  loadAdapter(dom);
+  const request = requests.find(item => item.operation === 'relire');
+  assert.ok(request, 'la relecture demande ses métadonnées natives');
+  inbound(dom, { operation: 'video-scene', requestId: 'ancienne-demande', scene: 1, videoId: 'bad', videoUri: 'https://media.test/bad.mp4' });
+  assert.equal(received, null, 'une relecture tardive est ignorée');
+  inbound(dom, { operation: 'video-scene', requestId: request.requestId, scene: 1, videoId: 'take-1', videoUri: 'https://media.test/take.mp4', validated: false });
+  assert.equal(received.videoId, 'take-1', 'la réponse corrélée alimente vitrineReview.setCapture');
+  assert.equal(dom.window.vitrineLivraisonMoteur.getState().pendingReviewRequest, null);
+  dom.window.close();
+}
+
 function testSynchronousRetakeResponse() {
   const stored = baseState({ scene: 1, captures: captures() });
   const { dom } = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, stored);
@@ -285,7 +358,7 @@ function testSynchronousRetakeResponse() {
 }
 
 function testCaptureRequestCorrelation() {
-  const { dom } = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, baseState());
+  const { dom } = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, baseState({ creationId: 'creation-1' }));
   dom.window.vitrineReview = { setCapture: () => {}, setCapturePending: () => {} };
   loadAdapter(dom);
   const request = dom.window.vitrineLivraisonMoteur.requestFilming();
@@ -293,6 +366,10 @@ function testCaptureRequestCorrelation() {
   assert.equal(dom.window.vitrineLivraisonMoteur.getState().pendingCapture.requestId, request.requestId);
   inbound(dom, { operation: 'video-scene', requestId: 'autre-demande', scene: 1, videoId: 'bad', videoUri: 'https://media.test/bad.mp4' });
   assert.equal(dom.window.vitrineLivraisonMoteur.getState().captures['1'], undefined, 'une réponse d’une autre demande est ignorée');
+  inbound(dom, { operation: 'erreur', requestId: request.requestId, kind: 'capture', creationId: 'autre-creation', message: 'tardive' });
+  assert.ok(dom.window.vitrineLivraisonMoteur.getState().pendingCapture, 'une erreur d’une autre création ne clôt pas la capture');
+  inbound(dom, { operation: 'erreur', requestId: request.requestId, kind: 'review', creationId: 'creation-1', message: 'mauvais kind' });
+  assert.ok(dom.window.vitrineLivraisonMoteur.getState().pendingCapture, 'un kind incompatible est ignoré');
   inbound(dom, { operation: 'video-scene', requestId: request.requestId, scene: 1, videoId: 'good', videoUri: 'https://media.test/good.mp4', creationId: 'creation-1' });
   const state = dom.window.vitrineLivraisonMoteur.getState();
   assert.equal(state.captures['1'].requestId, request.requestId);
@@ -305,9 +382,13 @@ function testSceneVideoHandoff() {
   let received = null;
   dom.window.vitrineReview = { setCapture: value => { received = value; } };
   loadAdapter(dom);
-  inbound(dom, { operation: 'video-scene', scene: 2, videoId: 'take-t2-2', videoUri: 'https://media.test/t2-2.mp4' });
-  // Sans page de relecture active, l’adaptateur conserve la prise et demande la navigation.
+  const request = dom.window.vitrineLivraisonMoteur.requestFilming();
+  inbound(dom, { operation: 'video-scene', requestId: request.requestId, scene: 2, videoId: 'take-t2-2', videoUri: 'https://media.test/t2-2.mp4' });
+  // Sans page de relecture active, la réponse corrélée conserve la prise et demande la navigation.
   assert.equal(dom.window.vitrineLivraisonMoteur.getState().captures['2'].videoId, 'take-t2-2');
+  const beforeLate = JSON.stringify(dom.window.vitrineLivraisonMoteur.getState().captures);
+  inbound(dom, { operation: 'video-scene', scene: 2, videoId: 'prise-etrange', videoUri: 'https://media.test/etrange.mp4' });
+  assert.equal(JSON.stringify(dom.window.vitrineLivraisonMoteur.getState().captures), beforeLate, 'une réponse sans demande est ignorée');
   dom.window.close();
 }
 
@@ -353,6 +434,95 @@ function testNativeValidationAndSessionTransition() {
   final.dom.window.close();
 }
 
+function testSessionRestoreAndCorrelation() {
+  const stored = baseState({
+    creationId: 'ancienne-creation',
+    answers: { 'q-nom': 'Ancien' },
+    captures: { '1': { creationId: 'ancienne-creation', sceneId: 'S1', videoId: 'ancienne-prise', videoUri: 'content://ancien', validated: true } }
+  });
+  const { dom } = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr', undefined, stored);
+  const requests = captureRequests(dom);
+  dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(dom);
+  const resume = requests.find(item => item.operation === 'reprise');
+  assert.ok(resume, 'le démarrage Android demande la reprise native');
+  inbound(dom, {
+    operation: 'session', requestId: resume.requestId, creationId: 'nouvelle-creation',
+    templateId: 'COMMERCE-T3', formatId: 't3', answers: { 'q-nom': 'Natif' },
+    captures: [{ creationId: 'nouvelle-creation', scene: 1, sceneId: 'S1', videoId: 'prise-native', videoUri: 'content://native', validated: true }]
+  });
+  const restored = dom.window.vitrineLivraisonMoteur.getState();
+  assert.equal(restored.creationId, 'nouvelle-creation');
+  assert.equal(restored.format, 't3');
+  assert.equal(restored.answers['q-nom'], 'Natif');
+  assert.equal(restored.captures['1'].videoId, 'prise-native');
+  assert.equal(restored.pendingSession, null);
+  const beforeLate = JSON.stringify(restored);
+  inbound(dom, { operation: 'session', requestId: 'ancienne-demande', creationId: 'autre', templateId: 'COMMERCE-T1', answers: {} });
+  assert.equal(JSON.stringify(dom.window.vitrineLivraisonMoteur.getState()), beforeLate, 'une reprise tardive ne remplace pas l’état courant');
+  dom.window.close();
+
+  const invalidated = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr', undefined, baseState({ creationId: 'creation-old' }));
+  const invalidatedRequests = captureRequests(invalidated.dom);
+  invalidated.dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(invalidated.dom);
+  const oldResume = invalidatedRequests.find(item => item.operation === 'reprise');
+  invalidated.dom.window.vitrineLivraisonMoteur.requestFilming();
+  inbound(invalidated.dom, { operation: 'session', requestId: oldResume.requestId, creationId: 'creation-native', templateId: 'COMMERCE-T1', formatId: 't1', answers: { 'q-nom': 'tardif' } });
+  assert.equal(invalidated.dom.window.vitrineLivraisonMoteur.getState().creationId, 'creation-old', 'une nouvelle action invalide la reprise précédente');
+  assert.equal(invalidated.dom.window.vitrineLivraisonMoteur.getState().answers['q-nom'], 'Boutique test');
+  assert.ok(invalidated.dom.window.vitrineLivraisonMoteur.getState().pendingCapture);
+  invalidated.dom.window.close();
+
+  const sameStored = baseState({
+    creationId: 'creation-same',
+    answers: { 'q-nom': 'ancien', 'q-ancien': 'à-supprimer' },
+    captures: { '1': { creationId: 'creation-same', scene: 1, sceneId: 'S1', videoId: 'ancien', videoUri: 'content://ancien', validated: true } }
+  });
+  const same = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr', undefined, sameStored);
+  const sameRequests = captureRequests(same.dom);
+  same.dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(same.dom);
+  const sameResume = sameRequests.find(item => item.operation === 'reprise');
+  inbound(same.dom, { operation: 'session', requestId: sameResume.requestId, creationId: 'creation-same', templateId: 'COMMERCE-T1', formatId: 't1', answers: { 'q-nom': 'natif' }, captures: [
+    { creationId: 'creation-same', scene: 1, sceneId: 'S1', videoId: 'native', videoUri: 'content://native', validated: true },
+    { creationId: 'autre-creation', scene: 2, sceneId: 'S2', videoId: 'étranger', videoUri: 'content://etranger', validated: true }
+  ] });
+  const sameState = same.dom.window.vitrineLivraisonMoteur.getState();
+  assert.equal(sameState.answers['q-nom'], 'natif');
+  assert.equal(sameState.answers['q-ancien'], undefined, 'la reprise remplace les réponses obsolètes');
+  assert.equal(sameState.captures['1'].videoId, 'native');
+  assert.equal(sameState.captures['2'], undefined, 'une prise d’une autre création n’est pas restaurée');
+  same.dom.window.close();
+
+  const finalStored = baseState({
+    creationId: 'old-final',
+    // A legacy checkpoint can lack render.creationId; resume must recover it
+    // from the old Web session instead of attaching the final to new-blank.
+    render: { ...baseState().render, requestId: 'old-render', creationId: null, renderStatus: 'ready', videoId: 'final-old', videoUri: 'https://media.test/final-old.mp4' }
+  });
+  const finalResume = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr', undefined, finalStored);
+  const finalRequests = captureRequests(finalResume.dom);
+  finalResume.dom.window.__vitrineNative = { request: () => {} };
+  loadAdapter(finalResume.dom);
+  const finalRequest = finalRequests.find(item => item.operation === 'reprise');
+  inbound(finalResume.dom, { operation: 'session', requestId: finalRequest.requestId, creationId: 'new-blank', templateId: 'COMMERCE-T1', formatId: 't1', answers: {}, captures: [] });
+  assert.equal(finalResume.dom.window.vitrineLivraisonMoteur.getState().creationId, 'new-blank');
+  assert.equal(finalResume.dom.window.vitrineLivraisonMoteur.getState().render.videoId, 'final-old', 'le MP4 vérifié reste accessible après la clôture native');
+  assert.equal(finalResume.dom.window.vitrineLivraisonMoteur.getState().render.creationId, 'old-final', 'la sortie du MP4 conserve sa création d’origine');
+  finalResume.dom.window.close();
+
+  const captureDom = makeDom('https://app.test/mockup/v17/previsualisation/vue.html?format=t1&scene=1&lang=fr', undefined, baseState({ creationId: 'creation-1' }));
+  captureDom.dom.window.vitrineReview = { setCapture: () => {} };
+  loadAdapter(captureDom.dom);
+  const request = captureDom.dom.window.vitrineLivraisonMoteur.requestFilming();
+  inbound(captureDom.dom, { operation: 'video-scene', requestId: request.requestId, creationId: 'autre-creation', scene: 1, videoId: 'bad', videoUri: 'content://bad' });
+  assert.equal(captureDom.dom.window.vitrineLivraisonMoteur.getState().captures['1'], undefined, 'une création différente est refusée');
+  inbound(captureDom.dom, { operation: 'video-scene', requestId: request.requestId, creationId: 'creation-1', scene: 1, videoId: 'good', videoUri: 'content://good' });
+  assert.equal(captureDom.dom.window.vitrineLivraisonMoteur.getState().captures['1'].videoId, 'good');
+  captureDom.dom.window.close();
+}
+
 function testAndroidCallbacksAndEntry() {
   const nativeSource = fs.readFileSync(path.join(app, 'livraison-moteur-native.js'), 'utf8');
   const initial = makeDom('https://app.test/mockup/v17/etapes/index.html?ecran=langue&lang=fr');
@@ -378,6 +548,18 @@ function testAndroidCallbacksAndEntry() {
   assert.match(host, /setupBackNavigation\(\)/, 'Android Back is wired to the web route handler');
   assert.match(host, /applySystemInsets/, 'real WindowInsets are pushed to the document');
   assert.match(host, /clearPendingCapture\(\)/, 'capture launch guard is reset on every terminal path');
+  assert.ok(host.includes('startActivityForResult(chooser, pendingOutputRequestCode)'), 'chaque partage a son propre code de résultat');
+  assert.ok(host.includes('requestCode == pendingOutputRequestCode'), 'un ancien résultat de partage est ignoré');
+  assert.ok(host.includes('final String outputRequestId = pendingOutputRequestId'), 'le callback de sauvegarde conserve son requestId');
+  assert.ok(host.includes('!expectedVideoId.equals(pendingOutputVideoId)'), 'un callback tardif ne peut pas compléter une autre vidéo');
+  assert.ok(host.includes('!expectedCreationId.equals(pendingOutputCreationId)'), 'un callback tardif ne peut pas compléter une autre création');
+  assert.ok(host.includes('!"Film.mp4".equals(file.getName())'), 'seul le MP4 final canonique est exportable');
+  assert.ok(host.includes('sessionRecords(false)'), 'la reprise ne restaure que les prises validées');
+  assert.ok(host.includes('publishedLocation.equals(file.getAbsolutePath())'), 'le fallback temporaire de publication est refusé');
+  assert.ok(host.includes('deleteRenderOutputs(previousCreationId, preserveFinal)'), 'le nettoyage est limité à la création courante');
+  const sessionSource = fs.readFileSync(path.join(draft, 'android/webview/app/src/main/java/com/vitrinevideo/delivery/DeliverySession.java'), 'utf8');
+  assert.ok(sessionSource.includes('startNewBlankSession(savedTemplate)'), 'le template est restauré après une session terminée');
+  assert.ok(sessionSource.includes('TEMPLATE_KEY'), 'le template est persisté par l’adaptateur');
 }
 
 (async () => {
@@ -389,10 +571,13 @@ function testAndroidCallbacksAndEntry() {
   testReviewRequest();
   testReviewRetake();
   testProgressErrorRetryAndFinal();
+  testVisibleProgressAndNativeAdvance();
+  testReviewCorrelation();
   testSynchronousRetakeResponse();
   testCaptureRequestCorrelation();
   testSceneVideoHandoff();
   testNativeValidationAndSessionTransition();
+  testSessionRestoreAndCorrelation();
   testAndroidCallbacksAndEntry();
   console.log('PASS copie LIVRAISON-MOTEUR : médias intacts, Beauté bloquée, intentionalités et réponses validées.');
 })().catch(error => {

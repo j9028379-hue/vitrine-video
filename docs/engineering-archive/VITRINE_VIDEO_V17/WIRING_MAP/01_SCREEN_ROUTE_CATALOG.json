@@ -1,25 +1,31 @@
 {
   "document_id": "VITRINE_VIDEO_V17_SCREEN_ROUTE_CATALOG",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "source_head": "e28933a8bc66c92781b760546ae4f2fa6f5d2a1b",
   "counts": {
-    "catalogue_screens": 29,
+    "catalogue_screens": 30,
     "restorable_current_bridge": 17,
     "historical_restorable_report": 16,
     "ui_allowlist_reported": 14,
-    "live_controls": 156,
-    "catalogue_declared_exits": 71,
+    "live_controls": 157,
+    "catalogue_declared_exits": 65,
     "additional_runtime_states": 2,
-    "forward_source_triggers_found": 52,
-    "forward_destination_exact": 43,
-    "forward_destination_mismatch": 27,
+    "forward_source_triggers_found": 55,
+    "forward_destination_exact": 47,
+    "forward_destination_mismatch": 21,
     "forward_boot_alias_without_interactive_trigger": 1,
-    "active_controls": 141,
-    "legacy_remove_pending_controls": 15,
-    "active_open_controls": 0
+    "active_controls": 142,
+    "legacy_remove_pending_controls": 11,
+    "active_open_controls": 0,
+    "bridge_chain_edges": 1,
+    "founder_directive_renewal_edges": 3,
+    "current_forward_edges": 69,
+    "blocked_required_android_controls": 4,
+    "ui_and_system_back_edges": 41,
+    "note_2026_12_27": "s-fin-abo removed; s-renouvellement added as the only paid-pass end screen; current edges are 65 archived catalogue declarations, 3 founder-direct renewal edges and the free-preview bridge chain."
   },
-  "screen_catalog_source": "vitrine-video-app/src/main/assets/mockup/v17/inspection/screen-catalog.json",
-  "screen_catalog_sha": "0073bb904051cd9ad6590ad94f35d0fc8d4442a6",
+  "screen_catalog_source": "VITRINE_VIDEO_V17_INTEGRATION_CONTRACT.json:screen_catalog + current validated mockup/product assets",
+  "screen_catalog_sha": null,
   "screens": [
     {
       "screen_id": "s-splash",
@@ -1054,8 +1060,7 @@
         "s-montre",
         "s-result",
         "s-result-express",
-        "s-result-pro",
-        "s-fin-abo"
+        "s-result-pro"
       ],
       "next_screens": [
         "s-presentation-commerce",
@@ -1548,8 +1553,7 @@
         "s-montre",
         "s-result",
         "s-result-express",
-        "s-result-pro",
-        "s-fin-abo"
+        "s-result-pro"
       ],
       "next_screens": [
         "s-presentation-resto",
@@ -2234,8 +2238,7 @@
         "s-montre",
         "s-result",
         "s-result-express",
-        "s-result-pro",
-        "s-fin-abo"
+        "s-result-pro"
       ],
       "next_screens": [
         "s-presentation-beaute",
@@ -3798,7 +3801,7 @@
       },
       "exit_conditions": {
         "catalogue_declared_destinations": [
-          "s-result",
+          "s-free-preview",
           "s-no-network"
         ],
         "actual_dispatch_map": "See 02_NAVIGATION_DIRECTED_GRAPH.json; catalog exits are not by themselves trigger proof."
@@ -3807,7 +3810,7 @@
         "s-capture"
       ],
       "next_screens": [
-        "s-result",
+        "s-free-preview",
         "s-no-network"
       ],
       "allowed_back_destinations": [],
@@ -3873,7 +3876,8 @@
         "EV039",
         "EV040"
       ],
-      "open_questions": []
+      "open_questions": [],
+      "incoming_note": "ROUTE-17-01 now opens s-free-preview; the result opens from the OK button (#ok-voir-video, ROUTE-17-03)."
     },
     {
       "screen_id": "s-result",
@@ -3926,8 +3930,8 @@
       ],
       "controls": [
         {
-          "control_id": "s-result::#result-play",
-          "selector": "#result-play",
+          "control_id": "s-result::#video-play",
+          "selector": "#video-play",
           "component_kind": "final HTML video player",
           "event": "LOCAL_HTML_VIDEO",
           "action": "play/pause/seek",
@@ -3948,8 +3952,8 @@
           "open_questions": []
         },
         {
-          "control_id": "s-result::#credit-digit",
-          "selector": "#credit-digit",
+          "control_id": "s-result::#balance-value",
+          "selector": "#balance-value",
           "component_kind": "credit counter display",
           "event": "DISPLAY_ONLY",
           "action": "display update",
@@ -3970,8 +3974,8 @@
           "open_questions": []
         },
         {
-          "control_id": "s-result::#result-whatsapp",
-          "selector": "#result-whatsapp",
+          "control_id": "s-result::#share",
+          "selector": "#share",
           "component_kind": "share",
           "event": "vitrine:result-action",
           "action": "share",
@@ -3992,8 +3996,8 @@
           "open_questions": []
         },
         {
-          "control_id": "s-result::#result-save",
-          "selector": "#result-save",
+          "control_id": "s-result::#save",
+          "selector": "#save",
           "component_kind": "save",
           "event": "vitrine:result-action",
           "action": "save",
@@ -4014,8 +4018,8 @@
           "open_questions": []
         },
         {
-          "control_id": "s-result::#result-restart",
-          "selector": "#result-restart",
+          "control_id": "s-result::#restart",
+          "selector": "#restart",
           "component_kind": "new creation",
           "event": "vitrine:result-action",
           "action": "restart",
@@ -4037,11 +4041,11 @@
         }
       ],
       "selector_or_id": [
-        "#result-play",
-        "#credit-digit",
-        "#result-whatsapp",
-        "#result-save",
-        "#result-restart"
+        "#video-play",
+        "#balance-value",
+        "#share",
+        "#save",
+        "#restart"
       ],
       "event": [
         "LOCAL_HTML_VIDEO",
@@ -4144,7 +4148,6 @@
         "s-result",
         "s-pays",
         "s-echec",
-        "s-fin-abo",
         "s-no-network"
       ],
       "next_screens": [
@@ -5952,7 +5955,6 @@
       },
       "exit_conditions": {
         "catalogue_declared_destinations": [
-          "s-fin-abo",
           "s-formats-commerce",
           "s-formats-resto",
           "s-formats-beaute"
@@ -5963,7 +5965,6 @@
         "s-active-express"
       ],
       "next_screens": [
-        "s-fin-abo",
         "s-formats-commerce",
         "s-formats-resto",
         "s-formats-beaute"
@@ -5977,8 +5978,8 @@
       ],
       "controls": [
         {
-          "control_id": "s-result-express::#resx-play",
-          "selector": "#resx-play",
+          "control_id": "s-result-express::#video-play",
+          "selector": "#video-play",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -5999,8 +6000,8 @@
           ]
         },
         {
-          "control_id": "s-result-express::#resx-whatsapp",
-          "selector": "#resx-whatsapp",
+          "control_id": "s-result-express::#share",
+          "selector": "#share",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6021,8 +6022,8 @@
           ]
         },
         {
-          "control_id": "s-result-express::#resx-restart",
-          "selector": "#resx-restart",
+          "control_id": "s-result-express::#restart",
+          "selector": "#restart",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6043,8 +6044,8 @@
           ]
         },
         {
-          "control_id": "s-result-express::#vitrine-save-express",
-          "selector": "#vitrine-save-express",
+          "control_id": "s-result-express::#save",
+          "selector": "#save",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6066,10 +6067,10 @@
         }
       ],
       "selector_or_id": [
-        "#resx-play",
-        "#resx-whatsapp",
-        "#resx-restart",
-        "#vitrine-save-express"
+        "#video-play",
+        "#share",
+        "#restart",
+        "#save"
       ],
       "event": [],
       "payload_schema": {},
@@ -6126,10 +6127,10 @@
         "EV015"
       ],
       "open_questions": [
-        "#resx-play: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#resx-whatsapp: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#resx-restart: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#vitrine-save-express: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+        "#video-play: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#share: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#restart: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#save: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
       ],
       "runtime_alias": "s-result"
     },
@@ -6154,7 +6155,6 @@
       },
       "exit_conditions": {
         "catalogue_declared_destinations": [
-          "s-fin-abo",
           "s-formats-commerce",
           "s-formats-resto",
           "s-formats-beaute"
@@ -6165,7 +6165,6 @@
         "s-active-pro"
       ],
       "next_screens": [
-        "s-fin-abo",
         "s-formats-commerce",
         "s-formats-resto",
         "s-formats-beaute"
@@ -6179,8 +6178,8 @@
       ],
       "controls": [
         {
-          "control_id": "s-result-pro::#resx-play-pro",
-          "selector": "#resx-play-pro",
+          "control_id": "s-result-pro::#video-play",
+          "selector": "#video-play",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6201,8 +6200,8 @@
           ]
         },
         {
-          "control_id": "s-result-pro::#resx-whatsapp-pro",
-          "selector": "#resx-whatsapp-pro",
+          "control_id": "s-result-pro::#share",
+          "selector": "#share",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6223,8 +6222,8 @@
           ]
         },
         {
-          "control_id": "s-result-pro::#resx-restart-pro",
-          "selector": "#resx-restart-pro",
+          "control_id": "s-result-pro::#restart",
+          "selector": "#restart",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6245,8 +6244,8 @@
           ]
         },
         {
-          "control_id": "s-result-pro::#vitrine-save-pro",
-          "selector": "#vitrine-save-pro",
+          "control_id": "s-result-pro::#save",
+          "selector": "#save",
           "component_kind": "catalogue-only Express/Pro result selector",
           "event": "OPEN",
           "action": "OPEN",
@@ -6268,10 +6267,10 @@
         }
       ],
       "selector_or_id": [
-        "#resx-play-pro",
-        "#resx-whatsapp-pro",
-        "#resx-restart-pro",
-        "#vitrine-save-pro"
+        "#video-play",
+        "#share",
+        "#restart",
+        "#save"
       ],
       "event": [],
       "payload_schema": {},
@@ -6328,201 +6327,228 @@
         "EV015"
       ],
       "open_questions": [
-        "#resx-play-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#resx-whatsapp-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#resx-restart-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-        "#vitrine-save-pro: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
+        "#video-play: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#share: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#restart: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
+        "#save: The catalogue selector exists but no unambiguous active source handler/DOM binding was verified."
       ],
       "runtime_alias": "s-result"
     },
     {
-      "screen_id": "s-fin-abo",
-      "route_id": "etapes/index.html?ecran=expire&lang=fr",
-      "name_fr": "Fin d’abonnement",
-      "name_en": "Paid Pass ended",
+      "screen_id": "s-renouvellement",
+      "route_id": "renouvellement/index.html?mode=expire&lang=fr",
+      "name_fr": "Fin du Pass — renouvellement",
+      "name_en": "Pass ended — renewal",
       "source_files": [
-        "etapes/index.html?ecran=expire&lang=fr",
-        "No matching distinct current page/handler; route alias mismatch",
-        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+        "renouvellement/index.html?mode=expire&lang=fr",
+        "renouvellement/index.html + renouvellement/app.js",
+        "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/index.html",
+        "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js",
+        "vitrine-video-app/src/main/assets/mockup/v17/renouvellement/app.js"
       ],
       "entry_conditions": {
-        "qualification": "catalogue alias to runtime s-expire; no distinct paid Pass UI",
-        "availability": "legacy-alias-not-distinct-runtime",
-        "direct_access": "etapes/index.html?ecran=expire&lang=fr",
+        "qualification": "founder-approved paid-pass expiry surface; reached only when Android emits PAID_PASS_EXPIRED",
+        "availability": "blocked_pending_native_paid_pass_expired_delivery",
+        "direct_access": "renouvellement/index.html?mode=expire&lang=fr",
         "required_state": [
-          "language"
+          "language",
+          "creationId",
+          "videoId",
+          "returnContext",
+          "entitlementState"
         ],
-        "route_parameters": []
+        "route_parameters": [
+          "mode",
+          "lang"
+        ]
       },
       "exit_conditions": {
         "catalogue_declared_destinations": [
-          "s-abonnement",
-          "s-formats-commerce",
-          "s-formats-resto",
-          "s-formats-beaute"
+          "s-result",
+          "s-pays"
         ],
-        "actual_dispatch_map": "See 02_NAVIGATION_DIRECTED_GRAPH.json; catalog exits are not by themselves trigger proof."
+        "actual_dispatch_map": "See 02_NAVIGATION_DIRECTED_GRAPH.json (ROUTE-30-01..03). #back and #restart return to the stored final preview when present; #next opens country selection. MainActivity delivery of paid_pass_expired is missing."
       },
       "previous_screens": [
-        "s-result-express",
-        "s-result-pro"
+        "s-result"
       ],
       "next_screens": [
-        "s-abonnement",
+        "s-result",
+        "s-pays",
         "s-formats-commerce",
         "s-formats-resto",
         "s-formats-beaute"
       ],
-      "allowed_back_destinations": [],
+      "allowed_back_destinations": [
+        "s-result"
+      ],
       "forbidden_back_destinations": [
-        "A transition explicitly listed in 02_NAVIGATION_DIRECTED_GRAPH.json forbidden_edges"
+        "A transition explicitly listed in 02_NAVIGATION_DIRECTED_GRAPH.json forbidden_edges",
+        "v17-new-creation / silent restart without an explicit user action"
       ],
       "visible_components": [
-        "live private-output actions"
+        "#back",
+        "#listen",
+        "#next",
+        "#restart"
       ],
       "controls": [
         {
-          "control_id": "s-fin-abo::#finabo-whatsapp",
-          "selector": "#finabo-whatsapp",
-          "component_kind": "catalogue-only paid expiration selector",
-          "event": "OPEN",
-          "action": "OPEN",
-          "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
-          "native_handler": null,
-          "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "control_id": "s-renouvellement::#back",
+          "selector": "#back",
+          "component_kind": "navigation",
+          "event": "vitrine:renouvellement-action",
+          "action": "back",
+          "payload_schema": "{screen,action,language}",
+          "handler": "renouvellement/app.js::emit; android-v17-bridge.js dispatchRoute -> handleBack",
+          "bridge_event_or_method": "vitrine:renouvellement-action",
+          "native_handler": "MainActivity.handleRenewalAction (required)",
+          "validation_or_guard": "PAID_PASS_EXPIRED origin; language fr/en; stored result returns to final preview, sector selector only when no stored result exists.",
+          "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
           "evidence_refs": [
-            "EV002",
-            "EV005",
-            "EV028"
+            "EV004",
+            "EV068",
+            "EV069"
           ],
-          "test_id": "CTRL-s-fin-abo-_finabo-whatsapp",
+          "test_id": "CTRL-s-renouvellement-back",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-            "Sélecteur inventorié mais liaison active non démontrée au HEAD; ne pas implémenter sans décision."
+            "Android host does not deliver paid_pass_expired; MainActivity.handleRenewalAction remains absent.",
+            "Back route is browser/WebView source-proven only; no Android gesture/runtime proof."
           ]
         },
         {
-          "control_id": "s-fin-abo::#finabo-abo",
-          "selector": "#finabo-abo",
-          "component_kind": "catalogue-only paid expiration selector",
-          "event": "OPEN",
-          "action": "OPEN",
-          "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
+          "control_id": "s-renouvellement::#listen",
+          "selector": "#listen",
+          "component_kind": "renewal voice player",
+          "event": "HTMLAudioElement event/action: play",
+          "action": "play",
+          "payload_schema": "{screen,language}",
+          "handler": "renouvellement/app.js::listen click + audio listeners",
           "bridge_event_or_method": "NONE_OR_LOCAL",
           "native_handler": null,
-          "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "validation_or_guard": "Language selects voix-renouvellement-{fr,en} MP3 before metadata load; failure shows local error copy.",
+          "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
           "evidence_refs": [
-            "EV002",
-            "EV005",
-            "EV028"
+            "EV004",
+            "EV068",
+            "EV069"
           ],
-          "test_id": "CTRL-s-fin-abo-_finabo-abo",
+          "test_id": "CTRL-s-renouvellement-listen",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-            "Sélecteur inventorié mais liaison active non démontrée au HEAD; ne pas implémenter sans décision."
+            "Android host does not open the screen; actual device audio playout is unproven."
           ]
         },
         {
-          "control_id": "s-fin-abo::#finabo-save",
-          "selector": "#finabo-save",
-          "component_kind": "catalogue-only paid expiration selector",
-          "event": "OPEN",
-          "action": "OPEN",
-          "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
-          "native_handler": null,
-          "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "control_id": "s-renouvellement::#next",
+          "selector": "#next",
+          "component_kind": "navigation/action",
+          "event": "vitrine:renouvellement-action",
+          "action": "next",
+          "payload_schema": "{screen,action,language,creationId,videoId,returnContext}",
+          "handler": "renouvellement/app.js::emit; android-v17-bridge.js sets offerOrigin=renouvellement and navigates to pays/index.html",
+          "bridge_event_or_method": "vitrine:renouvellement-action",
+          "native_handler": "MainActivity.handleRenewalAction (required)",
+          "validation_or_guard": "PAID_PASS_EXPIRED only; preserving creationId, videoId and returnContext.",
+          "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
           "evidence_refs": [
-            "EV002",
-            "EV005",
-            "EV028"
+            "EV004",
+            "EV068",
+            "EV069"
           ],
-          "test_id": "CTRL-s-fin-abo-_finabo-save",
+          "test_id": "CTRL-s-renouvellement-next",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-            "Sélecteur inventorié mais liaison active non démontrée au HEAD; ne pas implémenter sans décision."
+            "Android host does not deliver paid_pass_expired; no runtime route is proven on device."
           ]
         },
         {
-          "control_id": "s-fin-abo::#finabo-restart",
-          "selector": "#finabo-restart",
-          "component_kind": "catalogue-only paid expiration selector",
-          "event": "OPEN",
-          "action": "OPEN",
-          "payload_schema": "OPEN",
-          "handler": "No separate active renewal page/handler found; route maps use s-expire instead.",
-          "bridge_event_or_method": "NONE_OR_LOCAL",
-          "native_handler": null,
-          "validation_or_guard": "See exact handler and native contract where applicable.",
-          "evidence_status": "OPEN",
+          "control_id": "s-renouvellement::#restart",
+          "selector": "#restart",
+          "component_kind": "navigation/action",
+          "event": "vitrine:renouvellement-action",
+          "action": "restart",
+          "payload_schema": "{screen,action,language,creationId,videoId,returnContext}",
+          "handler": "renouvellement/app.js::emit; android-v17-bridge.js returnToFinalPreview (stored result -> s-result; sector models only without one)",
+          "bridge_event_or_method": "vitrine:renouvellement-action",
+          "native_handler": "MainActivity.handleRenewalAction (required)",
+          "validation_or_guard": "PAID_PASS_EXPIRED only; keep current video and creation; never silently starts a new creation.",
+          "evidence_status": "BLOCKED_REQUIRED_ANDROID_WIRING",
           "evidence_refs": [
-            "EV002",
-            "EV005",
-            "EV028"
+            "EV004",
+            "EV068",
+            "EV069"
           ],
-          "test_id": "CTRL-s-fin-abo-_finabo-restart",
+          "test_id": "CTRL-s-renouvellement-restart",
           "open_questions": [
-            "The catalogue selector exists but no unambiguous active source handler/DOM binding was verified.",
-            "Sélecteur inventorié mais liaison active non démontrée au HEAD; ne pas implémenter sans décision."
+            "Android host does not deliver paid_pass_expired; no runtime route is proven on device."
           ]
         }
       ],
       "selector_or_id": [
-        "#finabo-whatsapp",
-        "#finabo-abo",
-        "#finabo-save",
-        "#finabo-restart"
+        "#back",
+        "#listen",
+        "#next",
+        "#restart"
       ],
-      "event": [],
-      "payload_schema": {},
+      "event": [
+        "vitrine:renouvellement-action",
+        "HTMLAudioElement event/action"
+      ],
+      "payload_schema": {
+        "vitrine:renouvellement-action": "{screen,action,language,creationId?,videoId?,returnContext?}",
+        "HTMLAudioElement event/action": "play/pause/seek/ended/error"
+      },
       "validation": "Source-specific guards listed per control and in native engine docs.",
       "business_rule": [
-        "OPEN"
+        "paid Pass expired only",
+        "country -> offers -> activation -> same preserved video",
+        "restart opens final preview; sector models only when no stored result exists"
       ],
       "state_read": [
         "screenId",
         "language",
-        "state.sector",
-        "state.specialty",
-        "state.format",
-        "state.country",
-        "state.answers",
         "state.creationId",
-        "state.scene",
+        "videoId",
+        "state.sector",
+        "state.format",
         "renderState",
-        "videoId"
+        "entitlementState",
+        "returnContext"
       ],
       "state_written": [
         "screenId",
-        "route parameters"
+        "route parameters",
+        "state.offerOrigin"
       ],
       "persistent_state": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
-      "webview_role": "Validated official bilingual HTML/CSS/JS surface; local audio/video only where page file binds it.",
-      "native_role": "Page-owned controls and event intent; native action only when bridge dispatches host request.",
-      "bridge_method": "None / OPEN",
+      "webview_role": "Founder-approved updated HTML/CSS/JS renewal surface; product copy and audio are stored in product assets.",
+      "native_role": "MainActivity must deliver PAID_PASS_EXPIRED and wire the renewal result; current Android source does not.",
+      "bridge_method": "vitrine:renouvellement-action via android-v17-bridge.js; local audio is WebView-local",
       "bridge_callback": null,
       "assets": [
-        "assets/images/fin-abo.webp",
-        "assets/images/en/fin-abo-en.webp"
+        "renouvellement/index.html",
+        "renouvellement/app.js",
+        "renouvellement/style.css",
+        "renouvellement/assets/poppins-400.woff2",
+        "renouvellement/assets/poppins-600.woff2",
+        "renouvellement/assets/poppins-700.woff2",
+        "renouvellement/assets/voix-renouvellement-plus-forte.mp3",
+        "renouvellement/assets/voix-renouvellement-en-validee.mp3"
       ],
-      "voiceover": [],
+      "voiceover": [
+        "renouvellement/assets/voix-renouvellement-plus-forte.mp3",
+        "renouvellement/assets/voix-renouvellement-en-validee.mp3"
+      ],
       "language_variants": [
         "fr",
         "en"
       ],
       "loading_error_states": [
-        "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
+        "local audio error shows the renewal #audio-error message; page is not vertically scrollable by contract"
       ],
       "retry": [],
       "tests": [
-        "Source test files are listed in 13_TEST_TRACEABILITY_MATRIX.json; all marked PRESENT_NOT_EXECUTED."
+        "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/tests-renouvellement/test-demo.cjs",
+        "docs/engineering-archive/VITRINE_VIDEO_V17/VALIDATED_MOCKUP/02_MAQUETTE_BILINGUE_ACTUALISEE/tests-renouvellement/test-voix-bilingue.cjs"
       ],
       "evidence_status": [
         "CURRENT_SOURCE_PROOF",
@@ -6531,15 +6557,14 @@
         "PRODUCTION_UNPROVEN"
       ],
       "evidence_refs": [
-        "EV002",
-        "EV005",
-        "EV028"
+        "EV004",
+        "EV068",
+        "EV069"
       ],
       "open_questions": [
-        "Current route is s-expire in bridge allowlist; s-fin-abo controls are not wired in current page source.",
-        "Paid-expiry text/voice and back/continue path are not active."
-      ],
-      "runtime_alias": "s-expire"
+        "Android host must emit paid_pass_expired; MainActivity.handleRenewalAction is absent and no device proof exists.",
+        "Renewal audio/mp4 playout and paid Pass activation are not claimed as runtime-proven."
+      ]
     },
     {
       "screen_id": "s-no-network",
@@ -6672,6 +6697,126 @@
         "EV003"
       ],
       "open_questions": []
+    },
+    {
+      "screen_id": "s-free-preview",
+      "route_id": "apercu-gratuit/index.html?lang=fr",
+      "name_fr": "Aperçu gratuit (gratuit et illimité)",
+      "name_en": "Free, unlimited preview",
+      "source_files": [
+        "apercu-gratuit/index.html?lang=fr",
+        "apercu-gratuit/index.html + vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+      ],
+      "entry_conditions": {
+        "qualification": "intercept after verified render — WebView surface",
+        "availability": "available",
+        "direct_access": "apercu-gratuit/index.html?lang=fr",
+        "required_state": [
+          "language"
+        ],
+        "route_parameters": []
+      },
+      "exit_conditions": {
+        "catalogue_declared_destinations": [
+          "s-result"
+        ],
+        "actual_dispatch_map": "See 02_NAVIGATION_DIRECTED_GRAPH.json (ROUTE-17-03). The OK action stays in the WebView; no native call."
+      },
+      "previous_screens": [
+        "s-loading"
+      ],
+      "next_screens": [
+        "s-result"
+      ],
+      "allowed_back_destinations": [],
+      "forbidden_back_destinations": [
+        "A transition explicitly listed in 02_NAVIGATION_DIRECTED_GRAPH.json forbidden_edges",
+        "Android Back is blocked on this screen (same policy as s-result)"
+      ],
+      "visible_components": [
+        "inline base64 images (page and images are self-contained)",
+        "#ok-voir-video"
+      ],
+      "controls": [
+        {
+          "control_id": "s-free-preview::#ok-voir-video",
+          "selector": "#ok-voir-video",
+          "component_kind": "navigation / final confirmation",
+          "event": "vitrine:free-preview-action",
+          "action": "ok",
+          "payload_schema": "{action:'ok',creationId,videoId,language}",
+          "handler": "android-v17-bridge.js openFreePreviewResult (document click delegation)",
+          "bridge_event_or_method": "vitrine:free-preview-action",
+          "native_handler": null,
+          "validation_or_guard": "See exact handler and native contract where applicable.",
+          "evidence_status": "BROWSER_CHAIN_PROVEN",
+          "evidence_refs": [
+            "EV001",
+            "EV004"
+          ],
+          "test_id": "CTRL-s-free-preview-_ok-voir-video",
+          "open_questions": [
+            "Page copy ships in French in both languages (banner localized by the bridge); EN copy pending founder approval."
+          ]
+        }
+      ],
+      "selector_or_id": [
+        "#ok-voir-video"
+      ],
+      "event": [
+        "vitrine:free-preview-action"
+      ],
+      "payload_schema": {
+        "vitrine:free-preview-action": "{action:'ok',creationId,videoId,language}"
+      },
+      "validation": "Source-specific guards listed per control and in native engine docs.",
+      "business_rule": [
+        "final confirmation",
+        "open the final preview"
+      ],
+      "state_read": [
+        "screenId",
+        "language",
+        "state.creationId",
+        "videoId",
+        "renderState"
+      ],
+      "state_written": [
+        "screenId",
+        "route parameters"
+      ],
+      "persistent_state": "Web state/sessionStorage + native UI/session checkpoints only on wired methods; exact per-field persistence not assumed.",
+      "webview_role": "Validated official bilingual HTML/CSS/JS surface; the OK action is WebView-local; two inline base64 images.",
+      "native_role": "None; nothing is called natively from this page.",
+      "bridge_method": "None — the OK action stays in the WebView",
+      "bridge_callback": null,
+      "assets": [
+        "apercu-gratuit/index.html"
+      ],
+      "voiceover": [],
+      "language_variants": [
+        "fr",
+        "en"
+      ],
+      "loading_error_states": [
+        "empty/loading/error/offline/ready only where the page/bridge exposes that state; see 12_ERROR_RECOVERY_MATRIX.json"
+      ],
+      "retry": [],
+      "tests": [
+        "Source test files are listed in 13_TEST_TRACEABILITY_MATRIX.json; all marked PRESENT_NOT_EXECUTED."
+      ],
+      "evidence_status": [
+        "CURRENT_SOURCE_PROOF",
+        "CONTRACT_ONLY",
+        "ANDROID_DEVICE_UNPROVEN"
+      ],
+      "evidence_refs": [
+        "EV001",
+        "EV004"
+      ],
+      "open_questions": [
+        "Page copy ships in French in both languages; EN copy pending founder approval."
+      ]
     }
   ],
   "additional_runtime_states": [
@@ -6707,28 +6852,34 @@
     "restorable_17": "Current android-v17-bridge.js RESTORABLE_SCREENS explicitly contains 17 IDs.",
     "historical_16": "A 16-screen count is historical archive evidence, superseded by the current 17-ID JS allowlist.",
     "ui_allowlist_14": "Mandate mentions a 14-entry UI allowlist but no separate current authoritative 14-ID allowlist was identified in the sources inspected; OPEN.",
-    "mismatch": "s-fin-abo exists in screen catalog, but current bridge restoration uses s-expire; s-expire is not one of the 29 catalog records. s-review appears as route in routeForScreen but is excluded from RESTORABLE_SCREENS.",
-    "forward_routes": "Les 71 sorties catalogue ont toutes un statut de preuve dans 02_NAVIGATION_DIRECTED_GRAPH.json et FORWARD_TRANSITION_PROOF_MATRIX.json : 52 triggers retrouvés, 43 destinations exactes, 27 écarts/alias, 1 alias de boot non interactif. Preuve statique, pas exécution.",
-    "control_reconciliation": "156 enregistrements : 141 contrôles actifs reliés à la source; 15 sélecteurs historiques absents du DOM/JS actif classés LEGACY_REMOVE_PENDING; aucun gestionnaire inventé.",
+    "mismatch": "s-fin-abo was an archived catalogue alias to generic s-expire. It is removed from current screens/controls; s-expire is not a paid-pass screen. s-review appears as route in routeForScreen but is excluded from RESTORABLE_SCREENS.",
+    "forward_routes": "Current proof matrix: 69 forward rows (65 residual catalogue declarations, 3 founder-direct renewal actions, 1 bridge-chain edge); 55 source triggers found; 47 exact declared destinations; 21 mismatches/non-live aliases; 1 boot alias. Static proof only, no Android/device proof.",
+    "control_reconciliation": "157 records: 142 statically bound active controls (141 VERIFIED_STATIC + 1 BROWSER_CHAIN_PROVEN), 4 renewal controls source-bound but blocked by missing Android host wiring (BLOCKED_REQUIRED_ANDROID_WIRING), and 11 historical selectors LEGACY_REMOVE_PENDING; no handler invented.",
     "asset_reconciliation": "Voir ASSET_ASSOCIATION_CLOSURE.json : 431 ressources, 396 associées, 35 legacy/alternatives conservées, 0 non classée; une destination statique unique sommaire.html manque à deux occurrences.",
-    "archive_integrity": "655 fichiers archive = 654 lignes SHA256SUMS + SHA256SUMS.txt exclu de son propre manifeste; 509 membres extraits correspondent."
+    "archive_integrity": "655 fichiers archive = 654 lignes SHA256SUMS + SHA256SUMS.txt exclu de son propre manifeste; 509 membres extraits correspondent.",
+    "current_surface": "Current product surface is 30 screens and 157 control records. s-fin-abo is retained only as an archived catalogue alias and is absent from the current ledger; s-free-preview and s-renouvellement are explicit current screens.",
+    "update_2026_12_27": "Fin d’abonnement removed by founder decision; renouvellement/ is the only paid-pass end screen. Current numbers: 30 screens, 157 controls, 142 active bound +4 required-Android controls, 11 legacy selectors, 69 forward rows. The historical 29/156/141/71 figures are archival only."
   },
   "notes": [
     "A screen listed in catalogue is not automatically restorable or reachable.",
     "Each control is enumerated; controls without verified source binding are explicitly OPEN instead of assigned invented handlers.",
     "Voiceover references are linked by inventory screen path where that path contains the route name; assets remain individually listed in 08.",
-    "s-fin-abo est une entrée catalogue historique, alias du runtime générique s-expire; ce n’est pas une page payante distincte.",
     "s-result-express et s-result-pro sont des alias catalogue de la seule page active s-result.",
     "s-splash est un alias de démarrage vers s-lang.",
-    "Les statuts précis des 71 sorties sont dans FORWARD_TRANSITION_PROOF_MATRIX.json; preuve statique seulement."
+    "Les statuts précis des 69 transitions courantes sont dans FORWARD_TRANSITION_PROOF_MATRIX.json; preuve statique seulement.",
+    "2026-12-26: s-free-preview added to the validated mockup (suite.js montage target, android-v17-bridge.js showFinalResult interceptor) and to the product (tools/sync_mockup_to_product.py). ROUTE-17-01 → s-free-preview; ROUTE-17-03 (#ok-voir-video → s-result) added.",
+    "Fin d’abonnement (s-fin-abo) est historique et retiré du produit; renouvellement/ est le seul écran de fin de Pass payé. Android PAID_PASS_EXPIRED reste à câbler/prouver.",
+    "2026-12-27: s-renouvellement ajouté au ledger actuel (#back/#listen/#next/#restart); les 4 anciens sélecteurs #finabo-* restent dans l’archive seulement."
   ],
   "forward_transition_reconciliation": {
-    "catalogue_declarations": 71,
-    "source_triggers_found": 52,
-    "exact_declared_destination": 43,
-    "declared_destination_mismatch": 27,
+    "total": 69,
+    "source_triggers_found": 55,
+    "exact_declared_destination": 47,
+    "declared_destination_mismatch": 21,
     "boot_alias_without_interactive_trigger": 1,
     "proof_matrix": "FORWARD_TRANSITION_PROOF_MATRIX.json",
-    "method": "Réconciliation statique des sources; aucune exécution UI/device revendiquée."
+    "method": "Réconciliation statique des sources; aucune exécution UI/device revendiquée.",
+    "bridge_chain_edges": 1,
+    "founder_directive_renewal_edges": 3
   }
 }

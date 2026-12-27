@@ -1,0 +1,158 @@
+{
+  "cases": [
+    {
+      "lang": "fr",
+      "action": "share",
+      "ok": true,
+      "guides": 2,
+      "images": [
+        128,
+        128
+      ],
+      "balance": "rgb(255, 98, 0)",
+      "overlaps": [],
+      "shareBackground": "rgb(1, 48, 125)",
+      "border": "rgb(255, 98, 0)",
+      "touchPoint": {
+        "x": 397.5,
+        "y": 900.890625,
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "iframe": {
+          "x": 294,
+          "y": 205.171875,
+          "width": 390,
+          "height": 844
+        },
+        "button": {
+          "x": 18,
+          "y": 651.71875,
+          "width": 171,
+          "height": 88
+        }
+      },
+      "events": [
+        "share"
+      ],
+      "status": "Ouverture du partage…"
+    },
+    {
+      "lang": "fr",
+      "action": "save",
+      "ok": true,
+      "guides": 2,
+      "images": [
+        128,
+        128
+      ],
+      "balance": "rgb(255, 98, 0)",
+      "overlaps": [],
+      "shareBackground": "rgb(1, 48, 125)",
+      "border": "rgb(255, 98, 0)",
+      "touchPoint": {
+        "x": 580.5,
+        "y": 902.8877563476562,
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "iframe": {
+          "x": 294,
+          "y": 205.171875,
+          "width": 390,
+          "height": 844
+        },
+        "button": {
+          "x": 203.56130981445312,
+          "y": 655.0339965820312,
+          "width": 165.87738037109375,
+          "height": 85.36376953125
+        }
+      },
+      "events": [
+        "save"
+      ],
+      "status": "Vidéo enregistrée dans ton téléphone."
+    },
+    {
+      "lang": "en",
+      "action": "share",
+      "ok": true,
+      "guides": 2,
+      "images": [
+        128,
+        128
+      ],
+      "balance": "rgb(255, 98, 0)",
+      "overlaps": [],
+      "shareBackground": "rgb(1, 48, 125)",
+      "border": "rgb(255, 98, 0)",
+      "touchPoint": {
+        "x": 397.5,
+        "y": 900.890625,
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "iframe": {
+          "x": 294,
+          "y": 205.171875,
+          "width": 390,
+          "height": 844
+        },
+        "button": {
+          "x": 18,
+          "y": 651.71875,
+          "width": 171,
+          "height": 88
+        }
+      },
+      "events": [
+        "share"
+      ],
+      "status": "Opening sharing…"
+    },
+    {
+      "lang": "en",
+      "action": "save",
+      "ok": true,
+      "guides": 2,
+      "images": [
+        128,
+        128
+      ],
+      "balance": "rgb(255, 98, 0)",
+      "overlaps": [],
+      "shareBackground": "rgb(1, 48, 125)",
+      "border": "rgb(255, 98, 0)",
+      "touchPoint": {
+        "x": 580.5,
+        "y": 900.890625,
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "iframe": {
+          "x": 294,
+          "y": 205.171875,
+          "width": 390,
+          "height": 844
+        },
+        "button": {
+          "x": 201,
+          "y": 651.71875,
+          "width": 171,
+          "height": 88
+        }
+      },
+      "events": [
+        "save"
+      ],
+      "status": "Saved to your phone."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

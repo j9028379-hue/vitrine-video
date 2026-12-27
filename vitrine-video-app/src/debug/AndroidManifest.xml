@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <application android:enableOnBackInvokedCallback="true">
         <!-- Debug/QA only: this activity is not declared in the main or Release
              manifest. It is a read-only preview of the existing V17 expire view. -->
         <activity

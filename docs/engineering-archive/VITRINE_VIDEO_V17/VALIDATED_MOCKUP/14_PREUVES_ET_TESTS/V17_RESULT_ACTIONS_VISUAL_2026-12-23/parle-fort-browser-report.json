@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "lang": "fr",
+      "ok": true,
+      "steps": [
+        {
+          "step": "guide initial",
+          "state": "s-capture"
+        },
+        {
+          "step": "guide -> Parle fort",
+          "state": "s-film-intro",
+          "label": "Commencer à filmer"
+        },
+        {
+          "step": "Parle fort -> Retour guide",
+          "state": "s-capture",
+          "cameraOverlay": 0
+        },
+        {
+          "step": "guide -> Parle fort (2e)",
+          "state": "s-film-intro"
+        },
+        {
+          "step": "Parle fort -> caméra",
+          "state": "s-film-intro",
+          "overlay": "cam",
+          "cameraReady": 1
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "ok": true,
+      "steps": [
+        {
+          "step": "guide initial",
+          "state": "s-capture"
+        },
+        {
+          "step": "guide -> Parle fort",
+          "state": "s-film-intro",
+          "label": "Start filming"
+        },
+        {
+          "step": "Parle fort -> Retour guide",
+          "state": "s-capture",
+          "cameraOverlay": 0
+        },
+        {
+          "step": "guide -> Parle fort (2e)",
+          "state": "s-film-intro"
+        },
+        {
+          "step": "Parle fort -> caméra",
+          "state": "s-film-intro",
+          "overlay": "cam",
+          "cameraReady": 1
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

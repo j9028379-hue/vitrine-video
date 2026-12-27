@@ -69,27 +69,9 @@
     }
   });
 
-  // Android-only explicit native playback entry point. The regular HTML video
-  // controls and browser behavior are untouched when no native host exists.
-  document.addEventListener('click', event => {
-    const target = event.target;
-    if (!target || String(target.tagName).toUpperCase() !== 'VIDEO') return;
-    const api = window.vitrineLivraisonMoteur;
-    if (!api || typeof api.getState !== 'function') return;
-    const state = api.getState();
-    const capture = state.captures && state.captures[String(state.scene)];
-    const videoId = state.render && state.render.videoId && target.closest('#result-screen')
-      ? state.render.videoId : capture && capture.videoId;
-    if (!videoId) return;
-    try {
-      host.request(JSON.stringify({
-        operation: 'lecture',
-        requestId: `native-playback-${Date.now()}`,
-        videoId,
-        scene: state.scene
-      }));
-    } catch (_) { }
-  }, true);
+  // La revue et le résultat V17 lisent leurs propres éléments <video>. Ne pas
+  // intercepter leurs clics pour ouvrir PlaybackActivity : ce chemin historique
+  // reste dans le projet, mais n'est plus une route active du WebView.
 
   window.__vitrineNativeReceive = payload => {
     if (typeof payload !== 'string') return false;

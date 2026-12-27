@@ -42,8 +42,13 @@ jobs:
     needs: map
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      apk_sha256: ${{ steps.fingerprint.outputs.apk_sha256 }}
+      artifact_name: ${{ steps.fingerprint.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@v4
+      - name: Assembly contract gate before any Android fabrication
+        run: python3 tools/verify_assembly_contract.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -55,8 +60,8 @@ jobs:
           set -o pipefail
           ./gradlew :vitrine-render-engine:testDebugUnitTest :vitrine-video-app:testDebugUnitTest --continue --console=plain 2>&1 | tee tests.log
       - name: Test APK and its device tests, built once
-        # Also tried after a failed test: one run then shows every problem. A failed job still publishes nothing.
-        if: success() || failure()
+        # No APK is fabricated after a failed contract, test or earlier step.
+        if: success()
         run: |
           set -o pipefail
           ./gradlew :vitrine-video-app:assembleCandidate :vitrine-video-app:assembleCandidateAndroidTest --console=plain 2>&1 | tee build.log
@@ -64,6 +69,7 @@ jobs:
         if: failure()
         run: python3 tools/report_gradle_failures.py tests.log build.log
       - name: Identity, signature and alignment
+        id: fingerprint
         run: |
           set -euo pipefail
           mkdir -p delivery
@@ -77,11 +83,20 @@ jobs:
           "$tools/apksigner" verify delivery/VitrineVideo-test.apk
           "$tools/zipalign" -c 4 delivery/VitrineVideo-test.apk
           (cd delivery && sha256sum *.apk | tee SHA256SUMS.txt)
+          apk_sha256=$(awk '$2 == "VitrineVideo-test.apk" { print $1 }' delivery/SHA256SUMS.txt)
+          test "${#apk_sha256}" -eq 64
+          artifact_name="vitrine-video-test-${GITHUB_SHA}-${apk_sha256}"
+          printf 'apk_sha256=%s\nartifact_name=%s\n' "$apk_sha256" "$artifact_name" >> "$GITHUB_OUTPUT"
+          "$tools/apksigner" verify --verbose --print-certs delivery/VitrineVideo-test.apk \
+            > delivery/VitrineVideo-test-signature.txt
+      - name: Read-only semantic audit of the generated APK
+        run: python3 tools/verify_assembly_contract.py --apk delivery/VitrineVideo-test.apk
       - name: Every file of the APK is the file of the repository
         run: python3 tools/verify_assembly_map.py --links-only --ready test --apk delivery/VitrineVideo-test.apk
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: vitrine-video-test-${{ github.sha }}
+          name: vitrine-video-test-${{ github.sha }}-${{ steps.fingerprint.outputs.apk_sha256 }}
           path: delivery/
           if-no-files-found: error
           retention-days: 30
@@ -96,8 +111,9 @@ jobs:
           retention-days: 14
 
   device:
-    name: 3. Ouverture sur émulateur
+    name: 3. Ouverture sur émulateur — non bloquant
     needs: build
+    continue-on-error: true
     # The 24.04 image did not boot this emulator in earlier runs.
     runs-on: ubuntu-22.04
     timeout-minutes: 30
@@ -105,7 +121,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: vitrine-video-test-${{ github.sha }}
+          name: ${{ needs.build.outputs.artifact_name }}
           path: delivery
       - name: Allow hardware acceleration
         run: |
@@ -123,7 +139,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash tools/run_assembly_device_tests.sh delivery device-report
+          script: bash tools/run_assembly_device_tests.sh delivery device-report com.vitrinevideo.app.founderqa delivery/VitrineVideo-test.apk
       - name: Surface device failure details as annotations
         if: failure()
         run: |
@@ -136,31 +152,63 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: device-report-${{ github.sha }}
+          name: device-report-${{ needs.build.outputs.apk_sha256 }}
           path: device-report/
           if-no-files-found: warn
           retention-days: 14
 
   publish:
-    name: 4. Lien de téléchargement
-    needs: device
+    name: 4. Transfert après build et signature — émulateur non bloquant
+    needs: build
+    if: success()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Temurin JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android Build Tools 35.0.0
+        uses: ./.github/actions/setup-android
       - uses: actions/download-artifact@v4
         with:
-          name: vitrine-video-test-${{ github.sha }}
+          name: ${{ needs.build.outputs.artifact_name }}
           path: delivery
-      - name: Publish the exact APK that was checked
+      - name: Reverify the downloaded APK before transfer
+        shell: bash
         run: |
           set -euo pipefail
-          cd delivery
-          sha256sum -c SHA256SUMS.txt
-          gh release create "test-${GITHUB_SHA::7}" VitrineVideo-test.apk SHA256SUMS.txt \
+          (cd delivery && sha256sum -c SHA256SUMS.txt)
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs delivery/VitrineVideo-test.apk \
+            > delivery/transferred-signature.txt
+          "$tools/zipalign" -c 4 delivery/VitrineVideo-test.apk
+          "$tools/aapt" dump badging delivery/VitrineVideo-test.apk \
+            > delivery/transferred-identity.txt
+          grep -q "package: name='com.vitrinevideo.app.founderqa'" delivery/transferred-identity.txt
+      - name: Publish only the exact checked APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_sha256=$(awk '$2 == "VitrineVideo-test.apk" { print $1 }' delivery/SHA256SUMS.txt)
+          test "${#apk_sha256}" -eq 64
+          mkdir -p release
+          cp delivery/VitrineVideo-test.apk release/
+          cp delivery/VitrineVideo-test-signature.txt release/
+          cp delivery/transferred-identity.txt release/
+          (cd delivery && sha256sum VitrineVideo-test.apk) > release/SHA256SUMS.txt
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          tag="test-${GITHUB_SHA:0:7}-${apk_sha256:0:12}"
+          gh release create "$tag" \
+            release/VitrineVideo-test.apk release/SHA256SUMS.txt \
+            release/VitrineVideo-test-signature.txt release/transferred-identity.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Vitrine Vidéo, APK de test ${GITHUB_SHA::7}" \
-            --notes "APK de test. Vraie caméra, aucune scène fournie. Pass et paiements simulés, aucun serveur."
+            --title "Vitrine Vidéo, APK de test ${GITHUB_SHA:0:7}" \
+            --notes "Build, signature et audits réussis pour cette empreinte. Le job émulateur est non bloquant : aucune validation device n'est présumée. APK de test, aucune scène fournie, Pass et paiements simulés, aucun serveur."

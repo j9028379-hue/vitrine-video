@@ -113,13 +113,51 @@ function testOptionalFormFields() {
   }
 }
 
+function testRequiredFieldFocus() {
+  const html = fs.readFileSync(path.join(app, 'suite/index.html'), 'utf8');
+  const instance = dom('https://app.test/mockup/v17/suite/index.html?ecran=questions&format=t1&lang=fr', html);
+  loadContracts(instance.window);
+  instance.window.eval(fs.readFileSync(path.join(app, 'suite/questions-v10.js'), 'utf8'));
+  instance.window.eval(fs.readFileSync(path.join(app, 'suite/devise.js'), 'utf8'));
+  instance.window.eval(fs.readFileSync(path.join(app, 'suite/suite.js'), 'utf8'));
+  const document = instance.window.document;
+  const form = document.getElementById('form');
+  const inputs = [...form.querySelectorAll('input')];
+  for (const input of inputs) {
+    if (!input.required || input.id === 'q-nom' || input.id === 'q-produit') continue;
+    input.value = input.id === 'q-prix' ? '1000' : `valeur-${input.id}`;
+  }
+  let submitted = null;
+  document.addEventListener('vitrine:suite-action', event => {
+    if (event.detail.action === 'next') submitted = event.detail;
+  });
+  form.dispatchEvent(new instance.window.Event('submit', { bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement.id, 'q-nom', 'le premier champ obligatoire vide reçoit le focus');
+  assert.equal(submitted, null, 'un formulaire incomplet n’est pas envoyé');
+  const first = document.getElementById('q-nom');
+  first.value = 'Boutique';
+  first.dispatchEvent(new instance.window.Event('input', { bubbles: true }));
+  form.dispatchEvent(new instance.window.Event('submit', { bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement.id, 'q-produit', 'le focus suit le prochain champ manquant');
+  const second = document.getElementById('q-produit');
+  second.value = 'Riz au poulet';
+  second.dispatchEvent(new instance.window.Event('input', { bubbles: true }));
+  form.dispatchEvent(new instance.window.Event('submit', { bubbles: true, cancelable: true }));
+  assert.ok(submitted, 'le formulaire complet est envoyé après correction');
+  assert.equal(submitted.answers['q-nom'], 'Boutique');
+  assert.equal(submitted.answers['q-produit'], 'Riz au poulet');
+  instance.window.close();
+}
+
 function testOutputCallback() {
   const stored = state('t1');
   stored.credits = 3;
-  stored.render = { ...stored.render, requestId: 'render-1', renderStatus: 'ready', videoId: 'film-1', videoUri: 'https://media.test/film.mp4' };
+  stored.creationId = 'creation-1';
+  stored.render = { ...stored.render, requestId: 'render-1', creationId: 'creation-1', renderStatus: 'ready', videoId: 'film-1', videoUri: 'https://media.test/film.mp4' };
   const instance = dom('https://app.test/mockup/v17/resultat/index.html?format=t1&lang=fr', undefined, stored);
   const states = [];
   const actions = [];
+  const requests = [];
   instance.window.vitrineResultat = {
     setState: value => states.push(value),
     setRenderResult: () => {},
@@ -127,13 +165,34 @@ function testOutputCallback() {
   };
   loadContracts(instance.window);
   loadAdapter(instance.window);
+  instance.window.addEventListener(OUT, event => requests.push(event.detail));
+  instance.window.document.dispatchEvent(new instance.window.CustomEvent('vitrine:result-action', {
+    bubbles: true, cancelable: true,
+    detail: { action: 'save', videoId: 'film-1' }
+  }));
+  const request = requests.find(item => item.operation === 'enregistrer');
+  assert.ok(request, 'la sortie est corrélée à sa propre demande');
+  assert.equal(request.creationId, 'creation-1');
+  instance.window.document.dispatchEvent(new instance.window.CustomEvent('vitrine:result-action', {
+    bubbles: true, cancelable: true, detail: { action: 'share', videoId: 'film-1' }
+  }));
+  assert.equal(requests.filter(item => item.operation === 'partager').length, 0, 'une seconde sortie ne remplace pas la première');
   instance.window.dispatchEvent(new instance.window.CustomEvent(IN, { detail: {
-    operation: 'sortie', action: 'enregistrer', status: 'success', videoId: 'film-1', credits: 2
+    operation: 'sortie', requestId: request.requestId, creationId: 'autre-creation', action: 'enregistrer', status: 'success', videoId: 'film-1', credits: 0
+  } }));
+  assert.equal(instance.window.vitrineLivraisonMoteur.getState().credits, 3, 'une mauvaise création est ignorée');
+  assert.ok(instance.window.vitrineLivraisonMoteur.getState().pendingOutput, 'la demande reste ouverte après une réponse incompatible');
+  instance.window.dispatchEvent(new instance.window.CustomEvent(IN, { detail: {
+    operation: 'sortie', requestId: request.requestId, creationId: 'creation-1', action: 'enregistrer', status: 'success', videoId: 'film-1', credits: 2
   } }));
   assert.equal(instance.window.vitrineLivraisonMoteur.getState().credits, 2);
   assert.equal(actions.at(-1).action, 'save');
   assert.equal(actions.at(-1).status, 'success');
   assert.ok(states.some(value => value.credits === 2));
+  instance.window.dispatchEvent(new instance.window.CustomEvent(IN, { detail: {
+    operation: 'sortie', requestId: request.requestId, creationId: 'creation-1', action: 'enregistrer', status: 'success', videoId: 'film-1', credits: 0
+  } }));
+  assert.equal(instance.window.vitrineLivraisonMoteur.getState().credits, 2, 'une sortie tardive ne change plus les crédits');
   instance.window.close();
 }
 
@@ -161,8 +220,8 @@ function testNativeTransport() {
   loadAdapter(playback.window);
   playback.window.eval(nativeBridge);
   playback.window.document.querySelector('video').dispatchEvent(new playback.window.MouseEvent('click', { bubbles: true }));
-  assert.equal(playbackRequests.at(-1).operation, 'lecture');
-  assert.equal(playbackRequests.at(-1).videoId, 'take-1');
+  assert.equal(playbackRequests.some(request => request.operation === 'lecture'), false, 'le lecteur V17 ne délègue plus à l’ancien player natif');
+  assert.equal(playbackRequests.length, 0, 'un clic sur <video> ne produit aucune intention native');
   playback.window.close();
 
   const browser = dom('https://app.test/mockup/v17/index.html');
@@ -175,6 +234,7 @@ try {
   testContracts();
   testEngineFields();
   testOptionalFormFields();
+  testRequiredFieldFocus();
   testOutputCallback();
   testNativeTransport();
   console.log('PASS contrats de packs : clés, durées, champs facultatifs et transport natif.');
