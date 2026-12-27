@@ -99,6 +99,12 @@ android {
     androidResources {
         noCompress += listOf("zip", "mp4", "mp3", "ttf", "webp")
     }
+
+    // QaSubscriptionPreviewActivity uses BuildConfig.DEBUG as an explicit
+    // fail-closed guard in addition to its debug-only source set and manifest.
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 tasks.configureEach {
