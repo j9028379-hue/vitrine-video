@@ -16,11 +16,12 @@ function installNativeAuthority(dom, acceptedScenes) {
   };
 }
 
-function domFor(relativeUrl, html = '<!doctype html><html><head></head><body><main></main></body></html>') {
+function domFor(relativeUrl, html = '<!doctype html><html><head></head><body><main></main></body></html>', beforeParse) {
   return new JSDOM(html, {
     url: `https://appassets.vitrinevideo.local/mockup/v17/${relativeUrl}`,
     runScripts: 'outside-only',
     pretendToBeVisual: true,
+    beforeParse,
   });
 }
 
@@ -106,4 +107,38 @@ assert.equal(JSON.parse(restored).screenId, 's-result');
 assert.deepEqual(Array.from(restoreDom.window.vitrineParcours.getState().validatedScenes), [2, 3, 4]);
 restoreDom.window.close();
 
-console.log('PASS V17 remediation contract: native acceptance gate, s-loading progress, correlated retry, and non-contiguous restore');
+// A persisted WebView snapshot is not allowed to splice a different creation into
+// the native checkpoint. The native creation_id remains the authority at this boundary.
+const mismatchedUiDom = domFor('resultat/index.html?lang=fr');
+mismatchedUiDom.window.eval(bridge);
+assert.throws(() => mismatchedUiDom.window.VitrineNativeCallback.restoreSessionUi(JSON.stringify({
+  protocolVersion: 1,
+  creationId,
+  screenId: 's-result',
+  uiStateJson: JSON.stringify({ screenId: 's-result', creationId: '22222222-2222-4222-8222-222222222222' }),
+  validatedCaptures: [],
+})), /différents/, 'UI and native creation identities must agree during restore');
+mismatchedUiDom.window.close();
+
+// The same ownership check applies to the bridge-local capture cache. A record
+// with a foreign creation id is discarded before it can appear as render input.
+const foreignCaptureDom = domFor('resultat/index.html?lang=fr', undefined, window => {
+  window.sessionStorage.setItem('vitrine-lot17-state', JSON.stringify({ creationId }));
+  window.sessionStorage.setItem('vitrine-lot17-capture-state', JSON.stringify({
+    creationId,
+    accepted: [{
+      requestId: 'restored-foreign',
+      creationId: '22222222-2222-4222-8222-222222222222',
+      scene: 1,
+      videoId: 'foreign-capture',
+      videoUri: 'content://captures/foreign.mp4',
+    }],
+    provisional: [],
+  }));
+});
+foreignCaptureDom.window.eval(bridge);
+assert.deepEqual(Array.from(foreignCaptureDom.window.vitrineParcours.getState().captures), [],
+  'foreign cached capture must not enter the accepted set');
+foreignCaptureDom.window.close();
+
+console.log('PASS V17 remediation contract: native acceptance gate, s-loading progress, correlated retry, non-contiguous restore, and creation ownership');

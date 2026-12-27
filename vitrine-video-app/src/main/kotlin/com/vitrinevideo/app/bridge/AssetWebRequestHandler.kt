@@ -378,10 +378,10 @@ class AssetWebViewClient(
                 ByteArrayInputStream("Lot 17 asset not found".toByteArray())
             )
         }
-        val assetPath = if (rawPath.isEmpty() || rawPath == "mockup/v17") {
+        val assetPath = if (rawPath.isEmpty() || rawPath == "mockup/v17" || rawPath == "mockup/v17/") {
             "mockup/v17/index.html"
         } else if (rawPath.endsWith('/')) {
-            "$rawPath/index.html"
+            "${rawPath}index.html"
         } else {
             rawPath
         }

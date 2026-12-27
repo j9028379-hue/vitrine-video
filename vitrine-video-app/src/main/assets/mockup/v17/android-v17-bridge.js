@@ -157,11 +157,12 @@
     });
   }
 
-  function captureRecordFromStorage(item, status) {
+  function captureRecordFromStorage(item, status, expectedCreationId) {
     const scene = Number(item && item.scene);
     const recordStatus = status;
     if (!item || !Number.isInteger(scene) || scene < 1 || scene > 4 ||
         !safeRequestId(item.requestId) || !safeCreationId(item.creationId) ||
+        (expectedCreationId && item.creationId !== expectedCreationId) ||
         !safeVideoId(item.videoId) || !absoluteMediaUri(item.videoUri) ||
         (item.posterUri != null && !absoluteMediaUri(item.posterUri))) return null;
     return {
@@ -184,12 +185,12 @@
     const nextAccepted = Object.create(null);
     const nextProvisional = Object.create(null);
     for (const item of accepted) {
-      const record = captureRecordFromStorage(item, 'accepted');
+      const record = captureRecordFromStorage(item, 'accepted', saved.creationId);
       if (!record || nextAccepted[String(record.scene)] || nextProvisional[String(record.scene)]) return false;
       nextAccepted[String(record.scene)] = record;
     }
     for (const item of provisional) {
-      const record = captureRecordFromStorage(item, 'provisional');
+      const record = captureRecordFromStorage(item, 'provisional', saved.creationId);
       // An accepted older take and a newer provisional re-take may coexist
       // until native review accepts or discards the newer attempt.
       if (!record || nextProvisional[String(record.scene)]) return false;
@@ -1469,6 +1470,9 @@
     const candidateUi = parseJson(saved.uiStateJson, {});
     const fromUi = candidateUi && typeof candidateUi === 'object' ? candidateUi : {};
     if (fromUi.creationId != null && !safeCreationId(fromUi.creationId)) throw Error('Identifiant de création UI invalide');
+    if (saved.creationId && fromUi.creationId && fromUi.creationId !== saved.creationId) {
+      throw Error('Identifiants de création UI et natif différents');
+    }
     const fromTemplate = selectionFromTemplate(saved.templateId || fromUi.templateId);
     const candidateScreen = String(saved.screenId || fromUi.screenId || 's-lang');
     const candidateScene = Math.max(0, Math.min(3, Number(fromUi.sceneIndex ?? saved.sceneIndex ?? state.scene) || 0));
