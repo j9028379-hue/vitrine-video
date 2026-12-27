@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - arena/e215e9ae-vitrine-video
+      - fix/v17-camerax-result-restoration
   workflow_dispatch:
 
 permissions:
