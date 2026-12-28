@@ -118,11 +118,37 @@ jobs:
           cd "$SOURCE_ROOT"
           apk=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
           test -n "$apk" && test -s "$apk"
+          sdk_root="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          build_tools="$sdk_root/build-tools/$ANDROID_BUILD_TOOLS"
+          zipalign="$build_tools/zipalign"
+          apksigner="$build_tools/apksigner"
+          test -x "$zipalign" && test -x "$apksigner"
+          keystore="$HOME/.android/debug.keystore"
+          if [[ ! -s "$keystore" ]]; then
+            mkdir -p "$(dirname "$keystore")"
+            keytool -genkeypair -v \
+              -keystore "$keystore" \
+              -storepass android \
+              -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          aligned="$RUNNER_TEMP/vitrine-video-release-aligned.apk"
+          signed="$RUNNER_TEMP/vitrine-video-release-signed.apk"
+          "$zipalign" -f 4 "$apk" "$aligned"
+          "$apksigner" sign \
+            --ks "$keystore" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$signed" "$aligned"
+          "$apksigner" verify --verbose "$signed"
           mkdir -p "$GITHUB_WORKSPACE/ci-delivery/release-apk"
           destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-GREFFON-PUR-release.apk"
-          cp "$apk" "$destination"
+          cp "$signed" "$destination"
           sha=$(sha256sum "$destination" | awk '{print $1}')
-          printf '%s  %s\n' "$sha" "$(basename "$destination")" \
+          echo "$sha  $(basename "$destination")" \
             | tee "$GITHUB_WORKSPACE/ci-delivery/release-apk/SHA256SUMS.txt"
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
           stat -c 'apk_size_bytes=%s' "$destination" \
