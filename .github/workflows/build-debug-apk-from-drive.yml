@@ -63,8 +63,7 @@ jobs:
           partab_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.part01)
           archive_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
-          printf 'partaa_size=%s partab_size=%s archive_size=%s archive_sha256=%s\n' \\
-            "$partaa_size" "$partab_size" "$archive_size" "$actual"
+          echo "partaa_size=$partaa_size partab_size=$partab_size archive_size=$archive_size archive_sha256=$actual"
           test "$partaa_size" = '83886080'
           test "$partab_size" = '58279688'
           test "$archive_size" = '142165768'
