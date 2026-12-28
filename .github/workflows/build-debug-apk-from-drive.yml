@@ -223,16 +223,23 @@ jobs:
             --rerun-tasks --no-daemon --stacktrace --console=plain 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/session-checkpoint-test.log"
 
-      - name: Run complete JVM tests for app and render engine
+      - name: Run complete render-engine JVM tests
         shell: bash
         run: |
           set -o pipefail
           cd "$SOURCE_ROOT"
-          ./gradlew \
-            :vitrine-render-engine:testDebugUnitTest \
-            :vitrine-video-app:testDebugUnitTest \
+          ./gradlew :vitrine-render-engine:testDebugUnitTest \
             --rerun-tasks --no-daemon --stacktrace --console=plain 2>&1 \
-            | tee "$GITHUB_WORKSPACE/ci-logs/jvm-tests.log"
+            | tee "$GITHUB_WORKSPACE/ci-logs/render-engine-jvm-tests.log"
+
+      - name: Run complete app JVM tests
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew :vitrine-video-app:testDebugUnitTest \
+            --rerun-tasks --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/app-jvm-tests.log"
 
       - name: Assemble Debug and Release APKs from the corrected source
         shell: bash
