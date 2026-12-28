@@ -300,7 +300,7 @@ class AssetWebViewClient(
 
     companion object {
         const val HOST = "appassets.vitrinevideo.local"
-        const val ENTRY_URL = "https://$HOST/mockup/vitrine-video-maquette.html"
+        const val ENTRY_URL = "https://$HOST/mockup/v17/etapes/index.html?ecran=langue&lang=fr"
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -315,7 +315,7 @@ class AssetWebViewClient(
 
         val rawPath = uri.path?.trimStart('/') ?: return null
         if (rawPath.contains("..")) return null
-        val assetPath = rawPath.ifEmpty { "mockup/vitrine-video-maquette.html" }
+        val assetPath = rawPath.ifEmpty { "mockup/v17/etapes/index.html" }
 
         val rangeHeader = request.requestHeaders?.entries
             ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }
