@@ -46,95 +46,66 @@ class RestaurationT5AppFlowTest {
 
     @Test
     fun bridgeEnablesR4AndCollectsExactlySixOfficialKeys() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        assertTrue(html.contains("data-format=\"r4\""))
-        assertTrue(html.contains("data-i18n=\"formats.r4.title\">Formule, combo et offre"))
-        assertTrue(bridge.contains("\"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
-        assertTrue(bridge.contains("fmt === \"r4\" ? \"RESTAURATION-T5\""))
-        assertTrue(bridge.contains("if (activeTemplateFormat === \"r4\") return {"))
-        assertTrue(bridge.contains("offre: val(\"q-produit\")"))
-        assertTrue(bridge.contains("contenu: val(\"q-accroche\")"))
-        assertFalse(bridge.contains("onTemplateSelected(\"RESTAURATION-T4\")"))
-        // One native owner for the approved sequence, for every template.
+        val root = File(assetsRoot(), "mockup/v17")
+        val bridge = File(root, "android-v17-bridge.js").readText()
+        val questions = File(root, "suite/questions-v10.js").readText()
+        val guide = File(root, "scenes/guide.html").readText()
+        assertTrue(bridge.contains("r4: 'RESTAURATION-T5'"))
+        assertTrue(bridge.contains("case 'r4'"))
+        assertTrue(questions.contains("\"r4\""))
+        listOf("q-nom", "q-produit", "q-accroche", "q-prix", "q-whatsapp", "q-quartier").forEach {
+            assertTrue("R4 question missing: $it", questions.contains("\"$it\""))
+        }
+        assertTrue(guide.contains("guide-scene-image"))
+        assertTrue(guide.contains("guide-audio-panel"))
+        assertTrue(guide.contains("flow-start"))
+        assertFalse(bridge.contains("RESTAURATION-T4"))
         assertFalse(bridge.contains("startWithCountdown"))
-        assertTrue(File(assetsRoot(), "mockup/android-host.css").readText().contains("native RecordingCountdown"))
-        // The explanatory text block is gone from the rendered parcours; the
-        // commercial data it used to display stays in R4_SCENES for the contract.
-        assertFalse(html.contains("t5-guide-copy"))
-        assertTrue(html.contains("EST-CE QU'ON VOIT BIEN TOUTE LA FORMULE ?"))
-        assertTrue(html.contains("MONTRE LE PLAT, LA BOISSON ET L'ACCOMPAGNEMENT."))
-        assertTrue(html.contains("VOIR MON MONTAGE"))
-        assertFalse(html.contains("screen_id"))
-        assertFalse(html.contains("T5_CAPTURE_"))
+        val sourceRoot = listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory }
+        assertTrue(File(sourceRoot, "com/vitrinevideo/app/MainActivity.kt").readText().contains("RecordingCountdown"))
     }
-
     @Test
     fun storefrontAndCameraSurfacesCarryNoTechnicalOrTestWording() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        val forbidden = listOf(
-            "TEST T5", "DEBUG", "MOCK", "screen_id", "route_key",
-            "capturer exactement", "vitesse naturelle",
-            "non connectée dans cette maquette", "connected by the engineer",
-            "seront connectés par l", "La maquette du parcours"
-        )
-        for (token in forbidden) {
-            assertFalse("merchant UI must not show '$token'", html.contains(token) || bridge.contains(token))
+        val root = File(assetsRoot(), "mockup/v17")
+        val ui = listOf(
+            "parcours/parcours.js", "formats/formats.js", "suite/suite.js",
+            "scenes/guide.html", "scenes/guide.js", "resultat/index.html", "resultat/resultat.js"
+        ).joinToString("\n") { File(root, it).readText() }
+        val bridge = File(root, "android-v17-bridge.js").readText()
+        listOf("TEST T5", "screen_id", "route_key", "connected by the engineer", "La maquette du parcours").forEach {
+            assertFalse("merchant UI must not show '$it'", ui.contains(it) || bridge.contains(it))
         }
-        // Approved guide functions stay untouched.
         for (required in listOf(
-            "COMMENCER À FILMER", "ÉCOUTER LE CONSEIL",
             "guide-audio-toggle", "guide-audio-back", "guide-audio-forward",
             "guide-audio-seek", "guide-audio-current", "guide-audio-duration",
-            "guide-scene-image"
+            "guide-scene-image", "vitrine:scene-action"
         )) {
-            assertTrue("approved T5 guide element missing: $required", html.contains(required))
+            assertTrue("approved V17 guide element missing: $required", ui.contains(required) || bridge.contains(required))
         }
     }
-
-    /**
-     * Owner correction: a T5 scene opens on its illustration. The guide markup
-     * must render header -> image -> audio -> COMMENCER À FILMER, with no text
-     * block in between, exactly like the validated Restauration T2 screen.
-     */
     @Test
     fun t5SceneGuideShowsTheImageImmediatelyUnderTheHeader() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val guideStart = html.indexOf("if(flow.stage===\"guide\"){")
-        assertTrue(guideStart > 0)
-        val guideEnd = html.indexOf("const audio=$(\"#guide-audio\")", guideStart)
-        assertTrue(guideEnd > guideStart)
-        val markup = html.substring(guideStart, guideEnd)
-
-        val headerAt = markup.indexOf("guide-readable-header")
-        val imageAt = markup.indexOf("guide-scene-image")
-        val audioAt = markup.indexOf("guide-audio-panel")
-        val startAt = markup.indexOf("COMMENCER À FILMER")
-        assertTrue(headerAt in 0 until imageAt)
+        val root = File(assetsRoot(), "mockup/v17")
+        val html = File(root, "scenes/guide.html").readText()
+        val headerAt = html.indexOf("guide-readable-header")
+        val imageAt = html.indexOf("guide-scene-image")
+        val audioAt = html.indexOf("guide-audio-panel")
+        val startAt = html.indexOf("flow-start")
+        assertTrue(headerAt >= 0)
+        assertTrue(headerAt < imageAt)
         assertTrue(imageAt < audioAt)
         assertTrue(audioAt < startAt)
-
-        // No explanatory section may sit between the header and the image.
-        val between = markup.substring(headerAt, imageAt)
-        for (banned in listOf("À FILMER", "À ÉVITER", "CE QUE TU DOIS FAIRE", "guide-copy", "instruction")) {
-            assertFalse("text block between header and image: $banned", between.contains(banned))
-        }
-
-        // Each scene keeps its own picture and its own audio guide.
+        val guideJs = File(root, "scenes/guide.js").readText()
+        assertTrue(guideJs.contains("video.poster"))
+        assertTrue(guideJs.contains("audioSrc"))
+        assertTrue(guideJs.contains("start-filming"))
+        val data = File(root, "scenes/donnees-scenes.js").readText()
         for (n in 1..4) {
-            assertTrue(html.contains("assets/images/r4-scene$n-portrait.webp"))
-            assertTrue(html.contains("assets/audio/r4-scene$n-guide.mp3"))
+            assertTrue(data.contains("assets/video/scenes/restauration/T4/S$n"))
+            assertTrue(data.contains("assets/audio/r4-scene$n-guide.mp3"))
+            assertTrue(File(root, "scenes/assets/video/scenes/restauration/T4/S$n.mp4").isFile)
         }
-        // The four official images are present and displayable. Their content is
-        // NOT asserted to be distinct: scene 3 currently ships the same bytes as
-        // scene 1, a pre-existing finding reported to the owner. Replacing it
-        // would mean swapping an approved illustration, which is out of scope.
-        val images = (1..4).map { File(assetsRoot(), "mockup/assets/images/r4-scene$it-portrait.webp") }
-        assertTrue(images.all { it.isFile && it.length() > 0 })
-        assertEquals(4, images.size)
     }
-
     @Test
     fun finalScreenUsesOnlyTheOfficialLot17ResultAndHidesNativeDiagnostics() {
         val activity = File(

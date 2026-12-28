@@ -17,27 +17,20 @@ class CommerceFormatSelectionTest {
 
     @Test
     fun allFourCommerceCardsShareOneNeutralRestStateAndClickSelection() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val css = File(assetsRoot(), "mockup/android-host.css").readText()
-        val cardTags = Regex(
-            "<button class=\"format-card\"[^>]*data-format=\"([^\"]+)\"[^>]*data-sector=\"([^\"]+)\""
-        ).findAll(html).map { it.groupValues[1] to it.groupValues[2] }.toList()
-        assertEquals(
-            listOf("t1" to "commerce", "t2" to "commerce", "t3" to "commerce", "t4" to "commerce"),
-            cardTags.filter { it.second == "commerce" }.toList()
-        )
-        assertFalse(Regex("<button class=\"format-card[^\"]*is-selected").containsMatchIn(html))
-        assertTrue(html.contains("selectedFormat: null"))
-        assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
-        assertTrue(html.contains(".format-card.is-selected"))
-        assertTrue(html.contains("state.selectedFormat=selectedFormat"))
-        assertFalse(css.contains("[data-format=\"t3\"]"))
-        listOf("t1", "t2", "t3", "t4").forEach { selected ->
-            assertTrue(html.contains("data-format=\"$selected\""))
-            val active = cardTags.filter { it.first == selected }.map { it.first }
-            assertEquals(listOf(selected), active)
-        }
+        val root = File(assetsRoot(), "mockup/v17")
+        val html = File(root, "formats/index.html").readText()
+        val js = File(root, "formats/formats.js").readText()
+        val css = File(root, "formats/formats.css").readText()
+        assertTrue(html.contains("id=\"cards\""))
+        assertTrue(js.contains("prefix:'t'"))
+        assertTrue(js.contains("for(let i=0;i<4;i++)"))
+        assertTrue(js.contains("const format=data.prefix+(i+1)"))
+        assertTrue(js.contains("btn.dataset.format=format"))
+        assertTrue(js.contains("emit('select',format)"))
+        assertTrue(js.contains("Commerce général"))
+        assertTrue(js.contains("Présente tes produits"))
+        assertTrue(css.contains(".vv-card"))
+        assertFalse(js.contains("format-card--featured"))
+        assertFalse(js.contains("is-selected"))
     }
 }

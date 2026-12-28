@@ -42,11 +42,12 @@ class RestaurationT2AppFlowTest {
             TemplateCatalogue.SUPPORTED_IDS.filter { it.startsWith("RESTAURATION-T") }.toSet()
         )
         assertFalse(TemplateCatalogue.SUPPORTED_IDS.contains("RESTAURATION-T4"))
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        assertFalse(html.contains("témoignage client", ignoreCase = true))
-        assertFalse(html.contains("Témoignage", ignoreCase = true))
+        val v17 = File(assetsRoot(), "mockup/v17")
+        val routes = File(v17, "android-v17-bridge.js").readText()
+        assertTrue(routes.contains("r2: 'RESTAURATION-T2'"))
+        assertTrue(routes.contains("r3: 'RESTAURATION-T3'"))
+        assertTrue(routes.contains("r4: 'RESTAURATION-T5'"))
     }
-
     @Test
     fun collectedSixFieldsMapExactlyAndEmptyAccrocheStaysEmpty() {
         val answers = linkedMapOf(
@@ -93,56 +94,28 @@ class RestaurationT2AppFlowTest {
 
     @Test
     fun cardsAreNeutralAtRestAndActiveOnlyAfterAUserClick() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        assertFalse("No card may be preselected in markup", html.contains("format-card--featured"))
-        assertTrue(html.contains("selectedFormat: null"))
-        assertTrue(html.contains("function applyFormatCardSelection()"))
-        assertTrue(html.contains("const selected=Boolean(state.selectedFormat)&&card.dataset.format===state.selectedFormat;"))
-        assertTrue(html.contains("card.classList.toggle(\"is-selected\",selected)"))
-        assertTrue(html.contains("state.selectedFormat=selectedFormat"))
-        assertTrue(html.contains(".format-card.is-selected"))
-        assertTrue(html.contains("state.selectedFormat=null"))
-        assertTrue(bridge.contains("RESTAURATION-T2"))
-        assertTrue(bridge.contains(".format-card[data-format=\"r2\"]"))
+        val v17 = File(assetsRoot(), "mockup/v17")
+        val html = File(v17, "formats/index.html").readText()
+        val js = File(v17, "formats/formats.js").readText()
+        assertTrue(html.contains("id=\"cards\""))
+        assertTrue(js.contains("for(let i=0;i<4;i++)"))
+        assertTrue(js.contains("btn.dataset.format=format"))
+        assertTrue(js.contains("emit('select',format)"))
+        assertTrue(js.contains("card.addEventListener('click'"))
+        assertFalse(js.contains("is-selected"))
+        assertTrue(File(v17, "parcours/parcours.js").readText().contains("b1"))
     }
-
     @Test
     fun bridgeBlocksUnavailableRestaurationTemplatesButEnablesT2AndT5() {
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        assertTrue(bridge.contains("sector !== \"commerce\" && sector !== \"resto\""))
-        assertTrue(bridge.contains("[\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
-        assertFalse(bridge.contains("\"r1\"].includes(fmt)"))
-        assertTrue(bridge.contains("fmt === \"r2\" ? \"RESTAURATION-T2\""))
-        assertTrue(bridge.contains("activeTemplateFormat === \"t2\" || activeTemplateFormat === \"r2\""))
-        assertFalse(bridge.contains("window.VitrineAndroid.onTemplateSelected(\"RESTAURATION-T4\")"))
+        val bridge = File(assetsRoot(), "mockup/v17/android-v17-bridge.js").readText()
+        assertTrue(bridge.contains("r2: 'RESTAURATION-T2'"))
+        assertTrue(bridge.contains("r3: 'RESTAURATION-T3'"))
+        assertTrue(bridge.contains("r4: 'RESTAURATION-T5'"))
+        assertTrue(bridge.contains("selectionFromTemplate"))
+        assertTrue(bridge.contains("chooseTemplate"))
+        assertFalse(bridge.contains("RESTAURATION-T4"))
+        assertTrue(bridge.contains("vitrine:formats-action"))
     }
-
-    private fun loadT2() = TemplatePackageLoader.importZip(
-        File(assetsRoot(), "packages/RESTAURATION-T2-1.0.0.zip"),
-        kotlin.io.path.createTempDirectory("resto_t2_ready").toFile(),
-        File(assetsRoot(), "music")
-    )
-
-    private fun take(index: Int, durationUs: Long): CapturedSceneTake {
-        val file = kotlin.io.path.createTempFile("scene_s${index + 1}", ".mp4").toFile()
-        file.writeText("camera take")
-        return CapturedSceneTake(
-            sceneIndex = index,
-            sceneId = "S${index + 1}",
-            filePath = file.absolutePath,
-            durationUs = durationUs,
-            width = 720,
-            height = 1280,
-            rotation = 0,
-            audioPresent = true,
-            sha256 = "abcdef0123456789".repeat(4),
-            source = CaptureSource.CAMERAX_REAL,
-            validatedByMerchant = false,
-            recordedAtEpochMs = 1_760_000_000_000L + index
-        )
-    }
-
     @Test
     fun fourScenesReadyOnlyAfterEngineContractValidation() {
         val progression = CaptureProgressionStateMachine()

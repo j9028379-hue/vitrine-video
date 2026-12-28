@@ -328,61 +328,34 @@ class BeautyCaptureFlowTest {
 
     @Test
     fun beautyFormKeepsOnlySalonCityContactAndOptionalPriceAndDoesNotPreselectB1() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
-        assertTrue(html.contains("localStorage.getItem(\"vitrine-language\")"))
-        assertTrue(html.contains("localStorage.setItem(\"vitrine-language\", state.lang)"))
-        assertTrue(html.contains("const state = { lang: (() =>"))
-        assertFalse(html.contains("state.format = \"b1\";state.selectedFormat=\"b1\""))
-        assertTrue(html.contains("{id:\"q-nom\",fr:\"Quel est le nom de ton salon ou de ton activité ?\""))
-        assertFalse(html.contains("{id:\"q-produit\",fr:\"Quelle prestation veux-tu présenter dans ta vidéo ?\""))
-        assertTrue(html.contains("{id:\"q-quartier\",fr:\"Dans quelle ville se trouve ton salon ?\""))
-        assertTrue(html.contains("{id:\"q-whatsapp\",fr:\"Quel est ton numéro WhatsApp ou téléphone ?\""))
-        assertTrue(html.contains("{id:\"q-prix\",fr:\"Quel prix souhaites-tu afficher pour cette prestation ?\""))
-        assertTrue(html.contains("state.format===\"b2\"?(fr?\"PRÉPARE TON SERVICE\""))
-        assertTrue(html.contains("Comment s'appelle ton activité ?"))
-        assertTrue(html.contains("Quel est ton numéro WhatsApp ou téléphone ?"))
-        assertTrue(html.contains("À partir de combien coûtent vos services ?"))
-        assertFalse(html.contains("q-contact-channel"))
-        assertFalse(html.contains("q-contact-consent"))
-        assertFalse(html.contains("q-prix-consent"))
-        assertTrue(html.contains("Which city is your salon in?"))
-        assertTrue(html.contains("What is your WhatsApp or phone number?"))
-        assertTrue(html.contains("What price would you like to display for this service?"))
-        assertTrue(html.contains("object-fit:contain;object-position:center"))
-        assertTrue(html.contains("home-start-button:focus-visible"))
-        assertTrue(hostCss.contains("#s-intro:not(.is-english) .home-start-group {\n  /* Keep the invisible hit target anchored to the full intro screen."))
-        assertTrue(hostCss.contains("position: absolute !important;\n  inset: 0 !important;\n  z-index: 7 !important;"))
-        assertTrue(hostCss.contains("background: #FFFFFF !important;\n  color: #F05B00 !important;"))
-        assertTrue(hostCss.contains(".home-start-group .home-start-button .arrow"))
-        assertTrue(bridge.contains("introNext.addEventListener(\"click\""))
-        assertTrue(bridge.contains("window.__vitrineFlow.goTo(\"s-sector\", false)"))
-        assertTrue(bridge.contains("notifyActiveScreen();"))
-        assertTrue(bridge.contains("salon: val(\"q-nom\")"))
-        assertTrue(bridge.contains("ville: val(\"q-quartier\")"))
-        assertTrue(bridge.contains("contact: val(\"q-whatsapp\")"))
-        assertTrue(bridge.contains("const formatsScreen = document.getElementById(\"s-formats\")"))
-        assertTrue(bridge.contains(".beauty-hotspot[data-format]"))
-        assertTrue(bridge.contains("BEAUTE-T1"))
-        assertTrue(bridge.indexOf("activeTemplateFormat = fmt;") < bridge.indexOf("window.VitrineAndroid.onTemplateSelected(packageId)"))
-        val beautyCollectorStart = bridge.indexOf("salon: val")
-        val beautyCollectorEnd = bridge.indexOf("if (activeTemplateFormat ===", beautyCollectorStart)
-        assertTrue(beautyCollectorStart >= 0 && beautyCollectorEnd > beautyCollectorStart)
-        assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("service:"))
-        assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("produit:"))
-        assertFalse(bridge.substring(beautyCollectorStart, beautyCollectorEnd).contains("demonstration:"))
-        val beautySelectionStart = bridge.indexOf("if (fmt.startsWith(\"b\"))")
-        val beautySelectionEnd = bridge.indexOf("} else {", beautySelectionStart)
-        assertTrue(beautySelectionStart >= 0 && beautySelectionEnd > beautySelectionStart)
-        assertFalse(bridge.substring(beautySelectionStart, beautySelectionEnd).contains("getSavedResponsesJson"))
-        assertTrue(hostCss.contains("object-fit: contain !important"))
-        assertFalse(hostCss.contains("#s-intro .intro-reference-image {\n  display: none !important;"))
-        assertTrue(hostCss.contains("--safe-top"))
-        assertTrue(hostCss.contains("--safe-bottom"))
-        assertTrue(hostCss.contains("--kb-bottom"))
+        val v17 = File(assetsRoot(), "mockup/v17")
+        val parcours = File(v17, "parcours/parcours.js").readText()
+        val bridge = File(v17, "android-v17-bridge.js").readText()
+        val suite = File(v17, "suite/questions-v10.js").readText()
+        val page = File(v17, "parcours/index.html").readText()
+        assertTrue(page.contains("id=\"cards\""))
+        assertTrue(parcours.contains("formats-beaute"))
+        assertTrue(parcours.contains("specialites"))
+        assertTrue(parcours.contains("coiffeur"))
+        assertTrue(parcours.contains("coiffeuse"))
+        assertTrue(parcours.contains("estheticienne"))
+        assertTrue(parcours.contains("b1"))
+        assertTrue(parcours.contains("b2"))
+        assertTrue(parcours.contains("b4"))
+        assertTrue(bridge.contains("FORM_INPUT_ALIASES"))
+        assertTrue(bridge.contains("salon: 'q-nom'"))
+        assertTrue(bridge.contains("ville: 'q-quartier'"))
+        assertTrue(bridge.contains("contact: 'q-whatsapp'"))
+        assertTrue(bridge.contains("BEAUTE-\${beauty}-\${tier}"))
+        assertTrue(bridge.contains("vitrine:scene-action"))
+        assertTrue(suite.contains("\"b1\""))
+        assertTrue(suite.contains("\"b2\""))
+        assertTrue(suite.contains("\"b4\""))
+        listOf("q-nom", "q-quartier", "q-whatsapp", "q-prix").forEach { id ->
+            assertTrue("V17 beauty form question missing: $id", suite.contains("\"$id\""))
+        }
+        assertFalse("the V17 route must not silently preselect a beauty card", parcours.contains("selectedFormat='b1'"))
     }
-
     @Test
     fun existingSequentialCaptureProgressionAcceptsFourBeautyScenesInOrder() {
         val progression = CaptureProgressionStateMachine(executionMode = AppExecutionMode.TECHNICAL_TEST)
@@ -411,102 +384,89 @@ class BeautyCaptureFlowTest {
 
     @Test
     fun eachApprovedBeautyRouteResolvesFourSpecialtyImagesAndMappedGuideAudio() {
-        val root = File(assetsRoot(), "mockup/assets")
+        val root = File(assetsRoot(), "mockup/v17/scenes")
         val specialties = listOf("coiffeur", "coiffeuse", "estheticienne")
         val formats = listOf("b1", "b2", "b4")
-        val imagePaths = mutableSetOf<String>()
+        val videoPaths = mutableListOf<String>()
         for (specialty in specialties) for (format in formats) {
             for (scene in 1..4) {
-                val image = "images/$format-$specialty-scene$scene-portrait.webp"
-                val audioStem = when (format) {
-                    "b1" -> if (specialty == "estheticienne") "b1-estheticienne" else "b1-coiffeur"
-                    "b2" -> "b2-coiffeur"
-                    else -> "b4-commun"
+                val tier = when {
+                    format == "b1" -> "T1"
+                    format == "b2" && specialty == "coiffeur" && scene == 3 -> "T1"
+                    else -> "T2"
                 }
-                val suffix = if (format == "b4") "-guide-v2.mp3" else "-guide.mp3"
-                val audio = "audio/$audioStem-scene$scene$suffix"
-                assertTrue("Missing $image", File(root, image).isFile)
-                assertTrue("Missing $audio", File(root, audio).isFile)
-                imagePaths += image
+                val video = "assets/video/scenes/coiffure_beaute/$specialty/$tier/S$scene.mp4"
+                val poster = video.removeSuffix(".mp4") + ".jpg"
+                val bank = when {
+                    format == "b4" -> "commun"
+                    format == "b1" && specialty == "estheticienne" -> "estheticienne"
+                    else -> "coiffeur"
+                }
+                val audioStem = if (format == "b4") "b4-commun" else "$format-$bank"
+                val audioSuffix = if (format == "b4") "-guide-v2.mp3" else "-guide.mp3"
+                val audio = "assets/audio/$audioStem-scene$scene$audioSuffix"
+                assertTrue("Missing V17 example video $video", File(root, video).isFile)
+                assertTrue("Missing V17 poster $poster", File(root, poster).isFile)
+                assertTrue("Missing V17 guide audio $audio", File(root, audio).isFile)
+                videoPaths += video
             }
         }
-        assertEquals("each specialty/template route has four separate images", 36, imagePaths.size)
+        assertEquals("each specialty/template route declares four videos", 36, videoPaths.size)
     }
-
     @Test
     fun referenceArtRemainsTheExactValidatedBeautyScreenImage() {
-        val image = File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-reference.png")
-        assertTrue("Validated Beauty reference image is missing", image.isFile)
-        val androidDerivative = File(assetsRoot(), "mockup/assets/images/beauty-ui/ecran-des-presentation-gabarit-android.png")
-        assertTrue("Android-only derivative is missing", androidDerivative.isFile)
-        val actualSha = MessageDigest.getInstance("SHA-256").digest(image.readBytes())
-            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        assertEquals("8da873fdd33eaf62c00658e86f9045cda3437399287862fd8e691bd8ace5191a", actualSha)
+        val root = File(assetsRoot(), "mockup/v17")
+        val js = File(root, "parcours/parcours.js").readText()
+        listOf("specialty-coiffeur.webp", "specialty-coiffeuse.webp", "specialty-esth.webp").forEach { name ->
+            val image = File(root, "parcours/assets/$name")
+            assertTrue("V17 specialty image is missing: $name", image.isFile && image.length() > 0L)
+            assertTrue("V17 specialty image is not routed by parcours.js: $name", js.contains(name))
+        }
+        listOf("beauty-1.webp", "beauty-2.webp", "beauty-3.webp").forEach { name ->
+            assertTrue("V17 beauty presentation image is missing: $name", File(root, "parcours/assets/$name").isFile)
+            assertTrue(js.contains(name))
+        }
+        assertTrue(js.contains("Coiffeur"))
+        assertTrue(js.contains("Coiffeuse"))
+        assertTrue(js.contains("Esthéticienne"))
     }
-
     @Test
     fun officialBeautyScreensUseReferenceArtAndVisibleT3KeepsTechnicalB4Route() {
-        val root = File(assetsRoot(), "mockup/assets")
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val referenceArt = listOf(
-            "images/beauty-ui/specialty-coiffeur.png", "images/beauty-ui/specialty-coiffeuse.png",
-            "images/beauty-ui/specialty-estheticienne.png", "images/beauty-ui/icon-specialty-banner.png", "images/beauty-ui/icon-coiffeur.png",
-            "images/beauty-ui/icon-coiffeuse.png", "images/beauty-ui/icon-estheticienne.png",
-            "images/beauty-ui/ecran-des-presentation-gabarit-android.png"
-        )
-        referenceArt.forEach {
-            assertTrue("Missing reference crop $it", File(root, it).isFile)
-            assertTrue("Reference crop is not rendered by the official screen: $it", html.contains(it))
-        }
-        listOf("Quelle est votre spécialité ?", "Choisissez votre activité pour voir", "Coiffeur", "Coiffeuse", "Esthéticienne", "Suivant").forEach {
-            assertTrue("Missing final specialty-screen copy: $it", html.contains(it))
-        }
-        assertTrue(html.contains("id=\"beauty-reference-screen\""))
-        assertTrue(html.contains("object-fit:contain"))
-        assertTrue(html.contains("background:linear-gradient(180deg,#FD5D01 0%,#FD5D01 88%,#FD8D01 100%)"))
-        assertTrue(html.contains("beauty-hotspot--t1"))
-        assertTrue(html.contains("beauty-hotspot--t2"))
-        assertTrue(html.contains("beauty-hotspot--t3"))
-        listOf("aria-label=\"Vitrine simple\"", "aria-label=\"Avant / Après\"", "aria-label=\"Ma boutique &amp; mon service\"").forEach {
-            assertTrue("Missing exact Beauty title: $it", html.contains(it))
-        }
-        assertTrue(html.contains("data-format=\"b1\""))
-        assertTrue(html.contains("data-format=\"b2\""))
-        assertTrue(html.contains("data-format=\"b4\""))
-        assertTrue(html.contains("state.specialty=card.dataset.specialty"))
-        assertTrue(html.contains("flow.specialty=state.specialty"))
+        val root = File(assetsRoot(), "mockup/v17")
+        val html = File(root, "parcours/index.html").readText()
+        val js = File(root, "parcours/parcours.js").readText()
+        val bridge = File(root, "android-v17-bridge.js").readText()
+        assertTrue(html.contains("id=\"banner\""))
+        assertTrue(html.contains("id=\"cards\""))
+        listOf("coiffeur", "coiffeuse", "estheticienne").forEach { assertTrue(js.contains(it)) }
+        listOf("b1", "b2", "b4").forEach { assertTrue(js.contains("id:'$it'")) }
+        assertTrue(js.contains("specialty-coiffeur.webp"))
+        assertTrue(js.contains("specialty-coiffeuse.webp"))
+        assertTrue(js.contains("specialty-esth.webp"))
+        assertTrue(bridge.contains("BEAUTE-\${beauty}-\${tier}"))
+        assertTrue(bridge.contains("formats-beaute"))
+        assertTrue(File(root, "scenes/donnees-scenes.js").readText().contains("b4|commun"))
     }
-
     @Test
     fun officialWebFlowUsesNativeCaptureAndRoutesBeautyT1ToUniversalMontage() {
-        val html = File(assetsRoot(), "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(assetsRoot(), "mockup/android-bridge.js").readText()
-        val hostCss = File(assetsRoot(), "mockup/android-host.css").readText()
-        val mainActivity = File(assetsRoot(), "../kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
-        assertTrue(html.contains("id=\"s-specialty\""))
-        assertFalse(html.contains("class=\"beauty-specialty is-selected\""))
-        assertTrue(html.contains("id=\"specialty-next\" type=\"button\" disabled"))
-        assertTrue(html.contains("sector: null, specialty: null, format: null, selectedFormat: null"))
-        assertTrue(html.contains("next.disabled=!Boolean(state.specialty)"))
-        assertTrue(hostCss.contains("#s-formats .format-card:not(.is-selected)"))
-        assertTrue(hostCss.contains("background-color: #FFF9F6 !important"))
-        assertTrue(hostCss.contains("border-color: transparent !important"))
-        listOf("coiffeur", "coiffeuse", "estheticienne").forEach { assertTrue(html.contains("data-specialty=\"$it\"")) }
-        assertTrue(html.contains("data-format=\"b1\""))
-        assertTrue(html.contains("data-format=\"b2\""))
-        assertTrue(html.contains("data-format=\"b4\""))
-        assertTrue(html.contains("b1-estheticienne"))
-        assertTrue(html.contains("b1-coiffeur"))
-        assertTrue(html.contains("b2-coiffeur"))
-        assertTrue(html.contains("b4-commun"))
-        assertTrue(bridge.contains("sector !== \"beaute\""))
-        assertTrue(bridge.contains("window.VitrineAndroid.openSceneCamera(sceneIdx)"))
-        assertTrue(bridge.contains("BEAUTE-T1"))
-        assertTrue(mainActivity.contains("TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)"))
-        assertTrue(mainActivity.contains("setBeautyCaptureComplete()"))
+        val root = File(assetsRoot(), "mockup/v17")
+        val parcours = File(root, "parcours/parcours.js").readText()
+        val bridge = File(root, "android-v17-bridge.js").readText()
+        val guide = File(root, "scenes/guide.js").readText()
+        val mainActivity = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/MainActivity.kt"
+        ).readText()
+        assertTrue(parcours.contains("formats-beaute"))
+        assertTrue(parcours.contains("b1"))
+        assertTrue(bridge.contains("selectedTemplateId"))
+        assertTrue(bridge.contains("BEAUTE-\${beauty}-\${tier}"))
+        assertTrue(bridge.contains("camera.open"))
+        assertTrue(bridge.contains("vitrine:scene-action"))
+        assertTrue(guide.contains("openSceneCamera") || bridge.contains("openSceneCamera"))
         assertTrue(mainActivity.contains("openSceneCamera(sceneIndex)"))
-        assertTrue(mainActivity.contains("launchRealMontageRender()"))
         assertTrue(mainActivity.contains("engine.renderPackage("))
+        assertTrue(mainActivity.contains("setBeautyCaptureComplete()"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly(TemplateCatalogue.BEAUTY_COIFFEUR_T1))
     }
 }

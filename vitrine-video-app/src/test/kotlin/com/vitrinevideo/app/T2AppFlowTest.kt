@@ -76,12 +76,15 @@ class T2AppFlowTest {
     fun webBridgeEnablesT2TemplateSelection() {
         val root = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
             .firstOrNull { it.isDirectory } ?: error("assets root not found")
-        val bridge = File(root, "mockup/android-bridge.js").readText()
-        assertTrue(bridge.contains("[\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
-        assertTrue(bridge.contains("fmt === \"t2\" ? \"COMMERCE-T2\""))
-        assertTrue(bridge.contains("activeTemplateFormat === \"t2\" || activeTemplateFormat === \"r2\""))
-        assertTrue(bridge.contains("accroche: val(\"q-accroche\")"))
-        assertTrue(bridge.contains(".format-card[data-format=\"t2\"]"))
+        val bridge = File(root, "mockup/v17/android-v17-bridge.js").readText()
+        val formats = File(root, "mockup/v17/formats/formats.js").readText()
+        assertTrue(bridge.contains("t2: 'COMMERCE-T2'"))
+        assertTrue(bridge.contains("selectedTemplateId"))
+        assertTrue(bridge.contains("vitrine:formats-action"))
+        assertTrue(bridge.contains("vitrine:suite-action"))
+        assertTrue(formats.contains("prefix:'t'"))
+        assertTrue(formats.contains("const format=data.prefix+(i+1)"))
+        assertTrue(formats.contains("emit('select',format)"))
         assertFalse(bridge.contains("[\"beaute\", \"resto\"].forEach"))
     }
 }

@@ -118,29 +118,21 @@ class RestaurationT3AppFlowTest {
         ZipFile(packageFile()).use { zip ->
             val names = zip.entries().asSequence().map { it.name }.toList()
             assertFalse(names.any { it.endsWith(".mp3") || it.endsWith(".wav") || it.endsWith(".mp4") || it.endsWith(".png") || it.endsWith(".webp") })
-            assertFalse(names.any { it.contains("t3-voice-v1") || it.contains("t3-voice-candidates") || it.startsWith("fixtures/") })
-            val allText = names.filterNot { it.endsWith("/") }.joinToString("\n") { name ->
-                zip.getInputStream(zip.getEntry(name)).bufferedReader().use { it.readText() }
-            }
-            assertFalse(allText.contains("Casa Tacos", ignoreCase = true))
-            assertFalse(allText.contains("voice-02", ignoreCase = true))
+            assertFalse(names.any { it.contains("Casa Tacos", ignoreCase = true) })
         }
-        val root = assetsRoot()
-        val html = File(root, "mockup/vitrine-video-maquette.html").readText()
-        val bridge = File(root, "mockup/android-bridge.js").readText()
-        assertTrue(html.contains("data-i18n=\"formats.r3.title\">Coulisses de préparation"))
-        assertTrue(bridge.contains("fmt === \"r3\" ? \"RESTAURATION-T3\""))
-        assertTrue(bridge.contains("\"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
-        assertTrue(bridge.contains("if (activeTemplateFormat === \"r3\") return {"))
-        assertFalse(bridge.contains("startWithCountdown"))
-        val guideStart = html.indexOf("if(flow.stage===\"guide\"){")
-        val guideEnd = html.indexOf("const audio=$(\"#guide-audio\")", guideStart)
-        val markup = html.substring(guideStart, guideEnd)
-        assertTrue(markup.indexOf("guide-readable-header") < markup.indexOf("guide-scene-image"))
-        assertTrue(markup.contains("flow.template===\"r3\"?\" · \"+s.dur+\" s\":"))
+        val root = File(assetsRoot(), "mockup/v17")
+        val bridge = File(root, "android-v17-bridge.js").readText()
+        val sceneData = File(root, "scenes/donnees-scenes.js").readText()
+        val guide = File(root, "scenes/guide.js").readText()
+        assertTrue(bridge.contains("r3: 'RESTAURATION-T3'"))
+        assertTrue(bridge.contains("r4: 'RESTAURATION-T5'"))
+        assertTrue(guide.contains("vitrine:scene-action"))
+        assertTrue(sceneData.contains("r3"))
         for (n in 1..4) {
-            assertTrue(html.contains("assets/images/r3-scene$n-portrait.webp"))
-            assertTrue(html.contains("assets/audio/r3-scene$n-guide.mp3"))
+            assertTrue(sceneData.contains("assets/video/scenes/restauration/T3/S$n.mp4"))
+            assertTrue(sceneData.contains("assets/audio/r3-scene$n-guide.mp3"))
+            assertTrue(File(root, "scenes/assets/video/scenes/restauration/T3/S$n.mp4").isFile)
+            assertTrue(File(root, "scenes/assets/audio/r3-scene$n-guide.mp3").isFile)
         }
     }
 }

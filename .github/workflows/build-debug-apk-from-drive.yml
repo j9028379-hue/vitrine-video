@@ -5,24 +5,24 @@ on:
     branches:
       - arena/dd66abee-vitrine-video
     paths:
-      - '.github/workflows/build-debug-apk-from-drive.yml'
-      - '.github/workflows/lot17-android-ci.yml'
+      - ".github/workflows/build-debug-apk-from-drive.yml"
+      - ".github/workflows/lot17-android-ci.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  ANDROID_API_LEVEL: '35'
-  ANDROID_BUILD_TOOLS: '35.0.0'
-  GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ARCHIVE_DIR: '${{ github.workspace }}/code-source-complet-corrige-v17'
-  SOURCE_ARCHIVE: '${{ github.workspace }}/code-source-complet-corrige-v17/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-corrige-v17'
-  SOURCE_ARCHIVE_BYTES: '362656562'
-  SOURCE_ARCHIVE_SHA256: '67110d7c845fa4792c4772bc107ffbbc215ce640930d95ddf0680bec63fbf8ef'
-  SOURCE_DIRECTIVE_DRIVE_FILE_ID: '13YRFWTkW3nrBVm0Y5UUeK1hxuho7-_8P'
-  SOURCE_DIRECTIVE_SHA256: '79880eec8e5e3e55692179461ef7c5740331681af4e142a0ce34e01814c2b3dd'
+  ANDROID_API_LEVEL: "35"
+  ANDROID_BUILD_TOOLS: "35.0.0"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g"
+  SOURCE_ARCHIVE_DIR: "${{ github.workspace }}/code-source-complet-corrige-v17"
+  SOURCE_ARCHIVE: "${{ github.workspace }}/code-source-complet-corrige-v17/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz"
+  SOURCE_ROOT: "${{ github.workspace }}/code-source-complet-corrige-v17"
+  SOURCE_ARCHIVE_BYTES: "362656562"
+  SOURCE_ARCHIVE_SHA256: "67110d7c845fa4792c4772bc107ffbbc215ce640930d95ddf0680bec63fbf8ef"
+  SOURCE_DIRECTIVE_DRIVE_FILE_ID: "13YRFWTkW3nrBVm0Y5UUeK1hxuho7-_8P"
+  SOURCE_DIRECTIVE_SHA256: "79880eec8e5e3e55692179461ef7c5740331681af4e142a0ce34e01814c2b3dd"
 
 jobs:
   build-release-apk:
@@ -39,7 +39,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
           cache: gradle
 
       - name: Android SDK Platform 35 and Build Tools 35.0.0
@@ -137,6 +137,12 @@ jobs:
           echo 'SessionLifecycleManager.clearCreationSession and its corrected preservation test are present.'
           chmod +x "$SOURCE_ROOT/gradlew"
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > "$SOURCE_ROOT/local.properties"
+          mkdir -p "$SOURCE_ROOT/docs" "$GITHUB_WORKSPACE/ci-delivery/verification"
+          python3 "$GITHUB_WORKSPACE/tools/apply_v17_build_corrections.py" \
+            "$SOURCE_ROOT" "$GITHUB_WORKSPACE" \
+            --report "$SOURCE_ROOT/docs/V17_CORRECTIONS_APPLIED.txt"
+          cp "$GITHUB_WORKSPACE/docs/V17_BUILD_CORRECTIONS.md" \
+            "$SOURCE_ROOT/docs/V17_BUILD_CORRECTIONS.md"
           {
             echo "drive_folder_id=1PMb7Yvvte_-__4WYaqFq5ZzyuN9G-tiv"
             echo "source_archive_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz"
@@ -248,6 +254,35 @@ jobs:
           cd "$SOURCE_ROOT"
           ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace --console=plain 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-build.log"
+
+      - name: Package the exact corrected source used by the successful build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/source"
+          compiled_archive="$GITHUB_WORKSPACE/ci-delivery/source/CODE_SOURCE_COMPLET_CORRIGE_V17_COMPILED.tar.gz"
+          # Build outputs, Gradle caches and the runner-local SDK path are not
+          # source code and must not contaminate the reproducible source archive.
+          tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+            --exclude='./.gradle' \
+            --exclude='./local.properties' \
+            --exclude='./**/build' \
+            --exclude='./ci-artifacts' \
+            --exclude='./ci-delivery' \
+            -czf "$compiled_archive" -C "$SOURCE_ROOT" .
+          test -s "$compiled_archive"
+          archive_sha=$(sha256sum "$compiled_archive" | awk '{print $1}')
+          archive_size=$(stat -c '%s' "$compiled_archive")
+          {
+            echo "archive_name=$(basename "$compiled_archive")"
+            echo "archive_size_bytes=$archive_size"
+            echo "archive_sha256=$archive_sha"
+            echo "source_archive_sha256=$SOURCE_ARCHIVE_SHA256"
+            echo "source_archive_commit=$(tr -d '\\r\\n' < "$SOURCE_ROOT/COMMIT.txt")"
+            echo "correction_overlay=tools/apply_v17_build_corrections.py"
+          } | tee "$GITHUB_WORKSPACE/ci-delivery/source/COMPILED_SOURCE_ARCHIVE_METADATA.txt"
+          cp "$SOURCE_ROOT/docs/V17_CORRECTIONS_APPLIED.txt" \
+            "$GITHUB_WORKSPACE/ci-delivery/source/V17_CORRECTIONS_APPLIED.txt"
 
       - name: Publish compile and JVM test diagnostics
         if: failure()
@@ -395,6 +430,7 @@ jobs:
           path: |
             ci-delivery/apks/*
             ci-delivery/verification/*
+            ci-delivery/source/*
             ci-logs/*.log
             vitrine-video-app/build/test-results/test*UnitTest/**
             vitrine-render-engine/build/test-results/test*UnitTest/**

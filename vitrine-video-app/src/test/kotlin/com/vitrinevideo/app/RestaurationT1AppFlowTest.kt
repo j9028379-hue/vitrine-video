@@ -47,9 +47,14 @@ class RestaurationT1AppFlowTest {
         val pkg=load()
         assertEquals(answers,TemplateJobAssembler.validateResponses(pkg,mapped))
         assertEquals(setOf("nom","produit","prix","whatsapp","quartier"),pkg.formSpec.requiredKeys())
-        val bridge=File(assets(),"mockup/android-bridge.js").readText()
-        assertTrue(bridge.contains("fmt === \"r1\" ? \"RESTAURATION-T1\""))
-        assertTrue(bridge.contains("activeTemplateFormat === \"r1\""))
-        assertTrue(bridge.contains("\"t1\", \"t2\", \"t3\", \"t4\", \"r1\", \"r2\", \"r3\", \"r4\", \"b1\", \"b2\", \"b4\"].includes(fmt)"))
+        val v17 = File(assets(), "mockup/v17")
+        val bridge=File(v17,"android-v17-bridge.js").readText()
+        val suite=File(v17,"suite/suite.js").readText()
+        assertTrue(bridge.contains("r1: 'RESTAURATION-T1'"))
+        assertTrue(bridge.contains("r4: 'RESTAURATION-T5'"))
+        assertTrue(bridge.contains("vitrine:formats-action"))
+        assertTrue(bridge.contains("vitrine:suite-action"))
+        assertTrue(suite.contains("r1"))
+        assertTrue(suite.contains("q-accroche"))
     }
 }

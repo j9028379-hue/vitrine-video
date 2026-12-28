@@ -76,31 +76,44 @@ class AppIntegrationContractTest {
     @Test
     fun bundledAssets_andT3Package_areIntactAndParityVerified() {
         val assets = assetsRoot()
-        val htmlFile = File(assets, "mockup/vitrine-video-maquette.html")
-        val cssFile = File(assets, "mockup/android-host.css")
-        val bridgeFile = File(assets, "mockup/android-bridge.js")
-        val zipFile = File(assets, "packages/COMMERCE-T3-1.0.0.zip")
+        val v17 = File(assets, "mockup/v17")
+        assertTrue("the shipped WebView tree is V17", v17.isDirectory)
+        val requiredSources = listOf(
+            "index.html", "style.css", "preview.js", "android-v17-bridge.js",
+            "etapes/index.html", "etapes/etapes.js", "parcours/index.html", "parcours/parcours.js",
+            "presentations/index.html", "presentations/presentation.js", "formats/index.html", "formats/formats.js",
+            "suite/index.html", "suite/suite.js", "suite/questions-v10.js",
+            "scenes/guide.html", "scenes/guide.js", "scenes/donnees-scenes.js",
+            "resultat/index.html", "resultat/resultat.js"
+        )
+        requiredSources.forEach { relative ->
+            val file = File(v17, relative)
+            assertTrue("V17 source is missing: $relative", file.isFile && file.length() > 0L)
+        }
+        val bridge = File(v17, "android-v17-bridge.js").readText()
+        assertTrue(bridge.contains("vitrine:host-request"))
+        assertTrue(bridge.contains("vitrine:parcours-action"))
+        assertTrue(bridge.contains("camera.open"))
+        assertTrue(bridge.contains("render.prepare"))
+        assertTrue(bridge.contains("saveResponses"))
 
-        assertTrue(htmlFile.exists())
-        assertTrue(cssFile.exists())
-        assertTrue(bridgeFile.exists())
-        assertTrue(zipFile.exists())
-
-        val html = htmlFile.readText()
-        assertTrue("android-host.css doit être chargé", html.contains("android-host.css"))
-        assertTrue("android-bridge.js doit être chargé", html.contains("android-bridge.js"))
-        assertTrue("window.__vitrineFlow doit être exposé", html.contains("window.__vitrineFlow"))
-
-        // Vérifie que chaque référence assets/... dans la maquette HTML existe localement
-        val refRegex = Regex("""assets/(images|audio)/[A-Za-z0-9._-]+""")
-        val refs = refRegex.findAll(html).map { it.value }.toSet()
-        assertTrue("Au moins 60 références médias attendues", refs.size >= 60)
-        for (ref in refs) {
-            val f = File(assets, "mockup/$ref")
-            assertTrue("Asset manquant dans l'APK: $ref", f.exists() && f.length() > 0L)
+        // The published tree owns its media below v17/scenes; do not silently fall
+        // back to the retired mockup/assets tree.
+        assertEquals(144, v17.walkTopDown().count { it.isFile && it.extension == "mp3" })
+        assertEquals(49, v17.walkTopDown().count { it.isFile && it.extension == "mp4" })
+        assertEquals(49, v17.walkTopDown().count { it.isFile && it.extension == "webm" })
+        listOf(
+            "parcours/assets/commerce.webp", "parcours/assets/coiffure.webp", "parcours/assets/resto.webp",
+            "formats/assets/commerce-1.webp", "formats/assets/resto-4.webp",
+            "scenes/assets/video/scenes/commerce_general/T3/S1.mp4",
+            "scenes/assets/video/scenes/restauration/T3/S4.mp4",
+            "scenes/assets/audio/t3-scene1-guide.mp3"
+        ).forEach { relative ->
+            assertTrue("V17 media is missing: $relative", File(v17, relative).isFile)
         }
 
-        // Charge et vérifie le ZIP COMMERCE-T3-1.0.0 avec le vrai TemplatePackageLoader
+        val zipFile = File(assets, "packages/COMMERCE-T3-1.0.0.zip")
+        assertTrue(zipFile.isFile && zipFile.length() > 0L)
         val pkgDir = tempFolder.newFolder("pkg_store")
         val pkg = FileInputStream(zipFile).use { TemplatePackageLoader.importZipStream(it, pkgDir) }
         assertEquals("COMMERCE-T3", pkg.templateId)
@@ -111,7 +124,6 @@ class AppIntegrationContractTest {
             pkg.formSpec.questions.map { it.key }
         )
     }
-
     @Test
     fun mockupResponseMapper_mapsAccrocheToDemonstration_andPreservesBlankPrice() {
         val assets = assetsRoot()
@@ -302,17 +314,19 @@ class AppIntegrationContractTest {
         )
         assertEquals(setOf("S1", "S2", "S3", "S4"), report.validatedCaptures.keys)
 
-        val bridge = File(assets, "mockup/android-bridge.js").readText()
-        assertTrue("answers must be saved independently of browser checkValidity", bridge.contains("saveResponses(JSON.stringify(collectFormResponses()))"))
-        assertTrue("bridge must read the full input value verbatim", bridge.contains("String(el.value)"))
-        assertFalse("bridge must not trim merchant text", bridge.contains("String(el.value || \"\").trim()"))
-        assertFalse("bridge must not strip WhatsApp spaces", bridge.contains("phone.value.replace(/\\s+/g, \"\")"))
-        assertFalse(bridge.contains("if (!anyMissing && hasBridge())"))
-        val html = File(assets, "mockup/vitrine-video-maquette.html").readText()
-        assertFalse("T1 must not inherit the cross-sector product placeholder", html.contains("pfr:t2?\"Sac à main pour femme\":\"Riz au poulet, tresses, robe, sac...\""))
-        assertTrue("WhatsApp must accept free text rather than use a telephone input mode", html.contains("id=\"q-whatsapp\" data-i18n-placeholder=\"ph.q6\" required type=\"text\""))
-        assertFalse("merchant form must not set a custom length limit", html.contains("input.maxLength="))
-        assertFalse("merchant form must not set a custom format regex", html.contains("input.pattern="))
+        val v17 = File(assets, "mockup/v17")
+        val bridge = File(v17, "android-v17-bridge.js").readText()
+        assertTrue("V17 persists answers through the native boundary", bridge.contains("callNative('saveResponses'"))
+        assertTrue("V17 maps the shared question ids to contract keys", bridge.contains("FORM_INPUT_ALIASES"))
+        assertTrue("V17 exposes the selected template identity", bridge.contains("selectedTemplateId"))
+        assertTrue("V17 dispatches the question-screen action", bridge.contains("vitrine:suite-action"))
+        val suite = File(v17, "suite/suite.js").readText()
+        assertTrue("the V17 form submits its six visible values", suite.contains("Object.fromEntries"))
+        assertTrue("the V17 form validates blank values", suite.contains("input.value.trim()"))
+        val scenes = File(v17, "scenes/guide.js").readText()
+        assertTrue("scene guides dispatch the native capture intent", scenes.contains("vitrine:scene-action"))
+        assertTrue(scenes.contains("start-filming"))
+
     }
 
     @Test
