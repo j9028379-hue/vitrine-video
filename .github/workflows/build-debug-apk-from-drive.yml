@@ -1,4 +1,4 @@
-name: Build release APK — CODE SOURCE COMPLET FUSION V17
+name: Build release APK — CODE SOURCE COMPLET CORRIGE V17
 
 on:
   push:
@@ -16,7 +16,13 @@ env:
   ANDROID_API_LEVEL: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-fusion-v17/vitrine-video-fusion-v17'
+  SOURCE_ARCHIVE_DIR: '${{ github.workspace }}/code-source-complet-corrige-v17'
+  SOURCE_ARCHIVE: '${{ github.workspace }}/code-source-complet-corrige-v17/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-corrige-v17/vitrine-video-fusion-v17-work'
+  SOURCE_ARCHIVE_BYTES: '362062460'
+  SOURCE_ARCHIVE_SHA256: 'e2aeb0eaf0a17f742cf3a27f5795e909319049872ca96e5252671d00d43d74be'
+  SOURCE_DIRECTIVE_DRIVE_FILE_ID: '13YRFWTkW3nrBVm0Y5UUeK1hxuho7-_8P'
+  SOURCE_DIRECTIVE_SHA256: '79880eec8e5e3e55692179461ef7c5740331681af4e142a0ce34e01814c2b3dd'
 
 jobs:
   build-release-apk:
@@ -43,50 +49,110 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/code-source-complet-fusion-v17"
+          mkdir -p "$SOURCE_ARCHIVE_DIR"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1KrEmyixjBfrUJ6wubv5mzMlXefjmRSm7&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa"
+            'https://drive.usercontent.google.com/download?id=1L6wB6KjJzq4gBu4ALXTlRUxpWyY5KMvp&export=download&confirm=t' \
+            --output "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1lNrEV5XZAqLO6xYMVDOeY8fae79y7m36&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab"
+            'https://drive.usercontent.google.com/download?id=1IeZLiBGDAavhTtlO06kBSGQJbyOoVWPl&export=download&confirm=t' \
+            --output "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1vpes5ZCrYEd1BBkajumqAth8GHjQSF57&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac"
+            'https://drive.usercontent.google.com/download?id=1JGDeKsjXbqa9S_BH88cRhwNCZWWt3iIN&export=download&confirm=t' \
+            --output "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=10OL7Eh8Y5QZcPgX0wJv85vrbEmNbRLpF&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad"
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa")" = '94371840'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab")" = '94371840'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac")" = '94371840'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad")" = '78926360'
+            'https://drive.usercontent.google.com/download?id=1aZtBymt43Pfwh_Ue81c8JSrbzB5j0G-v&export=download&confirm=t' \
+            --output "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad"
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa")" = '94371840'
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab")" = '94371840'
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac")" = '94371840'
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad")" = '78946940'
 
-      - name: Reassemble, verify SHA-256 and extract the supplied source project
+      - name: Verify fragments, reassemble, verify archive and extract the supplied source project
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/code-source-complet-fusion-v17"
-          cat CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad > CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
-          split_aa_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa)
-          split_ab_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab)
-          split_ac_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac)
-          split_ad_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad)
-          archive_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz)
-          actual=$(sha256sum CODE_SOURCE_COMPLET_FUSION_V17.tar.gz | awk '{print $1}')
-          echo "split_aa_size=$split_aa_size split_ab_size=$split_ab_size split_ac_size=$split_ac_size split_ad_size=$split_ad_size archive_size=$archive_size archive_sha256=$actual"
-          if [[ "$split_aa_size" != '94371840' || "$split_ab_size" != '94371840' || "$split_ac_size" != '94371840' || "$split_ad_size" != '78926360' || "$archive_size" != '362041880' || "$actual" != '0664110198b0c040b98ef43aa6f971a620fe91b877bb96533f566f9ebb72e482' ]]; then
-            echo "::error title=Archive verification::split_aa_size=$split_aa_size; split_ab_size=$split_ab_size; split_ac_size=$split_ac_size; split_ad_size=$split_ad_size; archive_size=$archive_size; archive_sha256=$actual"
+          cd "$SOURCE_ARCHIVE_DIR"
+          verify_fragment() {
+            local label="$1" path="$2" expected_size="$3" expected_sha="$4"
+            test -f "$path"
+            local actual_size actual_sha
+            actual_size=$(stat -c '%s' "$path")
+            actual_sha=$(sha256sum "$path" | awk '{print $1}')
+            echo "$label size=$actual_size expected_size=$expected_size sha256=$actual_sha expected_sha256=$expected_sha"
+            if [[ "$actual_size" != "$expected_size" || "$actual_sha" != "$expected_sha" ]]; then
+              echo "::error title=Source fragment verification::$label size=$actual_size expected=$expected_size sha256=$actual_sha expected=$expected_sha"
+              exit 1
+            fi
+          }
+          # Verify every current fragment before concatenation. Do not fall back
+          # to the older FUSION_V17 fragments or to any checked-out source tree.
+          verify_fragment part_aa \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa \
+            94371840 \
+            ca73dc80ce0bdae6e1e3b3f93fc50f3d96e3b093b6af534a1cf630acfbec7420
+          verify_fragment part_ab \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab \
+            94371840 \
+            3c3d3c5e246d66b7fa9f641729b95bf5a7aab6fa7aed101b972ee52b577f1c32
+          verify_fragment part_ac \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac \
+            94371840 \
+            444953193e8498207c45520bb6c9fa5743d7324db6811fab735f699822b07e56
+          verify_fragment part_ad \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad \
+            78946940 \
+            ad4d0b221cc75355c7a7f6186f8ccf10aaf345374a6822b5718992f218f48850
+
+          # The order is part_aa, part_ab, part_ac, part_ad and is deliberate.
+          cat \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac \
+            CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad \
+            > "$SOURCE_ARCHIVE"
+          archive_size=$(stat -c '%s' "$SOURCE_ARCHIVE")
+          archive_sha256=$(sha256sum "$SOURCE_ARCHIVE" | awk '{print $1}')
+          echo "archive_size=$archive_size expected_size=$SOURCE_ARCHIVE_BYTES archive_sha256=$archive_sha256 expected_sha256=$SOURCE_ARCHIVE_SHA256"
+          if [[ "$archive_size" != "$SOURCE_ARCHIVE_BYTES" || "$archive_sha256" != "$SOURCE_ARCHIVE_SHA256" ]]; then
+            echo "::error title=Source archive verification::size=$archive_size expected=$SOURCE_ARCHIVE_BYTES sha256=$archive_sha256 expected=$SOURCE_ARCHIVE_SHA256"
             exit 1
           fi
-          gzip -t CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
-          tar -tzf CODE_SOURCE_COMPLET_FUSION_V17.tar.gz > /dev/null
-          tar -xzf CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
+          gzip -t "$SOURCE_ARCHIVE"
+          tar -tzf "$SOURCE_ARCHIVE" > "$SOURCE_ARCHIVE_DIR/source-tar-list.txt"
+          tar -xzf "$SOURCE_ARCHIVE"
+          test -s "$SOURCE_ROOT/COMMIT.txt"
+          test "$(tr -d '\r\n' < "$SOURCE_ROOT/COMMIT.txt")" = '4394ce11a5f3c4e63c30dbec97b0a37c0a31be49'
           test -s "$SOURCE_ROOT/README.md"
           test -s "$SOURCE_ROOT/RAPPORT_FUSION_CHIRURGICALE_V17.md"
           test -s "$SOURCE_ROOT/audit_fusion_complet.py"
           test -s "$SOURCE_ROOT/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
           chmod +x "$SOURCE_ROOT/gradlew"
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > "$SOURCE_ROOT/local.properties"
+          {
+            echo "drive_folder_id=1PMb7Yvvte_-__4WYaqFq5ZzyuN9G-tiv"
+            echo "source_archive_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz"
+            echo "source_archive_bytes=$archive_size"
+            echo "source_archive_sha256=$archive_sha256"
+            echo "source_commit=4394ce11a5f3c4e63c30dbec97b0a37c0a31be49"
+            echo "directive_drive_file_id=$SOURCE_DIRECTIVE_DRIVE_FILE_ID"
+            echo "directive_sha256=$SOURCE_DIRECTIVE_SHA256"
+            echo "part_aa_drive_id=1L6wB6KjJzq4gBu4ALXTlRUxpWyY5KMvp"
+            echo "part_aa_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa"
+            echo "part_aa_bytes=94371840"
+            echo "part_aa_sha256=ca73dc80ce0bdae6e1e3b3f93fc50f3d96e3b093b6af534a1cf630acfbec7420"
+            echo "part_ab_drive_id=1IeZLiBGDAavhTtlO06kBSGQJbyOoVWPl"
+            echo "part_ab_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab"
+            echo "part_ab_bytes=94371840"
+            echo "part_ab_sha256=3c3d3c5e246d66b7fa9f641729b95bf5a7aab6fa7aed101b972ee52b577f1c32"
+            echo "part_ac_drive_id=1JGDeKsjXbqa9S_BH88cRhwNCZWWt3iIN"
+            echo "part_ac_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac"
+            echo "part_ac_bytes=94371840"
+            echo "part_ac_sha256=444953193e8498207c45520bb6c9fa5743d7324db6811fab735f699822b07e56"
+            echo "part_ad_drive_id=1aZtBymt43Pfwh_Ue81c8JSrbzB5j0G-v"
+            echo "part_ad_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad"
+            echo "part_ad_bytes=78946940"
+            echo "part_ad_sha256=ad4d0b221cc75355c7a7f6186f8ccf10aaf345374a6822b5718992f218f48850"
+          } | tee "$GITHUB_WORKSPACE/source-identity.txt"
 
       - name: Run supplied fusion audit before compilation
         shell: bash
@@ -125,7 +191,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: fusion-v17-compile-log
+          name: corrige-v17-compile-log
           path: ci-logs/gradle-compile.log
           if-no-files-found: warn
           retention-days: 7
@@ -165,7 +231,7 @@ jobs:
             --out "$signed" "$aligned"
           "$apksigner" verify --verbose "$signed"
           mkdir -p "$GITHUB_WORKSPACE/ci-delivery/release-apk"
-          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-COMPLET-FUSION-V17-release.apk"
+          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-COMPLET-CORRIGE-V17-release.apk"
           cp "$signed" "$destination"
           sha=$(sha256sum "$destination" | awk '{print $1}')
           echo "$sha  $(basename "$destination")" \
@@ -177,7 +243,9 @@ jobs:
       - name: Publish release APK and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-complet-fusion-v17-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
-          path: ci-delivery/release-apk/*
+          name: code-source-complet-corrige-v17-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
+          path: |
+            ci-delivery/release-apk/*
+            source-identity.txt
           if-no-files-found: error
           retention-days: 30
