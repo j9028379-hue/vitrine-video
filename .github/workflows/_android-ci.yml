@@ -11,6 +11,7 @@ on:
         description: "Enable APK transfer packaging only after all visual/audio delivery criteria are accepted"
         type: boolean
         default: false
+      run_emulator: { description: "Run the macOS-15 ARM64 emulator evidence job (integration branch disables it; APK production does not depend on it)", type: boolean, default: true }
 
 permissions:
   contents: write
@@ -395,6 +396,7 @@ jobs:
   android-render:
     name: Android emulator T3 render and Beauty screen evidence
     needs: tests
+    if: ${{ inputs.run_emulator }}
     # Use Apple Silicon Hypervisor.framework with the ARM64 Google APIs image;
     # Ubuntu hosted runners here expose no KVM acceleration for x86_64 emulation.
     runs-on: macos-15

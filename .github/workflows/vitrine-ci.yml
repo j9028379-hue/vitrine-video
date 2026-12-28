@@ -17,3 +17,4 @@ jobs:
     with:
       run_render: true
       allow_apk_delivery: true
+      run_emulator: false
