@@ -45,13 +45,13 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=14hTrCCSCSbevE5RrtC2dWDYwTchlRo_u&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=1AfZPKLcUtXf-5Wv49NdwHkLqTWRKkCnF&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1V3sC1vvmalJEbegwjvZukWMzZVx8cac0&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=1aWASFOk6r00H8vGnixYy-B4Hu2NIhbwR&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01"
           test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58279692'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58279688'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
@@ -59,57 +59,15 @@ jobs:
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
           cat CODE-SOURCE-GREFFON-PUR.zip.part00 CODE-SOURCE-GREFFON-PUR.zip.part01 > CODE-SOURCE-GREFFON-PUR.zip
-          test "$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)" = '142165772'
+          test "$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)" = '142165768'
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
-          test "$actual" = 'bfc376a1f2c358b9c9495870fb5f490f5d9f3e63b90f1c97ab886e40de148cc3'
+          test "$actual" = 'e2e0358d66b3739faf63890aab5072bf82cddb56fe44fb926bb77985cd92d01'
           unzip -tq CODE-SOURCE-GREFFON-PUR.zip
           unzip -q CODE-SOURCE-GREFFON-PUR.zip
           test -s BUILD.md
           test -s CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
           cat BUILD.md
           cat CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
-          python3 <<'PY'
-          from pathlib import Path
-
-          main_activity = Path("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
-          source = main_activity.read_text()
-          old = "broadcastEntitlementChanged()"
-          new = "notifyWebEntitlements()"
-          if source.count(old) != 1:
-              raise SystemExit(f"expected one entitlement notification reference, found {source.count(old)}")
-          source = source.replace(old, new)
-          old = "sessionManager.progression.getValidatedTake(sceneIndex) ?: return null"
-          new = "sessionManager.progression.allValidatedTakes().firstOrNull { it.sceneIndex == sceneIndex } ?: return null"
-          if source.count(old) != 1:
-              raise SystemExit(f"expected one validated-take reference, found {source.count(old)}")
-          main_activity.write_text(source.replace(old, new))
-
-          entitlement_store = Path("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt")
-          source = entitlement_store.read_text()
-          anchor = ("    /** Restores only the fictitious gift-credit counter; keeps passes and operation history intact. */\n"
-                    "    @Synchronized\n"
-                    "    fun resetGiftCredits(): Snapshot {\n")
-          replacement = ("    /** Test-only forced expiration; keeps the pass visible as expired for the UI cycle. */\n"
-                         "    @Synchronized\n"
-                         "    fun expirePass(): Snapshot {\n"
-                         "        val data = read()\n"
-                         "        if (data.pass.isNotEmpty()) {\n"
-                         "            data.expirySimMs = 0L\n"
-                         "            write(data)\n"
-                         "        }\n"
-                         "        return snapshot()\n"
-                         "    }\n"
-                         "\n"
-                         "    /** Restores only the fictitious gift-credit counter; keeps passes and operation history intact. */\n"
-                         "    @Synchronized\n"
-                         "    fun resetGiftCredits(): Snapshot {\n")
-          if source.count(anchor) != 1:
-              raise SystemExit(f"expected one entitlement-store insertion point, found {source.count(anchor)}")
-          entitlement_store.write_text(source.replace(anchor, replacement))
-          PY
-          grep -Fq 'notifyWebEntitlements()' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
-          grep -Fq 'allValidatedTakes().firstOrNull { it.sceneIndex == sceneIndex }' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
-          grep -Fq 'fun expirePass(): Snapshot' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt"
           chmod +x gradlew
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
