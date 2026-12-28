@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Fetch the exact FMA originals, verify their pinned SHA-256, and seal Beauty T1 tracks.
+"""Restore the sealed Beauty T1 library, or fetch it from FMA.
 
-The official T1 source intentionally contains only reference MP4s and unrelated
-partner MP3 alternatives. This runner-only step resolves each FMA page to its
-MP3 download, verifies the original bytes against the approved source hashes,
-measures source LUFS, writes only the existing VMP1 sealed-library format, and
-removes plaintext downloads when complete.
+When the five authentic sealed resources are committed to the repository under
+``vitrine-video-app/src/main/assets/music/BEAUTE-T1/1.0.1/`` they are verified
+and reused as-is (SHA-256, VMP1 headers, IVs, HMAC-SHA256, decrypted MP3
+SHA-256, library.json consistency) *before* any network access. If any of the
+five is present but incomplete or invalid, the step fails with an explicit
+error. If none are present, the historical runner-only path is used: resolve
+each FMA page to its MP3 download, verify original bytes, measure LUFS, seal
+and produce only the VMP1 sealed-library format, removing plaintext downloads.
 """
 from __future__ import annotations
 import argparse
@@ -31,6 +34,101 @@ TEMPLATE_ID = "BEAUTE-T1"
 VERSION = "1.0.1"
 KDF_LABEL = "vitrine-internal-music-v1"
 MAGIC = b"VMP1"
+
+# The five authentic sealed resources committed to the repository (Diff A).
+# All five must be present; each SHA-256 is fail-closed.
+SEALED_PINNED = {
+    "01.mp3.vault": "a6207f2945be42bbd7b44222db533bd4345ca1f06267e5d1f9894e7e1ade35bf",
+    "02.mp3.vault": "ad758790d57352b7888f094d4f57aab76c1b6068d31fa8e86b8606f1c20f337b",
+    "03.mp3.vault": "d640c380b4900617040b178c2eaf86befafb41c56edbcedfec72090675c15c4d",
+    "04.mp3.vault": "f016329aa11f87685bb232d80793cce90ec7a6f0450d8f3b3f470f7bdcf3bbd2",
+    "library.json": "1a950f268bc3561a8b2d2778549e8688dc9ed8b78255a56a11383395e1b4ad08",
+}
+
+
+def _unseal(vault: bytes, number: int, iv: bytes) -> bytes:
+    if not vault.startswith(MAGIC):
+        raise ValueError("en-tête VMP1 absent")
+    body, tag = vault[:-32], vault[-32:]
+    if hmac.new(key_for(number, "hmac"), body, hashlib.sha256).digest() != tag:
+        raise ValueError("HMAC-SHA256 invalide")
+    cipher = body[16:]
+    key = key_for(number)
+    out = bytearray()
+    for offset in range(0, len(cipher), 32):
+        counter = offset // 32
+        stream = hmac.new(key, counter.to_bytes(4, "big") + iv, hashlib.sha256).digest()
+        out.extend(a ^ b for a, b in zip(cipher[offset:offset + 32], stream))
+    return bytes(out)
+
+
+def restore_sealed_library(library_dir: Path) -> bool:
+    """Restaure et vérifie la bibliothèque scellée engagée dans le dépôt.
+
+    Retourne True lorsque les cinq ressources sont présentes et vérifiées
+    (SHA-256 épinglés, VMP1, IV, HMAC, SHA-256 des MP3 déchiffrés, cohérence
+    de library.json). Retourne False lorsque rien n'est présent (une caisse
+    d'autre branche/âge retombe sur le chemin FMA historique). Un état partiel
+    ou une anomalie quelconque arrête le processus avec une erreur explicite :
+    aucune substitution n'est acceptée.
+    """
+    names = list(SEALED_PINNED)
+    present = [n for n in names if (library_dir / n).is_file()]
+    if not present:
+        return False
+    missing = [n for n in names if n not in present]
+    if missing:
+        raise SystemExit(
+            "Bibliothèque scellée incomplète dans "
+            f"{library_dir}; manquant(s) : {', '.join(missing)}. "
+            "Refus de poursuivre : aucune ressource de substitution n'est acceptée."
+        )
+    for name, expected in SEALED_PINNED.items():
+        actual = sha((library_dir / name).read_bytes())
+        if actual != expected:
+            raise SystemExit(
+                f"Bibliothèque scellée refusée : {name} SHA-256 différent "
+                f"(attendu {expected}, obtenu {actual})."
+            )
+    try:
+        library = json.loads((library_dir / "library.json").read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"Bibliothèque scellée refusée : library.json illisible ({exc})")
+    if library.get("template_id") != TEMPLATE_ID or library.get("version") != VERSION:
+        raise SystemExit("Bibliothèque scellée refusée : template_id/version incohérent dans library.json")
+    if library.get("cipher") != "HMAC_SHA256_CTR_V1":
+        raise SystemExit("Bibliothèque scellée refusée : cipher incompatible dans library.json")
+    tracks = library.get("tracks")
+    if not isinstance(tracks, list) or len(tracks) != 4:
+        raise SystemExit("Bibliothèque scellée refusée : tracks incomplet dans library.json")
+    if sorted(int(t.get("numero", -1)) for t in tracks) != [1, 2, 3, 4]:
+        raise SystemExit("Bibliothèque scellée refusée : numérotation des pistes incohérente")
+    for track in tracks:
+        number = int(track["numero"])
+        filename = f"{number:02d}.mp3"
+        vault = (library_dir / f"{filename}.vault").read_bytes()
+        iv_expected = hashlib.sha256(f"{TEMPLATE_ID}|{VERSION}|{filename}|iv".encode()).digest()[:12]
+        if vault[4:16] != iv_expected:
+            raise SystemExit(f"Bibliothèque scellée refusée : IV de {filename}.vault invalide")
+        try:
+            iv_lib = base64.b64decode(track.get("iv_b64", ""), validate=True)
+        except Exception:
+            raise SystemExit(f"Bibliothèque scellée refusée : iv_b64 invalide pour la piste {number}")
+        if iv_lib != iv_expected:
+            raise SystemExit(f"Bibliothèque scellée refusée : iv_b64 de library.json incohérent pour {filename}")
+        try:
+            plain = _unseal(vault, number, iv_expected)
+        except ValueError as exc:
+            raise SystemExit(f"Bibliothèque scellée refusée : {filename}.vault ({exc})")
+        actual = sha(plain)
+        if actual != track.get("sha256") or actual != track.get("derived_sha256"):
+            raise SystemExit(f"Bibliothèque scellée refusée : SHA-256 du MP3 déchiffré {filename} incohérent")
+        if len(plain) != track.get("bytes"):
+            raise SystemExit(f"Bibliothèque scellée refusée : taille du MP3 déchiffré {filename} incohérente")
+        if track.get("vault") != f"{filename}.vault":
+            raise SystemExit(f"Bibliothèque scellée refusée : nom de vault incohérent pour {filename}")
+    print("BEAUTY_T1_SEALED_LIBRARY_RESTORED=repository; verified: 5 SHA-256, VMP1 headers, IVs, HMAC-SHA256, decrypted MP3 SHA-256, library.json consistency", flush=True)
+    return True
 
 
 class LinkCollector(HTMLParser):
@@ -219,6 +317,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ASSETS / "music")
     args = ap.parse_args()
+    # Restauration scellée depuis le dépôt — avant toute tentative de téléchargement FMA.
+    if restore_sealed_library(args.out / TEMPLATE_ID / VERSION):
+        return
     source_catalogue = json.loads((SOURCE / "ingenierie/afrobeat.json").read_text(encoding="utf-8"))
     recipe = json.loads((SOURCE / "ingenierie/recette-sonore.json").read_text(encoding="utf-8"))
     adaptation = json.loads(ADAPTATION.read_text(encoding="utf-8"))
