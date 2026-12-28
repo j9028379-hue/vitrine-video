@@ -1,32 +1,17 @@
 name: Vitrine Video CI
 
+# Disabled for the source-archive APK build on this branch. Keep manual history,
+# but do not start the reusable Lot 17 pipeline automatically.
 on:
-  push:
-    branches:
-      - '**'
-    # The responsive HTML mockup and its public screenshot gallery are reviewed
-    # before Android packaging; keep these documentation-only/UI-preview pushes
-    # from starting the APK-producing pipeline. Approved candidates use dispatch.
-    paths-ignore:
-      - 'docs/**'
-      - 'vitrine-video-app/src/main/assets/mockup/v10/**'
-      - 'vitrine-video-app/src/main/assets/mockup/v17/**'
-      - 'vitrine-video-app/src/androidTest/kotlin/com/vitrinevideo/app/V5Lot17Phase1InstrumentedTest.kt'
-      - 'vitrine-video-app/build.gradle.kts'
-      - '.github/workflows/v5-lot17-phase1.yml'
-      - 'tools/capture_v10_beauty_states.cjs'
-      - 'tools/v10_visual_browser_audit.cjs'
-      - 'tools/v10_montre_pilot_audit.cjs'
-      - '.github/workflows/**'
   workflow_dispatch:
     inputs:
       inspect_android_run_id:
-        description: Optional prior CI run ID whose Android render evidence should be downloaded and inspected
+        description: Retired on this branch; kept only for historical runs
         required: false
         type: string
         default: ""
       android_voice_only:
-        description: Run only the targeted Android Lot 17 app smoke
+        description: Retired on this branch; kept only for historical runs
         required: false
         type: boolean
         default: false
