@@ -322,6 +322,11 @@ jobs:
           else:
               print("::error title=JVM test report::JUnit reports were present but contained no failure details")
           PY
+          for log in "$GITHUB_WORKSPACE"/ci-logs/*.log; do
+            [ -f "$log" ] || continue
+            detail=$(tail -n 100 "$log" | tr '\\r\\n' '  ' | cut -c1-6000)
+            echo "::error title=$(basename "$log") tail::$detail"
+          done
 
       - name: Upload compile logs on failure
         if: failure()
