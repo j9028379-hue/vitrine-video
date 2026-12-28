@@ -2929,6 +2929,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun quitTemplateFromUi() {
+            mainHandler.post { startFreshSession() }
+        }
+
+        @JavascriptInterface
         fun onTemplateSelected(templateId: String) {
             mainHandler.post {
                 if (!com.vitrinevideo.app.flow.TemplateCatalogue.isSupported(templateId)) return@post
