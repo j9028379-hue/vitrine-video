@@ -74,6 +74,7 @@ jobs:
           ./gradlew assembleDebug --stacktrace
 
       - name: Hash and stage the installable debug APK
+        id: hash_debug_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -81,16 +82,19 @@ jobs:
           apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
           test -n "$apk" && test -s "$apk"
           mkdir -p "$GITHUB_WORKSPACE/ci-delivery/debug-apk"
-          cp "$apk" "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk"
-          sha256sum "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk" \
+          destination="$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk"
+          cp "$apk" "$destination"
+          sha=$(sha256sum "$destination" | awk '{print $1}')
+          printf '%s  %s\n' "$sha" "$(basename "$destination")" \
             | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/SHA256SUMS.txt"
-          stat -c 'apk_size_bytes=%s' "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk" \
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          stat -c 'apk_size_bytes=%s' "$destination" \
             | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/APK_METADATA.txt"
 
       - name: Publish debug APK and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-fusionne-pur-debug-apk
+          name: code-source-fusionne-pur-debug-apk-${{ steps.hash_debug_apk.outputs.sha256 }}
           path: ci-delivery/debug-apk/*
           if-no-files-found: error
           retention-days: 30
