@@ -72,9 +72,30 @@ jobs:
       - name: Compile debug APK with the included Gradle wrapper
         shell: bash
         run: |
-          set -euo pipefail
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-logs"
           cd "$SOURCE_ROOT"
-          ./gradlew :vitrine-video-app:assembleDebug --stacktrace
+          ./gradlew :vitrine-video-app:assembleDebug --stacktrace 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log"
+
+      - name: Publish compile diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          tail -n 120 "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | while IFS= read -r line; do
+            safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+            echo "::error title=Gradle compile::$safe"
+          done
+
+      - name: Upload compile log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-source-greffon-pur-compile-log
+          path: ci-logs/gradle-compile.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Hash and stage the installable debug APK
         id: hash_debug_apk
