@@ -1,0 +1,96 @@
+name: Build debug APK — CODE SOURCE FUSIONNE PUR
+
+on:
+  push:
+    branches:
+      - arena/dd66abee-vitrine-video
+    paths:
+      - '.github/workflows/build-debug-apk-from-drive.yml'
+      - '.github/workflows/lot17-android-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_API_LEVEL: '35'
+  ANDROID_BUILD_TOOLS: '35.0.0'
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-fusionne-pur/vitrine-pur'
+
+jobs:
+  build-debug-apk:
+    name: Compile and publish installable debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout workflow commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Android SDK Platform 35 and Build Tools 35.0.0
+        uses: ./.github/actions/setup-android
+
+      - name: Download source archive parts from the supplied Drive folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/code-source-fusionne-pur"
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://drive.usercontent.google.com/download?id=1T1CroV2tVk7LraeMKr-8MFdFrKzr1A8J&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part1"
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://drive.usercontent.google.com/download?id=10R1t_qZjqRr_MzHaxlQX_nVH5oJwqDF_&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part2"
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part1")" = '83886080'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part2")" = '58312258'
+
+      - name: Reassemble and extract the supplied source project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/code-source-fusionne-pur"
+          cat CODE-SOURCE-FUSIONNE-PUR.zip.part1 CODE-SOURCE-FUSIONNE-PUR.zip.part2 > CODE-SOURCE-FUSIONNE-PUR.zip
+          unzip -tq CODE-SOURCE-FUSIONNE-PUR.zip
+          unzip -q CODE-SOURCE-FUSIONNE-PUR.zip
+          test -s vitrine-pur/BUILD.md
+          cat vitrine-pur/BUILD.md
+          chmod +x vitrine-pur/gradlew
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > vitrine-pur/local.properties
+
+      - name: Compile debug APK with the included Gradle wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Hash and stage the installable debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$apk" && test -s "$apk"
+          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/debug-apk"
+          cp "$apk" "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk"
+          sha256sum "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk" \
+            | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/SHA256SUMS.txt"
+          stat -c 'apk_size_bytes=%s' "$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk" \
+            | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/APK_METADATA.txt"
+
+      - name: Publish debug APK and SHA-256
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-source-fusionne-pur-debug-apk
+          path: ci-delivery/debug-apk/*
+          if-no-files-found: error
+          retention-days: 30

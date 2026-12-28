@@ -2,20 +2,16 @@ name: Lot 17 Android CI and APK delivery
 
 run-name: Lot 17 Android CI — ${{ github.ref_name }} @ ${{ github.sha }}
 
+# Disabled for the source-archive APK build on this branch. Keep the file for
+# historical reproducibility, but do not start Lot 17 controls or emulator jobs.
 on:
-  push:
-    branches:
-      - arena/dd66abee-vitrine-video
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       run_instrumented:
-        description: Run the full candidate instrumentation suite on an Android emulator
+        description: Retired on this branch; kept only for historical runs
         required: false
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
