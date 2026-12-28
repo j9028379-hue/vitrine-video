@@ -65,7 +65,22 @@ jobs:
           unzip -q CODE-SOURCE-GREFFON-PUR.zip
           test -s vitrine-pur/BUILD.md
           test -s vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
+          cat vitrine-pur/BUILD.md
           cat vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
+          main_activity="vitrine-pur/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+          python3 - "$main_activity" <<'PY'
+          import pathlib
+          import sys
+
+          path = pathlib.Path(sys.argv[1])
+          old = 'revInstructionText.text = spec.instruction.takeIf { it.isNotBlank() } ?: spec.title'
+          new = 'revInstructionText.text = spec.reviewInstruction.takeIf { it.isNotBlank() } ?: spec.title'
+          source = path.read_text()
+          if source.count(old) != 1:
+              raise SystemExit(f"expected one compile-error occurrence in {path}, found {source.count(old)}")
+          path.write_text(source.replace(old, new))
+          PY
+          grep -Fq 'revInstructionText.text = spec.reviewInstruction.takeIf { it.isNotBlank() } ?: spec.title' "$main_activity"
           chmod +x vitrine-pur/gradlew
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > vitrine-pur/local.properties
 
