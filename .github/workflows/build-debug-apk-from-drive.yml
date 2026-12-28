@@ -45,26 +45,26 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1AfZPKLcUtXf-5Wv49NdwHkLqTWRKkCnF&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00"
+            'https://drive.usercontent.google.com/download?id=1P0-ZOxiqMPbPnBQfim2xh9w7XFgit_2t&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partaa"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1aWASFOk6r00H8vGnixYy-B4Hu2NIhbwR&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01"
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58279688'
+            'https://drive.usercontent.google.com/download?id=1O1YZdY95P5Qg3_t8Bvv6vMRscgRH_e27&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partab"
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partaa")" = '83886080'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partab")" = '58279199'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
-          cat CODE-SOURCE-GREFFON-PUR.zip.part00 CODE-SOURCE-GREFFON-PUR.zip.part01 > CODE-SOURCE-GREFFON-PUR.zip
-          partaa_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.part00)
-          partab_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.part01)
+          cat CODE-SOURCE-GREFFON-PUR.zip.partaa CODE-SOURCE-GREFFON-PUR.zip.partab > CODE-SOURCE-GREFFON-PUR.zip
+          partaa_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.partaa)
+          partab_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.partab)
           archive_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
           echo "partaa_size=$partaa_size partab_size=$partab_size archive_size=$archive_size archive_sha256=$actual"
-          if [[ "$partaa_size" != '83886080' || "$partab_size" != '58279688' || "$archive_size" != '142165768' || "$actual" != 'e2e0358d66b3739faf63890aab5072bf82cddb56fe44fb926bb77985cd92d01d' ]]; then
+          if [[ "$partaa_size" != '83886080' || "$partab_size" != '58279199' || "$archive_size" != '142165279' || "$actual" != 'e2e0358d66b3739faf63890aab5072bf82cddb56fe44fb926bb77985cd92d01d' ]]; then
             echo "::error title=Archive verification::partaa_size=$partaa_size; partab_size=$partab_size; archive_size=$archive_size; archive_sha256=$actual"
             exit 1
           fi
