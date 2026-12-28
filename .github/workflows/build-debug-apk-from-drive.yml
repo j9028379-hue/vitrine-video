@@ -64,7 +64,7 @@ jobs:
           archive_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
           echo "partaa_size=$partaa_size partab_size=$partab_size archive_size=$archive_size archive_sha256=$actual"
-          if [[ "$partaa_size" != '83886080' || "$partab_size" != '58279688' || "$archive_size" != '142165768' || "$actual" != 'e2e0358d66b3739faf63890aab5072bf82cddb56fe44fb926bb77985cd92d01' ]]; then
+          if [[ "$partaa_size" != '83886080' || "$partab_size" != '58279688' || "$archive_size" != '142165768' || "$actual" != 'e2e0358d66b3739faf63890aab5072bf82cddb56fe44fb926bb77985cd92d01d' ]]; then
             echo "::error title=Archive verification::partaa_size=$partaa_size; partab_size=$partab_size; archive_size=$archive_size; archive_sha256=$actual"
             exit 1
           fi
