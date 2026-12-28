@@ -83,9 +83,14 @@ jobs:
         shell: bash
         run: |
           set +e
-          tail -n 120 "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | while IFS= read -r line; do
+          grep -Ei 'FAILURE:|What went wrong|Execution failed|e: |error:|Could not|Caused by:|Unresolved|Type mismatch|Compilation|redeclaration|ambiguous|already defined' \
+            "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | tail -n 80 | while IFS= read -r line; do
             safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
             echo "::error title=Gradle compile::$safe"
+          done
+          tail -n 20 "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | while IFS= read -r line; do
+            safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+            echo "::error title=Gradle compile tail::$safe"
           done
 
       - name: Upload compile log on failure
