@@ -18,9 +18,9 @@ env:
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
   SOURCE_ARCHIVE_DIR: '${{ github.workspace }}/code-source-complet-corrige-v17'
   SOURCE_ARCHIVE: '${{ github.workspace }}/code-source-complet-corrige-v17/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-corrige-v17/vitrine-video-fusion-v17-work'
-  SOURCE_ARCHIVE_BYTES: '362062460'
-  SOURCE_ARCHIVE_SHA256: 'e2aeb0eaf0a17f742cf3a27f5795e909319049872ca96e5252671d00d43d74be'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-corrige-v17'
+  SOURCE_ARCHIVE_BYTES: '362656561'
+  SOURCE_ARCHIVE_SHA256: 'ebdf2316ea22699d188ec519f45eeb68111a12c3abe7bc02f4f5bae6056378cf'
   SOURCE_DIRECTIVE_DRIVE_FILE_ID: '13YRFWTkW3nrBVm0Y5UUeK1hxuho7-_8P'
   SOURCE_DIRECTIVE_SHA256: '79880eec8e5e3e55692179461ef7c5740331681af4e142a0ce34e01814c2b3dd'
 
@@ -65,7 +65,7 @@ jobs:
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa")" = '94371840'
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab")" = '94371840'
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac")" = '94371840'
-          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad")" = '78946940'
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad")" = '79541041'
 
       - name: Verify fragments, reassemble, verify archive and extract the supplied source project
         shell: bash
@@ -89,19 +89,19 @@ jobs:
           verify_fragment part_aa \
             CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa \
             94371840 \
-            ca73dc80ce0bdae6e1e3b3f93fc50f3d96e3b093b6af534a1cf630acfbec7420
+            95ee0ed2ba86c9ea3958ab720247c60a803b4b6d19cde72ed25aa961ef9fb51f
           verify_fragment part_ab \
             CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab \
             94371840 \
-            3c3d3c5e246d66b7fa9f641729b95bf5a7aab6fa7aed101b972ee52b577f1c32
+            236c9169e873f33ae873588d800333e93b422e7965b92e5e8627080304be64b1
           verify_fragment part_ac \
             CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac \
             94371840 \
-            444953193e8498207c45520bb6c9fa5743d7324db6811fab735f699822b07e56
+            c7d1dca2ce3a2e93fcf17d5e4ffbcc93b37523dbe7b6ce71207d024950b16897
           verify_fragment part_ad \
             CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad \
-            78946940 \
-            ad4d0b221cc75355c7a7f6186f8ccf10aaf345374a6822b5718992f218f48850
+            79541041 \
+            c99d30d536f9610c0fba7e3b9b2caba0efe2f0eca2630e20b744440a16f3048b
 
           # The order is part_aa, part_ab, part_ac, part_ad and is deliberate.
           cat \
@@ -126,6 +126,13 @@ jobs:
           test -s "$SOURCE_ROOT/RAPPORT_FUSION_CHIRURGICALE_V17.md"
           test -s "$SOURCE_ROOT/audit_fusion_complet.py"
           test -s "$SOURCE_ROOT/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+          test -s "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+          test -s "$SOURCE_ROOT/vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
+          grep -Fq 'fun clearCreationSession()' \
+            "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+          grep -Fq 'clearCreationSessionResetsActiveStateWhilePreservingCapturedTakesAndFiles' \
+            "$SOURCE_ROOT/vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
+          echo 'SessionLifecycleManager.clearCreationSession and its preservation test are present.'
           chmod +x "$SOURCE_ROOT/gradlew"
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > "$SOURCE_ROOT/local.properties"
           {
@@ -139,71 +146,124 @@ jobs:
             echo "part_aa_drive_id=1L6wB6KjJzq4gBu4ALXTlRUxpWyY5KMvp"
             echo "part_aa_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa"
             echo "part_aa_bytes=94371840"
-            echo "part_aa_sha256=ca73dc80ce0bdae6e1e3b3f93fc50f3d96e3b093b6af534a1cf630acfbec7420"
+            echo "part_aa_sha256=95ee0ed2ba86c9ea3958ab720247c60a803b4b6d19cde72ed25aa961ef9fb51f"
             echo "part_ab_drive_id=1IeZLiBGDAavhTtlO06kBSGQJbyOoVWPl"
             echo "part_ab_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab"
             echo "part_ab_bytes=94371840"
-            echo "part_ab_sha256=3c3d3c5e246d66b7fa9f641729b95bf5a7aab6fa7aed101b972ee52b577f1c32"
+            echo "part_ab_sha256=236c9169e873f33ae873588d800333e93b422e7965b92e5e8627080304be64b1"
             echo "part_ac_drive_id=1JGDeKsjXbqa9S_BH88cRhwNCZWWt3iIN"
             echo "part_ac_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac"
             echo "part_ac_bytes=94371840"
-            echo "part_ac_sha256=444953193e8498207c45520bb6c9fa5743d7324db6811fab735f699822b07e56"
+            echo "part_ac_sha256=c7d1dca2ce3a2e93fcf17d5e4ffbcc93b37523dbe7b6ce71207d024950b16897"
             echo "part_ad_drive_id=1aZtBymt43Pfwh_Ue81c8JSrbzB5j0G-v"
             echo "part_ad_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad"
-            echo "part_ad_bytes=78946940"
-            echo "part_ad_sha256=ad4d0b221cc75355c7a7f6186f8ccf10aaf345374a6822b5718992f218f48850"
+            echo "part_ad_bytes=79541041"
+            echo "part_ad_sha256=c99d30d536f9610c0fba7e3b9b2caba0efe2f0eca2630e20b744440a16f3048b"
           } | tee "$GITHUB_WORKSPACE/source-identity.txt"
 
-      - name: Run supplied fusion audit before compilation
+      - name: Run V17 fusion, protected-component and audio audits before compilation
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-artifacts/source"
           sudo mkdir -p /home/user
           sudo ln -sfn "$SOURCE_ROOT" /home/user/vitrine-video-fusion-v17
           cd "$SOURCE_ROOT"
           python3 audit_fusion_complet.py
+          python3 tools/verify_protected_package_hashes.py
+          python3 tools/verify_t2_integrity.py
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://drive.usercontent.google.com/download?id=1Fxj3ShlKbwxX4U8RewbttnBNOWHaGvP6&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/ci-artifacts/source/AUDIO_MANIFEST_144.csv"
+          manifest="$GITHUB_WORKSPACE/ci-artifacts/source/AUDIO_MANIFEST_144.csv"
+          manifest_sha=$(sha256sum "$manifest" | awk '{print $1}')
+          test "$manifest_sha" = 'a3def896b6da521be46547bf3a70b175b17ef7b8e1abbab26f0aae4f914159cd'
+          python3 - "$SOURCE_ROOT" "$manifest" <<'PY'
+          import csv
+          import hashlib
+          import pathlib
+          import sys
 
-      - name: Compile release APK with the included Gradle wrapper
+          root = pathlib.Path(sys.argv[1])
+          manifest = pathlib.Path(sys.argv[2])
+          rows = list(csv.DictReader(manifest.open(newline='', encoding='utf-8')))
+          missing = []
+          mismatches = []
+          for row in rows:
+              path = root / row['full_path']
+              if not path.is_file():
+                  missing.append(row['full_path'])
+                  continue
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if path.stat().st_size != int(row['size_bytes']) or digest != row['sha256']:
+                  mismatches.append(row['full_path'])
+          print(f'audio_manifest_rows={len(rows)} audio_matches={len(rows)-len(missing)-len(mismatches)} missing={len(missing)} mismatches={len(mismatches)}')
+          if len(rows) != 144 or missing or mismatches:
+              raise SystemExit(1)
+          PY
+
+      - name: Compile release Kotlin from the included Gradle wrapper
         shell: bash
         run: |
           set -o pipefail
           mkdir -p "$GITHUB_WORKSPACE/ci-logs"
           cd "$SOURCE_ROOT"
-          ./gradlew assembleRelease --no-daemon 2>&1 \
+          ./gradlew :vitrine-video-app:compileReleaseKotlin --no-daemon --stacktrace --console=plain 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log"
+
+      - name: Run corrected session checkpoint JVM test
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew :vitrine-video-app:testReleaseUnitTest \
+            --tests 'com.vitrinevideo.app.SessionCheckpointRestoreSafetyTest' \
+            --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/session-checkpoint-test.log"
+
+      - name: Assemble Debug and Release APKs from the corrected source
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-build.log"
 
       - name: Publish compile diagnostics
         if: failure()
         shell: bash
         run: |
           set +e
-          grep -Ei 'FAILURE:|What went wrong|Execution failed|e: |error:|Could not|Caused by:|Unresolved|Type mismatch|Compilation|redeclaration|ambiguous|already defined' \
-            "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | tail -n 80 | while IFS= read -r line; do
-            safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-            echo "::error title=Gradle compile::$safe"
-          done
-          tail -n 20 "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log" | while IFS= read -r line; do
-            safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
-            echo "::error title=Gradle compile tail::$safe"
+          for log in "$GITHUB_WORKSPACE"/ci-logs/*.log; do
+            [ -f "$log" ] || continue
+            label=$(basename "$log")
+            grep -Ei 'FAILURE:|What went wrong|Execution failed|e: |error:|Could not|Caused by:|Unresolved|Type mismatch|Compilation|redeclaration|ambiguous|already defined|tests? failed' "$log" | tail -n 80 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=$label::$safe"
+            done
+            tail -n 20 "$log" | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r//g')
+              echo "::error title=$label tail::$safe"
+            done
           done
 
-      - name: Upload compile log on failure
+      - name: Upload compile logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: corrige-v17-compile-log
-          path: ci-logs/gradle-compile.log
+          name: corrige-v17-compile-logs
+          path: |
+            ci-logs/*.log
+            ci-artifacts/source/AUDIO_MANIFEST_144.csv
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Hash and stage the installable release APK
-        id: hash_release_apk
+      - name: Hash and stage Debug and Release APKs
+        id: hash_apks
         shell: bash
         run: |
           set -euo pipefail
           cd "$SOURCE_ROOT"
-          apk=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test -n "$apk" && test -s "$apk"
           sdk_root="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           build_tools="$sdk_root/build-tools/$ANDROID_BUILD_TOOLS"
           zipalign="$build_tools/zipalign"
@@ -220,32 +280,45 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-          aligned="$RUNNER_TEMP/vitrine-video-release-aligned.apk"
-          signed="$RUNNER_TEMP/vitrine-video-release-signed.apk"
-          "$zipalign" -f 4 "$apk" "$aligned"
-          "$apksigner" sign \
-            --ks "$keystore" \
-            --ks-key-alias androiddebugkey \
-            --ks-pass pass:android \
-            --key-pass pass:android \
-            --out "$signed" "$aligned"
-          "$apksigner" verify --verbose "$signed"
-          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/release-apk"
-          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-COMPLET-CORRIGE-V17-release.apk"
-          cp "$signed" "$destination"
-          sha=$(sha256sum "$destination" | awk '{print $1}')
-          echo "$sha  $(basename "$destination")" \
-            | tee "$GITHUB_WORKSPACE/ci-delivery/release-apk/SHA256SUMS.txt"
-          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
-          stat -c 'apk_size_bytes=%s' "$destination" \
-            | tee "$GITHUB_WORKSPACE/ci-delivery/release-apk/APK_METADATA.txt"
+          delivery="$GITHUB_WORKSPACE/ci-delivery/apks"
+          mkdir -p "$delivery"
+          : > "$delivery/SHA256SUMS.txt"
+          : > "$delivery/APK_METADATA.txt"
+          : > "$delivery/APK_SIGNATURES.txt"
+          for variant in debug release; do
+            apk=$(find "vitrine-video-app/build/outputs/apk/$variant" -maxdepth 1 -type f -name '*.apk' -print -quit)
+            test -n "$apk" && test -s "$apk"
+            aligned="$RUNNER_TEMP/vitrine-video-${variant}-aligned.apk"
+            signed="$RUNNER_TEMP/vitrine-video-${variant}-signed.apk"
+            "$zipalign" -f 4 "$apk" "$aligned"
+            "$apksigner" sign \
+              --ks "$keystore" \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --out "$signed" "$aligned"
+            "$apksigner" verify --verbose "$signed"
+            destination="$delivery/CODE-SOURCE-COMPLET-CORRIGE-V17-${variant}.apk"
+            cp "$signed" "$destination"
+            sha=$(sha256sum "$destination" | awk '{print $1}')
+            size=$(stat -c '%s' "$destination")
+            echo "$sha  $(basename "$destination")" | tee -a "$delivery/SHA256SUMS.txt"
+            echo "${variant}_apk_size_bytes=$size" | tee -a "$delivery/APK_METADATA.txt"
+            {
+              echo "[$variant]"
+              "$apksigner" verify --print-certs "$signed"
+            } | tee -a "$delivery/APK_SIGNATURES.txt"
+            echo "${variant}_sha256=$sha" >> "$GITHUB_OUTPUT"
+          done
+          echo 'signature_type=CI temporary Android debug keystore; not Play Store production signing' \
+            | tee -a "$delivery/APK_METADATA.txt"
 
-      - name: Publish release APK and SHA-256
+      - name: Publish Debug and Release APKs and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-complet-corrige-v17-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
+          name: code-source-complet-corrige-v17-apks-${{ steps.hash_apks.outputs.debug_sha256 }}-${{ steps.hash_apks.outputs.release_sha256 }}
           path: |
-            ci-delivery/release-apk/*
+            ci-delivery/apks/*
             source-identity.txt
           if-no-files-found: error
           retention-days: 30
