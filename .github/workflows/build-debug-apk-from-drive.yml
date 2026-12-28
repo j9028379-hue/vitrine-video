@@ -216,7 +216,7 @@ jobs:
         run: |
           set -o pipefail
           cd "$SOURCE_ROOT"
-          ./gradlew :vitrine-video-app:testReleaseUnitTest \
+          ./gradlew :vitrine-video-app:testDebugUnitTest \
             --tests 'com.vitrinevideo.app.SessionCheckpointRestoreSafetyTest' \
             --no-daemon --stacktrace --console=plain 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/session-checkpoint-test.log"
