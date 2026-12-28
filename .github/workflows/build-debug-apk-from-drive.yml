@@ -19,8 +19,8 @@ env:
   SOURCE_ARCHIVE_DIR: '${{ github.workspace }}/code-source-complet-corrige-v17'
   SOURCE_ARCHIVE: '${{ github.workspace }}/code-source-complet-corrige-v17/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz'
   SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-corrige-v17'
-  SOURCE_ARCHIVE_BYTES: '362656561'
-  SOURCE_ARCHIVE_SHA256: 'ebdf2316ea22699d188ec519f45eeb68111a12c3abe7bc02f4f5bae6056378cf'
+  SOURCE_ARCHIVE_BYTES: '362656562'
+  SOURCE_ARCHIVE_SHA256: '67110d7c845fa4792c4772bc107ffbbc215ce640930d95ddf0680bec63fbf8ef'
   SOURCE_DIRECTIVE_DRIVE_FILE_ID: '13YRFWTkW3nrBVm0Y5UUeK1hxuho7-_8P'
   SOURCE_DIRECTIVE_SHA256: '79880eec8e5e3e55692179461ef7c5740331681af4e142a0ce34e01814c2b3dd'
 
@@ -65,7 +65,7 @@ jobs:
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_aa")" = '94371840'
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ab")" = '94371840'
           test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ac")" = '94371840'
-          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad")" = '79541041'
+          test "$(stat -c '%s' "$SOURCE_ARCHIVE_DIR/CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad")" = '79541042'
 
       - name: Verify fragments, reassemble, verify archive and extract the supplied source project
         shell: bash
@@ -100,8 +100,8 @@ jobs:
             c7d1dca2ce3a2e93fcf17d5e4ffbcc93b37523dbe7b6ce71207d024950b16897
           verify_fragment part_ad \
             CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad \
-            79541041 \
-            c99d30d536f9610c0fba7e3b9b2caba0efe2f0eca2630e20b744440a16f3048b
+            79541042 \
+            f6b7eed7c28698062bdbeb24252c5ee47e788d824595c85310c1b0dfbf06d1ee
 
           # The order is part_aa, part_ab, part_ac, part_ad and is deliberate.
           cat \
@@ -130,9 +130,11 @@ jobs:
           test -s "$SOURCE_ROOT/vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
           grep -Fq 'fun clearCreationSession()' \
             "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+          grep -Fq 'import java.io.File' \
+            "$SOURCE_ROOT/vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
           grep -Fq 'clearCreationSessionResetsActiveStateWhilePreservingCapturedTakesAndFiles' \
             "$SOURCE_ROOT/vitrine-video-app/src/test/kotlin/com/vitrinevideo/app/SessionCheckpointRestoreSafetyTest.kt"
-          echo 'SessionLifecycleManager.clearCreationSession and its preservation test are present.'
+          echo 'SessionLifecycleManager.clearCreationSession and its corrected preservation test are present.'
           chmod +x "$SOURCE_ROOT/gradlew"
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > "$SOURCE_ROOT/local.properties"
           {
@@ -157,8 +159,8 @@ jobs:
             echo "part_ac_sha256=c7d1dca2ce3a2e93fcf17d5e4ffbcc93b37523dbe7b6ce71207d024950b16897"
             echo "part_ad_drive_id=1aZtBymt43Pfwh_Ue81c8JSrbzB5j0G-v"
             echo "part_ad_name=CODE_SOURCE_COMPLET_CORRIGE_V17.tar.gz.part_ad"
-            echo "part_ad_bytes=79541041"
-            echo "part_ad_sha256=c99d30d536f9610c0fba7e3b9b2caba0efe2f0eca2630e20b744440a16f3048b"
+            echo "part_ad_bytes=79541042"
+            echo "part_ad_sha256=f6b7eed7c28698062bdbeb24252c5ee47e788d824595c85310c1b0dfbf06d1ee"
           } | tee "$GITHUB_WORKSPACE/source-identity.txt"
 
       - name: Run V17 fusion, protected-component and audio audits before compilation
@@ -218,8 +220,19 @@ jobs:
           cd "$SOURCE_ROOT"
           ./gradlew :vitrine-video-app:testDebugUnitTest \
             --tests 'com.vitrinevideo.app.SessionCheckpointRestoreSafetyTest' \
-            --no-daemon --stacktrace --console=plain 2>&1 \
+            --rerun-tasks --no-daemon --stacktrace --console=plain 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/session-checkpoint-test.log"
+
+      - name: Run complete JVM tests for app and render engine
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew \
+            :vitrine-render-engine:testDebugUnitTest \
+            :vitrine-video-app:testDebugUnitTest \
+            --rerun-tasks --no-daemon --stacktrace --console=plain 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/jvm-tests.log"
 
       - name: Assemble Debug and Release APKs from the corrected source
         shell: bash
@@ -257,6 +270,40 @@ jobs:
             ci-artifacts/source/AUDIO_MANIFEST_144.csv
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Collect V17 JVM and build evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/verification"
+          python3 - "$SOURCE_ROOT" "$GITHUB_WORKSPACE/ci-delivery/verification/TEST_RESULTS.txt" <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path(sys.argv[1])
+          output = pathlib.Path(sys.argv[2])
+          reports = sorted(root.glob("**/build/test-results/test*UnitTest/TEST-*.xml"))
+          lines = ["V17 JVM test results", f"source_commit={root.joinpath('COMMIT.txt').read_text().strip()}"]
+          total = failures = errors = skipped = 0
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              tests = int(suite.attrib.get("tests", "0"))
+              failed = int(suite.attrib.get("failures", "0"))
+              errored = int(suite.attrib.get("errors", "0"))
+              ignored = int(suite.attrib.get("skipped", "0"))
+              total += tests
+              failures += failed
+              errors += errored
+              skipped += ignored
+              lines.append(f"{report.relative_to(root)} tests={tests} failures={failed} errors={errored} skipped={ignored}")
+          lines.append(f"TOTAL tests={total} failures={failures} errors={errors} skipped={skipped}")
+          output.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          print("\\n".join(lines))
+          if not reports or failures or errors:
+              raise SystemExit(1)
+          PY
+          cp "$GITHUB_WORKSPACE/source-identity.txt" "$GITHUB_WORKSPACE/ci-delivery/verification/source-identity.txt"
 
       - name: Hash and stage Debug and Release APKs
         id: hash_apks
@@ -319,6 +366,10 @@ jobs:
           name: code-source-complet-corrige-v17-apks-${{ steps.hash_apks.outputs.debug_sha256 }}-${{ steps.hash_apks.outputs.release_sha256 }}
           path: |
             ci-delivery/apks/*
+            ci-delivery/verification/*
+            ci-logs/*.log
+            vitrine-video-app/build/test-results/test*UnitTest/**
+            vitrine-render-engine/build/test-results/test*UnitTest/**
             source-identity.txt
           if-no-files-found: error
           retention-days: 30
