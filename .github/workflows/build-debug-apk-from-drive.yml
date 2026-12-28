@@ -1,4 +1,4 @@
-name: Build release APK — CODE SOURCE GREFFON PUR
+name: Build release APK — CODE SOURCE COMPLET FUSION V17
 
 on:
   push:
@@ -16,7 +16,7 @@ env:
   ANDROID_API_LEVEL: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-complet-fusion-v17/vitrine-video-fusion-v17'
 
 jobs:
   build-release-apk:
@@ -43,46 +43,59 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
+          mkdir -p "$GITHUB_WORKSPACE/code-source-complet-fusion-v17"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1SEafJ8YqY4_sHj3X973PquFGSDmkl-k4&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partaa"
+            'https://drive.usercontent.google.com/download?id=1KrEmyixjBfrUJ6wubv5mzMlXefjmRSm7&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1g8G2YyaRi-K0M2U7_W5pdO7VbCwjyS_9&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partab"
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partaa")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.partab")" = '58280099'
+            'https://drive.usercontent.google.com/download?id=1lNrEV5XZAqLO6xYMVDOeY8fae79y7m36&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab"
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://drive.usercontent.google.com/download?id=1vpes5ZCrYEd1BBkajumqAth8GHjQSF57&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac"
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://drive.usercontent.google.com/download?id=10OL7Eh8Y5QZcPgX0wJv85vrbEmNbRLpF&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad"
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa")" = '94371840'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab")" = '94371840'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac")" = '94371840'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-complet-fusion-v17/CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad")" = '78926360'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
-          cat CODE-SOURCE-GREFFON-PUR.zip.partaa CODE-SOURCE-GREFFON-PUR.zip.partab > CODE-SOURCE-GREFFON-PUR.zip
-          partaa_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.partaa)
-          partab_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip.partab)
-          archive_size=$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)
-          actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
-          echo "partaa_size=$partaa_size partab_size=$partab_size archive_size=$archive_size archive_sha256=$actual"
-          if [[ "$partaa_size" != '83886080' || "$partab_size" != '58280099' || "$archive_size" != '142166179' || "$actual" != '189bfcd21643b5b1d301b50a75e78878d5572a9dccd9faa73b5791cc9ebb03a7' ]]; then
-            echo "::error title=Archive verification::partaa_size=$partaa_size; partab_size=$partab_size; archive_size=$archive_size; archive_sha256=$actual"
+          cd "$GITHUB_WORKSPACE/code-source-complet-fusion-v17"
+          cat CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad > CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
+          split_aa_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_aa)
+          split_ab_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ab)
+          split_ac_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ac)
+          split_ad_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz.split_ad)
+          archive_size=$(stat -c '%s' CODE_SOURCE_COMPLET_FUSION_V17.tar.gz)
+          actual=$(sha256sum CODE_SOURCE_COMPLET_FUSION_V17.tar.gz | awk '{print $1}')
+          echo "split_aa_size=$split_aa_size split_ab_size=$split_ab_size split_ac_size=$split_ac_size split_ad_size=$split_ad_size archive_size=$archive_size archive_sha256=$actual"
+          if [[ "$split_aa_size" != '94371840' || "$split_ab_size" != '94371840' || "$split_ac_size" != '94371840' || "$split_ad_size" != '78926360' || "$archive_size" != '362041880' || "$actual" != '0664110198b0c040b98ef43aa6f971a620fe91b877bb96533f566f9ebb72e482' ]]; then
+            echo "::error title=Archive verification::split_aa_size=$split_aa_size; split_ab_size=$split_ab_size; split_ac_size=$split_ac_size; split_ad_size=$split_ad_size; archive_size=$archive_size; archive_sha256=$actual"
             exit 1
           fi
-          unzip -tq CODE-SOURCE-GREFFON-PUR.zip
-          unzip -q CODE-SOURCE-GREFFON-PUR.zip
-          test -s BUILD.md
-          test -s CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
-          cat BUILD.md
-          cat CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
-          chmod +x gradlew
-          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          gzip -t CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
+          tar -tzf CODE_SOURCE_COMPLET_FUSION_V17.tar.gz > /dev/null
+          tar -xzf CODE_SOURCE_COMPLET_FUSION_V17.tar.gz
+          test -s "$SOURCE_ROOT/README.md"
+          test -s "$SOURCE_ROOT/RAPPORT_FUSION_CHIRURGICALE_V17.md"
+          test -s "$SOURCE_ROOT/audit_fusion_complet.py"
+          test -s "$SOURCE_ROOT/vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+          chmod +x "$SOURCE_ROOT/gradlew"
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > "$SOURCE_ROOT/local.properties"
 
-      - name: Run supplied integrity matrix before compilation
+      - name: Run supplied fusion audit before compilation
         shell: bash
         run: |
           set -euo pipefail
+          sudo mkdir -p /home/user
+          sudo ln -sfn "$SOURCE_ROOT" /home/user/vitrine-video-fusion-v17
           cd "$SOURCE_ROOT"
-          python3 verify_integrity_matrix.py
+          python3 audit_fusion_complet.py
 
       - name: Compile release APK with the included Gradle wrapper
         shell: bash
@@ -112,7 +125,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-greffon-pur-compile-log
+          name: fusion-v17-compile-log
           path: ci-logs/gradle-compile.log
           if-no-files-found: warn
           retention-days: 7
@@ -152,7 +165,7 @@ jobs:
             --out "$signed" "$aligned"
           "$apksigner" verify --verbose "$signed"
           mkdir -p "$GITHUB_WORKSPACE/ci-delivery/release-apk"
-          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-GREFFON-PUR-release.apk"
+          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-COMPLET-FUSION-V17-release.apk"
           cp "$signed" "$destination"
           sha=$(sha256sum "$destination" | awk '{print $1}')
           echo "$sha  $(basename "$destination")" \
@@ -164,7 +177,7 @@ jobs:
       - name: Publish release APK and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-greffon-pur-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
+          name: code-source-complet-fusion-v17-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
           path: ci-delivery/release-apk/*
           if-no-files-found: error
           retention-days: 30
