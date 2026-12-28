@@ -68,6 +68,50 @@ jobs:
           test -s CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
           cat BUILD.md
           cat CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
+          python3 <<'PY'
+          from pathlib import Path
+
+          main_activity = Path("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
+          source = main_activity.read_text()
+          old = "broadcastEntitlementChanged()"
+          new = "notifyWebEntitlements()"
+          if source.count(old) != 1:
+              raise SystemExit(f"expected one entitlement notification reference, found {source.count(old)}")
+          source = source.replace(old, new)
+          old = "sessionManager.progression.getValidatedTake(sceneIndex) ?: return null"
+          new = "sessionManager.progression.allValidatedTakes().firstOrNull { it.sceneIndex == sceneIndex } ?: return null"
+          if source.count(old) != 1:
+              raise SystemExit(f"expected one validated-take reference, found {source.count(old)}")
+          main_activity.write_text(source.replace(old, new))
+
+          entitlement_store = Path("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt")
+          source = entitlement_store.read_text()
+          anchor = '''    /** Restores only the fictitious gift-credit counter; keeps passes and operation history intact. */
+    @Synchronized
+    fun resetGiftCredits(): Snapshot {
+'''
+          replacement = '''    /** Test-only forced expiration; keeps the pass visible as expired for the UI cycle. */
+    @Synchronized
+    fun expirePass(): Snapshot {
+        val data = read()
+        if (data.pass.isNotEmpty()) {
+            data.expirySimMs = 0L
+            write(data)
+        }
+        return snapshot()
+    }
+
+    /** Restores only the fictitious gift-credit counter; keeps passes and operation history intact. */
+    @Synchronized
+    fun resetGiftCredits(): Snapshot {
+'''
+          if source.count(anchor) != 1:
+              raise SystemExit(f"expected one entitlement-store insertion point, found {source.count(anchor)}")
+          entitlement_store.write_text(source.replace(anchor, replacement))
+          PY
+          grep -Fq 'notifyWebEntitlements()' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+          grep -Fq 'allValidatedTakes().firstOrNull { it.sceneIndex == sceneIndex }' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
+          grep -Fq 'fun expirePass(): Snapshot' "$SOURCE_ROOT/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/LocalTestEntitlementStore.kt"
           chmod +x gradlew
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
