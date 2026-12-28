@@ -1,4 +1,4 @@
-name: Build debug APK — CODE SOURCE FUSIONNE PUR
+name: Build release APK — CODE SOURCE GREFFON PUR
 
 on:
   push:
@@ -16,11 +16,11 @@ env:
   ANDROID_API_LEVEL: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur/vitrine-pur'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur'
 
 jobs:
-  build-debug-apk:
-    name: Compile and publish installable debug APK
+  build-release-apk:
+    name: Compile and publish installable release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -45,13 +45,13 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1KXednBvVpIw4H-noBL7TAXB8RaOiVVT8&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=14hTrCCSCSbevE5RrtC2dWDYwTchlRo_u&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1KZOfx18pUXgGdXH5BO9VMexZYZkPWH8M&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=1V3sC1vvmalJEbegwjvZukWMzZVx8cac0&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01"
           test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58211623'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58279692'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
@@ -59,38 +59,25 @@ jobs:
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
           cat CODE-SOURCE-GREFFON-PUR.zip.part00 CODE-SOURCE-GREFFON-PUR.zip.part01 > CODE-SOURCE-GREFFON-PUR.zip
+          test "$(stat -c '%s' CODE-SOURCE-GREFFON-PUR.zip)" = '142165772'
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
-          test "$actual" = '469d7452e7c65361787d0ae1d8477bd1146f6c078ecb7f6edf1a952d44482486'
+          test "$actual" = 'bfc376a1f2c358b9c9495870fb5f490f5d9f3e63b90f1c97ab886e40de148cc3'
           unzip -tq CODE-SOURCE-GREFFON-PUR.zip
           unzip -q CODE-SOURCE-GREFFON-PUR.zip
-          test -s vitrine-pur/BUILD.md
-          test -s vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
-          cat vitrine-pur/BUILD.md
-          cat vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
-          main_activity="vitrine-pur/vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"
-          python3 - "$main_activity" <<'PY'
-          import pathlib
-          import sys
+          test -s BUILD.md
+          test -s CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
+          cat BUILD.md
+          cat CONSIGNES-COMPILATION-ET-INTEGRATION-STRICTE.md
+          chmod +x gradlew
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
-          path = pathlib.Path(sys.argv[1])
-          old = 'revInstructionText.text = spec.instruction.takeIf { it.isNotBlank() } ?: spec.title'
-          new = 'revInstructionText.text = spec.reviewInstruction.takeIf { it.isNotBlank() } ?: spec.title'
-          source = path.read_text()
-          if source.count(old) != 1:
-              raise SystemExit(f"expected one compile-error occurrence in {path}, found {source.count(old)}")
-          path.write_text(source.replace(old, new))
-          PY
-          grep -Fq 'revInstructionText.text = spec.reviewInstruction.takeIf { it.isNotBlank() } ?: spec.title' "$main_activity"
-          chmod +x vitrine-pur/gradlew
-          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > vitrine-pur/local.properties
-
-      - name: Compile debug APK with the included Gradle wrapper
+      - name: Compile release APK with the included Gradle wrapper
         shell: bash
         run: |
           set -o pipefail
           mkdir -p "$GITHUB_WORKSPACE/ci-logs"
           cd "$SOURCE_ROOT"
-          ./gradlew :vitrine-video-app:assembleDebug --stacktrace 2>&1 \
+          ./gradlew assembleRelease --no-daemon 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-compile.log"
 
       - name: Publish compile diagnostics
@@ -117,28 +104,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Hash and stage the installable debug APK
-        id: hash_debug_apk
+      - name: Hash and stage the installable release APK
+        id: hash_release_apk
         shell: bash
         run: |
           set -euo pipefail
           cd "$SOURCE_ROOT"
-          apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
+          apk=$(find vitrine-video-app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
           test -n "$apk" && test -s "$apk"
-          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/debug-apk"
-          destination="$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-GREFFON-PUR-debug.apk"
+          mkdir -p "$GITHUB_WORKSPACE/ci-delivery/release-apk"
+          destination="$GITHUB_WORKSPACE/ci-delivery/release-apk/CODE-SOURCE-GREFFON-PUR-release.apk"
           cp "$apk" "$destination"
           sha=$(sha256sum "$destination" | awk '{print $1}')
           printf '%s  %s\n' "$sha" "$(basename "$destination")" \
-            | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/SHA256SUMS.txt"
+            | tee "$GITHUB_WORKSPACE/ci-delivery/release-apk/SHA256SUMS.txt"
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
           stat -c 'apk_size_bytes=%s' "$destination" \
-            | tee "$GITHUB_WORKSPACE/ci-delivery/debug-apk/APK_METADATA.txt"
+            | tee "$GITHUB_WORKSPACE/ci-delivery/release-apk/APK_METADATA.txt"
 
-      - name: Publish debug APK and SHA-256
+      - name: Publish release APK and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-greffon-pur-debug-apk-${{ steps.hash_debug_apk.outputs.sha256 }}
-          path: ci-delivery/debug-apk/*
+          name: code-source-greffon-pur-release-apk-${{ steps.hash_release_apk.outputs.sha256 }}
+          path: ci-delivery/release-apk/*
           if-no-files-found: error
           retention-days: 30
