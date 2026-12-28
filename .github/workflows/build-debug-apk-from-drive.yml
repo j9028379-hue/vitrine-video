@@ -16,7 +16,7 @@ env:
   ANDROID_API_LEVEL: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur/vitrine-pur'
 
 jobs:
   build-debug-apk:
@@ -45,13 +45,13 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1jFYtmwKQSmNEONbxpVp2ZQX0OgNDvVAB&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=1KXednBvVpIw4H-noBL7TAXB8RaOiVVT8&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1Bhk8I33HguQCYykT9tjdJji5AYrf9Slm&export=download&confirm=t' \
+            'https://drive.usercontent.google.com/download?id=1KZOfx18pUXgGdXH5BO9VMexZYZkPWH8M&export=download&confirm=t' \
             --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01"
           test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58165346'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58211623'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
@@ -60,14 +60,14 @@ jobs:
           cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
           cat CODE-SOURCE-GREFFON-PUR.zip.part00 CODE-SOURCE-GREFFON-PUR.zip.part01 > CODE-SOURCE-GREFFON-PUR.zip
           actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
-          test "$actual" = '6de200cac2a541413cea971afb5ef04b309f06ae87ac040f33cc802ee0e8f3a9'
+          test "$actual" = '469d7452e7c65361787d0ae1d8477bd1146f6c078ecb7f6edf1a952d44482486'
           unzip -tq CODE-SOURCE-GREFFON-PUR.zip
           unzip -q CODE-SOURCE-GREFFON-PUR.zip
-          test -s BUILD.md
-          test -s LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
-          cat LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
-          chmod +x gradlew
-          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          test -s vitrine-pur/BUILD.md
+          test -s vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
+          cat vitrine-pur/LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
+          chmod +x vitrine-pur/gradlew
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > vitrine-pur/local.properties
 
       - name: Compile debug APK with the included Gradle wrapper
         shell: bash
