@@ -16,7 +16,7 @@ env:
   ANDROID_API_LEVEL: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx1g'
-  SOURCE_ROOT: '${{ github.workspace }}/code-source-fusionne-pur'
+  SOURCE_ROOT: '${{ github.workspace }}/code-source-greffon-pur'
 
 jobs:
   build-debug-apk:
@@ -43,28 +43,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/code-source-fusionne-pur"
+          mkdir -p "$GITHUB_WORKSPACE/code-source-greffon-pur"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=1T1CroV2tVk7LraeMKr-8MFdFrKzr1A8J&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part1"
+            'https://drive.usercontent.google.com/download?id=1jFYtmwKQSmNEONbxpVp2ZQX0OgNDvVAB&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00"
           curl --fail --location --retry 4 --retry-all-errors \
-            'https://drive.usercontent.google.com/download?id=10R1t_qZjqRr_MzHaxlQX_nVH5oJwqDF_&export=download&confirm=t' \
-            --output "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part2"
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part1")" = '83886080'
-          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-fusionne-pur/CODE-SOURCE-FUSIONNE-PUR.zip.part2")" = '58288721'
+            'https://drive.usercontent.google.com/download?id=1Bhk8I33HguQCYykT9tjdJji5AYrf9Slm&export=download&confirm=t' \
+            --output "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01"
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part00")" = '83886080'
+          test "$(stat -c '%s' "$GITHUB_WORKSPACE/code-source-greffon-pur/CODE-SOURCE-GREFFON-PUR.zip.part01")" = '58165346'
 
       - name: Reassemble, verify SHA-256 and extract the supplied source project
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/code-source-fusionne-pur"
-          cat CODE-SOURCE-FUSIONNE-PUR.zip.part1 CODE-SOURCE-FUSIONNE-PUR.zip.part2 > CODE-SOURCE-FUSIONNE-PUR.zip
-          actual=$(sha256sum CODE-SOURCE-FUSIONNE-PUR.zip | awk '{print $1}')
-          test "$actual" = '82abb1b03d2c56676ed2db2ec5862d722433250eed3d2da4c083d9dbf0825a49'
-          unzip -tq CODE-SOURCE-FUSIONNE-PUR.zip
-          unzip -q CODE-SOURCE-FUSIONNE-PUR.zip
+          cd "$GITHUB_WORKSPACE/code-source-greffon-pur"
+          cat CODE-SOURCE-GREFFON-PUR.zip.part00 CODE-SOURCE-GREFFON-PUR.zip.part01 > CODE-SOURCE-GREFFON-PUR.zip
+          actual=$(sha256sum CODE-SOURCE-GREFFON-PUR.zip | awk '{print $1}')
+          test "$actual" = '6de200cac2a541413cea971afb5ef04b309f06ae87ac040f33cc802ee0e8f3a9'
+          unzip -tq CODE-SOURCE-GREFFON-PUR.zip
+          unzip -q CODE-SOURCE-GREFFON-PUR.zip
           test -s BUILD.md
-          cat BUILD.md
+          test -s LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
+          cat LISEZ-MOI-MODIFICATIONS-ET-INTEGRATION.md
           chmod +x gradlew
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
@@ -84,7 +85,7 @@ jobs:
           apk=$(find vitrine-video-app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)
           test -n "$apk" && test -s "$apk"
           mkdir -p "$GITHUB_WORKSPACE/ci-delivery/debug-apk"
-          destination="$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-FUSIONNE-PUR-debug.apk"
+          destination="$GITHUB_WORKSPACE/ci-delivery/debug-apk/CODE-SOURCE-GREFFON-PUR-debug.apk"
           cp "$apk" "$destination"
           sha=$(sha256sum "$destination" | awk '{print $1}')
           printf '%s  %s\n' "$sha" "$(basename "$destination")" \
@@ -96,7 +97,7 @@ jobs:
       - name: Publish debug APK and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: code-source-fusionne-pur-debug-apk-${{ steps.hash_debug_apk.outputs.sha256 }}
+          name: code-source-greffon-pur-debug-apk-${{ steps.hash_debug_apk.outputs.sha256 }}
           path: ci-delivery/debug-apk/*
           if-no-files-found: error
           retention-days: 30
