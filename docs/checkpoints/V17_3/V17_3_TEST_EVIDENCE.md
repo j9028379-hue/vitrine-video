@@ -21,7 +21,7 @@
 
 ## 3. Résultats CI — **RUN #602 — `52622733438` — SUCCESS** (commit `7101eee`)
 
-**Lien** : https://github.com/j9028379-hue/vitrine-video/actions/runs/52622733438
+**Liens** : https://github.com/j9028379-hue/vitrine-video/actions/runs/52622733438 (#602 code) · https://github.com/j9028379-hue/vitrine-video/actions/runs/52624914669 (#603 confirmation)
 
 - **Job « JVM test suites »** : **SUCCESS** (3m8s) — compilation réussie (Kotlin app, moteur, Debug, FounderQA, Release) et **tous les tests JVM réussis** (tests historiques, 17 V17, 6 V17.3).
 - **Tests exécutés / réussis / échoués** : l'ensemble du suite JVM — **réussis** (job concluant ; compte exact dans l'artifact `junit-reports` de la run, non extractible dans le sandbox — non fabriqué).
@@ -37,6 +37,7 @@
 | #600 `52618901456` | `11817a9` | **FAILURE** | Compilation : `MainActivity.kt:2080` `Unresolved reference 'startMargin'` |
 | #601 `52621750173` | `8914fea` | **FAILURE** | Test V17.3 : assertions obsolètes de reparenting |
 | #602 `52622733438` | `7101eee` | **SUCCESS** | Correction validée (compilation + tests + APKs) |
+| #603 `52624914669` | `5212d7a` | **SUCCESS** | Confirmation stable (rapports consolidés) |
 
 ## 4. Limites déclarées
 
