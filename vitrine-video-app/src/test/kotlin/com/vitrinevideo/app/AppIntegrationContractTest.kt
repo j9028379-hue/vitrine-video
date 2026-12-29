@@ -1056,6 +1056,13 @@ class AppIntegrationContractTest {
             }
         }
         // Chargement réel des packages et parité templateId (vrais packages moteur).
+        // Les packages Restauration/Beauté déclarent une bibliothèque musicale interne
+        // (audio/catalogue.json + audio/voix.json) : le chargeur exige un
+        // musicLibraryRoot. Les ressources musicales officielles existent dans les
+        // assets de l'application (music/<templateId>/<version>/library.json) : elles
+        // sont rendues accessibles au test via le système de fichiers, sans modifier
+        // le package, le moteur ni la bibliothèque.
+        val musicLibraryRoot = File(assetsRoot(), "music")
         val sample = listOf(
             "COMMERCE-T1" to "packages/COMMERCE-T1-2.0.0.zip",
             "RESTAURATION-T5" to "packages/RESTAURATION-T5-1.0.0.zip",
@@ -1063,7 +1070,7 @@ class AppIntegrationContractTest {
         )
         for ((templateId, zip) in sample) {
             val pkg = FileInputStream(File(assetsRoot(), zip))
-                .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_$templateId")) }
+                .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_$templateId"), musicLibraryRoot) }
             // Identité de parité : identité compatible pour les IDs beauté,
             // identité égale stricte pour commerce/restauration.
             val compatible = if (templateId.startsWith("BEAUTE-")) {
