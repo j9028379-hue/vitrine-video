@@ -821,9 +821,9 @@ class AppIntegrationContractTest {
         assertTrue("getTemplateFormJson doit être @JavascriptInterface",
             txt.contains("@JavascriptInterface") && txt.contains("fun getTemplateFormJson(): String"))
         // Transmet les clés réelles de TemplateFormSpec, pas un JSON fictif.
-        assertTrue("getTemplateFormJson doit transmettre la clé key", txt.contains("obj.put("key", q.key)"))
-        assertTrue("getTemplateFormJson doit transmettre required", txt.contains("obj.put("required", q.required)"))
-        assertTrue("getTemplateFormJson doit transmettre example", txt.contains("obj.put("example", q.example)"))
+        assertTrue("getTemplateFormJson doit transmettre la clé key", txt.contains("""obj.put("key", q.key)"""))
+        assertTrue("getTemplateFormJson doit transmettre required", txt.contains("""obj.put("required", q.required)"""))
+        assertTrue("getTemplateFormJson doit transmettre example", txt.contains("""obj.put("example", q.example)"""))
         // Erreur explicite si package non chargé (pas de métadonnées fictives).
         assertTrue("getTemplateFormJson doit signaler PACKAGE_NOT_LOADED", txt.contains("PACKAGE_NOT_LOADED"))
     }
