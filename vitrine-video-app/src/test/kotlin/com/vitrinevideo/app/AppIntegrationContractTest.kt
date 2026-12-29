@@ -27,6 +27,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -1039,10 +1040,19 @@ class AppIntegrationContractTest {
             assertTrue("TemplateCatalogue doit soutenir $templateId (sélection $selection)",
                 TemplateCatalogue.isSupported(templateId))
             // Résolution d'asset dans le registre natif (TemplatePackageRepository).
+            // Les beautés T2/T4 sont capture-only : pas de package complet, l'autorité
+            // est TemplateCatalogue.isBeautyCaptureOnly. Les autres modèles exigent
+            // un asset réel dans le registre.
             val assetPath = TemplatePackageRepository.packageAssetPath(templateId)
-            assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
-            val assetFile = File(assetsRoot(), assetPath)
-            assertTrue("L'asset $assetPath doit exister dans l'APK", assetFile.exists() && assetFile.length() > 0L)
+            if (TemplateCatalogue.isBeautyCaptureOnly(templateId)) {
+                assertNull("Une beauté capture-only ne doit pas exposer un asset package complet",
+                    assetPath)
+            } else {
+                assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
+                val assetFile = File(assetsRoot(), assetPath)
+                assertTrue("L'asset $assetPath doit exister dans l'APK",
+                    assetFile.exists() && assetFile.length() > 0L)
+            }
         }
         // Chargement réel des packages et parité templateId (vrais packages moteur).
         val sample = listOf(
