@@ -148,3 +148,55 @@ questions-v10.js (champs q-nom, q-produit, q-prix, q-accroche, q-quartier, q-wha
 5. **Ne pas toucher** : `CameraXSceneRecorder`, `RecordingCountdown`, `SessionLifecycleManager`, `VitrineMediaPlayer`, moteur de rendu, packages, bibliothèques musicales, Gradle, workflows.
 
 **Résultat attendu** : un seul circuit de prévisualisation (natif historique), lisible immédiatement depuis le fichier réel, pour les 4 scènes et tous les gabarits (Commerce, Restauration, Beauté), avec la validation sous autorité native unique.
+
+---
+
+## F. Corrective V17.3.1 — fullscreen sans rupture de surface (runs #600 → #602)
+
+### F.1 Erreur de compilation identifiée (run #600 — `52618901456`, commit `11817a9`)
+
+`MainActivity.kt:2080` — `Unresolved reference 'startMargin'` dans
+`toggleReviewFullscreen()` (bloc `revFullscreenOverlay.addView(...)`).
+`startMargin` n'est pas une propriété assignable de `FrameLayout.LayoutParams`
+dans cette version du SDK. **Correction** : pas de marge gauche (RTL) ; la
+construction `revFullscreenOverlay` a été supprimée.
+
+### F.2 Décision technique — agrandissement du conteneur, pas de déplacement
+
+- `VitrineMediaPlayer.onSurfaceTextureDestroyed()` (≈:92) appelle
+  `player?.clearVideoTextureView(textureView)` **sans re-attach automatique**.
+- **Déplacer `revTextureView` entre parents** détruit la surface et interrompt
+  le flux de lecture → **interdit**.
+- **Implémentation retenue** (`toggleReviewFullscreen` / `hideReviewFullscreen`) :
+  - **Agrandissement** : `revScrollView`, `revBody`, `revPlayerFrame`,
+    `revTextureView` → `MATCH_PARENT` ; masquage de `revHeaderContainer`,
+    `revFooterContainer`, titre, synthèse, ligne média, note de validation.
+  - **Retour** : restauration des dimensions et de la visibilité.
+  - **Même surface attachée, même lecteur, même fichier** ; aucun second
+    lecteur, aucune `release`, aucune interruption.
+  - `VitrineMediaPlayer.kt` **non modifié** (protégé).
+
+### F.3 Circuit fullscreen (V17.3.1)
+
+```
+VOIR EN GRAND (revFullscreenBtn)
+  → toggleReviewFullscreen()
+      → agrandissement conteneurs + masquage UI
+      → image + son + position lecture conservés (surface attachée)
+RETOUR (backBtn)
+  → hideReviewFullscreen()
+      → restauration dimensions + visibilité
+```
+
+### F.4 Validation (run #602 — `52622733438`, commit `7101eee` — SUCCESS)
+
+Compilation réussie (Kotlin app, moteur, Debug, FounderQA, Release), **JVM test
+suites réussis** (historiques + 17 V17 + 6 V17.3), **3 APKs produits**
+(Debug/FounderQA/Release), 9 artefacts. Émulation **skipped**
+(`run_emulator:false`) — validation physique sur appareil **NOT TESTED**.
+
+| Run | Commit | Conclusion |
+|---|---|---|
+| #600 `52618901456` | `11817a9` | FAILURE — `startMargin` |
+| #601 `52621750173` | `8914fea` | FAILURE — assertions test reparenting obsolètes |
+| #602 `52622733438` | `7101eee` | **SUCCESS** |

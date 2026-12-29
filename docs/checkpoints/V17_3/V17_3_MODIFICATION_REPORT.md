@@ -25,8 +25,8 @@ après capture, et adapter visuellement l'écran natif au design V17.
 | Élément | Implémentation |
 |---|---|
 | **QUITTER** | `revQuitBtn` (header, orange `#D94C00`) → `onQuitReview()` → `closeActiveCreationAndExitToTemplates()` (circuit de fermeture sécurisé existant, abandon vérifié, erreur récupérable) |
-| **VOIR EN GRAND** | `revFullscreenBtn` (playerFrame) → `toggleReviewFullscreen()` : reparent le **même** `revTextureView` dans `revFullscreenOverlay` ; aucun second lecteur, aucune interruption de lecture |
-| **RETOUR** (plein écran) | `revFullscreenBackBtn` → `hideReviewFullscreen()` : TextureView repasse dans son `revPlayerFrame` d'origine, fichier et lecture conservés |
+| **VOIR EN GRAND** | `revFullscreenBtn` (playerFrame) → `toggleReviewFullscreen()` : **agrandissement du conteneur réel** (scroll, body, `revPlayerFrame`, `revTextureView` en MATCH_PARENT, masquage header/footer) ; le TextureView **n'est pas déplacé** — sa surface vidéo reste attachée (voir §6 corrective) ; aucun second lecteur, aucune interruption de lecture |
+| **RETOUR** (plein écran) | `hideReviewFullscreen()` : restauration des dimensions et de la visibilité des éléments ; la surface vidéo attachée et la lecture sont conservées (le TextureView n'a jamais été déplacé) |
 | **Titre/identification scène** | `revHeaderTitle` (« Scène N / 4 ») + `revSummaryText` (existants) |
 | **ÉCOUTE L'AUDIO** | `revSoundBtn` (existant, `mediaPlayer.replayWithSound()`) |
 | **Lecteur natif / lecture-pause / son / barre** | `revTextureView` + `VitrineMediaPlayer` + `revCenterPlayBtn`/`revPauseBtn`/`revSeekBar`/`revTimeText` (existants) |
@@ -55,7 +55,54 @@ après capture, et adapter visuellement l'écran natif au design V17.
 - Packages officiels et bibliothèques musicales — inchangés
 - Gradle, workflows GitHub, règles de sécurité — inchangés
 
-## 5. Garanties
+## 5. Correction corrective V17.3.1 (runs #600 → #602)
+
+### 5.1 Erreur exacte identifiée (run #600 — `52618901456`, commit `11817a9`)
+
+- **Erreur de compilation** : `MainActivity.kt:2080` —
+  `Unresolved reference 'startMargin'` dans `toggleReviewFullscreen()`, bloc
+  `revFullscreenOverlay.addView(revFullscreenBackBtn, FrameLayout.LayoutParams(...)
+  .apply { topMargin = dp(14); startMargin = dp(14) })`.
+- **Cause** : `startMargin` n'est pas une propriété assignable de
+  `FrameLayout.LayoutParams` dans cette version du SDK.
+- **Correction retenue** : **pas de contournement par marge gauche** (RTL). La
+  construction `revFullscreenOverlay` a été **supprimée** et le fullscreen
+  **restructuré** en **agrandissement du conteneur réel**.
+
+### 5.2 Restructuration fullscreen (décision technique §6)
+
+- `VitrineMediaPlayer.onSurfaceTextureDestroyed()` (≈ ligne 92) appelle
+  `player?.clearVideoTextureView(textureView)` **sans re-attach automatique**.
+  Le **déplacement du `revTextureView` entre parents** aurait détruit la surface
+  et interrompu le flux de lecture → **interdit**.
+- **Implémentation** : le fullscreen agrandit les conteneurs existants
+  (`revScrollView`, `revBody`, `revPlayerFrame`, `revTextureView` en
+  `MATCH_PARENT`) et masque header/footer/titre/synthèse/validation ; le retour
+  restaure les dimensions. **Même surface attachée, même lecteur, même fichier,
+  aucun second lecteur, aucune release, aucune interruption.**
+- `VitrineMediaPlayer.kt` **non modifié** (protégé).
+
+### 5.3 Autres erreurs identifiées (run #601 — `52621750173`, commit `8914fea`)
+
+- Le test `v17_3_fullscreen_reusesRealPlayer_noSecondPlayer` conservait **deux
+  assertions obsolètes** exigeant le déplacement du TextureView
+  (`removeView(revTextureView)` + re-attach). Elles ont été **retirées**
+  (implémentation supprimée) et le test vérifie désormais l'**agrandissement**
+  et l'absence de déplacement/playFile/release dans le bloc fullscreen.
+- **Run #602 — `52622733438`, commit `7101eee` — SUCCESS** : compilation
+  réussie (Kotlin app, moteur, Debug, FounderQA, Release), **JVM test suites
+  réussis** (22 tests dont les 6 V17.3), 3 APKs produits (Debug/FounderQA/
+  Release), 9 artefacts (dont `release-apk-transfer`, `apk-release-evidence`,
+  `junit-reports`). Job émulateur **skipped** (`run_emulator:false`, conforme).
+
+### 5.4 Commits de la corrective
+
+| Commit | Contenu |
+|---|---|
+| `8914fea` | Correction compilation (suppression du bloc `startMargin`) + fullscreen restructuré en agrandissement de conteneur + test adapté |
+| `7101eee` | Retrait des assertions obsolètes de reparenting dans le test fullscreen |
+
+## 6. Garanties
 
 - Un **seul** circuit de prévisualisation (natif historique) ; le lecteur HTML
   `previsualisation/vue.html` n'est plus la destination après capture.
