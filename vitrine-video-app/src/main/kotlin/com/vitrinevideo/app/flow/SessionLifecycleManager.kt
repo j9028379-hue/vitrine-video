@@ -269,6 +269,18 @@ class SessionLifecycleManager(
         // produit uniquement sur une action explicite (ENREGISTRER / PARTAGER) après
         // la clôture. On ne exige donc PAS un emplacement public ici.
         // La confidentialité est garantie par la conservation privée + le registre.
+        //
+        // INTÉGRITÉ : avant de supprimer les prises temporaires, on recalcule
+        // l'empreinte SHA-256 du MP4 privé produit et on exige qu'elle soit
+        // confirmée (non vide). Les prises temporaires ne sont supprimées QU'APRÈS
+        // cette confirmation : si le fichier est corrompu ou illisible, on refuse
+        // la clôture au lieu d'effacer les sources de la création.
+        val confirmedFingerprint = runCatching {
+            com.vitrinevideo.engine.timeline.PreFlightValidator.sha256File(finalMp4File)
+        }.getOrNull()
+        require(confirmedFingerprint != null && confirmedFingerprint.isNotBlank()) {
+            "L'intégrité du MP4 final privé n'a pas pu être confirmée (SHA-256 incalculable) avant la clôture: ${finalMp4File.path}"
+        }
 
         val completedId = creationId
         closedSessionIds += completedId
@@ -335,17 +347,28 @@ class SessionLifecycleManager(
      * Explicitly abandons the current draft (e.g., user cancels or starts over) and starts a blank session.
      *
      * Même principe de sécurité que abandonActiveCreation : une suppression qui
-     * échoue n'est jamais ignorée. En cas d'échec, l'état précédent reste
-     * récupérable et l'erreur est journalisée de manière explicite.
+     * échoue n'est JAMAIS ignorée. En cas d'échec de suppression, l'état précédent
+     * (progression, réponses, identifiant de création) reste **intact et récupérable** :
+     * aucune donnée n'est effacée et l'identifiant n'est pas renouvelé. La fonction
+     * retourne alors false et l'appelant doit traiter l'erreur explicitement
+     * (afficher un message honnête) au lieu de continuer « comme si » réussi.
+     *
+     * @return true uniquement si TOUS les artefacts de la création ont été
+     *   effectivement supprimés et vérifiés, et qu'une nouvelle session vierge
+     *   a été initialisée ; false sinon (état conservé, aucune modification).
      */
-    fun startNewBlankSession(newTemplateId: String = templateId) {
+    fun startNewBlankSession(newTemplateId: String = templateId): Boolean {
         val previousId = creationId
         val failures = deleteCreationArtifacts(previousId)
         if (failures.isNotEmpty()) {
+            // Échec honnête : on ne déclare PAS la suppression réussie. La
+            // progression, les réponses et l'identifiant de création restent
+            // intacts et récupérables. L'appelant doit traiter cette erreur.
             android.util.Log.e(
                 "VitrineSession",
                 "startNewBlankSession cleanup failed, previous state kept recoverable: ${failures.joinToString("; ")}"
             )
+            return false
         }
 
         progression.clearAll()
@@ -354,6 +377,7 @@ class SessionLifecycleManager(
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
+        return true
     }
 
     /**

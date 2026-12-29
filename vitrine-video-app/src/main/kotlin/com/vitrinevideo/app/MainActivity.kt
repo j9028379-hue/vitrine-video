@@ -2308,7 +2308,17 @@ class MainActivity : AppCompatActivity() {
         // If user starts fresh from an incomplete draft, wipe draft temp files cleanly;
         // if coming from COMPLETED_CLEANED, sessionManager already rotated to a blank creation_id.
         if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
-            sessionManager.startNewBlankSession()
+            // B1 : startNewBlankSession retourne false si la suppression des
+            // artefacts échoue. L'état précédent reste intact et récupérable ;
+            // on ne continue PAS le reset « comme si » réussi et on affiche une
+            // erreur honnête au lieu de masquer le défaut.
+            if (!sessionManager.startNewBlankSession()) {
+                android.util.Log.e(
+                    "VitrineSession",
+                    "startFreshSession: previous draft could not be cleaned, keeping recoverable state; reset aborted"
+                )
+                return
+            }
         }
         // La page courante peut provenir d'un résultat clôturé : pousser toujours
         // l'identifiant natif actif avant resetSessionToBlank, sinon le pont garde

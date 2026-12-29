@@ -42,6 +42,14 @@ android {
         }
     }
 
+    // Correction blocage BuildConfig : active la génération de BuildConfig pour
+    // que buildConfigField("IS_CANDIDATE_TEST_BUILD") soit réellement exposé aux
+    // variantes Debug/Release/FounderQA. Sans ce drapeau, BuildConfig.IS_CANDIDATE_TEST_BUILD
+    // n'existe pas et la compilation échoue. Aucun moteur n'est modifié.
+    buildFeatures {
+        buildConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
