@@ -1351,7 +1351,7 @@ class AppIntegrationContractTest {
         assertTrue("Le montage ouvre l'overlay RENDERING natif",
             launchBlock.contains("showOverlay(OverlayState.RENDERING)"))
         assertTrue("Le montage réinitialise la progression à 0%",
-            launchBlock.contains("rndPercentText.text = "0%"") &&
+            launchBlock.contains("rndPercentText.text = \"0%"") &&
                 launchBlock.contains("rndProgressBar.progress = 0"))
     }
 
