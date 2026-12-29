@@ -31,10 +31,14 @@ function audioCard(name,label){
   <p id="audio-error" class="audio-error" role="status" hidden></p></div>`
 }
 function setupAudio(name){audio=document.querySelector('#audio');const listen=document.querySelector('#listen'),error=document.querySelector('#audio-error');
+let endedNormally=false;
 audio.src='assets/'+name+(lang==='en'?'-en':'')+'.mp3';
-listen.addEventListener('click',async()=>{error.hidden=true;listen.hidden=true;audio.hidden=false;try{await audio.play()}catch(e){audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false}});
-audio.addEventListener('ended',()=>{audio.hidden=true;listen.hidden=false});
-audio.addEventListener('error',()=>{audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false})}
+listen.addEventListener('click',async()=>{error.hidden=true;endedNormally=false;listen.hidden=true;audio.hidden=false;try{await audio.play()}catch(e){audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false}});
+// §8 CYCLE DE VIE : `ended` = fin normale. On réinitialise l'interface et on
+// interdit qu'un événement `error` ultérieur (rechargement média après fin,
+// comportement WebView) affiche le message d'erreur après une lecture normal.
+audio.addEventListener('ended',()=>{endedNormally=true;error.hidden=true;audio.hidden=true;listen.hidden=false});
+audio.addEventListener('error',()=>{if(endedNormally){audio.hidden=true;listen.hidden=false;error.hidden=true;return}audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false})}
 
 function render(){document.documentElement.lang=lang;root.dataset.view=view;
 back.setAttribute('aria-label',t('Retour','Back'));back.hidden=['langue','hors-ligne','actif-express','actif-pro'].includes(view);

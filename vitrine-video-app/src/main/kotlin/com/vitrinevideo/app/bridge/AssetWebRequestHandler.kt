@@ -215,7 +215,7 @@ internal class AssetResponseBuilder(
             return ParsedByteRange(start, end, true)
         }
 
-        private fun skipFully(stream: InputStream, bytesToSkip: Long) {
+        internal fun skipFully(stream: InputStream, bytesToSkip: Long) {
             var remaining = bytesToSkip
             val discard = ByteArray(8192)
             while (remaining > 0L) {
@@ -261,6 +261,206 @@ internal class AssetResponseBuilder(
     }
 }
 
+/**
+ * Serveur média local pour la prévisualisation Sandbox : les prises CameraX
+ * de la SESSION ACTIVE sont diffusées en flux HTTPS avec support RFC 206
+ * (Range), de sorte que la vidéo réelle se lit dans vue.html (HTMLVideoElement)
+ * sans passer par FileProvider ni content://. Aucune traversée de chemin
+ * possible, aucune session étrangère lisible ; l'intégrité SHA-256 est
+ * revérifiée par le résolveur avant chaque ouverture.
+ */
+internal data class ResolvedMediaTake(
+    val absolutePath: String,
+    val lengthBytes: Long
+)
+
+internal class MediaTakeResponseBuilder(
+    private val resolver: (sceneIndex: Int, videoId: String) -> ResolvedMediaTake?
+) {
+    companion object {
+        const val PATH_PREFIX = "vitrine-media/"
+        private val PATH_REGEX = Regex("^vitrine-media/([1-4])/([0-9a-fA-F]{64})\.mp4$")
+    }
+
+    fun matches(rawPath: String): Boolean = PATH_REGEX.matches(rawPath)
+
+    fun build(rawPath: String, method: String, rangeHeader: String?): AssetHttpPayload {
+        val match = PATH_REGEX.matchEntire(rawPath.trimStart('/'))
+        val scene = match?.groupValues?.get(1)?.toIntOrNull()
+        val videoId = match?.groupValues?.get(2)?.lowercase()
+        val resolved = if (scene != null && videoId != null) {
+            runCatching { resolver(scene, videoId) }.getOrNull()
+        } else null
+        if (resolved == null) {
+            return AssetHttpPayload(
+                statusCode = 404,
+                reasonPhrase = "Not Found",
+                mimeType = "text/plain",
+                encoding = "UTF-8",
+                headers = mapOf("Cache-Control" to "no-store"),
+                body = ByteArrayInputStream("Media not available".toByteArray())
+            )
+        }
+        val total = resolved.lengthBytes
+        val isHead = method.equals("HEAD", ignoreCase = true)
+        val baseHeaders = linkedMapOf(
+            "Accept-Ranges" to "bytes",
+            "Cache-Control" to "no-store",
+            "Content-Length" to total.toString()
+        )
+        if (!rangeHeader.isNullOrBlank()) {
+            val parsed = AssetResponseBuilder.parseByteRange(rangeHeader, total)
+            if (!parsed.valid) {
+                return AssetHttpPayload(
+                    statusCode = 416,
+                    reasonPhrase = "Range Not Satisfiable",
+                    mimeType = "text/plain",
+                    encoding = "UTF-8",
+                    headers = mapOf(
+                        "Accept-Ranges" to "bytes",
+                        "Cache-Control" to "no-store",
+                        "Content-Range" to "bytes */$total"
+                    ),
+                    body = ByteArrayInputStream(ByteArray(0))
+                )
+            }
+            val length = (parsed.end - parsed.start + 1L).coerceAtLeast(0L)
+            val headers = linkedMapOf(
+                "Accept-Ranges" to "bytes",
+                "Cache-Control" to "no-store",
+                "Content-Range" to "bytes ${parsed.start}-${parsed.end}/$total",
+                "Content-Length" to length.toString()
+            )
+            val stream: InputStream = if (isHead || length == 0L) {
+                ByteArrayInputStream(ByteArray(0))
+            } else {
+                val raw = java.io.FileInputStream(resolved.absolutePath)
+                try {
+                    AssetResponseBuilder.skipFully(raw, parsed.start)
+                    BoundedInputStream(raw, length)
+                } catch (t: Throwable) {
+                    raw.close()
+                    throw t
+                }
+            }
+            return AssetHttpPayload(206, "Partial Content", "video/mp4", null, headers, stream)
+        }
+        val stream: InputStream = if (isHead) ByteArrayInputStream(ByteArray(0)) else java.io.FileInputStream(resolved.absolutePath)
+        return AssetHttpPayload(200, "OK", "video/mp4", null, baseHeaders, stream)
+    }
+}
+
+
+internal class FinalVideoResponseBuilder(
+    private val resolver: (videoId: String, byteStart: Long, byteEnd: Long) -> ResolvedMediaTake?
+) {
+    companion object {
+        const val PATH_PREFIX = "vitrine-final/"
+        private val PATH_REGEX = Regex("^vitrine-final/([0-9a-fA-F]{64})\.mp4$")
+    }
+
+    fun matches(rawPath: String): Boolean = PATH_REGEX.matches(rawPath)
+
+    fun build(rawPath: String, method: String, rangeHeader: String?): AssetHttpPayload {
+        val match = PATH_REGEX.matchEntire(rawPath.trimStart('/'))
+        val videoId = match?.groupValues?.get(1)?.lowercase()
+        // Analyse syntaxique de la plage (sans connaissance de la taille totale) :
+        // start >= 0, end >= 0  -> plage absolue [start, end]
+        // start == -1, end >= 0 -> plage de fin (derniers `end` octets)
+        // start >= 0, end == -1 -> de `start` jusqu'à la fin
+        // start == -1, end == -1 -> fichier complet
+        // Le resolver clampe et vérifie la plage effective contre l'empreinte.
+        var byteStart = -1L
+        var byteEnd = -1L
+        val trimmedRange = rangeHeader?.trim().orEmpty()
+        if (trimmedRange.isNotEmpty()) {
+            val spec = trimmedRange.removePrefix("bytes=").substringBefore(',').trim()
+            val rangeMatch = Regex("^(\\d*)-(\\d*)$").find(spec)
+            if (rangeMatch != null) {
+                val startRaw = rangeMatch.groupValues[1]
+                val endRaw = rangeMatch.groupValues[2]
+                if (startRaw.isNotEmpty() && endRaw.isNotEmpty()) {
+                    byteStart = startRaw.toLongOrNull() ?: -1L
+                    byteEnd = endRaw.toLongOrNull() ?: -1L
+                } else if (startRaw.isEmpty() && endRaw.isNotEmpty()) {
+                    byteStart = -1L
+                    byteEnd = endRaw.toLongOrNull() ?: -1L
+                } else if (startRaw.isNotEmpty()) {
+                    byteStart = startRaw.toLongOrNull() ?: -1L
+                    byteEnd = -1L
+                }
+            }
+        }
+        val resolved = if (videoId != null) runCatching { resolver(videoId, byteStart, byteEnd) }.getOrNull() else null
+        if (resolved == null) {
+            return AssetHttpPayload(
+                statusCode = 404,
+                reasonPhrase = "Not Found",
+                mimeType = "text/plain",
+                encoding = "UTF-8",
+                headers = mapOf("Cache-Control" to "no-store"),
+                body = ByteArrayInputStream("Final video not available".toByteArray())
+            )
+        }
+        val total = resolved.lengthBytes
+        if (total <= 0L) {
+            return AssetHttpPayload(
+                statusCode = 404,
+                reasonPhrase = "Not Found",
+                mimeType = "text/plain",
+                encoding = "UTF-8",
+                headers = mapOf("Cache-Control" to "no-store"),
+                body = ByteArrayInputStream("Final video not available".toByteArray())
+            )
+        }
+        val isHead = method.equals("HEAD", ignoreCase = true)
+        val baseHeaders = linkedMapOf(
+            "Accept-Ranges" to "bytes",
+            "Cache-Control" to "no-store",
+            "Content-Length" to total.toString()
+        )
+        if (!rangeHeader.isNullOrBlank()) {
+            val parsed = AssetResponseBuilder.parseByteRange(rangeHeader, total)
+            if (!parsed.valid) {
+                return AssetHttpPayload(
+                    statusCode = 416,
+                    reasonPhrase = "Range Not Satisfiable",
+                    mimeType = "text/plain",
+                    encoding = "UTF-8",
+                    headers = mapOf(
+                        "Accept-Ranges" to "bytes",
+                        "Cache-Control" to "no-store",
+                        "Content-Range" to "bytes */$total"
+                    ),
+                    body = ByteArrayInputStream(ByteArray(0))
+                )
+            }
+            val length = (parsed.end - parsed.start + 1L).coerceAtLeast(0L)
+            val headers = linkedMapOf(
+                "Accept-Ranges" to "bytes",
+                "Cache-Control" to "no-store",
+                "Content-Range" to "bytes ${parsed.start}-${parsed.end}/$total",
+                "Content-Length" to length.toString()
+            )
+            val stream: InputStream = if (isHead || length == 0L) {
+                ByteArrayInputStream(ByteArray(0))
+            } else {
+                val raw = java.io.FileInputStream(resolved.absolutePath)
+                try {
+                    AssetResponseBuilder.skipFully(raw, parsed.start)
+                    BoundedInputStream(raw, length)
+                } catch (t: Throwable) {
+                    raw.close()
+                    throw t
+                }
+            }
+            return AssetHttpPayload(206, "Partial Content", "video/mp4", null, headers, stream)
+        }
+        val stream: InputStream = if (isHead) ByteArrayInputStream(ByteArray(0)) else java.io.FileInputStream(resolved.absolutePath)
+        return AssetHttpPayload(200, "OK", "video/mp4", null, baseHeaders, stream)
+    }
+}
+
 private class BoundedInputStream(
     private val delegate: InputStream,
     private var remaining: Long
@@ -291,11 +491,33 @@ private class BoundedInputStream(
  */
 class AssetWebViewClient(
     private val context: Context,
-    private val onPageReady: () -> Unit
+    private val onPageReady: () -> Unit,
+    mediaResolver: ((sceneIndex: Int, videoId: String) -> ResolvedMediaTake?)? = null,
+    finalVideoResolver: ((videoId: String) -> ResolvedMediaTake?)? = null
 ) : WebViewClient() {
 
     private val responseBuilder by lazy {
         AssetResponseBuilder(AndroidAssetDataSource(context.assets))
+    }
+
+    private val mediaBuilder = mediaResolver?.let { MediaTakeResponseBuilder(it) }
+    private val finalVideoBuilder = finalVideoResolver?.let { FinalVideoResponseBuilder(it) }
+
+    // Preuve runtime d'injection : l'application n'instancie ce client qu'une
+    // seule fois, avec le resolver (cf. MainActivity#initWebView). Un client
+    // sans resolver journalise l'échec — la prévisualisation vidéo renverra
+    // 404 plutôt que de charger un fichier hors session.
+    init {
+        if (mediaBuilder == null) {
+            android.util.Log.w("AssetWebViewClient", "NO mediaResolver injected — /vitrine-media/ will return 404; video preview cannot work")
+        } else {
+            android.util.Log.i("AssetWebViewClient", "mediaResolver injected — /vitrine-media/ session-bound route enabled")
+        }
+        if (finalVideoBuilder == null) {
+            android.util.Log.w("AssetWebViewClient", "NO finalVideoResolver injected — /vitrine-final/ will return 404; final render cannot be replayed")
+        } else {
+            android.util.Log.i("AssetWebViewClient", "finalVideoResolver injected — /vitrine-final/ registered-video route enabled")
+        }
     }
 
     companion object {
@@ -315,12 +537,55 @@ class AssetWebViewClient(
 
         val rawPath = uri.path?.trimStart('/') ?: return null
         if (rawPath.contains("..")) return null
-        val assetPath = rawPath.ifEmpty { "mockup/v17/etapes/index.html" }
 
         val rangeHeader = request.requestHeaders?.entries
             ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }
             ?.value
         val method = request.method ?: "GET"
+
+        // Vidéo finale enregistrée par le montage : flux HTTPS local, jamais un chemin Android brut.
+        if (rawPath.startsWith(FinalVideoResponseBuilder.PATH_PREFIX)) {
+            val payload = finalVideoBuilder?.build(rawPath, method, rangeHeader)
+                ?: AssetHttpPayload(
+                    statusCode = 404,
+                    reasonPhrase = "Not Found",
+                    mimeType = "text/plain",
+                    encoding = "UTF-8",
+                    headers = mapOf("Cache-Control" to "no-store"),
+                    body = ByteArrayInputStream("Final video not available".toByteArray())
+                )
+            return WebResourceResponse(
+                payload.mimeType,
+                payload.encoding,
+                payload.statusCode,
+                payload.reasonPhrase,
+                payload.headers,
+                payload.body
+            )
+        }
+
+        // Prises CameraX de la session active : flux HTTPS local, jamais les assets.
+        if (rawPath.startsWith(MediaTakeResponseBuilder.PATH_PREFIX)) {
+            val payload = mediaBuilder?.build(rawPath, method, rangeHeader)
+                ?: AssetHttpPayload(
+                    statusCode = 404,
+                    reasonPhrase = "Not Found",
+                    mimeType = "text/plain",
+                    encoding = "UTF-8",
+                    headers = mapOf("Cache-Control" to "no-store"),
+                    body = ByteArrayInputStream("Media not available".toByteArray())
+                )
+            return WebResourceResponse(
+                payload.mimeType,
+                payload.encoding,
+                payload.statusCode,
+                payload.reasonPhrase,
+                payload.headers,
+                payload.body
+            )
+        }
+
+        val assetPath = rawPath.ifEmpty { "mockup/v17/etapes/index.html" }
 
         return try {
             val payload = responseBuilder.build(assetPath, method, rangeHeader)

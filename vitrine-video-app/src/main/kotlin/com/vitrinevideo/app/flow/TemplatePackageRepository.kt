@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Build
 import android.os.Environment
+import android.net.Uri
 import android.provider.MediaStore
 import com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
@@ -78,13 +79,28 @@ object TemplatePackageRepository {
         }
     }
 
+    /**
+     * Publie et revérifie le MP4 final dans Movies/VitrineVideo.
+     *
+     * Cette fonction est le point de non-retour de la sauvegarde permanente : elle
+     * n'a pas de repli implicite vers le stockage privé. Toute défaillance (insertion
+     * MediaStore, copie, relecture, taille différente) est signalée par une exception ;
+     * la session ne doit donc pas être close tant que la vidéo n'existe pas réellement
+     * dans l'emplacement promis au commerçant.
+     */
     fun publishFinalVideo(context: Context, renderedMp4: File, sessionId: String, templateId: String): String {
-        val tag = templateId.removePrefix("COMMERCE-").replace(Regex("[^A-Za-z0-9_-]"), "")
+        if (!renderedMp4.isFile || renderedMp4.length() <= 0L) {
+            throw IllegalArgumentException("Le MP4 final à publier est absent ou vide")
+        }
+        val tag = templateId.removePrefix("COMMERCE-").replace(Regex("[^A-Za-z0-9_-]"), "").ifEmpty { "VIDEO" }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val shortTag = sessionId.filter { it.isLetterOrDigit() }.takeLast(4).ifEmpty { "0000" }
         val displayName = "Vitrine_${tag}_${stamp}_${shortTag}.mp4"
+        val expectedLength = renderedMp4.length()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return runCatching {
+            var uri: Uri? = null
+            try {
                 val values = ContentValues().apply {
                     put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
                     put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
@@ -92,20 +108,109 @@ object TemplatePackageRepository {
                     put(MediaStore.Video.Media.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: return@runCatching renderedMp4.absolutePath
-                resolver.openOutputStream(uri)?.use { out -> FileInputStream(renderedMp4).use { it.copyTo(out, 32 * 1024) } }
-                values.clear(); values.put(MediaStore.Video.Media.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                "Movies/VitrineVideo/$displayName"
-            }.getOrElse { renderedMp4.absolutePath }
+                uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("MediaStore a refusé la création de la vidéo finale")
+
+                resolver.openOutputStream(uri)?.use { out ->
+                    FileInputStream(renderedMp4).use { input -> input.copyTo(out, 32 * 1024) }
+                    out.flush()
+                } ?: throw IllegalStateException("MediaStore a refusé le flux d'écriture de la vidéo finale")
+
+                val completed = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+                if (resolver.update(uri, completed, null, null) < 1) {
+                    throw IllegalStateException("MediaStore n'a pas finalisé la vidéo finale")
+                }
+                resolver.query(uri, arrayOf(MediaStore.Video.Media.SIZE, MediaStore.Video.Media.IS_PENDING), null, null, null)?.use { cursor ->
+                    if (!cursor.moveToFirst()) throw IllegalStateException("La vidéo finale relue par MediaStore est introuvable")
+                    val storedLength = cursor.getLong(0)
+                    val stillPending = cursor.getInt(1) != 0
+                    if (storedLength != expectedLength) throw IllegalStateException("La vidéo finale MediaStore a une taille inattendue")
+                    if (stillPending) throw IllegalStateException("La vidéo finale MediaStore est encore marquée en attente")
+                } ?: throw IllegalStateException("La vidéo finale MediaStore n'a pas pu être vérifiée")
+                return "Movies/VitrineVideo/$displayName"
+            } catch (error: Throwable) {
+                uri?.let { runCatching { context.contentResolver.delete(it, null, null) } }
+                throw error
+            }
         }
+
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "VitrineVideo").apply {
+            if (!mkdirs() && !isDirectory) throw IllegalStateException("Le dossier Movies/VitrineVideo ne peut pas être créé")
+        }
+        val dest = File(dir, displayName)
+        renderedMp4.copyTo(dest, overwrite = true)
+        if (!dest.isFile || dest.length() != expectedLength) {
+            dest.delete()
+            throw IllegalStateException("La copie de la vidéo finale dans Movies/VitrineVideo est incomplète")
+        }
+        return dest.absolutePath
+    }
+    /**
+     * Confirme qu'une sauvegarde existante désigne toujours une vidéo complète.
+     *
+     * Pour MediaStore, la lecture se fait par le nom et le dossier public. La
+     * taille et l'état IS_PENDING ne suffisent PAS : l'empreinte SHA-256 de la
+     * copie publiée est vérifiée contre l'empreinte attendue. Pour Android < Q,
+     * l'emplacement historique est un fichier absolu, vérifié de la même façon.
+     * Aucun chemin privé n'est accepté comme preuve de sauvegarde publique.
+     */
+    fun verifyPublishedFinalVideo(
+        context: Context,
+        publishedLocation: String,
+        expectedLength: Long,
+        expectedSha256: String
+    ): Boolean {
+        if (expectedLength <= 0L || publishedLocation.isBlank()) return false
+        val expectedFingerprint = expectedSha256.trim().lowercase()
+        if (!Regex("^[0-9a-f]{64}$").matches(expectedFingerprint)) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val prefix = Environment.DIRECTORY_MOVIES + "/VitrineVideo/"
+            if (!publishedLocation.startsWith(prefix)) return false
+            val displayName = publishedLocation.removePrefix(prefix)
+            if (displayName.isBlank() || displayName.contains('/') || displayName.contains('\\') || displayName.contains("..")) return false
+            val resolver = context.contentResolver
+            val selection = MediaStore.Video.Media.DISPLAY_NAME + "=? AND " + MediaStore.Video.Media.RELATIVE_PATH + "=?"
+            resolver.query(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Video.Media.SIZE, MediaStore.Video.Media.IS_PENDING),
+                selection,
+                arrayOf(displayName, Environment.DIRECTORY_MOVIES + "/VitrineVideo/"),
+                null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (cursor.getLong(0) != expectedLength || cursor.getInt(1) != 0) continue
+                    val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI.buildUpon()
+                        .appendPath(cursor.getLong(MediaStore.Video.Media._ID)).build()
+                    val actual = sha256OfContentUri(resolver, uri) ?: return false
+                    if (actual == expectedFingerprint) return true
+                }
+            }
+            return false
+        }
+        val file = File(publishedLocation)
+        if (!file.isFile || file.length() != expectedLength || !file.canRead()) return false
+        val actual = runCatching {
+            java.security.MessageDigest.getInstance("SHA-256").digest(file.inputStream().readBytes())
+                .joinToString("") { "%02x".format(it) }
+        }.getOrNull() ?: return false
+        return actual == expectedFingerprint
+    }
+
+    /** Empreinte SHA-256 d'un flux MediaStore (copie publiée). */
+    private fun sha256OfContentUri(resolver: android.content.ContentResolver, uri: android.net.Uri): String? {
         return runCatching {
-            @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "VitrineVideo").apply { mkdirs() }
-            val dest = File(dir, displayName)
-            renderedMp4.copyTo(dest, overwrite = true)
-            dest.absolutePath
-        }.getOrElse { renderedMp4.absolutePath }
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            resolver.openInputStream(uri)?.use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                }
+            } ?: return null
+            val bytes = digest.digest()
+            bytes.joinToString("") { "%02x".format(it) }
+        }.getOrNull()
     }
 }

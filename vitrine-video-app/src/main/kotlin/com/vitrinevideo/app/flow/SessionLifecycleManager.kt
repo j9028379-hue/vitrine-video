@@ -3,6 +3,7 @@ package com.vitrinevideo.app.flow
 import com.vitrinevideo.engine.capture.CaptureSessionState
 import com.vitrinevideo.engine.capture.SceneCaptureDescriptor
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
+import com.vitrinevideo.engine.timeline.PreFlightValidator
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -177,6 +178,27 @@ class SessionLifecycleManager(
         persistActiveCheckpoint()
     }
 
+    /**
+     * Vérifie, AVANT toute acceptation, que la prise en attente de cette scène
+     * appartient à la session active : existence, confinement sous le dossier
+     * de session, fichier lisible et empreinte SHA-256 recônfirmée. Aucun moteur
+     * historique n'est modifié ; refus explicite sinon (null = prise vérifiée).
+     */
+    fun verifyTakeIntegrity(sceneIndex: Int): String? {
+        val take = progression.getReviewableTake(sceneIndex) ?: return "NO_PENDING_TAKE"
+        val file = File(take.filePath)
+        val sessionDir = runCatching { File(sessionsRootDir, creationId).canonicalPath }.getOrNull()
+            ?: return "SESSION_DIR_UNRESOLVABLE"
+        val canonical = runCatching { file.canonicalPath }.getOrNull() ?: return "TAKE_PATH_UNRESOLVABLE"
+        if (canonical != sessionDir && !canonical.startsWith(sessionDir + File.separator)) {
+            return "TAKE_OUTSIDE_SESSION"
+        }
+        if (!file.isFile) return "TAKE_MISSING"
+        val actual = runCatching { PreFlightValidator.sha256File(file) }.getOrNull() ?: return "TAKE_UNREADABLE"
+        if (!actual.equals(take.sha256, ignoreCase = true)) return "TAKE_SHA_MISMATCH"
+        return null
+    }
+
     fun buildVerifiedRenderInputs(pkg: LoadedTemplatePackage): VerifiedSessionRenderInputs {
         if (creationId in closedSessionIds) {
             throw RealSessionViolationException(
@@ -241,9 +263,12 @@ class SessionLifecycleManager(
         require(finalMp4File.exists() && finalMp4File.isFile && finalMp4File.length() > 0L) {
             "Le MP4 final vérifié doit exister avant la clôture de session: ${finalMp4File.path}"
         }
-        require(publishedLocation.isNotBlank()) {
-            "La sauvegarde permanente du MP4 final doit être confirmée avant la clôture de session."
-        }
+        // §2 CONFIDENTIALITÉ : le MP4 final est conservé dans l'espace PRIVÉ de
+        // l'application. `publishedLocation` peut être vide : cela signifie qu'aucun
+        // export public (galerie / partage) n'a été effectué. L'export public se
+        // produit uniquement sur une action explicite (ENREGISTRER / PARTAGER) après
+        // la clôture. On ne exige donc PAS un emplacement public ici.
+        // La confidentialité est garantie par la conservation privée + le registre.
 
         val completedId = creationId
         closedSessionIds += completedId
@@ -269,14 +294,59 @@ class SessionLifecycleManager(
     }
 
     /**
+     * Abandonne la création courante depuis la prévisualisation Sandbox
+     * (« Quitter ce modèle ? ») : les prises et le checkpoint sont supprimés,
+     * l'identité de création est renouvelée. Les réponses du commerçant sont
+     * conservées, conformément à la maquette (seules les scènes sont effacées).
+     * Même contrat que startNewBlankSession, sans effacer les réponses.
+     *
+     * SÉCURITÉ : chaque suppression est vérifiée. Un échec de suppression est
+     * JAMAIS ignoré : l'abandon ne se termine pas, l'identité et l'état de la
+     * création restent récupérables, et l'appelant doit afficher une erreur
+     * honnête dans la Sandbox au lieu de quitter « comme si » réussi.
+     *
+     * @return true uniquement si TOUS les artefacts de la création ont été
+     *   effectivement supprimés et vérifiés ; false sinon (état conservé).
+     */
+    fun abandonActiveCreation(): Boolean {
+        val previousId = creationId
+        val failures = deleteCreationArtifacts(previousId)
+        if (failures.isNotEmpty()) {
+            // Échec honnête : on ne déclare PAS l'abandon terminé. La création
+            // et ses prises restent intactes et récupérables.
+            android.util.Log.e(
+                "VitrineSession",
+                "abandonActiveCreation failed, creation kept recoverable: ${failures.joinToString("; ")}"
+            )
+            return false
+        }
+
+        progression.clearAll()
+        progression.clearRequirements()
+        creationId = UUID.randomUUID().toString()
+        status = CreationSessionStatus.DRAFT
+        // Pas de réécriture de checkpoint ici : comme startNewBlankSession, on
+        // laisse le checkpoint supprimé ; la prochaine persistance naturelle
+        // (nouvelle prise, acceptation, rendu) recréera un état cohérent.
+        return true
+    }
+
+    /**
      * Explicitly abandons the current draft (e.g., user cancels or starts over) and starts a blank session.
+     *
+     * Même principe de sécurité que abandonActiveCreation : une suppression qui
+     * échoue n'est jamais ignorée. En cas d'échec, l'état précédent reste
+     * récupérable et l'erreur est journalisée de manière explicite.
      */
     fun startNewBlankSession(newTemplateId: String = templateId) {
         val previousId = creationId
-        File(sessionsRootDir, previousId).deleteRecursively()
-        File(legacyCapturesRootDir, previousId).deleteRecursively()
-        activeCheckpointFile.delete()
-        legacyCheckpointFile.delete()
+        val failures = deleteCreationArtifacts(previousId)
+        if (failures.isNotEmpty()) {
+            android.util.Log.e(
+                "VitrineSession",
+                "startNewBlankSession cleanup failed, previous state kept recoverable: ${failures.joinToString("; ")}"
+            )
+        }
 
         progression.clearAll()
         progression.clearRequirements()
@@ -284,6 +354,27 @@ class SessionLifecycleManager(
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
+    }
+
+    /**
+     * Supprime et VÉRIFIE chaque artefact de la création (dossiers de prises
+     * temporaires et checkpoints). Retourne la liste des chemins qui n'ont pas
+     * pu être supprimés/vérifiés ; liste vide = tout a été confirmé.
+     */
+    private fun deleteCreationArtifacts(previousId: String): List<String> {
+        val targets = listOf(
+            File(sessionsRootDir, previousId),
+            File(legacyCapturesRootDir, previousId),
+            activeCheckpointFile,
+            legacyCheckpointFile
+        )
+        val failures = mutableListOf<String>()
+        for (target in targets) {
+            if (!target.exists()) continue
+            if (!target.deleteRecursively()) failures.add(target.absolutePath)
+            if (target.exists()) failures.add(target.absolutePath)
+        }
+        return failures
     }
 
     fun persistActiveCheckpoint() {

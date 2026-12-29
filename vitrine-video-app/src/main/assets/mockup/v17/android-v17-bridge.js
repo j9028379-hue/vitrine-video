@@ -47,11 +47,16 @@
     's-presentation-beaute', 's-formats-beaute', 's-montre', 's-questions',
     's-guide-intro', 's-film-intro', 's-capture', 's-review', 's-loading', 's-free-preview',
     's-result', 's-result-express', 's-result-pro', 's-abonnement', 's-pays', 's-abo-choix', 's-payer',
-    's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash'
+    's-active-express', 's-active-pro', 's-renouvellement', 's-echec', 's-no-network', 's-splash', 's-expire'
   ]);
-  // Guide de scène et écran avant caméra : bouton Retour visible, autorisé.
-  // Revue et chargement : aucun retour (les prises ne se perdent jamais).
-  const NO_BACK_SCREENS = new Set(['s-review', 's-loading', 's-free-preview']);
+  // Retour Android consommé : aucun écran de revue, de chargement, de
+  // prévisualisation gratuite, ni d'étape de capture. Dans s-capture (guide de
+  // scène) et pendant la prévisualisation d'une prise (s-review), le retour ne
+  // navigue JAMAIS : il ne quitte pas l'écran, n'ouvre previsualisation/vue.html
+  // qu'après une prise validée, et ne revient ni au guide ni à une scène
+  // précédente. La seule commande de sortie reste QUITTER, où la Sandbox la
+  // prévoit.
+  const NO_BACK_SCREENS = new Set(['s-review', 's-loading', 's-free-preview', 's-capture']);
   const hostPending = { capture: null, render: null, payment: null, actions: Object.create(null) };
   const hostTerminalResponses = new Map();
   const hostOperationRecords = new Map();
@@ -415,6 +420,25 @@
     return emitHostRequest('camera.open', payload);
   }
 
+  // D5 — les actions de revue partent par le même dispatcher que camera.open ;
+  // aucun second circuit. Pas de pending local sauf pour la reprise : REFAIRE
+  // rouvre la caméra historique, et la prise terminée doit revenir par
+  // receiveCapture — la corrélation se fait donc comme pour camera.open.
+  function requestReviewHostAction(action, scene) {
+    const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
+    if (action === 'review.accept' && window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') {
+      try { window.vitrineReview.setCapturePending(true); } catch (_) {}
+    }
+    const requestId = nextRequestId('review');
+    if (action === 'review.retake') {
+      // La prise précédente vient d'être invalidée nativement : ce pending
+      // local attend la nouvelle prise CameraX pour cette même scène.
+      hostPending.capture = { requestId, scene: sceneNumber };
+      persistPendingCapture();
+    }
+    return emitHostRequest(action, { requestId, creationId: state.creationId, scene: sceneNumber, language: state.language });
+  }
+
   function requestCaptureRetry(scene = state.scene + 1) {
     const sceneNumber = Math.max(1, Math.min(4, Number(scene) || 1));
     // Une annulation native ne supprime pas une prise déjà acceptée. Une nouvelle
@@ -604,6 +628,16 @@
     if (!['share', 'save'].includes(action) || !safeVideoId(videoId) ||
         renderState.renderStatus !== 'ready' || renderState.videoId !== videoId ||
         !absoluteMediaUri(renderState.videoUri) || renderState.creationId !== state.creationId) return null;
+    // §6 CONNEXION : ENREGISTRER/PARTAGER nécessitent l'Internet RÉEL ET la
+    // disponibilité du service d'autorisation Cloudflare. Deux états distincts
+    // ne sont PAS confondus : absence d'Internet ; Internet disponible mais
+    // service Cloudflare indisponible. Dans les deux cas → s-no-network, aucun
+    // débit, aucune exportation présentée comme réussie. Le parcours de création
+    // reste local et n'est JAMAIS bloqué par le serveur.
+    if (callNative('getValidatedNetwork') !== true || callNative('isCloudflareServiceAvailable') !== true) {
+      navigate('etapes/index.html', { ecran: 'hors-ligne' });
+      return null;
+    }
     const actionName = action === 'share' ? 'share.whatsapp' : 'export.save';
     const existing = hostPending.actions[actionName];
     if (existing) {
@@ -1001,11 +1035,8 @@
     state.scene = scene - 1;
     const record = captureRecords[String(scene)] || provisionalCaptureRecords[String(scene)];
     if (record) {
-      if (hasNative('openSceneReview')) { persistState(); callNative('openSceneReview', scene - 1); return true; }
-      if (provisionalCaptureRecords[String(scene)] && native()) {
-        showStatus(state.language === 'en' ? 'Native review is required.' : 'La revue native est nécessaire.');
-        return false;
-      }
+      // D5 : la prévisualisation Sandbox est le seul écran de revue ;
+      // la prise provisoire s'affiche via vitrineReview.setCapture.
       return navigate('previsualisation/vue.html', { ...common, scene });
     }
     if (scene === 1) return navigate('avant-tournage/guide-intro.html', { ...common, scene });
@@ -1176,7 +1207,7 @@
     if (page === 'etapes/index.html') {
       return ({ langue: 's-lang', accueil: 's-intro', abonnement: 's-abonnement',
         'actif-express': 's-active-express', 'actif-pro': 's-active-pro',
-        'hors-ligne': 's-no-network' })[view] || 's-lang';
+        'hors-ligne': 's-no-network', expire: 's-expire' })[view] || 's-lang';
     }
     if (page === 'parcours/index.html') {
       return ({ secteurs: 's-sector', specialites: 's-specialty', 'formats-beaute': 's-formats-beaute' })[view] || 's-sector';
@@ -1263,6 +1294,7 @@
       updateStateFromLocation();
       notifyScreen(screenForLocation());
       applyRestoredPageState();
+      applyPendingReviewCapture();
     }
   }
 
@@ -1643,7 +1675,7 @@
     // Prévisualisation finale : le retour Android ne quitte jamais cet écran et n'efface rien.
     if (current === 's-result' || pageName() === 'resultat/index.html') return 'HANDLED';
     // Sans bouton Retour à l'écran, le retour Android ne fait rien.
-    if (['s-active-express', 's-active-pro', 's-echec', 's-no-network'].includes(current)) return 'HANDLED';
+    if (['s-active-express', 's-active-pro', 's-echec', 's-no-network', 's-expire'].includes(current)) return 'HANDLED';
     // Abonnement et renouvellement : retour à la même vidéo.
     if (['s-abonnement', 's-renouvellement'].includes(current)) {
       returnToExistingResult();
@@ -1667,9 +1699,8 @@
       's-questions': ['index.html', common],
       's-guide-intro': ['suite/index.html', { ecran: 'questions', format: state.format }],
       's-film-intro': ['scenes/guide.html', { ...common, scene: state.scene + 1 }],
-      's-capture': state.scene > 0
-        ? ['scenes/guide.html', { ...common, scene: state.scene }]
-        : ['avant-tournage/guide-intro.html', { ...common, scene: 1 }],
+      // s-capture : retour consommé (voir NO_BACK_SCREENS). Aucune navigation
+      // vers previsualisation/vue.html, vers le guide ou vers une scène précédente.
       's-pays': state.offerOrigin === 'renouvellement'
         ? ['renouvellement/index.html', {}]
         : ['etapes/index.html', { ecran: 'abonnement' }],
@@ -1898,13 +1929,23 @@
       state.specialty = detail.specialty || state.specialty;
       state.scene = Math.max(0, Math.min(3, (Number(detail.scene) || 1) - 1));
       if (action === 'quit') {
-        // Android supprime les prises, puis rappelle exitToTemplates.
-        if (hasNative('quitTemplateFromUi')) { callNative('quitTemplateFromUi'); return true; }
+        // Fermeture native de la création (prises + checkpoint), puis exitToTemplates.
+        // Un seul dispatcher : review.quit passe par handleHostRequest, jamais par une voie directe.
+        if (hasNative('handleHostRequest')) return requestReviewHostAction('review.quit', state.scene + 1);
         return exitToTemplates();
       }
+      if (native()) {
+        // La revue Sandbox est visuelle ; l'autorité reste native :
+        // « REFAIRE » -> invalidation + caméra historique sur la même scène,
+        // « VALIDER ET CONTINUER » -> acceptScene(), navigation seulement après confirmation.
+        if (action === 'retake') return requestReviewHostAction('review.retake', state.scene + 1);
+        if (action === 'next-scene' || action === 'editing') return requestReviewHostAction('review.accept', state.scene + 1);
+        return;
+      }
+      // Navigateur (harnais hors Android) : comportement historique.
       // « Refaire » : seul retour permis, pour cette scène uniquement.
       if (action === 'retake') invalidateCapture(state.scene + 1);
-      if (action === 'next-scene' && native() && !nativeAcceptedScene(state.scene + 1)) {
+      if (action === 'next-scene' && nativeAcceptedScene(state.scene + 1) === false) {
         showStatus(state.language === 'en' ? 'Accept this scene before continuing.' : 'Accepte cette scène avant de continuer.');
         return false;
       }
@@ -1971,6 +2012,40 @@
     try { window.vitrineResultat.setState(next); } catch (error) { console.error('Lot 17 result state failed', error); }
   }
 
+  // D5 — quand la page chargée est la prévisualisation Sandbox, fournir la
+  // véritable prise enregistrée à l'écran (URI flux HTTPS vitrine-media/, Range 206,
+  // via vitrineReview.setCapture — jamais content:// ni FileProvider).
+  // Attend window.vitrineReview (défini par vue.js, exécuté avant ce pont) ;
+  // échec visible via review-media-status côté page si le décodage échoue.
+  // Une fois livrée pour cette page, la même vidéo n'est pas rechargée ; une
+  // nouvelle prise (videoId différent) est en revanche toujours livrée.
+  let deliveredReviewVideoId = null;
+
+  function applyPendingReviewCapture() {
+    if (pageName() !== 'previsualisation/vue.html') return;
+    if (params.get('exemple') === '1') return; // vidéo d'exemple : ne pas écraser
+    const scene = Number(params.get('scene'));
+    if (!Number.isInteger(scene) || scene < 1 || scene > 4) return;
+    const record = provisionalCaptureRecords[String(scene)] || captureRecords[String(scene)];
+    if (!record) return; // rien à afficher : la page reste sur « En attente d’une vidéo… »
+    if (deliveredReviewVideoId && deliveredReviewVideoId === record.videoId) return;
+    deliveredReviewVideoId = record.videoId;
+    let attempts = 0;
+    const deliver = () => {
+      attempts += 1;
+      if (window.vitrineReview && typeof window.vitrineReview.setCapture === 'function') {
+        try {
+          window.vitrineReview.setCapture({ scene, videoId: record.videoId, videoUri: record.videoUri, posterUri: record.posterUri || undefined });
+        } catch (_) {
+          showStatus(state.language === 'en' ? 'Recorded video could not be loaded.' : 'La vidéo enregistrée ne peut pas être chargée.');
+        }
+        return;
+      }
+      if (attempts < 30) window.setTimeout(deliver, 120);
+    };
+    deliver();
+  }
+
   function applyRestoredPageState() {
     updateStateFromLocation();
     if (pageName() === 'suite/index.html') {
@@ -2001,6 +2076,7 @@
       case 's-abonnement': return ['etapes/index.html', { ecran: 'abonnement' }];
       case 's-active-express': return ['etapes/index.html', { ecran: 'actif-express' }];
       case 's-active-pro': return ['etapes/index.html', { ecran: 'actif-pro' }];
+      case 's-expire': return ['etapes/index.html', { ecran: 'expire' }];
       case 's-no-network': return ['etapes/index.html', { ecran: 'hors-ligne' }];
       case 's-echec': return ['suite/index.html', { ecran: 'echec', format }];
       case 's-renouvellement': return ['renouvellement/index.html', {}];
@@ -2311,14 +2387,40 @@
     showCaptureUnavailable: () => showStatus(state.language === 'en' ? 'Camera unavailable. Your session was kept.' : 'Caméra indisponible. Ta session est conservée.'),
     showFinalResult,
     onTemplateOpened,
-    // Retour depuis la caméra de la scène 1 : la prise est supprimée, on sort des scènes.
+    // Retour depuis la caméra de la scène 1 : RETOUR CONSOMMÉ. Aucune
+    // navigation vers le guide ou vers une scène précédente, aucune suppression
+    // de prise inventée. La scène reste à filmer ; la sortie se fait par le seul
+    // circuit Sandbox (QUITTER, où la Sandbox le prévoit).
     exitSceneJourney: () => {
       hostPending.capture = null;
-      state.scene = 0;
-      invalidateCapture(1);
-      navigate('avant-tournage/guide-intro.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: 1 });
+      showStatus(state.language === 'en' ? 'Back is blocked on this screen.' : 'Le retour est bloqué sur cet écran.');
+      return false;
     },
     exitToTemplates,
+    // Échec honnête d'un abandon : le nettoyage natif n'est pas confirmé.
+    // On ne navigue PAS vers les modèles ; l'état de création reste récupérable
+    // et le commerçant voit un message explicite.
+    showQuitCleanupFailed: () => {
+      showStatus(state.language === 'en'
+        ? 'The previous creation could not be fully deleted. Your takes are kept; the session is recoverable.'
+        : 'La création précédente n’a pas pu être entièrement supprimée. Tes prises sont conservées ; la session est récupérable.');
+      return false;
+    },
+    // Parcours de simulation TEST_ONLY « Fin d'abonnement » : navigation vers
+    // l'écran FIN ABONNEMENT réel de la Sandbox. Déclenchée UNIQUEMENT par le
+    // natif après vérification du marqueur de build candidate.
+    navigateExpireSimulation: () => {
+      navigate('etapes/index.html', { ecran: 'expire' });
+      return true;
+    },
+    // L'hôte pousse son identité de création à chaque (re)chargement de page :
+    // le web adopte toujours l'identifiant natif (autorité unique).
+    adoptCreationId: value => {
+      const candidate = String(value || '');
+      if (!safeCreationId(candidate)) return false;
+      if (state.creationId !== candidate) { state.creationId = candidate; persistState(); }
+      return true;
+    },
     goToSceneGuide: sceneIndex => {
       if (pendingTemplate) keepCurrentJourney();
       // Ce callback vient du natif après la revue. Ne jamais marquer les prises
@@ -2327,6 +2429,23 @@
       state.scene = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
       persistCaptureState();
       navigate('scenes/guide.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: state.scene + 1 });
+    },
+    // D5 — l'hôte Android renvoie vers la prévisualisation Sandbox après une
+    // prise CameraX : la page s'affiche, puis applyPendingReviewCapture fournit
+    // la vidéo via vitrineReview.setCapture (provisoire, jamais validée ici).
+    goToScenePreview: sceneIndex => {
+      const s = Math.max(0, Math.min(3, Number(sceneIndex) || 0));
+      state.scene = s;
+      persistCaptureState();
+      persistState();
+      persistUiCheckpoint();
+      navigate('previsualisation/vue.html', { format: state.format, specialite: state.sector === 'beaute' ? state.specialty : undefined, scene: s + 1 });
+    },
+    // Échec d'acceptation native : on reste sur la maquette, boutons réactivés,
+    // la prise reste provisoire. Aucun message de validation inventé.
+    reviewAcceptFailed: () => {
+      try { if (window.vitrineReview && typeof window.vitrineReview.setCapturePending === 'function') window.vitrineReview.setCapturePending(false); } catch (_) {}
+      showStatus(state.language === 'en' ? 'The scene could not be confirmed. Your takes are kept; try again.' : 'La scène n\u2019a pas pu être validée. Tes prises sont conservées ; réessaie.');
     },
     setBeautyCaptureComplete: () => {
       if (!prepareCapturesForRender() || !renderPayload()) {
@@ -2433,6 +2552,7 @@
   state.screenId = screenForLocation();
   notifyScreen(state.screenId);
   applyRestoredPageState();
+  applyPendingReviewCapture();
   if (nativeRestoreComplete) window.setTimeout(resumePendingRenderIfNeeded, 0);
   callNative('onWebReady');
 })();

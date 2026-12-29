@@ -234,7 +234,7 @@ jobs:
           if-no-files-found: warn
 
   build:
-    name: Debug + release APK
+    name: Debug + FounderQA + release APK
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -264,12 +264,12 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: assembleDebug + assembleRelease
+      - name: assembleDebug + assembleFounderQA + assembleRelease
         run: |
           set -o pipefail
           mkdir -p ci-logs
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
+          ./gradlew assembleDebug :vitrine-video-app:assembleFounderQA assembleRelease :vitrine-video-app:assembleDebugAndroidTest --stacktrace 2>&1 | tee ci-logs/gradle-build.log
 
       - name: Report Gradle build failure details
         if: failure()
@@ -290,12 +290,16 @@ jobs:
           mkdir -p ci-artifacts
           : > ci-artifacts/SHA256SUMS.txt
           DEBUG_APK=$(find . -path '*/build/outputs/apk/debug/*.apk' -type f | head -n 1)
+          FOUNDERQA_APK=$(find . -path '*/build/outputs/apk/founderQA/*.apk' -type f | head -n 1)
           RELEASE_APK=$(find . -path '*/build/outputs/apk/release/*.apk' -type f | head -n 1)
           test -n "$DEBUG_APK" && test -s "$DEBUG_APK"
+          test -n "$FOUNDERQA_APK" && test -s "$FOUNDERQA_APK"
           test -n "$RELEASE_APK" && test -s "$RELEASE_APK"
           cp "$DEBUG_APK" ci-artifacts/VitrineVideo-debug.apk
+          cp "$FOUNDERQA_APK" ci-artifacts/VitrineVideo-founderQA.apk
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-debug.apk
+          "$APKSIGNER" verify --verbose ci-artifacts/VitrineVideo-founderQA.apk
           if [[ "$RELEASE_APK" == *unsigned* ]]; then
             # CI-only verification key: never committed, never used for a store build.
             keytool -genkeypair -keystore ci-artifacts/ci-only.jks \

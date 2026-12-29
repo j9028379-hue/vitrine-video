@@ -2,10 +2,14 @@ package com.vitrinevideo.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +17,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
+import java.net.InetAddress
+import java.net.Socket
+import java.util.UUID
 import android.view.Gravity
 import android.view.TextureView
 import android.view.View
@@ -53,6 +60,7 @@ import com.vitrinevideo.engine.api.RenderProgress
 import com.vitrinevideo.engine.api.VitrineRenderEngine
 import com.vitrinevideo.engine.capture.SceneCaptureGuideSpec
 import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
@@ -149,12 +157,75 @@ class MainActivity : AppCompatActivity() {
     private var lastRenderedMp4: File? = null
     private var lastPublishedLocation: String = ""
 
+    // Verrou de double montage : création dont un montage est en cours.
+    private var renderInFlightCreationId: String? = null
+
     // Pending camera.open host request coming from the Sandbox v17 adapter
     // (window.VitrineAndroid.handleHostRequest). Exactly one can be pending at
     // a time; it is echoed back to the web adapter via receiveCapture so the
     // adapter can correlate requestId <-> native take. Never a second channel:
     // the web only ever sees receiveCapture/invalidateCapture responses.
     private data class PendingHostCapture(val requestId: String, val scene: Int)
+
+    // Vidéos finales réellement produites par ce processus. Le registre est persisté
+    // sans donnée sensible afin que « Partager » et « Enregistrer » restent possibles
+    // après un redémarrage : seuls l'empreinte, le chemin privé, la longueur, la
+    // création d'origine et l'emplacement public confirmé sont conservés.
+    private data class RegisteredFinalVideo(
+        val videoId: String,
+        val absolutePath: String,
+        val lengthBytes: Long,
+        val creationId: String,
+        val publishedLocation: String,
+        val templateId: String,
+        // §3 IDEMPOTENCE : marque l'export public (ENREGISER ou PARTAGER) déjà
+        // effectué pour cette publicité. Une même vidéo est débité une seule fois :
+        // le premier export réussi consomme le crédit ; les opérations suivantes
+        // sur la même vidéo ne provoquent aucun second débit. Persisté pour
+        // résister aux interruptions, relances et doubles clics.
+        val exported: Boolean = false,
+        // Manifest d'intégrité par tranches : SHA-256 de chaque chunk de
+        // CHUNK_SIZE octets. Il permet de vérifier que les bytes servis
+        // correspondent à l'empreinte enregistrée SANS recalculer le SHA-256
+        // de tout le fichier à chaque requête Range (coût proportionnel à la
+        // plage demandée, niveau de protection identique).
+        val chunkManifest: List<String> = emptyList(),
+        val chunkSize: Int = FINAL_VIDEO_CHUNK_SIZE
+    )
+
+    companion object {
+        private const val FINAL_VIDEO_CHUNK_SIZE = 1024 * 1024 // 1 MiB
+
+        /** Digits hexadécimaux pour le formatage compat API 23+ (pas de java.util.HexFormat). */
+        private val HEX_DIGITS = charArrayOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f')
+    }
+
+    // Requêtes hôtes consommées, identifiées par leur requestId. Toute requête
+    // est à usage unique (anti-rejeu) : le premier passage brûle l'identifiant,
+    // qui vit au plus 15 minutes. Mémoire bornée (32 entrées).
+    private data class ConsumedHostRequest(val requestId: String, val action: String, val scene: Int, val expiresAtMs: Long)
+
+    private val consumedHostRequestsLock = Any()
+    private val consumedHostRequests = java.util.LinkedHashMap<String, ConsumedHostRequest>()
+    private val CONSUMED_HOST_REQUEST_TTL_MS = 15L * 60_000L
+    private val CONSUMED_HOST_REQUEST_MAX = 32
+
+    // À usage unique : false si le requestId a déjà été vu (rejeu, même après redémarrage de la page).
+    private fun tryConsumeFreshHostRequest(requestId: String, action: String, scene: Int): Boolean =
+        synchronized(consumedHostRequestsLock) {
+            val now = System.currentTimeMillis()
+            val iterator = consumedHostRequests.entries.iterator()
+            while (iterator.hasNext()) if (iterator.next().value.expiresAtMs <= now) iterator.remove()
+            while (consumedHostRequests.size >= CONSUMED_HOST_REQUEST_MAX) {
+                consumedHostRequests.remove(consumedHostRequests.keys.first())
+            }
+            if (consumedHostRequests.containsKey(requestId)) return false
+            consumedHostRequests[requestId] = ConsumedHostRequest(requestId, action, scene, now + CONSUMED_HOST_REQUEST_TTL_MS)
+            true
+        }
+
+    private val finalVideoLock = Any()
+    private val registeredFinalVideos = linkedMapOf<String, RegisteredFinalVideo>()
 
     private var pendingHostCapture: PendingHostCapture? = null
 
@@ -186,6 +257,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         configureEdgeToEdgeWindow()
+        loadFinalOutputRegistry()
 
         sessionManager = SessionLifecycleManager(filesDir)
         sessionManager.initialize()
@@ -751,7 +823,10 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             background = pillDrawable("#FF5F00")
             isAllCaps = false
-            setOnClickListener { launchRealMontageRender() }
+            setOnClickListener {
+                rndErrorBox.visibility = View.GONE
+                triggerSandboxRenderRequest()
+            }
         }
         rndBackScenesBtn = Button(this).apply {
             textSize = 15f
@@ -920,6 +995,14 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
+            // SÉCURITÉ WebView : permissions restrictives maintenues.
+            // - allowFileAccess / allowContentAccess = false : le WebView ne
+            //   accède à NEANT de fichier local ni de contenu content://.
+            // - Compatibilité démontrée : TOUT le contenu est servi par
+            //   shouldInterceptRequest sur l'hôte HTTPS local
+            //   appassets.vitrinevideo.local (assets) et par les resolvers natifs
+            //   (/vitrine-media/ prises de session, /vitrine-final/ vidéo finale
+            //   enregistrée). Aucune permission générale n'est nécessaire.
             allowFileAccess = false
             allowContentAccess = false
             useWideViewPort = true
@@ -933,10 +1016,14 @@ class MainActivity : AppCompatActivity() {
         webView.isHorizontalScrollBarEnabled = false
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
-        webView.webViewClient = AssetWebViewClient(this) {
+        webView.webViewClient = AssetWebViewClient(this, {
             pushSystemInsetsToWeb()
             pushSavedResponsesToWeb()
-        }
+            pushCreationIdToWeb()
+        }, mediaResolver = { scene, videoId -> resolveMediaTake(scene, videoId) },
+            finalVideoResolver = { videoId, byteStart, byteEnd ->
+                resolveRegisteredFinalVideo(videoId, byteStart, byteEnd, verifyIntegrity = false)
+            })
         webView.loadUrl(AssetWebViewClient.ENTRY_URL)
     }
 
@@ -1022,27 +1109,512 @@ class MainActivity : AppCompatActivity() {
         updateSystemBarsAppearance()
     }
 
-    // Exposes a take's file as a content:// URI for the web adapter. Captures
-    // live under filesDir/sessions_tmp/<creationId>/captures/ and are declared in
-    // res/xml/file_paths.xml (files-path "vitrine_sessions").
-    private fun contentUriForTake(file: File): String? = try {
-        FileProvider.getUriForFile(this, "$packageName.fileprovider", file).toString()
-    } catch (e: Exception) {
-        android.util.Log.e("VitrineCamera", "Capture content URI unavailable", e)
-        null
+    // La création active est l'autorité : le pont la reçoit à chaque (re)chargement
+    // de page (onWebReady / AssetWebViewClient.onPageReady) via VitrineNativeCallback.adoptCreationId.
+    private fun pushCreationIdToWeb() {
+        val quoted = JSONObject.quote(sessionManager.creationId)
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.adoptCreationId($quoted);",
+            null
+        )
     }
+
+    private fun finalVideoId(value: String?): String? =
+        value?.trim()?.lowercase()?.takeIf { Regex("^[0-9a-f]{64}$").matches(it) }
+
+    /**
+     * Formate des bytes en hexagone minuscule, compatible API 23+
+     * (java.util.HexFormat n'existe qu'à partir d'API 33).
+     */
+    private fun hexOf(bytes: ByteArray): String {
+        val out = StringBuilder(bytes.size * 2)
+        for (byte in bytes) {
+            val v = byte.toInt() and 0xFF
+            out.append(HEX_DIGITS[v ushr 4])
+            out.append(HEX_DIGITS[v and 0x0F])
+        }
+        return out.toString()
+    }
+
+    /**
+     * Calcule le manifeste d'intégrité par tranches (SHA-256 de chaque chunk de
+     * FINAL_VIDEO_CHUNK_SIZE octets) d'un fichier. Utilisé une seule fois à l'enregistrement
+     * du résultat ; la lecture finale vérifie ensuite les tranches servies.
+     */
+    private fun computeFinalVideoChunkManifest(file: File): List<String> {
+        val manifest = mutableListOf<String>()
+        val buffer = ByteArray(FINAL_VIDEO_CHUNK_SIZE)
+        file.inputStream().use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                digest.update(buffer, 0, read)
+                manifest += hexOf(digest.digest())
+            }
+        }
+        return manifest
+    }
+
+    /**
+     * Vérifie que les bytes d'un fichier dans la plage [start, end] correspondent
+     * au manifeste enregistré. Aucune lecture hors du registre : le fichier est
+     * toujours issu d'un enregistrement confiné. Coût proportionnel à la plage
+     * servie, niveau de protection équivalent au SHA-256 complet.
+     */
+    private fun verifyFinalVideoRange(file: File, manifest: List<String>, chunkSize: Int, start: Long, end: Long): Boolean {
+        if (manifest.isEmpty() || chunkSize <= 0) return false
+        val total = file.length()
+        if (total <= 0L) return false
+        val clampedEnd = end.coerceIn(0L, total - 1L)
+        val firstChunk = (start / chunkSize.toLong()).toInt().coerceIn(0, manifest.lastIndex)
+        val lastChunk = (clampedEnd / chunkSize.toLong()).toInt().coerceIn(0, manifest.lastIndex)
+        val buffer = ByteArray(chunkSize)
+        file.inputStream().use { input ->
+            // Positionnement au début de la première tranche à vérifier
+            var skip = firstChunk.toLong() * chunkSize.toLong()
+            while (skip > 0L) {
+                val skipped = input.skip(skip)
+                if (skipped <= 0L) return false
+                skip -= skipped
+            }
+            for (chunkIndex in firstChunk..lastChunk) {
+                val read = input.read(buffer)
+                if (read <= 0) return false
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                digest.update(buffer, 0, read)
+                if (hexOf(digest.digest()) != manifest[chunkIndex]) return false
+            }
+        }
+        return true
+    }
+
+    private fun finalOutputMetaFile(): File = File(filesDir, "vitrine-final-outputs.json")
+
+    private fun isFinalOutputPathConfined(path: String): Boolean = runCatching {
+        val canonical = File(path).canonicalPath
+        val roots = listOfNotNull(filesDir.canonicalPath, getExternalFilesDir(null)?.canonicalPath).distinct()
+        roots.any { root -> canonical.startsWith(root + File.separator) }
+    }.getOrDefault(false)
+
+    private fun loadFinalOutputRegistry() {
+        runCatching {
+            val file = finalOutputMetaFile()
+            if (!file.isFile) return@runCatching
+            val array = JSONArray(file.readText(Charsets.UTF_8))
+            synchronized(finalVideoLock) {
+                registeredFinalVideos.clear()
+                for (index in 0 until array.length()) {
+                    val item = array.optJSONObject(index) ?: continue
+                    val videoId = finalVideoId(item.optString("videoId")) ?: continue
+                    val absolutePath = item.optString("absolutePath")
+                    val lengthBytes = item.optLong("lengthBytes", -1L)
+                    val creationId = item.optString("creationId")
+                    val publishedLocation = item.optString("publishedLocation")
+                    val templateId = item.optString("templateId")
+                    if (absolutePath.isBlank() || lengthBytes <= 0L || templateId.isBlank() ||
+                        !Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$").matches(creationId) ||
+                        !isFinalOutputPathConfined(absolutePath)
+                    ) continue
+                    val candidate = File(absolutePath)
+                    if (!candidate.isFile || candidate.length() != lengthBytes) continue
+                    // SÉCURITÉ : au redémarrage, aucun résultat n'est restauré
+                    // dont l'intégrité n'est pas vérifiée. La taille seule ne
+                    // suffit pas : l'empreinte SHA-256 du fichier doit correspondre
+                    // à l'empreinte enregistrée (videoId).
+                    val actualFingerprint = runCatching {
+                        com.vitrinevideo.engine.timeline.PreFlightValidator.sha256File(candidate)
+                    }.getOrNull()?.lowercase()
+                    if (actualFingerprint == null || actualFingerprint != videoId) continue
+                    // §3 IDEMPOTENCE : le marqueur `exported` est restitué tel quel.
+                    // S'il est vrai, cette publicité a déjà été exportée (et donc
+                    // débité une fois). Les exportations suivantes ne redébitent
+                    // pas. S'il est absent (enregistrements plus anciens), la vidéo
+                    // est traitée comme non exportée.
+                    val exported = item.optBoolean("exported", false)
+                    // Manifeste de tranches : récupéré depuis le registre, ou
+                    // recalculé si absent (enregistrements plus anciens). Le
+                    // fichier est déjà vérifié par empreinte complète ci-dessus.
+                    val storedChunkSize = item.optInt("chunkSize", FINAL_VIDEO_CHUNK_SIZE)
+                    val storedManifest = item.optJSONArray("chunkManifest")
+                    val chunkManifest = if (storedManifest != null) {
+                        (0 until storedManifest.length()).map { storedManifest.optString(it) }.filter { it.isNotBlank() }
+                    } else {
+                        computeFinalVideoChunkManifest(candidate)
+                    }
+                    registeredFinalVideos[videoId] = RegisteredFinalVideo(
+                        videoId = videoId,
+                        absolutePath = candidate.canonicalPath,
+                        lengthBytes = lengthBytes,
+                        creationId = creationId,
+                        publishedLocation = publishedLocation,
+                        templateId = templateId,
+                        exported = exported,
+                        chunkManifest = chunkManifest,
+                        chunkSize = if (storedChunkSize > 0) storedChunkSize else FINAL_VIDEO_CHUNK_SIZE
+                    )
+                }
+                while (registeredFinalVideos.size > 20) {
+                    registeredFinalVideos.remove(registeredFinalVideos.keys.first())
+                }
+            }
+        }.onFailure { android.util.Log.w("VitrineFinalVideo", "final output registry ignored: ${it.message}") }
+    }
+
+    /**
+     * Persiste le registre des vidéos finales par écriture ATOMIQUE et DURABLE
+     * vérifiée : écriture dans un fichier temporaire, synchronisation (fsync),
+     * déplacement atomique, puis RELECTURE et comparaison du contenu. Une erreur
+     * de sauvegarde n'est JAMAIS simplement journalisée : la fonction retourne
+     * false et l'appelant doit refuser de déclarer le rendu prêt.
+     */
+    private fun persistFinalOutputRegistry(): Boolean {
+        synchronized(finalVideoLock) {
+            return runCatching {
+                val array = JSONArray()
+                registeredFinalVideos.values.takeLast(20).forEach { record ->
+                    array.put(JSONObject().apply {
+                        put("videoId", record.videoId)
+                        put("absolutePath", record.absolutePath)
+                        put("lengthBytes", record.lengthBytes)
+                        put("creationId", record.creationId)
+                        put("publishedLocation", record.publishedLocation)
+                        put("templateId", record.templateId)
+                        put("exported", record.exported)
+                        put("chunkSize", record.chunkSize)
+                        put("chunkManifest", JSONArray(record.chunkManifest))
+                    })
+                }
+                val payload = array.toString()
+                val target = finalOutputMetaFile()
+                val tmp = File(filesDir, "vitrine-final-outputs.json.tmp")
+                // 1) Écriture temporaire + synchronisation disque
+                java.io.RandomAccessFile(tmp, "rw").use { raf ->
+                    raf.setLength(0)
+                    raf.write(payload.toByteArray(Charsets.UTF_8))
+                    raf.flush()
+                    raf.fd.sync()
+                }
+                // 2) Déplacement atomique
+                java.nio.file.Files.move(
+                    tmp.toPath(),
+                    target.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE
+                )
+                // 3) Vérification : le fichier cible existe, est lisible et le
+                //    contenu relue est exactement celui qu'on a écrit.
+                if (!target.isFile || target.length() != payload.toByteArray(Charsets.UTF_8).size) {
+                    throw IllegalStateException("le registre des vidéos finales n'a pas été écrit durablement")
+                }
+                if (target.readText(Charsets.UTF_8) != payload) {
+                    throw IllegalStateException("le registre des vidéos finales relue ne correspond pas à l'état mémoire")
+                }
+                true
+            }.getOrElse {
+                android.util.Log.e("VitrineFinalVideo", "cannot persist final output registry: ${it.message}")
+                false
+            }
+        }
+    }
+
+    private fun registerFinalVideo(
+        videoId: String,
+        mp4File: File,
+        creationId: String,
+        publishedLocation: String,
+        templateId: String
+    ): RegisteredFinalVideo {
+        val canonicalVideoId = finalVideoId(videoId)
+            ?: throw IllegalArgumentException("Empreinte de la vidéo finale invalide")
+        if (!isFinalOutputPathConfined(mp4File.absolutePath)) {
+            throw IllegalArgumentException("Le MP4 final est hors des emplacements autorisés")
+        }
+        if (!mp4File.isFile || mp4File.length() <= 0L) {
+            throw IllegalArgumentException("Le MP4 final est absent ou vide")
+        }
+        // Manifeste d'intégrité par tranches, calculé une fois à l'enregistrement.
+        val chunkManifest = computeFinalVideoChunkManifest(mp4File)
+        val record = RegisteredFinalVideo(
+            videoId = canonicalVideoId,
+            absolutePath = mp4File.canonicalPath,
+            lengthBytes = mp4File.length(),
+            creationId = creationId,
+            publishedLocation = publishedLocation,
+            templateId = templateId,
+            exported = false,
+            chunkManifest = chunkManifest,
+            chunkSize = FINAL_VIDEO_CHUNK_SIZE
+        )
+        synchronized(finalVideoLock) {
+            registeredFinalVideos.remove(canonicalVideoId)
+            registeredFinalVideos[canonicalVideoId] = record
+            while (registeredFinalVideos.size > 20) registeredFinalVideos.remove(registeredFinalVideos.keys.first())
+        }
+        // SÉCURITÉ : la persistance vérifiée est une condition de prêt. Si elle
+        // échoue, le rendu ne peut pas être déclaré prêt (receiveRender ready).
+        if (!persistFinalOutputRegistry()) {
+            synchronized(finalVideoLock) { registeredFinalVideos.remove(canonicalVideoId) }
+            throw IllegalStateException("Le registre des vidéos finales n'a pas pu être persisté durablement")
+        }
+        lastRenderedMp4 = mp4File
+        lastPublishedLocation = publishedLocation
+        return record
+    }
+
+    private fun replaceFinalPublishedLocation(record: RegisteredFinalVideo, publishedLocation: String): RegisteredFinalVideo {
+        val updated = record.copy(publishedLocation = publishedLocation)
+        synchronized(finalVideoLock) {
+            registeredFinalVideos[record.videoId] = updated
+        }
+        if (!persistFinalOutputRegistry()) {
+            synchronized(finalVideoLock) { registeredFinalVideos[record.videoId] = record }
+            throw IllegalStateException("Le registre des vidéos finales n'a pas pu être persisté durablement")
+        }
+        lastPublishedLocation = publishedLocation
+        return updated
+    }
+
+    /**
+     * §3 IDEMPOTENCE — marque l'export public (ENREGISTRER ou PARTAGER) effectué
+     * pour cette publicité. Une même vidéo est débité une seule fois : le premier
+     * export réussi consomme le crédit ; les exportations suivantes (ENREGISTRER
+     * après PARTAGER, ou inverse) sur la même vidéo ne provoquent aucun second
+     * débit.
+     *
+     * Retourne `true` si cet appel a marqué l'export (premier export -> le débit
+     * doit être consommé), `false` si la publicité était déjà exportée (le débit
+     * a déjà été consommé, aucun nouveau débit). L'opération est atomique
+     * (verrou `finalVideoLock`) et persistée pour résister aux interruptions,
+     * relances et doubles clics.
+     */
+    private fun markExported(record: RegisteredFinalVideo): Boolean {
+        synchronized(finalVideoLock) {
+            val current = registeredFinalVideos[record.videoId] ?: return false
+            if (current.exported) return false
+            val updated = current.copy(exported = true)
+            registeredFinalVideos[record.videoId] = updated
+            if (!persistFinalOutputRegistry()) {
+                registeredFinalVideos[record.videoId] = current
+                throw IllegalStateException("Le registre des vidéos finales n'a pas pu être persisté durablement après export")
+            }
+            return true
+        }
+    }
+
+    private fun findRegisteredFinalVideo(videoId: String): RegisteredFinalVideo? {
+        val canonicalVideoId = finalVideoId(videoId) ?: return null
+        return synchronized(finalVideoLock) { registeredFinalVideos[canonicalVideoId] }
+    }
+
+    /**
+     * Résolution sécurisée de la vidéo finale pour le service HTTPS local.
+     *
+     * - `verifyIntegrity = true` : vérification complète SHA-256 (partage,
+     *   sauvegarde, relecture de publication).
+     * - `verifyIntegrity = false` (chemin de service) : vérification par
+     *   manifeste de tranches sur la plage servie [byteStart, byteEnd]. La taille
+     *   seule n'est JAMAIS une preuve : les bytes effectivement servis sont
+     *   comparés à l'empreinte enregistrée. Pour une requête plein fichier
+     *   (byteEnd < 0), toutes les tranches sont vérifiées (niveau identique au
+     *   SHA-256 complet, sans recalcul répété à chaque requête Range).
+     * Aucun accès à un fichier hors session/registre : le chemin est toujours
+     * issu d'un enregistrement confiné.
+     */
+    private fun resolveRegisteredFinalVideo(
+        videoId: String,
+        byteStart: Long = 0L,
+        byteEnd: Long = -1L,
+        verifyIntegrity: Boolean = false
+    ): com.vitrinevideo.app.bridge.ResolvedMediaTake? {
+        val record = findRegisteredFinalVideo(videoId) ?: return null
+        return runCatching {
+            if (!isFinalOutputPathConfined(record.absolutePath)) return null
+            val file = File(record.absolutePath)
+            if (!file.isFile || file.length() != record.lengthBytes) return null
+            if (verifyIntegrity) {
+                val actual = com.vitrinevideo.engine.timeline.PreFlightValidator.sha256File(file).lowercase()
+                if (actual != record.videoId) return null
+            } else {
+                val total = file.length()
+                if (total <= 0L) return null
+                val start = when {
+                    byteStart < 0L && byteEnd >= 0L -> (total - byteEnd).coerceAtLeast(0L) // plage de fin
+                    byteStart < 0L -> 0L // fichier complet
+                    else -> byteStart.coerceIn(0L, total - 1L)
+                }
+                val end = when {
+                    byteEnd < 0L -> total - 1L
+                    else -> byteEnd.coerceIn(0L, total - 1L)
+                }
+                if (start > end) return null
+                if (!verifyFinalVideoRange(file, record.chunkManifest, record.chunkSize, start, end)) return null
+            }
+            com.vitrinevideo.app.bridge.ResolvedMediaTake(file.canonicalPath, file.length())
+        }.getOrNull()
+    }
+
+    private fun finalVideoUriFor(videoId: String): String? =
+        finalVideoId(videoId)?.let { "https://${AssetWebViewClient.HOST}/vitrine-final/$it.mp4" }
+
+    private fun safeJsonRequestId(value: String?): Boolean =
+        !value.isNullOrBlank() && value.length <= 256
+
+    private fun sendRenderReceive(
+        requestId: String?,
+        creationId: String,
+        renderStatus: String,
+        progress: Int? = null,
+        videoId: String? = null,
+        videoUri: String? = null,
+        durationSec: Double? = null,
+        aspectRatio: String? = null
+    ): Boolean {
+        if (!safeJsonRequestId(requestId) || creationId.isBlank()) return false
+        val payload = JSONObject().apply {
+            put("requestId", requestId)
+            put("creationId", creationId)
+            put("renderStatus", renderStatus)
+            if (progress != null) put("progress", progress.coerceIn(0, 100))
+            if (videoId != null) put("videoId", videoId)
+            if (videoUri != null) put("videoUri", videoUri)
+            if (durationSec != null && durationSec.isFinite() && durationSec >= 0.0) put("duration", durationSec)
+            if (aspectRatio != null) put("aspectRatio", aspectRatio)
+        }
+        val json = payload.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        mainHandler.post {
+            webView.evaluateJavascript(
+                "window.vitrineParcours && window.vitrineParcours.receiveRender($json);",
+                null
+            )
+        }
+        return true
+    }
+
+    private fun sendOutputActionReceive(
+        action: String,
+        status: String,
+        requestId: String?,
+        operationId: String,
+        record: RegisteredFinalVideo
+    ) {
+        if ((action != "share" && action != "save") || !safeJsonRequestId(requestId)) return
+        val payload = JSONObject().apply {
+            put("action", action)
+            put("status", status)
+            put("requestId", requestId)
+            put("operationId", operationId)
+            put("creationId", record.creationId)
+            put("videoId", record.videoId)
+        }
+        val json = payload.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        mainHandler.post {
+            webView.evaluateJavascript(
+                "window.vitrineParcours && window.vitrineParcours.receiveAction($json);",
+                null
+            )
+        }
+    }
+
+    private fun sendOutputResult(status: String, record: RegisteredFinalVideo) {
+        val payload = JSONObject().apply {
+            put("status", status)
+            put("creationId", record.creationId)
+            put("videoId", record.videoId)
+            put("language", currentLang)
+        }
+        val json = payload.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        mainHandler.post {
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.onOutputResult($json);",
+                null
+            )
+        }
+    }
+
+    private fun ensurePublishedFinalVideo(record: RegisteredFinalVideo): Pair<RegisteredFinalVideo, Boolean>? {
+        val verifiedLocal = resolveRegisteredFinalVideo(record.videoId, verifyIntegrity = true) ?: return null
+        if (TemplatePackageRepository.verifyPublishedFinalVideo(this, record.publishedLocation, verifiedLocal.lengthBytes, record.videoId)) {
+            return record to true
+        }
+        val file = File(verifiedLocal.absolutePath)
+        val republished = runCatching {
+            TemplatePackageRepository.publishFinalVideo(applicationContext, file, record.creationId, record.templateId)
+        }.getOrNull() ?: return null
+        val updated = replaceFinalPublishedLocation(record, republished)
+        return updated to true
+    }
+
+    private fun shareRegisteredFinalVideo(record: RegisteredFinalVideo, requestId: String, operationId: String): Boolean {
+        val verified = resolveRegisteredFinalVideo(record.videoId, verifyIntegrity = true) ?: return false
+        val file = File(verified.absolutePath)
+        val sharedUri = runCatching {
+            FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", file)
+        }.getOrElse { failure ->
+            android.util.Log.e("VitrineFinalVideo", "FileProvider cannot serve the final MP4: ${failure.message}")
+            return false
+        }
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, sharedUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        sendOutputActionReceive("share", "pending", requestId, operationId, record)
+        try {
+            startActivity(Intent.createChooser(sendIntent, if (fr()) "Partager ta publicité" else "Share your ad"))
+        } catch (error: android.content.ActivityNotFoundException) {
+            android.util.Log.w("VitrineFinalVideo", "no video/mp4 share handler: ${error.message}")
+            return false
+        }
+        sendOutputActionReceive("share", "success", requestId, operationId, record)
+        sendOutputResult("share_opening", record)
+        return true
+    }
+
+    // Résout une requête média du WebView vers le fichier d'une prise de la SESSION
+    // ACTIVE. N'ouvre jamais un fichier hors du dossier de la création courante,
+    // exige l'empreinte SHA-256 de la prise, et la recalcule à chaque ouverture :
+    // un octet altéré hors session est indiffusable. Appelé sur le thread d'interception WebView.
+    private fun resolveMediaTake(scene1Based: Int, videoId: String, verifyIntegrity: Boolean = true): com.vitrinevideo.app.bridge.ResolvedMediaTake? {
+        if (scene1Based !in 1..4) return null
+        val canonicalId = videoId.lowercase()
+        if (!Regex("^[0-9a-f]{64}$").matches(canonicalId)) return null
+        val take = synchronized(sessionManager) { sessionManager.progression.getReviewableTake(scene1Based - 1) } ?: return null
+        if (!take.sha256.equals(canonicalId, ignoreCase = true)) return null
+        val file = File(take.filePath)
+        val sessionDir = runCatching { File(sessionManager.sessionsRootDir, sessionManager.creationId).canonicalPath }.getOrNull() ?: return null
+        val canonical = runCatching { file.canonicalPath }.getOrNull() ?: return null
+        if (canonical != sessionDir && !canonical.startsWith(sessionDir + File.separator)) return null
+        if (!file.isFile) return null
+        val length = file.length()
+        if (length <= 0L) return null
+        // Intégrité octet par octet : facultative seulement pour l'annonce d'URI
+        // (le consommateur revérifie systématiquement à l'ouverture et à l'acceptation).
+        if (verifyIntegrity) {
+            val actual = runCatching { com.vitrinevideo.engine.timeline.PreFlightValidator.sha256File(file) }.getOrNull() ?: return null
+            if (!actual.equals(canonicalId, ignoreCase = true)) return null
+        }
+        return com.vitrinevideo.app.bridge.ResolvedMediaTake(canonical, length)
+    }
+
+    // URI de lecture diffusée par le serveur média local (206/Range) ; aucune
+    // autorisation de fichier n'est exposée au WebView.
+    private fun mediaUriForTake(scene1Based: Int, take: com.vitrinevideo.app.flow.CapturedSceneTake): String? =
+        resolveMediaTake(scene1Based, take.sha256, verifyIntegrity = false)
+            ?.let { "https://${AssetWebViewClient.HOST}/vitrine-media/$scene1Based/${take.sha256.lowercase()}.mp4" }
 
     // Closes the pending camera.open request towards the Sandbox v17 adapter.
     // Exactly one terminal notification per requestId, with the adapter's
-    // contract: success requires a content:// videoUri and the SHA-256 videoId;
+    // contract: success requires the local HTTPS media URI (served with 206 Range
+    // by the session-bound resolver) and the SHA-256 videoId;
     // anything else is reported as a stable generic error, never as success.
     private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String) {
         val pending = pendingHostCapture ?: return // native-only / legacy path
         pendingHostCapture = null
-        val contentUri = if (outcome == "success") take?.let { contentUriForTake(File(it.filePath)) } else null
+        val mediaUri = if (outcome == "success") take?.let { mediaUriForTake((take.sceneIndex + 1).coerceIn(1, 4), it) } else null
         val status = when {
             outcome != "success" -> outcome
-            take != null && !contentUri.isNullOrEmpty() -> "success"
+            take != null && !mediaUri.isNullOrEmpty() -> "success"
             else -> "error"
         }
         val scene = take?.sceneIndex?.let { it + 1 } ?: pending.scene
@@ -1051,9 +1623,9 @@ class MainActivity : AppCompatActivity() {
             put("creationId", sessionManager.creationId)
             put("scene", scene)
             put("status", status)
-            if (status == "success" && take != null && contentUri != null) {
+            if (status == "success" && take != null && mediaUri != null) {
                 put("videoId", take.sha256)
-                put("videoUri", contentUri)
+                put("videoUri", mediaUri)
                 put("duration", take.durationUs / 1_000_000.0)
             }
         }
@@ -1141,7 +1713,7 @@ class MainActivity : AppCompatActivity() {
                 sessionManager.onSceneRecordingCompleted(take)
                 cameraRecorder.unbind()
                 notifyWebCaptureFinished(take, "success")
-                openSceneReview(take.sceneIndex)
+                returnToSandboxPreview(take.sceneIndex)
             }
 
             override fun onRecordingAborted() {
@@ -1215,7 +1787,7 @@ class MainActivity : AppCompatActivity() {
                     sessionManager.onSceneRecordingCompleted(take)
                     cameraRecorder.unbind()
                     notifyWebCaptureFinished(take, "success")
-                    openSceneReview(take.sceneIndex)
+                    returnToSandboxPreview(take.sceneIndex)
                 }
 
                 override fun onRecordingAborted() {
@@ -1237,6 +1809,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleCameraBackClick() {
+        // Retour consommé pendant la capture : seule l'annulation d'une action
+        // en cours (countdown ou enregistrement) est autorisée. Aucun retour vers
+        // le guide ou vers une scène précédente, jamais previsualisation/vue.html.
         if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) {
             recordingCountdown.cancel()
             camActionBtn.isEnabled = true
@@ -1248,7 +1823,8 @@ class MainActivity : AppCompatActivity() {
             cameraRecorder.cancelActiveRecording()
             return
         }
-        returnToGuideFromCamera()
+        // Débrief : le retour est consommé, on reste sur l'écran de capture.
+        android.util.Log.d("VitrineHost", "back consumed on capture screen (no active action)")
     }
 
     private fun returnToGuideFromCamera() {
@@ -1361,8 +1937,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleReviewBack() {
+        // Retour consommé pendant la prévisualisation d'une prise : aucune
+        // navigation vers le guide ou vers une scène précédente. La revue reste
+        // ouverte ; la validation ou le REFAIRE sont les seules sorties.
         mediaPlayer.release()
-        returnToSceneGuide(activeSceneIndex)
+        android.util.Log.d("VitrineHost", "back consumed on scene review (take preview)")
     }
 
     private fun onRetakeCurrentScene() {
@@ -1373,10 +1952,61 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onAcceptCurrentScene() {
-        mediaPlayer.release()
         sessionManager.acceptScene(activeSceneIndex)
-        if (activeSceneIndex < 3) {
-            returnToSceneGuide(activeSceneIndex + 1)
+        navigateAfterSceneAccepted(activeSceneIndex)
+    }
+
+    // D5 — la destination après une prise n'est PAS l'overlay REVIEW natif :
+    // la Sandbox affiche sa prévisualisation validée (previsualisation/vue.html).
+    // La prise reste PROVISOIRE jusqu'à l'acceptation native ; le web lit la
+    // vidéo via l'URI flux HTTPS fournie par receiveCapture (206/Range).
+    private fun returnToSandboxPreview(sceneIndex: Int) {
+        if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
+        cameraRecorder.unbind()
+        showOverlay(OverlayState.NONE)
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.goToScenePreview($sceneIndex);",
+            null
+        )
+    }
+
+    // Fermeture de session Sandbox (« Quitter ce modèle ? ») : prise en charge
+    // native de la suppression des prises/checkpoint et de l'identité de
+    // création ; le retour à la maquette se fait par le seul circuit existant.
+    private fun closeActiveCreationAndExitToTemplates() {
+        if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
+        runCatching { cameraRecorder.unbind() }
+        runCatching { mediaPlayer.release() }
+        // Abandon sécurisé : on ne quitte PAS « comme si » l'opération avait
+        // réussi tant que chaque suppression n'est pas vérifiée. En cas d'échec,
+        // l'état reste récupérable et la Sandbox reçoit une erreur honnête.
+        val abandoned = runCatching { sessionManager.abandonActiveCreation() }
+            .getOrElse { failure ->
+                android.util.Log.e("VitrineHost", "quit cleanup threw: ${failure.message}", failure)
+                false
+            }
+        if (!abandoned) {
+            pushCreationIdToWeb()
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.showQuitCleanupFailed();",
+                null
+            )
+            return
+        }
+        pushCreationIdToWeb()
+        webView.evaluateJavascript(
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.exitToTemplates();",
+            null
+        )
+    }
+
+    // Navigation partagée après une acceptation native (overlay historique ou
+    // dispatcher review.accept de la Sandbox) : seul acceptScene décide — le
+    // web ne se déclare jamais validé.
+    private fun navigateAfterSceneAccepted(sceneIndex: Int) {
+        mediaPlayer.release()
+        if (sceneIndex < 3) {
+            returnToSceneGuide(sceneIndex + 1)
         } else if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
             if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
             cameraRecorder.unbind()
@@ -1386,8 +2016,19 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         } else {
-            launchRealMontageRender()
+            triggerSandboxRenderRequest()
         }
+    }
+
+    // Le montage part du seul protocole web -> Android (render.prepare). Après la
+    // quatrième revue acceptée, la Sandbox ouvre sa chargement réelle ; le moteur
+    // historique ne s'exécute que si cette requête est confirmée par le pont.
+    private fun triggerSandboxRenderRequest() {
+        showOverlay(OverlayState.NONE)
+        webView.evaluateJavascript(
+            "window.vitrineParcours && window.vitrineParcours.requestRender(true);",
+            null
+        )
     }
 
     private fun returnToSceneGuide(sceneIndex: Int) {
@@ -1401,31 +2042,32 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun launchRealMontageRender() {
+    private fun launchRealMontageRender(renderRequestId: String? = null) {
+        // SÉCURITÉ : jamais deux montages simultanés pour la même création.
+        val creationIdAtLaunch = sessionManager.creationId
+        if (renderInFlightCreationId != null && renderInFlightCreationId == creationIdAtLaunch) {
+            android.util.Log.w("VitrineRender", "render already in flight for creation $creationIdAtLaunch — rejected")
+            sendRenderReceive(renderRequestId, creationIdAtLaunch, "error")
+            return
+        }
+        renderInFlightCreationId = creationIdAtLaunch
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
-        showOverlay(OverlayState.RENDERING)
-
-        val selectedTemplate = sessionManager.templateId
-        val selectedTemplateName = TemplateCatalogue.displayName(selectedTemplate, fr())
-        rndTitle.text = if (fr()) "Montage automatique : $selectedTemplateName" else "Automatic editing: $selectedTemplateName"
-        rndPercentText.text = "0%"
-        rndProgressBar.progress = 0
-        rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
-        rndErrorBox.visibility = View.GONE
-        rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
-        rndBackScenesBtn.text = if (fr()) "RETOUR AUX SCÈNES" else "BACK TO SCENES"
+        showOverlay(OverlayState.NONE)
 
         ioExec.execute {
             try {
-                val pkg = loadedPackage?.takeIf {
-                    it.templateId == sessionManager.templateId ||
-                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId)
-                } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
-                        loadedPackage = it
-                    }
-                val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
+                    val pkg = loadedPackage?.takeIf {
+                        it.templateId == sessionManager.templateId ||
+                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId)
+                    } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
+                            loadedPackage = it
+                        }
+                    val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
+                    // Checkpoint RENDERING persisté dès le démarrage du montage :
+                    // une interruption (kill) reste récupérable après redémarrage.
+                    sessionManager.persistActiveCheckpoint()
                 val renderSessionId = verifiedInputs.creationId
 
                 val outDir = (getExternalFilesDir("vitrine_exports") ?: File(filesDir, "vitrine_exports"))
@@ -1447,69 +2089,122 @@ class MainActivity : AppCompatActivity() {
                     listener = object : RenderListener {
                         override fun onProgress(progress: RenderProgress) {
                             // The engine's stage text is diagnostic; the merchant gets
-                            // the same progress in commercial words.
+                            // the same progress through the Sandbox chargement screen.
                             android.util.Log.d("VitrineRender", "${progress.stage} ${progress.percent}% ${progress.message}")
-                            runOnUiThread {
-                                rndPercentText.text = "${progress.percent}%"
-                                rndProgressBar.progress = progress.percent
-                                rndStageText.text = merchantRenderStage(progress)
-                            }
+                            sendRenderReceive(
+                                requestId = renderRequestId,
+                                creationId = renderSessionId,
+                                renderStatus = "rendering",
+                                progress = progress.percent
+                            )
                         }
 
                         override fun onCompleted(result: RenderOutcome.Success) {
                             val mp4File = File(result.result.outputPath)
-                            val published = TemplatePackageRepository.publishFinalVideo(applicationContext, mp4File, renderSessionId, sessionManager.templateId)
-                            lastRenderedMp4 = mp4File
-                            lastPublishedLocation = published
-                            // Confirmed Media3 success + verified MP4 + permanent save:
-                            // Close session, delete temporary S1..S4 clips & answers, reset S1..S4,
-                            // and prepare a fresh blank UUID creation_id while preserving the final MP4.
-                            sessionManager.onRenderSucceededAndVerified(mp4File, published)
-                            runOnUiThread {
-                                webView.evaluateJavascript(
-                                    "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
-                                    null
+                            // Media3 + MP4 vérifié + sauvegarde MediaStore relue : seulement alors
+                            // la vidéo est enregistrée et la session close. L'écran Résultat reste
+                            // la page Sandbox ; aucun lecteur natif ne vient le remplacer.
+                            val finalized = runCatching {
+                                val engineVideoId = finalVideoId(result.result.sha256)
+                                    ?: throw IllegalStateException("Le moteur n'a pas fourni une empreinte SHA-256 finale valide")
+                                // Contrôle 1 : empreinte RÉELLE recomputée sur le fichier
+                                // produit, et correspondance empreinte ↔ videoId.
+                                val actualFingerprint = com.vitrinevideo.engine.timeline.PreFlightValidator
+                                    .sha256File(mp4File).lowercase()
+                                if (actualFingerprint != engineVideoId) {
+                                    throw IllegalStateException("L'empreinte du MP4 produit ne correspond pas à l'empreinte déclarée par le moteur")
+                                }
+                                // §2 CONFIDENTIALITÉ : la publicité générée reste dans l'espace
+                                // PRIVÉ de l'application (outDir / getExternalFilesDir, déjà
+                                // confiné par isFinalOutputPathConfined). Elle n'est PAS
+                                // automatiquement enregistrée dans la galerie / MediaStore.
+                                // L'export public (galerie ou partage) se produit UNIQUEMENT
+                                // sur une action explicite de l'utilisateur :
+                                //   - ENREGISTRER  -> export.save   -> ensurePublishedFinalVideo
+                                //   - PARTAGER    -> share.whatsapp -> shareRegisteredFinalVideo
+                                // Aucune publication automatique au moment de la génération.
+                                // publishedLocation est vide : la vidéo est privée, pas encore
+                                // exportée publiquement.
+                                val record = registerFinalVideo(engineVideoId, mp4File, renderSessionId, "", sessionManager.templateId)
+                                // Contrôle 8 : rétrouvabilité — le résultat enregistré (privé)
+                                // doit être resolvable avec vérification d'intégrité.
+                                if (resolveRegisteredFinalVideo(record.videoId, verifyIntegrity = true) == null) {
+                                    throw IllegalStateException("Le résultat enregistré n'est pas retrouvable avec vérification d'intégrité")
+                                }
+                                runCatching { sessionManager.onRenderSucceededAndVerified(mp4File, "") }
+                                    .onFailure { cleanupFailure ->
+                                        // La vidéo finale reste servable : on conserve le résultat vérifié
+                                        // et on journalise le défaut de clôture au lieu de bloquer la livraison.
+                                        android.util.Log.e("VitrineRender", "session close failed after verified publish: ${cleanupFailure.message}", cleanupFailure)
+                                    }
+                                record
+                            }
+                            finalized.onSuccess { record ->
+                                val sent = sendRenderReceive(
+                                    requestId = renderRequestId,
+                                    creationId = renderSessionId,
+                                    renderStatus = "ready",
+                                    progress = 100,
+                                    videoId = record.videoId,
+                                    videoUri = finalVideoUriFor(record.videoId),
+                                    durationSec = result.report.durationSec,
+                                    aspectRatio = "${result.report.width}:${result.report.height}"
                                 )
-                                showFinalPlayer(result, mp4File, published)
+                                if (!sent) {
+                                    android.util.Log.e("VitrineRender", "ready callback was not emitted: missing requestId or creationId")
+                                }
+                            }.onFailure { failure ->
+                                sessionManager.onRenderFailed()
+                                android.util.Log.e("VitrineRender", "finalization/publish failed: ${failure.message}", failure)
+                                sendRenderReceive(
+                                    requestId = renderRequestId,
+                                    creationId = renderSessionId,
+                                    renderStatus = "error"
+                                )
                             }
                         }
 
                         override fun onFailed(error: RenderOutcome.Failure) {
                             sessionManager.onRenderFailed()
-                            runOnUiThread {
-                                // Internal stage/code stays in the diagnostics log.
-                                android.util.Log.e(
-                                    "VitrineRender",
-                                    "[${error.error.stage}/${error.error.code}] ${error.error.message}"
-                                )
-                                showRenderError(error.error.message)
-                            }
+                            // Internal stage/code stays in the diagnostics log; the merchant sees
+                            // the generic Sandbox error and keeps the four takes for a retry.
+                            android.util.Log.e(
+                                "VitrineRender",
+                                "[${error.error.stage}/${error.error.code}] ${error.error.message}"
+                            )
+                            sendRenderReceive(
+                                requestId = renderRequestId,
+                                creationId = renderSessionId,
+                                renderStatus = "error"
+                            )
                         }
                     }
                 )
-                if (outcome is RenderOutcome.Failure && rndErrorBox.visibility != View.VISIBLE) {
+                if (outcome is RenderOutcome.Failure) {
                     sessionManager.onRenderFailed()
-                    runOnUiThread {
-                        android.util.Log.e(
-                            "VitrineRender",
-                            "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}"
-                        )
-                        showRenderError(outcome.error.message)
-                    }
+                    android.util.Log.e(
+                        "VitrineRender",
+                        "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}"
+                    )
+                    sendRenderReceive(
+                        requestId = renderRequestId,
+                        creationId = sessionManager.creationId,
+                        renderStatus = "error"
+                    )
                 }
             } catch (e: RealSessionViolationException) {
                 sessionManager.onRenderFailed()
-                runOnUiThread {
-                    android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
-                    showRenderError(e.message.orEmpty())
-                }
+                android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
+                sendRenderReceive(renderRequestId, sessionManager.creationId, "error")
             } catch (t: Throwable) {
                 sessionManager.onRenderFailed()
-                runOnUiThread {
-                    android.util.Log.e("VitrineRender", "unexpected render failure", t)
-                    showRenderError(
-                        t.message ?: if (fr()) "Le montage n'a pas pu aboutir. Réessaie." else "Rendering failed. Try again."
-                    )
+                android.util.Log.e("VitrineRender", "unexpected render failure", t)
+                sendRenderReceive(renderRequestId, sessionManager.creationId, "error")
+            } finally {
+                // Le montage est terminé (succès ou échec) : le verrou de
+                // double montage est libéré pour cette création.
+                if (renderInFlightCreationId == creationIdAtLaunch) {
+                    renderInFlightCreationId = null
                 }
             }
         }
@@ -1547,14 +2242,23 @@ class MainActivity : AppCompatActivity() {
         val credit = success.result.musicCredit ?: defaultMusicCredit()
         // Merchant-facing summary only: no technical format/codec diagnostics.
         // The verified-format proof stays in the engine report and the logs.
+        // §2 CONFIDENTIALITÉ : après montage, la vidéo est conservée dans l'espace
+        // PRIVÉ de l'application. `publishedLocation` est vide tant qu'aucun
+        // export public (ENREGISTRER/PARTAGER) n'a été effectué. Le message ne
+        // mentionne une emplacement public que si l'export a eu lieu.
+        val privateReady = publishedLocation.isBlank()
         finStatsText.text = if (fr()) {
-            "Ta vidéo est prête et enregistrée sur ton téléphone.\n" +
-                "Musique : $credit\n" +
-                "Enregistrée dans : $publishedLocation"
+            ("Ta vidéo est prête et enregistrée sur ton téléphone.\n" +
+                "Musique : $credit\n") +
+                if (privateReady)
+                    "Conservée privée dans l'appli — partage ou enregistre pour publier."
+                else "Enregistrée dans : $publishedLocation"
         } else {
-            "Your video is ready and saved on your phone.\n" +
-                "Music: $credit\n" +
-                "Saved to: $publishedLocation"
+            ("Your video is ready and saved on your phone.\n" +
+                "Music: $credit\n") +
+                if (privateReady)
+                    "Kept private in the app — share or save to publish."
+                else "Saved to: $publishedLocation"
         }
 
         mediaPlayer.playFile(
@@ -1606,6 +2310,10 @@ class MainActivity : AppCompatActivity() {
         if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
             sessionManager.startNewBlankSession()
         }
+        // La page courante peut provenir d'un résultat clôturé : pousser toujours
+        // l'identifiant natif actif avant resetSessionToBlank, sinon le pont garde
+        // la création terminée comme référence.
+        pushCreationIdToWeb()
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
@@ -1691,11 +2399,23 @@ class MainActivity : AppCompatActivity() {
 
     inner class VitrineJsBridge {
         @JavascriptInterface
+        fun startNewSessionFromUi() {
+            mainHandler.post { startFreshSession() }
+        }
+
+        @JavascriptInterface
         fun onWebReady() {
             mainHandler.post {
                 pushSystemInsetsToWeb()
                 pushSavedResponsesToWeb()
+                pushCreationIdToWeb()
                 guideAudioPlayer.onHostResume()
+                // Signal de fin de restauration native : le pont peut alors
+                // reprendre un montage interrompu (récupération après kill).
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();",
+                    null
+                )
             }
         }
 
@@ -1801,18 +2521,18 @@ class MainActivity : AppCompatActivity() {
         fun launchMontage() {
             mainHandler.post {
                 if (sessionManager.progression.isAllScenesValidated()) {
-                    this@MainActivity.launchRealMontageRender()
+                    this@MainActivity.triggerSandboxRenderRequest()
                 }
             }
         }
 
         // Single host-request dispatcher used by the Sandbox v17 adapter
         // (android-v17-bridge.js -> callNative('handleHostRequest', json)).
-        // Contract: {version: 1, action, payload}; requestId is opaque, max 256
-        // chars; camera.open carries a 1-based scene (1..4) and is answered by
-        // the existing native camera overlay — never a simulated one. Other
-        // documented actions (render.prepare, payment.request, share.whatsapp,
-        // export.save) are out of scope here and are logged, not emulated.
+        // Contract: {version: 1, action, payload}. Scene actions go through
+        // native validation; render.prepare starts the historical engine only
+        // after the four accepted video identities are re-checked against the
+        // native session. share.whatsapp / export.save address only a registered,
+        // verified final MP4. payment.request remains logged and unexecuted.
         @JavascriptInterface
         fun handleHostRequest(json: String) {
             val request = runCatching { JSONObject(json) }.getOrNull()
@@ -1827,25 +2547,294 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.w("VitrineHost", "Unsupported host request version=$version action=$action")
                 return
             }
+            // La création active, seule référence de confiance pour creationId.
+            val activeCreationId = sessionManager.creationId
+            val claimedCreationId = payload.optString("creationId").trim()
+            // Validation partagée pour TOUTES les requêtes scène (camera.open,
+            // review.accept, review.retake, review.quit). La création active est la
+            // seule référence de confiance : un creationId périmé ou inconnu est
+            // refusé, sans exception — quitter une création exige de la désigner.
+            fun validatedSceneRequest(): Pair<Int, String>? {
+                val scene = payload.optInt("scene", -1)
+                val requestId = payload.optString("requestId").trim()
+                if (scene !in 1..4 || requestId.isEmpty() || requestId.length > 256) return null
+                if (claimedCreationId != activeCreationId) return null
+                return scene to requestId
+            }
+            // Rejeu : un requestId déjà servi par ce processus ne passe pas deux fois.
+            fun gateHostRequest(requestId: String, gateAction: String, scene: Int): Boolean =
+                if (tryConsumeFreshHostRequest(requestId, gateAction, scene)) {
+                    true
+                } else {
+                    android.util.Log.w("VitrineHost", "host replay rejected action=$gateAction requestId=$requestId")
+                    false
+                }
+            // camera.open keeps its historical message; review.* get the review one.
+            fun rejectRequest(webCallback: String) {
+                android.util.Log.w("VitrineHost", "scene request rejected action=$action")
+                mainHandler.post {
+                    webView.evaluateJavascript(
+                        "window.VitrineNativeCallback && window.VitrineNativeCallback.$webCallback();",
+                        null
+                    )
+                }
+            }
+            fun rejectSceneRequest() = rejectRequest("reviewAcceptFailed")
+            // Le montage ne se déclenche pas depuis une simple affirmation web :
+            // les quatre prises sont revérifiées contre la session native, dans
+            // l'ordre, sans prise provisoire.
+            fun validatedRenderRequest(): Pair<String, List<String>>? {
+                val requestId = payload.optString("requestId").trim()
+                if (!safeJsonRequestId(requestId) || claimedCreationId != activeCreationId) return null
+                val scenes = payload.optJSONArray("scenes") ?: return null
+                if (scenes.length() != 4) return null
+                val seen = mutableSetOf<Int>()
+                val videoIds = mutableListOf<String>()
+                for (index in 0 until scenes.length()) {
+                    val item = scenes.optJSONObject(index) ?: return null
+                    val scene = item.optInt("scene", -1)
+                    val videoId = finalVideoId(item.optString("videoId")) ?: return null
+                    if (scene !in 1..4 || !seen.add(scene)) return null
+                    val nativeId = synchronized(sessionManager) { sessionManager.progression.getValidatedSceneVideoId(scene - 1) }
+                        ?.lowercase()
+                    if (nativeId != videoId) return null
+                    val hasPending = synchronized(sessionManager) { sessionManager.progression.hasPendingScene(scene - 1) }
+                    if (hasPending) return null
+                    videoIds += videoId
+                }
+                return requestId to videoIds
+            }
+            // Les exports parlent du résultat clos, pas du brouillon courant :
+            // leur autorité est le registre persisté de MP4 vérifiés, jamais
+            // l'identifiant de création actif (qui a déjà été renouvelé).
+            fun validatedFinalOutputRequest(): Pair<RegisteredFinalVideo, String>? {
+                val requestId = payload.optString("requestId").trim()
+                val videoId = finalVideoId(payload.optString("videoId")) ?: return null
+                val creationId = claimedCreationId
+                if (!safeJsonRequestId(requestId) || creationId.isBlank()) return null
+                if (!Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$").matches(creationId)) return null
+                val record = findRegisteredFinalVideo(videoId) ?: return null
+                if (record.creationId != creationId) return null
+                return record to requestId
+            }
             when (action) {
                 "camera.open" -> {
-                    val scene = payload.optInt("scene", -1)
-                    val requestId = payload.optString("requestId").trim()
-                    if (scene !in 1..4 || requestId.isEmpty() || requestId.length > 256) {
-                        android.util.Log.w("VitrineHost", "camera.open rejected: scene=$scene")
-                        mainHandler.post {
-                            webView.evaluateJavascript(
-                                "window.VitrineNativeCallback && window.VitrineNativeCallback.showCaptureUnavailable();",
-                                null
-                            )
-                        }
+                    val validated = validatedSceneRequest()
+                    if (validated == null) {
+                        rejectRequest("showCaptureUnavailable")
+                        return
+                    }
+                    val (scene, requestId) = validated
+                    if (!gateHostRequest(requestId, "camera.open", scene)) {
+                        rejectRequest("showCaptureUnavailable")
                         return
                     }
                     mainHandler.post {
-                        // Idempotence: a doubled requestId never opens twice.
-                        if (pendingHostCapture?.requestId == requestId) return@post
                         pendingHostCapture = PendingHostCapture(requestId, scene)
                         openSceneCamera(scene - 1)
+                    }
+                }
+                // D5 — « VALIDER ET CONTINUER » : acceptation native exclusive.
+                // acceptScene() vérifie la prise (ordre, source CAMERAX_REAL,
+                // durée minimale SHA/validator) et persiste le checkpoint ; le
+                // web ne se déclare jamais validé. Échec -> message stable côté
+                // Sandbox, la prise reste provisoire.
+                "review.accept" -> {
+                    val validated = validatedSceneRequest()
+                    if (validated == null) {
+                        rejectSceneRequest()
+                        return
+                    }
+                    val (scene, requestId) = validated
+                    if (!gateHostRequest(requestId, "review.accept", scene)) {
+                        rejectSceneRequest()
+                        return
+                    }
+                    ioExec.execute {
+                        val index = scene - 1
+                        val integrityFailure = sessionManager.verifyTakeIntegrity(index)
+                        if (integrityFailure != null) {
+                            android.util.Log.w("VitrineHost", "review.accept integrity refused: $integrityFailure")
+                            mainHandler.post {
+                                webView.evaluateJavascript(
+                                    "window.VitrineNativeCallback && window.VitrineNativeCallback.reviewAcceptFailed();",
+                                    null
+                                )
+                            }
+                            return@execute
+                        }
+                        mainHandler.post {
+                            val acceptResult = runCatching { sessionManager.acceptScene(index) }
+                            if (acceptResult.isFailure) {
+                                val failure = acceptResult.exceptionOrNull()
+                                android.util.Log.w(
+                                    "VitrineHost",
+                                    "review.accept rejected (${failure?.let { it::class.simpleName }}): ${failure?.message}"
+                                )
+                                webView.evaluateJavascript(
+                                    "window.VitrineNativeCallback && window.VitrineNativeCallback.reviewAcceptFailed();",
+                                    null
+                                )
+                                return@post
+                            }
+                            android.util.Log.i("VitrineHost", "scene $scene accepted (review.accept)")
+                            navigateAfterSceneAccepted(index)
+                        }
+                    }
+                }
+                // D5 — « REFAIRE LA SCÈNE » : invalidation native (pendingTakes +
+                // takes + fichier orphelin), purge de la fiche Sandbox, puis la
+                // caméra historique se rouvre sur la même scène.
+                "review.retake" -> {
+                    val validated = validatedSceneRequest()
+                    if (validated == null) {
+                        rejectSceneRequest()
+                        return
+                    }
+                    val (scene, requestId) = validated
+                    if (!gateHostRequest(requestId, "review.retake", scene)) {
+                        rejectSceneRequest()
+                        return
+                    }
+                    mainHandler.post {
+                        val index = scene - 1
+                        mediaPlayer.release()
+                        sessionManager.retakeScene(index)
+                        invalidateWebCapture(index)
+                        // Correlate the re-take with the same host-request channel
+                        // the camera.open path uses, so the finished take is handed
+                        // back to the Sandbox preview via receiveCapture.
+                        pendingHostCapture = PendingHostCapture(requestId, scene)
+                        openSceneCamera(index)
+                    }
+                }
+                // D5 — « Quitter ce modèle ? » : fermeture de session native —
+                // supprimée des prises et du checkpoint, identité de création
+                // renouvelée. Les réponses du commerçant sont conservées.
+                "review.quit" -> {
+                    val validated = validatedSceneRequest()
+                    if (validated == null) {
+                        android.util.Log.w("VitrineHost", "review.quit rejected: creationId mismatch or invalid scene/requestId (stale id refused)")
+                        return
+                    }
+                    val (scene, requestId) = validated
+                    if (!gateHostRequest(requestId, "review.quit", scene)) {
+                        android.util.Log.w("VitrineHost", "review.quit replay rejected requestId=$requestId")
+                        return
+                    }
+                    mainHandler.post { closeActiveCreationAndExitToTemplates() }
+                }
+                // Le pont affiche la Sandbox suite/chargement puis demande le moteur.
+                // Android le valide et le démarre ; aucun écran de rendu natif ne s'affiche.
+                "render.prepare" -> {
+                    val validated = validatedRenderRequest()
+                    if (validated == null) {
+                        val requestId = payload.optString("requestId").trim().ifBlank { null }
+                        val creationId = claimedCreationId.ifBlank { activeCreationId }
+                        sendRenderReceive(requestId, creationId, "error")
+                        return
+                    }
+                    val (requestId, _) = validated
+                    if (!gateHostRequest(requestId, "render.prepare", 0)) {
+                        android.util.Log.w("VitrineHost", "render.prepare replay rejected requestId=$requestId")
+                        return
+                    }
+                    mainHandler.post { this@MainActivity.launchRealMontageRender(requestId) }
+                }
+                "share.whatsapp" -> {
+                    val validated = validatedFinalOutputRequest()
+                    if (validated == null) {
+                        android.util.Log.w("VitrineHost", "share.whatsapp rejected: unregistered or mismatched final video")
+                        return
+                    }
+                    val (record, requestId) = validated
+                    if (!gateHostRequest(requestId, "share.whatsapp", 0)) {
+                        android.util.Log.w("VitrineHost", "share.whatsapp replay rejected requestId=$requestId")
+                        return
+                    }
+                    val operationId = "share-${System.currentTimeMillis().toString(36)}"
+                    mainHandler.post {
+                        if (!shareRegisteredFinalVideo(record, requestId, operationId)) {
+                            sendOutputActionReceive("share", "error", requestId, operationId, record)
+                            sendOutputResult("failed", record)
+                            return@post
+                        }
+                        // §3 IDEMPOTENCE : marque l'export public. Le débit crédit est
+                        // consommé UNIQUEMENT si c'est le premier export de cette
+                        // publicité (`markExported` retourne true). Un ENREGISTRER
+                        // précédent (ou inverse) ne redébite pas.
+                        val firstExport = runCatching { markExported(record) }.getOrElse { failure ->
+                            android.util.Log.e("VitrineHost", "markExported failed for share: ${failure.message}", failure)
+                            false
+                        }
+                        sendOutputResult(if (firstExport) "shared" else "shared_already_exported", record)
+                    }
+                }
+                "export.save" -> {
+                    val validated = validatedFinalOutputRequest()
+                    if (validated == null) {
+                        android.util.Log.w("VitrineHost", "export.save rejected: unregistered or mismatched final video")
+                        return
+                    }
+                    val (record, requestId) = validated
+                    if (!gateHostRequest(requestId, "export.save", 0)) {
+                        android.util.Log.w("VitrineHost", "export.save replay rejected requestId=$requestId")
+                        return
+                    }
+                    val operationId = "save-${System.currentTimeMillis().toString(36)}"
+                    sendOutputActionReceive("save", "pending", requestId, operationId, record)
+                    ioExec.execute {
+                        val ensured = ensurePublishedFinalVideo(record)
+                        if (ensured == null) {
+                            val reason = "Movies/VitrineVideo verification or repair failed"
+                            android.util.Log.e("VitrineHost", "export.save failed for ${record.videoId.take(12)}: $reason")
+                            sendOutputActionReceive("save", "error", requestId, operationId, record)
+                            sendOutputResult("failed", record)
+                            return@execute
+                        }
+                        val (verifiedRecord, _) = ensured
+                        // §3 IDEMPOTENCE : marque l'export public. Le débit crédit est
+                        // consommé UNIQUEMENT si c'est le premier export de cette
+                        // publicité (`markExported` retourne true). Un PARTAGER
+                        // précédent (ou inverse) ne redébite pas.
+                        val firstExport = runCatching { markExported(verifiedRecord) }.getOrElse { failure ->
+                            android.util.Log.e("VitrineHost", "markExported failed for save: ${failure.message}", failure)
+                            false
+                        }
+                        sendOutputActionReceive("save", "success", requestId, operationId, verifiedRecord)
+                        sendOutputResult(if (firstExport) "saved" else "saved_already_exported", verifiedRecord)
+                    }
+                }
+                "payment.request" -> {
+                    // Le service d'autorisation commerciale (paiement) n'est PAS
+                    // déployé. Refus explicite cohérent : aucune réponse silencieuse
+                    // (le `else` ne doit JAMAIS absorber une action émise par le
+                    // pont), aucun succès simulé. La réponse `error` libère le
+                    // pending côté pont et ne présente aucun paiement réussi.
+                    val requestId = payload.optString("requestId").trim()
+                    val creationId = payload.optString("creationId").trim()
+                    if (!safeJsonRequestId(requestId) || creationId.isBlank() ||
+                        claimedCreationId != creationId
+                    ) {
+                        android.util.Log.w("VitrineHost", "payment.request rejected: unregistered or mismatched request")
+                        return
+                    }
+                    if (!gateHostRequest(requestId, "payment.request", 0)) {
+                        return
+                    }
+                    val result = JSONObject().apply {
+                        put("requestId", requestId)
+                        put("status", "error")
+                        put("creationId", creationId)
+                        put("language", currentLang)
+                        put("message", if (fr()) "Le paiement n'est pas disponible. Nécessite l'application Android." else "Payment is not available. Requires the Android app.")
+                    }
+                    val json = result.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+                    mainHandler.post {
+                        webView.evaluateJavascript(
+                            "window.VitrineNativeCallback && window.VitrineNativeCallback.receivePayment($json);",
+                            null
+                        )
                     }
                 }
                 else -> android.util.Log.w("VitrineHost", "Unsupported host request action=$action")
@@ -1875,6 +2864,223 @@ class MainActivity : AppCompatActivity() {
             synchronized(sessionManager) {
                 return sessionManager.progression.getReviewableSceneVideoId(sceneIndex) ?: ""
             }
+        }
+
+        // ----------------------------------------------------------------------
+        // FIN ABONNEMENT — SIMULATION TEST_ONLY
+        // Garde obligatoire côté natif : la simulation n'est accessible que si
+        // le marqueur de build IS_CANDIDATE_TEST_BUILD est activé (variante de
+        // test explicitement autorisée). Dans toute autre variante (Release
+        // commerciale incluse), les méthodes renvoient un refus et le bouton
+        // Sandbox reste inaccessible. Aucun débit, aucun abonnement réel.
+        // ----------------------------------------------------------------------
+
+        @JavascriptInterface
+        fun isCandidateTestBuild(): Boolean =
+            com.vitrinevideo.app.BuildConfig.IS_CANDIDATE_TEST_BUILD
+
+        @JavascriptInterface
+        fun getTestEntitlementJson(): String {
+            // Marqueur de build contrôlé : false dans toutes les variantes
+            // existantes. Aucune donnée de test n'est exposée hors variante.
+            if (!com.vitrinevideo.app.BuildConfig.IS_CANDIDATE_TEST_BUILD) return ""
+            return JSONObject().apply {
+                put("creditsRemaining", 0)
+                put("pass", "expired")
+            }.toString()
+        }
+
+        @JavascriptInterface
+        fun expireTestPass() {
+            // Double garde : la simulation ne passe que si le marqueur de build
+            // est activé. Sinon, refus explicite, aucun effet.
+            if (!com.vitrinevideo.app.BuildConfig.IS_CANDIDATE_TEST_BUILD) {
+                android.util.Log.w("VitrineHost", "expireTestPass rejected: not a candidate test build")
+                return
+            }
+            mainHandler.post {
+                // Parcours de simulation prévu : on pousse un changement
+                // d'entitlement « pass expiré », puis le pont navigue vers
+                // l'écran FIN ABONNEMENT réel (etapes?ecran=expire).
+                val payload = JSONObject().apply {
+                    put("creditsRemaining", 0)
+                    put("pass", "expired")
+                }
+                val quoted = JSONObject.quote(payload.toString())
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.onEntitlementChanged($quoted);",
+                    null
+                )
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.navigateExpireSimulation();",
+                    null
+                )
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // §6 CONNEXION — deux états distincts ne doivent PAS être confondus :
+        //   - absence d'Internet ;
+        //   - Internet disponible, mais service Cloudflare indisponible.
+        // État général de la connexion : privilégier les capacités Android
+        // NET_CAPABILITY_INTERNET + NET_CAPABILITY_VALIDATED (robustes face aux
+        // restrictions opérateurs et aux ports bloqués). Le probe TCP reste un
+        // repli secondaire si VALIDATED n'est pas affichée. Le parcours de
+        // création reste local et ne dépend pas d'ici.
+        // ----------------------------------------------------------------------
+        @JavascriptInterface
+        fun getValidatedNetwork(): Boolean {
+            return runCatching {
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val network = cm.activeNetwork ?: return@runCatching false
+                val caps = cm.getNetworkCapabilities(network) ?: return@runCatching false
+                // État général : capacité INTERNET + VALIDATED (préférée, robuste).
+                if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                    return@runCatching false
+                }
+                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                    return@runCatching true
+                }
+                // Repli secondaire : si VALIDATED n'est pas affichée, probe TCP.
+                probeInternetReachable()
+            }.getOrDefault(false)
+        }
+
+        /** Disponibilité du véritable endpoint commercial Cloudflare. Tant que le
+         *  serveur n'est pas déployé : endpoint non configuré → false (état distinct
+         *  « Internet disponible mais service indisponible »). Aucune API fictive. */
+        @JavascriptInterface
+        fun isCloudflareServiceAvailable(): Boolean {
+            return runCatching {
+                val endpoint = readSupportConfig().optString("cloudflare_endpoint", "").trim()
+                if (endpoint.isBlank()) return@runCatching false
+                probeEndpointReachable(endpoint)
+            }.getOrDefault(false)
+        }
+
+        /** Connexion TCP courte vers un hôte stable : repli secondaire pour
+         *  l'Internet réel (si NET_CAPABILITY_VALIDATED absente). Aucun service
+         *  métier contacté. */
+        private fun probeInternetReachable(): Boolean {
+            val probes = listOf("1.1.1.1" to 443, "8.8.8.8" to 53)
+            // Déstructuration explicite du Pair (parenthèses) : `any` passe un
+            // seul élément (Pair<String, Int>) ; un lambda à deux paramètres
+            // sans parenthèses serait une erreur de compilation.
+            return probes.any { (host, port) ->
+                runCatching {
+                    val socket = Socket()
+                    socket.connect(java.net.InetSocketAddress(host, port), 1500)
+                    socket.close()
+                    true
+                }.getOrDefault(false)
+            }
+        }
+
+        /** Reachabilité réelle de l'endpoint Cloudflare (probe HTTP HEAD court).
+         *  Seul un code 2xx prouve que le service est réellement disponible.
+         *  4xx/5xx = reachable mais NON fonctionnel : considéré comme indisponible
+         *  (l'autorisation commerciale ne serait pas obtenue). */
+        private fun probeEndpointReachable(endpoint: String): Boolean {
+            return runCatching {
+                val conn = (java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection).apply {
+                    requestMethod = "HEAD"
+                    connectTimeout = 1500
+                    readTimeout = 1500
+                    instanceFollowRedirects = false
+                }
+                try {
+                    conn.responseCode in 200..299
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrDefault(false)
+        }
+
+        // ----------------------------------------------------------------------
+        // §5 IDENTITÉ D'INSTALLATION — identifiant local stable.
+        // Généré une fois, conservé dans le stockage PRIVÉ Android, stable
+        // après redémarrage/mise à jour. Distinct de l'identité commerçant et
+        // de l'identité serveur. Base pour l'association future serveur.
+        // Ne prétend pas empêcher la réinstallation : cette protection relève
+        // de l'autorité serveur une fois le service déployé.
+        // ----------------------------------------------------------------------
+        @JavascriptInterface
+        fun getInstallationId(): String = installationId()
+
+        private fun installationId(): String {
+            val prefs: SharedPreferences =
+                getSharedPreferences("vitrine_installation", Context.MODE_PRIVATE)
+            var id = prefs.getString("installation_id", null)
+            if (id.isNullOrBlank()) {
+                id = UUID.randomUUID().toString()
+                prefs.edit().putString("installation_id", id).apply()
+            }
+            return id
+        }
+
+        // ----------------------------------------------------------------------
+        // §7 WHATSAPP HELP — contrat de configuration Cloudflare.
+        // Le numéro et la phrase de bienvenue ne sont JAMAIS codés dans l'app.
+        // Ils sont lus d'un fichier de configuration privé que Cloudflare
+        // peuplera via le futur service. Tant que le serveur n'est pas
+        // déployé : état de repli explicite, aucun numéro inventé.
+        // ----------------------------------------------------------------------
+        @JavascriptInterface
+        fun getSupportPromise(language: String): String {
+            return runCatching {
+                val config = readSupportConfig()
+                val key = if (language == "en") "promise_en" else "promise_fr"
+                config.optString(key, "")
+            }.getOrDefault("")
+        }
+
+        @JavascriptInterface
+        fun requestSupportContact() {
+            mainHandler.post {
+                // Sans Internet réel : dialogue d'assistance (repli).
+                if (!getValidatedNetwork()) {
+                    answerSupportStatus("offline")
+                    return@post
+                }
+                val number = readSupportConfig().optString("whatsapp", "").trim()
+                if (number.isBlank()) {
+                    // Numéro non encore configuré (Cloudflare) : repli explicite,
+                    // aucun numéro inventé, aucun succès annoncé.
+                    android.util.Log.w("VitrineHost", "requestSupportContact: no WhatsApp number configured yet")
+                    answerSupportStatus("unavailable")
+                    return@post
+                }
+                runCatching {
+                    val uri = Uri.parse("https://wa.me/$number")
+                    val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    answerSupportStatus("opened")
+                }.onFailure { failure ->
+                    android.util.Log.e("VitrineHost", "requestSupportContact failed: ${failure.message}", failure)
+                    answerSupportStatus("unavailable")
+                }
+            }
+        }
+
+        /** Lecture du fichier de configuration support (préparé par Cloudflare).
+         *  Absent → config vide → repli explicite. */
+        private fun readSupportConfig(): org.json.JSONObject {
+            return runCatching {
+                val file = File(filesDir, "vitrine-support-config.json")
+                if (file.isFile) org.json.JSONObject(file.readText(Charsets.UTF_8))
+                else org.json.JSONObject()
+            }.getOrDefault(org.json.JSONObject())
+        }
+
+        /** Callback JS : status « opened » / « offline » / « unavailable » (§7). */
+        private fun answerSupportStatus(status: String) {
+            val quoted = JSONObject.quote(status)
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.onSupportResult($quoted);",
+                null
+            )
         }
     }
 }

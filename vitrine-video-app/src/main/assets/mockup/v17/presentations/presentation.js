@@ -70,7 +70,12 @@
   track.addEventListener('ended',resetPlayer);
   track.addEventListener('error',()=>{resetPlayer();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
   function emit(action){const event=new CustomEvent('vitrine:presentation-action',{bubbles:true,cancelable:true,detail:{action,screen:requested}});root.dispatchEvent(event);}
-  document.querySelector('#presentation-back').addEventListener('click',()=>emit('back'));
-  document.querySelector('#presentation-next').addEventListener('click',()=>emit('next'));
+  // §A NAVIGATION PENDANT LA LECTURE : NEXT/BACK doivent arrêter la voix-off
+  // EXPLICITEMENT (pause + reset) AVANT de naviguer. Ne pas dépendre du
+  // `pagehide` (timing fragile → audio qui traîne / écran figé). Le parcours
+  // ne prévoit PAS une lecture continue entre deux écrans : la voix s'arrête,
+  // l'interface revient à l'état idle, la transition reste propre.
+  document.querySelector('#presentation-back').addEventListener('click',()=>{resetPlayer();emit('back');});
+  document.querySelector('#presentation-next').addEventListener('click',()=>{resetPlayer();emit('next');});
   window.addEventListener('pagehide',()=>{track.pause();});
 })();

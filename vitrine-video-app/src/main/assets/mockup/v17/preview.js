@@ -77,7 +77,12 @@
   });
   track.addEventListener('ended',resetPlayer);
   track.addEventListener('error',()=>{if(!track.getAttribute('src'))return;resetPlayer();notice.textContent=language==='en'?"The audio file could not be loaded.":"Le fichier audio n’a pas pu être chargé.";notice.hidden=false;});
+  // §A NAVIGATION PENDANT LA LECTURE : NEXT/BACK arrêtent la voix-off
+  // EXPLICITEMENT (pause + reset) AVANT de naviguer. Le parcours ne prévoit
+  // PAS une lecture continue entre deux écrans : la voix s'arrête, l'interface
+  // revient à l'état idle, la transition reste propre (pas d'écran figé).
   document.querySelectorAll('[data-preview-action]').forEach(button=>button.addEventListener('click',()=>{
+    resetPlayer();
     const action=button.dataset.previewAction==='Retour'?'back':'next';
     const event=new CustomEvent('vitrine:montre-action',{bubbles:true,cancelable:true,detail:{action,format,language}});
     button.dispatchEvent(event);

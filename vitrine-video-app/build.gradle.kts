@@ -14,11 +14,31 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Marqueur de build contrôlé pour la simulation TEST_ONLY « Fin d'abonnement ».
+        // false dans TOUTES les variantes existantes (debug + release) : le
+        // bouton de simulation reste inaccessible jusqu'à ce qu'une variante de
+        // test explicitement autorisée l'active. Aucune variante n'est inventée
+        // en silence ; la valeur doit être changée uniquement sur autorisation.
+        buildConfigField("boolean", "IS_CANDIDATE_TEST_BUILD", "false")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Release commerciale : le marqueur reste FALSE. Le bouton de
+            // simulation FIN ABONNEMENT est strictement inaccessible — aucune
+            // débit réel, aucun abonnement expiré réel (double garde native et
+            // JavaScript). La valeur ne doit jamais être changée ici.
+            buildConfigField("boolean", "IS_CANDIDATE_TEST_BUILD", "false")
+        }
+        // Variante de test explicitement autorisée (directive fondateur §8) :
+        // simulation FIN ABONNEMENT disponible pour fondateur/QA, sans débit
+        // réel ni création d'un abonnement expiré réel. Double protection native
+        // (guard BuildConfig.IS_CANDIDATE_TEST_BUILD) et JavaScript
+        // (isCandidateTestBuild === true). Cette variante ne produirait JAMAIS
+        // une Release commerciale ; la Release garde false.
+        create("founderQA") {
+            buildConfigField("boolean", "IS_CANDIDATE_TEST_BUILD", "true")
         }
     }
 
