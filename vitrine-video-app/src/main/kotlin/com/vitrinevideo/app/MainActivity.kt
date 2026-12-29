@@ -149,6 +149,15 @@ class MainActivity : AppCompatActivity() {
     private var lastRenderedMp4: File? = null
     private var lastPublishedLocation: String = ""
 
+    // Pending camera.open host request coming from the Sandbox v17 adapter
+    // (window.VitrineAndroid.handleHostRequest). Exactly one can be pending at
+    // a time; it is echoed back to the web adapter via receiveCapture so the
+    // adapter can correlate requestId <-> native take. Never a second channel:
+    // the web only ever sees receiveCapture/invalidateCapture responses.
+    private data class PendingHostCapture(val requestId: String, val scene: Int)
+
+    private var pendingHostCapture: PendingHostCapture? = null
+
     private var insetTopCss: Float = 0f
     private var insetRightCss: Float = 0f
     private var insetBottomCss: Float = 0f
@@ -1013,6 +1022,61 @@ class MainActivity : AppCompatActivity() {
         updateSystemBarsAppearance()
     }
 
+    // Exposes a take's file as a content:// URI for the web adapter. Captures
+    // live under filesDir/sessions_tmp/<creationId>/captures/ and are declared in
+    // res/xml/file_paths.xml (files-path "vitrine_sessions").
+    private fun contentUriForTake(file: File): String? = try {
+        FileProvider.getUriForFile(this, "$packageName.fileprovider", file).toString()
+    } catch (e: Exception) {
+        android.util.Log.e("VitrineCamera", "Capture content URI unavailable", e)
+        null
+    }
+
+    // Closes the pending camera.open request towards the Sandbox v17 adapter.
+    // Exactly one terminal notification per requestId, with the adapter's
+    // contract: success requires a content:// videoUri and the SHA-256 videoId;
+    // anything else is reported as a stable generic error, never as success.
+    private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String) {
+        val pending = pendingHostCapture ?: return // native-only / legacy path
+        pendingHostCapture = null
+        val contentUri = if (outcome == "success") take?.let { contentUriForTake(File(it.filePath)) } else null
+        val status = when {
+            outcome != "success" -> outcome
+            take != null && !contentUri.isNullOrEmpty() -> "success"
+            else -> "error"
+        }
+        val scene = take?.sceneIndex?.let { it + 1 } ?: pending.scene
+        val payload = JSONObject().apply {
+            put("requestId", pending.requestId)
+            put("creationId", sessionManager.creationId)
+            put("scene", scene)
+            put("status", status)
+            if (status == "success" && take != null && contentUri != null) {
+                put("videoId", take.sha256)
+                put("videoUri", contentUri)
+                put("duration", take.durationUs / 1_000_000.0)
+            }
+        }
+        val json = payload.toString()
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        webView.evaluateJavascript(
+            "window.vitrineParcours && window.vitrineParcours.receiveCapture($json);",
+            null
+        )
+    }
+
+    // The web adapter keeps its own per-scene bookkeeping; on REFAIRE the native
+    // host is authoritative, so the adapter must drop its provisional/accepted
+    // record for exactly this scene (1-based, matching the adapter contract).
+    private fun invalidateWebCapture(sceneIndex: Int) {
+        val scene = (sceneIndex + 1).coerceIn(1, 4)
+        webView.evaluateJavascript(
+            "window.vitrineParcours && window.vitrineParcours.invalidateCapture($scene);",
+            null
+        )
+    }
+
     private fun openSceneCamera(sceneIndex: Int) {
         if (!sessionManager.progression.canOpenSceneCamera(sceneIndex)) {
             returnToSceneGuide((sceneIndex - 1).coerceAtLeast(0))
@@ -1057,6 +1121,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun onCameraError(code: String, message: String) {
                 isRecordingNow = false
+                notifyWebCaptureFinished(null, "error")
                 if (code == "PERMISSIONS_MISSING") {
                     showPermissionError(message)
                 } else {
@@ -1075,11 +1140,13 @@ class MainActivity : AppCompatActivity() {
                 isRecordingNow = false
                 sessionManager.onSceneRecordingCompleted(take)
                 cameraRecorder.unbind()
+                notifyWebCaptureFinished(take, "success")
                 openSceneReview(take.sceneIndex)
             }
 
             override fun onRecordingAborted() {
                 isRecordingNow = false
+                notifyWebCaptureFinished(null, "cancelled")
                 val spec = getSceneGuideSpec(activeSceneIndex)
                 camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                 camRecIndicator.background = pillDrawable("#2D3347")
@@ -1132,6 +1199,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onCameraError(code: String, message: String) {
                     isRecordingNow = false
+                    notifyWebCaptureFinished(null, "error")
                     showCameraFailurePanel(message)
                 }
 
@@ -1146,11 +1214,13 @@ class MainActivity : AppCompatActivity() {
                     isRecordingNow = false
                     sessionManager.onSceneRecordingCompleted(take)
                     cameraRecorder.unbind()
+                    notifyWebCaptureFinished(take, "success")
                     openSceneReview(take.sceneIndex)
                 }
 
                 override fun onRecordingAborted() {
                     isRecordingNow = false
+                    notifyWebCaptureFinished(null, "cancelled")
                     camRecIndicator.text = if (fr()) "PRISE ANNULÉE" else "TAKE CANCELLED"
                     camRecIndicator.background = pillDrawable("#2D3347")
                     camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
@@ -1298,6 +1368,7 @@ class MainActivity : AppCompatActivity() {
     private fun onRetakeCurrentScene() {
         mediaPlayer.release()
         sessionManager.retakeScene(activeSceneIndex)
+        invalidateWebCapture(activeSceneIndex)
         returnToSceneGuide(activeSceneIndex)
     }
 
@@ -1732,6 +1803,77 @@ class MainActivity : AppCompatActivity() {
                 if (sessionManager.progression.isAllScenesValidated()) {
                     this@MainActivity.launchRealMontageRender()
                 }
+            }
+        }
+
+        // Single host-request dispatcher used by the Sandbox v17 adapter
+        // (android-v17-bridge.js -> callNative('handleHostRequest', json)).
+        // Contract: {version: 1, action, payload}; requestId is opaque, max 256
+        // chars; camera.open carries a 1-based scene (1..4) and is answered by
+        // the existing native camera overlay — never a simulated one. Other
+        // documented actions (render.prepare, payment.request, share.whatsapp,
+        // export.save) are out of scope here and are logged, not emulated.
+        @JavascriptInterface
+        fun handleHostRequest(json: String) {
+            val request = runCatching { JSONObject(json) }.getOrNull()
+            if (request == null) {
+                android.util.Log.w("VitrineHost", "Malformed host request dropped")
+                return
+            }
+            val version = request.optInt("version", -1)
+            val action = request.optString("action")
+            val payload = request.optJSONObject("payload") ?: JSONObject()
+            if (version != 1 || action.isBlank()) {
+                android.util.Log.w("VitrineHost", "Unsupported host request version=$version action=$action")
+                return
+            }
+            when (action) {
+                "camera.open" -> {
+                    val scene = payload.optInt("scene", -1)
+                    val requestId = payload.optString("requestId").trim()
+                    if (scene !in 1..4 || requestId.isEmpty() || requestId.length > 256) {
+                        android.util.Log.w("VitrineHost", "camera.open rejected: scene=$scene")
+                        mainHandler.post {
+                            webView.evaluateJavascript(
+                                "window.VitrineNativeCallback && window.VitrineNativeCallback.showCaptureUnavailable();",
+                                null
+                            )
+                        }
+                        return
+                    }
+                    mainHandler.post {
+                        // Idempotence: a doubled requestId never opens twice.
+                        if (pendingHostCapture?.requestId == requestId) return@post
+                        pendingHostCapture = PendingHostCapture(requestId, scene)
+                        openSceneCamera(scene - 1)
+                    }
+                }
+                else -> android.util.Log.w("VitrineHost", "Unsupported host request action=$action")
+            }
+        }
+
+        // Read-only authority queries consumed by the Sandbox v17 adapter
+        // (nativeSceneState / nativeAcceptedScene). 0-based sceneIndex, like the
+        // rest of the native capture contract. Video ids are the SHA-256 of the
+        // take file, identical to what receiveCapture reports. Empty string = none.
+        @JavascriptInterface
+        fun getValidatedSceneVideoId(sceneIndex: Int): String {
+            synchronized(sessionManager) {
+                return sessionManager.progression.getValidatedSceneVideoId(sceneIndex) ?: ""
+            }
+        }
+
+        @JavascriptInterface
+        fun hasPendingScene(sceneIndex: Int): Boolean {
+            synchronized(sessionManager) {
+                return sessionManager.progression.hasPendingScene(sceneIndex)
+            }
+        }
+
+        @JavascriptInterface
+        fun getReviewableSceneVideoId(sceneIndex: Int): String {
+            synchronized(sessionManager) {
+                return sessionManager.progression.getReviewableSceneVideoId(sceneIndex) ?: ""
             }
         }
     }

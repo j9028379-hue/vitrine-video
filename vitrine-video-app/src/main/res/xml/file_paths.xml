@@ -2,4 +2,5 @@
 <paths>
     <external-files-path name="vitrine_exports" path="vitrine_exports/" />
     <files-path name="vitrine_captures" path="captures/" />
+    <files-path name="vitrine_sessions" path="sessions_tmp/" />
 </paths>

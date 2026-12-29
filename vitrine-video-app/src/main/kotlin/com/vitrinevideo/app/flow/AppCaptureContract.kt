@@ -281,6 +281,22 @@ class CaptureProgressionStateMachine(
         return takes[id]?.validatedByMerchant == true
     }
 
+    // Read-only accessors consumed by the Sandbox v17 bridge contract
+    // (getValidatedSceneVideoId / hasPendingScene / getReviewableSceneVideoId).
+    // Video ids are deterministic (SHA-256 of the take file) so the web adapter
+    // can cross-check native authority without ever trusting web-side claims.
+    fun hasPendingScene(sceneIndex: Int): Boolean {
+        val id = sceneIds.getOrNull(sceneIndex) ?: return false
+        return pendingTakes[id] != null
+    }
+
+    fun getValidatedSceneVideoId(sceneIndex: Int): String? {
+        val id = sceneIds.getOrNull(sceneIndex) ?: return null
+        return takes[id]?.takeIf { it.validatedByMerchant }?.sha256
+    }
+
+    fun getReviewableSceneVideoId(sceneIndex: Int): String? = getReviewableTake(sceneIndex)?.sha256
+
     fun getReviewableTake(sceneIndex: Int): CapturedSceneTake? {
         val id = sceneIds.getOrNull(sceneIndex) ?: return null
         return pendingTakes[id] ?: takes[id]
