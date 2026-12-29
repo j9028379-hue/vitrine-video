@@ -493,7 +493,7 @@ class AssetWebViewClient(
     private val context: Context,
     private val onPageReady: () -> Unit,
     mediaResolver: ((sceneIndex: Int, videoId: String) -> ResolvedMediaTake?)? = null,
-    finalVideoResolver: ((videoId: String) -> ResolvedMediaTake?)? = null
+    finalVideoResolver: ((videoId: String, byteStart: Long, byteEnd: Long) -> ResolvedMediaTake?)? = null
 ) : WebViewClient() {
 
     private val responseBuilder by lazy {
