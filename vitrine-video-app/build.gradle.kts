@@ -37,7 +37,12 @@ android {
         // (guard BuildConfig.IS_CANDIDATE_TEST_BUILD) et JavaScript
         // (isCandidateTestBuild === true). Cette variante ne produirait JAMAIS
         // une Release commerciale ; la Release garde false.
+        // Correspondance des variantes : le moteur ne fournit que Debug et
+        // Release ; la variante FounderQA de l'application utilise la variante
+        // Debug du moteur via matchingFallbacks (AGP). Aucun buildType n'est
+        // ajouté au moteur ; aucune variante parallèle.
         create("founderQA") {
+            matchingFallbacks += listOf("debug")
             buildConfigField("boolean", "IS_CANDIDATE_TEST_BUILD", "true")
         }
     }
