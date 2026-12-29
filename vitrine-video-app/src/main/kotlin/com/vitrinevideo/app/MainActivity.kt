@@ -125,8 +125,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revQuitBtn: Button
     private lateinit var revFullscreenBtn: Button
     private lateinit var revPlayerFrame: FrameLayout
-    private lateinit var revFullscreenOverlay: FrameLayout
-    private lateinit var revFullscreenBackBtn: Button
+    private lateinit var revScrollView: ScrollView
+    private lateinit var revBody: LinearLayout
+    private lateinit var revMediaRow: LinearLayout
     private var revFullscreenActive = false
 
     // Render overlay views
@@ -375,8 +376,6 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
         rootContainer.addView(finalOverlay)
-        revFullscreenOverlay = FrameLayout(this).apply { visibility = View.GONE }
-        rootContainer.addView(revFullscreenOverlay)
 
         setContentView(rootContainer)
     }
@@ -666,10 +665,12 @@ class MainActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
+        revScrollView = scroll
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(12))
         }
+        revBody = body
         scroll.addView(body)
 
         revMainTitle = TextView(this).apply {
@@ -765,6 +766,7 @@ class MainActivity : AppCompatActivity() {
         val mediaRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
+        revMediaRow = mediaRow
         revSoundBtn = Button(this).apply {
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
@@ -2047,59 +2049,71 @@ class MainActivity : AppCompatActivity() {
         closeActiveCreationAndExitToTemplates()
     }
 
-    // V17.3 — VOIR EN GRAND : agrandit le lecteur réel. Même TextureView,
-    // même fichier chargé, aucun second lecteur, aucune interruption de lecture.
-    // La vidéo reste la prise réellement enregistrée (revTextureView).
+    // V17.3 — VOIR EN GRAND : agrandissement du conteneur réel. Le TextureView
+    // (revTextureView) n'est DEPLACÉ vers aucun autre parent : sa surface vidéo
+    // reste attachée, le flux de lecture n'est pas interrompu (pas de
+    // onSurfaceTextureDestroyed / clearVideoTextureView). Aucun second lecteur,
+    // aucune interruption, fichier chargé conservé.
     private fun toggleReviewFullscreen() {
         if (revFullscreenActive) {
             hideReviewFullscreen()
             return
         }
         revFullscreenActive = true
-        revPlayerFrame.removeView(revTextureView)
-        revFullscreenOverlay.removeAllViews()
-        revFullscreenOverlay.addView(
-            revTextureView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
+        revScrollView.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
         )
-        revFullscreenBackBtn = Button(this).apply {
-            text = if (fr()) "← RETOUR" else "← BACK"
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FFFFFF"))
-            background = pillDrawable("#66000000", "#FFFFFF")
-            setOnClickListener { hideReviewFullscreen() }
-        }
-        revFullscreenOverlay.addView(
-            revFullscreenBackBtn,
-            FrameLayout.LayoutParams(dp(140), dp(44), Gravity.TOP or Gravity.START).apply {
-                topMargin = dp(14)
-                startMargin = dp(14)
-            }
+        revBody.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
         )
-        revFullscreenOverlay.visibility = View.VISIBLE
+        revPlayerFrame.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        revTextureView.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        revHeaderContainer.visibility = View.GONE
+        revFooterContainer.visibility = View.GONE
+        revMainTitle.visibility = View.GONE
+        revSummaryText.visibility = View.GONE
+        revMediaRow.visibility = View.GONE
+        revValidationNote.visibility = View.GONE
         updateSystemBarsAppearance()
         android.util.Log.i("VitrineHost", "review fullscreen ON scene=$activeSceneIndex")
     }
 
-    // V17.3 — retour au format normal : le fichier chargé et la lecture sont
-    // conservés (le TextureView repasse dans son playerFrame d'origine).
+    // V17.3 — retour au format normal : restauration des dimensions et de la
+    // visibilité des éléments. La surface vidéo attachée et la lecture sont
+    // conservées (le TextureView n'a jamais été déplacé).
     private fun hideReviewFullscreen() {
         if (!revFullscreenActive) return
         revFullscreenActive = false
-        revFullscreenOverlay.visibility = View.GONE
-        revFullscreenOverlay.removeAllViews()
-        revFullscreenOverlay.removeView(revTextureView)
-        revPlayerFrame.addView(
-            revTextureView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
+        revScrollView.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         )
+        revBody.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
+        revPlayerFrame.layoutParams = FrameLayout.LayoutParams(revW, revH).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(12)
+        }
+        revTextureView.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        revHeaderContainer.visibility = View.VISIBLE
+        revFooterContainer.visibility = View.VISIBLE
+        revMainTitle.visibility = View.VISIBLE
+        revSummaryText.visibility = View.VISIBLE
+        revMediaRow.visibility = View.VISIBLE
+        revValidationNote.visibility = View.VISIBLE
         updateSystemBarsAppearance()
         android.util.Log.i("VitrineHost", "review fullscreen OFF scene=$activeSceneIndex")
     }

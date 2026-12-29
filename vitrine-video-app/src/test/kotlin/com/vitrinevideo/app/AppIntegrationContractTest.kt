@@ -1306,16 +1306,22 @@ class AppIntegrationContractTest {
         assertTrue("Le retour doit repasse le TextureView dans son playerFrame d'origine",
             main.contains("revFullscreenOverlay.removeView(revTextureView)") &&
             main.contains("revPlayerFrame.addView(\n            revTextureView,"))
-        // Le lecteur vidéo existe pour la revue (openSceneReview) et le résultat
-        // final : le fullscreen n'en crée aucun.
+        // Le fullscreen agrandit le conteneur réel : la surface vidéo attachée
+        // (revTextureView) n'est déplacée vers aucun autre parent, le flux de
+        // lecture n'est pas interrompu. Aucun second lecteur, aucune release.
         val toggleIdx = main.indexOf("private fun toggleReviewFullscreen()")
         val hideIdx = main.indexOf("private fun hideReviewFullscreen()")
         assertTrue("Bloc fullscreen localisable", toggleIdx >= 0 && hideIdx > toggleIdx)
         val fullscreenBlock = main.substring(toggleIdx, hideIdx)
+        assertFalse("Le fullscreen ne doit pas déplacer le TextureView (surface vidéo conservée)",
+            fullscreenBlock.contains("removeView(revTextureView)"))
         assertFalse("Le fullscreen ne doit pas créer un second lecteur (pas de playFile dans le bloc)",
             fullscreenBlock.contains("mediaPlayer.playFile("))
         assertFalse("Le fullscreen ne doit pas interrompre la lecture (pas de release dans le bloc)",
             fullscreenBlock.contains("mediaPlayer.release()"))
+        assertTrue("Le fullscreen agrandit le conteneur réel (revPlayerFrame MATCH_PARENT)",
+            fullscreenBlock.contains("revPlayerFrame.layoutParams = FrameLayout.LayoutParams(") &&
+                fullscreenBlock.contains("ViewGroup.LayoutParams.MATCH_PARENT,"))
     }
 
     @Test
