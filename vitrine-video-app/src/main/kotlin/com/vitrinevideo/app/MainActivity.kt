@@ -119,6 +119,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
+    // V17.3 — écran natif de prévisualisation adapté au design V17 :
+    // QUITTER (circuit de fermeture sécurisé existant) et VOIR EN GRAND
+    // (agrandissement du lecteur réel, même TextureView, pas de second lecteur).
+    private lateinit var revQuitBtn: Button
+    private lateinit var revFullscreenBtn: Button
+    private lateinit var revPlayerFrame: FrameLayout
+    private lateinit var revFullscreenOverlay: FrameLayout
+    private lateinit var revFullscreenBackBtn: Button
+    private var revFullscreenActive = false
 
     // Render overlay views
     private lateinit var rndTitle: TextView
@@ -366,6 +375,8 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
         rootContainer.addView(finalOverlay)
+        revFullscreenOverlay = FrameLayout(this).apply { visibility = View.GONE }
+        rootContainer.addView(revFullscreenOverlay)
 
         setContentView(rootContainer)
     }
@@ -640,6 +651,16 @@ class MainActivity : AppCompatActivity() {
         revHeaderContainer.addView(backBtn, LinearLayout.LayoutParams(dp(42), dp(42)))
         revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         revHeaderContainer.addView(revHeaderBadge)
+        revQuitBtn = Button(this).apply {
+            text = if (fr()) "QUITTER" else "QUIT"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#FFFFFF"))
+            background = pillDrawable("#D94C00")
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setOnClickListener { onQuitReview() }
+        }
+        revHeaderContainer.addView(revQuitBtn, LinearLayout.LayoutParams(dp(64), dp(42)))
         root.addView(revHeaderContainer)
 
         val scroll = ScrollView(this).apply {
@@ -718,12 +739,28 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
+        revFullscreenBtn = Button(this).apply {
+            text = if (fr()) "VOIR EN GRAND" else "FULLSCREEN"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#FFFFFF"))
+            background = pillDrawable("#66000000", "#FFFFFF")
+            setOnClickListener { toggleReviewFullscreen() }
+        }
+        playerFrame.addView(
+            revFullscreenBtn,
+            FrameLayout.LayoutParams(dp(128), dp(40), Gravity.TOP or Gravity.END).apply {
+                topMargin = dp(10)
+                marginEnd = dp(10)
+            }
+        )
         val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
         val playerLp = LinearLayout.LayoutParams(revW, revH).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(12)
         }
         body.addView(playerFrame, playerLp)
+        revPlayerFrame = playerFrame
 
         val mediaRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1759,10 +1796,13 @@ class MainActivity : AppCompatActivity() {
                     "CAPTURE_FINALIZED scene=$scene1Based videoId=${take.sha256} size=${java.io.File(take.filePath).length()} registered=${registered != null}"
                 )
                 android.util.Log.i("VitrineTransfer", "CAPTURE_REGISTERED scene=$scene1Based videoId=${take.sha256}")
-                // §5 — navigation vers la prévisualisation uniquement après
+                // §5 + V17.3 — navigation vers la prévisualisation uniquement après
                 // confirmation réelle que receiveCapture a accepté le payload.
+                // Destination : circuit natif historique (openSceneReview), lecture
+                // directe du fichier réel via VitrineMediaPlayer — pas de lecteur
+                // HTML dépendant d'une URL média.
                 notifyWebCaptureFinished(take, "success") { navigateScene ->
-                    returnToSandboxPreview(navigateScene, take)
+                    openSceneReview(navigateScene)
                 }
             }
 
@@ -1843,10 +1883,12 @@ class MainActivity : AppCompatActivity() {
                         "CAPTURE_FINALIZED scene=$scene1Based videoId=${take.sha256} size=${java.io.File(take.filePath).length()} registered=${registered != null}"
                     )
                     android.util.Log.i("VitrineTransfer", "CAPTURE_REGISTERED scene=$scene1Based videoId=${take.sha256}")
-                    // §5 — navigation vers la prévisualisation uniquement après
+                    // §5 + V17.3 — navigation vers la prévisualisation uniquement après
                     // confirmation réelle que receiveCapture a accepté le payload.
+                    // Destination : circuit natif historique (openSceneReview), lecture
+                    // directe du fichier réel via VitrineMediaPlayer.
                     notifyWebCaptureFinished(take, "success") { navigateScene ->
-                        returnToSandboxPreview(navigateScene, take)
+                        openSceneReview(navigateScene)
                     }
                 }
 
@@ -1994,6 +2036,72 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleReviewPlayPause() {
         mediaPlayer.togglePlayPause()
+    }
+
+    // V17.3 — QUITTER : circuit de fermeture sécurisé de la création existant
+    // (abandon vérifié, retour au parcours des modèles selon les règles déjà
+    // validée). Aucun faux succès : un échec de suppression reste récupérable.
+    private fun onQuitReview() {
+        if (revFullscreenActive) hideReviewFullscreen()
+        mediaPlayer.release()
+        closeActiveCreationAndExitToTemplates()
+    }
+
+    // V17.3 — VOIR EN GRAND : agrandit le lecteur réel. Même TextureView,
+    // même fichier chargé, aucun second lecteur, aucune interruption de lecture.
+    // La vidéo reste la prise réellement enregistrée (revTextureView).
+    private fun toggleReviewFullscreen() {
+        if (revFullscreenActive) {
+            hideReviewFullscreen()
+            return
+        }
+        revFullscreenActive = true
+        revPlayerFrame.removeView(revTextureView)
+        revFullscreenOverlay.removeAllViews()
+        revFullscreenOverlay.addView(
+            revTextureView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        revFullscreenBackBtn = Button(this).apply {
+            text = if (fr()) "← RETOUR" else "← BACK"
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#FFFFFF"))
+            background = pillDrawable("#66000000", "#FFFFFF")
+            setOnClickListener { hideReviewFullscreen() }
+        }
+        revFullscreenOverlay.addView(
+            revFullscreenBackBtn,
+            FrameLayout.LayoutParams(dp(140), dp(44), Gravity.TOP or Gravity.START).apply {
+                topMargin = dp(14)
+                startMargin = dp(14)
+            }
+        )
+        revFullscreenOverlay.visibility = View.VISIBLE
+        updateSystemBarsAppearance()
+        android.util.Log.i("VitrineHost", "review fullscreen ON scene=$activeSceneIndex")
+    }
+
+    // V17.3 — retour au format normal : le fichier chargé et la lecture sont
+    // conservés (le TextureView repasse dans son playerFrame d'origine).
+    private fun hideReviewFullscreen() {
+        if (!revFullscreenActive) return
+        revFullscreenActive = false
+        revFullscreenOverlay.visibility = View.GONE
+        revFullscreenOverlay.removeAllViews()
+        revFullscreenOverlay.removeView(revTextureView)
+        revPlayerFrame.addView(
+            revTextureView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        updateSystemBarsAppearance()
+        android.util.Log.i("VitrineHost", "review fullscreen OFF scene=$activeSceneIndex")
     }
 
     private fun handleReviewBack() {

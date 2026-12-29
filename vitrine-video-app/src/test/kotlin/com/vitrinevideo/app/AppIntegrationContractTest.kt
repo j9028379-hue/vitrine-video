@@ -1226,4 +1226,122 @@ class AppIntegrationContractTest {
             bridge.contains("document.documentElement.dataset.vitrineFormContract = 'native-preserved'"))
     }
 
+
+    // ==========================================================================
+    // Tests V17.3 — restauration des écrans natifs historiques (caméra/review)
+    // et migration visuelle contrôlée.
+    // ==========================================================================
+
+    private fun mainActivitySource(): String = mainActivityFile().readText()
+
+    @Test
+    fun v17_3_captureFinished_opensNativeReview_notHtmlPreview() {
+        // V17.3 — après une capture réussie confirmée par receiveCapture, la
+        // destination est le circuit natif historique openSceneReview (lecture
+        // directe du fichier réel), pas la navigation HTML goToScenePreview.
+        val main = mainActivitySource()
+        assertEquals("Deux callbacks onRecordingFinished doivent exister (capture principale + scène suivante)",
+            2, main.count { it.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->") })
+        assertTrue("Le callback confirmé doit ouvrir openSceneReview (circuit natif historique)",
+            main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                    openSceneReview(navigateScene)") ||
+            main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                        openSceneReview(navigateScene)"))
+        assertTrue("La confirmation receiveCapture doit rester la condition de navigation (protection §5)",
+            main.contains("confirmation réelle que receiveCapture a accepté le payload"))
+        assertFalse("Le circuit ne doit plus diriger la prise vers returnToSandboxPreview (lecteur HTML)",
+            main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                    returnToSandboxPreview") ||
+            main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                        returnToSandboxPreview"))
+    }
+
+    @Test
+    fun v17_3_nativeReview_readsRealFile_viaHistoricalPlayer() {
+        // V17.3 — l'écran natif de prévisualisation lit directement le fichier
+        // réel via VitrineMediaPlayer.playFile, sans serveur média ni URL.
+        val main = mainActivitySource()
+        assertTrue("openSceneReview doit retrouver la prise réelle (getReviewableTake)",
+            main.contains("sessionManager.progression.getReviewableTake(sceneIndex)"))
+        assertTrue("openSceneReview doit lire le fichier local réel (playFile + File(take.filePath))",
+            main.contains("mediaPlayer.playFile(") && main.contains("file = File(take.filePath)"))
+        assertTrue("openSceneReview doit utiliser le TextureView de l'écran historique (revTextureView)",
+            main.contains("textureView = revTextureView"))
+        assertTrue("La validation reste sous l'autorité native (acceptScene)",
+            main.contains("fun onAcceptCurrentScene()") && main.contains("sessionManager.acceptScene(activeSceneIndex)"))
+        assertTrue("Le REFAIRE utilise le mécanisme natif de reprise (retakeScene)",
+            main.contains("sessionManager.retakeScene(activeSceneIndex)"))
+    }
+
+    @Test
+    fun v17_3_reviewScreen_v17VisualElements_present() {
+        // V17.3 — l'écran natif de review expose le design V17 : titre scène,
+        // QUITTER, VOIR EN GRAND, RETOUR, REFAIRE, VALIDER ET CONTINUER, son.
+        val main = mainActivitySource()
+        assertTrue("Bouton QUITTER présent (circuit de fermeture sécurisé)",
+            main.contains("revQuitBtn") && main.contains("onQuitReview()"))
+        assertTrue("QUITTER rejoint le circuit de fermeture sécurisé existant",
+            main.contains("closeActiveCreationAndExitToTemplates"))
+        assertTrue("Bouton VOIR EN GRAND présent",
+            main.contains("revFullscreenBtn") && main.contains("toggleReviewFullscreen()"))
+        assertTrue("Bouton RETOUR (backBtn) présent sur l'écran review",
+            main.contains("setOnClickListener { handleReviewBack() }"))
+        assertTrue("Bouton REFAIRE présent",
+            main.contains("revRedoBtn") && main.contains("setOnClickListener { onRetakeCurrentScene() }"))
+        assertTrue("Bouton VALIDER ET CONTINUER présent",
+            main.contains("revNextBtn") && main.contains("setOnClickListener { onAcceptCurrentScene() }"))
+        assertTrue("Bouton son présent (ÉCOUTE L'AUDIO)",
+            main.contains("revSoundBtn"))
+        assertTrue("Barre de progression présentée",
+            main.contains("revSeekBar"))
+    }
+
+    @Test
+    fun v17_3_fullscreen_reusesRealPlayer_noSecondPlayer() {
+        // V17.3 — VOIR EN GRAND agrandit le lecteur réel : même TextureView,
+        // même fichier, aucun second lecteur, aucun second playFile.
+        val main = mainActivitySource()
+        assertTrue("Le fullscreen doit reparent le TextureView existant (revTextureView)",
+            main.contains("revPlayerFrame.removeView(revTextureView)") &&
+            main.contains("revFullscreenOverlay.addView(\n            revTextureView,"))
+        assertTrue("Le retour doit repasse le TextureView dans son playerFrame d'origine",
+            main.contains("revFullscreenOverlay.removeView(revTextureView)") &&
+            main.contains("revPlayerFrame.addView(\n            revTextureView,"))
+        // Le lecteur vidéo existe pour la revue (openSceneReview) et le résultat
+        // final : le fullscreen n'en crée aucun.
+        val toggleIdx = main.indexOf("private fun toggleReviewFullscreen()")
+        val hideIdx = main.indexOf("private fun hideReviewFullscreen()")
+        assertTrue("Bloc fullscreen localisable", toggleIdx >= 0 && hideIdx > toggleIdx)
+        val fullscreenBlock = main.substring(toggleIdx, hideIdx)
+        assertFalse("Le fullscreen ne doit pas créer un second lecteur (pas de playFile dans le bloc)",
+            fullscreenBlock.contains("mediaPlayer.playFile("))
+        assertFalse("Le fullscreen ne doit pas interrompre la lecture (pas de release dans le bloc)",
+            fullscreenBlock.contains("mediaPlayer.release()"))
+    }
+
+    @Test
+    fun v17_3_bridge_acceptation_underNativeAuthority() {
+        // V17.3 — la validation reste sous l'autorité native : le pont ne se
+        // déclare jamais validé seul ; la promotion captureRecords exige
+        // nativeCaptureIsAccepted (requête native) avec status accepted.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("La promotion acceptée exige nativeCaptureIsAccepted (autorité native)",
+            bridge.contains("nativeCaptureIsAccepted(scene, provisional)"))
+        assertTrue("nativeCaptureIsAccepted exige status==='accepted' + videoId correspondant",
+            bridge.contains("nativeState.status === 'accepted' && nativeState.videoId === record.videoId"))
+        assertTrue("Aucune auto-validation côté pont (promoteBrowserCaptures impossible avec autorité native)",
+            bridge.contains("if (native() || hasNativeCaptureAuthority()) return false"))
+        assertTrue("En cas d'échec d'acceptation native, le pont signale reviewAcceptFailed (pas de faux succès)",
+            bridge.contains("reviewAcceptFailed: () => {"))
+    }
+
+    @Test
+    fun v17_3_cameraCircuit_historicalComponents_intacts() {
+        // V17.3 — le circuit caméra reste le moteur historique : CameraX,
+        // RecordingCountdown, callbacks et stockage des prises non modifiés.
+        val main = mainActivitySource()
+        assertTrue("openSceneCamera conserve le contrôle CameraX (bindCameraPreview)",
+            main.contains("fun bindCameraPreview()") && main.contains("fun beginCameraRecording()"))
+        assertTrue("La capture finalise la prise dans le registre natif (onSceneRecordingCompleted)",
+            main.contains("sessionManager.onSceneRecordingCompleted(take)"))
+        assertTrue("Le compte à rebours historique est utilisé (recordingCountdown)",
+            main.contains("recordingCountdown.cancel()"))
+    }
+
 }
