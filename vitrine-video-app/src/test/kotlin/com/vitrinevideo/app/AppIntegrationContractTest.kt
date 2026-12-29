@@ -802,13 +802,20 @@ class AppIntegrationContractTest {
         return f.readText()
     }
 
+    private fun mainActivityFile(): File {
+        val candidates = listOf(
+            File("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"),
+            File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
+        )
+        return candidates.firstOrNull { it.exists() }
+            ?: error("Impossible de localiser MainActivity.kt depuis ${File(".").absolutePath}")
+    }
+
     @Test
     fun v17_bridge_exposes_getTemplateFormJson_native_contract() {
         // §4/PRIORITÉ 1 — getTemplateFormJson() doit être exposé dans VitrineJsBridge
         // (MainActivity.kt) et transmettre le véritable formSpec du package actif.
-        val main = File(assetsRoot(), "src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
-            .let { if (it.exists()) it else File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt") }
-        assertTrue("MainActivity.kt absent", main.exists())
+        val main = mainActivityFile()
         val txt = main.readText()
         assertTrue("VitrineJsBridge doit exposer getTemplateFormJson()", txt.contains("fun getTemplateFormJson(): String"))
         assertTrue("getTemplateFormJson doit être @JavascriptInterface",
@@ -928,7 +935,7 @@ class AppIntegrationContractTest {
     @Test
     fun v17_bridge_saveResponses_posts_updateResponses_on_mainHandler() {
         // §7 — saveResponses doit déclencher updateResponses via mainHandler.post (synchronisation).
-        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val main = mainActivityFile().readText()
         val idx = main.indexOf("fun saveResponses(")
         assertTrue("saveResponses absent", idx >= 0)
         val block = main.substring(idx, main.indexOf("        }", idx))
@@ -942,7 +949,7 @@ class AppIntegrationContractTest {
     fun v17_bridge_validatedRenderRequest_consumes_native_authority() {
         // §5 — validatedRenderRequest() consomme l'autorité native (getValidatedSceneVideoId),
         // les paramètres JS ne peuvent pas remplacer les informations faisant autorité.
-        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val main = mainActivityFile().readText()
         assertTrue("validatedRenderRequest doit vérifier getValidatedSceneVideoId (natif)",
             main.contains("getValidatedSceneVideoId(scene - 1)"))
         assertTrue("validatedRenderRequest doit interdire les scènes pending",
@@ -954,7 +961,7 @@ class AppIntegrationContractTest {
     @Test
     fun v17_bridge_launchRealMontageRender_calls_renderPackage_engine() {
         // §6/§10 — launchRealMontageRender() appelle le véritable VitrineRenderEngine.renderPackage().
-        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val main = mainActivityFile().readText()
         assertTrue("launchRealMontageRender doit exister", main.contains("private fun launchRealMontageRender"))
         assertTrue("launchRealMontageRender doit construire les inputs vérifiés",
             main.contains("buildVerifiedRenderInputs(pkg)"))
