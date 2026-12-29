@@ -7,7 +7,7 @@ document.documentElement.lang=lang;
 const key=format+(format.startsWith('b')?'|'+spec:''),entry=data.scenes[format]?.[lang]?.[scene-1],source=data.videos[key]?.[scene-1];
 if(!entry||!source||!Number.isInteger(scene)||scene<1||scene>4){location.replace('../parcours/index.html?ecran=secteurs&lang='+lang);return}
 const video=$('video'),play=$('play'),pause=$('pause'),sound=$('sound'),seek=$('seek'),recap=$('recap-audio'),recapBtn=$('recap-button'),next=$('flow-next');
-let ready=false,generation=0,mediaId=null,exampleActive=false,capturePending=false,full=false,kept=[0,0];
+let ready=false,generation=0,mediaId=null,exampleActive=false,capturePending=false,full=false,kept=[0,0],loadTimer=null;
 
 $('scene-number').textContent=(fr?'Scène ':'Scene ')+scene;$('state').textContent=fr?'VÉRIFICATION':'REVIEW';
 $('review-title').textContent=example?(fr?'Vidéo d’exemple':'Example video'):(fr?'Regarde ta vidéo':'Watch your video');
@@ -29,9 +29,26 @@ function setCapture(c){
  if(!c||c.scene!==scene||!allowedUri(c.videoUri)||typeof c.videoId!=='string'||!c.videoId.trim())throw Error('Prise invalide ou scène différente');
  const id=++generation;ready=false;mediaId=c.videoId;exampleActive=!!c.example;video.pause();video.removeAttribute('src');video.load();video.muted=exampleActive;
  video.poster=c.posterUri&&allowedUri(c.posterUri)?c.posterUri:'';showStatus(fr?'Chargement de la vidéo…':'Loading video…');syncVideo();
- const loaded=()=>{if(id!==generation)return;ready=true;showStatus('');syncVideo()};
- const failed=()=>{if(id!==generation)return;if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo()};
- video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('error',failed,{once:true});video.src=c.videoUri;video.load();
+ // §10 — notification native de disponibilité / erreur, corrélée à la scène et au videoId.
+ const notifyNative=(kind)=>{try{if(!window.VitrineAndroid)return;if(kind==='ready'&&typeof window.VitrineAndroid.onReviewVideoReady==='function')window.VitrineAndroid.onReviewVideoReady(scene,c.videoId);else if(kind==='error'&&typeof window.VitrineAndroid.onReviewVideoError==='function')window.VitrineAndroid.onReviewVideoError(scene,c.videoId);}catch(_){}};
+ const clearLoadTimer=()=>{if(loadTimer){window.clearTimeout(loadTimer);loadTimer=null;}};
+ const loaded=()=>{if(id!==generation)return;clearLoadTimer();ready=true;showStatus('');syncVideo();console.log('[VitrineTransfer] VIDEO_FIRST_FRAME_READY scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('ready')};
+ const failed=()=>{if(id!==generation)return;clearLoadTimer();if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo();console.log('[VitrineTransfer] VIDEO_LOAD_ERROR scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('error')};
+ video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('loadedmetadata',()=>{if(id===generation)console.log('[VitrineTransfer] VIDEO_METADATA_LOADED scene='+scene+' videoId='+c.videoId)},{once:true});video.addEventListener('error',failed,{once:true});
+ video.src=c.videoUri;video.load();
+ // §10 — timeout de récupération borné : « Chargement de la vidéo… » ne reste
+ // jamais indéfini sans issue. Déclenche l'erreur récupérable et signale le natif.
+ if(loadTimer)window.clearTimeout(loadTimer);
+ loadTimer=window.setTimeout(()=>{if(id===generation)failed()},15000);
+ // §10/§1 — RETOUR D'ACCEPTATION : la transmission du record est acceptée dès
+ // que le lecteur est configuré (src/load déclenchés, timeout armés). Cette
+ // acceptation est distincte de :
+ //  - chargement des métadonnées (événement loadedmetadata),
+ //  - décodage de la première image (événement loadeddata),
+ //  - notification native onReviewVideoReady (callback, après loadeddata).
+ // Un retour explicitement true permet au pont de marquer videoId livré
+ // seulement après cette confirmation.
+ return true;
 }
 ['play','pause','ended','timeupdate','durationchange','loadedmetadata','volumechange'].forEach(e=>video.addEventListener(e,syncVideo));
 const toggle=async()=>{if(!ready)return;if(video.paused||video.ended){recap.pause();try{await video.play()}catch(e){showStatus(fr?'Lecture vidéo impossible.':'Video could not be played.')}}else video.pause()};

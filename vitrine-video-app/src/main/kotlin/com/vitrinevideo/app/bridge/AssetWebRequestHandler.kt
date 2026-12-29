@@ -291,7 +291,9 @@ internal class MediaTakeResponseBuilder(
         val resolved = if (scene != null && videoId != null) {
             runCatching { resolver(scene, videoId) }.getOrNull()
         } else null
+        android.util.Log.i("VitrineTransfer", "MEDIA_REQUEST_RECEIVED path=$rawPath scene=$scene videoId=$videoId resolved=${resolved?.lengthBytes}")
         if (resolved == null) {
+            android.util.Log.w("VitrineTransfer", "MEDIA_RESPONSE_SENT status=404 path=$rawPath")
             return AssetHttpPayload(
                 statusCode = 404,
                 reasonPhrase = "Not Found",
@@ -311,6 +313,7 @@ internal class MediaTakeResponseBuilder(
         if (!rangeHeader.isNullOrBlank()) {
             val parsed = AssetResponseBuilder.parseByteRange(rangeHeader, total)
             if (!parsed.valid) {
+                android.util.Log.w("VitrineTransfer", "MEDIA_RESPONSE_SENT status=416 path=$rawPath total=$total")
                 return AssetHttpPayload(
                     statusCode = 416,
                     reasonPhrase = "Range Not Satisfiable",
@@ -343,9 +346,11 @@ internal class MediaTakeResponseBuilder(
                     throw t
                 }
             }
+            android.util.Log.i("VitrineTransfer", "MEDIA_RESPONSE_SENT status=206 scene=$scene videoId=$videoId total=$total range=$rangeHeader")
             return AssetHttpPayload(206, "Partial Content", "video/mp4", null, headers, stream)
         }
         val stream: InputStream = if (isHead) ByteArrayInputStream(ByteArray(0)) else java.io.FileInputStream(resolved.absolutePath)
+        android.util.Log.i("VitrineTransfer", "MEDIA_RESPONSE_SENT status=200 scene=$scene videoId=$videoId total=$total")
         return AssetHttpPayload(200, "OK", "video/mp4", null, baseHeaders, stream)
     }
 }

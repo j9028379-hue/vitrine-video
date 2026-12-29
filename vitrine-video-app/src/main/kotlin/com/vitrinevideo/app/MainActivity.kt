@@ -235,6 +235,17 @@ class MainActivity : AppCompatActivity() {
     // le callback onPageReady du client d'assets au chargement de la nouvelle page.
     private var pendingPreviewOverlayHide = false
 
+    // §9 — l'overlay caméra ne doit être masqué qu'après la première image
+    // décodée du lecteur de prévisualisation (et non dès le chargement de la
+    // page). Tracking de la prévisualisation en attente pour valider le callback
+    // natif onReviewVideoReady / onReviewVideoError : scène + videoId. Un timeout
+    // borné libère l'overlay si aucune confirmation ni erreur n'arrive, afin de
+    // ne pas bloquer l'application.
+    private var pendingReviewScene: Int = -1
+    private var pendingReviewVideoId: String = ""
+    private var pendingReviewOverlayTimeout: Runnable? = null
+    private val reviewOverlayTimeoutMs: Long = 20_000L
+
     private var insetTopCss: Float = 0f
     private var insetRightCss: Float = 0f
     private var insetBottomCss: Float = 0f
@@ -1026,10 +1037,9 @@ class MainActivity : AppCompatActivity() {
             pushSystemInsetsToWeb()
             pushSavedResponsesToWeb()
             pushCreationIdToWeb()
-            if (pendingPreviewOverlayHide) {
-                pendingPreviewOverlayHide = false
-                showOverlay(OverlayState.NONE)
-            }
+            // §9 — l'overlay caméra n'est PAS masqué à onPageReady (page chargée
+            // != première image décodée). Il est masqué par onReviewVideoReady /
+            // onReviewVideoError / timeout borné via hidePendingReviewOverlay().
         }, mediaResolver = { scene, videoId -> resolveMediaTake(scene, videoId, verifyIntegrity = false) },
             finalVideoResolver = { videoId, byteStart, byteEnd ->
                 resolveRegisteredFinalVideo(videoId, byteStart, byteEnd, verifyIntegrity = false)
@@ -1603,13 +1613,20 @@ class MainActivity : AppCompatActivity() {
             val actual = runCatching { com.vitrinevideo.engine.timeline.PreFlightValidator.sha256File(file) }.getOrNull() ?: return null
             if (!actual.equals(canonicalId, ignoreCase = true)) return null
         }
+        android.util.Log.i("VitrineTransfer", "MEDIA_RESOLVED scene=$scene1Based videoId=$canonicalId size=$length path=$canonical")
         return com.vitrinevideo.app.bridge.ResolvedMediaTake(canonical, length)
     }
 
     // URI de lecture diffusée par le serveur média local (206/Range) ; aucune
     // autorisation de fichier n'est exposée au WebView.
     private fun mediaUriForTake(scene1Based: Int, take: com.vitrinevideo.app.flow.CapturedSceneTake): String? =
-        resolveMediaTake(scene1Based, take.sha256, verifyIntegrity = false)
+        // §6 — vérifier l'empreinte SHA-256 AVANT d'annoncer la disponibilité de
+        // l'URI. Cette vérification s'exécute sur le thread de callback CameraX
+        // (pas le thread d'interception WebView), donc elle ne bloque pas la
+        // livraison du flux. Le flux de lecture (mediaResolver) ne recalcule pas
+        // le SHA-256 à chaque requête HTTP : l'intégrité est déjà garantie par
+        // la finalisation et par cette annonce vérifiée.
+        resolveMediaTake(scene1Based, take.sha256, verifyIntegrity = true)
             ?.let { "https://${AssetWebViewClient.HOST}/vitrine-media/$scene1Based/${take.sha256.lowercase()}.mp4" }
 
     // Closes the pending camera.open request towards the Sandbox v17 adapter.
@@ -1617,7 +1634,7 @@ class MainActivity : AppCompatActivity() {
     // contract: success requires the local HTTPS media URI (served with 206 Range
     // by the session-bound resolver) and the SHA-256 videoId;
     // anything else is reported as a stable generic error, never as success.
-    private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String) {
+    private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String, onConfirmed: ((sceneIndex: Int) -> Unit)? = null) {
         val pending = pendingHostCapture ?: return // native-only / legacy path
         pendingHostCapture = null
         val mediaUri = if (outcome == "success") take?.let { mediaUriForTake((take.sceneIndex + 1).coerceIn(1, 4), it) } else null
@@ -1641,9 +1658,23 @@ class MainActivity : AppCompatActivity() {
         val json = payload.toString()
             .replace("\u2028", "\\u2028")
             .replace("\u2029", "\\u2029")
+        // §5 — confirmation réelle de réception : évaluer receiveCapture et traiter
+        // son résultat booléen via le callback de evaluateJavascript. Le callback
+        // Android reçoit la chaîne "true"/"false"/null. Navigation vers la
+        // prévisualisation uniquement si receiveCapture a retourné true. En cas de
+        // refus, erreur récupérable et la prise reste enregistrée dans le registre
+        // natif (onSceneRecordingCompleted déjà appelé).
         webView.evaluateJavascript(
-            "window.vitrineParcours && window.vitrineParcours.receiveCapture($json);",
-            null
+            "window.vitrineParcours && window.vitrineParcours.receiveCapture($json)",
+            android.webkit.ValueCallback<String> { result ->
+                val accepted = result?.trim()?.equals("true", ignoreCase = true) == true
+                android.util.Log.i("VitrineTransfer", "CAPTURE_PAYLOAD_ACCEPTED status=$status scene=$scene accepted=$accepted")
+                if (status == "success" && accepted && take != null && onConfirmed != null) {
+                    onConfirmed(take.sceneIndex)
+                } else if (status == "success" && !accepted) {
+                    showCaptureDeliveryError(scene)
+                }
+            }
         )
     }
 
@@ -1721,8 +1752,18 @@ class MainActivity : AppCompatActivity() {
                 isRecordingNow = false
                 sessionManager.onSceneRecordingCompleted(take)
                 cameraRecorder.unbind()
-                notifyWebCaptureFinished(take, "success")
-                returnToSandboxPreview(take.sceneIndex)
+                val scene1Based = (take.sceneIndex + 1).coerceIn(1, 4)
+                val registered = sessionManager.progression.getReviewableTake(take.sceneIndex)
+                android.util.Log.i(
+                    "VitrineTransfer",
+                    "CAPTURE_FINALIZED scene=$scene1Based videoId=${take.sha256} size=${java.io.File(take.filePath).length()} registered=${registered != null}"
+                )
+                android.util.Log.i("VitrineTransfer", "CAPTURE_REGISTERED scene=$scene1Based videoId=${take.sha256}")
+                // §5 — navigation vers la prévisualisation uniquement après
+                // confirmation réelle que receiveCapture a accepté le payload.
+                notifyWebCaptureFinished(take, "success") { navigateScene ->
+                    returnToSandboxPreview(navigateScene, take)
+                }
             }
 
             override fun onRecordingAborted() {
@@ -1795,8 +1836,18 @@ class MainActivity : AppCompatActivity() {
                     isRecordingNow = false
                     sessionManager.onSceneRecordingCompleted(take)
                     cameraRecorder.unbind()
-                    notifyWebCaptureFinished(take, "success")
-                    returnToSandboxPreview(take.sceneIndex)
+                    val scene1Based = (take.sceneIndex + 1).coerceIn(1, 4)
+                    val registered = sessionManager.progression.getReviewableTake(take.sceneIndex)
+                    android.util.Log.i(
+                        "VitrineTransfer",
+                        "CAPTURE_FINALIZED scene=$scene1Based videoId=${take.sha256} size=${java.io.File(take.filePath).length()} registered=${registered != null}"
+                    )
+                    android.util.Log.i("VitrineTransfer", "CAPTURE_REGISTERED scene=$scene1Based videoId=${take.sha256}")
+                    // §5 — navigation vers la prévisualisation uniquement après
+                    // confirmation réelle que receiveCapture a accepté le payload.
+                    notifyWebCaptureFinished(take, "success") { navigateScene ->
+                        returnToSandboxPreview(navigateScene, take)
+                    }
                 }
 
                 override fun onRecordingAborted() {
@@ -1969,18 +2020,55 @@ class MainActivity : AppCompatActivity() {
     // la Sandbox affiche sa prévisualisation validée (previsualisation/vue.html).
     // La prise reste PROVISOIRE jusqu'à l'acceptation native ; le web lit la
     // vidéo via l'URI flux HTTPS fournie par receiveCapture (206/Range).
-    private fun returnToSandboxPreview(sceneIndex: Int) {
+    private fun returnToSandboxPreview(sceneIndex: Int, take: CapturedSceneTake) {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         cameraRecorder.unbind()
-        // Maintenir l'overlay opaque (caméra) jusqu'au chargement confirmé de la
-        // prévisualisation : goToScenePreview navigue via location.replace, et
-        // l'ancien document serait exposé fugacement si l'overlay était caché
-        // avant la navigation. Le cache réel se fait dans le callback onPageReady.
+        // §9 — tracking de la prévisualisation en attente avant navigation.
+        // L'overlay caméra reste masqué jusqu'à la confirmation de la première
+        // image décodée (onReviewVideoReady) ou d'une erreur définitive
+        // (onReviewVideoError). Un timeout borné libère l'overlay pour ne pas
+        // bloquer l'application. L'ancienne page n'est jamais exposée : l'overlay
+        // opaque couvre la transition jusqu'au masquage confirmé.
+        pendingReviewScene = (sceneIndex + 1).coerceIn(1, 4)
+        pendingReviewVideoId = take.sha256.lowercase()
         pendingPreviewOverlayHide = true
+        pendingReviewOverlayTimeout?.let { mainHandler.removeCallbacks(it) }
+        val timeout = Runnable {
+            android.util.Log.w("VitrineTransfer", "REVIEW_OVERLAY_TIMEOUT scene=$pendingReviewScene videoId=$pendingReviewVideoId")
+            hidePendingReviewOverlay()
+        }
+        pendingReviewOverlayTimeout = timeout
+        mainHandler.postDelayed(timeout, reviewOverlayTimeoutMs)
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.goToScenePreview($sceneIndex);",
             null
         )
+    }
+
+    // §9 — libère l'overlay caméra et annule le timeout de la prévisualisation en
+    // attente. Appelé par onReviewVideoReady, onReviewVideoError ou le timeout
+    // borné. Ne masque que l'overlay ; la page de prévisualisation est chargée.
+    private fun hidePendingReviewOverlay() {
+        pendingReviewOverlayTimeout?.let { mainHandler.removeCallbacks(it) }
+        pendingReviewOverlayTimeout = null
+        if (pendingPreviewOverlayHide) {
+            pendingPreviewOverlayHide = false
+            showOverlay(OverlayState.NONE)
+            android.util.Log.i("VitrineTransfer", "REVIEW_OVERLAY_HIDDEN")
+        }
+    }
+
+    // §5 — erreur récupérable si le payload de capture est refusé par le pont
+    // (requestId, scène, URI, création ou persistance invalide). La prise reste
+    // enregistrée dans le registre natif ; l'utilisateur peut refaire la scène.
+    private fun showCaptureDeliveryError(scene: Int) {
+        android.util.Log.w("VitrineTransfer", "CAPTURE_DELIVERY_ERROR scene=$scene — payload refusé, prise conservée")
+        android.widget.Toast.makeText(
+            this,
+            if (fr()) "La vidéo n'a pas pu être transmise. Tes prises sont conservées ; réessaie."
+            else "The video could not be delivered. Your takes are kept; retry.",
+            android.widget.Toast.LENGTH_LONG
+        ).show()
     }
 
     // Fermeture de session Sandbox (« Quitter ce modèle ? ») : prise en charge
@@ -2450,6 +2538,35 @@ class MainActivity : AppCompatActivity() {
                     guideAudioPlayer.stopAndReset()
                 }
                 updateSystemBarsAppearance()
+            }
+        }
+
+        // §9 — confirmation native de la première image décodée du lecteur de
+        // prévisualisation. Masque l'overlay caméra uniquement si la notification
+        // correspond à la prévisualisation en attente (scène + videoId). Ignore
+        // les notifications périméées, d'une autre scène ou d'un autre fichier.
+        @JavascriptInterface
+        fun onReviewVideoReady(scene: Int, videoId: String) {
+            mainHandler.post {
+                val matches = pendingPreviewOverlayHide &&
+                    pendingReviewScene == scene &&
+                    pendingReviewVideoId == videoId.lowercase()
+                android.util.Log.i("VitrineTransfer", "VIDEO_FIRST_FRAME_READY scene=$scene videoId=$videoId match=$matches")
+                if (matches) hidePendingReviewOverlay()
+            }
+        }
+
+        // §9 — erreur définitive de chargement du média : libère l'overlay et
+        // présente le message de récupération (le lecteur l'affiche). La prise est
+        // conservée ; aucun faux état « vidéo prête » n'est créé.
+        @JavascriptInterface
+        fun onReviewVideoError(scene: Int, videoId: String) {
+            mainHandler.post {
+                val matches = pendingPreviewOverlayHide &&
+                    pendingReviewScene == scene &&
+                    pendingReviewVideoId == videoId.lowercase()
+                android.util.Log.w("VitrineTransfer", "VIDEO_LOAD_ERROR scene=$scene videoId=$videoId match=$matches")
+                if (matches) hidePendingReviewOverlay()
             }
         }
 

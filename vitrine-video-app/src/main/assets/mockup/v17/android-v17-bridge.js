@@ -2023,25 +2023,42 @@
 
   function applyPendingReviewCapture() {
     if (pageName() !== 'previsualisation/vue.html') return;
+    console.log('[VitrineTransfer] REVIEW_PAGE_LOADED');
     if (params.get('exemple') === '1') return; // vidéo d'exemple : ne pas écraser
     const scene = Number(params.get('scene'));
     if (!Number.isInteger(scene) || scene < 1 || scene > 4) return;
     const record = provisionalCaptureRecords[String(scene)] || captureRecords[String(scene)];
     if (!record) return; // rien à afficher : la page reste sur « En attente d’une vidéo… »
     if (deliveredReviewVideoId && deliveredReviewVideoId === record.videoId) return;
-    deliveredReviewVideoId = record.videoId;
+    console.log('[VitrineTransfer] REVIEW_RECORD_RESTORED scene=' + scene + ' videoId=' + record.videoId);
     let attempts = 0;
     const deliver = () => {
       attempts += 1;
       if (window.vitrineReview && typeof window.vitrineReview.setCapture === 'function') {
         try {
-          window.vitrineReview.setCapture({ scene, videoId: record.videoId, videoUri: record.videoUri, posterUri: record.posterUri || undefined });
+          const accepted = window.vitrineReview.setCapture({ scene, videoId: record.videoId, videoUri: record.videoUri, posterUri: record.posterUri || undefined });
+          // §7/§1 — marquer le videoId comme livré SEULEMENT après que setCapture
+          // a confirmé l'acceptation par un retour explicitement true. Un
+          // refus (false/undefined) n'est pas marqué et ne déclenche pas un
+          // nouvel essai (définitif). Le chargement des métadonnées, le
+          // décodage de la première image et la notification native
+          // onReviewVideoReady sont des états distincts, gérés dans le lecteur.
+          if (accepted === true) {
+            deliveredReviewVideoId = record.videoId;
+            console.log('[VitrineTransfer] REVIEW_CAPTURE_APPLIED scene=' + scene + ' videoId=' + record.videoId);
+            return true;
+          }
+          // Refus explicite : ne pas marquer comme livré, ne pas relancer (définitif).
+          return false;
         } catch (_) {
-          showStatus(state.language === 'en' ? 'Recorded video could not be loaded.' : 'La vidéo enregistrée ne peut pas être chargée.');
+          // Refus par throw (scène/URI invalide ou état temporaire) : ne pas
+          // marquer comme livré ; une nouvelle tentative bornée reste possible.
         }
-        return;
       }
+      // Le contrôleur n'est pas encore prêt (ou l'appel a échoué) : nouvelle
+      // tentative bornée. Pas de boucle infinie (max 30).
       if (attempts < 30) window.setTimeout(deliver, 120);
+      return false;
     };
     deliver();
   }
