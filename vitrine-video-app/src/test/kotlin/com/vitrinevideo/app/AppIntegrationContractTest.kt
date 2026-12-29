@@ -1068,7 +1068,7 @@ class AppIntegrationContractTest {
             val compatible = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
                 .isCompatiblePackageIdentity(pkg.templateId, templateId)
             assertTrue("Le package chargé doit correspondre à la sélection $templateId " +
-                "(pkg.templateId=$ { pkg.templateId })", compatible)
+                "(pkg.templateId=${pkg.templateId})", compatible)
             assertTrue("Le package chargé doit exposer un formSpec réel",
                 pkg.formSpec.questions.isNotEmpty())
         }
