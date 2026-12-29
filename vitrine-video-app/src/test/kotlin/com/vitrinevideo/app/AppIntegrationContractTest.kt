@@ -1240,8 +1240,11 @@ class AppIntegrationContractTest {
         // destination est le circuit natif historique openSceneReview (lecture
         // directe du fichier réel), pas la navigation HTML goToScenePreview.
         val main = mainActivitySource()
+        val callbacks = main.split("\n").count {
+            it.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->")
+        }
         assertEquals("Deux callbacks onRecordingFinished doivent exister (capture principale + scène suivante)",
-            2, main.count { it.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->") })
+            2, callbacks)
         assertTrue("Le callback confirmé doit ouvrir openSceneReview (circuit natif historique)",
             main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                    openSceneReview(navigateScene)") ||
             main.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->\n                        openSceneReview(navigateScene)"))
