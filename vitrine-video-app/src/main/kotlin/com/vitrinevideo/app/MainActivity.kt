@@ -229,6 +229,12 @@ class MainActivity : AppCompatActivity() {
 
     private var pendingHostCapture: PendingHostCapture? = null
 
+    // §3 — masque opaque maintenu jusqu'à ce que la prévisualisation de scène soit
+    // chargée, pour ne pas exposer l'ancienne page (ex. « Parle fort ») pendant
+    // la transition returnToSandboxPreview -> goToScenePreview. Réinitialisé dans
+    // le callback onPageReady du client d'assets au chargement de la nouvelle page.
+    private var pendingPreviewOverlayHide = false
+
     private var insetTopCss: Float = 0f
     private var insetRightCss: Float = 0f
     private var insetBottomCss: Float = 0f
@@ -1020,7 +1026,11 @@ class MainActivity : AppCompatActivity() {
             pushSystemInsetsToWeb()
             pushSavedResponsesToWeb()
             pushCreationIdToWeb()
-        }, mediaResolver = { scene, videoId -> resolveMediaTake(scene, videoId) },
+            if (pendingPreviewOverlayHide) {
+                pendingPreviewOverlayHide = false
+                showOverlay(OverlayState.NONE)
+            }
+        }, mediaResolver = { scene, videoId -> resolveMediaTake(scene, videoId, verifyIntegrity = false) },
             finalVideoResolver = { videoId, byteStart, byteEnd ->
                 resolveRegisteredFinalVideo(videoId, byteStart, byteEnd, verifyIntegrity = false)
             })
@@ -1962,7 +1972,11 @@ class MainActivity : AppCompatActivity() {
     private fun returnToSandboxPreview(sceneIndex: Int) {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         cameraRecorder.unbind()
-        showOverlay(OverlayState.NONE)
+        // Maintenir l'overlay opaque (caméra) jusqu'au chargement confirmé de la
+        // prévisualisation : goToScenePreview navigue via location.replace, et
+        // l'ancien document serait exposé fugacement si l'overlay était caché
+        // avant la navigation. Le cache réel se fait dans le callback onPageReady.
+        pendingPreviewOverlayHide = true
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.goToScenePreview($sceneIndex);",
             null
