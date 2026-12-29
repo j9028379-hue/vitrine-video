@@ -41,8 +41,12 @@ android {
         // Release ; la variante FounderQA de l'application utilise la variante
         // Debug du moteur via matchingFallbacks (AGP). Aucun buildType n'est
         // ajouté au moteur ; aucune variante parallèle.
+        // Signature : la variante FounderQA utilise la signature Debug
+        // existante (apksigner verify doit passer en CI). Aucune clé
+        // commerciale, aucun secret dans le dépôt.
         create("founderQA") {
             matchingFallbacks += listOf("debug")
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("boolean", "IS_CANDIDATE_TEST_BUILD", "true")
         }
     }
