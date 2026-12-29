@@ -788,4 +788,205 @@ class AppIntegrationContractTest {
             assertEquals("CROSS_SESSION_FILE_OWNERSHIP_VIOLATION", expected.code)
         }
     }
+
+    // ==========================================================================
+    // Tests V17 — couverture des raccordements réellement utilisés par V17.
+    // Les tests historiques (mockup/android-bridge.js, mockup/vitrine-video-maquette.html)
+    // sont conservés ci-dessus. Ces tests ciblent les vrais fichiers V17.
+    // ==========================================================================
+
+    private fun v17Asset(relative: String): String {
+        val assets = assetsRoot()
+        val f = File(assets, "mockup/v17/$relative")
+        assertTrue("Fichier V17 absent: mockup/v17/$relative", f.exists())
+        return f.readText()
+    }
+
+    @Test
+    fun v17_bridge_exposes_getTemplateFormJson_native_contract() {
+        // §4/PRIORITÉ 1 — getTemplateFormJson() doit être exposé dans VitrineJsBridge
+        // (MainActivity.kt) et transmettre le véritable formSpec du package actif.
+        val main = File(assetsRoot(), "src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
+            .let { if (it.exists()) it else File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt") }
+        assertTrue("MainActivity.kt absent", main.exists())
+        val txt = main.readText()
+        assertTrue("VitrineJsBridge doit exposer getTemplateFormJson()", txt.contains("fun getTemplateFormJson(): String"))
+        assertTrue("getTemplateFormJson doit être @JavascriptInterface",
+            txt.contains("@JavascriptInterface") && txt.contains("fun getTemplateFormJson(): String"))
+        // Transmet les clés réelles de TemplateFormSpec, pas un JSON fictif.
+        assertTrue("getTemplateFormJson doit transmettre la clé key", txt.contains("obj.put("key", q.key)"))
+        assertTrue("getTemplateFormJson doit transmettre required", txt.contains("obj.put("required", q.required)"))
+        assertTrue("getTemplateFormJson doit transmettre example", txt.contains("obj.put("example", q.example)"))
+        // Erreur explicite si package non chargé (pas de métadonnées fictives).
+        assertTrue("getTemplateFormJson doit signaler PACKAGE_NOT_LOADED", txt.contains("PACKAGE_NOT_LOADED"))
+    }
+
+    @Test
+    fun v17_bridge_formInputAliases_includes_service_to_qproduit() {
+        // §5/PRIORITÉ 2 — alias service → q-produit pour Beauté T1.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("FORM_INPUT_ALIASES absent", bridge.contains("FORM_INPUT_ALIASES"))
+        assertTrue("Alias service → q-produit absent (Beauté T1)", bridge.contains("service: 'q-produit'"))
+    }
+
+    @Test
+    fun v17_bridge_collectRawAnswers_preserves_raw_value_no_trim() {
+        // §6/PRIORITÉ 3 — collectRawAnswers() préserve la saisie brute (pas de .trim()).
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("collectRawAnswers doit préserver la valeur brute (?? '')",
+            bridge.contains("document.getElementById(id)?.value ?? ''"))
+        // La vérification de vide utilise une copie trimmed (validateNativeFormAnswers),
+        // pas la valeur transmise.
+        assertTrue("validateNativeFormAnswers doit utiliser une copie trimmed pour le vide",
+            bridge.contains("String(answers[question.key] == null ? '' : answers[question.key]).trim()"))
+    }
+
+    @Test
+    fun v17_suite_required_defaults_false_and_emits_raw_value() {
+        // §6/PRIORITÉ 3 — suite.js : required=false par défaut (contrat natif fixe la valeur),
+        // émission de la valeur brute (pas de .trim() sur la valeur émise).
+        val suite = v17Asset("suite/suite.js")
+        assertTrue("suite.js doit initialiser required=false (pas d'obligation arbitraire)",
+            suite.contains("input.required=false;"))
+        assertFalse("suite.js ne doit pas émettre input.value.trim()",
+            suite.contains("input.value.trim()"))
+        assertTrue("suite.js doit émettre la valeur brute input.value",
+            suite.contains("[input.name,input.value]"))
+        // La vérification de vide garde .trim() (copie temporaire).
+        assertTrue("suite.js doit vérifier le vide avec une copie trimmed",
+            suite.contains("!input.value.trim()"))
+    }
+
+    @Test
+    fun v17_bridge_progression_renderReceive_to_loadingSurface() {
+        // §9/PRIORITÉ 4 — progression : receiveRender → syncLoadingSurface → vitrineLoading.setProgress.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("receiveRender doit exister", bridge.contains("function receiveRender(raw)"))
+        assertTrue("receiveRender doit appeler syncLoadingSurface", bridge.contains("syncLoadingSurface();"))
+        assertTrue("syncLoadingSurface doit appeler vitrineLoading.setProgress",
+            bridge.contains("window.vitrineLoading.setProgress("))
+        // Corrélation requestId/creationId.
+        assertTrue("receiveRender doit vérifier safeRequestId", bridge.contains("safeRequestId(input.requestId)"))
+        assertTrue("receiveRender doit vérifier creationMatches", bridge.contains("creationMatches(input.creationId)"))
+        // Filtrage des doublons (anciens callbacks).
+        assertTrue("receiveRender doit filtrer les doublons", bridge.contains("renderResponseIsDuplicate(input)"))
+        // Contrôle progress 0..100 sans régression.
+        assertTrue("receiveRender doit refuser une régression de progress",
+            bridge.contains("Number(input.progress) < currentProgress"))
+    }
+
+    @Test
+    fun v17_suite_loadingRing_components_present() {
+        // §9 — l'écran V17 utilise .loading-ring / .ring-progress / .ring-value.
+        val suite = v17Asset("suite/suite.js")
+        assertTrue("Composant .loading-ring absent", suite.contains("loading-ring"))
+        assertTrue("Composant .ring-progress absent", suite.contains("ring-progress"))
+        assertTrue("Composant .ring-value absent", suite.contains("ring-value"))
+        assertTrue("API vitrineLoading.setProgress absente", suite.contains("window.vitrineLoading={setProgress"))
+        // Les anciens identifiants Android ne sont pas réintroduits.
+        assertFalse("Anciens identifiants Android rndPercentText ne doivent pas réapparaître",
+            suite.contains("rndPercentText"))
+        assertFalse("Anciens identifiants Android rndProgressBar ne doivent pas réapparaître",
+            suite.contains("rndProgressBar"))
+    }
+
+    @Test
+    fun v17_mockupResponseMapper_preserves_raw_values_and_applies_aliases() {
+        // §6/§7 — MockupResponseMapper transmet les valeurs brutes et applique les alias.
+        val raw = linkedMapOf<String, String>(
+            "nom" to "  Ma boutique avec accents  ",
+            "produit" to "Coiffure et soin",
+            "whatsapp" to "+229 01 23 45 67",
+            "prix" to "15000"
+        )
+        // Beauté T1 : produit → service.
+        val mapped = MockupResponseMapper.normalizeRawResponses(raw, "BEAUTE-COIFFEUR-T1")
+        assertEquals("La valeur brute doit être préservée (espaces internes)", "  Ma boutique avec accents  ", mapped["salon"])
+        assertEquals("produit doit être mappé en service (Beauté T1)", "Coiffure et soin", mapped["service"])
+        assertEquals("WhatsApp brut préservé", "+229 01 23 45 67", mapped["contact"])
+        assertEquals("Prix brut préservé", "15000", mapped["prix"])
+        assertFalse("L'alias 'produit' doit disparaître après mapping", mapped.containsKey("produit"))
+    }
+
+    @Test
+    fun v17_mockupResponseMapper_beautityT1_service_alias() {
+        // §5/PRIORITÉ 2 — alias service → q-produit. La clé service du contrat
+        // doit provenir de la saisie réelle (q-produit), pas d'une valeur artificielle.
+        val raw = linkedMapOf<String, String>(
+            "nom" to "Salon Belle",
+            "produit" to "Lissage brésilien",
+            "quartier" to "Abomey",
+            "whatsapp" to "+229 09 11 22 33",
+            "prix" to "25000"
+        )
+        val mapped = MockupResponseMapper.normalizeRawResponses(raw, "BEAUTE-COIFFEUSE-T1")
+        assertTrue("La clé service doit être présente", mapped.containsKey("service"))
+        assertEquals("La valeur service doit provenir de la saisie produit (q-produit)",
+            "Lissage brésilien", mapped["service"])
+    }
+
+    @Test
+    fun v17_bridge_saveResponses_posts_updateResponses_on_mainHandler() {
+        // §7 — saveResponses doit déclencher updateResponses via mainHandler.post (synchronisation).
+        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        val idx = main.indexOf("fun saveResponses(")
+        assertTrue("saveResponses absent", idx >= 0)
+        val block = main.substring(idx, main.indexOf("        }", idx))
+        assertTrue("saveResponses doit utiliser MockupResponseMapper.parseFromWebJson",
+            block.contains("MockupResponseMapper.parseFromWebJson"))
+        assertTrue("saveResponses doit déclencher updateResponses via mainHandler.post",
+            block.contains("mainHandler.post") && block.contains("sessionManager.updateResponses"))
+    }
+
+    @Test
+    fun v17_bridge_validatedRenderRequest_consumes_native_authority() {
+        // §5 — validatedRenderRequest() consomme l'autorité native (getValidatedSceneVideoId),
+        // les paramètres JS ne peuvent pas remplacer les informations faisant autorité.
+        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        assertTrue("validatedRenderRequest doit vérifier getValidatedSceneVideoId (natif)",
+            main.contains("getValidatedSceneVideoId(scene - 1)"))
+        assertTrue("validatedRenderRequest doit interdire les scènes pending",
+            main.contains("hasPendingScene(scene - 1)"))
+        assertTrue("validatedRenderRequest doit vérifier 4 scènes distinctes",
+            main.contains("scenes.length() != 4"))
+    }
+
+    @Test
+    fun v17_bridge_launchRealMontageRender_calls_renderPackage_engine() {
+        // §6/§10 — launchRealMontageRender() appelle le véritable VitrineRenderEngine.renderPackage().
+        val main = File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt").readText()
+        assertTrue("launchRealMontageRender doit exister", main.contains("private fun launchRealMontageRender"))
+        assertTrue("launchRealMontageRender doit construire les inputs vérifiés",
+            main.contains("buildVerifiedRenderInputs(pkg)"))
+        assertTrue("launchRealMontageRender doit appeler engine.renderPackage (moteur historique)",
+            main.contains("engine.renderPackage("))
+        // Les réponses transmises proviennent de verifiedInputs.responses (sauvegarde effective).
+        assertTrue("renderPackage doit recevoir verifiedInputs.responses",
+            main.contains("responses = verifiedInputs.responses"))
+        assertTrue("renderPackage doit recevoir les descriptors des scènes",
+            main.contains("captures = verifiedInputs.descriptors"))
+    }
+
+    @Test
+    fun v17_bridge_vueJs_setCapture_returns_true_and_notifies_native() {
+        // §10 — vue.js setCapture retourne true sur acceptation et notifie le natif.
+        val vue = v17Asset("previsualisation/vue.js")
+        assertTrue("setCapture doit retourner true explicitement", vue.contains("return true;"))
+        assertTrue("setCapture doit notifier onReviewVideoReady (première image)",
+            vue.contains("onReviewVideoReady(scene,c.videoId)"))
+        assertTrue("setCapture doit notifier onReviewVideoError",
+            vue.contains("onReviewVideoError(scene,c.videoId)"))
+        assertTrue("setCapture doit armer un timeout de récupération", vue.contains("loadTimer=window.setTimeout"))
+    }
+
+    @Test
+    fun v17_bridge_applyPendingReviewCapture_marks_delivered_only_after_confirmation() {
+        // §7/§1 — applyPendingReviewCapture marque videoId livré seulement après setCapture === true.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("applyPendingReviewCapture doit capturer le retour de setCapture",
+            bridge.contains("const accepted = window.vitrineReview.setCapture"))
+        assertTrue("deliveredReviewVideoId doit être marqué seulement si accepted === true",
+            bridge.contains("if (accepted === true)") && bridge.contains("deliveredReviewVideoId = record.videoId"))
+    }
+
 }

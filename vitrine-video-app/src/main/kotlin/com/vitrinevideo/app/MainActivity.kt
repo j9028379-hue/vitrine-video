@@ -2620,6 +2620,36 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // §4/PRIORITÉ 1 — expose le véritable contrat de formulaire du package actif
+        // au pont V17. Transmet les clés réelles de TemplateFormSpec (key, prompt,
+        // example, required, valueType) ; aucune fabrication de JSON. Si le package
+        // n'est pas encore chargé (chargement asynchrone), erreur explicite : le
+        // pont ignore le payload (pas de questions) et ne continue pas avec un
+        // contrat incomplet/fictif. Le pont retient à chaque changement d'écran.
+        @JavascriptInterface
+        fun getTemplateFormJson(): String {
+            val pkg = loadedPackage
+            if (pkg == null) {
+                android.util.Log.w("VitrineTransfer", "TEMPLATE_FORM_JSON_PENDING — package non chargé, contrat non disponible")
+                return "{\"error\":\"PACKAGE_NOT_LOADED\"}"
+            }
+            val root = JSONObject()
+            root.put("titre", pkg.formSpec.title)
+            val arr = JSONArray()
+            for (q in pkg.formSpec.questions) {
+                val obj = JSONObject()
+                obj.put("key", q.key)
+                obj.put("prompt", q.prompt)
+                obj.put("example", q.example)
+                obj.put("required", q.required)
+                obj.put("valueType", q.valueType)
+                arr.put(obj)
+            }
+            root.put("questions", arr)
+            android.util.Log.i("VitrineTransfer", "TEMPLATE_FORM_JSON_SENT template=" + pkg.templateId + " questions=" + pkg.formSpec.questions.size)
+            return root.toString()
+        }
+
         @JavascriptInterface
         fun saveResponses(jsonStr: String) {
             val mapped = runCatching { MockupResponseMapper.parseFromWebJson(jsonStr, sessionManager.templateId) }.getOrNull() ?: return

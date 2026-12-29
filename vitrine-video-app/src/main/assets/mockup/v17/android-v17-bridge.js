@@ -1302,7 +1302,12 @@
     salon: 'q-nom', ville: 'q-quartier', contact: 'q-whatsapp', prix: 'q-prix',
     commerce: 'q-nom', nom: 'q-nom', produit: 'q-produit', prestation: 'q-produit', accroche: 'q-accroche',
     demonstration: 'q-accroche', habituel: 'q-prix', promo: 'q-promo', fin: 'q-fin',
-    localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche'
+    localisation: 'q-quartier', whatsapp: 'q-whatsapp', offre: 'q-produit', contenu: 'q-accroche',
+    // §5/PRIORITÉ 2 — Beauté T1 : la clé métier du contrat est `service`
+    // (BeautyT1ContractParser.fieldIds). Le formulaire V17 l'écrit dans q-produit
+    // (AppCaptureContract : "produit" to "service"). Cet alias garantit que la
+    // saisie réelle du commerçant alimente la clé `service` du moteur.
+    service: 'q-produit'
   });
 
   function inputForContractKey(key) {
@@ -1480,7 +1485,12 @@
   }
 
   function collectRawAnswers() {
-    const value = id => document.getElementById(id)?.value?.trim?.() || '';
+    // §6/PRIORITÉ 3 — préserver la saisie brute du commerçant (accents, espaces
+    // internes, apostrophes, caractères spéciaux, prix, WhatsApp, texte promo).
+    // Aucune normalisation sur la valeur transmise. La vérification de vide des
+    // champs obligatoires utilise une copie trimmed (validateNativeFormAnswers /
+    // suite.js), sans toucher à la valeur originale.
+    const value = id => document.getElementById(id)?.value ?? '';
     switch (state.format) {
       case 'b1':
         // Beauté T1 : cinq réponses. La prestation est toujours le texte du commerçant ;
