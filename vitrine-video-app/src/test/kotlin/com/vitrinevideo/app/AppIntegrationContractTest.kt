@@ -1049,7 +1049,8 @@ class AppIntegrationContractTest {
                     assetPath)
             } else {
                 assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
-                val assetFile = File(assetsRoot(), assetPath)
+                val assetPathSafe = requireNotNull(assetPath)
+                val assetFile = File(assetsRoot(), assetPathSafe)
                 assertTrue("L'asset $assetPath doit exister dans l'APK",
                     assetFile.exists() && assetFile.length() > 0L)
             }
@@ -1064,9 +1065,13 @@ class AppIntegrationContractTest {
             val pkg = FileInputStream(File(assetsRoot(), zip))
                 .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_$templateId")) }
             // Identité de parité : identité compatible pour les IDs beauté,
-            // identité égale pour commerce/restauration.
-            val compatible = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
-                .isCompatiblePackageIdentity(pkg.templateId, templateId)
+            // identité égale stricte pour commerce/restauration.
+            val compatible = if (templateId.startsWith("BEAUTE-")) {
+                com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
+                    .isCompatiblePackageIdentity(pkg.templateId, templateId)
+            } else {
+                pkg.templateId == templateId
+            }
             assertTrue("Le package chargé doit correspondre à la sélection $templateId " +
                 "(pkg.templateId=${pkg.templateId})", compatible)
             assertTrue("Le package chargé doit exposer un formSpec réel",
@@ -1146,15 +1151,20 @@ class AppIntegrationContractTest {
         manager.updateResponses(mapped)
 
         // 4 scènes réelles : S1=index0, S2=index1, S3=index2, S4=index3.
+        // Séquence stricte : enregistrement puis validation native, scène par scène.
         val durations = listOf(8, 10, 9, 11)
-        val takes = (0..3).map { i ->
-            val take = createTakeInDir(manager.currentSessionCaptureDir(), i, durations[i],
-                "motor-scene-$i", validated = false)
+        for (i in 0..3) {
+            val take = createTakeInDir(
+                manager.currentSessionCaptureDir(),
+                i,
+                durations[i],
+                "motor-scene-$i",
+                validated = false
+            )
+
             manager.onSceneRecordingCompleted(take)
-            take
+            manager.acceptScene(i)
         }
-        // Validation native réelle : acceptScene (ne peut pas être attribuée par JS seul).
-        (0..3).forEach { manager.acceptScene(it) }
         assertTrue("Les quatre scènes doivent être validées nativement",
             manager.progression.isAllScenesValidated())
 
