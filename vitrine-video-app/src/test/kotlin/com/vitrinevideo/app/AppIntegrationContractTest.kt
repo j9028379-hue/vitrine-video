@@ -1298,14 +1298,9 @@ class AppIntegrationContractTest {
     @Test
     fun v17_3_fullscreen_reusesRealPlayer_noSecondPlayer() {
         // V17.3 — VOIR EN GRAND agrandit le lecteur réel : même TextureView,
-        // même fichier, aucun second lecteur, aucun second playFile.
+        // même fichier, aucun second lecteur, aucun second playFile. La surface
+        // vidéo attachée n'est pas déplacée (flux de lecture conservé).
         val main = mainActivitySource()
-        assertTrue("Le fullscreen doit reparent le TextureView existant (revTextureView)",
-            main.contains("revPlayerFrame.removeView(revTextureView)") &&
-            main.contains("revFullscreenOverlay.addView(\n            revTextureView,"))
-        assertTrue("Le retour doit repasse le TextureView dans son playerFrame d'origine",
-            main.contains("revFullscreenOverlay.removeView(revTextureView)") &&
-            main.contains("revPlayerFrame.addView(\n            revTextureView,"))
         // Le fullscreen agrandit le conteneur réel : la surface vidéo attachée
         // (revTextureView) n'est déplacée vers aucun autre parent, le flux de
         // lecture n'est pas interrompu. Aucun second lecteur, aucune release.
