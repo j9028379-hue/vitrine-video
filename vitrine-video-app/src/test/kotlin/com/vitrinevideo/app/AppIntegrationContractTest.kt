@@ -850,18 +850,26 @@ class AppIntegrationContractTest {
 
     @Test
     fun v17_suite_required_defaults_false_and_emits_raw_value() {
-        // §6/PRIORITÉ 3 — suite.js : required=false par défaut (contrat natif fixe la valeur),
-        // émission de la valeur brute (pas de .trim() sur la valeur émise).
+        // §6/PRIORITÉ 3 — suite.js : required=false par défaut (contrat natif fixe la
+        // valeur via applyNativeFormMetadata). Le contrôle de champ vide utilise
+        // .trim() sur une copie temporaire ; l'émission des réponses transmet la
+        // valeur brute (accents, espaces, apostrophes) sans suppression.
         val suite = v17Asset("suite/suite.js")
+        // A. Obligation non arbitraire : required=false par défaut.
         assertTrue("suite.js doit initialiser required=false (pas d'obligation arbitraire)",
             suite.contains("input.required=false;"))
-        assertFalse("suite.js ne doit pas émettre input.value.trim()",
-            suite.contains("input.value.trim()"))
-        assertTrue("suite.js doit émettre la valeur brute input.value",
-            suite.contains("[input.name,input.value]"))
-        // La vérification de vide garde .trim() (copie temporaire).
+        // B. Contrôle de champ vide : .trim() sur une copie temporaire, légitime.
         assertTrue("suite.js doit vérifier le vide avec une copie trimmed",
-            suite.contains("!input.value.trim()"))
+            suite.contains("inputs.find(input=>!input.value.trim())"))
+        // C. Émission de la valeur brute : objet transmis au parcours suivant.
+        assertTrue("suite.js doit émettre la valeur brute input.value dans l'objet réponse",
+            suite.contains("emit('next',{answers:Object.fromEntries(inputs.map(input=>[input.name,input.value]))})"))
+        // D. L'objet émis ne doit pas utiliser .trim() sur la valeur transmise.
+        assertTrue("suite.js ne doit pas émettre input.value.trim() dans l'objet réponse",
+            !suite.contains("emit('next',{answers:Object.fromEntries(inputs.map(input=>[input.name,input.value.trim()]))})"))
+        // E. Aucune transformation ne doit modifier la saisie originale émise.
+        assertFalse("suite.js ne doit pas transformer la valeur émise (replace/toLowerCase/substring)",
+            suite.contains("[input.name,input.value.replace("))
     }
 
     @Test

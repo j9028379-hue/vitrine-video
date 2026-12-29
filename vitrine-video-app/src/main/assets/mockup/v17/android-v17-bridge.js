@@ -1455,9 +1455,19 @@
     return true;
   }
 
-  function requestNativeFormMetadata() {
+  function requestNativeFormMetadata(attempt = 0) {
     if (!hasNative('getTemplateFormJson')) return;
-    window.setTimeout(() => applyNativeFormMetadata(callNative('getTemplateFormJson')), 0);
+    window.setTimeout(() => {
+      const applied = applyNativeFormMetadata(callNative('getTemplateFormJson'));
+      if (applied) return;
+      // Le package charge asynchrone depuis le natif (preloadTemplatePackage).
+      // Si le contrat n'est pas encore disponible (PACKAGE_NOT_LOADED), nouvelle
+      // tentative bornée avec délai croissant — pas de boucle infinie, pas d'abandon
+      // silencieux, pas de contrat fictif.
+      if (attempt < 8) {
+        window.setTimeout(() => requestNativeFormMetadata(attempt + 1), 400 * (attempt + 1));
+      }
+    }, 0);
   }
 
   function notifyScreen(next = screenForLocation()) {
