@@ -279,7 +279,7 @@ internal class MediaTakeResponseBuilder(
 ) {
     companion object {
         const val PATH_PREFIX = "vitrine-media/"
-        private val PATH_REGEX = Regex("^vitrine-media/([1-4])/([0-9a-fA-F]{64})\.mp4$")
+        private val PATH_REGEX = Regex("""^vitrine-media/([1-4])/([0-9a-fA-F]{64})\.mp4$""")
     }
 
     fun matches(rawPath: String): Boolean = PATH_REGEX.matches(rawPath)
@@ -356,7 +356,7 @@ internal class FinalVideoResponseBuilder(
 ) {
     companion object {
         const val PATH_PREFIX = "vitrine-final/"
-        private val PATH_REGEX = Regex("^vitrine-final/([0-9a-fA-F]{64})\.mp4$")
+        private val PATH_REGEX = Regex("""^vitrine-final/([0-9a-fA-F]{64})\.mp4$""")
     }
 
     fun matches(rawPath: String): Boolean = PATH_REGEX.matches(rawPath)
@@ -489,7 +489,7 @@ private class BoundedInputStream(
  * Serves bundled mockup HTML/CSS/JS/WebP/MP3 assets securely over https://appassets.vitrinevideo.local/
  * with exact Content-Length on 200 OK, binary encoding=null for media, and RFC-compliant HTTP 206 Range support.
  */
-class AssetWebViewClient(
+internal class AssetWebViewClient(
     private val context: Context,
     private val onPageReady: () -> Unit,
     mediaResolver: ((sceneIndex: Int, videoId: String) -> ResolvedMediaTake?)? = null,

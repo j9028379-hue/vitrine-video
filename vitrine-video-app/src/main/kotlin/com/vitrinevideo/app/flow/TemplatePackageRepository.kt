@@ -173,15 +173,19 @@ object TemplatePackageRepository {
             val selection = MediaStore.Video.Media.DISPLAY_NAME + "=? AND " + MediaStore.Video.Media.RELATIVE_PATH + "=?"
             resolver.query(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                arrayOf(MediaStore.Video.Media.SIZE, MediaStore.Video.Media.IS_PENDING),
+                arrayOf(MediaStore.Video.Media._ID, MediaStore.Video.Media.SIZE, MediaStore.Video.Media.IS_PENDING),
                 selection,
                 arrayOf(displayName, Environment.DIRECTORY_MOVIES + "/VitrineVideo/"),
                 null
             )?.use { cursor ->
+                val idIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+                val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
+                val pendingIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.IS_PENDING)
                 while (cursor.moveToNext()) {
-                    if (cursor.getLong(0) != expectedLength || cursor.getInt(1) != 0) continue
+                    if (cursor.getLong(sizeIndex) != expectedLength || cursor.getInt(pendingIndex) != 0) continue
+                    val id = cursor.getLong(idIndex)
                     val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI.buildUpon()
-                        .appendPath(cursor.getLong(MediaStore.Video.Media._ID)).build()
+                        .appendPath(id.toString()).build()
                     val actual = sha256OfContentUri(resolver, uri) ?: return false
                     if (actual == expectedFingerprint) return true
                 }

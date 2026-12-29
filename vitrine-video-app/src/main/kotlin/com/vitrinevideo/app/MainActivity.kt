@@ -1272,7 +1272,7 @@ class MainActivity : AppCompatActivity() {
         synchronized(finalVideoLock) {
             return runCatching {
                 val array = JSONArray()
-                registeredFinalVideos.values.takeLast(20).forEach { record ->
+                registeredFinalVideos.values.toList().takeLast(20).forEach { record ->
                     array.put(JSONObject().apply {
                         put("videoId", record.videoId)
                         put("absolutePath", record.absolutePath)
@@ -1292,7 +1292,6 @@ class MainActivity : AppCompatActivity() {
                 java.io.RandomAccessFile(tmp, "rw").use { raf ->
                     raf.setLength(0)
                     raf.write(payload.toByteArray(Charsets.UTF_8))
-                    raf.flush()
                     raf.fd.sync()
                 }
                 // 2) Déplacement atomique
@@ -1304,7 +1303,7 @@ class MainActivity : AppCompatActivity() {
                 )
                 // 3) Vérification : le fichier cible existe, est lisible et le
                 //    contenu relue est exactement celui qu'on a écrit.
-                if (!target.isFile || target.length() != payload.toByteArray(Charsets.UTF_8).size) {
+                if (!target.isFile || target.length() != payload.toByteArray(Charsets.UTF_8).size.toLong()) {
                     throw IllegalStateException("le registre des vidéos finales n'a pas été écrit durablement")
                 }
                 if (target.readText(Charsets.UTF_8) != payload) {
