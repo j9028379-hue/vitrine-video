@@ -119,16 +119,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
-    // V17.3 — écran natif de prévisualisation adapté au design V17 :
-    // QUITTER (circuit de fermeture sécurisé existant) et VOIR EN GRAND
-    // (agrandissement du lecteur réel, même TextureView, pas de second lecteur).
-    private lateinit var revQuitBtn: Button
-    private lateinit var revFullscreenBtn: Button
-    private lateinit var revPlayerFrame: FrameLayout
-    private lateinit var revScrollView: ScrollView
-    private lateinit var revBody: LinearLayout
-    private lateinit var revMediaRow: LinearLayout
-    private var revFullscreenActive = false
+    // V18 — écran natif de prévisualisation au design V17. Les boutons QUITTER
+    // et VOIR EN GRAND (V17.3) sont supprimés. Le lecteur réel, le son, la
+    // lecture/pause, la barre, REFAIRE et SCÈNE SUIVANTE / PASSER AU MONTAGE
+    // restent les seules commandes de cet écran.
 
     // Render overlay views
     private lateinit var rndTitle: TextView
@@ -650,27 +644,15 @@ class MainActivity : AppCompatActivity() {
         revHeaderContainer.addView(backBtn, LinearLayout.LayoutParams(dp(42), dp(42)))
         revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         revHeaderContainer.addView(revHeaderBadge)
-        revQuitBtn = Button(this).apply {
-            text = if (fr()) "QUITTER" else "QUIT"
-            textSize = 13f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FFFFFF"))
-            background = pillDrawable("#D94C00")
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            setOnClickListener { onQuitReview() }
-        }
-        revHeaderContainer.addView(revQuitBtn, LinearLayout.LayoutParams(dp(64), dp(42)))
         root.addView(revHeaderContainer)
 
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
-        revScrollView = scroll
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(12))
         }
-        revBody = body
         scroll.addView(body)
 
         revMainTitle = TextView(this).apply {
@@ -740,33 +722,16 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
-        revFullscreenBtn = Button(this).apply {
-            text = if (fr()) "VOIR EN GRAND" else "FULLSCREEN"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FFFFFF"))
-            background = pillDrawable("#66000000", "#FFFFFF")
-            setOnClickListener { toggleReviewFullscreen() }
-        }
-        playerFrame.addView(
-            revFullscreenBtn,
-            FrameLayout.LayoutParams(dp(128), dp(40), Gravity.TOP or Gravity.END).apply {
-                topMargin = dp(10)
-                marginEnd = dp(10)
-            }
-        )
         val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
         val playerLp = LinearLayout.LayoutParams(revW, revH).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(12)
         }
         body.addView(playerFrame, playerLp)
-        revPlayerFrame = playerFrame
 
         val mediaRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        revMediaRow = mediaRow
         revSoundBtn = Button(this).apply {
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
@@ -881,7 +846,7 @@ class MainActivity : AppCompatActivity() {
             isAllCaps = false
             setOnClickListener {
                 rndErrorBox.visibility = View.GONE
-                triggerSandboxRenderRequest()
+                launchRealMontageRender()
             }
         }
         rndBackScenesBtn = Button(this).apply {
@@ -2040,84 +2005,6 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.togglePlayPause()
     }
 
-    // V17.3 — QUITTER : circuit de fermeture sécurisé de la création existant
-    // (abandon vérifié, retour au parcours des modèles selon les règles déjà
-    // validée). Aucun faux succès : un échec de suppression reste récupérable.
-    private fun onQuitReview() {
-        if (revFullscreenActive) hideReviewFullscreen()
-        mediaPlayer.release()
-        closeActiveCreationAndExitToTemplates()
-    }
-
-    // V17.3 — VOIR EN GRAND : agrandissement du conteneur réel. Le TextureView
-    // (revTextureView) n'est DEPLACÉ vers aucun autre parent : sa surface vidéo
-    // reste attachée, le flux de lecture n'est pas interrompu (pas de
-    // onSurfaceTextureDestroyed / clearVideoTextureView). Aucun second lecteur,
-    // aucune interruption, fichier chargé conservé.
-    private fun toggleReviewFullscreen() {
-        if (revFullscreenActive) {
-            hideReviewFullscreen()
-            return
-        }
-        revFullscreenActive = true
-        revScrollView.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        revBody.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        revPlayerFrame.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        revTextureView.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        revHeaderContainer.visibility = View.GONE
-        revFooterContainer.visibility = View.GONE
-        revMainTitle.visibility = View.GONE
-        revSummaryText.visibility = View.GONE
-        revMediaRow.visibility = View.GONE
-        revValidationNote.visibility = View.GONE
-        updateSystemBarsAppearance()
-        android.util.Log.i("VitrineHost", "review fullscreen ON scene=$activeSceneIndex")
-    }
-
-    // V17.3 — retour au format normal : restauration des dimensions et de la
-    // visibilité des éléments. La surface vidéo attachée et la lecture sont
-    // conservées (le TextureView n'a jamais été déplacé).
-    private fun hideReviewFullscreen() {
-        if (!revFullscreenActive) return
-        revFullscreenActive = false
-        revScrollView.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-        )
-        revBody.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
-        revPlayerFrame.layoutParams = FrameLayout.LayoutParams(revW, revH).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            topMargin = dp(12)
-        }
-        revTextureView.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        revHeaderContainer.visibility = View.VISIBLE
-        revFooterContainer.visibility = View.VISIBLE
-        revMainTitle.visibility = View.VISIBLE
-        revSummaryText.visibility = View.VISIBLE
-        revMediaRow.visibility = View.VISIBLE
-        revValidationNote.visibility = View.VISIBLE
-        updateSystemBarsAppearance()
-        android.util.Log.i("VitrineHost", "review fullscreen OFF scene=$activeSceneIndex")
-    }
-
     private fun handleReviewBack() {
         // Retour consommé pendant la prévisualisation d'une prise : aucune
         // navigation vers le guide ou vers une scène précédente. La revue reste
@@ -2239,13 +2126,15 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         } else {
-            triggerSandboxRenderRequest()
+            // V18 — après la scène 4, le montage s'ouvre directement nativement
+            // (showOverlay(RENDERING)), sans passer par la Sandbox V17.
+            launchRealMontageRender()
         }
     }
 
-    // Le montage part du seul protocole web -> Android (render.prepare). Après la
-    // quatrième revue acceptée, la Sandbox ouvre sa chargement réelle ; le moteur
-    // historique ne s'exécute que si cette requête est confirmée par le pont.
+    // V18 — le montage s'ouvre nativement (navigateAfterSceneAccepted →
+    // launchRealMontageRender). Cette fonction n'est plus appelée par le
+    // parcours de création actif ; elle reste définie hors parcours normal.
     private fun triggerSandboxRenderRequest() {
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
@@ -2270,14 +2159,22 @@ class MainActivity : AppCompatActivity() {
         val creationIdAtLaunch = sessionManager.creationId
         if (renderInFlightCreationId != null && renderInFlightCreationId == creationIdAtLaunch) {
             android.util.Log.w("VitrineRender", "render already in flight for creation $creationIdAtLaunch — rejected")
-            sendRenderReceive(renderRequestId, creationIdAtLaunch, "error")
             return
         }
         renderInFlightCreationId = creationIdAtLaunch
         guideAudioPlayer.stopAndReset()
         mediaPlayer.release()
         cameraRecorder.unbind()
-        showOverlay(OverlayState.NONE)
+        // V18 — écran de progression natif historique (pas la Sandbox V17).
+        showOverlay(OverlayState.RENDERING)
+        val selectedTemplateName = TemplateCatalogue.displayName(sessionManager.templateId, fr())
+        rndTitle.text = if (fr()) "Montage automatique : $selectedTemplateName" else "Automatic editing: $selectedTemplateName"
+        rndPercentText.text = "0%"
+        rndProgressBar.progress = 0
+        rndStageText.text = if (fr()) "Préparation de tes 4 scènes..." else "Preparing your 4 scenes..."
+        rndErrorBox.visibility = View.GONE
+        rndRetryBtn.text = if (fr()) "RÉESSAYER LE MONTAGE" else "RETRY RENDER"
+        rndBackScenesBtn.text = if (fr()) "RETOUR AUX SCÈNES" else "BACK TO SCENES"
 
         ioExec.execute {
             try {
@@ -2311,22 +2208,21 @@ class MainActivity : AppCompatActivity() {
                     rejectedPreviousCaptureSha256s = verifiedInputs.rejectedPreviousCaptureSha256s,
                     listener = object : RenderListener {
                         override fun onProgress(progress: RenderProgress) {
-                            // The engine's stage text is diagnostic; the merchant gets
-                            // the same progress through the Sandbox chargement screen.
+                            // V18 — progression pilotée par les callbacks RÉELS sur l'écran
+                            // natif RENDERING (pas d'animation indépendante du moteur).
                             android.util.Log.d("VitrineRender", "${progress.stage} ${progress.percent}% ${progress.message}")
-                            sendRenderReceive(
-                                requestId = renderRequestId,
-                                creationId = renderSessionId,
-                                renderStatus = "rendering",
-                                progress = progress.percent
-                            )
+                            runOnUiThread {
+                                rndPercentText.text = "${progress.percent}%"
+                                rndProgressBar.progress = progress.percent
+                                rndStageText.text = merchantRenderStage(progress)
+                            }
                         }
 
                         override fun onCompleted(result: RenderOutcome.Success) {
                             val mp4File = File(result.result.outputPath)
-                            // Media3 + MP4 vérifié + sauvegarde MediaStore relue : seulement alors
-                            // la vidéo est enregistrée et la session close. L'écran Résultat reste
-                            // la page Sandbox ; aucun lecteur natif ne vient le remplacer.
+                            // Media3 + MP4 vérifié + enregistrement confiné relue : seulement alors
+                            // la vidéo est enregistrée et la session close. V18 : l'écran final est le
+                            // lecteur natif historique (showFinalPlayer), pas resultat/index.html.
                             val finalized = runCatching {
                                 val engineVideoId = finalVideoId(result.result.sha256)
                                     ?: throw IllegalStateException("Le moteur n'a pas fourni une empreinte SHA-256 finale valide")
@@ -2362,67 +2258,48 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 record
                             }
-                            finalized.onSuccess { record ->
-                                val sent = sendRenderReceive(
-                                    requestId = renderRequestId,
-                                    creationId = renderSessionId,
-                                    renderStatus = "ready",
-                                    progress = 100,
-                                    videoId = record.videoId,
-                                    videoUri = finalVideoUriFor(record.videoId),
-                                    durationSec = result.report.durationSec,
-                                    aspectRatio = "${result.report.width}:${result.report.height}"
-                                )
-                                if (!sent) {
-                                    android.util.Log.e("VitrineRender", "ready callback was not emitted: missing requestId or creationId")
-                                }
+                            finalized.onSuccess { _ ->
+                                // V18 — écran final natif historique (pas resultat/index.html).
+                                // publishedLocation vide : vidéo privée jusqu'à un export explicite.
+                                runOnUiThread { showFinalPlayer(result, mp4File, "") }
                             }.onFailure { failure ->
                                 sessionManager.onRenderFailed()
                                 android.util.Log.e("VitrineRender", "finalization/publish failed: ${failure.message}", failure)
-                                sendRenderReceive(
-                                    requestId = renderRequestId,
-                                    creationId = renderSessionId,
-                                    renderStatus = "error"
-                                )
+                                runOnUiThread {
+                                    showRenderError(failure.message ?: if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed.")
+                                }
                             }
                         }
 
                         override fun onFailed(error: RenderOutcome.Failure) {
                             sessionManager.onRenderFailed()
                             // Internal stage/code stays in the diagnostics log; the merchant sees
-                            // the generic Sandbox error and keeps the four takes for a retry.
+                            // l'erreur récupérable native (rndErrorBox) et garde les 4 prises pour un
+                            // nouveau montage.
                             android.util.Log.e(
                                 "VitrineRender",
                                 "[${error.error.stage}/${error.error.code}] ${error.error.message}"
                             )
-                            sendRenderReceive(
-                                requestId = renderRequestId,
-                                creationId = renderSessionId,
-                                renderStatus = "error"
-                            )
+                            runOnUiThread { showRenderError(error.error.message) }
                         }
                     }
                 )
-                if (outcome is RenderOutcome.Failure) {
+                if (outcome is RenderOutcome.Failure && rndErrorBox.visibility != View.VISIBLE) {
                     sessionManager.onRenderFailed()
                     android.util.Log.e(
                         "VitrineRender",
                         "[${outcome.error.stage}/${outcome.error.code}] ${outcome.error.message}"
                     )
-                    sendRenderReceive(
-                        requestId = renderRequestId,
-                        creationId = sessionManager.creationId,
-                        renderStatus = "error"
-                    )
+                    runOnUiThread { showRenderError(outcome.error.message) }
                 }
             } catch (e: RealSessionViolationException) {
                 sessionManager.onRenderFailed()
                 android.util.Log.e("VitrineRender", "[${e.code}] ${e.message}")
-                sendRenderReceive(renderRequestId, sessionManager.creationId, "error")
+                runOnUiThread { showRenderError(e.message ?: "") }
             } catch (t: Throwable) {
                 sessionManager.onRenderFailed()
                 android.util.Log.e("VitrineRender", "unexpected render failure", t)
-                sendRenderReceive(renderRequestId, sessionManager.creationId, "error")
+                runOnUiThread { showRenderError(t.message ?: "") }
             } finally {
                 // Le montage est terminé (succès ou échec) : le verrou de
                 // double montage est libéré pour cette création.
@@ -2547,9 +2424,12 @@ class MainActivity : AppCompatActivity() {
         // l'identifiant natif actif avant resetSessionToBlank, sinon le pont garde
         // la création terminée comme référence.
         pushCreationIdToWeb()
+        // V18 — retour à la SÉLECTION DES SECTEURS de la maquette V17 (s-sector,
+        // parcours/index.html?ecran=secteurs), pas à l'accueil (s-intro). Le
+        // MP4 final produit est préservé ; le solde de crédits n'est pas réinitialisé.
         showOverlay(OverlayState.NONE)
         webView.evaluateJavascript(
-            "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-intro');",
+            "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-sector');",
             null
         )
     }

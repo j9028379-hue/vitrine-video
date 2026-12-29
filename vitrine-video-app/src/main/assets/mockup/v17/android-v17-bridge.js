@@ -2503,7 +2503,15 @@
       pendingRestart = false;
       if (restarting) return exitToTemplates(false);
       resetCreationState();
-      navigate(screen === 's-result' ? 'resultat/index.html' : 'etapes/index.html', { ecran: screen === 's-result' ? undefined : 'accueil' });
+      if (screen === 's-result') {
+        navigate('resultat/index.html');
+      } else if (screen === 's-sector') {
+        // V18 — retour à la sélection des secteurs (parcours?ecran=secteurs),
+        // point d'entrée du parcours de création actif (pas l'accueil s-intro).
+        navigate('parcours/index.html', { ecran: 'secteurs' });
+      } else {
+        navigate('etapes/index.html', { ecran: 'accueil' });
+      }
     },
     // Bouton Retour de la maquette et retour Android : un seul gestionnaire.
     handleAndroidBack: () => handleBack()

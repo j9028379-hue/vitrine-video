@@ -1274,15 +1274,21 @@ class AppIntegrationContractTest {
 
     @Test
     fun v17_3_reviewScreen_v17VisualElements_present() {
-        // V17.3 — l'écran natif de review expose le design V17 : titre scène,
-        // QUITTER, VOIR EN GRAND, RETOUR, REFAIRE, VALIDER ET CONTINUER, son.
+        // V18 — l'écran natif de review expose le design V17 : titre scène,
+        // RETOUR, REFAIRE, VALIDER ET CONTINUER, son, barre. Les boutons
+        // QUITTER et VOIR EN GRAND (V17.3) sont supprimés.
         val main = mainActivitySource()
-        assertTrue("Bouton QUITTER présent (circuit de fermeture sécurisé)",
-            main.contains("revQuitBtn") && main.contains("onQuitReview()"))
-        assertTrue("QUITTER rejoint le circuit de fermeture sécurisé existant",
+        assertFalse("Le bouton QUITTER est supprimé (revQuitBtn absent)",
+            main.contains("revQuitBtn"))
+        assertFalse("La fonction onQuitReview est supprimée",
+            main.contains("onQuitReview()"))
+        assertFalse("Le bouton VOIR EN GRAND est supprimé (revFullscreenBtn absent)",
+            main.contains("revFullscreenBtn"))
+        assertFalse("La fonction toggleReviewFullscreen est supprimée",
+            main.contains("toggleReviewFullscreen()"))
+        // La fermeture générique reste disponible (utilisée ailleurs : review.quit).
+        assertTrue("Le circuit de fermeture générique est conservé",
             main.contains("closeActiveCreationAndExitToTemplates"))
-        assertTrue("Bouton VOIR EN GRAND présent",
-            main.contains("revFullscreenBtn") && main.contains("toggleReviewFullscreen()"))
         assertTrue("Bouton RETOUR (backBtn) présent sur l'écran review",
             main.contains("setOnClickListener { handleReviewBack() }"))
         assertTrue("Bouton REFAIRE présent",
@@ -1293,30 +1299,6 @@ class AppIntegrationContractTest {
             main.contains("revSoundBtn"))
         assertTrue("Barre de progression présentée",
             main.contains("revSeekBar"))
-    }
-
-    @Test
-    fun v17_3_fullscreen_reusesRealPlayer_noSecondPlayer() {
-        // V17.3 — VOIR EN GRAND agrandit le lecteur réel : même TextureView,
-        // même fichier, aucun second lecteur, aucun second playFile. La surface
-        // vidéo attachée n'est pas déplacée (flux de lecture conservé).
-        val main = mainActivitySource()
-        // Le fullscreen agrandit le conteneur réel : la surface vidéo attachée
-        // (revTextureView) n'est déplacée vers aucun autre parent, le flux de
-        // lecture n'est pas interrompu. Aucun second lecteur, aucune release.
-        val toggleIdx = main.indexOf("private fun toggleReviewFullscreen()")
-        val hideIdx = main.indexOf("private fun hideReviewFullscreen()")
-        assertTrue("Bloc fullscreen localisable", toggleIdx >= 0 && hideIdx > toggleIdx)
-        val fullscreenBlock = main.substring(toggleIdx, hideIdx)
-        assertFalse("Le fullscreen ne doit pas déplacer le TextureView (surface vidéo conservée)",
-            fullscreenBlock.contains("removeView(revTextureView)"))
-        assertFalse("Le fullscreen ne doit pas créer un second lecteur (pas de playFile dans le bloc)",
-            fullscreenBlock.contains("mediaPlayer.playFile("))
-        assertFalse("Le fullscreen ne doit pas interrompre la lecture (pas de release dans le bloc)",
-            fullscreenBlock.contains("mediaPlayer.release()"))
-        assertTrue("Le fullscreen agrandit le conteneur réel (revPlayerFrame MATCH_PARENT)",
-            fullscreenBlock.contains("revPlayerFrame.layoutParams = FrameLayout.LayoutParams(") &&
-                fullscreenBlock.contains("ViewGroup.LayoutParams.MATCH_PARENT,"))
     }
 
     @Test
@@ -1346,6 +1328,118 @@ class AppIntegrationContractTest {
             main.contains("sessionManager.onSceneRecordingCompleted(take)"))
         assertTrue("Le compte à rebours historique est utilisé (recordingCountdown)",
             main.contains("recordingCountdown.cancel()"))
+    }
+
+    @Test
+    fun v18_montage_opensNativeRendering_afterScene4() {
+        // V18 — après validation de la scène 4, le montage s'ouvre directement
+        // nativement (showOverlay RENDERING), sans passer par la Sandbox V17.
+        val main = mainActivitySource()
+        // navigateAfterSceneAccepted : le dernier rameau (scène 4) appelle
+        // launchRealMontageRender, pas triggerSandboxRenderRequest.
+        val navIdx = main.indexOf("private fun navigateAfterSceneAccepted")
+        assertTrue("navigateAfterSceneAccepted localisable", navIdx >= 0)
+        val navBlock = main.substring(navIdx, main.indexOf("private fun triggerSandboxRenderRequest"))
+        assertTrue("La scène 4 lance le montage natif (launchRealMontageRender)",
+            navBlock.contains("launchRealMontageRender()"))
+        assertFalse("La scène 4 ne doit plus déclencher le rendu Sandbox",
+            navBlock.contains("triggerSandboxRenderRequest()"))
+        // launchRealMontageRender ouvre l'écran de progression natif.
+        val launchIdx = main.indexOf("private fun launchRealMontageRender")
+        assertTrue("launchRealMontageRender localisable", launchIdx >= 0)
+        val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
+        assertTrue("Le montage ouvre l'overlay RENDERING natif",
+            launchBlock.contains("showOverlay(OverlayState.RENDERING)"))
+        assertTrue("Le montage réinitialise la progression à 0%",
+            launchBlock.contains("rndPercentText.text = "0%"") &&
+                launchBlock.contains("rndProgressBar.progress = 0"))
+    }
+
+    @Test
+    fun v18_renderProgress_drivenByRealCallbacks() {
+        // V18 — la progression de l'écran natif est pilotée par les callbacks
+        // réels du moteur (pas d'animation indépendante, pas de push vers Sandbox).
+        val main = mainActivitySource()
+        val launchIdx = main.indexOf("private fun launchRealMontageRender")
+        val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
+        assertTrue("onProgress met à jour le pourcentage natif (rndPercentText)",
+            launchBlock.contains("rndPercentText.text = "\${progress.percent}%""))
+        assertTrue("onProgress met à jour la barre natif (rndProgressBar)",
+            launchBlock.contains("rndProgressBar.progress = progress.percent"))
+        assertTrue("onProgress met à jour le texte de stade via merchantRenderStage",
+            launchBlock.contains("rndStageText.text = merchantRenderStage(progress)"))
+        assertFalse("La progression n'est plus poussée vers la Sandbox (pas de sendRenderReceive rendering)",
+            launchBlock.contains("renderStatus = \"rendering\""))
+    }
+
+    @Test
+    fun v18_renderCompleted_opensNativeFinalPlayer() {
+        // V18 — la terminaison réussie ouvre le lecteur final natif (showFinalPlayer),
+        // pas l'écran Sandbox resultat/index.html.
+        val main = mainActivitySource()
+        val launchIdx = main.indexOf("private fun launchRealMontageRender")
+        val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
+        assertTrue("onCompleted succès ouvre showFinalPlayer (lecteur natif)",
+            launchBlock.contains("showFinalPlayer(result, mp4File, \"\""))
+        assertFalse("onCompleted ne pousse plus 'ready' vers la Sandbox",
+            launchBlock.contains("renderStatus = \"ready\""))
+        // Les protections de finalisation sont conservées.
+        assertTrue("Vérification SHA-256 du MP4 produit conservée",
+            launchBlock.contains("PreFlightValidator") && launchBlock.contains("sha256File(mp4File)"))
+        assertTrue("Enregistrement du résultat vérifié conservé (registerFinalVideo)",
+            launchBlock.contains("registerFinalVideo("))
+        assertTrue("Vérification de rétrouvabilité conservée (resolveRegisteredFinalVideo verifyIntegrity)",
+            launchBlock.contains("resolveRegisteredFinalVideo(record.videoId, verifyIntegrity = true)"))
+    }
+
+    @Test
+    fun v18_renderFailed_showsNativeError() {
+        // V18 — un échec de montage affiche l'erreur récupérable native (rndErrorBox),
+        // pas l'erreur Sandbox.
+        val main = mainActivitySource()
+        val launchIdx = main.indexOf("private fun launchRealMontageRender")
+        val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
+        assertTrue("onFailed affiche l'erreur native (showRenderError)",
+            launchBlock.contains("showRenderError(error.error.message)"))
+        assertFalse("onFailed ne pousse plus l'erreur vers la Sandbox",
+            launchBlock.contains("renderStatus = \"error\""))
+    }
+
+    @Test
+    fun v18_newVideo_returnsToSectorSelection() {
+        // V18 — le bouton de nouvelle publicité retourne à la sélection des secteurs
+        // V17 (s-sector), pas à l'accueil (s-intro).
+        val main = mainActivitySource()
+        val freshIdx = main.indexOf("private fun startFreshSession")
+        assertTrue("startFreshSession localisable", freshIdx >= 0)
+        val freshBlock = main.substring(freshIdx, main.indexOf("private fun setupBackNavigation"))
+        assertTrue("startFreshSession rappelle resetSessionToBlank('s-sector')",
+            freshBlock.contains("resetSessionToBlank('s-sector')"))
+        assertFalse("startFreshSession ne retourne plus à s-intro",
+            freshBlock.contains("resetSessionToBlank('s-intro')"))
+        // Le pont gère le cas s-sector vers parcours?ecran=secteurs.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("Le pont resetSessionToBlank gère s-sector",
+            bridge.contains("screen === 's-sector'"))
+        assertTrue("Le pont navigue vers la sélection des secteurs (ecran: 'secteurs')",
+            bridge.contains("navigate('parcours/index.html', { ecran: 'secteurs' })"))
+    }
+
+    @Test
+    fun v18_protections_intacts() {
+        // V18 — les protections de montage/session/crédits sont conservées.
+        val main = mainActivitySource()
+        assertTrue("Verrou anti-double-montage conservé (renderInFlightCreationId)",
+            main.contains("renderInFlightCreationId"))
+        assertTrue("Construction des inputs vérifiés conservée (buildVerifiedRenderInputs)",
+            main.contains("buildVerifiedRenderInputs("))
+        assertTrue("Clôture de session après rendu vérifié conservée (onRenderSucceededAndVerified)",
+            main.contains("onRenderSucceededAndVerified("))
+        // Un seul lecteur : le review et le final utilisent le même mediaPlayer.
+        assertTrue("Le review lit via le lecteur natif historique (mediaPlayer.playFile)",
+            main.contains("mediaPlayer.playFile(") && main.contains("textureView = revTextureView"))
+        assertTrue("Le final lit via le lecteur natif historique (finTextureView)",
+            main.contains("textureView = finTextureView"))
     }
 
 }
