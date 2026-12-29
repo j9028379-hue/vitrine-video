@@ -1466,7 +1466,13 @@
       // silencieux, pas de contrat fictif.
       if (attempt < 8) {
         window.setTimeout(() => requestNativeFormMetadata(attempt + 1), 400 * (attempt + 1));
+        return;
       }
+      // Échec explicite après les huit tentatives : état visible par l'écran V17
+      // (dataset documentElement, même mécanisme que l'état de succès). Aucun
+      // contrat fictif, aucune continuation avec un formulaire incomplet.
+      document.documentElement.dataset.vitrineFormContract = 'native-failed';
+      document.documentElement.dataset.vitrineFormContractError = 'PACKAGE_NOT_LOADED';
     }, 0);
   }
 

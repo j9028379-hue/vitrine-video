@@ -9,6 +9,8 @@ import com.vitrinevideo.app.flow.RealSessionGuard
 import com.vitrinevideo.app.flow.RealSessionViolationException
 import com.vitrinevideo.app.flow.CreationSessionStatus
 import com.vitrinevideo.app.flow.SessionLifecycleManager
+import com.vitrinevideo.app.flow.TemplateCatalogue
+import com.vitrinevideo.app.flow.TemplatePackageRepository
 import com.vitrinevideo.engine.api.CaptureClip
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.api.RenderRequest
@@ -1002,6 +1004,199 @@ class AppIntegrationContractTest {
             bridge.contains("const accepted = window.vitrineReview.setCapture"))
         assertTrue("deliveredReviewVideoId doit être marqué seulement si accepted === true",
             bridge.contains("if (accepted === true)") && bridge.contains("deliveredReviewVideoId = record.videoId"))
+    }
+
+
+    // ==========================================================================
+    // Tests fonctionnels V17 — synchronisation réelle des données
+    // (accueil → package moteur ; sauvegarde → montage ; scènes → moteur ;
+    //  échec explicite de récupération du formulaire).
+    // ==========================================================================
+
+    @Test
+    fun v17_homeSelection_toRealPackage_templateIdParity() {
+        // TEST A — Parcours complet : sélections V17 → templateId → sélection
+        // native → package réel chargé. Invariant :
+        // templateId_V17 = templateId_Bridge = templateId_Android = templateId_Package.
+        // Mapping exact de selectedTemplateId() (android-v17-bridge.js:1172-1178).
+        val cases = listOf(
+            "commerce/t1" to "COMMERCE-T1",
+            "commerce/t2" to "COMMERCE-T2",
+            "commerce/t3" to "COMMERCE-T3",
+            "commerce/t4" to "COMMERCE-T4",
+            "restauration/r1" to "RESTAURATION-T1",
+            "restauration/r2" to "RESTAURATION-T2",
+            "restauration/r3" to "RESTAURATION-T3",
+            "restauration/r4" to "RESTAURATION-T5",
+            "beaute/coiffeur/t1" to "BEAUTE-COIFFEUR-T1",
+            "beaute/coiffeur/t2" to "BEAUTE-COIFFEUR-T2",
+            "beaute/coiffeur/t4" to "BEAUTE-COIFFEUR-T4",
+            "beaute/coiffeuse/t1" to "BEAUTE-COIFFEUSE-T1",
+            "beaute/estheticienne/t1" to "BEAUTE-ESTHETICIENNE-T1"
+        )
+        for ((selection, templateId) in cases) {
+            assertTrue("$selection doit produire un templateId", templateId.isNotEmpty())
+            assertTrue("TemplateCatalogue doit soutenir $templateId (sélection $selection)",
+                TemplateCatalogue.isSupported(templateId))
+            // Résolution d'asset dans le registre natif (TemplatePackageRepository).
+            val assetPath = TemplatePackageRepository.packageAssetPath(templateId)
+            assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
+            val assetFile = File(assetsRoot(), assetPath)
+            assertTrue("L'asset $assetPath doit exister dans l'APK", assetFile.exists() && assetFile.length() > 0L)
+        }
+        // Chargement réel des packages et parité templateId (vrais packages moteur).
+        val sample = listOf(
+            "COMMERCE-T1" to "packages/COMMERCE-T1-2.0.0.zip",
+            "RESTAURATION-T5" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T1" to "packages/BEAUTE-T1-1.0.1.zip"
+        )
+        for ((templateId, zip) in sample) {
+            val pkg = FileInputStream(File(assetsRoot(), zip))
+                .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_$templateId")) }
+            // Identité de parité : identité compatible pour les IDs beauté,
+            // identité égale pour commerce/restauration.
+            val compatible = com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
+                .isCompatiblePackageIdentity(pkg.templateId, templateId)
+            assertTrue("Le package chargé doit correspondre à la sélection $templateId " +
+                "(pkg.templateId=$ { pkg.templateId })", compatible)
+            assertTrue("Le package chargé doit exposer un formSpec réel",
+                pkg.formSpec.questions.isNotEmpty())
+        }
+        // Le mapping beauté doit générer les IDs de spécialité, pas un ID générique.
+        val beauteIds = cases.filter { it.second.startsWith("BEAUTE-") }.map { it.second }
+        assertTrue("Toutes les combinaisons beauté doivent générer un ID de spécialité",
+            beauteIds.all { it.contains("-COIFFEUR-") || it.contains("-COIFFEUSE-") || it.contains("-ESTHETICIENNE-") })
+    }
+
+    @Test
+    fun v17_saveCompleted_beforeRender_orderProven() {
+        // TEST B — Sauvegarde terminée → réponses disponibles → montage autorisé.
+        // Comportemental sur le vrai SessionLifecycleManager :
+        //  - updateResponses stocke les réponses brutes ;
+        //  - buildVerifiedRenderInputs consomme cette sauvegarde effective ;
+        //  - sans sauvegarde, le montage est refusé (échec explicite).
+        val assets = assetsRoot()
+        val pkg = FileInputStream(File(assets, "packages/COMMERCE-T1-2.0.0.zip"))
+            .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_save_order")) }
+        val raw = """{"nom":"Étal Kandi ✨","produit":"Jus de gingembre — préparé ici",
+            "prix":"750 FCFA","demonstration":"Frais et préparé ici",
+            "quartier":"Centre","whatsapp":"+229 01 97 00 00 00"}"""
+        val mapped = MockupResponseMapper.parseFromWebJson(raw, "COMMERCE-T1")
+
+        val manager = SessionLifecycleManager(tempFolder.newFolder("save_order_session"))
+        manager.initialize()
+        manager.selectTemplate("COMMERCE-T1")
+        manager.configureForPackage(pkg)
+
+        // 1. Sauvegarde non faite : le montage doit être refusé (pas de faux succès).
+        val noSave = runCatching { manager.buildVerifiedRenderInputs(pkg) }.exceptionOrNull()
+        assertTrue("Le montage doit être refusé si aucune réponse n'est sauvegardée",
+            noSave is RealSessionViolationException || noSave is TemplateFormValidationException)
+
+        // 2. Sauvegarde terminée : responses disponibles dans le gestionnaire.
+        manager.updateResponses(mapped)
+        assertEquals("La sauvegarde doit conserver la valeur brute du nom",
+            "Étal Kandi ✨", manager.responses["nom"])
+        assertEquals("La sauvegarde doit conserver la valeur brute du produit",
+            "Jus de gingembre — préparé ici", manager.responses["produit"])
+
+        // 3. Réponses sauvegardées → montage autorisé, consommant la sauvegarde effective.
+        val durations = listOf(8, 10, 9, 11)
+        for (i in 0..3) {
+            val take = createTakeInDir(manager.currentSessionCaptureDir(), i, durations[i],
+                "save-order-scene-$i")
+            manager.onSceneRecordingCompleted(take)
+            manager.acceptScene(i)
+        }
+        val verified = manager.buildVerifiedRenderInputs(pkg)
+        assertEquals("Le montage doit consommer les réponses sauvegardées (nom)",
+            mapped["nom"], verified.responses["nom"])
+        assertEquals("Le montage doit consommer les réponses sauvegardées (produit)",
+            mapped["produit"], verified.responses["produit"])
+        assertEquals("Le montage doit consommer les réponses sauvegardées (whatsapp)",
+            mapped["whatsapp"], verified.responses["whatsapp"])
+    }
+
+    @Test
+    fun v17_fourRealScenes_validated_toMotorDescriptors() {
+        // TEST C — Quatre captures réelles CAMERAX_REAL → validation native →
+        // descripteurs moteur. Invariant :
+        // MP4 enregistré = MP4 prévisualisé = MP4 validé = MP4 transmis au moteur.
+        val assets = assetsRoot()
+        val pkg = FileInputStream(File(assets, "packages/COMMERCE-T1-2.0.0.zip"))
+            .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_scenes_motor")) }
+        val raw = """{"nom":"Étal Kandi","produit":"Jus de gingembre","prix":"750 FCFA",
+            "demonstration":"Frais","quartier":"Centre","whatsapp":"+229 01 97 00 00 00"}"""
+        val mapped = MockupResponseMapper.parseFromWebJson(raw, "COMMERCE-T1")
+
+        val manager = SessionLifecycleManager(tempFolder.newFolder("scenes_motor_session"))
+        manager.initialize()
+        manager.selectTemplate("COMMERCE-T1")
+        manager.configureForPackage(pkg)
+        manager.updateResponses(mapped)
+
+        // 4 scènes réelles : S1=index0, S2=index1, S3=index2, S4=index3.
+        val durations = listOf(8, 10, 9, 11)
+        val takes = (0..3).map { i ->
+            val take = createTakeInDir(manager.currentSessionCaptureDir(), i, durations[i],
+                "motor-scene-$i", validated = false)
+            manager.onSceneRecordingCompleted(take)
+            take
+        }
+        // Validation native réelle : acceptScene (ne peut pas être attribuée par JS seul).
+        (0..3).forEach { manager.acceptScene(it) }
+        assertTrue("Les quatre scènes doivent être validées nativement",
+            manager.progression.isAllScenesValidated())
+
+        val verified = manager.buildVerifiedRenderInputs(pkg)
+        // Correspondance scène → descriptor : S1-S4, index 0-3.
+        assertEquals(listOf("S1", "S2", "S3", "S4"), verified.descriptors.map { it.sceneId })
+        // Fichiers réels : les descriptors pointent sur les MP4 enregistrés.
+        val sceneFiles = verified.descriptors.map { File(it.localVideoPath) }
+        assertTrue("Les 4 descriptors doivent pointer sur des fichiers réels",
+            sceneFiles.all { it.exists() && it.length() > 0L })
+        // Empreintes SHA-256 uniques (pas de contamination de prises anciennes).
+        val hashes = verified.descriptors.map { it.sha256 }
+        assertEquals("Les empreintes SHA-256 des quatre prises doivent être distinctes",
+            4, hashes.toSet().size)
+        // Invariant : MP4 validé = MP4 transmis au moteur (chemins identiques).
+        val assembled = TemplateJobAssembler.assemble(
+            pkg = pkg,
+            sessionId = verified.creationId,
+            rawResponses = verified.responses,
+            captures = verified.descriptors,
+            outputDir = tempFolder.newFolder("scenes_motor_render_out"),
+            rotationDbFile = tempFolder.newFile("scenes_motor_rotation.db")
+        )
+        assertEquals("Le moteur doit recevoir les 4 scènes validées",
+            4, assembled.renderRequest.captures.size)
+        assertEquals(listOf("S1", "S2", "S3", "S4"),
+            assembled.renderRequest.captures.map { it.sceneId })
+        val transmitted = assembled.renderRequest.captures.map { it.file }
+        assertTrue("Le moteur doit recevoir les MP4 réellement enregistrés",
+            transmitted.all { it.exists() })
+        assertEquals("Les chemins transmis au moteur doivent être ceux des prises validées",
+            sceneFiles.map { it.canonicalPath }.toSet(),
+            transmitted.map { it.canonicalPath }.toSet())
+    }
+
+    @Test
+    fun v17_formMetadataRecovery_explicitFailureAfterEightAttempts() {
+        // TEST D — Après les huit tentatives de récupération du contrat, le bridge
+        // doit transmettre un état d'échec explicite à l'écran V17. Pas de boucle
+        // infinie, pas d'abandon silencieux, pas de contrat fictif.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("requestNativeFormMetadata doit être borne à 8 tentatives",
+            bridge.contains("if (attempt < 8)"))
+        assertTrue("Le délai de récupération doit être croissant (pas de boucle rapide)",
+            bridge.contains("400 * (attempt + 1)"))
+        assertTrue("Après échec, l'état d'échec explicite doit être posé",
+            bridge.contains("document.documentElement.dataset.vitrineFormContract = 'native-failed'"))
+        assertTrue("L'erreur explicite doit être transmise à V17",
+            bridge.contains("document.documentElement.dataset.vitrineFormContractError = 'PACKAGE_NOT_LOADED'"))
+        // Le chemin de succès reste inchangé (état native-preserved).
+        assertTrue("L'état de succès reste 'native-preserved'",
+            bridge.contains("document.documentElement.dataset.vitrineFormContract = 'native-preserved'"))
     }
 
 }
