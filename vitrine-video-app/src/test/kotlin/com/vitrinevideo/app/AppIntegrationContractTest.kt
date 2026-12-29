@@ -1351,7 +1351,7 @@ class AppIntegrationContractTest {
         assertTrue("Le montage ouvre l'overlay RENDERING natif",
             launchBlock.contains("showOverlay(OverlayState.RENDERING)"))
         assertTrue("Le montage réinitialise la progression à 0%",
-            launchBlock.contains("rndPercentText.text = \"0%"") &&
+            launchBlock.contains("rndPercentText.text = \"0%\"") &&
                 launchBlock.contains("rndProgressBar.progress = 0"))
     }
 
@@ -1363,7 +1363,7 @@ class AppIntegrationContractTest {
         val launchIdx = main.indexOf("private fun launchRealMontageRender")
         val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
         assertTrue("onProgress met à jour le pourcentage natif (rndPercentText)",
-            launchBlock.contains("rndPercentText.text = "\${progress.percent}%""))
+            launchBlock.contains("rndPercentText.text = \"\${progress.percent}%\""))
         assertTrue("onProgress met à jour la barre natif (rndProgressBar)",
             launchBlock.contains("rndProgressBar.progress = progress.percent"))
         assertTrue("onProgress met à jour le texte de stade via merchantRenderStage",
