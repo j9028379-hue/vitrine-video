@@ -1977,4 +1977,102 @@ class AppIntegrationContractTest {
             main.contains("CAPTURE_SYNC_NATIVE_COMPLETED requestId=none scene=\$syncScene"))
     }
 
+    // ============ MISSION CORRECTIVE V18.6 — RETOUR INTERDIT SUR LE GUIDE ============
+    // Le bouton Retour du guide de scène est masqué ; l'action back ne suspend plus
+    // la vidéo d'exemple ni l'audio ; start-filming conserve son comportement.
+
+    private fun v18_6_guideHtml(): String {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        return File(assets, "mockup/v17/scenes/guide.html").readText()
+    }
+
+    private fun v18_6_guideJs(): String {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        return File(assets, "mockup/v17/scenes/guide.js").readText()
+    }
+
+    // TEST A : guide-back masqué, identifiant conservé dans le DOM.
+    @Test
+    fun v18_6_testA_guideBackHidden() {
+        val html = v18_6_guideHtml()
+        assertTrue("Le bouton guide-back existe toujours dans le DOM (identifiant conservé)",
+            html.contains("id=\"guide-back\""))
+        val backTag = html.substring(html.indexOf("id=\"guide-back\""))
+        assertTrue("Le bouton guide-back est masqué (attribut hidden natif)",
+            backTag.contains(" hidden"))
+        assertTrue("Le bouton guide-back n'est pas supprimé du header",
+            html.contains("guide-readable-back"))
+        assertTrue("Le compteur de scène est intact", html.contains("id=\"scene-number\""))
+        assertTrue("Le bouton de démarrage est intact", html.contains("id=\"flow-start\""))
+    }
+
+    // TEST B : action back ne suspend aucun média ; start-filming conserve l'arrêt.
+    @Test
+    fun v18_6_testB_backAction_noMediaPause() {
+        val js = v18_6_guideJs()
+        val actionIdx = js.indexOf("function action(name)")
+        val actionRegion = js.substring(actionIdx, js.indexOf("byId('flow-start')", actionIdx))
+        // Branche back : émission sans suspension des médias.
+        val backStart = actionRegion.indexOf("name==='back'")
+        assertTrue("L'action back est traitée explicitement", backStart >= 0)
+        val backEnd = actionRegion.indexOf("audio.pause()", backStart)
+        val backBranch = actionRegion.substring(backStart, backEnd)
+        assertTrue("L'action back émet l'événement scene-action",
+            backBranch.contains("vitrine:scene-action"))
+        assertFalse("L'action back ne met pas en pause l'audio",
+            backBranch.contains("audio.pause()"))
+        assertFalse("L'action back ne met pas en pause la vidéo",
+            backBranch.contains("video.pause()"))
+        // Branche non-back (start-filming) : arrêt des médias avant l'émission.
+        val tail = actionRegion.substring(backEnd)
+        assertTrue("L'action start-filming arrête l'audio avant l'émission",
+            tail.indexOf("audio.pause()") < tail.indexOf("vitrine:scene-action"))
+        assertTrue("L'action start-filming arrête la vidéo avant l'émission",
+            tail.indexOf("video.pause()") < tail.indexOf("vitrine:scene-action"))
+    }
+
+    // TEST C : flow-start conserve son événement start-filming.
+    @Test
+    fun v18_6_testC_flowStart_eventIntact() {
+        val js = v18_6_guideJs()
+        assertTrue("flow-start déclenche l'action start-filming",
+            js.contains("byId('flow-start').onclick=()=>action('start-filming')"))
+    }
+
+    // TEST D : les quatre scènes conservent leurs vidéos d'exemple.
+    @Test
+    fun v18_6_testD_fourScenes_exampleVideos() {
+        val js = v18_6_guideJs()
+        assertTrue("La scène est bornée entre 1 et 4",
+            js.contains("num<1||num>4"))
+        assertTrue("La vidéo d'exemple est sélectionnée par scène",
+            js.contains("videoList[num-1]"))
+        assertTrue("La source de la vidéo d'exemple est attribuée",
+            js.contains("video.src=sourceVideo"))
+        assertTrue("Le poster de la vidéo d'exemple est attribué",
+            js.contains("video.poster=sourceVideo"))
+    }
+
+    // TEST E : non-régression du parcours — événement, actions, model intacts.
+    @Test
+    fun v18_6_testE_noRegression() {
+        val js = v18_6_guideJs()
+        assertTrue("L'événement vitrine:scene-action est conservé",
+            js.contains("vitrine:scene-action"))
+        assertTrue("Le nom d'action start-filming est conservé",
+            js.contains("'start-filming'"))
+        assertTrue("Le nom d'action back est conservé",
+            js.contains("'back'"))
+        assertTrue("L'objet model est conservé",
+            js.contains("const model="))
+        assertTrue("La fermeture de page pause les médias (pagehide)",
+            js.contains("window.addEventListener('pagehide'"))
+        assertTrue("guide-back est toujours rattaché au DOM",
+            js.contains("byId('guide-back')"))
+        assertTrue("L'audio du guide est toujours contrôlé",
+            js.contains("byId('guide-audio-toggle')"))
+    }
+
 }
