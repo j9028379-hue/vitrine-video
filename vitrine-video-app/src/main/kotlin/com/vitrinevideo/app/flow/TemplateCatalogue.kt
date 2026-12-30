@@ -3,8 +3,15 @@ package com.vitrinevideo.app.flow
 /**
  * One authoritative list of template IDs shipped in this APK. Commerce T1-T4
  * remain unchanged. Restauration T1/T2/T3/T5 are independent packages; there is
- * no Restauration T4 testimonial. Beauty IDs below only unlock the existing
- * CameraX capture path; they intentionally have no template packages or renderer.
+ * no Restauration T4 testimonial.
+ *
+ * V18.9 : les identités Beauty sont associées à trois packages sources partagés
+ * (matrice copy-call) : T1 → RESTAURATION-T2 1.0.0, T2 → COMMERCE-T1 2.0.0,
+ * T4 → RESTAURATION-T5 1.0.0. Ces associations permettent de réutiliser les
+ * formulaires, guides et contrats des packages sources. Les formats T1 suivent
+ * le parcours de rendu existant ; les formats T2/T4 restent capture-only (les
+ * IDs capture-only restent listés ci-dessous). Les identités de session Beauty
+ * restent distinctes des identités techniques des packages sources.
  */
 object TemplateCatalogue {
     const val RESTAURATION_T1 = "RESTAURATION-T1"

@@ -913,36 +913,61 @@ class AppIntegrationContractTest {
     @Test
     fun v17_mockupResponseMapper_preserves_raw_values_and_applies_aliases() {
         // §6/§7 — MockupResponseMapper transmet les valeurs brutes et applique les alias.
+        // Convention active V18.9 : les cinq réponses utilisateur (salon/service/ville/
+        // contact/prix) alimentent les clés canoniques du package source.
         val raw = linkedMapOf<String, String>(
-            "nom" to "  Ma boutique avec accents  ",
-            "produit" to "Coiffure et soin",
-            "whatsapp" to "+229 01 23 45 67",
-            "prix" to "15000"
+            "salon" to "  Ma boutique avec accents  ",
+            "service" to "Coiffure et soin",
+            "ville" to "Calavi",
+            "contact" to "+229 01 23 45 67",
+            "prix" to "15 000 FCFA"
         )
-        // Beauté T1 : produit → service.
+        // Beauté T1 → RESTAURATION-T2 : service → produit (clé source).
         val mapped = MockupResponseMapper.normalizeRawResponses(raw, "BEAUTE-COIFFEUR-T1")
-        assertEquals("La valeur brute doit être préservée (espaces internes)", "  Ma boutique avec accents  ", mapped["salon"])
-        assertEquals("produit doit être mappé en service (Beauté T1)", "Coiffure et soin", mapped["service"])
-        assertEquals("WhatsApp brut préservé", "+229 01 23 45 67", mapped["contact"])
-        assertEquals("Prix brut préservé", "15000", mapped["prix"])
-        assertFalse("L'alias 'produit' doit disparaître après mapping", mapped.containsKey("produit"))
+        assertEquals("La valeur brute doit être préservée (espaces internes)", "  Ma boutique avec accents  ", mapped["nom"])
+        assertEquals("service doit alimenter la clé source produit (Beauté T1)", "Coiffure et soin", mapped["produit"])
+        assertEquals("Ville brute préservée", "Calavi", mapped["quartier"])
+        assertEquals("WhatsApp brut préservé", "+229 01 23 45 67", mapped["whatsapp"])
+        assertEquals("Prix brut avec devise préservé", "15 000 FCFA", mapped["prix"])
+        assertFalse("L'alias 'service' doit disparaître après mapping", mapped.containsKey("service"))
+        assertFalse("L'alias 'salon' doit disparaître après mapping", mapped.containsKey("salon"))
+
+        // Beauté T4 → RESTAURATION-T5 : service → offre (clé source), jamais produit.
+        val rawT4 = linkedMapOf<String, String>(
+            "salon" to "Salon Grâce",
+            "service" to "Tresses africaines et pose de perruque",
+            "ville" to "Abomey-Calavi",
+            "contact" to "+2290197000000",
+            "prix" to "12 000 FCFA"
+        )
+        val mappedT4 = MockupResponseMapper.normalizeRawResponses(rawT4, "BEAUTE-COIFFEUSE-T4")
+        assertEquals("service alimente offre pour T4", "Tresses africaines et pose de perruque", mappedT4["offre"])
+        assertFalse("La prestation T4 n'alimente pas produit", mappedT4.containsKey("produit"))
+        // Les valeurs textuelles sont conservées exactement (accents, apostrophes,
+        // espaces, caractères spéciaux, prix avec devise).
+        assertEquals("Accent conservé", "Salon Grâce", mappedT4["nom"])
+        assertEquals("Espaces et tirets conservés", "Abomey-Calavi", mappedT4["quartier"])
     }
 
     @Test
     fun v17_mockupResponseMapper_beautityT1_service_alias() {
-        // §5/PRIORITÉ 2 — alias service → q-produit. La clé service du contrat
+        // §5/PRIORITÉ 2 — alias service → q-produit. La clé produit du contrat
         // doit provenir de la saisie réelle (q-produit), pas d'une valeur artificielle.
+        // Convention active V18.9 : la clé source est `produit` (T1/T2) ou `offre` (T4).
         val raw = linkedMapOf<String, String>(
-            "nom" to "Salon Belle",
-            "produit" to "Lissage brésilien",
-            "quartier" to "Abomey",
-            "whatsapp" to "+229 09 11 22 33",
+            "salon" to "Salon Belle",
+            "service" to "Lissage brésilien",
+            "ville" to "Abomey",
+            "contact" to "+229 09 11 22 33",
             "prix" to "25000"
         )
         val mapped = MockupResponseMapper.normalizeRawResponses(raw, "BEAUTE-COIFFEUSE-T1")
-        assertTrue("La clé service doit être présente", mapped.containsKey("service"))
-        assertEquals("La valeur service doit provenir de la saisie produit (q-produit)",
-            "Lissage brésilien", mapped["service"])
+        // Une réponse déjà exprimée dans les clés canoniques du package source
+        // reste inchangée ; ici la clé source `produit` est alimentée par `service`.
+        assertTrue("La clé source produit doit être présente", mapped.containsKey("produit"))
+        assertEquals("La valeur produit doit provenir de la saisie service (q-produit)",
+            "Lissage brésilien", mapped["produit"])
+        assertFalse("L'ancienne clé de destination service ne doit pas revenir", mapped.containsKey("service"))
     }
 
     @Test
@@ -1037,25 +1062,47 @@ class AppIntegrationContractTest {
             "beaute/coiffeuse/t1" to "BEAUTE-COIFFEUSE-T1",
             "beaute/estheticienne/t1" to "BEAUTE-ESTHETICIENNE-T1"
         )
+        // Matrice officielle des packages sources V18.9 pour les identités Beauty.
+        val beautySources = mapOf(
+            "BEAUTE-COIFFEUR-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "packages/RESTAURATION-T5-1.0.0.zip"
+        )
         for ((selection, templateId) in cases) {
             assertTrue("$selection doit produire un templateId", templateId.isNotEmpty())
             assertTrue("TemplateCatalogue doit soutenir $templateId (sélection $selection)",
                 TemplateCatalogue.isSupported(templateId))
-            // Résolution d'asset dans le registre natif (TemplatePackageRepository).
-            // Les beautés T2/T4 sont capture-only : pas de package complet, l'autorité
-            // est TemplateCatalogue.isBeautyCaptureOnly. Les autres modèles exigent
-            // un asset réel dans le registre.
+            // Invariant A — disponibilité du package source : chaque identité
+            // (Beauty incluses) résout un asset réel dans le registre natif.
             val assetPath = TemplatePackageRepository.packageAssetPath(templateId)
+            assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
+            val assetPathSafe = requireNotNull(assetPath)
+            val assetFile = File(assetsRoot(), assetPathSafe)
+            assertTrue("L'asset $assetPath doit exister dans l'APK",
+                assetFile.exists() && assetFile.length() > 0L)
+            // Invariant B — autorisation du rendu : les T2/T4 Beauty restent capture-only.
+            // Une association à un package source n'autorise pas automatiquement le rendu :
+            // l'autorisation de rendu reste gouvernée par le catalogue capture-only
+            // et par le comportement natif de MainActivity.navigateAfterSceneAccepted().
             if (TemplateCatalogue.isBeautyCaptureOnly(templateId)) {
-                assertNull("Une beauté capture-only ne doit pas exposer un asset package complet",
-                    assetPath)
-            } else {
-                assertTrue("Le registre natif doit résoudre un asset pour $templateId", assetPath != null)
-                val assetPathSafe = requireNotNull(assetPath)
-                val assetFile = File(assetsRoot(), assetPathSafe)
-                assertTrue("L'asset $assetPath doit exister dans l'APK",
-                    assetFile.exists() && assetFile.length() > 0L)
+                assertTrue("$templateId doit être capture-only dans le catalogue",
+                    TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.contains(templateId))
+                // Les formats T1 Beauty ne sont pas capture-only : parcours de rendu actif.
             }
+        }
+        // Pour les identités Beauty, le chemin d'asset correspond exactement à la
+        // matrice officielle T1/T2/T4 (vérification des vrais fichiers ZIP).
+        beautySources.forEach { (beautyId, expectedPath) ->
+            assertEquals("L'asset de $beautyId correspond à la matrice officielle",
+                expectedPath, TemplatePackageRepository.packageAssetPath(beautyId))
+            assertTrue("Le ZIP $expectedPath existe réellement",
+                File(assetsRoot(), expectedPath).isFile)
         }
         // Chargement réel des packages et parité templateId (vrais packages moteur).
         // Les packages Restauration/Beauté déclarent une bibliothèque musicale interne
@@ -1068,16 +1115,16 @@ class AppIntegrationContractTest {
         val sample = listOf(
             "COMMERCE-T1" to "packages/COMMERCE-T1-2.0.0.zip",
             "RESTAURATION-T5" to "packages/RESTAURATION-T5-1.0.0.zip",
-            "BEAUTE-COIFFEUR-T1" to "packages/BEAUTE-T1-1.0.1.zip"
+            "BEAUTE-COIFFEUR-T1" to "packages/RESTAURATION-T2-1.0.0.zip"
         )
         for ((templateId, zip) in sample) {
             val pkg = FileInputStream(File(assetsRoot(), zip))
                 .use { TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_$templateId"), musicLibraryRoot) }
-            // Identité de parité : identité compatible pour les IDs beauté,
-            // identité égale stricte pour commerce/restauration.
+            // Identité de parité : pour les IDs beauté, l'association officielle
+            // (matrice T1/T2/T4) autorise le package chargé ; pour commerce/
+            // restauration, l'identité technique est égale strictement.
             val compatible = if (templateId.startsWith("BEAUTE-")) {
-                com.vitrinevideo.engine.interpreter.BeautyT1ContractParser
-                    .isCompatiblePackageIdentity(pkg.templateId, templateId)
+                BeautyTemplatePackageBinding.isAllowedBinding(templateId, pkg.templateId)
             } else {
                 pkg.templateId == templateId
             }
@@ -2382,7 +2429,6 @@ class AppIntegrationContractTest {
     // TEST A — neuf associations positives exactes + contrôles négatifs.
     @Test
     fun v18_9_testA_nineBeautyBindings() {
-        val binding = v18_9_bindingSource()
         val expected = mapOf(
             "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2",
             "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2",
@@ -2394,30 +2440,35 @@ class AppIntegrationContractTest {
             "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5",
             "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5"
         )
+        // Vérification fonctionnelle via les fonctions publiques du binding.
         expected.forEach { (beauty, source) ->
-            val constName = "TemplateCatalogue.BEAUTY_" + beauty.removePrefix("BEAUTE-").replace("-", "_")
-            assertTrue("L'association $beauty -> $source est déclarée",
-                binding.contains("\"$beauty\" to \"$source\"") ||
-                    binding.contains("$constName to \"$source\""))
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beauty)
+            assertEquals("L'association $beauty -> $source est déclarée", source, canonical)
+            assertTrue("La liaison accepte $beauty avec son package $source",
+                BeautyTemplatePackageBinding.isAllowedBinding(beauty, canonical))
         }
-        // Versions sources exactes.
-        assertTrue("RESTAURATION-T2 version 1.0.0", binding.contains("RESTAURATION-T2\" to \"1.0.0"))
-        assertTrue("COMMERCE-T1 version 2.0.0", binding.contains("COMMERCE-T1\" to \"2.0.0"))
-        assertTrue("RESTAURATION-T5 version 1.0.0", binding.contains("RESTAURATION-T5\" to \"1.0.0"))
-        // Chemins ZIP originaux.
-        assertTrue("Chemin ZIP RESTAURATION-T2 original",
-            binding.contains("packages/RESTAURATION-T2-1.0.0.zip"))
-        assertTrue("Chemin ZIP COMMERCE-T1 original",
-            binding.contains("packages/COMMERCE-T1-2.0.0.zip"))
-        assertTrue("Chemin ZIP RESTAURATION-T5 original",
-            binding.contains("packages/RESTAURATION-T5-1.0.0.zip"))
-        // Contrôles négatifs : aucune association Beauty vers un autre package.
-        assertTrue("BEAUTE-COIFFEUR-T1 ne pointe pas COMMERCE-T1",
-            binding.contains("\"BEAUTE-COIFFEUR-T1\" to \"RESTAURATION-T2\"") &&
-                !binding.contains("\"BEAUTE-COIFFEUR-T1\" to \"COMMERCE-T1\""))
-        assertTrue("BEAUTE-COIFFEUR-T4 ne pointe pas RESTAURATION-T2",
-            binding.contains("\"BEAUTE-COIFFEUR-T4\" to \"RESTAURATION-T5\"") &&
-                !binding.contains("\"BEAUTE-COIFFEUR-T4\" to \"RESTAURATION-T2\""))
+        // Versions sources exactes via les fonctions publiques.
+        assertEquals("RESTAURATION-T2 version 1.0.0", "1.0.0",
+            BeautyTemplatePackageBinding.sourceVersion("RESTAURATION-T2"))
+        assertEquals("COMMERCE-T1 version 2.0.0", "2.0.0",
+            BeautyTemplatePackageBinding.sourceVersion("COMMERCE-T1"))
+        assertEquals("RESTAURATION-T5 version 1.0.0", "1.0.0",
+            BeautyTemplatePackageBinding.sourceVersion("RESTAURATION-T5"))
+        // Chemins ZIP originaux via les fonctions publiques.
+        assertEquals("Chemin ZIP RESTAURATION-T2 original",
+            "packages/RESTAURATION-T2-1.0.0.zip",
+            BeautyTemplatePackageBinding.sourceZipAssetPath("RESTAURATION-T2"))
+        assertEquals("Chemin ZIP COMMERCE-T1 original",
+            "packages/COMMERCE-T1-2.0.0.zip",
+            BeautyTemplatePackageBinding.sourceZipAssetPath("COMMERCE-T1"))
+        assertEquals("Chemin ZIP RESTAURATION-T5 original",
+            "packages/RESTAURATION-T5-1.0.0.zip",
+            BeautyTemplatePackageBinding.sourceZipAssetPath("RESTAURATION-T5"))
+        // Contrôles négatifs fonctionnels : aucune association Beauty vers un autre package.
+        assertEquals("BEAUTE-COIFFEUR-T1 ne pointe pas COMMERCE-T1",
+            "RESTAURATION-T2", BeautyTemplatePackageBinding.canonicalPackageId("BEAUTE-COIFFEUR-T1"))
+        assertEquals("BEAUTE-COIFFEUR-T4 ne pointe pas RESTAURATION-T2",
+            "RESTAURATION-T5", BeautyTemplatePackageBinding.canonicalPackageId("BEAUTE-COIFFEUR-T4"))
         // Aucun nouveau package Beauté.
         val pkgDir = v18_9_packagesDir()
         assertTrue("Aucun ZIP BEAUTE-COIFFEUR-T1-1.0.0 créé",
@@ -2623,8 +2674,13 @@ class AppIntegrationContractTest {
         val assets = assetsRoot()
         val zipFile = File(assets, "packages/$zipName")
         assertTrue("Le ZIP $zipName existe", zipFile.isFile)
+        // Chaque chargement utilise un répertoire temporaire véritablement unique et
+        // transmet le répertoire musical réel (les packages contiennent audio/catalogue.json
+        // et audio/voix.json, requis par TemplatePackageLoader).
+        val pkgDir = tempFolder.newFolder()
+        val musicRoot = File(assets, "music")
         return FileInputStream(zipFile).use {
-            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_v19_" + zipName.removeSuffix(".zip")))
+            TemplatePackageLoader.importZipStream(it, pkgDir, musicRoot)
         }
     }
 

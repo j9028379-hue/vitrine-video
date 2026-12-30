@@ -135,36 +135,43 @@ class BeautyT1ContractTest {
 
     @Test
     fun allSevenCurrenciesTraverseSerializationCheckpointAndMontageByteForByte() {
-        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        // Parcours actif V18.9 : le package partagé RESTAURATION-T2-1.0.0 (mapping de
+        // session Beauty T1). Le package historique BEAUTE-T1-1.0.1 reste intact et
+        // ses tests historiques restent présents.
+        val pkgFile = File(assetsRoot(), "packages/RESTAURATION-T2-1.0.0.zip")
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-seven-pkg"), musicLibraryRoot())
         }
         for ((index, price) in priceVariants.withIndex()) {
             val answers = beautyAnswers(price)
-            // 1) Sérialisation JSON (pont -> natif) puis normalisation contractuelle.
-            val parsed = MockupResponseMapper.parseFromWebJson(JSONObject(answers.toMap()).toString(), TemplateCatalogue.BEAUTY_COIFFEUSE_T1)
-            assertEquals(answers, parsed)
+            // 1) Convertir les réponses Beauté en clés canoniques du package source.
+            val canonical = MockupResponseMapper.parseFromWebJson(
+                JSONObject(answers.toMap()).toString(), TemplateCatalogue.BEAUTY_COIFFEUSE_T1
+            )
+            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), canonical.keys)
 
-            // 2) Sauvegarde en point de reprise puis lecture depuis une autre session.
+            // 2) Enregistrer les réponses canoniques en point de reprise puis recharger.
             val filesDir = tempFolder.newFolder("beauty-t1-seven-$index")
             val writer = SessionLifecycleManager(filesDir, AppExecutionMode.TECHNICAL_TEST)
             writer.initialize()
             writer.selectTemplate(TemplateCatalogue.BEAUTY_COIFFEUSE_T1)
-            writer.updateResponses(answers)
+            writer.updateResponses(canonical)
             val reader = SessionLifecycleManager(filesDir, AppExecutionMode.TECHNICAL_TEST)
             assertTrue(reader.initialize())
             val restored = reader.responses
-            assertEquals(answers, restored)
 
-            // 3) Validation montage historique : aucune clé devise, valeurs préservées.
+            // 3) Identité byte-for-byte : les réponses restaurées sont identiques.
+            assertEquals(canonical, restored)
+
+            // 4) Validation avec le package RESTAURATION-T2 : aucune clé devise.
             val validated = TemplateJobAssembler.validateResponses(pkg, restored)
-            assertEquals(setOf("salon", "service", "ville", "contact", "prix"), validated.keys)
+            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), validated.keys)
             assertEquals(price, validated["prix"])
             val payload = JSONObject(validated as Any)
             assertFalse("aucune clé JSON devise ne doit jamais exister", payload.has("devise"))
             assertFalse(payload.has("currency"))
 
-            // 4) Montage bout-en-bout : le prix restauré arrive tel quel au montage.
+            // 5) Montage bout-en-bout : le prix et les textes arrivent inchangés.
             val sessionId = "beauty-t1-seven-$index"
             val sourceMediaDir = File(beautySourceRoot(), "media")
             val captures = pkg.renderPlan.scenes.map { scene ->
@@ -178,8 +185,8 @@ class BeautyT1ContractTest {
                     localVideoPath = file.absolutePath,
                     sha256 = sha256(file),
                     durationUs = CaptureDurationPolicy.requiredDurationUs(scene, pkg.renderPlan.fps),
-                    width = 720,
-                    height = 1280,
+                    width = 1920,
+                    height = 1080,
                     rotation = 0,
                     audioPresent = false,
                     validatedByMerchant = true
@@ -195,10 +202,10 @@ class BeautyT1ContractTest {
             )
             val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
             assertEquals(price, merchantPayload.getString("prix"))
-            assertEquals(answers["salon"], merchantPayload.getString("salon"))
-            assertEquals(answers["service"], merchantPayload.getString("service"))
-            assertEquals(answers["ville"], merchantPayload.getString("ville"))
-            assertEquals(answers["contact"], merchantPayload.getString("contact"))
+            assertEquals(canonical["nom"], merchantPayload.getString("nom"))
+            assertEquals(canonical["produit"], merchantPayload.getString("produit"))
+            assertEquals(canonical["quartier"], merchantPayload.getString("quartier"))
+            assertEquals(canonical["whatsapp"], merchantPayload.getString("whatsapp"))
             assertFalse(merchantPayload.has("devise"))
             assertEquals(restored, assembled.renderRequest.responses)
         }

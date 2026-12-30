@@ -9,13 +9,14 @@ import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.engine.capture.CaptureDurationPolicy
 import com.vitrinevideo.engine.capture.SceneCaptureDescriptor
+import com.vitrinevideo.engine.form.TemplateFormValidationException
 import com.vitrinevideo.engine.form.TemplateJobAssembler
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -54,17 +55,37 @@ class BeautyCaptureFlowTest {
         )
         assertEquals(expected, TemplateCatalogue.BEAUTY_IDS)
         expected.forEach { assertTrue(TemplateCatalogue.isSupported(it)) }
+        // Matrice officielle des packages sources V18.9 (copy-call).
+        val beautySources = mapOf(
+            "BEAUTE-COIFFEUR-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "packages/RESTAURATION-T5-1.0.0.zip"
+        )
+        // Invariant A — les neuf identités Beauty sont associées à leurs packages sources.
+        beautySources.forEach { (beautyId, expectedPath) ->
+            assertEquals("L'asset de $beautyId correspond à la matrice officielle",
+                expectedPath, com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(beautyId))
+        }
+        // Invariant B — autorisation du rendu : T2/T4 restent capture-only. Un statut
+        // capture-only ne signifie plus qu'aucun package source existe : l'association
+        // permet de réutiliser les formulaires, guides et contrats. Le catalogue
+        // capture-only et le comportement natif de rendu restent inchangés.
         TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.forEach {
             assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
-            assertNull(com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
         }
         listOf(
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
         ).forEach {
-            assertFalse(TemplateCatalogue.isBeautyCaptureOnly(it))
-            assertEquals("packages/BEAUTE-T1-1.0.1.zip", com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(it))
+            assertFalse("Les T1 Beauty suivent le parcours de rendu actif",
+                TemplateCatalogue.isBeautyCaptureOnly(it))
         }
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
@@ -87,87 +108,136 @@ class BeautyCaptureFlowTest {
 
     @Test
     fun beautyT1MapsSharedFormAliasesToTheFiveOfficialContractKeysWithoutInventingValues() {
-        val sharedForm = linkedMapOf(
-            "nom" to "Studio",
-            "produit" to "Tresses",
-            "prix" to "",
-            "quartier" to "Kandi",
-            "whatsapp" to "+229 01 00 00 00"
-        )
-        val expected = linkedMapOf(
+        // Convention active V18.9 : les cinq réponses utilisateur (salon/service/ville/
+        // contact/prix) alimentent les cinq clés canoniques du package source.
+        // T1/T2 : produit ; T4 : offre. Aucune sixième clé, aucune valeur inventée.
+        val userAnswers = linkedMapOf(
             "salon" to "Studio",
             "service" to "Tresses",
-            "prix" to "",
             "ville" to "Kandi",
-            "contact" to "+229 01 00 00 00"
+            "contact" to "+229 01 00 00 00",
+            "prix" to ""
+        )
+        val expectedT1 = linkedMapOf(
+            "nom" to "Studio",
+            "produit" to "Tresses",
+            "quartier" to "Kandi",
+            "whatsapp" to "+229 01 00 00 00",
+            "prix" to ""
         )
         listOf(
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
         ).forEach { id ->
-            assertEquals(expected, MockupResponseMapper.parseFromWebJson(JSONObject(sharedForm).toString(), id))
+            assertEquals(expectedT1, MockupResponseMapper.parseFromWebJson(JSONObject(userAnswers).toString(), id))
         }
+        // T4 : la prestation aboutit à `offre`, jamais `produit`.
+        val expectedT4 = linkedMapOf(
+            "nom" to "Studio",
+            "offre" to "Tresses",
+            "quartier" to "Kandi",
+            "whatsapp" to "+229 01 00 00 00",
+            "prix" to ""
+        )
+        assertEquals(expectedT4,
+            MockupResponseMapper.parseFromWebJson(JSONObject(userAnswers).toString(), TemplateCatalogue.BEAUTY_COIFFEUSE_T4))
 
-        val alreadyCanonical = linkedMapOf("salon" to "Atelier", "service" to "Soin", "prix" to "")
+        // Une réponse déjà exprimée dans les clés canoniques reste inchangée.
+        val alreadyCanonical = linkedMapOf("nom" to "Atelier", "produit" to "Soin", "prix" to "")
         assertEquals(alreadyCanonical, MockupResponseMapper.normalizeRawResponses(alreadyCanonical, TemplateCatalogue.BEAUTY_COIFFEUR_T1))
+        // Cas de vérification des valeurs vides lorsque les champs sont autorisés à être vides.
         assertEquals(
-            mapOf("salon" to "Atelier", "service" to "Soin"),
+            mapOf("nom" to "Atelier", "produit" to "Soin", "prix" to ""),
             MockupResponseMapper.normalizeRawResponses(
-                mapOf("salon" to "Atelier", "demonstration" to "Soin"),
+                mapOf("salon" to "Atelier", "service" to "Soin", "prix" to ""),
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
             )
         )
         assertEquals(
             "Prestation explicite",
             MockupResponseMapper.normalizeRawResponses(
-                mapOf("service" to "Prestation explicite", "demonstration" to "alias obsolète"),
+                mapOf("service" to "Prestation explicite", "ville" to "Abomey"),
                 TemplateCatalogue.BEAUTY_COIFFEUR_T1
-            )["service"]
+            )["produit"]
         )
     }
 
     @Test
     fun demonstrationCompatibilityAliasReachesServiceThroughPackageValidationWithoutAnExtraField() {
-        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        // Parcours actif V18.9 : package partagé RESTAURATION-T2.
+        // `demonstration` est un alias de saisie historique pour q-accroche : il ne
+        // devient jamais une prestation. La prestation réelle provient de q-produit,
+        // et la clé `service` alimente la clé source `produit` (T1/T2) ou `offre` (T4).
+        val pkgFile = File(assetsRoot(), "packages/RESTAURATION-T2-1.0.0.zip")
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"), musicLibraryRoot())
         }
+        // 1. La prestation réelle provient de q-produit (clé `service` du formulaire).
         val aliasOnly = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "demonstration" to "Tresses"),
+            mapOf("salon" to "Studio", "service" to "Tresses"),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
         val validatedAlias = TemplateJobAssembler.validateResponses(pkg, aliasOnly)
-        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), validatedAlias.keys)
-        assertEquals("Tresses", validatedAlias["service"])
-        assertFalse("demonstration" in validatedAlias)
+        // 2. La clé `service` alimente la clé source `produit`.
+        assertEquals("Tresses", validatedAlias["produit"])
+        // 4. Aucun sixième champ ne s'ajoute aux réponses Beauté : exactement cinq clés.
+        assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), validatedAlias.keys)
+        assertFalse("demonstration ne devient jamais une prestation", validatedAlias.containsKey("demonstration"))
 
-        val explicitService = MockupResponseMapper.normalizeRawResponses(
+        // 3. `demonstration` n'alimente jamais la prestation : le mapper ne le
+        // transforme pas en clé source, et le validateur rejette la clé inconnue.
+        val withDemonstration = MockupResponseMapper.normalizeRawResponses(
             mapOf("salon" to "Studio", "service" to "Coupe explicite", "demonstration" to "Ancienne valeur"),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
-        assertEquals("Coupe explicite", TemplateJobAssembler.validateResponses(pkg, explicitService)["service"])
+        assertFalse("demonstration n'alimente pas la clé source produit",
+            withDemonstration.containsKey("produit") && withDemonstration["produit"] == "Ancienne valeur")
+        try {
+            TemplateJobAssembler.validateResponses(pkg, withDemonstration)
+            fail("demonstration doit être rejeté par le validateur (clé inconnue)")
+        } catch (e: TemplateFormValidationException) {
+            assertTrue("Le rejet de demonstration est une validation de formulaire",
+                e.code == "UNKNOWN_RESPONSE_KEY" || e is TemplateFormValidationException)
+        }
+
+        // 5. Une réponse inconnue n'est pas acceptée silencieusement par le validateur.
+        val unknownKey = MockupResponseMapper.normalizeRawResponses(
+            mapOf("salon" to "Studio", "service" to "Coupe", "inconnu" to "Valeur technique"),
+            TemplateCatalogue.BEAUTY_COIFFEUR_T1
+        )
+        try {
+            TemplateJobAssembler.validateResponses(pkg, unknownKey)
+            fail("Une clé de réponse inconnue doit être rejetée par le validateur")
+        } catch (e: TemplateFormValidationException) {
+            assertTrue("Le rejet d'une clé inconnue est une validation de formulaire",
+                e.code == "UNKNOWN_RESPONSE_KEY" || e is TemplateFormValidationException)
+        }
     }
 
     @Test
     fun beautyT1FormAnswersAssembleThroughTheSharedPackageAndUniversalRenderJob() {
-        val pkgFile = File(assetsRoot(), "packages/BEAUTE-T1-1.0.1.zip")
+        // Parcours actif V18.9 : le mapping de session Beauty T1 utilise le vrai
+        // package source RESTAURATION-T2-1.0.0 (matrice copy-call officielle).
+        val pkgFile = File(assetsRoot(), "packages/RESTAURATION-T2-1.0.0.zip")
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-t1-package"), musicLibraryRoot())
         }
+        // Cinq réponses Beauté → clés canoniques du package source.
         val formAnswers = """{
-            "nom":"Studio Kandi",
-            "produit":"Nattes collées",
-            "quartier":"Kandi",
-            "whatsapp":"",
-            "prix":""
+            "salon":"Studio Kandi",
+            "service":"Nattes collées",
+            "ville":"Kandi",
+            "contact":"+229 01 22 33 44",
+            "prix":"12 000 FCFA"
         }""".trimIndent()
         val responses = MockupResponseMapper.parseFromWebJson(formAnswers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
-        assertEquals(setOf("salon", "service", "ville", "contact", "prix"), responses.keys)
-        assertEquals("Studio Kandi", responses["salon"])
-        assertEquals("Nattes collées", responses["service"])
-        assertEquals("", responses["contact"])
-        assertEquals("", responses["prix"])
+        assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), responses.keys)
+        assertEquals("Studio Kandi", responses["nom"])
+        assertEquals("Nattes collées", responses["produit"])
+        assertEquals("Kandi", responses["quartier"])
+        assertEquals("+229 01 22 33 44", responses["whatsapp"])
+        assertEquals("12 000 FCFA", responses["prix"])
 
         val sessionId = "beauty-t1-session"
         val sourceMediaDir = File(beautySourceRoot(), "media")
@@ -203,12 +273,17 @@ class BeautyCaptureFlowTest {
         assertEquals(captures.map { it.localVideoPath }, assembled.renderRequest.captures.map { it.file.absolutePath })
         assertEquals(captures.map { it.sha256 }, assembled.renderRequest.captures.map { it.expectedSha256 })
         val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
-        assertEquals("Studio Kandi", merchantPayload.getString("salon"))
-        assertEquals("Nattes collées", merchantPayload.getString("service"))
-        assertEquals("", merchantPayload.getString("contact"))
-        assertEquals("", merchantPayload.getString("prix"))
+        // Le payload marchand contient les clés canoniques du package source.
+        assertEquals("Studio Kandi", merchantPayload.getString("nom"))
+        assertEquals("Nattes collées", merchantPayload.getString("produit"))
+        assertEquals("Kandi", merchantPayload.getString("quartier"))
+        assertEquals("+229 01 22 33 44", merchantPayload.getString("whatsapp"))
+        assertEquals("12 000 FCFA", merchantPayload.getString("prix"))
         assertFalse(merchantPayload.has("demonstration"))
-        assertEquals(12, pkg.renderPlan.scenes.sumOf { it.shots.size })
+        // Quatre scènes réelles du package partagé, chacune avec ses plans.
+        assertEquals("Quatre scènes dans le package partagé RESTAURATION-T2",
+            4, pkg.renderPlan.scenes.size)
+        assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.renderPlan.scenes.map { it.id })
         assertEquals(responses, assembled.renderRequest.responses)
     }
 

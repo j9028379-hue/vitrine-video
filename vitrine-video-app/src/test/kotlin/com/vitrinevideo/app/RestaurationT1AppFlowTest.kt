@@ -21,9 +21,11 @@ class RestaurationT1AppFlowTest {
 
     @Test
     fun r1HasIndependentRuntimeIdentityAndExistingCommerceT1IsPreserved() {
+        // Identité indépendante RESTAURATION-T1.
         assertEquals("RESTAURATION-T1",TemplateCatalogue.RESTAURATION_T1)
         assertTrue(TemplateCatalogue.isSupported("RESTAURATION-T1"))
         assertEquals("Plat du jour",TemplateCatalogue.displayName("RESTAURATION-T1"))
+        // Conservation du package COMMERCE-T1.
         assertTrue(TemplateCatalogue.isSupported("COMMERCE-T1"))
         assertEquals("Présentation de mon commerce",TemplateCatalogue.displayName("COMMERCE-T1"))
         assertFalse(TemplateCatalogue.isSupported("RESTAURATION-T4"))
@@ -31,10 +33,54 @@ class RestaurationT1AppFlowTest {
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(TemplateCatalogue.RESTAURATION_T1))
         assertEquals("packages/COMMERCE-T1-2.0.0.zip",
             com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
-        assertEquals(11,TemplateCatalogue.SUPPORTED_IDS.count { id ->
-            val path=com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(id) ?: return@count false
-            File(assets(),path).isFile
-        })
+
+        // Les huit identités historiques Commerce/Restauration.
+        val historic = listOf(
+            "COMMERCE-T1" to "packages/COMMERCE-T1-2.0.0.zip",
+            "COMMERCE-T2" to "packages/COMMERCE-T2-1.0.0.zip",
+            "COMMERCE-T3" to "packages/COMMERCE-T3-1.0.0.zip",
+            "COMMERCE-T4" to "packages/COMMERCE-T4-1.0.0.zip",
+            "RESTAURATION-T1" to "packages/RESTAURATION-T1-1.0.0.zip",
+            "RESTAURATION-T2" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "RESTAURATION-T3" to "packages/RESTAURATION-T3-1.0.0.zip",
+            "RESTAURATION-T5" to "packages/RESTAURATION-T5-1.0.0.zip"
+        )
+        historic.forEach { (id, path) ->
+            assertTrue("L'identité historique $id est toujours supportée",
+                TemplateCatalogue.isSupported(id))
+            assertEquals("L'asset de $id n'a pas été renommé ou écrasé",
+                path, com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(id))
+            assertTrue("Le ZIP de $id existe réellement", File(assets(), path).isFile)
+        }
+
+        // Les neuf identités Beauty et leurs trois associations sources.
+        val beautySources = mapOf(
+            "BEAUTE-COIFFEUR-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "packages/RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "packages/COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "packages/RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "packages/RESTAURATION-T5-1.0.0.zip"
+        )
+        beautySources.forEach { (beautyId, path) ->
+            assertTrue("L'identité Beauty $beautyId est supportée",
+                TemplateCatalogue.isSupported(beautyId))
+            assertEquals("L'association source de $beautyId respecte la matrice officielle",
+                path, com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(beautyId))
+            assertTrue("Le ZIP de $beautyId existe réellement", File(assets(), path).isFile)
+        }
+
+        // Vérification explicite : 17 identités soutenues, toutes résolvant un asset.
+        assertEquals("Le catalogue comporte 17 identités prises en charge",
+            17, TemplateCatalogue.SUPPORTED_IDS.size)
+        assertEquals("Toutes les identités résolvent un asset réel",
+            true, TemplateCatalogue.SUPPORTED_IDS.all { id ->
+                val path = com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(id)
+                path != null && File(assets(), path).isFile
+            })
     }
 
     @Test
