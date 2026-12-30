@@ -621,13 +621,9 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(8))
         }
-        val backBtn = Button(this).apply {
-            text = "←"
-            textSize = 18f
-            setTextColor(Color.parseColor("#0A1550"))
-            background = pillDrawable("#FFFFFF", "#EADCD3")
-            setOnClickListener { handleReviewBack() }
-        }
+        // §9-V18.8 — le bouton Retour natif a été supprimé du header :
+        // aucune vue de retour (bouton, icône ou zone tactile) ne peut
+        // plus déclencher handleReviewBack() depuis le header de revue.
         revHeaderTitle = TextView(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
@@ -641,7 +637,6 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#FFE6D2")
             setPadding(dp(12), dp(6), dp(12), dp(6))
         }
-        revHeaderContainer.addView(backBtn, LinearLayout.LayoutParams(dp(42), dp(42)))
         revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         revHeaderContainer.addView(revHeaderBadge)
         root.addView(revHeaderContainer)
@@ -2102,8 +2097,10 @@ class MainActivity : AppCompatActivity() {
         // Retour consommé pendant la prévisualisation d'une prise : aucune
         // navigation vers le guide ou vers une scène précédente. La revue reste
         // ouverte ; la validation ou le REFAIRE sont les seules sorties.
-        mediaPlayer.release()
-        android.util.Log.d("VitrineHost", "back consumed on scene review (take preview)")
+        // §9-V18.8 — le retour est consommé sans effet sur le lecteur :
+        // aucune libération, aucune pause, aucune destruction de surface.
+        // Le lecteur continue de fonctionner comme si aucun retour n'avait été demandé.
+        android.util.Log.d("VitrineHost", "back ignored on scene review (take preview)")
     }
 
     private fun onRetakeCurrentScene() {

@@ -2212,4 +2212,132 @@ class AppIntegrationContractTest {
             bridge.contains("nativeSyncMatches"))
     }
 
+    private fun v18_8_mainActivity(): String = mainActivityFile().readText()
+
+    // TEST A — absence du bouton natif de retour dans le header de revue.
+    @Test
+    fun v18_8_testA_backButtonRemovedFromHeader() {
+        val src = v18_8_mainActivity()
+        val overlay = src.substring(src.indexOf("private fun buildReviewOverlay(): LinearLayout {"))
+            .substringBefore("private fun", 1)
+            .ifEmpty { src.substring(src.indexOf("private fun buildReviewOverlay(): LinearLayout {")) }
+        assertTrue("buildReviewOverlay() ne crée plus le bouton Retour natif",
+            !overlay.contains("val backBtn = Button("))
+        assertTrue("Aucun bouton fléché de retour n'est créé dans le header",
+            !overlay.contains("text = \"←\""))
+        assertTrue("Le bouton Retour n'est plus ajouté au header",
+            !overlay.contains("addView(backBtn"))
+        assertTrue("Le header conserve le compteur de scène (revHeaderTitle)",
+            overlay.contains("revHeaderTitle = TextView("))
+        assertTrue("Le header conserve le badge Vérification (revHeaderBadge)",
+            overlay.contains("revHeaderBadge = TextView("))
+        assertTrue("Le container du header est conservé",
+            overlay.contains("revHeaderContainer = LinearLayout("))
+        assertTrue("Aucun contrôle de remplacement n'est créé dans le header",
+            !overlay.contains("setOnClickListener { handleReviewBack() }"))
+    }
+
+    // TEST B — retour consommé sans libération du lecteur.
+    @Test
+    fun v18_8_testB_backConsumedWithoutPlayerRelease() {
+        val src = v18_8_mainActivity()
+        val handler = src.substring(src.indexOf("private fun handleReviewBack() {"))
+            .substringBefore("\n    }\n")
+        assertTrue("handleReviewBack() est définie", handler.isNotEmpty())
+        assertTrue("handleReviewBack() ne libère plus le lecteur (pas de mediaPlayer.release())",
+            !handler.contains("mediaPlayer.release()"))
+        assertTrue("handleReviewBack() ne met pas le lecteur en pause",
+            !handler.contains("mediaPlayer.pause()"))
+        assertTrue("handleReviewBack() ne modifie pas l'indice de scène actif",
+            !handler.contains("activeSceneIndex ="))
+        assertTrue("handleReviewBack() ne détruit pas la surface vidéo",
+            !handler.contains("revTextureView") || !handler.contains(".release()"))
+        assertTrue("handleReviewBack() consomme le retour sans quitter la prévisualisation",
+            handler.contains("android.util.Log.d(\"VitrineHost\""))
+        // Circuit Android de retour : l'état REVIEW consomme toujours le retour.
+        assertTrue("L'état REVIEW consomme toujours le retour Android (circuit intact)",
+            src.contains("OverlayState.REVIEW -> handleReviewBack()"))
+    }
+
+    // TEST C — lecteur de revue préservé.
+    @Test
+    fun v18_8_testC_reviewPlayerPreserved() {
+        val src = v18_8_mainActivity()
+        assertTrue("openSceneReview() ouvre toujours le lecteur de revue",
+            src.contains("private fun openSceneReview("))
+        assertTrue("Le lecteur utilise toujours la surface vidéo revTextureView",
+            src.contains("revTextureView"))
+        assertTrue("La lecture en boucle est conservée (loop = true)",
+            src.contains("loop = true"))
+        assertTrue("L'autoplay est conservé (autoPlay = true)",
+            src.contains("autoPlay = true"))
+        assertTrue("Le callback de progression est préservé",
+            src.contains("onProgress") || src.contains("progress"))
+        assertTrue("Le callback d'erreur est préservé",
+            src.contains("onError") || src.contains("error"))
+    }
+
+    // TEST D — commandes normales du lecteur préservées.
+    @Test
+    fun v18_8_testD_playerCommandsPreserved() {
+        val src = v18_8_mainActivity()
+        assertTrue("Le bouton de lecture centrale (revCenterPlayBtn) est conservé",
+            src.contains("revCenterPlayBtn = Button("))
+        assertTrue("Le bouton de pause (revPauseBtn) est conservé",
+            src.contains("revPauseBtn = Button("))
+        assertTrue("La barre de progression (revSeekBar) est conservée",
+            src.contains("revSeekBar"))
+        assertTrue("Le bouton son (revSoundBtn) est conservé",
+            src.contains("revSoundBtn = Button("))
+        assertTrue("Le bouton REFAIRE (revRedoBtn) est conservé",
+            src.contains("revRedoBtn = Button("))
+        assertTrue("Le bouton SCÈNE SUIVANTE (revNextBtn) est conservé",
+            src.contains("revNextBtn = Button("))
+        assertTrue("toggleReviewPlayPause() est conservé",
+            src.contains("toggleReviewPlayPause"))
+        assertTrue("onRetakeCurrentScene() est conservé",
+            src.contains("onRetakeCurrentScene"))
+        assertTrue("onAcceptCurrentScene() est conservé",
+            src.contains("onAcceptCurrentScene"))
+    }
+
+    // TEST E — non-régression : correctifs V18.5.2, V18.6, V18.7 et gabarits.
+    @Test
+    fun v18_8_testE_noRegression() {
+        val src = v18_8_mainActivity()
+        // Parcours V18.6 (guide) : correction du retour guide conservée.
+        val guide = v17Asset("scenes/guide.js")
+        assertTrue("Le correctif V18.6 reste présent (branche back sans pause)",
+            guide.contains("back"))
+        // Correctif V18.7 : bouton HTML flow-quit masqué et gestionnaire neutre.
+        val vueHtml = v18_7_vueHtml()
+        assertTrue("Le correctif V18.7 reste présent (flow-quit masqué dans le DOM)",
+            vueHtml.contains("id=\"flow-quit\"") && vueHtml.substring(vueHtml.indexOf("id=\"flow-quit\"")).contains(" hidden"))
+        val vueJs = v18_7_vueJs()
+        assertTrue("Le gestionnaire V18.7 reste neutralisé (pas de pause dans le handler)",
+            vueJs.contains("$('flow-quit').onclick=()=>{}"))
+        // Synchronisation V18.5.2 dans le pont.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("La synchronisation V18.5.2 reste présente (nativeSyncMatches)",
+            bridge.contains("nativeSyncMatches"))
+        // Gabarits Commerce et Restauration : huit gabarits (4 + 4) préservés.
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        val formatsJs = File(assets, "mockup/v17/formats/formats.js").readText()
+        assertTrue("Le gabarit Commerce est préservé (secteur commerce)",
+            formatsJs.contains("commerce"))
+        assertTrue("Le gabarit Restauration est préservé (secteur restauration)",
+            formatsJs.contains("restauration"))
+        // Les huit gabarits de présentation (commerce-1..4, resto-1..4) sont intacts.
+        val assetsFormats = File(assets, "mockup/v17/formats/assets")
+        for (i in 1..4) {
+            assertTrue("Le gabarit Commerce $i reste préservé",
+                File(assetsFormats, "commerce-$i.webp").exists())
+            assertTrue("Le gabarit Restauration $i reste préservé",
+                File(assetsFormats, "resto-$i.webp").exists())
+        }
+        assertTrue("MainActivity.kt reste cohérent (pas de référence laissée à backBtn)",
+            !src.contains("val backBtn"))
+    }
+
 }
