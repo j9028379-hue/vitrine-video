@@ -28,9 +28,18 @@ object TemplatePackageRepository {
         TemplateCatalogue.RESTAURATION_T3 to Asset("packages/RESTAURATION-T3-1.0.0.zip", "1.0.0", "RESTAURATION-T3"),
         TemplateCatalogue.RESTAURATION_T5 to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5"),
         BeautyT1ContractParser.PACKAGE_ID to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-COIFFEUR-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-COIFFEUSE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID),
-        "BEAUTE-ESTHETICIENNE-T1" to Asset("packages/BEAUTE-T1-1.0.1.zip", "1.0.1", BeautyT1ContractParser.PACKAGE_ID)
+        // §4-V18.9 COPY-CALL : les neuf identités de session Beauty pointent les
+        // packages sources validés. Le package physique reste unique par source ;
+        // la version et le packageId sont ceux de la source, jamais l'ID Beauty.
+        "BEAUTE-COIFFEUR-T1" to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0", "RESTAURATION-T2"),
+        "BEAUTE-COIFFEUSE-T1" to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0", "RESTAURATION-T2"),
+        "BEAUTE-ESTHETICIENNE-T1" to Asset("packages/RESTAURATION-T2-1.0.0.zip", "1.0.0", "RESTAURATION-T2"),
+        "BEAUTE-COIFFEUR-T2" to Asset("packages/COMMERCE-T1-2.0.0.zip", "2.0.0", "COMMERCE-T1"),
+        "BEAUTE-COIFFEUSE-T2" to Asset("packages/COMMERCE-T1-2.0.0.zip", "2.0.0", "COMMERCE-T1"),
+        "BEAUTE-ESTHETICIENNE-T2" to Asset("packages/COMMERCE-T1-2.0.0.zip", "2.0.0", "COMMERCE-T1"),
+        "BEAUTE-COIFFEUR-T4" to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5"),
+        "BEAUTE-COIFFEUSE-T4" to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5"),
+        "BEAUTE-ESTHETICIENNE-T4" to Asset("packages/RESTAURATION-T5-1.0.0.zip", "1.0.0", "RESTAURATION-T5")
     )
 
     /** Resolves the APK asset through the same registry used by ensureLoaded. */

@@ -1051,7 +1051,8 @@ class MainActivity : AppCompatActivity() {
             runCatching { TemplatePackageRepository.ensureLoaded(applicationContext, templateId) }
                 .onSuccess { pkg ->
                     if (sessionManager.templateId == templateId ||
-                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionManager.templateId)) {
+                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionManager.templateId) ||
+                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionManager.templateId, pkg.templateId)) {
                         loadedPackage = pkg
                         sessionManager.configureForPackage(pkg)
                     }
@@ -1070,16 +1071,22 @@ class MainActivity : AppCompatActivity() {
         if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
             return pkg.captureGuides[sceneIndex]
         }
-        val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
+        // §9-V18.9 — pour les neuf formats Beauty, le package source exact doit être
+        // chargé et validé avant toute prise : aucun fallback de durée/promp n'est
+        // autorisé. Une erreur exploitable est produite, les réponses sont conservées
+        // et le chargement peut être réessayé.
+        if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionManager.templateId)) {
+            throw IllegalStateException(
+                "Package source Beauty non disponible : ${sessionManager.templateId}"
+            )
+        }
         val fallbackDurs = when {
-            beautyCaptureOnly && sessionManager.templateId.endsWith("-T4") -> listOf(5, 12, 7, 6)
-            beautyCaptureOnly -> listOf(6, 7, 7, 7)
             sessionManager.templateId == "COMMERCE-T1" -> listOf(8, 10, 9, 11)
             else -> listOf(6, 8, 7, 9)
         }
-        val beautyT4 = beautyCaptureOnly && sessionManager.templateId.endsWith("-T4")
+        val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
         val fallbackPrompts = if (beautyCaptureOnly) {
-            if (beautyT4) listOf(
+            if (sessionManager.templateId.endsWith("-T4")) listOf(
                 "CADRE ASSEZ LARGE.",
                 "CHANGE DE CADRAGE POUR PRÉSENTER.",
                 "APPROCHE-TOI ET RESTE STABLE.",
@@ -1103,7 +1110,7 @@ class MainActivity : AppCompatActivity() {
         )
         val beautyTitles = when {
             !beautyCaptureOnly -> null
-            beautyT4 -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
+            sessionManager.templateId.endsWith("-T4") -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
             sessionManager.templateId.endsWith("-T2") -> listOf("DÉPART", "GESTE", "DÉTAIL", "RÉSULTAT")
             else -> listOf("AVANT LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
         }
@@ -2272,12 +2279,21 @@ class MainActivity : AppCompatActivity() {
 
         ioExec.execute {
             try {
-                    val pkg = loadedPackage?.takeIf {
+                    val loaded = loadedPackage?.takeIf {
                         it.templateId == sessionManager.templateId ||
-                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId)
+                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId) ||
+                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionManager.templateId, it.templateId)
                     } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
                             loadedPackage = it
                         }
+                    // §Complément-V18.9 — la vue de validation Beauty (six champs rendus
+                    // facultatifs dans cette session) est utilisée pour la validation,
+                    // l'assemblage et le payload. L'identité technique reste celle de la source.
+                    val pkg = if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionManager.templateId)) {
+                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.beautyValidationViewForSession(sessionManager.templateId, loaded)
+                    } else {
+                        loaded
+                    }
                     val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
                     // Checkpoint RENDERING persisté dès le démarrage du montage :
                     // une interruption (kill) reste récupérable après redémarrage.

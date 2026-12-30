@@ -121,26 +121,23 @@ object MockupResponseMapper {
             TemplateCatalogue.BEAUTY_COIFFEUR_T1,
             TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
             TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1 -> {
-                // The shared merchant form still emits its established UI keys. Convert only
-                // those aliases to the official T1 contract names; values (including blank
-                // optional answers) remain byte-for-byte merchant text and no channel is inferred.
-                val aliases = listOf(
-                    "nom" to "salon",
-                    "produit" to "service",
-                    "quartier" to "ville",
-                    "whatsapp" to "contact"
-                )
-                aliases.forEach { (legacy, contract) ->
-                    val value = out.remove(legacy)
-                    if (!out.containsKey(contract) && value != null) out[contract] = value
-                }
-                // `demonstration` is not a Beauty T1 merchant question. Accept it only
-                // as a legacy/internal alias for service, and never let it override the
-                // actual service answer supplied by the five-field form.
-                val legacyDemonstration = out.remove("demonstration")
-                if (!out.containsKey("service") && legacyDemonstration != null) {
-                    out["service"] = legacyDemonstration
-                }
+                // §7-V18.9 — BEAUTÉ T1 → RESTAURATION-T2. Les cinq réponses Beauté
+                // alimentent les cinq clés source (accroche facultatif, jamais inventé).
+                mapBeautyToRestaurationT2(out)
+            }
+            TemplateCatalogue.BEAUTY_COIFFEUR_T2,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T2,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T2 -> {
+                // §7-V18.9 — BEAUTÉ T2 → COMMERCE-T1. accroche reste facultatif dans la
+                // vue de validation Beauté (règle complémentaire : cinq réponses, pas six).
+                mapBeautyToCommerceT1(out)
+            }
+            TemplateCatalogue.BEAUTY_COIFFEUR_T4,
+            TemplateCatalogue.BEAUTY_COIFFEUSE_T4,
+            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T4 -> {
+                // §7-V18.9 — BEAUTÉ T4 → RESTAURATION-T5. contenu reste facultatif dans
+                // la vue de validation Beauté ; service alimente `offre`, jamais `contenu`.
+                mapBeautyToRestaurationT5(out)
             }
         }
         return out
@@ -148,6 +145,40 @@ object MockupResponseMapper {
 
     fun validateAgainstPackage(pkg: LoadedTemplatePackage, responses: Map<String, String>): Map<String, String> {
         return TemplateJobAssembler.validateResponses(pkg, responses)
+    }
+
+    /** BEAUTÉ T1 → RESTAURATION-T2 : salon→nom, service→produit, ville→quartier, contact→whatsapp. */
+    private fun mapBeautyToRestaurationT2(out: MutableMap<String, String>) {
+        mapBeautyAliases(out, serviceTarget = "produit")
+    }
+
+    /** BEAUTÉ T2 → COMMERCE-T1 : salon→nom, service→produit, ville→quartier, contact→whatsapp. */
+    private fun mapBeautyToCommerceT1(out: MutableMap<String, String>) {
+        mapBeautyAliases(out, serviceTarget = "produit")
+    }
+
+    /** BEAUTÉ T4 → RESTAURATION-T5 : salon→nom, service→offre, ville→quartier, contact→whatsapp. */
+    private fun mapBeautyToRestaurationT5(out: MutableMap<String, String>) {
+        mapBeautyAliases(out, serviceTarget = "offre")
+    }
+
+    /**
+     * Alias UI du formulaire Beauté (salon, service, ville, contact, prix) vers les
+     * clés du package source. Les valeurs restent byte-for-byte celles du commerçant ;
+     * aucune valeur n'est inventée, copiée d'un autre champ ou générée.
+     */
+    private fun mapBeautyAliases(out: MutableMap<String, String>, serviceTarget: String) {
+        val aliases = listOf(
+            "salon" to "nom",
+            "service" to serviceTarget,
+            "ville" to "quartier",
+            "contact" to "whatsapp",
+            "prix" to "prix"
+        )
+        aliases.forEach { (legacy, contract) ->
+            val value = out.remove(legacy)
+            if (!out.containsKey(contract) && value != null) out[contract] = value
+        }
     }
 }
 

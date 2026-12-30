@@ -1,0 +1,611 @@
+{
+  "generated_by": "V18.9 baseline",
+  "packages": [
+    {
+      "zip": "RESTAURATION-T2-1.0.0.zip",
+      "zip_sha256": "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+      "zip_size_bytes": 1948598,
+      "files": {
+        "MANIFEST.json": {
+          "size": 9101,
+          "sha256": "e2642c2532d4f2b913bc58c2d8c60510738308c877a03aacb210a42945bbc368"
+        },
+        "audio/catalogue.json": {
+          "size": 2296,
+          "sha256": "bc28237a7271538fd99d88793fd44c4ddfd206d59a1c8e0eeffc1e6c34852edf"
+        },
+        "audio/voix.json": {
+          "size": 1723,
+          "sha256": "6f448412f4a18229521fbf7769c73d4b551f22767e03967ad423d01c45363dce"
+        },
+        "catalogue/catalogue.json": {
+          "size": 694,
+          "sha256": "53a2559cf4792a2c2101cb5072436eebafc5b21348857c87320b489fa67eff78"
+        },
+        "contracts/approvals/T2_MUSIC_POOL_APPROVAL_2026-11-18.json": {
+          "size": 2353,
+          "sha256": "66cba89468e480ab8953d5c73e175532a0dcf7e72f00d2caf146e1e5df178e3d"
+        },
+        "contracts/assets/fonts/DEJAVU-LICENSE.txt": {
+          "size": 3859,
+          "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+        },
+        "contracts/assets/fonts/DejaVuSans-Bold.ttf": {
+          "size": 708920,
+          "sha256": "a4c5bc453ca281d90ea079e596da7ae0dfeb5777497c29ec254e76d97ff6f890"
+        },
+        "contracts/assets/fonts/DejaVuSans.ttf": {
+          "size": 759720,
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e"
+        },
+        "contracts/assets/fonts/OFL.txt": {
+          "size": 4449,
+          "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+        },
+        "contracts/assets/fonts/PINYON-SCRIPT-OFL.txt": {
+          "size": 4384,
+          "sha256": "61d07cb0eaa943943648df2b11d0c2210e772053c192871e13f680b53fe0b77e"
+        },
+        "contracts/assets/fonts/PinyonScript-Regular.ttf": {
+          "size": 151412,
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a"
+        },
+        "contracts/assets/fonts/PlayfairDisplay[wght].ttf": {
+          "size": 300724,
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+        },
+        "contracts/audio/music/t2-afrobeat-v1/SHA256SUMS.txt": {
+          "size": 918,
+          "sha256": "65c2e083ca0ef1b3cde2054faacaf8acfb0902bc7463ef087a49c39c0b5da372"
+        },
+        "contracts/audio/music/t2-afrobeat-v1/source_manifest.json": {
+          "size": 4593,
+          "sha256": "60316aa4f6e91e63a156e39b51bfd0f60f6b8fdfd46267814d70ec50a095a443"
+        },
+        "contracts/capture-guide/consignes_T2.json": {
+          "size": 3970,
+          "sha256": "47d2768eef5fe99cddd90376dd94228455eca7915a02c4b4da82d80b004b244e"
+        },
+        "contracts/config/T2_avant_apres_template_v0_1_0.json": {
+          "size": 3780,
+          "sha256": "508235c7ecf5f702e5186b3085d78017388513989b16ae10da6e403788b8d966"
+        },
+        "contracts/config/T2_capture_flow_v1_0_0.json": {
+          "size": 27909,
+          "sha256": "7b94baa332bd9a0cc7b4125b9af4532002f7639aafd3d4ceae132f42cf801d67"
+        },
+        "contracts/config/T2_capture_media_reference_v1_0_0.json": {
+          "size": 1477,
+          "sha256": "3b64c3951583b7147e7beb924f6b45aed866bb4e90a483f833d22c4e39924ac5"
+        },
+        "contracts/config/T2_complete_voice_mix_v1_0_0_A.json": {
+          "size": 6564,
+          "sha256": "93b363a01da2aadada9979039f658ee23db555612bfa5044316de2e2397feb92"
+        },
+        "contracts/config/T2_complete_voice_mix_v1_0_0_B.json": {
+          "size": 6579,
+          "sha256": "03e6877384e4f8f291fdf3142211bba3b09fa76a681899a63b9eb6b74985d9be"
+        },
+        "contracts/config/T2_complete_voice_mix_v1_0_0_C.json": {
+          "size": 6579,
+          "sha256": "a959805b6a624095444829a28b8e23d98de63f450d7a1d65d814ea62f3bfcf36"
+        },
+        "contracts/config/T2_complete_voice_mix_v1_0_0_D.json": {
+          "size": 6751,
+          "sha256": "e0466f228ed99c7c5ac6ab66a074788b53344c08adc738a0fdb4e7bb9396131f"
+        },
+        "contracts/config/T2_music_pool_v1_0_0.json": {
+          "size": 7224,
+          "sha256": "fd1d931a33ef501bdf830452e2e26c403234adeed6360faa6546ce2aa0a4efcd"
+        },
+        "contracts/config/T2_runtime_contract_v1_0_0.json": {
+          "size": 8557,
+          "sha256": "091b787bddca00858c278b9cc61d2519d05077e2776234a5d344398999616c5b"
+        },
+        "contracts/config/T2_text_motion_v0_3_0.json": {
+          "size": 3018,
+          "sha256": "0dff8b682248465c0965625d563bb03fe66365ad1f96d4dd0acbf947e11e9fd2"
+        },
+        "contracts/form/questions_T2.json": {
+          "size": 2114,
+          "sha256": "1bbfe5b92f360910e8f2d8224a57f4315a9c078c218faf4058ee6446456effde"
+        },
+        "contracts/schemas/T2_complete_voice_mix_v1_0_0.schema.json": {
+          "size": 17636,
+          "sha256": "f159661f2221ec58fab8d7d89472f5d560a6e9c0d83be53cc2bf4e1e582ee0ab"
+        },
+        "contracts/schemas/T2_music_pool_v1_0_0.schema.json": {
+          "size": 9924,
+          "sha256": "3827b459f9e3ac9890155c68add685c59445c104ca88922c5dc537aadd504103"
+        },
+        "contracts/schemas/T2_music_selection_state.schema.json": {
+          "size": 1589,
+          "sha256": "2849e1d90a85f805985bd3be42fbf8a41c03cf3e1a4f84fa3f3f812cfc217e19"
+        },
+        "contracts/schemas/render_error.schema.json": {
+          "size": 1671,
+          "sha256": "9eec2423190688b59c8fa5fb4372b94bc213c6ac841cbc496182d2dddbd424ed"
+        },
+        "contracts/schemas/render_job.schema.json": {
+          "size": 39114,
+          "sha256": "4d9a1ce67dea3cb3fbaf2e22a39d8ca277091d68db40f43b4c7bebb90b809f38"
+        },
+        "contracts/schemas/render_result.schema.json": {
+          "size": 4376,
+          "sha256": "664a8bc261a60cfb59757ec25869cca63b4b78e27d969a95d79580854e4c9910"
+        },
+        "templates/restauration/restauration-t2/assets/fonts/DejaVuSans-Bold.ttf": {
+          "size": 708920,
+          "sha256": "a4c5bc453ca281d90ea079e596da7ae0dfeb5777497c29ec254e76d97ff6f890"
+        },
+        "templates/restauration/restauration-t2/assets/fonts/DejaVuSans.ttf": {
+          "size": 759720,
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e"
+        },
+        "templates/restauration/restauration-t2/assets/fonts/PinyonScript-Regular.ttf": {
+          "size": 151412,
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a"
+        },
+        "templates/restauration/restauration-t2/assets/fonts/PlayfairDisplay[wght].ttf": {
+          "size": 300724,
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+        },
+        "templates/restauration/restauration-t2/capture-guide/ecrans.json": {
+          "size": 8567,
+          "sha256": "fc422ba634f151db331abbd025ebc68210b56489746ca315e7d501924fe2f96d"
+        },
+        "templates/restauration/restauration-t2/form/questions.json": {
+          "size": 1306,
+          "sha256": "e931e656058ffb06cc9bbed4b52ca6f5eaaeb44a6e1ca8616039fedd18c904e5"
+        },
+        "templates/restauration/restauration-t2/form/schema.json": {
+          "size": 807,
+          "sha256": "5300c8a95710c10b4f53cf08e2eaa581b77eed753727d74bd51737bd8b71b4fb"
+        },
+        "templates/restauration/restauration-t2/montage/contrat-candidat.json": {
+          "size": 10001,
+          "sha256": "3941a03e4b037f9279b97e1ff378442ae45d25df3c5bf5838dfa921fa364946a"
+        },
+        "templates/restauration/restauration-t2/schemas/render-job.json": {
+          "size": 2061,
+          "sha256": "bba8a51d950d6df18c8710fbbcadb97f5425ac4bd20148d954004a023a0459c7"
+        }
+      },
+      "internal_manifest_sha256": "e2642c2532d4f2b913bc58c2d8c60510738308c877a03aacb210a42945bbc368",
+      "contracts": [
+        "contracts/approvals/T2_MUSIC_POOL_APPROVAL_2026-11-18.json",
+        "contracts/assets/fonts/DEJAVU-LICENSE.txt",
+        "contracts/assets/fonts/DejaVuSans-Bold.ttf",
+        "contracts/assets/fonts/DejaVuSans.ttf",
+        "contracts/assets/fonts/OFL.txt",
+        "contracts/assets/fonts/PINYON-SCRIPT-OFL.txt",
+        "contracts/assets/fonts/PinyonScript-Regular.ttf",
+        "contracts/assets/fonts/PlayfairDisplay[wght].ttf",
+        "contracts/audio/music/t2-afrobeat-v1/SHA256SUMS.txt",
+        "contracts/audio/music/t2-afrobeat-v1/source_manifest.json",
+        "contracts/capture-guide/consignes_T2.json",
+        "contracts/config/T2_avant_apres_template_v0_1_0.json",
+        "contracts/config/T2_capture_flow_v1_0_0.json",
+        "contracts/config/T2_capture_media_reference_v1_0_0.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_A.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_B.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_C.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_D.json",
+        "contracts/config/T2_music_pool_v1_0_0.json",
+        "contracts/config/T2_runtime_contract_v1_0_0.json",
+        "contracts/config/T2_text_motion_v0_3_0.json",
+        "contracts/form/questions_T2.json",
+        "contracts/schemas/T2_complete_voice_mix_v1_0_0.schema.json",
+        "contracts/schemas/T2_music_pool_v1_0_0.schema.json",
+        "contracts/schemas/T2_music_selection_state.schema.json",
+        "contracts/schemas/render_error.schema.json",
+        "contracts/schemas/render_job.schema.json",
+        "contracts/schemas/render_result.schema.json"
+      ],
+      "audio": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t2-afrobeat-v1/SHA256SUMS.txt",
+        "contracts/audio/music/t2-afrobeat-v1/source_manifest.json"
+      ],
+      "fonts": [
+        "contracts/assets/fonts/DEJAVU-LICENSE.txt",
+        "contracts/assets/fonts/DejaVuSans-Bold.ttf",
+        "contracts/assets/fonts/DejaVuSans.ttf",
+        "contracts/assets/fonts/OFL.txt",
+        "contracts/assets/fonts/PINYON-SCRIPT-OFL.txt",
+        "contracts/assets/fonts/PinyonScript-Regular.ttf",
+        "contracts/assets/fonts/PlayfairDisplay[wght].ttf",
+        "templates/restauration/restauration-t2/assets/fonts/DejaVuSans-Bold.ttf",
+        "templates/restauration/restauration-t2/assets/fonts/DejaVuSans.ttf",
+        "templates/restauration/restauration-t2/assets/fonts/PinyonScript-Regular.ttf",
+        "templates/restauration/restauration-t2/assets/fonts/PlayfairDisplay[wght].ttf"
+      ],
+      "forms": [
+        "contracts/form/questions_T2.json",
+        "templates/restauration/restauration-t2/form/questions.json",
+        "templates/restauration/restauration-t2/form/schema.json"
+      ],
+      "schemas": [
+        "contracts/schemas/T2_complete_voice_mix_v1_0_0.schema.json",
+        "contracts/schemas/T2_music_pool_v1_0_0.schema.json",
+        "contracts/schemas/T2_music_selection_state.schema.json",
+        "contracts/schemas/render_error.schema.json",
+        "contracts/schemas/render_job.schema.json",
+        "contracts/schemas/render_result.schema.json",
+        "templates/restauration/restauration-t2/form/schema.json",
+        "templates/restauration/restauration-t2/schemas/render-job.json"
+      ],
+      "capture_guide": [
+        "contracts/capture-guide/consignes_T2.json",
+        "templates/restauration/restauration-t2/capture-guide/ecrans.json"
+      ],
+      "config": [
+        "contracts/config/T2_avant_apres_template_v0_1_0.json",
+        "contracts/config/T2_capture_flow_v1_0_0.json",
+        "contracts/config/T2_capture_media_reference_v1_0_0.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_A.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_B.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_C.json",
+        "contracts/config/T2_complete_voice_mix_v1_0_0_D.json",
+        "contracts/config/T2_music_pool_v1_0_0.json",
+        "contracts/config/T2_runtime_contract_v1_0_0.json",
+        "contracts/config/T2_text_motion_v0_3_0.json"
+      ],
+      "catalogue": [
+        "audio/catalogue.json",
+        "catalogue/catalogue.json"
+      ]
+    },
+    {
+      "zip": "COMMERCE-T1-2.0.0.zip",
+      "zip_sha256": "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+      "zip_size_bytes": 2696573,
+      "files": {
+        "MANIFEST.json": {
+          "size": 5484,
+          "sha256": "eeff27875bf7df4ee06ae809da7c83b8da9cf6813103d4fad606bbc4cbe68ffd"
+        },
+        "catalogue/catalogue.json": {
+          "size": 506,
+          "sha256": "a74f41b5bd6577db0f07febc48000430690a77fa11c7d809a8ac5231acdd2e89"
+        },
+        "templates/commerce/commerce-t1/approvals/mixes-valides.json": {
+          "size": 1053,
+          "sha256": "012b984f4a6cae16bff767b5ce7c95b7c914c4f2f2c5c94e120052c1718b4510"
+        },
+        "templates/commerce/commerce-t1/approvals/musiques-validees.json": {
+          "size": 810,
+          "sha256": "f5dd1d2ce00dd24b09a36d0504ee6b2ed032e49a5d22c1e7ef3c78f32af35543"
+        },
+        "templates/commerce/commerce-t1/assets/fonts/DejaVuSans.ttf": {
+          "size": 759720,
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e"
+        },
+        "templates/commerce/commerce-t1/assets/fonts/dmserifdisplay/DMSerifDisplay-Regular.ttf": {
+          "size": 76580,
+          "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616"
+        },
+        "templates/commerce/commerce-t1/assets/fonts/greatvibes/GreatVibes-Regular.ttf": {
+          "size": 457588,
+          "sha256": "8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15"
+        },
+        "templates/commerce/commerce-t1/audio/auditions/sources.json": {
+          "size": 2257,
+          "sha256": "cc26191490a9c63bd0062f11347eeceb13cc036f12d6c09368807a642e1e65e1"
+        },
+        "templates/commerce/commerce-t1/audio/catalogue.json": {
+          "size": 751,
+          "sha256": "b7ebb1f826d274237ab787e12b91cd95d2ebc774250fff61da1aacee85aae9c2"
+        },
+        "templates/commerce/commerce-t1/audio/pistes/01-Sonican.mp3": {
+          "size": 513068,
+          "sha256": "f3f3bb776068e40252c5d5d6df0aa9911e4525ee439675964236566dad3427da"
+        },
+        "templates/commerce/commerce-t1/audio/pistes/02-SolarFLEX.mp3": {
+          "size": 513068,
+          "sha256": "22bc51be828a144875d5a3955b0d3f75fe9f73520b378320c56980834bc29188"
+        },
+        "templates/commerce/commerce-t1/audio/pistes/03-Kulakovka.mp3": {
+          "size": 513068,
+          "sha256": "024be520b80f405bc57f73f392ed9407cabe21c04b48c1b3fb279c8ef3a58483"
+        },
+        "templates/commerce/commerce-t1/audio/pistes/04-SigmaMusicArt.mp3": {
+          "size": 513068,
+          "sha256": "4e5c5e7036a2ac344513456177b47385e54618eeacc36ded2445ba90410d90fa"
+        },
+        "templates/commerce/commerce-t1/audio/profil.json": {
+          "size": 3204,
+          "sha256": "fd02277908d397be9a4bb6c93db3a049b669f880a23785cffdd8f23e08fe24d2"
+        },
+        "templates/commerce/commerce-t1/capture-guide/flux.json": {
+          "size": 2054,
+          "sha256": "f2b023cd8a54429ad74cc64f26c60a66321d082edb3ef3d2e25db8670d62258b"
+        },
+        "templates/commerce/commerce-t1/capture-guide/guide.json": {
+          "size": 4763,
+          "sha256": "f2c908a813fee66be73404363ef7330442c53effa833d85c8153f223e0a4e5db"
+        },
+        "templates/commerce/commerce-t1/engine/format.json": {
+          "size": 141,
+          "sha256": "033bd078575fbb845cc5d4c07891f4e21c0b870bc9bc2dc48db612306f94a698"
+        },
+        "templates/commerce/commerce-t1/form/questions.json": {
+          "size": 309,
+          "sha256": "5eaac4ed57c5864f689e1105da01d86db69eec3c898973112870409019101486"
+        },
+        "templates/commerce/commerce-t1/form/schema-v2.json": {
+          "size": 523,
+          "sha256": "5f44e70d4d98f01ba5fec8e15bc447c299ae219bfb774356caacb4ab8dac03a2"
+        },
+        "templates/commerce/commerce-t1/montage/contrat-candidat.json": {
+          "size": 7177,
+          "sha256": "57b1a85a11a4541501f765287f41c2bec054df2c754cf7f02c7249ef1ec8ac9d"
+        },
+        "templates/commerce/commerce-t1/schemas/render-error.json": {
+          "size": 713,
+          "sha256": "f1569256a2eff8660cdd54946ab889c390582411f02f1063a7eaf3f9544778a6"
+        },
+        "templates/commerce/commerce-t1/schemas/render-job.json": {
+          "size": 3654,
+          "sha256": "7e0eabde5ede8607491916409f45488bb1353fcb8d0dcfdea0b98c0afaa46d68"
+        },
+        "templates/commerce/commerce-t1/schemas/render-result.json": {
+          "size": 824,
+          "sha256": "9f1d5f9ace56fae8506b7b7e938fcd1384deab504385bdf947d246df70cf9fba"
+        },
+        "templates/commerce/commerce-t1/schemas/template.json": {
+          "size": 30665,
+          "sha256": "d771c294c134a1d62112444cd3f9975b81b88efab1c0cc67ec570ae63da0347c"
+        }
+      },
+      "internal_manifest_sha256": "eeff27875bf7df4ee06ae809da7c83b8da9cf6813103d4fad606bbc4cbe68ffd",
+      "contracts": [],
+      "audio": [
+        "templates/commerce/commerce-t1/audio/auditions/sources.json",
+        "templates/commerce/commerce-t1/audio/catalogue.json",
+        "templates/commerce/commerce-t1/audio/pistes/01-Sonican.mp3",
+        "templates/commerce/commerce-t1/audio/pistes/02-SolarFLEX.mp3",
+        "templates/commerce/commerce-t1/audio/pistes/03-Kulakovka.mp3",
+        "templates/commerce/commerce-t1/audio/pistes/04-SigmaMusicArt.mp3",
+        "templates/commerce/commerce-t1/audio/profil.json"
+      ],
+      "fonts": [
+        "templates/commerce/commerce-t1/assets/fonts/DejaVuSans.ttf",
+        "templates/commerce/commerce-t1/assets/fonts/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+        "templates/commerce/commerce-t1/assets/fonts/greatvibes/GreatVibes-Regular.ttf"
+      ],
+      "forms": [
+        "templates/commerce/commerce-t1/form/questions.json",
+        "templates/commerce/commerce-t1/form/schema-v2.json"
+      ],
+      "schemas": [
+        "templates/commerce/commerce-t1/form/schema-v2.json",
+        "templates/commerce/commerce-t1/schemas/render-error.json",
+        "templates/commerce/commerce-t1/schemas/render-job.json",
+        "templates/commerce/commerce-t1/schemas/render-result.json",
+        "templates/commerce/commerce-t1/schemas/template.json"
+      ],
+      "capture_guide": [
+        "templates/commerce/commerce-t1/capture-guide/flux.json",
+        "templates/commerce/commerce-t1/capture-guide/guide.json"
+      ],
+      "config": [],
+      "catalogue": [
+        "catalogue/catalogue.json",
+        "templates/commerce/commerce-t1/audio/catalogue.json"
+      ]
+    },
+    {
+      "zip": "RESTAURATION-T5-1.0.0.zip",
+      "zip_sha256": "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a",
+      "zip_size_bytes": 329868,
+      "files": {
+        "MANIFEST.json": {
+          "size": 7325,
+          "sha256": "8bac74ea9e3c186d7293a79aebc814a066cc059eee46294bcbec3a3677e99358"
+        },
+        "audio/catalogue.json": {
+          "size": 3444,
+          "sha256": "e9ef21fe2b66bc9462eb39852e7f696799310f24c8861676ff6d64d42bd7c0d2"
+        },
+        "audio/voix.json": {
+          "size": 2375,
+          "sha256": "9e372f6eb7d2a7b66d7a2dcbb814351a84a904eeb0e125a31294ed982d671060"
+        },
+        "catalogue/catalogue.json": {
+          "size": 709,
+          "sha256": "7b76e5be916d5cc20bec0f8c638a354d15c27d565fb618cf99ae3a78e4f6a1f6"
+        },
+        "contracts/assets/fonts/playfair-display/OFL.txt": {
+          "size": 4448,
+          "sha256": "0bb2b43ffd21233963b5d0c0eb6f1abffa776ec53c56131b5818708f2730ffd6"
+        },
+        "contracts/assets/fonts/playfair-display/PlayfairDisplay[wght].ttf": {
+          "size": 300724,
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+        },
+        "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json": {
+          "size": 1923,
+          "sha256": "abf4a74fa9ca5f70cee6db0ac1bf6bc11d2567754c062eecb5ebea38ff354239"
+        },
+        "contracts/audio/music/t5-afrobeat-v1/SHA256SUMS.txt": {
+          "size": 910,
+          "sha256": "1059a27400f0d5874a5050512c04db2e207355f2b9a47d2560ea95e89bdc7c19"
+        },
+        "contracts/audio/music/t5-afrobeat-v1/source_manifest.json": {
+          "size": 4635,
+          "sha256": "4d32c3399dde9f0ae07791a0a03c93162de5af55a11c75f0b2684a11dfdc67d5"
+        },
+        "contracts/capture-guide/consignes_T5.json": {
+          "size": 9078,
+          "sha256": "a189f7661bbe56aef363b488faa6c9b1ff86d29623998ed5c512f1b1dc6dad94"
+        },
+        "contracts/config/T5_AUDIO_MIX_V1_0_0.json": {
+          "size": 4586,
+          "sha256": "c648217196738c35d5833b9a0eefa0f99fb6eba71808deb06aa6e87453c802ea"
+        },
+        "contracts/config/T5_CAPTURE_FLOW_V1_0_0.json": {
+          "size": 36898,
+          "sha256": "f04f3d5f4a1990948baf13f0f1c834f499c2373295e22250cbf5262df7429ca7"
+        },
+        "contracts/config/T5_FORMULE_COMBO_OFFRE_TEMPLATE_V1_0_0.json": {
+          "size": 2326,
+          "sha256": "303ee4340b732537c1fe2498b14fd5e306bdb86fc50908a1c8f4e8bf33d417ca"
+        },
+        "contracts/config/T5_MUSIC_PACK_V1_0_0.json": {
+          "size": 7188,
+          "sha256": "428d5826e96a87bcddb1d585104968a1aa5ee29483ac00da60c50f85747a6c54"
+        },
+        "contracts/config/T5_RUNTIME_CONTRACT_V3_0_0.json": {
+          "size": 5126,
+          "sha256": "7687d80dc0da12ebec525fd944593a4cfe6165a3bd76272df51efc9e81735091"
+        },
+        "contracts/config/T5_TEXT_MOTION_V4_0_0.json": {
+          "size": 9408,
+          "sha256": "aeb1a6451b61f78b4d96ee4bfe2539484ddcb11f09ee7ee1e98d7bf1cc6835f5"
+        },
+        "contracts/form/questions_T5.json": {
+          "size": 3287,
+          "sha256": "2284c765972e607c5ff75cce5ac39800c258d8cee2262daa61ebe99ee35212cb"
+        },
+        "contracts/montage/T5_MONTAGE_COMPLET_V3_0_0.json": {
+          "size": 8740,
+          "sha256": "379ea350229134a840bffdb3d5219ebd2cee09cf21e2cc02a8d5e7eee064930f"
+        },
+        "contracts/schemas/T5_audio_mix.schema.json": {
+          "size": 9137,
+          "sha256": "49d385d71af7f7fec2000469d00894af6138df9212a18de31b1f44396b1beb99"
+        },
+        "contracts/schemas/T5_capture_flow.schema.json": {
+          "size": 7641,
+          "sha256": "e74eb7a3f83bf82f9ae73f298fdc236cce16d329e3c3a48889f4152a6f116b47"
+        },
+        "contracts/schemas/T5_music_pack.schema.json": {
+          "size": 14949,
+          "sha256": "8d0d6150508591e6397cb7ba8de0f04fd1e384450c73273c291a3cb644bf6800"
+        },
+        "contracts/schemas/T5_music_selection_state.schema.json": {
+          "size": 1799,
+          "sha256": "743134de6492f62abca31b75a80671b0e1e03e690b0f7b784c104afe64f311e4"
+        },
+        "contracts/schemas/T5_questions.schema.json": {
+          "size": 6640,
+          "sha256": "985150c712fcd838f9614068f9934f2c964d32aa1455f195309ff45d34a9f794"
+        },
+        "contracts/schemas/T5_render_error.schema.json": {
+          "size": 919,
+          "sha256": "09b3aa0b59b1877ef63d0b778ffa04cf49d6bd8a0041c94d188cb17ead7b2c8b"
+        },
+        "contracts/schemas/T5_render_job.schema.json": {
+          "size": 20728,
+          "sha256": "518cfa3b94327105753959c76dc3c64204d096ef19bd045c583ae20e53b8fbdd"
+        },
+        "contracts/schemas/T5_render_result.schema.json": {
+          "size": 16637,
+          "sha256": "45441a5da423466b4dbf019c10804f9200492a5f074255998a4a6931209128f9"
+        },
+        "contracts/schemas/T5_text_motion_v4.schema.json": {
+          "size": 9890,
+          "sha256": "b72e358cc24691c450932e177b89f43fd096bb72318ce477d0fc069413283ede"
+        },
+        "templates/restauration/restauration-t5/assets/fonts/PlayfairDisplay[wght].ttf": {
+          "size": 300724,
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+        },
+        "templates/restauration/restauration-t5/capture-guide/ecrans.json": {
+          "size": 9242,
+          "sha256": "0823732f8acec188f7d493eeb6df8df248f3e6b46788d34f996e9b434b1bcd5d"
+        },
+        "templates/restauration/restauration-t5/form/questions.json": {
+          "size": 1477,
+          "sha256": "b3ff859955611d71f3324402d0b5042920e41e11e5457a9bb04dc75fda111bdd"
+        },
+        "templates/restauration/restauration-t5/form/schema.json": {
+          "size": 517,
+          "sha256": "ac504aeb5bc8d2ede564e0aeb06fdf14852585220509dde0a51b69c1638b7372"
+        },
+        "templates/restauration/restauration-t5/montage/contrat-candidat.json": {
+          "size": 10013,
+          "sha256": "241269da2be0c0e34a707eb3f7e98e8e9f18fba31e309501ca315a7b7665b51b"
+        },
+        "templates/restauration/restauration-t5/schemas/render-job.json": {
+          "size": 2075,
+          "sha256": "a51ee32b3919ec9915d811ea84b5a17e8bb82dff38678d1884b7fdebe4606040"
+        }
+      },
+      "internal_manifest_sha256": "8bac74ea9e3c186d7293a79aebc814a066cc059eee46294bcbec3a3677e99358",
+      "contracts": [
+        "contracts/assets/fonts/playfair-display/OFL.txt",
+        "contracts/assets/fonts/playfair-display/PlayfairDisplay[wght].ttf",
+        "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t5-afrobeat-v1/SHA256SUMS.txt",
+        "contracts/audio/music/t5-afrobeat-v1/source_manifest.json",
+        "contracts/capture-guide/consignes_T5.json",
+        "contracts/config/T5_AUDIO_MIX_V1_0_0.json",
+        "contracts/config/T5_CAPTURE_FLOW_V1_0_0.json",
+        "contracts/config/T5_FORMULE_COMBO_OFFRE_TEMPLATE_V1_0_0.json",
+        "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+        "contracts/config/T5_RUNTIME_CONTRACT_V3_0_0.json",
+        "contracts/config/T5_TEXT_MOTION_V4_0_0.json",
+        "contracts/form/questions_T5.json",
+        "contracts/montage/T5_MONTAGE_COMPLET_V3_0_0.json",
+        "contracts/schemas/T5_audio_mix.schema.json",
+        "contracts/schemas/T5_capture_flow.schema.json",
+        "contracts/schemas/T5_music_pack.schema.json",
+        "contracts/schemas/T5_music_selection_state.schema.json",
+        "contracts/schemas/T5_questions.schema.json",
+        "contracts/schemas/T5_render_error.schema.json",
+        "contracts/schemas/T5_render_job.schema.json",
+        "contracts/schemas/T5_render_result.schema.json",
+        "contracts/schemas/T5_text_motion_v4.schema.json"
+      ],
+      "audio": [
+        "audio/catalogue.json",
+        "audio/voix.json",
+        "contracts/audio/music/t5-afrobeat-v1/BUILD_PROVENANCE.json",
+        "contracts/audio/music/t5-afrobeat-v1/SHA256SUMS.txt",
+        "contracts/audio/music/t5-afrobeat-v1/source_manifest.json"
+      ],
+      "fonts": [
+        "contracts/assets/fonts/playfair-display/OFL.txt",
+        "contracts/assets/fonts/playfair-display/PlayfairDisplay[wght].ttf",
+        "templates/restauration/restauration-t5/assets/fonts/PlayfairDisplay[wght].ttf"
+      ],
+      "forms": [
+        "contracts/form/questions_T5.json",
+        "templates/restauration/restauration-t5/form/questions.json",
+        "templates/restauration/restauration-t5/form/schema.json"
+      ],
+      "schemas": [
+        "contracts/schemas/T5_audio_mix.schema.json",
+        "contracts/schemas/T5_capture_flow.schema.json",
+        "contracts/schemas/T5_music_pack.schema.json",
+        "contracts/schemas/T5_music_selection_state.schema.json",
+        "contracts/schemas/T5_questions.schema.json",
+        "contracts/schemas/T5_render_error.schema.json",
+        "contracts/schemas/T5_render_job.schema.json",
+        "contracts/schemas/T5_render_result.schema.json",
+        "contracts/schemas/T5_text_motion_v4.schema.json",
+        "templates/restauration/restauration-t5/form/schema.json",
+        "templates/restauration/restauration-t5/schemas/render-job.json"
+      ],
+      "capture_guide": [
+        "contracts/capture-guide/consignes_T5.json",
+        "templates/restauration/restauration-t5/capture-guide/ecrans.json"
+      ],
+      "config": [
+        "contracts/config/T5_AUDIO_MIX_V1_0_0.json",
+        "contracts/config/T5_CAPTURE_FLOW_V1_0_0.json",
+        "contracts/config/T5_FORMULE_COMBO_OFFRE_TEMPLATE_V1_0_0.json",
+        "contracts/config/T5_MUSIC_PACK_V1_0_0.json",
+        "contracts/config/T5_RUNTIME_CONTRACT_V3_0_0.json",
+        "contracts/config/T5_TEXT_MOTION_V4_0_0.json"
+      ],
+      "catalogue": [
+        "audio/catalogue.json",
+        "catalogue/catalogue.json"
+      ]
+    }
+  ]
+}

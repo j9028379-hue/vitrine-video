@@ -2354,4 +2354,251 @@ class AppIntegrationContractTest {
             !src.contains("val backBtn"))
     }
 
+    // ============ MISSION V18.9 — COPY-CALL DES TROIS PACKAGES SOURCES ============
+
+    private fun v18_9_packagesDir(): File {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        return File(assets, "packages")
+    }
+
+    private fun v18_9_bindingSource(): String =
+        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/BeautyTemplatePackageBinding.kt")
+            .takeIf { it.exists() }
+            ?.readText()
+            ?: File("src/main/kotlin/com/vitrinevideo/app/flow/BeautyTemplatePackageBinding.kt").readText()
+
+    private fun v18_9_repoSource(): String =
+        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt").readText()
+
+    private fun v18_9_mapperSource(): String =
+        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt").readText()
+
+    // TEST A — neuf associations positives exactes + contrôles négatifs.
+    @Test
+    fun v18_9_testA_nineBeautyBindings() {
+        val binding = v18_9_bindingSource()
+        val expected = mapOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2",
+            "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2",
+            "BEAUTE-ESTHETICIENNE-T1" to "RESTAURATION-T2",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1",
+            "BEAUTE-ESTHETICIENNE-T2" to "COMMERCE-T1",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5"
+        )
+        expected.forEach { (beauty, source) ->
+            val constName = "TemplateCatalogue.BEAUTY_" + beauty.removePrefix("BEAUTE-").replace("-", "_")
+            assertTrue("L'association $beauty -> $source est déclarée",
+                binding.contains("\"$beauty\" to \"$source\"") ||
+                    binding.contains("$constName to \"$source\""))
+        }
+        // Versions sources exactes.
+        assertTrue("RESTAURATION-T2 version 1.0.0", binding.contains("RESTAURATION-T2\" to \"1.0.0"))
+        assertTrue("COMMERCE-T1 version 2.0.0", binding.contains("COMMERCE-T1\" to \"2.0.0"))
+        assertTrue("RESTAURATION-T5 version 1.0.0", binding.contains("RESTAURATION-T5\" to \"1.0.0"))
+        // Chemins ZIP originaux.
+        assertTrue("Chemin ZIP RESTAURATION-T2 original",
+            binding.contains("packages/RESTAURATION-T2-1.0.0.zip"))
+        assertTrue("Chemin ZIP COMMERCE-T1 original",
+            binding.contains("packages/COMMERCE-T1-2.0.0.zip"))
+        assertTrue("Chemin ZIP RESTAURATION-T5 original",
+            binding.contains("packages/RESTAURATION-T5-1.0.0.zip"))
+        // Contrôles négatifs : aucune association Beauty vers un autre package.
+        assertTrue("BEAUTE-COIFFEUR-T1 ne pointe pas COMMERCE-T1",
+            binding.contains("\"BEAUTE-COIFFEUR-T1\" to \"RESTAURATION-T2\"") &&
+                !binding.contains("\"BEAUTE-COIFFEUR-T1\" to \"COMMERCE-T1\""))
+        assertTrue("BEAUTE-COIFFEUR-T4 ne pointe pas RESTAURATION-T2",
+            binding.contains("\"BEAUTE-COIFFEUR-T4\" to \"RESTAURATION-T5\"") &&
+                !binding.contains("\"BEAUTE-COIFFEUR-T4\" to \"RESTAURATION-T2\""))
+        // Aucun nouveau package Beauté.
+        val pkgDir = v18_9_packagesDir()
+        assertTrue("Aucun ZIP BEAUTE-COIFFEUR-T1-1.0.0 créé",
+            !File(pkgDir, "BEAUTE-COIFFEUR-T1-1.0.0.zip").exists())
+        assertTrue("Aucun ZIP BEAUTE-COIFFEUR-T2-1.0.0 créé",
+            !File(pkgDir, "BEAUTE-COIFFEUR-T2-1.0.0.zip").exists())
+        assertTrue("Aucun ZIP BEAUTE-COIFFEUR-T4-1.0.0 créé",
+            !File(pkgDir, "BEAUTE-COIFFEUR-T4-1.0.0.zip").exists())
+    }
+
+    // TEST B — chargement des trois ZIP via le registre, identité et version réelles.
+    @Test
+    fun v18_9_testB_packageLoadingRegistry() {
+        val repo = v18_9_repoSource()
+        val pkgDir = v18_9_packagesDir()
+        val expected = mapOf(
+            "RESTAURATION-T2-1.0.0.zip" to "RESTAURATION-T2",
+            "COMMERCE-T1-2.0.0.zip" to "COMMERCE-T1",
+            "RESTAURATION-T5-1.0.0.zip" to "RESTAURATION-T5"
+        )
+        expected.forEach { (zip, canonical) ->
+            val f = File(pkgDir, zip)
+            assertTrue("Le ZIP source $zip existe", f.exists() && f.length() > 0)
+            assertTrue("Le registre référence $zip", repo.contains(zip))
+            assertTrue("Le registre utilise l'identité canonique $canonical",
+                repo.contains("\"$canonical\"") )
+        }
+        // Les neuf IDs Beauty pointent les ZIP sources dans le registre.
+        val beautyZips = mapOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        beautyZips.forEach { (beauty, zip) ->
+            val line = repo.lines().firstOrNull { it.contains("\"$beauty\" to Asset(") }
+            assertTrue("Le registre charge $zip pour $beauty", line != null && line.contains(zip))
+        }
+    }
+
+    // TEST C — mapping des réponses et vue de validation des trois formulaires.
+    @Test
+    fun v18_9_testC_beautyFormMappings() {
+        val mapper = v18_9_mapperSource()
+        val binding = v18_9_bindingSource()
+        // Les trois mappings explicites existent.
+        assertTrue("Mapping BEAUTÉ T1 → RESTAURATION-T2",
+            mapper.contains("mapBeautyToRestaurationT2"))
+        assertTrue("Mapping BEAUTÉ T2 → COMMERCE-T1",
+            mapper.contains("mapBeautyToCommerceT1"))
+        assertTrue("Mapping BEAUTÉ T4 → RESTAURATION-T5",
+            mapper.contains("mapBeautyToRestaurationT5"))
+        // Alias UI : salon→nom, service→produit/offre, ville→quartier, contact→whatsapp, prix→prix.
+        assertTrue("L'alias salon→nom est mappé", mapper.contains("\"salon\" to \"nom\""))
+        assertTrue("L'alias ville→quartier est mappé", mapper.contains("\"ville\" to \"quartier\""))
+        assertTrue("L'alias contact→whatsapp est mappé", mapper.contains("\"contact\" to \"whatsapp\""))
+        assertTrue("L'alias prix→prix est mappé", mapper.contains("\"prix\" to \"prix\""))
+        assertTrue("Le service alimente produit (T1/T2)", mapper.contains("serviceTarget = \"produit\""))
+        assertTrue("Le service alimente offre (T4)", mapper.contains("serviceTarget = \"offre\""))
+        // Vue de validation : six champs rendus facultatifs.
+        assertTrue("Vue Beauty : accroche facultatif pour COMMERCE-T1",
+            binding.contains("COMMERCE-T1\" -> \"accroche\""))
+        assertTrue("Vue Beauty : contenu facultatif pour RESTAURATION-T5",
+            binding.contains("RESTAURATION-T5\" -> \"contenu\""))
+        assertTrue("Vue Beauty : required=false appliqué",
+            binding.contains("question.copy(required = false)"))
+        assertTrue("Vue Beauty : retrait de requiredResponses",
+            binding.contains("requiredResponses - optionalSourceKey"))
+    }
+
+    // TEST D — scènes et durées de capture réelles.
+    @Test
+    fun v18_9_testD_captureScenesAndDurations() {
+        // Pas de fallback Beauty : erreur exploitable si le package est absent.
+        val main = mainActivityFile().readText()
+        assertTrue("getSceneGuideSpec refuse les fallbacks Beauty",
+            main.contains("Package source Beauty non disponible"))
+        assertTrue("getSceneGuideSpec vérifie la session Beauty",
+            main.contains("BeautyTemplatePackageBinding.isBeautySession"))
+        // Les guides sources fournissent les durées attendues (lecture du ZIP réel).
+        val t2 = readZipEntryText(File(v18_9_packagesDir(), "RESTAURATION-T2-1.0.0.zip"),
+            "contracts/capture-guide/consignes_T2.json")
+        assertTrue("RESTAURATION-T2 guide [6,8,7,9]",
+            t2.contains("\"secondes\": 6") && t2.contains("\"secondes\": 8") &&
+                t2.contains("\"secondes\": 7") && t2.contains("\"secondes\": 9"))
+        // Le moteur applique CaptureDurationPolicy à partir du RenderPlan réel.
+        val engine = File("vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt").readText()
+        assertTrue("Le moteur applique CaptureDurationPolicy au RenderPlan",
+            engine.contains("CaptureDurationPolicy.requiredDurationUs"))
+    }
+
+    /** Lit une entrée textuelle d'un ZIP des assets (hors environnement CI). */
+    private fun readZipEntryText(zip: File, entry: String): String {
+        java.util.zip.ZipFile(zip).use { zf ->
+            val zentry = zf.getEntry(entry) ?: throw AssertionError("Entrée absente dans $zip: $entry")
+            return zf.getInputStream(zentry).use { it.readBytes().toString(Charsets.UTF_8) }
+        }
+    }
+
+    // TEST E — audio : catalogues et bibliothèques sources.
+    @Test
+    fun v18_9_testE_musicLibraries() {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        // Bibliothèques externes RESTAURATION-T2 / T5.
+        val t2Lib = File(assets, "music/RESTAURATION-T2/1.0.0")
+        val t5Lib = File(assets, "music/RESTAURATION-T5/1.0.0")
+        assertTrue("Bibliothèque RESTAURATION-T2 existante", t2Lib.isDirectory)
+        assertTrue("Bibliothèque RESTAURATION-T5 existante", t5Lib.isDirectory)
+        // Catalogue du ZIP source : IDs Pixabay exacts et rotation A→B→C→D→A.
+        val zipCat2 = readZipEntryText(File(v18_9_packagesDir(), "RESTAURATION-T2-1.0.0.zip"),
+            "audio/catalogue.json")
+        assertTrue("IDs Pixabay T2 conservés (300340→293956→300333→328624)",
+            zipCat2.contains("300340") && zipCat2.contains("293956") &&
+                zipCat2.contains("300333") && zipCat2.contains("328624"))
+        assertTrue("Rotation A→B→C→D→A conservée",
+            zipCat2.contains("\"A\": \"B\"") && zipCat2.contains("\"D\": \"A\""))
+        // Catalogue audio COMMERCE-T1 dans le ZIP (mécanisme audio réel du package).
+        val commerceCatalogue = readZipEntryText(File(v18_9_packagesDir(), "COMMERCE-T1-2.0.0.zip"),
+            "templates/commerce/commerce-t1/audio/catalogue.json")
+        assertTrue("Le catalogue audio COMMERCE-T1 est présent dans le ZIP",
+            commerceCatalogue.contains("COMMERCE-T1") || commerceCatalogue.contains("afrobeat") ||
+                commerceCatalogue.contains("pistes"))
+        // Bibliothèque T5 : quatre coffres.
+        val t5Files = t5Lib.listFiles()?.map { it.name } ?: emptyList()
+        assertTrue("La bibliothèque RESTAURATION-T5 contient ses coffres (4 vaults)",
+            t5Files.count { it.endsWith(".vault") } == 4)
+    }
+
+    // TEST F — montage : RenderPlans sources et assemblage avec la vue Beauty.
+    @Test
+    fun v18_9_testF_renderAssembly() {
+        val main = mainActivityFile().readText()
+        // La vue de validation Beauty est utilisée pour l'assemblage.
+        assertTrue("Le flux de rendu utilise la vue Beauty",
+            main.contains("BeautyTemplatePackageBinding.beautyValidationViewForSession"))
+        assertTrue("Le flux de rendu détecte les sessions Beauty",
+            main.contains("BeautyTemplatePackageBinding.isBeautySession"))
+        // L'assemblage passe par buildVerifiedRenderInputs avec la vue.
+        assertTrue("Le flux de rendu passe la vue à buildVerifiedRenderInputs",
+            main.contains("val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)"))
+        // Les plans sources existent dans les ZIP (lecture des assets réels).
+        val t5Montage = readZipEntryText(File(v18_9_packagesDir(), "RESTAURATION-T5-1.0.0.zip"),
+            "contracts/montage/T5_MONTAGE_COMPLET_V3_0_0.json")
+        assertTrue("Montage source T5 présent", t5Montage.contains("RESTAURATION-T5") || t5Montage.isNotEmpty())
+        val t1Montage = readZipEntryText(File(v18_9_packagesDir(), "COMMERCE-T1-2.0.0.zip"),
+            "templates/commerce/commerce-t1/montage/contrat-candidat.json")
+        assertTrue("Montage source COMMERCE-T1 présent", t1Montage.isNotEmpty())
+    }
+
+    // TEST G — non-régression des huit gabarits validés et des correctifs.
+    @Test
+    fun v18_9_testG_noRegression() {
+        // Huit packages validés présents.
+        val pkgDir = v18_9_packagesDir()
+        val validated = listOf(
+            "COMMERCE-T1-2.0.0.zip", "COMMERCE-T2-1.0.0.zip", "COMMERCE-T3-1.0.0.zip",
+            "COMMERCE-T4-1.0.0.zip", "RESTAURATION-T1-1.0.0.zip", "RESTAURATION-T2-1.0.0.zip",
+            "RESTAURATION-T3-1.0.0.zip", "RESTAURATION-T5-1.0.0.zip"
+        )
+        validated.forEach {
+            assertTrue("Le gabarit validé $it est présent", File(pkgDir, it).isFile)
+        }
+        // Ancien package Beauty historique conservé.
+        assertTrue("Le package BEAUTE-T1 historique est conservé",
+            File(pkgDir, "BEAUTE-T1-1.0.1.zip").isFile)
+        // Synchronisation V18.5.2.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("La synchronisation V18.5.2 reste présente",
+            bridge.contains("nativeSyncMatches"))
+        // Correctif V18.7.
+        val vueHtml = v18_7_vueHtml()
+        assertTrue("Le correctif V18.7 reste présent (flow-quit masqué)",
+            vueHtml.contains("id=\"flow-quit\"") && vueHtml.substring(vueHtml.indexOf("id=\"flow-quit\"")).contains(" hidden"))
+        // Correctif V18.8 (bouton natif supprimé).
+        val main = mainActivityFile().readText()
+        assertTrue("Le correctif V18.8 reste présent (pas de backBtn)",
+            !main.contains("val backBtn = Button("))
+        assertTrue("handleReviewBack ne libère plus le lecteur",
+            !main.substring(main.indexOf("private fun handleReviewBack() {"))
+                .substringBefore("\n    }\n").contains("mediaPlayer.release()"))
+    }
+
 }

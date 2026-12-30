@@ -2065,8 +2065,11 @@ body{
     $("#q-produit").closest(".field").hidden=false;
     const title=$("#questions-title");
     if(isBeauty){
+      // §Complément-V18.9 — cinq questions exactement pour b1, b2 et b4 :
+      // nom du salon, service, prix, ville/quartier, contact WhatsApp.
+      // Aucune sixième question (accroche, promo, fin) n'est demandée.
       title.textContent=fr?"PRÉPARE TA PRESTATION":"PREPARE YOUR SERVICE";
-      $("#q-produit").closest(".field").hidden=state.format!=="b1";
+      $("#q-produit").closest(".field").hidden=false;
       $("#field-q-accroche").hidden=true; $("#field-q-promo").hidden=true; $("#field-q-fin").hidden=true;
       ["q-nom","q-quartier","q-whatsapp","q-prix"].forEach(id=>$("#"+id).closest(".field").hidden=false);
     } else if(isResto){
