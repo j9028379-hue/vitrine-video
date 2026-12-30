@@ -1111,7 +1111,14 @@ class MainActivity : AppCompatActivity() {
             com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionManager.templateId, pkg)
         ) pkg else null
         if (exactBeautyPkg != null && sceneIndex in exactBeautyPkg.captureGuides.indices) {
-            return exactBeautyPkg.captureGuides[sceneIndex]
+            // V21.2 — le package source exact est validé ; seule la consigne
+            // affichée sur la caméra est personnalisée pour les neuf identités Beauty.
+            return com.vitrinevideo.app.flow.BeautyCameraPromptCustomizer.customize(
+                beautySessionId = sessionManager.templateId,
+                pkg = exactBeautyPkg,
+                sceneIndex = sceneIndex,
+                french = fr()
+            ) ?: exactBeautyPkg.captureGuides[sceneIndex]
         }
         // §9-V18.9 — pour les neuf formats Beauty, le package source exact doit être
         // chargé et validé avant toute prise : aucun fallback de durée/promp n'est
