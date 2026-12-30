@@ -2353,8 +2353,11 @@ class MainActivity : AppCompatActivity() {
                         android.util.Log.e("VitrineRouting",
                             "ROUTING_REJECTED creation=$creationIdAtLoad session=$sessionTemplateId pkg=${loaded.templateId}")
                         runOnUiThread {
-                            rndErrorBox.text = if (fr()) "Le package de montage ne correspond pas à la session. Réessaie."
-                                else "The render package does not match this session. Retry."
+                            rndErrorDetails.text = if (fr()) {
+                                "Le package de montage ne correspond pas à la session. Réessaie."
+                            } else {
+                                "The render package does not match this session. Retry."
+                            }
                             rndErrorBox.visibility = View.VISIBLE
                             rndProgressBar.progress = 0
                             rndStageText.text = if (fr()) "Montagé bloqué" else "Render blocked"
