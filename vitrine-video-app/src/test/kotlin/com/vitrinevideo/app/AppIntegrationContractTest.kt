@@ -2200,9 +2200,12 @@ class AppIntegrationContractTest {
         // Contrats de prévisualisation : événement review-action, identifiants principaux.
         assertTrue("L'événement vitrine:review-action est conservé",
             js.contains("vitrine:review-action"))
+        // §7-V18.7.1 : les identifiants d'éléments DOM appartiennent au HTML,
+        // non au JS — contrôlés dans le fichier HTML réel, pas dans le JS.
+        val html = v18_7_vueHtml()
         assertTrue("Les identifiants du lecteur sont conservés",
-            js.contains("id=\"video\"") && js.contains("id=\"play\"") && js.contains("id=\"pause\"") &&
-                js.contains("id=\"sound\"") && js.contains("id=\"seek\""))
+            html.contains("id=\"video\"") && html.contains("id=\"play\"") && html.contains("id=\"pause\"") &&
+                html.contains("id=\"sound\"") && html.contains("id=\"seek\""))
         // Synchronisation V18.5.2 intacte (pont inchangé).
         val bridge = v17Asset("android-v17-bridge.js")
         assertTrue("Le pont conserve la synchronisation native (nativeSyncMatches)",
