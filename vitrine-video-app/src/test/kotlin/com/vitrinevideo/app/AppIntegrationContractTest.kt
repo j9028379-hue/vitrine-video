@@ -1274,9 +1274,9 @@ class AppIntegrationContractTest {
 
     @Test
     fun v17_3_reviewScreen_v17VisualElements_present() {
-        // V18 — l'écran natif de review expose le design V17 : titre scène,
-        // RETOUR, REFAIRE, VALIDER ET CONTINUER, son, barre. Les boutons
-        // QUITTER et VOIR EN GRAND (V17.3) sont supprimés.
+        // V18 / V18.8 — l'écran natif de review expose le design V17 : titre scène,
+        // REFAIRE, VALIDER ET CONTINUER, son, barre. Le bouton RETOUR natif est
+        // supprimé (V18.8) ; les boutons QUITTER et VOIR EN GRAND (V17.3) sont supprimés.
         val main = mainActivitySource()
         assertFalse("Le bouton QUITTER est supprimé (revQuitBtn absent)",
             main.contains("revQuitBtn"))
@@ -1289,8 +1289,15 @@ class AppIntegrationContractTest {
         // La fermeture générique reste disponible (utilisée ailleurs : review.quit).
         assertTrue("Le circuit de fermeture générique est conservé",
             main.contains("closeActiveCreationAndExitToTemplates"))
-        assertTrue("Bouton RETOUR (backBtn) présent sur l'écran review",
+        // §V18.8 — le bouton RETOUR natif (backBtn) a été supprimé du header
+        // de l'écran review : il n'est plus visible ni rattaché à aucune action.
+        assertFalse("Le bouton RETOUR natif (backBtn) est supprimé du header review",
+            main.contains("val backBtn = Button("))
+        assertFalse("Le header review ne rattache plus un bouton à handleReviewBack()",
             main.contains("setOnClickListener { handleReviewBack() }"))
+        // Le circuit de retour Android consomme le retour sans libérer le lecteur.
+        assertTrue("Le circuit de retour review consomme sans libérer le lecteur",
+            main.contains("OverlayState.REVIEW -> handleReviewBack()"))
         assertTrue("Bouton REFAIRE présent",
             main.contains("revRedoBtn") && main.contains("setOnClickListener { onRetakeCurrentScene() }"))
         assertTrue("Bouton VALIDER ET CONTINUER présent",
