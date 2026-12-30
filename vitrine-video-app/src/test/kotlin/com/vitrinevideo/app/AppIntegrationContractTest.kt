@@ -2765,8 +2765,11 @@ class AppIntegrationContractTest {
                     MockupResponseMapper.validateAgainstPackage(view, mapped)
                     fail("La réponse manquante '$missing' doit être refusée pour $beautyId")
                 } catch (e: TemplateFormValidationException) {
-                    assertTrue("Le rejet pour '$missing' ($beautyId) est une validation de formulaire",
-                        e is TemplateFormValidationException)
+                    assertEquals(
+                        "Le rejet de la réponse manquante '$missing' pour $beautyId doit être MISSING_REQUIRED_RESPONSE",
+                        "MISSING_REQUIRED_RESPONSE",
+                        e.code
+                    )
                 }
             }
         }
@@ -2919,10 +2922,13 @@ class AppIntegrationContractTest {
         // Les deux ZIP résolvent des fichiers réels, non vides, dans les assets.
         TemplatePackageRepository.packageAssetPath("COMMERCE-T1")
             .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP COMMERCE-T1 réel", f.exists() && f.length() > 0L) }
-        TemplatePackageRepository.packageAssetPath("RESTAURATION-T2")
-            .let {
-                val f = File(assetsRoot(), p)
-                assertTrue("ZIP RESTAURATION-T2 réel", f.exists() && f.length() > 0L)
-            }
+        val restaurationT2Path = requireNotNull(
+            TemplatePackageRepository.packageAssetPath("RESTAURATION-T2")
+        ) { "Le registre ne résout pas le package RESTAURATION-T2" }
+        val restaurationT2File = File(assetsRoot(), restaurationT2Path)
+        assertTrue(
+            "Le ZIP RESTAURATION-T2 existe réellement et n'est pas vide",
+            restaurationT2File.isFile && restaurationT2File.length() > 0L
+        )
     }
 }
