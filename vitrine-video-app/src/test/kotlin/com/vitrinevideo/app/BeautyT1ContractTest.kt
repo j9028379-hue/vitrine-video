@@ -164,9 +164,18 @@ class BeautyT1ContractTest {
             assertEquals(canonical, restored)
 
             // 4) Validation avec le package RESTAURATION-T2 : aucune clé devise.
+            // Le package source possède un champ facultatif `accroche` : le moteur
+            // normalise le résultat avec accroche="" ; aucune valeur n'est inventée.
             val validated = TemplateJobAssembler.validateResponses(pkg, restored)
-            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), validated.keys)
+            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix", "accroche"), validated.keys)
             assertEquals(price, validated["prix"])
+            assertEquals("Le champ facultatif accroche est normalisé vide", "", validated["accroche"])
+            // Les cinq réponses utilisateur restent intactes ; aucune réponse métier
+            // supplémentaire n'est inventée.
+            assertEquals(canonical["nom"], validated["nom"])
+            assertEquals(canonical["produit"], validated["produit"])
+            assertEquals(canonical["quartier"], validated["quartier"])
+            assertEquals(canonical["whatsapp"], validated["whatsapp"])
             val payload = JSONObject(validated as Any)
             assertFalse("aucune clé JSON devise ne doit jamais exister", payload.has("devise"))
             assertFalse(payload.has("currency"))
@@ -207,7 +216,9 @@ class BeautyT1ContractTest {
             assertEquals(canonical["quartier"], merchantPayload.getString("quartier"))
             assertEquals(canonical["whatsapp"], merchantPayload.getString("whatsapp"))
             assertFalse(merchantPayload.has("devise"))
-            assertEquals(restored, assembled.renderRequest.responses)
+            // Le RenderRequest correspond exactement aux réponses normalisées du validateur
+            // (six clés, accroche facultatif vide), pas aux cinq clés brutes de la session.
+            assertEquals(validated, assembled.renderRequest.responses)
         }
     }
 

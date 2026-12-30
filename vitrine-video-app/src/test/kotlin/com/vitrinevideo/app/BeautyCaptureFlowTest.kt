@@ -173,22 +173,32 @@ class BeautyCaptureFlowTest {
         val pkg = FileInputStream(pkgFile).use {
             TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("beauty-alias-package"), musicLibraryRoot())
         }
-        // 1. La prestation réelle provient de q-produit (clé `service` du formulaire).
-        val aliasOnly = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "service" to "Tresses"),
-            TemplateCatalogue.BEAUTY_COIFFEUR_T1
+        // 1. Jeu complet de cinq réponses utilisateur valides.
+        val fiveAnswers = mapOf(
+            "salon" to "Studio",
+            "service" to "Tresses",
+            "ville" to "Cotonou",
+            "contact" to "+229 01 97 00 00 00",
+            "prix" to "12 000 FCFA"
         )
+        val aliasOnly = MockupResponseMapper.normalizeRawResponses(fiveAnswers, TemplateCatalogue.BEAUTY_COIFFEUR_T1)
+        // 2. Les clés canoniques obtenues sont les cinq clés du package source.
+        assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), aliasOnly.keys)
+        // 3. La prestation réelle provient de q-produit (clé `service` du formulaire).
         val validatedAlias = TemplateJobAssembler.validateResponses(pkg, aliasOnly)
-        // 2. La clé `service` alimente la clé source `produit`.
         assertEquals("Tresses", validatedAlias["produit"])
-        // 4. Aucun sixième champ ne s'ajoute aux réponses Beauté : exactement cinq clés.
-        assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), validatedAlias.keys)
+        assertEquals("Studio", validatedAlias["nom"])
+        assertEquals("Cotonou", validatedAlias["quartier"])
+        assertEquals("+229 01 97 00 00 00", validatedAlias["whatsapp"])
+        assertEquals("12 000 FCFA", validatedAlias["prix"])
+        // Le champ facultatif accroche est normalisé vide, jamais inventé.
+        assertEquals("", validatedAlias["accroche"])
         assertFalse("demonstration ne devient jamais une prestation", validatedAlias.containsKey("demonstration"))
 
-        // 3. `demonstration` n'alimente jamais la prestation : le mapper ne le
+        // 4. `demonstration` n'alimente jamais la prestation : le mapper ne le
         // transforme pas en clé source, et le validateur rejette la clé inconnue.
         val withDemonstration = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "service" to "Coupe explicite", "demonstration" to "Ancienne valeur"),
+            fiveAnswers + mapOf("demonstration" to "Ancienne valeur"),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
         assertFalse("demonstration n'alimente pas la clé source produit",
@@ -197,21 +207,21 @@ class BeautyCaptureFlowTest {
             TemplateJobAssembler.validateResponses(pkg, withDemonstration)
             fail("demonstration doit être rejeté par le validateur (clé inconnue)")
         } catch (e: TemplateFormValidationException) {
-            assertTrue("Le rejet de demonstration est une validation de formulaire",
-                e.code == "UNKNOWN_RESPONSE_KEY" || e is TemplateFormValidationException)
+            assertEquals("Le rejet de demonstration est UNKNOWN_RESPONSE_KEY",
+                "UNKNOWN_RESPONSE_KEY", e.code)
         }
 
         // 5. Une réponse inconnue n'est pas acceptée silencieusement par le validateur.
         val unknownKey = MockupResponseMapper.normalizeRawResponses(
-            mapOf("salon" to "Studio", "service" to "Coupe", "inconnu" to "Valeur technique"),
+            fiveAnswers + mapOf("inconnu" to "Valeur technique"),
             TemplateCatalogue.BEAUTY_COIFFEUR_T1
         )
         try {
             TemplateJobAssembler.validateResponses(pkg, unknownKey)
             fail("Une clé de réponse inconnue doit être rejetée par le validateur")
         } catch (e: TemplateFormValidationException) {
-            assertTrue("Le rejet d'une clé inconnue est une validation de formulaire",
-                e.code == "UNKNOWN_RESPONSE_KEY" || e is TemplateFormValidationException)
+            assertEquals("Le rejet d'une clé inconnue est UNKNOWN_RESPONSE_KEY",
+                "UNKNOWN_RESPONSE_KEY", e.code)
         }
     }
 
@@ -284,7 +294,19 @@ class BeautyCaptureFlowTest {
         assertEquals("Quatre scènes dans le package partagé RESTAURATION-T2",
             4, pkg.renderPlan.scenes.size)
         assertEquals(listOf("S1", "S2", "S3", "S4"), pkg.renderPlan.scenes.map { it.id })
-        assertEquals(responses, assembled.renderRequest.responses)
+        // Le package source RESTAURATION-T2 possède un champ facultatif `accroche` :
+        // le moteur normalise le résultat avec accroche="" ; aucune valeur n'est inventée.
+        // La référence attendue est le résultat réel du validateur (six clés normalisées).
+        val expectedNormalized = TemplateJobAssembler.validateResponses(pkg, responses)
+        assertEquals("Les cinq valeurs utilisateur sont conservées exactement",
+            "Studio Kandi", expectedNormalized["nom"])
+        assertEquals("Nattes collées", expectedNormalized["produit"])
+        assertEquals("Kandi", expectedNormalized["quartier"])
+        assertEquals("+229 01 22 33 44", expectedNormalized["whatsapp"])
+        assertEquals("12 000 FCFA", expectedNormalized["prix"])
+        assertEquals("Le champ facultatif accroche est normalisé vide", "", expectedNormalized["accroche"])
+        assertEquals("Le RenderRequest correspond exactement aux réponses normalisées du validateur",
+            expectedNormalized, assembled.renderRequest.responses)
     }
 
     @Test

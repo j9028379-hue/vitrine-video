@@ -2772,6 +2772,95 @@ class AppIntegrationContractTest {
         }
     }
 
+    // 6.6 — preuve complémentaire d'assemblage réel pour les trois identités T1.
+    // Chaque T1 utilise le même vrai package source RESTAURATION-T2-1.0.0, le vrai
+    // répertoire musical et les fichiers de test existants (test-fixtures).
+    @Test
+    fun v19_test_threeBeautyT1_realAssembly() {
+        val t1Ids = listOf(
+            "BEAUTE-COIFFEUR-T1",
+            "BEAUTE-COIFFEUSE-T1",
+            "BEAUTE-ESTHETICIENNE-T1"
+        )
+        val zipName = "RESTAURATION-T2-1.0.0.zip"
+        for ((index, beautyId) in t1Ids.withIndex()) {
+            // 1. Liaison avec le package source.
+            val pkg = v19_loadPackage(zipName)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertEquals("Liaison $beautyId", "RESTAURATION-T2", canonical)
+            assertTrue("L'assemblage T1 autorise la liaison $beautyId",
+                BeautyTemplatePackageBinding.isAllowedBinding(beautyId, pkg.templateId))
+            // 2. Vue de validation Beauty.
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            // 3. Cinq réponses valides.
+            val mapped = MockupResponseMapper.parseFromWebJson(
+                org.json.JSONObject(mapOf(
+                    "salon" to "Salon Grâce",
+                    "service" to "Tresses africaines et pose de perruque",
+                    "ville" to "Abomey-Calavi",
+                    "contact" to "+2290197000000",
+                    "prix" to "12 000 FCFA"
+                ) as Map<*, *>).toString(), beautyId
+            )
+            // 4. Mapping canonique : cinq clés du package source.
+            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), mapped.keys)
+            // 5-6. Quatre scènes réelles du package et leurs descriptors.
+            val sourceMediaDir = File(
+                listOf(File("test-fixtures/beauty-t1-source/T1/media"),
+                    File("../test-fixtures/beauty-t1-source/T1/media"))
+                    .first { it.isDirectory }
+            )
+            val sessionId = "beauty-t1-assembly-$index"
+            val captures = pkg.renderPlan.scenes.map { scene ->
+                val file = File(sourceMediaDir, "${scene.id}.mp4")
+                assertTrue("Verified source rush is missing: ${scene.id}", file.isFile && file.length() > 0L)
+                SceneCaptureDescriptor(
+                    sessionId = sessionId,
+                    templateId = pkg.templateId,
+                    templateVersion = pkg.version,
+                    sceneId = scene.id,
+                    localVideoPath = file.absolutePath,
+                    sha256 = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(file.readBytes()).joinToString("") { "%02x".format(it.toInt() and 0xff) },
+                    durationUs = com.vitrinevideo.engine.capture.CaptureDurationPolicy
+                        .requiredDurationUs(scene, pkg.renderPlan.fps),
+                    width = 1920,
+                    height = 1080,
+                    rotation = 0,
+                    audioPresent = false,
+                    validatedByMerchant = true
+                )
+            }
+            // 7. Appel réel de TemplateJobAssembler.assemble().
+            val assembled = TemplateJobAssembler.assemble(
+                pkg = pkg,
+                sessionId = sessionId,
+                rawResponses = mapped,
+                captures = captures,
+                outputDir = tempFolder.newFolder("beauty-t1-assembly-out-$index"),
+                rotationDbFile = tempFolder.newFile("beauty-t1-assembly-rotation-$index.db")
+            )
+            // 8. Quatre scènes dans le résultat.
+            assertEquals("Quatre scènes assemblées pour $beautyId",
+                listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
+            // 9. Les réponses du RenderRequest correspondent aux réponses normalisées du validateur.
+            val expectedNormalized = TemplateJobAssembler.validateResponses(pkg, mapped)
+            assertEquals("RenderRequest réponses normalisées pour $beautyId",
+                expectedNormalized, assembled.renderRequest.responses)
+            // 10. Valeurs du merchant_payload.
+            val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
+            assertEquals("Salon Grâce", merchantPayload.getString("nom"))
+            assertEquals("Tresses africaines et pose de perruque", merchantPayload.getString("produit"))
+            assertEquals("Abomey-Calavi", merchantPayload.getString("quartier"))
+            assertEquals("+2290197000000", merchantPayload.getString("whatsapp"))
+            assertEquals("12 000 FCFA", merchantPayload.getString("prix"))
+            // 11. accroche demeure vide (facultatif du package source), jamais inventé.
+            assertEquals("accroche facultatif vide pour $beautyId", "", merchantPayload.optString("accroche"))
+            assertEquals("accroche vide dans les réponses normalisées pour $beautyId",
+                "", expectedNormalized["accroche"])
+        }
+    }
+
     // 6.3 — champs techniques supplémentaires vides et facultatifs.
     @Test
     fun v19_test_optionalSourceFields_empty() {
@@ -2819,12 +2908,18 @@ class AppIntegrationContractTest {
                 pkg.templateId.isNotBlank() && pkg.version.isNotBlank())
             assertEquals("Quatre scènes pour $zipName", 4, pkg.renderPlan.scenes.size)
         }
-        // Les neuf IDs Beauty ne modifient pas les autres registres.
-        val repo = v18_9_repoSource()
-        assertTrue("COMMERCE-T1 reste sur son ZIP",
-            repo.contains("\"COMMERCE-T1\" to Asset(\"packages/COMMERCE-T1-2.0.0.zip\""))
-        assertTrue("RESTAURATION-T2 reste sur son ZIP",
-            repo.contains("\"RESTAURATION-T2\" to Asset(\"packages/RESTAURATION-T2-1.0.0.zip\""))
-    }
+        // Les neuf IDs Beauty ne modifient pas les autres registres : vérification
+        // fonctionnelle des associations, sans recherche textuelle fragile.
+        assertEquals("COMMERCE-T1 reste sur son ZIP",
+            "packages/COMMERCE-T1-2.0.0.zip",
+            TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
+        assertEquals("RESTAURATION-T2 reste sur son ZIP",
+            "packages/RESTAURATION-T2-1.0.0.zip",
+            TemplatePackageRepository.packageAssetPath("RESTAURATION-T2"))
+        // Les deux ZIP résolvent des fichiers réels, non vides, dans les assets.
+        TemplatePackageRepository.packageAssetPath("COMMERCE-T1")
+            .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP COMMERCE-T1 réel", f.exists() && f.length() > 0L) }
+        TemplatePackageRepository.packageAssetPath("RESTAURATION-T2")
+            .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP RESTAURATION-T2 réel", f.exists() && f.length() > 0L) }
 
 }
