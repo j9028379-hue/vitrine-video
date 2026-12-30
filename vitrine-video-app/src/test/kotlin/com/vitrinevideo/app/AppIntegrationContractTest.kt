@@ -2805,11 +2805,11 @@ class AppIntegrationContractTest {
             // 4. Mapping canonique : cinq clés du package source.
             assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), mapped.keys)
             // 5-6. Quatre scènes réelles du package et leurs descriptors.
-            val sourceMediaDir = File(
-                listOf(File("test-fixtures/beauty-t1-source/T1/media"),
-                    File("../test-fixtures/beauty-t1-source/T1/media"))
-                    .first { it.isDirectory }
-            )
+            val sourceMediaDir = listOf(
+                File("test-fixtures/beauty-t1-source/T1/media"),
+                File("../test-fixtures/beauty-t1-source/T1/media")
+            ).firstOrNull { it.isDirectory }
+                ?: error("Beauty T1 source media fixture directory not found from ${File(".").absolutePath}")
             val sessionId = "beauty-t1-assembly-$index"
             val captures = pkg.renderPlan.scenes.map { scene ->
                 val file = File(sourceMediaDir, "${scene.id}.mp4")
@@ -2920,6 +2920,9 @@ class AppIntegrationContractTest {
         TemplatePackageRepository.packageAssetPath("COMMERCE-T1")
             .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP COMMERCE-T1 réel", f.exists() && f.length() > 0L) }
         TemplatePackageRepository.packageAssetPath("RESTAURATION-T2")
-            .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP RESTAURATION-T2 réel", f.exists() && f.length() > 0L) }
-
+            .let {
+                val f = File(assetsRoot(), p)
+                assertTrue("ZIP RESTAURATION-T2 réel", f.exists() && f.length() > 0L)
+            }
+    }
 }
