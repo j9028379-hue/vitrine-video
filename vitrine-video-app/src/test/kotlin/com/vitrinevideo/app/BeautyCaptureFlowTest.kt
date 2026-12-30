@@ -24,7 +24,12 @@ import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
 
-/** Beauty T1 shared-package routing; T2/T4 remain capture-only. */
+/**
+ * Beauty routing : les neuf identités Beauty (T1/T2/T4) sont associées à leurs
+ * packages sources partagés et suivent le parcours de montage natif complet.
+ * V20 — aucune identité Beauty n'est capture-only : toutes utilisent
+ * `launchRealMontageRender()` après acceptation de la scène 4.
+ */
 class BeautyCaptureFlowTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
@@ -47,7 +52,7 @@ class BeautyCaptureFlowTest {
     }
 
     @Test
-    fun beautyT1ResolvesToOneSharedPackageWhileT2AndT4StayCaptureOnly() {
+    fun beautyT1ResolvesToOneSharedPackageAndT2T4FollowTheSameRenderFlow() {
         val expected = setOf(
             "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T4",
             "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T2", "BEAUTE-COIFFEUSE-T4",
@@ -72,21 +77,16 @@ class BeautyCaptureFlowTest {
             assertEquals("L'asset de $beautyId correspond à la matrice officielle",
                 expectedPath, com.vitrinevideo.app.flow.TemplatePackageRepository.packageAssetPath(beautyId))
         }
-        // Invariant B — autorisation du rendu : T2/T4 restent capture-only. Un statut
-        // capture-only ne signifie plus qu'aucun package source existe : l'association
-        // permet de réutiliser les formulaires, guides et contrats. Le catalogue
-        // capture-only et le comportement natif de rendu restent inchangés.
-        TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.forEach {
-            assertTrue(TemplateCatalogue.isBeautyCaptureOnly(it))
-        }
-        listOf(
-            TemplateCatalogue.BEAUTY_COIFFEUR_T1,
-            TemplateCatalogue.BEAUTY_COIFFEUSE_T1,
-            TemplateCatalogue.BEAUTY_ESTHETICIENNE_T1
-        ).forEach {
-            assertFalse("Les T1 Beauty suivent le parcours de rendu actif",
+        // Invariant B — autorisation du rendu : V20, aucune identité Beauty n'est
+        // capture-only. T2/T4 suivent le même parcours natif de montage que T1 :
+        // acceptation de la scène 4 puis `launchRealMontageRender()`. Le catalogue
+        // capture-only ne contient plus aucune identité Beauty.
+        TemplateCatalogue.BEAUTY_IDS.forEach {
+            assertFalse("Aucune identité Beauty n'est capture-only (V20)",
                 TemplateCatalogue.isBeautyCaptureOnly(it))
         }
+        assertFalse("Le catalogue capture-only ne contient aucune identité Beauty",
+            TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.any { TemplateCatalogue.BEAUTY_IDS.contains(it) })
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-COIFFEUR-T3"))
         assertFalse(TemplateCatalogue.isBeautyCaptureOnly("BEAUTE-ESTHETICIENNE-T3"))
     }
@@ -443,8 +443,12 @@ class BeautyCaptureFlowTest {
         assertTrue(bridge.contains("sector !== \"beaute\""))
         assertTrue(bridge.contains("window.VitrineAndroid.openSceneCamera(sceneIdx)"))
         assertTrue(bridge.contains("BEAUTE-\${String(window.__vitrineFlow"))
-        assertTrue(mainActivity.contains("TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)"))
-        assertTrue(mainActivity.contains("setBeautyCaptureComplete()"))
+        // V20 — le routage Beauty T2/T4 ne passe plus par le pont capture-only :
+        // acceptation de la scène 4 → montage natif direct.
+        assertFalse("Le routage capture-only est retiré de MainActivity",
+            mainActivity.contains("TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)"))
+        assertFalse("Le pont setBeautyCaptureComplete n'est plus appelé pour T2/T4",
+            mainActivity.contains("setBeautyCaptureComplete()"))
         assertTrue(mainActivity.contains("openSceneCamera(sceneIndex)"))
     }
 }

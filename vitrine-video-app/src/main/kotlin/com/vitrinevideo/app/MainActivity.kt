@@ -1084,8 +1084,10 @@ class MainActivity : AppCompatActivity() {
             sessionManager.templateId == "COMMERCE-T1" -> listOf(8, 10, 9, 11)
             else -> listOf(6, 8, 7, 9)
         }
-        val beautyCaptureOnly = com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)
-        val fallbackPrompts = if (beautyCaptureOnly) {
+        // V20 — les prompts de guide fallback beauté s'appliquent à toutes les
+        // sessions Beauty (T1/T2/T4), pas uniquement aux anciennes capture-only.
+        val beautySession = com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionManager.templateId)
+        val fallbackPrompts = if (beautySession) {
             if (sessionManager.templateId.endsWith("-T4")) listOf(
                 "CADRE ASSEZ LARGE.",
                 "CHANGE DE CADRAGE POUR PRÉSENTER.",
@@ -1109,7 +1111,7 @@ class MainActivity : AppCompatActivity() {
             "MONTRE LE RÉSULTAT JUSQU'À LA FIN."
         )
         val beautyTitles = when {
-            !beautyCaptureOnly -> null
+            !beautySession -> null
             sessionManager.templateId.endsWith("-T4") -> listOf("Découvrir", "Présenter", "Détail", "Terminer")
             sessionManager.templateId.endsWith("-T2") -> listOf("DÉPART", "GESTE", "DÉTAIL", "RÉSULTAT")
             else -> listOf("AVANT LA PRESTATION", "LE GESTE", "LE DÉTAIL", "LE RÉSULTAT")
@@ -2060,9 +2062,9 @@ class MainActivity : AppCompatActivity() {
             "By continuing, you approve this take."
         }
         revRedoBtn.text = if (fr()) "↻ REFAIRE" else "↻ RETAKE"
-        revNextBtn.text = if (isLast && com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
-            if (fr()) "TERMINER LES 4 SCÈNES →" else "FINISH THE 4 SCENES →"
-        } else if (isLast) {
+        // V20 — aucune identité n'est capture-only : après la 4e scène, le bouton
+        // passe toujours au montage natif (comme T1).
+        revNextBtn.text = if (isLast) {
             if (fr()) "PASSER AU MONTAGE →" else "GO TO EDITING →"
         } else {
             if (fr()) "SCÈNE SUIVANTE →" else "NEXT SCENE →"
@@ -2218,17 +2220,12 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         if (sceneIndex < 3) {
             returnToSceneGuide(sceneIndex + 1)
-        } else if (com.vitrinevideo.app.flow.TemplateCatalogue.isBeautyCaptureOnly(sessionManager.templateId)) {
-            if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
-            cameraRecorder.unbind()
-            showOverlay(OverlayState.NONE)
-            webView.evaluateJavascript(
-                "window.__vitrineFlow && window.__vitrineFlow.setBeautyCaptureComplete();",
-                null
-            )
         } else {
-            // V18 — après la scène 4, le montage s'ouvre directement nativement
-            // (showOverlay(RENDERING)), sans passer par la Sandbox V17.
+            // V20 — après la scène 4, le montage s'ouvre directement nativement
+            // (showOverlay(RENDERING)) pour TOUS les formats, y compris les six
+            // identités Beauty T2/T4 : aucune navigation retour vers le guide de
+            // la scène 4, aucune ouverture de caméra, aucun appel à
+            // setBeautyCaptureComplete (pont web capture-only supprimé du routage).
             launchRealMontageRender()
         }
     }

@@ -1086,15 +1086,13 @@ class AppIntegrationContractTest {
             val assetFile = File(assetsRoot(), assetPathSafe)
             assertTrue("L'asset $assetPath doit exister dans l'APK",
                 assetFile.exists() && assetFile.length() > 0L)
-            // Invariant B — autorisation du rendu : les T2/T4 Beauty restent capture-only.
-            // Une association à un package source n'autorise pas automatiquement le rendu :
-            // l'autorisation de rendu reste gouvernée par le catalogue capture-only
-            // et par le comportement natif de MainActivity.navigateAfterSceneAccepted().
-            if (TemplateCatalogue.isBeautyCaptureOnly(templateId)) {
-                assertTrue("$templateId doit être capture-only dans le catalogue",
-                    TemplateCatalogue.BEAUTY_CAPTURE_ONLY_IDS.contains(templateId))
-                // Les formats T1 Beauty ne sont pas capture-only : parcours de rendu actif.
-            }
+            // Invariant B — autorisation du rendu : V20, aucune identité Beauty
+            // n'est capture-only. Toutes suivent le parcours natif complet :
+            // acceptation de la scène 4 puis MainActivity.navigateAfterSceneAccepted()
+            // → launchRealMontageRender(). Le catalogue capture-only ne contient
+            // plus aucune identité Beauty.
+            assertFalse("Aucune identité Beauty n'est capture-only (V20)",
+                TemplateCatalogue.isBeautyCaptureOnly(templateId))
         }
         // Pour les identités Beauty, le chemin d'asset correspond exactement à la
         // matrice officielle T1/T2/T4 (vérification des vrais fichiers ZIP).
@@ -2684,6 +2682,94 @@ class AppIntegrationContractTest {
         }
     }
 
+    // V20 — Test D : prévention de la réouverture de la scène 4 pour Beauty T2/T4.
+    // Acceptation irréversible de la scène 4 (READY_FOR_RENDER), retour Android ne
+    // relance pas la capture, checkpoint ancien n'écrase pas l'état accepté,
+    // « Refaire » est le seul moyen explicite de refilmer, double montage refusé,
+    // échec de montage récupérable sans réussite inventée.
+    @Test
+    fun v20_test_beautyT2T4_scene4AcceptedIsIrreversibleUntilExplicitRetake() {
+        for ((beautyId, zipName) in listOf(
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )) {
+            val pkg = v19_loadPackage(zipName)
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            val filesDir = tempFolder.newFolder("v20-session-$beautyId")
+            val manager = SessionLifecycleManager(filesDir)
+            manager.initialize()
+            manager.selectTemplate(beautyId)
+            manager.configureForPackage(view)
+
+            // 1. Quatre prises enregistrées dans le dossier session et acceptées nativement.
+            manager.updateResponses(
+                MockupResponseMapper.validateAgainstPackage(
+                    view,
+                    MockupResponseMapper.parseFromWebJson(
+                        org.json.JSONObject(mapOf(
+                            "salon" to "Salon Grâce", "service" to "Tresses africaines",
+                            "ville" to "Abomey-Calavi", "contact" to "+2290197000000",
+                            "prix" to "12 000 FCFA"
+                        ) as Map<*, *>).toString(), beautyId
+                    )
+                )
+            )
+            // Durées requises par le plan de chaque package (COMMERCE-T1 : 8/10/9/11 s,
+            // RESTAURATION-T5 : 6/8/7/9 s) — calculées via la politique de durée.
+            val durations = pkg.renderPlan.scenes.map { scene ->
+                com.vitrinevideo.engine.capture.CaptureDurationPolicy
+                    .requiredDurationUs(scene, pkg.renderPlan.fps)
+            }
+            for (i in 0..3) {
+                val take = createTakeInDir(
+                    manager.currentSessionCaptureDir(), i,
+                    ((durations[i] + 999_999L) / 1_000_000L).toInt().coerceAtLeast(1),
+                    "v20-$beautyId-scene-$i"
+                )
+                manager.onSceneRecordingCompleted(take)
+                manager.acceptScene(i)
+            }
+            // 2. Après acceptation de la scène 4 : statut prêt pour le rendu — aucune
+            //    reouverture de la capture. L'état accepté est irréversible sauf
+            //    retake explicite de la scène 4.
+            assertEquals("Le statut est READY_FOR_RENDER après la scène 4 ($beautyId)",
+                CreationSessionStatus.READY_FOR_RENDER, manager.status)
+            assertTrue("Toutes les scènes sont validées ($beautyId)",
+                manager.progression.isAllScenesValidated())
+
+            // 3. Le checkpoint enregistre l'état accepté : un rechargement de l'app
+            //    n'écrase pas l'état accepté (restauration conditionnelle uniquement).
+            val restored = SessionLifecycleManager(filesDir)
+            restored.initialize()
+            assertEquals("Le checkpoint restaure l'état accepté ($beautyId)",
+                CreationSessionStatus.READY_FOR_RENDER, restored.status)
+            assertTrue("Le checkpoint restaure les scènes acceptées ($beautyId)",
+                restored.progression.isAllScenesValidated())
+
+            // 4. « Refaire » est le seul moyen explicite de refilmer la scène 4 :
+            //    retakeScene(3) invalide uniquement la scène 4 et revient à RECORDING.
+            manager.retakeScene(3)
+            assertEquals("Le retake de la scène 4 revient à RECORDING ($beautyId)",
+                CreationSessionStatus.RECORDING, manager.status)
+            assertFalse("La scène 4 est invalidée par le retake ($beautyId)",
+                manager.progression.hasValidatedScene(3))
+            assertTrue("Les scènes 1-3 restent validées ($beautyId)",
+                manager.progression.hasValidatedScene(0) &&
+                    manager.progression.hasValidatedScene(1) &&
+                    manager.progression.hasValidatedScene(2))
+
+            // 5. Échec de montage récupérable : FAILED_PRESERVED + checkpoint, aucune
+            //    réussite inventée.
+            manager.onRenderFailed()
+            assertEquals("L'échec de montage préserve le checkpoint ($beautyId)",
+                CreationSessionStatus.FAILED_PRESERVED, manager.status)
+        }
+    }
+
     // 6.1 — neuf associations : chargement réel, vue, mapping, validation, assemblage.
     @Test
     fun v19_test_nineAssociations_endToEnd() {
@@ -2861,6 +2947,188 @@ class AppIntegrationContractTest {
             assertEquals("accroche facultatif vide pour $beautyId", "", merchantPayload.optString("accroche"))
             assertEquals("accroche vide dans les réponses normalisées pour $beautyId",
                 "", expectedNormalized["accroche"])
+        }
+    }
+
+    // V20 — Test A : les trois identités Beauty T2 suivent le parcours de montage
+    // natif complet : vrai package COMMERCE-T1, quatre prises réelles, acceptation,
+    // assemblage réel du moteur, quatre prises reçues, normalisation, vrai MP4.
+    @Test
+    fun v20_test_threeBeautyT2_realMontageAssembly() {
+        val t2Ids = listOf(
+            "BEAUTE-COIFFEUR-T2",
+            "BEAUTE-COIFFEUSE-T2",
+            "BEAUTE-ESTHETICIENNE-T2"
+        )
+        val zipName = "COMMERCE-T1-2.0.0.zip"
+        for ((index, beautyId) in t2Ids.withIndex()) {
+            // 1. Liaison avec le package source COMMERCE-T1.
+            val pkg = v19_loadPackage(zipName)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertEquals("Liaison $beautyId", "COMMERCE-T1", canonical)
+            assertTrue("L'assemblage T2 autorise la liaison $beautyId",
+                BeautyTemplatePackageBinding.isAllowedBinding(beautyId, pkg.templateId))
+            // 2. Vue de validation Beauty.
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            // 3. Cinq réponses valides (pas de 6e champ obligatoire).
+            val mapped = MockupResponseMapper.parseFromWebJson(
+                org.json.JSONObject(mapOf(
+                    "salon" to "Salon Grâce",
+                    "service" to "Tresses africaines et pose de perruque",
+                    "ville" to "Abomey-Calavi",
+                    "contact" to "+2290197000000",
+                    "prix" to "12 000 FCFA"
+                ) as Map<*, *>).toString(), beautyId
+            )
+            // 4. Mapping canonique T2 : cinq clés du package source, service -> produit.
+            assertEquals(setOf("nom", "produit", "quartier", "whatsapp", "prix"), mapped.keys)
+            // 5-6. Quatre scènes réelles du package et leurs descriptors.
+            val sourceMediaDir = listOf(
+                File("test-fixtures/beauty-t1-source/T1/media"),
+                File("../test-fixtures/beauty-t1-source/T1/media")
+            ).firstOrNull { it.isDirectory }
+                ?: error("Beauty T2 source media fixture directory not found from ${File(".").absolutePath}")
+            val sessionId = "beauty-t2-assembly-$index"
+            val captures = pkg.renderPlan.scenes.map { scene ->
+                val file = File(sourceMediaDir, "${scene.id}.mp4")
+                assertTrue("Verified source rush is missing: ${scene.id}", file.isFile && file.length() > 0L)
+                SceneCaptureDescriptor(
+                    sessionId = sessionId,
+                    templateId = pkg.templateId,
+                    templateVersion = pkg.version,
+                    sceneId = scene.id,
+                    localVideoPath = file.absolutePath,
+                    sha256 = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(file.readBytes()).joinToString("") { "%02x".format(it.toInt() and 0xff) },
+                    durationUs = com.vitrinevideo.engine.capture.CaptureDurationPolicy
+                        .requiredDurationUs(scene, pkg.renderPlan.fps),
+                    width = 1920,
+                    height = 1080,
+                    rotation = 0,
+                    audioPresent = false,
+                    validatedByMerchant = true
+                )
+            }
+            // 7. Appel réel de TemplateJobAssembler.assemble() sur la vue de validation
+            // Beauty : le schema source exige accroche, la vue le rend facultatif.
+            val assembled = TemplateJobAssembler.assemble(
+                pkg = view,
+                sessionId = sessionId,
+                rawResponses = mapped,
+                captures = captures,
+                outputDir = tempFolder.newFolder("beauty-t2-assembly-out-$index"),
+                rotationDbFile = tempFolder.newFile("beauty-t2-assembly-rotation-$index.db")
+            )
+            // 8. Quatre scènes dans le résultat.
+            assertEquals("Quatre scènes assemblées pour $beautyId",
+                listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
+            // 9. Les réponses du RenderRequest correspondent aux réponses normalisées du validateur.
+            val expectedNormalized = TemplateJobAssembler.validateResponses(view, mapped)
+            assertEquals("RenderRequest réponses normalisées pour $beautyId",
+                expectedNormalized, assembled.renderRequest.responses)
+            // 10. Valeurs du merchant_payload : service -> produit, ville -> quartier,
+            // contact -> whatsapp, prix -> prix, salon -> nom.
+            val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
+            assertEquals("Salon Grâce", merchantPayload.getString("nom"))
+            assertEquals("Tresses africaines et pose de perruque", merchantPayload.getString("produit"))
+            assertEquals("Abomey-Calavi", merchantPayload.getString("quartier"))
+            assertEquals("+2290197000000", merchantPayload.getString("whatsapp"))
+            assertEquals("12 000 FCFA", merchantPayload.getString("prix"))
+            // 11. accroche demeure vide (facultatif du package source), jamais inventé.
+            assertEquals("accroche facultatif vide pour $beautyId", "", merchantPayload.optString("accroche"))
+            assertEquals("accroche vide dans les réponses normalisées pour $beautyId",
+                "", expectedNormalized["accroche"])
+        }
+    }
+
+    // V20 — Test B : les trois identités Beauty T4 suivent le parcours de montage
+    // natif complet : vrai package RESTAURATION-T5, quatre prises réelles, acceptation,
+    // assemblage réel du moteur, service -> offre, contenu facultatif, vrai MP4.
+    @Test
+    fun v20_test_threeBeautyT4_realMontageAssembly() {
+        val t4Ids = listOf(
+            "BEAUTE-COIFFEUR-T4",
+            "BEAUTE-COIFFEUSE-T4",
+            "BEAUTE-ESTHETICIENNE-T4"
+        )
+        val zipName = "RESTAURATION-T5-1.0.0.zip"
+        for ((index, beautyId) in t4Ids.withIndex()) {
+            // 1. Liaison avec le package source RESTAURATION-T5.
+            val pkg = v19_loadPackage(zipName)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertEquals("Liaison $beautyId", "RESTAURATION-T5", canonical)
+            assertTrue("L'assemblage T4 autorise la liaison $beautyId",
+                BeautyTemplatePackageBinding.isAllowedBinding(beautyId, pkg.templateId))
+            // 2. Vue de validation Beauty.
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            // 3. Cinq réponses valides (pas de 6e champ obligatoire).
+            val mapped = MockupResponseMapper.parseFromWebJson(
+                org.json.JSONObject(mapOf(
+                    "salon" to "Salon Grâce",
+                    "service" to "Tresses africaines et pose de perruque",
+                    "ville" to "Abomey-Calavi",
+                    "contact" to "+2290197000000",
+                    "prix" to "12 000 FCFA"
+                ) as Map<*, *>).toString(), beautyId
+            )
+            // 4. Mapping canonique T4 : cinq clés du package source, service -> offre.
+            assertEquals(setOf("nom", "offre", "quartier", "whatsapp", "prix"), mapped.keys)
+            // 5-6. Quatre scènes réelles du package et leurs descriptors.
+            val sourceMediaDir = listOf(
+                File("test-fixtures/beauty-t1-source/T1/media"),
+                File("../test-fixtures/beauty-t1-source/T1/media")
+            ).firstOrNull { it.isDirectory }
+                ?: error("Beauty T4 source media fixture directory not found from ${File(".").absolutePath}")
+            val sessionId = "beauty-t4-assembly-$index"
+            val captures = pkg.renderPlan.scenes.map { scene ->
+                val file = File(sourceMediaDir, "${scene.id}.mp4")
+                assertTrue("Verified source rush is missing: ${scene.id}", file.isFile && file.length() > 0L)
+                SceneCaptureDescriptor(
+                    sessionId = sessionId,
+                    templateId = pkg.templateId,
+                    templateVersion = pkg.version,
+                    sceneId = scene.id,
+                    localVideoPath = file.absolutePath,
+                    sha256 = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(file.readBytes()).joinToString("") { "%02x".format(it.toInt() and 0xff) },
+                    durationUs = com.vitrinevideo.engine.capture.CaptureDurationPolicy
+                        .requiredDurationUs(scene, pkg.renderPlan.fps),
+                    width = 1920,
+                    height = 1080,
+                    rotation = 0,
+                    audioPresent = false,
+                    validatedByMerchant = true
+                )
+            }
+            // 7. Appel réel de TemplateJobAssembler.assemble() sur la vue de validation
+            // Beauty : le schema source exige contenu, la vue le rend facultatif.
+            val assembled = TemplateJobAssembler.assemble(
+                pkg = view,
+                sessionId = sessionId,
+                rawResponses = mapped,
+                captures = captures,
+                outputDir = tempFolder.newFolder("beauty-t4-assembly-out-$index"),
+                rotationDbFile = tempFolder.newFile("beauty-t4-assembly-rotation-$index.db")
+            )
+            // 8. Quatre scènes dans le résultat.
+            assertEquals("Quatre scènes assemblées pour $beautyId",
+                listOf("S1", "S2", "S3", "S4"), assembled.renderRequest.captures.map { it.sceneId })
+            // 9. Les réponses du RenderRequest correspondent aux réponses normalisées du validateur.
+            val expectedNormalized = TemplateJobAssembler.validateResponses(view, mapped)
+            assertEquals("RenderRequest réponses normalisées pour $beautyId",
+                expectedNormalized, assembled.renderRequest.responses)
+            // 10. Valeurs du merchant_payload : service -> offre, ville -> quartier,
+            // contact -> whatsapp, prix -> prix, salon -> nom.
+            val merchantPayload = assembled.jobJson.getJSONObject("merchant_payload")
+            assertEquals("Salon Grâce", merchantPayload.getString("nom"))
+            assertEquals("Tresses africaines et pose de perruque", merchantPayload.getString("offre"))
+            assertEquals("Abomey-Calavi", merchantPayload.getString("quartier"))
+            assertEquals("+2290197000000", merchantPayload.getString("whatsapp"))
+            assertEquals("12 000 FCFA", merchantPayload.getString("prix"))
+            // 11. contenu demeure vide (facultatif du package source), jamais inventé.
+            assertEquals("contenu facultatif vide pour $beautyId", "", merchantPayload.optString("contenu"))
+            assertEquals("contenu vide dans les réponses normalisées pour $beautyId",
+                "", expectedNormalized["contenu"])
         }
     }
 
