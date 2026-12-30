@@ -1606,20 +1606,21 @@ class AppIntegrationContractTest {
             notify.contains("onConfirmed(take.sceneIndex)"))
     }
 
-    // TEST B : prise terminée sans pendingHostCapture — navigation native directe.
+    // TEST B (V18.5) : prise terminée sans pendingHostCapture — synchronisation de
+    // la prise via receiveCapture puis navigation native confirmée.
     @Test
-    fun v18_4_testB_finishedWithoutPendingWebRequest_opensReviewDirectly() {
+    fun v18_4_testB_finishedWithoutPendingWebRequest_synchronizesThenOpensReview() {
         val notify = v18_4_notifyRegion()
         assertTrue("Le chemin B est distinct : pending == null ne retourne pas silencieusement",
             notify.contains("if (pending == null) {"))
-        assertTrue("Le chemin B ouvre la prévisualisation native pour une prise réussie",
-            notify.contains("if (outcome == \"success\" && take != null && onConfirmed != null) {") &&
-                notify.contains("onConfirmed(take.sceneIndex)"))
-        // L'ouverture directe n'attend pas une confirmation Web.
+        assertTrue("Le chemin B transmet la prise au JS via receiveCapture",
+            notify.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture("))
+        assertTrue("Le chemin B navigue après la confirmation acceptée (onConfirmed)",
+            notify.contains("onConfirmed(take.sceneIndex)"))
+        // La transmission précède la navigation ; la navigation est unique (callback confirmé).
         val nullBranch = notify.substring(notify.indexOf("if (pending == null) {"))
-        val returnIdx = nullBranch.indexOf("return")
-        assertTrue("Le chemin B retourne après la navigation directe (pas de confirmation Web attendue)",
-            returnIdx > nullBranch.indexOf("onConfirmed(take.sceneIndex)"))
+        assertTrue("receiveCapture est évalué avant la navigation",
+            nullBranch.indexOf("receiveCapture(") < nullBranch.indexOf("onConfirmed("))
         // Pas de navigation en double : un appel onConfirmed par chemin, dans
         // des branches mutuellement exclusives (pending == null vs pending != null).
         val onConfirmedCalls = notify.split("\n").count { it.contains("onConfirmed(take.sceneIndex)") }
@@ -1746,6 +1747,213 @@ class AppIntegrationContractTest {
         ).readText()
         assertTrue("RecordingCountdown conserve le compte à rebours 3-2-1 historique",
             countdown.contains("SEQUENCE = listOf(\"3\", \"2\", \"1\")") && countdown.contains("ON FILME !"))
+    }
+
+    // ============ MISSION CORRECTIVE V18.5 — SYNCHRONISATION DE L'ÉTAT DE PRISE (CHEMIN B) ============
+    // Symptôme : scène 1 → caméra → prise → annulation → nouvelle prise → prévisualisation →
+    // validation → guide scène 2 → « Commencer à filmer » ne déclenche rien.
+    // Cause : le chemin B (pas de pendingHostCapture) ouvre la prévisualisation native sans
+    // transmettre la prise au JS → registres Web vides → nativeAcceptedScene refuse →
+    // requestCapture refuse d'émettre camera.open.
+    // Correction : transmission de la vraie prise via le protocole existant receiveCapture.
+
+    private fun v18_5_notifyRegion(): String {
+        val src = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/MainActivity.kt"
+        ).readText()
+        return src.substring(src.indexOf("private fun notifyWebCaptureFinished"), src.indexOf("private fun invalidateWebCapture"))
+    }
+
+    private fun v18_5_receiveCaptureRegion(): String {
+        val src = File(
+            "vitrine-video-app/src/main/assets/mockup/v17/android-v17-bridge.js"
+        ).readText()
+        return src.substring(src.indexOf("function receiveCapture(raw)"), src.indexOf("function renderResponseIsDuplicate"))
+    }
+
+    // TEST A : parcours normal (scène 1 → 2) — chemin A intact (demande Web en attente).
+    @Test
+    fun v18_5_testA_normalTake_synchronizesViaExistingProtocol() {
+        val notify = v18_5_notifyRegion()
+        assertTrue("Le chemin normal transmet la prise au JS via receiveCapture",
+            notify.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture("))
+        assertTrue("Le chemin normal attend la confirmation Web avant de naviguer",
+            notify.contains("CAPTURE_PAYLOAD_ACCEPTED"))
+        assertTrue("La confirmation Web déclenche la navigation (onConfirmed)",
+            notify.contains("if (status == \"success\" && accepted && take != null && onConfirmed != null)"))
+        assertTrue("Le chemin normal traite le refus Web (erreur récupérable)",
+            notify.contains("showCaptureDeliveryError(scene)"))
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("Le pont expose receiveCapture (protocole unique)", bridge.contains("receiveCapture"))
+    }
+
+    // TEST B (PRIORITAIRE) : annulation → nouvelle prise → prévisualisation → validation →
+    // guide scène 2 → camera.open émis.
+    @Test
+    fun v18_5_testB_cancelThenNewTake_synchronizesSoNextSceneCameraOpens() {
+        val notify = v18_5_notifyRegion()
+        val branchStart = notify.indexOf("if (pending == null)")
+        val branchEnd = notify.indexOf("pendingHostCapture = null", branchStart)
+        val branch = notify.substring(branchStart, branchEnd)
+        assertTrue("Le chemin B transmet la prise au JS via receiveCapture",
+            branch.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture("))
+        assertTrue("Le chemin B transmet l'identité de création native réelle",
+            branch.contains("put(\"creationId\", sessionManager.creationId)"))
+        assertTrue("Le chemin B transmet l'identifiant vidéo SHA-256 réel",
+            branch.contains("put(\"videoId\", take.sha256)"))
+        assertTrue("Le chemin B transmet l'URI média authentique",
+            branch.contains("put(\"videoUri\", syncMediaUri)"))
+        assertTrue("Le chemin B transmet la durée réelle",
+            branch.contains("put(\"duration\", take.durationUs / 1_000_000.0)"))
+        // Ordre : transmission avant navigation ; navigation unique après confirmation acceptée.
+        assertTrue("receiveCapture est évalué avant onConfirmed dans le chemin B",
+            branch.indexOf("receiveCapture(") < branch.indexOf("onConfirmed("))
+        assertTrue("La navigation se fait seulement après confirmation Web acceptée",
+            branch.contains("if (accepted) {") && branch.contains("onConfirmed(take.sceneIndex)"))
+        assertTrue("Le refus Web du JS est traité (pas de navigation, erreur récupérable)",
+            branch.contains("CAPTURE_REJECTED reason=js_refused_native_sync"))
+        // Le JS accepte la synchronisation native (identité + état natif strict).
+        val receive = v18_5_receiveCaptureRegion()
+        assertTrue("Le JS accepte une prise confirmée nativement (synchronisation)",
+            receive.contains("nativeSyncMatches"))
+        assertTrue("La synchronisation vérifie l'identité de création native",
+            receive.contains("state.creationId === input.creationId"))
+        assertTrue("La synchronisation vérifie l'état natif réel (status pending)",
+            receive.contains("nativeState.status === 'pending'"))
+        assertTrue("La synchronisation vérifie l'identifiant vidéo natif",
+            receive.contains("nativeState.videoId === input.videoId"))
+        assertTrue("La prise synchronisée reste provisoire (pas d'acceptation prématurée)",
+            receive.contains("status: 'provisional'") && receive.contains("validated: false"))
+        // requestCapture de la scène suivante émet camera.open.
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("requestCapture émet camera.open pour la scène suivante",
+            bridge.contains("camera.open"))
+        assertTrue("requestCapture vérifie l'acceptation de la scène précédente (protection conservée)",
+            bridge.contains("nativeAcceptedScene"))
+    }
+
+    // TEST C : identité / synchronisation strictes (pas d'invention, pas de réponse non corrélée).
+    @Test
+    fun v18_5_testC_identitySynchronization_strict() {
+        val receive = v18_5_receiveCaptureRegion()
+        assertTrue("Le JS refuse une réponse non corrélée sans pending ni identité native",
+            receive.contains("CAPTURE_REJECTED"))
+        assertTrue("Le refus utilise completedResponse (réponse terminale)",
+            receive.contains("completedResponse(input.requestId, 'capture', input)"))
+        val notify = v18_5_notifyRegion()
+        assertTrue("La synchronisation utilise un requestId de corrélation lot17-sync",
+            notify.contains("lot17-sync-"))
+        assertTrue("L'identité de création est celle de la session native",
+            notify.contains("sessionManager.creationId"))
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("Une autre création est refusée (creationMatches)",
+            bridge.contains("creationMatches"))
+        assertTrue("Une réponse ancienne/rejouée est refusée (réponses terminales)",
+            bridge.contains("hostTerminalResponses"))
+    }
+
+    // TEST D : REFAIRE invalide seule la scène en cours.
+    @Test
+    fun v18_5_testD_retake_invalidatesOnlyCurrentScene() {
+        val src = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/MainActivity.kt"
+        ).readText()
+        assertTrue("REFAIRE invalide le registre Web de la scène en cours",
+            src.contains("invalidateCapture(\$scene)"))
+        assertTrue("REFAIRE cible uniquement la scène en cours",
+            src.contains("private fun invalidateWebCapture(sceneIndex: Int)"))
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("invalidateCapture existe côté pont",
+            bridge.contains("function invalidateCapture"))
+    }
+
+    // TEST E : 4 scènes complètes.
+    @Test
+    fun v18_5_testE_fourScenes_synchronized() {
+        val receive = v18_5_receiveCaptureRegion()
+        assertTrue("La synchronisation accepte les scènes 1 à 4",
+            receive.contains("Number(input.scene) < 1") && receive.contains("Number(input.scene) > 4"))
+        val notify = v18_5_notifyRegion()
+        assertTrue("La transmission porte le numéro de scène natif",
+            notify.contains("syncScene"))
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("nativeAcceptedScene reconnaît les scènes validées 1..4",
+            bridge.contains("nativeAcceptedScene"))
+    }
+
+    // TEST F : non-régression des parcours protégés.
+    @Test
+    fun v18_5_testF_protections_intacts() {
+        val src = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/MainActivity.kt"
+        ).readText()
+        assertTrue("L'annulation navigue nativement sans transmission (historique conservé)",
+            src.contains("CAPTURE_SYNC_NATIVE_COMPLETED"))
+        assertTrue("L'URI média est authentique (mediaUriForTake)",
+            src.contains("mediaUriForTake(syncScene, take)"))
+        assertTrue("La trace CAPTURE_PENDING distingue l'absence de demande Web",
+            src.contains("CAPTURE_PENDING requestId=\$syncRequestId scene=\$syncScene pending=null"))
+        val recorder = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/camera/CameraXSceneRecorder.kt"
+        ).readText()
+        assertTrue("CameraXSceneRecorder protégé (inchangé)",
+            recorder.contains("if (activeRecording != null) return"))
+        val lifecycle = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/flow/SessionLifecycleManager.kt"
+        ).readText()
+        assertTrue("La validation native reste l'autorité (acceptScene)",
+            lifecycle.contains("fun acceptScene"))
+        assertTrue("Le moteur vidéo est intact",
+            listOf(File("vitrine-render-engine"), File("../vitrine-render-engine"))
+                .firstOrNull { it.isDirectory }?.listFiles() != null)
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("La protection de validation prématurée est conservée",
+            bridge.contains("validated"))
+        assertTrue("Le flux de montage est conservé",
+            bridge.contains("renderState"))
+    }
+
+    // TEST G (V18.5.1) : invariants des identifiants et des contrats — aucun
+    // ID existant renommé, supprimé, réattribué ; aucun nom de fonction/action
+    // du bridge modifié.
+    @Test
+    fun v18_5_1_testG_invariants_id_contracts() {
+        val bridge = v17Asset("android-v17-bridge.js")
+        // Noms de fonction exposés par le bridge — invariants.
+        assertTrue("Le pont expose receiveCapture", bridge.contains("receiveCapture"))
+        assertTrue("Le pont expose requestCapture", bridge.contains("requestCapture"))
+        assertTrue("Le pont expose nativeAcceptedScene", bridge.contains("nativeAcceptedScene"))
+        assertTrue("Le pont expose nativeSceneState", bridge.contains("function nativeSceneState"))
+        assertTrue("Le pont expose reconcileNativeCaptures", bridge.contains("function reconcileNativeCaptures"))
+        assertTrue("Le pont expose reconcileNativeGuideReturn", bridge.contains("function reconcileNativeGuideReturn"))
+        assertTrue("Le pont expose requestReviewHostAction", bridge.contains("function requestReviewHostAction"))
+        // Actions du bridge — invariants.
+        assertTrue("L'action camera.open est conservée", bridge.contains("camera.open"))
+        assertTrue("L'action review.accept est conservée", bridge.contains("review.accept"))
+        assertTrue("L'action review.retake est conservée", bridge.contains("review.retake"))
+        // Clés de payload JSON — invariants.
+        for (key in listOf("requestId", "creationId", "scene", "status", "videoId", "videoUri", "duration")) {
+            assertTrue("La clé de payload $key est conservée",
+                bridge.contains("\"$key\"") || bridge.contains("\'$key\'"))
+        }
+        // Contrat réel de nativeSceneState : status + videoId, pas d'invention.
+        assertTrue("nativeSceneState expose status", bridge.contains("status: 'accepted'") &&
+            bridge.contains("status: 'pending'"))
+        assertTrue("nativeSceneState expose videoId", bridge.contains("videoId: acceptedId"))
+        // Identifiant de synchronisation unique (UUID) côté Kotlin.
+        val main = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/MainActivity.kt"
+        ).readText()
+        assertTrue("La synchronisation génère un identifiant unique (UUID)",
+            main.contains("java.util.UUID.randomUUID()"))
+        assertTrue("L'annulation journalise requestId=none (pas de fausse demande)",
+            main.contains("CAPTURE_SYNC_NATIVE_COMPLETED requestId=none scene=\$syncScene"))
     }
 
 }

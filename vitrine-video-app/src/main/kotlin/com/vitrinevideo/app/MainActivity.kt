@@ -1641,14 +1641,66 @@ class MainActivity : AppCompatActivity() {
     private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String, onConfirmed: ((sceneIndex: Int) -> Unit)? = null) {
         val pending = pendingHostCapture
         if (pending == null) {
-            // V18.4 — Chemin B : aucune demande Web capture en attente (prise
-            // lancée depuis le parcours natif, ou finalisation sans demande Web).
-            // La finalisation ne doit pas être abandonnée silencieusement : une
-            // prise réelle terminée ouvre directement l'écran natif historique de
-            // prévisualisation (openSceneReview) avec la vraie prise enregistrée.
-            // Aucune confirmation Web ne peut arriver, on ne l'attend pas.
-            if (outcome == "success" && take != null && onConfirmed != null) {
-                onConfirmed(take.sceneIndex)
+            // §2-V18.5 — chemin B : aucune demande Web capture en attente (caméra
+            // ouverte nativement, par exemple après annulation puis reprise). La
+            // prise CameraX est réellement finalisée : elle doit être connue des
+            // deux côtés, donc la transmettre au JS via le protocole existant
+            // receiveCapture (identité native réelle, identifiant vidéo SHA-256,
+            // URI média authentique). Sans cette synchronisation l'adapter n'a
+            // aucun enregistrement pour la scène, nativeAcceptedScene refuse la
+            // scène précédente et requestCapture de la scène suivante refuse
+            // d'émettre camera.open.
+            val syncScene = take?.sceneIndex?.let { it + 1 } ?: 1
+            if (outcome == "success" && take != null) {
+                if (onConfirmed == null) {
+                    android.util.Log.w("VitrineTransfer", "CAPTURE_REJECTED reason=missing_confirmation_callback scene=$syncScene")
+                    return
+                }
+                // §5-V18.5.1 — identifiant de synchronisation unique : jamais un
+                // identifiant partagé entre deux prises d'une même scène.
+                val syncRequestId = "lot17-sync-" + sessionManager.creationId + "-" + java.util.UUID.randomUUID()
+                android.util.Log.i("VitrineTransfer", "CAPTURE_PENDING requestId=$syncRequestId scene=$syncScene pending=null")
+                val syncMediaUri = mediaUriForTake(syncScene, take)
+                if (syncMediaUri.isNullOrEmpty()) {
+                    android.util.Log.w("VitrineTransfer", "CAPTURE_REJECTED reason=missing_media_uri scene=$syncScene")
+                    showCaptureDeliveryError(syncScene)
+                    return
+                }
+                val syncPayload = JSONObject().apply {
+                    put("requestId", syncRequestId)
+                    put("creationId", sessionManager.creationId)
+                    put("scene", syncScene)
+                    put("status", "success")
+                    put("videoId", take.sha256)
+                    put("videoUri", syncMediaUri)
+                    put("duration", take.durationUs / 1_000_000.0)
+                }
+                val syncJson = syncPayload.toString()
+                    .replace("\u2028", "\\u2028")
+                    .replace("\u2029", "\\u2029")
+                webView.evaluateJavascript(
+                    "window.vitrineParcours && window.vitrineParcours.receiveCapture($syncJson)",
+                    android.webkit.ValueCallback<String> { result ->
+                        val accepted = result?.trim()?.equals("true", ignoreCase = true) == true
+                        android.util.Log.i("VitrineTransfer", "CAPTURE_RECEIVED requestId=$syncRequestId scene=$syncScene accepted=$accepted")
+                        if (accepted) {
+                            android.util.Log.i("VitrineTransfer", "CAPTURE_SYNCHRONIZED scene=$syncScene")
+                            onConfirmed(take.sceneIndex)
+                        } else {
+                            android.util.Log.w("VitrineTransfer", "CAPTURE_REJECTED reason=js_refused_native_sync scene=$syncScene")
+                            showCaptureDeliveryError(syncScene)
+                        }
+                    }
+                )
+            } else {
+                // Annulation/erreur : pas de prise à synchroniser, navigation
+                // native seule (historique, sans enregistrement Web). Aucun
+                // identifiant de requête n'existe dans cette portée : journal
+                // explicite requestId=none, jamais une fausse demande.
+                android.util.Log.i("VitrineTransfer", "CAPTURE_SYNC_NATIVE_COMPLETED requestId=none scene=$syncScene")
+                if (outcome != "success" && take != null && onConfirmed != null) {
+                    onConfirmed(take.sceneIndex)
+                }
             }
             return
         }

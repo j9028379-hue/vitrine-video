@@ -695,14 +695,33 @@
         Number(input.scene) < 1 || Number(input.scene) > 4 || !['success', 'error', 'cancelled'].includes(input.status) ||
         !safeCreationId(input.creationId) || !creationMatches(input.creationId)) return false;
     const scene = Number(input.scene);
-    const pending = hostPending.capture;
-    if (!pending || pending.requestId !== input.requestId || pending.scene !== scene) {
-      return completedResponse(input.requestId, 'capture', input);
-    }
+    // §6-V18.5.1 — validations de structure avant toute synchronisation :
+    // vidéo, URI média et durée doivent être valides pour une prise réussie.
     if (input.status === 'success' && (!safeVideoId(input.videoId) || !absoluteMediaUri(input.videoUri) ||
         (input.posterUri != null && !absoluteMediaUri(input.posterUri)))) return false;
     if (input.duration != null && (!Number.isFinite(Number(input.duration)) || Number(input.duration) < 0)) return false;
     if (input.status === 'success' && provisionalCaptureRecords[String(scene)]) return false;
+    const pending = hostPending.capture;
+    // §6-V18.5.1 — deux chemins strictement séparés.
+    // Chemin A : une demande Web est en attente et correspond exactement.
+    const pendingMatches = !!pending &&
+      pending.requestId === input.requestId &&
+      pending.scene === scene;
+    // Chemin B : pending === null — état natif réel (nativeSceneState retourne
+    // { status: 'pending'|'accepted'|'missing'|'unknown', videoId }). Une
+    // prise CameraX finalisée attend l'état 'pending' avec le même videoId.
+    const nativeState = nativeSceneState(scene);
+    const nativeSyncMatches = pending === null &&
+      input.status === 'success' &&
+      !!state.creationId &&
+      state.creationId === input.creationId &&
+      !!nativeState &&
+      nativeState.status === 'pending' &&
+      nativeState.videoId === input.videoId;
+    if (!pendingMatches && !nativeSyncMatches) {
+      console.log('[VitrineTransfer] CAPTURE_REJECTED reason=no_pending_or_identity_mismatch scene=' + scene);
+      return completedResponse(input.requestId, 'capture', input);
+    }
     clearPendingCapture();
     if (input.status === 'success') {
       if (!adoptCreationId(input.creationId)) return false;
@@ -719,6 +738,8 @@
         validated: false
       };
       state.scene = scene - 1;
+      console.log('[VitrineTransfer] CAPTURE_SYNCHRONIZED scene=' + scene +
+        ' sync=' + (!pending || pending.requestId !== input.requestId || pending.scene !== scene));
     }
     rememberTerminal(input.requestId, 'capture', input);
     persistCaptureState();
