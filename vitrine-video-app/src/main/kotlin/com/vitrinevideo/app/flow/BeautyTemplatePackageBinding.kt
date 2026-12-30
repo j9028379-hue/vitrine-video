@@ -59,6 +59,16 @@ object BeautyTemplatePackageBinding {
         canonicalByBeautyId[beautySessionId] == loadedPackageId
 
     /**
+     * V21 — validation stricte du package canonique actif : identité ET version
+     * exactes. Un package chargé pour une autre session (cache stale, chargement
+     * asynchrone obsolète) ne peut jamais passer : la matrice COPY-CALL active
+     * impose RESTAURATION-T2 pour T1, COMMERCE-T1 pour T2, RESTAURATION-T5 pour T4.
+     */
+    fun isExactBinding(beautySessionId: String, pkg: LoadedTemplatePackage): Boolean =
+        isAllowedBinding(beautySessionId, pkg.templateId) &&
+            pkg.version == sourceVersion(canonicalPackageId(beautySessionId))
+
+    /**
      * §Complément-V18.9 — vue de validation en mémoire, strictement limitée à la
      * session Beauty : le sixième champ source obligatoire (accroche pour
      * COMMERCE-T1, contenu pour RESTAURATION-T5) devient facultatif dans cette

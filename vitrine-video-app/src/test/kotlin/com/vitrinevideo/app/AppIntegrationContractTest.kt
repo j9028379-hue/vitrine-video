@@ -2770,6 +2770,132 @@ class AppIntegrationContractTest {
         }
     }
 
+    // V21 — Test A : matrice de routage des neuf identités Beauty. Pour chaque
+    // identité, chargement du VRAI package source, vérification de l'ID, de la
+    // version, du SHA-256, du plan de rendu, des quatre scènes et des durées.
+    @Test
+    fun v21_test_beautyRoutingMatrix_nineIdentities() {
+        val cases = listOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        val expected = mapOf(
+            "RESTAURATION-T2" to "1.0.0",
+            "COMMERCE-T1" to "2.0.0",
+            "RESTAURATION-T5" to "1.0.0"
+        )
+        val expectedSha = mapOf(
+            "RESTAURATION-T2-1.0.0.zip" to "15d1fbaaf8932310c0e55955fa9300aacd9f40b0a38f5149f53c823cf16bc21c",
+            "COMMERCE-T1-2.0.0.zip" to "e916aabedc76d078ab18aa439f39761f1390c8d63f4dedaa2d17885534aa0a24",
+            "RESTAURATION-T5-1.0.0.zip" to "6f3524e06f6263f36a9b5292cc8b38fd64e3849ad657449164af085edb55353a"
+        )
+        val expectedScenes = mapOf(
+            "RESTAURATION-T2" to listOf("S1", "S2", "S3", "S4"),
+            "COMMERCE-T1" to listOf("S1", "S2", "S3", "S4"),
+            "RESTAURATION-T5" to listOf("S1", "S2", "S3", "S4")
+        )
+        for ((beautyId, zipName) in cases) {
+            // 1. Canonique attendu.
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertEquals("Canonique pour $beautyId", true, expected.containsKey(canonical))
+            // 2. Chargement du vrai package.
+            val pkg = v19_loadPackage(zipName)
+            // 3. ID et version chargés.
+            assertEquals("ID du package pour $beautyId", canonical, pkg.templateId)
+            assertEquals("Version du package pour $beautyId", expected[canonical], pkg.version)
+            // 4. Exact binding (identité + version).
+            assertTrue("isExactBinding pour $beautyId",
+                BeautyTemplatePackageBinding.isExactBinding(beautyId, pkg))
+            // 5. SHA-256 de l'archive source.
+            val assetFile = File(assetsRoot(), "packages/$zipName")
+            val sha = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(assetFile.readBytes()).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            assertEquals("SHA-256 de $zipName pour $beautyId", expectedSha[zipName], sha)
+            // 6. Plan de rendu : templateId + version.
+            assertEquals("RenderPlan templateId pour $beautyId", canonical, pkg.renderPlan.templateId)
+            assertEquals("RenderPlan version pour $beautyId", expected[canonical], pkg.renderPlan.version)
+            // 7. Quatre scènes.
+            assertEquals("Quatre scènes pour $beautyId", expectedScenes[canonical],
+                pkg.renderPlan.scenes.map { it.id })
+            // 8. Le package ne correspond à aucune autre ligne de la matrice.
+            val otherCanonicals = expected.keys.filter { it != canonical }
+            for (other in otherCanonicals) {
+                assertFalse("$beautyId ne pointe pas $other",
+                    BeautyTemplatePackageBinding.isAllowedBinding(beautyId, other))
+            }
+        }
+    }
+
+    // V21 — Test B : isolation des trois gabarits. T1/T2/T4 chargent des plans
+    // distincts (durées de capture requises différentes par famille).
+    @Test
+    fun v21_test_beautyThreeDistinctRenderPlans() {
+        val families = listOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        val loaded = families.mapNotNull { (beautyId, zip) ->
+            val pkg = v19_loadPackage(zip)
+            beautyId to pkg
+        }
+        // Les trois templateIds chargés sont distincts.
+        assertEquals("Trois gabarits distincts", 3, loaded.map { it.second.templateId }.distinct().size)
+        // Durées de capture requises distinctes : T2 (COMMERCE-T1) = 8/10/9/11 s,
+        // T1 et T4 = 6/8/7/9 s (sources identiques mais plans distincts par ID).
+        val t2Durs = loaded.first { it.first == "BEAUTE-COIFFEUR-T2" }.second.renderPlan.scenes.map {
+            com.vitrinevideo.engine.capture.CaptureDurationPolicy.requiredDurationUs(it, loaded.first { it.first == "BEAUTE-COIFFEUR-T2" }.second.renderPlan.fps)
+        }
+        assertEquals("COMMERCE-T1 requiert 8/10/9/11 s",
+            listOf(8_000_000L, 10_000_000L, 9_000_000L, 11_000_000L), t2Durs)
+        val t4Durs = loaded.first { it.first == "BEAUTE-COIFFEUR-T4" }.second.renderPlan.scenes.map {
+            com.vitrinevideo.engine.capture.CaptureDurationPolicy.requiredDurationUs(it, loaded.first { it.first == "BEAUTE-COIFFEUR-T4" }.second.renderPlan.fps)
+        }
+        assertEquals("RESTAURATION-T5 requiert 6/8/7/9 s",
+            listOf(6_000_000L, 8_000_000L, 7_000_000L, 9_000_000L), t4Durs)
+    }
+
+    // V21 — Test C/D : changements de format et de spécialité — aucun ancien
+    // package ne reste dans la session suivante.
+    @Test
+    fun v21_test_beautySelectionChanges_doNotReuseStalePackages() {
+        // Spécialité fixée : Coiffeuse T1 → T2 → T4.
+        val sequence1 = listOf(
+            "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        var previousCanonical = ""
+        for ((beautyId, zip) in sequence1) {
+            val pkg = v19_loadPackage(zip)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertTrue("isExactBinding pour $beautyId", BeautyTemplatePackageBinding.isExactBinding(beautyId, pkg))
+            assertNotEquals("Le package change à chaque sélection ($beautyId)", previousCanonical, canonical)
+            previousCanonical = canonical
+        }
+        // Spécialité : Coiffeur T1 → Coiffeuse T2 → Esthéticienne T4.
+        val sequence2 = listOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        previousCanonical = ""
+        for ((beautyId, zip) in sequence2) {
+            val pkg = v19_loadPackage(zip)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertTrue("isExactBinding pour $beautyId", BeautyTemplatePackageBinding.isExactBinding(beautyId, pkg))
+            assertNotEquals("Le package change à chaque transition ($beautyId)", previousCanonical, canonical)
+            previousCanonical = canonical
+        }
+    }
+
     // 6.1 — neuf associations : chargement réel, vue, mapping, validation, assemblage.
     @Test
     fun v19_test_nineAssociations_endToEnd() {

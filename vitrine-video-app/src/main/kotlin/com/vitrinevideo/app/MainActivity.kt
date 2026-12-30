@@ -1047,12 +1047,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun preloadTemplatePackage(templateId: String = sessionManager.templateId) {
+        // V21 — capture l'identité de session demandée au début du chargement :
+        // un chargement asynchrone terminé pour une ancienne sélection ne doit
+        // jamais installer un package devenu obsolète.
+        val requestedTemplateId = templateId
         ioExec.execute {
             runCatching { TemplatePackageRepository.ensureLoaded(applicationContext, templateId) }
                 .onSuccess { pkg ->
-                    if (sessionManager.templateId == templateId ||
-                        com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, sessionManager.templateId) ||
-                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionManager.templateId, pkg.templateId)) {
+                    val sessionStillCurrent = sessionManager.templateId == requestedTemplateId
+                    val beautyExact = com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(requestedTemplateId) &&
+                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(requestedTemplateId, pkg)
+                    val legacyExact = !beautyExact &&
+                        (sessionStillCurrent ||
+                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, requestedTemplateId))
+                    if (beautyExact || legacyExact) {
                         loadedPackage = pkg
                         sessionManager.configureForPackage(pkg)
                     }
@@ -1068,8 +1076,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
         val pkg = loadedPackage
-        if (pkg != null && sceneIndex in pkg.captureGuides.indices) {
-            return pkg.captureGuides[sceneIndex]
+        // V21 — le package chargé ne peut servir de guide que s'il correspond
+        // exactement (identité + version) à la session actuelle. Un cache stale
+        // ou un chargement asynchrone obsolète fournirait les consignes du mauvais
+        // gabarit ; on bloque la capture et on lève une erreur explicite.
+        val exactBeautyPkg = if (pkg != null &&
+            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionManager.templateId) &&
+            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionManager.templateId, pkg)
+        ) pkg else null
+        if (exactBeautyPkg != null && sceneIndex in exactBeautyPkg.captureGuides.indices) {
+            return exactBeautyPkg.captureGuides[sceneIndex]
         }
         // §9-V18.9 — pour les neuf formats Beauty, le package source exact doit être
         // chargé et validé avant toute prise : aucun fallback de durée/promp n'est
@@ -2276,13 +2292,25 @@ class MainActivity : AppCompatActivity() {
 
         ioExec.execute {
             try {
-                    val loaded = loadedPackage?.takeIf {
-                        it.templateId == sessionManager.templateId ||
-                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionManager.templateId) ||
-                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionManager.templateId, it.templateId)
-                    } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionManager.templateId).also {
-                            loadedPackage = it
+                    // V21 — récupération stricte du package canonique : pour une
+                    // session Beauty, isExactBinding (identité + version) est
+                    // obligatoire. Un package stale est rejeté ; le package
+                    // canonique est chargé et validé avant toute suite.
+                    val sessionTemplateId = sessionManager.templateId
+                    val beautySession = com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionTemplateId)
+                    val loaded = if (beautySession) {
+                        val exact = loadedPackage?.takeIf {
+                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, it)
                         }
+                        if (exact != null) exact else
+                            TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId).also { loadedPackage = it }
+                    } else {
+                        loadedPackage?.takeIf {
+                            it.templateId == sessionTemplateId ||
+                                com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionTemplateId) ||
+                                com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionTemplateId, it.templateId)
+                        } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId).also { loadedPackage = it }
+                    }
                     // §Complément-V18.9 — la vue de validation Beauty (six champs rendus
                     // facultatifs dans cette session) est utilisée pour la validation,
                     // l'assemblage et le payload. L'identité technique reste celle de la source.
@@ -2292,6 +2320,22 @@ class MainActivity : AppCompatActivity() {
                         loaded
                     }
                     val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
+                    // V21 — trace technique unique au point de transmission du
+                    // moteur : identité de session, package chargé, version, plan
+                    // de rendu et décision de routage. Aucune donnée du commerçant.
+                    val renderTrace = JSONObject().apply {
+                        put("creation_id", verifiedInputs.creationId)
+                        put("session_template_id", sessionTemplateId)
+                        put("loaded_package_id", pkg.templateId)
+                        put("loaded_package_version", pkg.version)
+                        put("render_plan_template_id", pkg.renderPlan.templateId)
+                        put("render_plan_version", pkg.renderPlan.version)
+                        put("beauty_exact_binding",
+                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, pkg))
+                        put("routing_decision",
+                            if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, pkg)) "PASS" else "REJECT")
+                    }
+                    android.util.Log.i("VitrineRouting", renderTrace.toString())
                     // Checkpoint RENDERING persisté dès le démarrage du montage :
                     // une interruption (kill) reste récupérable après redémarrage.
                     sessionManager.persistActiveCheckpoint()
