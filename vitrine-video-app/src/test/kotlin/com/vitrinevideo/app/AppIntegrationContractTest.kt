@@ -2218,9 +2218,16 @@ class AppIntegrationContractTest {
     @Test
     fun v18_8_testA_backButtonRemovedFromHeader() {
         val src = v18_8_mainActivity()
-        val overlay = src.substring(src.indexOf("private fun buildReviewOverlay(): LinearLayout {"))
-            .substringBefore("private fun", 1)
-            .ifEmpty { src.substring(src.indexOf("private fun buildReviewOverlay(): LinearLayout {")) }
+        val marker = "private fun buildReviewOverlay(): LinearLayout {"
+        val start = src.indexOf(marker)
+        assertTrue("buildReviewOverlay() doit exister", start >= 0)
+        val afterStart = src.substring(start + marker.length)
+        val nextFunction = afterStart.indexOf("\n    private fun ")
+        val overlay = if (nextFunction >= 0) {
+            afterStart.substring(0, nextFunction)
+        } else {
+            afterStart
+        }
         assertTrue("buildReviewOverlay() ne crée plus le bouton Retour natif",
             !overlay.contains("val backBtn = Button("))
         assertTrue("Aucun bouton fléché de retour n'est créé dans le header",
