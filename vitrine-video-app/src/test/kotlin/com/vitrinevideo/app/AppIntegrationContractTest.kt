@@ -2744,7 +2744,8 @@ class AppIntegrationContractTest {
                 ) as Map<*, *>).toString(), beautyId
             )
             val validated = MockupResponseMapper.validateAgainstPackage(view, mapped)
-            assertFalse("Le champ '$optionalKey' n'est pas inventé", validated.getValue(optionalKey).isNotEmpty())
+            assertFalse("Le champ '$optionalKey' n'est pas inventé",
+                validated[optionalKey].orEmpty().isNotEmpty())
         }
     }
 
