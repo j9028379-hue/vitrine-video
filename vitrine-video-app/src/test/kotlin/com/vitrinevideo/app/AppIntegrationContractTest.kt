@@ -1598,7 +1598,7 @@ class AppIntegrationContractTest {
         assertTrue("Le chemin A conserve la demande Web en attente (pendingHostCapture)",
             notify.contains("val pending = pendingHostCapture") && notify.contains("pendingHostCapture = null"))
         assertTrue("La confirmation Web est évaluée via receiveCapture",
-            notify.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture($json)"))
+            notify.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture(\$json)"))
         assertTrue("La navigation est conditionnée à la confirmation acceptée (true)",
             notify.contains("val accepted = result?.trim()?.equals(\"true\", ignoreCase = true) == true") &&
                 notify.contains("if (status == \"success\" && accepted && take != null && onConfirmed != null)"))
