@@ -1,6 +1,7 @@
 package com.vitrinevideo.app
 
 import com.vitrinevideo.app.flow.AppExecutionMode
+import com.vitrinevideo.app.flow.BeautyTemplatePackageBinding
 import com.vitrinevideo.app.flow.CaptureProgressionStateMachine
 import com.vitrinevideo.app.flow.CaptureSource
 import com.vitrinevideo.app.flow.CapturedSceneTake
@@ -20,6 +21,7 @@ import com.vitrinevideo.engine.capture.VideoMetadataProbe
 import com.vitrinevideo.engine.form.TemplateJobAssembler
 import com.vitrinevideo.engine.form.TemplateFormValidationException
 import com.vitrinevideo.engine.interpreter.UniversalJsonInterpreter
+import com.vitrinevideo.engine.pkg.LoadedTemplatePackage
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
@@ -2362,17 +2364,20 @@ class AppIntegrationContractTest {
         return File(assets, "packages")
     }
 
-    private fun v18_9_bindingSource(): String =
-        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/BeautyTemplatePackageBinding.kt")
-            .takeIf { it.exists() }
+    private fun v18_9_bindingSource(): String = readFlowSource("BeautyTemplatePackageBinding.kt")
+
+    private fun v18_9_repoSource(): String = readFlowSource("TemplatePackageRepository.kt")
+
+    private fun v18_9_mapperSource(): String = readFlowSource("AppCaptureContract.kt")
+
+    /** Lit un fichier du flux d'application depuis le CWD module ou le CWD dépôt. */
+    private fun readFlowSource(name: String): String {
+        val rel = "src/main/kotlin/com/vitrinevideo/app/flow/$name"
+        return listOf(File(rel), File("vitrine-video-app/$rel"))
+            .firstOrNull { it.isFile }
             ?.readText()
-            ?: File("src/main/kotlin/com/vitrinevideo/app/flow/BeautyTemplatePackageBinding.kt").readText()
-
-    private fun v18_9_repoSource(): String =
-        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/TemplatePackageRepository.kt").readText()
-
-    private fun v18_9_mapperSource(): String =
-        File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/flow/AppCaptureContract.kt").readText()
+            ?: error("Impossible de localiser $rel depuis ${File(".").absolutePath}")
+    }
 
     // TEST A — neuf associations positives exactes + contrôles négatifs.
     @Test
@@ -2504,7 +2509,7 @@ class AppIntegrationContractTest {
             t2.contains("\"secondes\": 6") && t2.contains("\"secondes\": 8") &&
                 t2.contains("\"secondes\": 7") && t2.contains("\"secondes\": 9"))
         // Le moteur applique CaptureDurationPolicy à partir du RenderPlan réel.
-        val engine = File("vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt").readText()
+        val engine = engineFile("src/main/kotlin/com/vitrinevideo/engine/form/TemplateJobAssembler.kt").readText()
         assertTrue("Le moteur applique CaptureDurationPolicy au RenderPlan",
             engine.contains("CaptureDurationPolicy.requiredDurationUs"))
     }
@@ -2515,6 +2520,17 @@ class AppIntegrationContractTest {
             val zentry = zf.getEntry(entry) ?: throw AssertionError("Entrée absente dans $zip: $entry")
             return zf.getInputStream(zentry).use { it.readBytes().toString(Charsets.UTF_8) }
         }
+    }
+
+    /** Localise un fichier du moteur depuis le CWD module ou le CWD dépôt. */
+    private fun engineFile(relative: String): File {
+        val candidates = listOf(
+            File(relative),
+            File("vitrine-render-engine/$relative"),
+            File("../vitrine-render-engine/$relative")
+        )
+        return candidates.firstOrNull { it.isFile }
+            ?: error("Impossible de localiser $relative depuis ${File(".").absolutePath}")
     }
 
     // TEST E — audio : catalogues et bibliothèques sources.
@@ -2599,6 +2615,159 @@ class AppIntegrationContractTest {
         assertTrue("handleReviewBack ne libère plus le lecteur",
             !main.substring(main.indexOf("private fun handleReviewBack() {"))
                 .substringBefore("\n    }\n").contains("mediaPlayer.release()"))
+    }
+
+    // ============ MISSION V19 — TESTS FONCTIONNELS BEAUTÉ T1/T2/T4 ============
+
+    private fun v19_loadPackage(zipName: String): LoadedTemplatePackage {
+        val assets = assetsRoot()
+        val zipFile = File(assets, "packages/$zipName")
+        assertTrue("Le ZIP $zipName existe", zipFile.isFile)
+        return FileInputStream(zipFile).use {
+            TemplatePackageLoader.importZipStream(it, tempFolder.newFolder("pkg_v19_" + zipName.removeSuffix(".zip")))
+        }
+    }
+
+    // 6.1 — neuf associations : chargement réel, vue, mapping, validation, assemblage.
+    @Test
+    fun v19_test_nineAssociations_endToEnd() {
+        val cases = listOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUSE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-COIFFEUSE-T4" to "RESTAURATION-T5-1.0.0.zip",
+            "BEAUTE-ESTHETICIENNE-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        for ((beautyId, zipName) in cases) {
+            // 1-3 : chargement réel, identité, empreinte.
+            val pkg = v19_loadPackage(zipName)
+            val canonical = BeautyTemplatePackageBinding.canonicalPackageId(beautyId)
+            assertEquals("Identité du package pour $beautyId", canonical, pkg.templateId)
+            assertEquals("Version du package pour $beautyId",
+                BeautyTemplatePackageBinding.sourceVersion(canonical), pkg.version)
+            assertTrue("La liaison accepte $beautyId avec ${pkg.templateId}",
+                BeautyTemplatePackageBinding.isAllowedBinding(beautyId, pkg.templateId))
+            // 4-5 : session et vue de validation.
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            assertEquals("La vue conserve l'identité technique de la source", pkg.templateId, view.templateId)
+            // 6-7 : cinq réponses réalistes + mapping.
+            val webRaw = mapOf(
+                "salon" to "Salon Grâce",
+                "service" to "Tresses africaines et pose de perruque",
+                "prix" to "12 000 FCFA",
+                "ville" to "Abomey-Calavi",
+                "contact" to "+2290197000000"
+            )
+            val mapped = MockupResponseMapper.parseFromWebJson(
+                org.json.JSONObject(webRaw as Map<*, *>).toString(), beautyId
+            )
+            // 8 : validation avec la vue (sans le sixième champ).
+            val validated = MockupResponseMapper.validateAgainstPackage(view, mapped)
+            // 9-11 : assemblage et clés reçues.
+            assertEquals("La prestation alimente la clé attendue pour $beautyId",
+                "Tresses africaines et pose de perruque", validated["produit"] ?: validated["offre"])
+            assertEquals("Le prix est transmis", "12 000 FCFA", validated["prix"])
+            assertEquals("Le contact est transmis", "+2290197000000", validated["whatsapp"])
+            assertEquals("La ville est transmis", "Abomey-Calavi", validated["quartier"])
+            assertEquals("Le nom est transmis", "Salon Grâce", validated["nom"])
+            // Le sixième champ source est absent (facultatif, jamais inventé).
+            assertFalse("Aucune valeur inventée pour le champ supplémentaire ($beautyId)",
+                (validated["accroche"]?.isNotEmpty() == true) ||
+                    (validated["contenu"]?.isNotEmpty() == true))
+        }
+    }
+
+    // 6.2 — réponses manquantes rejetées pour chaque famille.
+    @Test
+    fun v19_test_missingRequiredResponses_rejected() {
+        val families = listOf(
+            "BEAUTE-COIFFEUR-T1" to "RESTAURATION-T2-1.0.0.zip",
+            "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
+            "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        val five = mapOf(
+            "salon" to "Salon Grâce",
+            "service" to "Tresses africaines",
+            "prix" to "12 000 FCFA",
+            "ville" to "Abomey-Calavi",
+            "contact" to "+2290197000000"
+        )
+        for ((beautyId, zipName) in families) {
+            val pkg = v19_loadPackage(zipName)
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            for (missing in listOf("salon", "service", "prix", "ville", "contact")) {
+                val answers = five.toMutableMap()
+                answers.remove(missing)
+                val mapped = MockupResponseMapper.parseFromWebJson(
+                    org.json.JSONObject(answers as Map<*, *>).toString(), beautyId
+                )
+                try {
+                    MockupResponseMapper.validateAgainstPackage(view, mapped)
+                    fail("La réponse manquante '$missing' doit être refusée pour $beautyId")
+                } catch (e: TemplateFormValidationException) {
+                    assertTrue("Le rejet pour '$missing' ($beautyId) est une validation de formulaire",
+                        e is TemplateFormValidationException)
+                }
+            }
+        }
+    }
+
+    // 6.3 — champs techniques supplémentaires vides et facultatifs.
+    @Test
+    fun v19_test_optionalSourceFields_empty() {
+        val cases = listOf(
+            arrayOf("BEAUTE-COIFFEUR-T2", "COMMERCE-T1-2.0.0.zip", "accroche"),
+            arrayOf("BEAUTE-COIFFEUR-T4", "RESTAURATION-T5-1.0.0.zip", "contenu")
+        )
+        for ((beautyId, zipName, optionalKey) in cases) {
+            val pkg = v19_loadPackage(zipName)
+            val view = BeautyTemplatePackageBinding.beautyValidationViewForSession(beautyId, pkg)
+            // La contrainte originale reste dans l'objet source.
+            assertTrue("La contrainte originale '$optionalKey' est conservée dans la source",
+                pkg.jobSchemaConstraints?.requiredResponses?.contains(optionalKey) == true ||
+                    pkg.formSpec.questions.any { it.key == optionalKey && it.required })
+            // La vue retire l'obligation.
+            assertFalse("La vue retire l'obligation '$optionalKey' pour $beautyId",
+                view.jobSchemaConstraints?.requiredResponses?.contains(optionalKey) == true)
+            assertFalse("La vue rend '$optionalKey' facultatif dans le formSpec",
+                view.formSpec.questions.any { it.key == optionalKey && it.required })
+            // Cinq réponses sans le sixième champ : validation réussie.
+            val mapped = MockupResponseMapper.parseFromWebJson(
+                org.json.JSONObject(mapOf(
+                    "salon" to "Salon Grâce", "service" to "Tresses africaines",
+                    "prix" to "12 000 FCFA", "ville" to "Abomey-Calavi",
+                    "contact" to "+2290197000000"
+                ) as Map<*, *>).toString(), beautyId
+            )
+            val validated = MockupResponseMapper.validateAgainstPackage(view, mapped)
+            assertFalse("Le champ '$optionalKey' n'est pas inventé", validated.getValue(optionalKey).isNotEmpty())
+        }
+    }
+
+    // 6.5 — non-régression : les huit gabarits validés chargent correctement.
+    @Test
+    fun v19_test_otherTemplates_regression() {
+        val validated = listOf(
+            "COMMERCE-T1-2.0.0.zip", "COMMERCE-T2-1.0.0.zip", "COMMERCE-T3-1.0.0.zip",
+            "COMMERCE-T4-1.0.0.zip", "RESTAURATION-T1-1.0.0.zip", "RESTAURATION-T2-1.0.0.zip",
+            "RESTAURATION-T3-1.0.0.zip", "RESTAURATION-T5-1.0.0.zip"
+        )
+        for (zipName in validated) {
+            val pkg = v19_loadPackage(zipName)
+            assertTrue("Le gabarit $zipName charge (${pkg.templateId} ${pkg.version})",
+                pkg.templateId.isNotBlank() && pkg.version.isNotBlank())
+            assertEquals("Quatre scènes pour $zipName", 4, pkg.renderPlan.scenes.size)
+        }
+        // Les neuf IDs Beauty ne modifient pas les autres registres.
+        val repo = v18_9_repoSource()
+        assertTrue("COMMERCE-T1 reste sur son ZIP",
+            repo.contains("\"COMMERCE-T1\" to Asset(\"packages/COMMERCE-T1-2.0.0.zip\""))
+        assertTrue("RESTAURATION-T2 reste sur son ZIP",
+            repo.contains("\"RESTAURATION-T2\" to Asset(\"packages/RESTAURATION-T2-1.0.0.zip\""))
     }
 
 }

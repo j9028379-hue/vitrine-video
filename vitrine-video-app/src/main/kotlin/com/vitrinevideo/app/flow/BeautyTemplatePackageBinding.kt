@@ -80,12 +80,13 @@ object BeautyTemplatePackageBinding {
         } else {
             pkg.formSpec
         }
-        val constraints = if (optionalSourceKey != null) {
-            pkg.jobSchemaConstraints?.copy(
-                requiredResponses = pkg.jobSchemaConstraints.requiredResponses - optionalSourceKey
+        val schema = pkg.jobSchemaConstraints
+        val constraints = if (optionalSourceKey != null && schema != null) {
+            schema.copy(
+                requiredResponses = schema.requiredResponses - optionalSourceKey
             )
         } else {
-            pkg.jobSchemaConstraints
+            schema
         }
         return pkg.copy(formSpec = formSpec, jobSchemaConstraints = constraints)
     }

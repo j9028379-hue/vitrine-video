@@ -1535,7 +1535,13 @@
         // Le contrat BEAUTE-T1 (2026) attend la clé JSON « service » pour la prestation.
         return { salon: value('q-nom'), service: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 'b2':
-      case 'b4': return { salon: value('q-nom'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+        // Beauté T2 — cinq réponses : la prestation (q-produit) alimente la clé `service`
+        // du mapping Kotlin (salon→nom, service→produit, ville→quartier, contact→whatsapp).
+        return { salon: value('q-nom'), service: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
+      case 'b4':
+        // Beauté T4 — cinq réponses : la prestation/offre (q-produit) alimente `service`,
+        // mappingé vers `offre` du package RESTAURATION-T5.
+        return { salon: value('q-nom'), service: value('q-produit'), ville: value('q-quartier'), contact: value('q-whatsapp'), prix: value('q-prix') };
       case 't4': return { commerce: value('q-nom'), produit: value('q-produit'), habituel: value('q-prix'), promo: value('q-promo'), fin: value('q-fin'), localisation: value('q-quartier'), whatsapp: value('q-whatsapp') };
       case 'r1': return { nom: value('q-nom'), produit: value('q-produit'), prix: value('q-prix'), whatsapp: value('q-whatsapp'), quartier: value('q-quartier'), accroche: value('q-accroche') };
       case 'r4': return { nom: value('q-nom'), offre: value('q-produit'), contenu: value('q-accroche'), prix: value('q-prix'), whatsapp: value('q-whatsapp'), quartier: value('q-quartier') };

@@ -457,6 +457,16 @@ window.vitrineQuestionsV10 = {
       "exampleAdded": true
     },
     {
+      "id": "q-produit",
+      "fr": "Quelle prestation ou quel service veux-tu présenter ?",
+      "en": "Which service do you want to feature?",
+      "pfr": "Tresses africaines et pose de perruque",
+      "pen": "African braids and wig installation",
+      "required": true,
+      "hint": "Par exemple : tresses africaines, maquillage ou pose de perruque.",
+      "hen": "For example: African braids, makeup or wig installation."
+    },
+    {
       "id": "q-quartier",
       "fr": "Dans quelle ville travailles-tu ?",
       "en": "Which city do you work in?",
@@ -492,6 +502,16 @@ window.vitrineQuestionsV10 = {
       "pen": "Vitrine Studio",
       "required": true,
       "exampleAdded": true
+    },
+    {
+      "id": "q-produit",
+      "fr": "Quelle offre ou quel service de prestation veux-tu promouvoir ?",
+      "en": "Which service offer do you want to promote?",
+      "pfr": "Formule coupe + tresses",
+      "pen": "Cut + braids package",
+      "required": true,
+      "hint": "Par exemple : formule coupe + tresses, ou offre spéciale maquillage.",
+      "hen": "For example: cut + braids package, or a special makeup offer."
     },
     {
       "id": "q-quartier",
