@@ -67,8 +67,9 @@ class BeautyCameraPromptCustomizerTest {
     private fun loadPackage(zipName: String, folderName: String): LoadedTemplatePackage {
         val zip = File(assetsRoot(), "packages/$zipName")
         assertTrue("Missing package archive: $zip", zip.isFile)
+        val musicLibraryRoot = File(assetsRoot(), "music")
         return FileInputStream(zip).use { input ->
-            TemplatePackageLoader.importZipStream(input, tempFolder.newFolder(folderName))
+            TemplatePackageLoader.importZipStream(input, tempFolder.newFolder(folderName), musicLibraryRoot)
         }
     }
 
