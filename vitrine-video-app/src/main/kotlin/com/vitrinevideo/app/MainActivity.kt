@@ -1794,6 +1794,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun onCameraActionClick() {
         if (isRecordingNow) {
+            // Annulation volontaire : le bouton est désactivé jusqu'à la
+            // confirmation native de finalisation (onRecordingAborted), pour
+            // empêcher toute nouvelle demande pendant que CameraX termine.
+            camActionBtn.isEnabled = false
             cameraRecorder.cancelActiveRecording()
             return
         }
@@ -1808,7 +1812,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun beginCameraRecording() {
-        if (isRecordingNow) return
+        // V18.3 — ne jamais lancer une seconde prise avant la finalisation réelle
+        // de la précédente : isRecordingNow (indicateur UI) et l'état réel de
+        // CameraX (cameraRecorder.isRecording(), actif même si le démarrage a
+        // été refusé silencieusement) doivent tous deux être libres.
+        if (isRecordingNow || cameraRecorder.isRecording()) return
         val spec = getSceneGuideSpec(activeSceneIndex)
         val capturesDir = sessionManager.currentSessionCaptureDir()
         isRecordingNow = true
@@ -1866,6 +1874,9 @@ class MainActivity : AppCompatActivity() {
                     camRecIndicator.background = pillDrawable("#2D3347")
                     camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
                     camProgressBar.progress = 0
+                    // V18.3 — réactiver le bouton uniquement après la confirmation
+                    // native de finalisation de l'annulation.
+                    camActionBtn.isEnabled = true
                     camActionBtn.background = pillDrawable("#FF5F00")
                     camActionBtn.text = if (fr()) {
                         "DÉMARRER L'ENREGISTREMENT (${spec.durationSec} s)"
@@ -1875,23 +1886,37 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
+        // V18.3 — si CameraX a refusé silencieusement de démarrer (activeRecording
+        // déjà actif ou caméra non prête), l'UI ne doit pas rester dans un état
+        // « ON FILME » : on réinitialise les indicateurs et on réactive le
+        // bouton pour une nouvelle tentative sur le même parcours.
+        if (!cameraRecorder.isRecording()) {
+            isRecordingNow = false
+            camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
+            camRecIndicator.background = pillDrawable("#2D3347")
+            camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
+            camProgressBar.progress = 0
+            camActionBtn.isEnabled = true
+            camActionBtn.background = pillDrawable("#FF5F00")
+            camActionBtn.text = if (fr()) {
+                "DÉMARRER L'ENREGISTREMENT (${spec.durationSec} s)"
+            } else {
+                "START RECORDING (${spec.durationSec} s)"
+            }
+            android.util.Log.w("VitrineHost", "recording start refused by CameraX, capture UI reset")
+        }
     }
 
     private fun handleCameraBackClick() {
-        // Retour consommé pendant la capture : seule l'annulation d'une action
-        // en cours (countdown ou enregistrement) est autorisée. Aucun retour vers
-        // le guide ou vers une scène précédente, jamais previsualisation/vue.html.
-        if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) {
-            recordingCountdown.cancel()
-            camActionBtn.isEnabled = true
-            camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
-            camRecIndicator.background = pillDrawable("#2D3347")
-            return
-        }
-        if (isRecordingNow) {
-            cameraRecorder.cancelActiveRecording()
-            return
-        }
+        // V18.3 — le bouton supérieur ne doit jamais interrompre une action en
+        // cours : pendant le compte à rebours ou l'enregistrement, le clic est
+        // ignoré (pas d'annulation du countdown, pas d'annulation de la prise,
+        // pas de désengagement de la caméra, pas de retour). Aucun retour de
+        // navigation n'est introduit.
+        // Lorsque la caméra est prête et qu'aucune opération n'est active, le
+        // retour est consommé et on reste sur l'écran de capture.
+        if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) return
+        if (isRecordingNow) return
         // Débrief : le retour est consommé, on reste sur l'écran de capture.
         android.util.Log.d("VitrineHost", "back consumed on capture screen (no active action)")
     }

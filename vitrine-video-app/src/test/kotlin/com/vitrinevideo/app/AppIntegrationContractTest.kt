@@ -1442,4 +1442,128 @@ class AppIntegrationContractTest {
             main.contains("textureView = finTextureView"))
     }
 
+    // ============ MISSION CORRECTIVE V18.3 — BLOCAGE CAMÉRA ============
+    // Les tests A à F vérifient par analyse de source que le bouton supérieur
+    // (handleCameraBackClick) ne peut jamais interrompre une action en cours,
+    // que l'annulation volontaire est sécurisée par confirmation native, et
+    // qu'une nouvelle prise ne démarre jamais avant la finalisation réelle.
+
+    private fun v18_3_cameraActionRegion(): String {
+        val main = mainActivitySource()
+        val start = main.indexOf("private fun onCameraActionClick()")
+        assertTrue("v18_3 : onCameraActionClick localisable", start >= 0)
+        val end = main.indexOf("private fun handleCameraBackClick()", start)
+        return main.substring(start, end)
+    }
+
+    private fun v18_3_backRegion(): String {
+        val main = mainActivitySource()
+        val start = main.indexOf("private fun handleCameraBackClick()")
+        assertTrue("v18_3 : handleCameraBackClick localisable", start >= 0)
+        val end = main.indexOf("private fun returnToGuideFromCamera()", start)
+        return main.substring(start, end)
+    }
+
+    // TEST A : pendant le compte à rebours, le bouton supérieur ignore le clic.
+    @Test
+    fun v18_3_testA_backDuringCountdown_ignoresClick() {
+        val back = v18_3_backRegion()
+        assertFalse("Le bouton supérieur ne doit pas annuler le compte à rebours",
+            back.contains("recordingCountdown.cancel()"))
+        assertFalse("Le bouton supérieur ne doit pas modifier l'état de la caméra pendant le countdown",
+            back.contains("cancelActiveRecording()") || back.contains("cameraRecorder.unbind()"))
+        assertTrue("Le bouton supérieur ignore le clic pendant le countdown (retour consommé)",
+            back.contains("if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) return"))
+    }
+
+    // TEST B : pendant l'enregistrement, le bouton supérieur ignore le clic.
+    @Test
+    fun v18_3_testB_backDuringRecording_ignoresClick() {
+        val back = v18_3_backRegion()
+        assertFalse("Le bouton supérieur ne doit pas annuler la prise en cours",
+            back.contains("cameraRecorder.cancelActiveRecording()"))
+        assertFalse("Le bouton supérieur ne doit pas désengagement la caméra pendant l'enregistrement",
+            back.contains("cameraRecorder.unbind()"))
+        assertTrue("Le bouton supérieur ignore le clic pendant l'enregistrement",
+            back.contains("if (isRecordingNow) return"))
+        assertTrue("Le bouton supérieur reste sur l'écran de capture (retour consommé)",
+            back.contains("back consumed on capture screen (no active action)"))
+    }
+
+    // TEST C : annulation volontaire sécurisée (bouton ANNULER LA PRISE).
+    @Test
+    fun v18_3_testC_cancelTake_securedCycle() {
+        val action = v18_3_cameraActionRegion()
+        assertTrue("L'annulation désactive le bouton avant la demande CameraX",
+            action.contains("camActionBtn.isEnabled = false") &&
+                action.indexOf("camActionBtn.isEnabled = false") < action.indexOf("cameraRecorder.cancelActiveRecording()"))
+        assertTrue("L'annulation demande l'arrêt à CameraX (cancelActiveRecording)",
+            action.contains("cameraRecorder.cancelActiveRecording()"))
+        // Réactivation uniquement dans le callback natif de finalisation.
+        val main = mainActivitySource()
+        val abortIdx = main.indexOf("override fun onRecordingAborted()", main.indexOf("private fun beginCameraRecording()"))
+        assertTrue("Le callback onRecordingAborted existe dans beginCameraRecording", abortIdx >= 0)
+        val abortRegion = main.substring(abortIdx, main.indexOf("                }", abortIdx))
+        assertTrue("Le callback onRecordingAborted réactive le bouton après confirmation",
+            abortRegion.contains("camActionBtn.isEnabled = true"))
+        assertTrue("Le callback onRecordingAborted réinitialise la progression à 0",
+            abortRegion.contains("camProgressBar.progress = 0"))
+    }
+
+    // TEST D : après une annulation finalisée, une nouvelle prise est possible.
+    @Test
+    fun v18_3_testD_newTakeAfterCancel_allowed() {
+        val main = mainActivitySource()
+        val start = main.indexOf("private fun beginCameraRecording()")
+        val region = main.substring(start, main.indexOf("private fun handleCameraBackClick()", start))
+        assertTrue("Le démarrage refuse si l'indicateur UI indique une prise en cours",
+            region.contains("if (isRecordingNow || cameraRecorder.isRecording()) return"))
+        assertTrue("Le démarrage vérifie l'état réel de CameraX (pas seulement isRecordingNow)",
+            region.contains("cameraRecorder.isRecording()"))
+        // Si CameraX refuse silencieusement, l'UI est réinitialisée (pas d'état ON FILME figé).
+        assertTrue("Un refus silencieux de CameraX réinitialise l'UI (pas d'état ON FILME figé)",
+            region.contains("if (!cameraRecorder.isRecording())") && region.contains("camActionBtn.isEnabled = true"))
+    }
+
+    // TEST E : prise normale sans toucher aux boutons — inchangée par rapport à V18.
+    @Test
+    fun v18_3_testE_normalTake_unchanged() {
+        val main = mainActivitySource()
+        // Compte à rebours historique intact : durées et fonctionnement inchangés.
+        assertTrue("Le compte à rebours historique démarre toujours la prise (recordingCountdown.start)",
+            main.contains("recordingCountdown.start { beginCameraRecording() }"))
+        // Démarrage : indicateur UI + état réel de CameraX.
+        val start = main.indexOf("private fun beginCameraRecording()")
+        val region = main.substring(start, main.indexOf("private fun handleCameraBackClick()", start))
+        assertTrue("Le démarrage passe par startRecording du composant historique",
+            region.contains("cameraRecorder.startRecording("))
+        assertTrue("Le démarrage réinitialise la progression à 0", region.contains("camProgressBar.progress = 0"))
+    }
+
+    // TEST F : aucune fuite d'état — les indicateurs sont toujours réinitialisés
+    // par un callback natif (finished, aborted ou error) et aucun démarrage
+    // concurrent n'est possible.
+    @Test
+    fun v18_3_testF_noStateLeak_noConcurrentTake() {
+        val main = mainActivitySource()
+        val start = main.indexOf("private fun beginCameraRecording()")
+        val region = main.substring(start, main.indexOf("private fun handleCameraBackClick()", start))
+        // Chaque callback natif réinitialise isRecordingNow.
+        assertTrue("onRecordingFinished réinitialise l'indicateur",
+            region.contains("override fun onRecordingFinished(take: CapturedSceneTake)") &&
+                region.contains("isRecordingNow = false"))
+        assertTrue("onRecordingAborted réinitialise l'indicateur",
+            region.contains("override fun onRecordingAborted()") && region.contains("isRecordingNow = false"))
+        assertTrue("onCameraError réinitialise l'indicateur",
+            region.contains("override fun onCameraError(code: String, message: String)") &&
+                region.contains("isRecordingNow = false"))
+        // Un seul démarrage possible : la vérification bloque toute prise concurrente.
+        assertEquals("Un seul point de démarrage (beginCameraRecording)",
+            1, main.split("\n").count { it.contains("private fun beginCameraRecording()") })
+        // Le bouton supérieur ne contient aucun appel d'annulation.
+        val back = v18_3_backRegion()
+        assertFalse("Le bouton supérieur ne contient aucune annulation (fuite d'état impossible)",
+            back.contains("cancelActiveRecording") || back.contains("recordingCountdown.cancel()"))
+    }
+
 }
