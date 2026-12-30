@@ -1639,7 +1639,19 @@ class MainActivity : AppCompatActivity() {
     // by the session-bound resolver) and the SHA-256 videoId;
     // anything else is reported as a stable generic error, never as success.
     private fun notifyWebCaptureFinished(take: CapturedSceneTake?, outcome: String, onConfirmed: ((sceneIndex: Int) -> Unit)? = null) {
-        val pending = pendingHostCapture ?: return // native-only / legacy path
+        val pending = pendingHostCapture
+        if (pending == null) {
+            // V18.4 — Chemin B : aucune demande Web capture en attente (prise
+            // lancée depuis le parcours natif, ou finalisation sans demande Web).
+            // La finalisation ne doit pas être abandonnée silencieusement : une
+            // prise réelle terminée ouvre directement l'écran natif historique de
+            // prévisualisation (openSceneReview) avec la vraie prise enregistrée.
+            // Aucune confirmation Web ne peut arriver, on ne l'attend pas.
+            if (outcome == "success" && take != null && onConfirmed != null) {
+                onConfirmed(take.sceneIndex)
+            }
+            return
+        }
         pendingHostCapture = null
         val mediaUri = if (outcome == "success") take?.let { mediaUriForTake((take.sceneIndex + 1).coerceIn(1, 4), it) } else null
         val status = when {
@@ -1755,7 +1767,9 @@ class MainActivity : AppCompatActivity() {
             override fun onRecordingFinished(take: CapturedSceneTake) {
                 isRecordingNow = false
                 sessionManager.onSceneRecordingCompleted(take)
-                cameraRecorder.unbind()
+                // V18.4 — la caméra n'est libérée qu'au moment où le chemin de
+                // finalisation prend en charge la navigation (openSceneReview),
+                // jamais avant : la capture reste récupérable.
                 val scene1Based = (take.sceneIndex + 1).coerceIn(1, 4)
                 val registered = sessionManager.progression.getReviewableTake(take.sceneIndex)
                 android.util.Log.i(
@@ -1850,7 +1864,9 @@ class MainActivity : AppCompatActivity() {
                 override fun onRecordingFinished(take: CapturedSceneTake) {
                     isRecordingNow = false
                     sessionManager.onSceneRecordingCompleted(take)
-                    cameraRecorder.unbind()
+                    // V18.4 — la caméra n'est libérée qu'au moment où le chemin de
+                    // finalisation prend en charge la navigation (openSceneReview),
+                    // jamais avant : la capture reste récupérable.
                     val scene1Based = (take.sceneIndex + 1).coerceIn(1, 4)
                     val registered = sessionManager.progression.getReviewableTake(take.sceneIndex)
                     android.util.Log.i(
@@ -2097,6 +2113,10 @@ class MainActivity : AppCompatActivity() {
     // enregistrée dans le registre natif ; l'utilisateur peut refaire la scène.
     private fun showCaptureDeliveryError(scene: Int) {
         android.util.Log.w("VitrineTransfer", "CAPTURE_DELIVERY_ERROR scene=$scene — payload refusé, prise conservée")
+        // V18.4 — refus de réception Web : la caméra est libérée après que le
+        // chemin de finalisation a pris en charge le refus (la prise reste
+        // récupérable dans le registre natif).
+        runCatching { cameraRecorder.unbind() }
         android.widget.Toast.makeText(
             this,
             if (fr()) "La vidéo n'a pas pu être transmise. Tes prises sont conservées ; réessaie."

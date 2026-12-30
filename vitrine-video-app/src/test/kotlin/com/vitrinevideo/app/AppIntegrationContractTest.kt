@@ -1566,4 +1566,186 @@ class AppIntegrationContractTest {
             back.contains("cancelActiveRecording") || back.contains("recordingCountdown.cancel()"))
     }
 
+    // ============ MISSION CORRECTIVE V18.4 — CYCLE ANNULATION → NOUVELLE PRISE → PRÉVISUALISATION ============
+    // Les tests A à H vérifient par analyse de source les deux chemins de
+    // finalisation distincts (Chemin A : demande Web en attente → confirmation
+    // receiveCapture ; Chemin B : aucune demande Web → navigation native directe)
+    // et la préservation des protections V18.3.
+
+    private fun v18_4_notifyRegion(): String {
+        val main = mainActivitySource()
+        val start = main.indexOf("private fun notifyWebCaptureFinished(")
+        assertTrue("v18_4 : notifyWebCaptureFinished localisable", start >= 0)
+        val end = main.indexOf("// The web adapter keeps its own per-scene bookkeeping", start)
+        return main.substring(start, end)
+    }
+
+    private fun v18_4_finishedRegion(callbackIndex: Int): String {
+        val main = mainActivitySource()
+        // Les deux callbacks onRecordingFinished (capture principale + scène suivante).
+        var idx = -1
+        repeat(callbackIndex + 1) { idx = main.indexOf("override fun onRecordingFinished(take: CapturedSceneTake)", idx + 1) }
+        assertTrue("v18_4 : onRecordingFinished localisable", idx >= 0)
+        val end = main.indexOf("override fun onRecordingAborted()", idx)
+        return main.substring(idx, end)
+    }
+
+    // TEST A : prise terminée avec pendingHostCapture — navigation uniquement
+    // après la confirmation Web réelle de receiveCapture.
+    @Test
+    fun v18_4_testA_finishedWithPendingWebRequest_waitsWebConfirmation() {
+        val notify = v18_4_notifyRegion()
+        assertTrue("Le chemin A conserve la demande Web en attente (pendingHostCapture)",
+            notify.contains("val pending = pendingHostCapture") && notify.contains("pendingHostCapture = null"))
+        assertTrue("La confirmation Web est évaluée via receiveCapture",
+            notify.contains("window.vitrineParcours && window.vitrineParcours.receiveCapture($json)"))
+        assertTrue("La navigation est conditionnée à la confirmation acceptée (true)",
+            notify.contains("val accepted = result?.trim()?.equals(\"true\", ignoreCase = true) == true") &&
+                notify.contains("if (status == \"success\" && accepted && take != null && onConfirmed != null)"))
+        assertTrue("La navigation s'effectue dans le callback de confirmation (onConfirmed)",
+            notify.contains("onConfirmed(take.sceneIndex)"))
+    }
+
+    // TEST B : prise terminée sans pendingHostCapture — navigation native directe.
+    @Test
+    fun v18_4_testB_finishedWithoutPendingWebRequest_opensReviewDirectly() {
+        val notify = v18_4_notifyRegion()
+        assertTrue("Le chemin B est distinct : pending == null ne retourne pas silencieusement",
+            notify.contains("if (pending == null) {"))
+        assertTrue("Le chemin B ouvre la prévisualisation native pour une prise réussie",
+            notify.contains("if (outcome == \"success\" && take != null && onConfirmed != null) {") &&
+                notify.contains("onConfirmed(take.sceneIndex)"))
+        // L'ouverture directe n'attend pas une confirmation Web.
+        val nullBranch = notify.substring(notify.indexOf("if (pending == null) {"))
+        val returnIdx = nullBranch.indexOf("return")
+        assertTrue("Le chemin B retourne après la navigation directe (pas de confirmation Web attendue)",
+            returnIdx > nullBranch.indexOf("onConfirmed(take.sceneIndex)"))
+        // Pas de navigation en double : un appel onConfirmed par chemin, dans
+        // des branches mutuellement exclusives (pending == null vs pending != null).
+        val onConfirmedCalls = notify.split("\n").count { it.contains("onConfirmed(take.sceneIndex)") }
+        assertEquals("Un appel onConfirmed par chemin (2 au total, branches exclusives)",
+            2, onConfirmedCalls)
+    }
+
+    // TEST C : annulation suivie d'une nouvelle prise — finalisation normale.
+    @Test
+    fun v18_4_testC_cancelThenNewTake_finalizesNormally() {
+        val main = mainActivitySource()
+        // L'annulation conserve le mécanisme CameraX (V18.3) : demande d'arrêt
+        // dans onCameraActionClick, désactivation du bouton jusqu'à confirmation.
+        val actionIdx = main.indexOf("private fun onCameraActionClick()")
+        val actionRegion = main.substring(actionIdx, main.indexOf("private fun beginCameraRecording()", actionIdx))
+        assertTrue("L'annulation demande l'arrêt réel à CameraX (cancelActiveRecording)",
+            actionRegion.contains("cameraRecorder.cancelActiveRecording()"))
+        assertTrue("L'annulation désactive le bouton jusqu'à la confirmation native",
+            actionRegion.contains("camActionBtn.isEnabled = false") &&
+                actionRegion.indexOf("camActionBtn.isEnabled = false") <
+                actionRegion.indexOf("cameraRecorder.cancelActiveRecording()"))
+        // Le démarrage d'une nouvelle prise vérifie les deux états.
+        val beginIdx = main.indexOf("private fun beginCameraRecording()")
+        val beginRegion = main.substring(beginIdx, main.indexOf("private fun handleCameraBackClick()", beginIdx))
+        assertTrue("Le démarrage d'une nouvelle prise vérifie isRecordingNow et cameraRecorder.isRecording()",
+            beginRegion.contains("if (isRecordingNow || cameraRecorder.isRecording()) return"))
+        // Le nouveau démarrage passe par le composant historique.
+        assertTrue("La nouvelle prise démarre via startRecording du composant historique",
+            beginRegion.contains("cameraRecorder.startRecording("))
+        // Aucun état précédent ne contamine : les callbacks réinitialisent isRecordingNow.
+        assertTrue("onRecordingFinished réinitialise l'indicateur",
+            beginRegion.contains("override fun onRecordingFinished(take: CapturedSceneTake)") &&
+                beginRegion.contains("isRecordingNow = false"))
+    }
+
+    // TEST D : une annulation ne provoque jamais une double navigation.
+    @Test
+    fun v18_4_testD_cancelNeverCausesDoubleNavigation() {
+        val main = mainActivitySource()
+        // L'annulation ne navigue pas : seul le callback onConfirmed navigue.
+        val abortIdx = main.indexOf("override fun onRecordingAborted()", main.indexOf("private fun beginCameraRecording()"))
+        val abortRegion = main.substring(abortIdx, main.indexOf("                }", abortIdx))
+        assertFalse("L'annulation ne navigue pas vers la prévisualisation",
+            abortRegion.contains("openSceneReview"))
+        assertFalse("L'annulation ne navigue pas vers d'autres écrans",
+            abortRegion.contains("showOverlay(OverlayState.REVIEW)"))
+        // Les deux chemins de finalisation sont mutuellement exclusifs.
+        val notify = v18_4_notifyRegion()
+        assertTrue("Le chemin A (pending != null) et le chemin B (pending == null) sont exclusifs",
+            notify.indexOf("if (pending == null) {") < notify.indexOf("pendingHostCapture = null"))
+    }
+
+    // TEST E : prise normale sans annulation — fonctionne comme V18.3.
+    @Test
+    fun v18_4_testE_normalTake_unchanged() {
+        val main = mainActivitySource()
+        assertTrue("Le compte à rebours historique démarre toujours la prise",
+            main.contains("recordingCountdown.start { beginCameraRecording() }"))
+        val finished = v18_4_finishedRegion(0)
+        assertTrue("La prise normale finalise dans le registre natif (onSceneRecordingCompleted)",
+            finished.contains("sessionManager.onSceneRecordingCompleted(take)"))
+        assertTrue("La prise normale transmet le résultat à notifyWebCaptureFinished (success)",
+            finished.contains("notifyWebCaptureFinished(take, \"success\") { navigateScene ->") &&
+                finished.contains("openSceneReview(navigateScene)"))
+        // Le registre natif garde la prise récupérable.
+        assertTrue("La prise récupérable est confirmée dans les logs de finalisation",
+            finished.contains("CAPTURE_FINALIZED"))
+    }
+
+    // TEST F : un refus de réception Web n'est jamais présenté comme accepté.
+    @Test
+    fun v18_4_testF_webRefusal_notReportedAsAccepted() {
+        val notify = v18_4_notifyRegion()
+        assertTrue("Le refus de réception est signalé comme refus (pas success)",
+            notify.contains("} else if (status == \"success\" && !accepted) {") &&
+                notify.contains("showCaptureDeliveryError(scene)"))
+        // Même en cas de refus, la prise reste enregistrée dans le registre natif
+        // (onSceneRecordingCompleted appelé avant la notification Web).
+        val main = mainActivitySource()
+        val finished = v18_4_finishedRegion(0)
+        assertTrue("La prise est enregistrée avant la notification Web (toujours récupérable)",
+            finished.indexOf("sessionManager.onSceneRecordingCompleted(take)") <
+                finished.indexOf("notifyWebCaptureFinished(take, \"success\")"))
+        assertFalse("Le refus ne déclenche aucune navigation vers la prévisualisation",
+            notify.contains("if (status == \"success\" && !accepted) {") &&
+                notify.substring(notify.indexOf("if (status == \"success\" && !accepted) {"), notify.indexOf("showCaptureDeliveryError(scene)")).contains("onConfirmed"))
+    }
+
+    // TEST G : les protections du bouton supérieur (V18.3) restent intactes.
+    @Test
+    fun v18_4_testG_topButtonProtections_intacts() {
+        val back = mainActivitySource().substring(
+            mainActivitySource().indexOf("private fun handleCameraBackClick()"),
+            mainActivitySource().indexOf("private fun returnToGuideFromCamera()")
+        )
+        assertFalse("Le bouton supérieur ignore le clic pendant le countdown",
+            back.contains("recordingCountdown.cancel()"))
+        assertFalse("Le bouton supérieur ignore le clic pendant l'enregistrement",
+            back.contains("cameraRecorder.cancelActiveRecording()"))
+        assertTrue("Le bouton supérieur ignore le clic pendant le countdown",
+            back.contains("if (::recordingCountdown.isInitialized && recordingCountdown.isRunning) return"))
+        assertTrue("Le bouton supérieur ignore le clic pendant l'enregistrement",
+            back.contains("if (isRecordingNow) return"))
+    }
+
+    // TEST H : les gabarits Commerce et Restauration restent intacts.
+    @Test
+    fun v18_4_testH_commerceRestauration_templatesIntacts() {
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("Le pont gère la navigation vers la sélection des secteurs (s-sector)",
+            bridge.contains("screen === 's-sector'") && bridge.contains("navigate('parcours/index.html', { ecran: 'secteurs' })"))
+        // Composants caméra historiques inchangés (protégés).
+        val recorder = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/camera/CameraXSceneRecorder.kt"
+        ).readText()
+        assertTrue("CameraXSceneRecorder conserve sa règle de refus silencieux (activeRecording)",
+            recorder.contains("if (activeRecording != null) return"))
+        assertTrue("CameraXSceneRecorder conserve cancelActiveRecording",
+            recorder.contains("fun cancelActiveRecording()"))
+        val countdown = File(
+            listOf(File("src/main/kotlin"), File("vitrine-video-app/src/main/kotlin")).first { it.isDirectory },
+            "com/vitrinevideo/app/camera/RecordingCountdown.kt"
+        ).readText()
+        assertTrue("RecordingCountdown conserve le compte à rebours 3-2-1 historique",
+            countdown.contains("SEQUENCE = listOf(\"3\", \"2\", \"1\")") && countdown.contains("ON FILME !"))
+    }
+
 }
