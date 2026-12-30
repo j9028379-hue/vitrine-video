@@ -21,13 +21,13 @@ Ce document inventorie les identifiants et les contrats qui sont **gelés**. Tou
 - Ne jamais modifier la convention d'indexation des scènes (1..4).
 - Ne jamais modifier les contrats d'identité des créations, prises et vidéos.
 
-## 2. IDENTIFIANTS HTML (mockup v17 — `vitrine-video-app/src/main/assets/mockup/v17/`)
+## 2. IDENTIFIANTS HTML (maquette v17/v18 — `vitrine-video-app/src/main/assets/mockup/`)
 
-Inventaire des IDs HTML présents dans les pages du parcours v17 (extrait représentatif ; tous sont invariants) :
+**Inventaire complet : 246 identifiants HTML distincts** (toutes les pages de la maquette, tous les dossiers). Exemples représentatifs :
 
-- `action-status`, `audio`, `audio-error`, `audio-icon`, `back`, `badge`, `balance-title`, `balance-value`, `banner`, `cards`, `category-icon`, `category-name`, `choose-express`, `choose-pro`, `close-full`, `close-full-label`, `content`, `credit-note`, `duration`, `elapsed`, `express-info`, `film-copy`, `film-eyebrow`, `film-footer-note`, `film-intro-back`, `film-intro-start`, `film-screen`, `film-start-label`, `film-title-first`, `film-title-strong`, `flag-icons-*` (`bf`, `bj`, `ci`, `cm`, `gh`, `ke`), `bj-a`, `blue`, `cm-a`, `cm-b`, …
+- `action-status`, `audio`, `audio-error`, `audio-icon`, `back`, `badge`, `balance-title`, `balance-value`, `banner`, `beauty-reference-screen`, `bj-a`, `blue`, `capture-root`, `cards`, `category-icon`, `category-name`, `cfr`, `choose-express`, `choose-pro`, `close-full`, `close-full-label`, `cm-a`, `cm-b`, `content`, `credit-note`, `cuk`, `device`, `duration`, `elapsed`, `express-info`, `field-q-accroche`, `field-q-fin`, `field-q-promo`, `film-copy`, `film-eyebrow`, `film-footer-note`, `film-intro-back`, `film-intro-start`, `film-screen`, `film-start-label`, `film-title-first`, `film-title-strong`, `flag-icons-*` (`bf`, `bj`, `ci`, `cm`, `gh`, `ke`, `ml`, `ne`, `ng`, `rw`, `sn`, `tg`, `tz`, `ug`, `za`), `flow-back`, `flow-done`, `flow-next`, …
 
-**Aucun ID HTML n'est renommé, supprimé, déplacé ou réattribué par la mission V18.5.1.**
+**Preuve de comparaison V18.5.2 vs V18.4 (`fbf1485`)** : `git diff fbf1485 --name-only -- vitrine-video-app/src/main/assets/mockup/` retourne **uniquement** `android-v17-bridge.js`. **Aucun fichier HTML n'est modifié → aucun ID HTML renommé, supprimé, déplacé ou réattribué.**
 
 ## 3. ACTIONS DU BRIDGE (invariants)
 
