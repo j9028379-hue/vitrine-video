@@ -74,7 +74,10 @@ let recapEndedNormally=false;
 recap.addEventListener('error',()=>{if(recapEndedNormally){$('recap-error').hidden=true;return}$('recap-error').textContent=fr?'Impossible de charger l’audio.':'The audio could not be loaded.';$('recap-error').hidden=false});
 let actionSent=false;function action(name){if(demo){showStatus(fr?'Aperçu de référence : aucune action de capture ou montage n’est exécutée.':'Reference preview: no capture or editing action is performed.');return}if(actionSent||((name==='next-scene'||name==='editing')&&!ready))return;actionSent=true;recap.pause();video.pause();window.dispatchEvent(new CustomEvent('vitrine:review-action',{detail:{action:name,format,specialty:format.startsWith('b')?spec:null,language:lang,scene,videoId:mediaId,example:exampleActive}}));setTimeout(()=>{actionSent=false},600)}
 $('quit-label').textContent=$('quit-leave').textContent=fr?'Quitter':'Leave';$('quit-title').textContent=fr?'Quitter ce modèle ?':'Leave this template?';$('quit-text').textContent=fr?'Les scènes déjà filmées seront supprimées.':'The scenes already filmed will be deleted.';$('quit-stay').textContent=fr?'Rester':'Stay';
-$('flow-quit').onclick=()=>{recap.pause();video.pause();$('quit-dialog').showModal()};$('quit-stay').onclick=()=>$('quit-dialog').close();$('quit-leave').onclick=()=>{$('quit-dialog').close();action('quit')};
+// §3-B V18.7 — le bouton Quitter a été retiré de l'interface (hidden).
+// Son gestionnaire est neutralisé : il ne peut plus suspendre la vidéo ni
+// l'audio ni ouvrir la boîte de dialogue — aucun gel du lecteur possible.
+$('flow-quit').onclick=()=>{};$('quit-stay').onclick=()=>$('quit-dialog').close();$('quit-leave').onclick=()=>{$('quit-dialog').close();action('quit')};
 $('flow-redo').onclick=()=>action('retake');next.onclick=()=>action(scene===4?'editing':'next-scene');window.addEventListener('pagehide',()=>{video.pause();recap.pause()});window.vitrineReview={setCapture,closeFullscreen:()=>setFull(false),setCapturePending:(pending)=>{capturePending=!!pending;syncVideo()}};
 if(example){const base='../scenes/'+source;setCapture({scene,videoId:'example-'+scene,videoUri:base,posterUri:base.replace(/\.mp4$/,'.jpg'),example:true})}else{showStatus(fr?'En attente d’une vidéo filmée.':'Waiting for a recorded video.');syncVideo()}syncRecap();
 })();

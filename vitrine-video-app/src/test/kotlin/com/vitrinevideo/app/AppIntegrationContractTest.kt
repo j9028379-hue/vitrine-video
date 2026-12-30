@@ -2075,4 +2075,138 @@ class AppIntegrationContractTest {
             js.contains("byId('guide-audio-toggle')"))
     }
 
+    // ============ MISSION CORRECTIVE V18.7 — SUPPRESSION DU BOUTON QUITTER ============
+    // Le bouton Quitter de la prévisualisation ne peut plus figer la vidéo : il est
+    // masqué (hidden) et son gestionnaire est neutralisé. Lecteur, navigation et
+    // contrats validés conservés.
+
+    private fun v18_7_vueHtml(): String {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        return File(assets, "mockup/v17/previsualisation/vue.html").readText()
+    }
+
+    private fun v18_7_vueJs(): String {
+        val assets = listOf(File("src/main/assets"), File("vitrine-video-app/src/main/assets"))
+            .first { it.isDirectory }
+        return File(assets, "mockup/v17/previsualisation/vue.js").readText()
+    }
+
+    // TEST A : flow-quit masqué, identifiant conservé, header/compteur/badge présents.
+    @Test
+    fun v18_7_testA_flowQuitHidden() {
+        val html = v18_7_vueHtml()
+        assertTrue("L'identifiant flow-quit est conservé dans le DOM",
+            html.contains("id=\"flow-quit\""))
+        val quitTag = html.substring(html.indexOf("id=\"flow-quit\""))
+        assertTrue("Le bouton flow-quit est masqué (attribut hidden natif)",
+            quitTag.contains(" hidden"))
+        assertTrue("Le header de la prévisualisation est intact",
+            html.contains("class=\"top\""))
+        assertTrue("Le compteur de scène est intact",
+            html.contains("id=\"scene-number\""))
+        assertTrue("Le badge de vérification est intact",
+            html.contains("id=\"state\""))
+        assertTrue("Le titre de la prévisualisation est intact",
+            html.contains("id=\"review-title\""))
+    }
+
+    // TEST B : neutralisation — le gestionnaire flow-quit ne peut plus geler le lecteur.
+    @Test
+    fun v18_7_testB_flowQuitNeutralized() {
+        val js = v18_7_vueJs()
+        val quitHandler = js.substring(js.indexOf("$('flow-quit').onclick="),
+            js.indexOf("$('quit-stay').onclick=", js.indexOf("$('flow-quit').onclick=")))
+        assertTrue("Le gestionnaire flow-quit est neutralisé (assignation neutre)",
+            quitHandler.contains("$('flow-quit').onclick=()=>{}"))
+        assertFalse("Le gestionnaire flow-quit ne met plus en pause la vidéo",
+            quitHandler.contains("video.pause()"))
+        assertFalse("Le gestionnaire flow-quit ne met plus en pause l'audio",
+            quitHandler.contains("recap.pause()"))
+        assertFalse("Le gestionnaire flow-quit n'ouvre plus la boîte de dialogue",
+            quitHandler.contains("showModal()"))
+        // Aucun autre rattachement flow-quit ne peut reproduire le gel : une seule
+        // assignation, dont le corps ne contient aucune suspension de média.
+        val assignations = js.split("$('flow-quit').onclick=").drop(1)
+        assertEquals("Une seule assignation du gestionnaire flow-quit", 1, assignations.size)
+        val corps = assignations[0].substringBefore(';')
+        assertFalse("Le corps du gestionnaire flow-quit ne contient aucune pause de vidéo",
+            corps.contains("video.pause()"))
+        assertFalse("Le corps du gestionnaire flow-quit ne contient aucune pause d'audio",
+            corps.contains("recap.pause()"))
+    }
+
+    // TEST C : lecteur préservé — lecture/pause et son conservés.
+    @Test
+    fun v18_7_testC_playerPreserved() {
+        val js = v18_7_vueJs()
+        // Le gestionnaire Lecture/Pause reste fonctionnel (toggle sur play et pause).
+        assertTrue("Le bouton play utilise le gestionnaire toggle",
+            js.contains("play.onclick=toggle"))
+        assertTrue("Le bouton pause utilise le gestionnaire toggle",
+            js.contains("pause.onclick=toggle"))
+        // video.play() / video.pause() restent accessibles aux commandes normales.
+        assertTrue("toggle relance la vidéo (video.play)", js.contains("await video.play()"))
+        assertTrue("toggle met la vidéo en pause (video.pause)", js.contains("else video.pause()"))
+        // Le bouton sound conserve son comportement.
+        assertTrue("Le bouton sound garde son gestionnaire",
+            js.contains("sound.onclick=async()"))
+        assertTrue("Le bouton sound désactive le mute et lit la vidéo",
+            js.contains("video.muted=false") && js.contains("await video.play()"))
+        // Les fonctions toggle/syncVideo/setCapture ne sont pas supprimées.
+        assertTrue("La fonction toggle est conservée", js.contains("const toggle=async()"))
+        assertTrue("La fonction syncVideo est conservée", js.contains("function syncVideo()"))
+        assertTrue("La fonction setCapture est conservée", js.contains("function setCapture("))
+    }
+
+    // TEST D : navigation préservée — retake / next-scene / editing et conditions.
+    @Test
+    fun v18_7_testD_navigationPreserved() {
+        val js = v18_7_vueJs()
+        assertTrue("flow-redo émet l'action retake",
+            js.contains("$('flow-redo').onclick=()=>action('retake')"))
+        assertTrue("flow-next émet next-scene (scènes 1 à 3)",
+            js.contains("action(scene===4?'editing':'next-scene')"))
+        // Conditions ready / capturePending inchangées.
+        assertTrue("Le bouton suivant est désactivé sans ready ou en capturePending",
+            js.contains("next.disabled=!ready||capturePending"))
+        assertTrue("Le bouton retake est désactivé en capturePending",
+            js.contains("$('flow-redo').disabled=capturePending"))
+        // Le gestionnaire général action() conserve la pause avant émission (contrat validé).
+        assertTrue("action() pause les médias avant l'émission (parcours validé)",
+            js.contains("actionSent=true;recap.pause();video.pause()"))
+    }
+
+    // TEST E : non-régression — setCapture, notifications natives, contrats intacts.
+    @Test
+    fun v18_7_testE_noRegression() {
+        val js = v18_7_vueJs()
+        // setCapture inchangé : validation stricte de la prise.
+        assertTrue("setCapture vérifie la scène de la prise",
+            js.contains("c.scene!==scene"))
+        assertTrue("setCapture vérifie l'URI média autorisée",
+            js.contains("!allowedUri(c.videoUri)"))
+        assertTrue("setCapture vérifie l'identifiant vidéo",
+            js.contains("typeof c.videoId!=='string'"))
+        // Notifications natives de disponibilité vidéo inchangées.
+        assertTrue("La notification native de vidéo prête est conservée",
+            js.contains("window.VitrineAndroid.onReviewVideoReady"))
+        assertTrue("La notification native d'erreur vidéo est conservée",
+            js.contains("window.VitrineAndroid.onReviewVideoError"))
+        // Identifiants du dialogue de sortie conservés.
+        assertTrue("L'identifiant quit-dialog est conservé", js.contains("id=\"quit-dialog\"") || js.contains("$('quit-dialog')"))
+        assertTrue("L'identifiant quit-stay est conservé", js.contains("$('quit-stay')"))
+        assertTrue("L'identifiant quit-leave est conservé", js.contains("$('quit-leave')"))
+        // Contrats de prévisualisation : événement review-action, identifiants principaux.
+        assertTrue("L'événement vitrine:review-action est conservé",
+            js.contains("vitrine:review-action"))
+        assertTrue("Les identifiants du lecteur sont conservés",
+            js.contains("id=\"video\"") && js.contains("id=\"play\"") && js.contains("id=\"pause\"") &&
+                js.contains("id=\"sound\"") && js.contains("id=\"seek\""))
+        // Synchronisation V18.5.2 intacte (pont inchangé).
+        val bridge = v17Asset("android-v17-bridge.js")
+        assertTrue("Le pont conserve la synchronisation native (nativeSyncMatches)",
+            bridge.contains("nativeSyncMatches"))
+    }
+
 }
