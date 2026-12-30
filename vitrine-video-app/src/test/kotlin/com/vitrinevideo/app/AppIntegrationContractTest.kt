@@ -2833,8 +2833,10 @@ class AppIntegrationContractTest {
         }
     }
 
-    // V21 — Test B : isolation des trois gabarits. T1/T2/T4 chargent des plans
-    // distincts (durées de capture requises différentes par famille).
+    // V21.1 — Test B : isolation des trois gabarits et distinction durée de guide /
+    // durée minimale source. Les durées de guide sont celles affichées au commerçant
+    // (captureGuides) ; les durées source sont calculées par la politique du moteur
+    // (CaptureDurationPolicy) sur les fenêtres réelles des plans chargés.
     @Test
     fun v21_test_beautyThreeDistinctRenderPlans() {
         val families = listOf(
@@ -2842,24 +2844,37 @@ class AppIntegrationContractTest {
             "BEAUTE-COIFFEUR-T2" to "COMMERCE-T1-2.0.0.zip",
             "BEAUTE-COIFFEUR-T4" to "RESTAURATION-T5-1.0.0.zip"
         )
-        val loaded = families.mapNotNull { (beautyId, zip) ->
-            val pkg = v19_loadPackage(zip)
-            beautyId to pkg
+        val byId = families.map { (beautyId, zip) -> beautyId to v19_loadPackage(zip) }
+            .associateBy { it.first }
+        val r2 = byId["BEAUTE-COIFFEUR-T1"]!!.second
+        val c1 = byId["BEAUTE-COIFFEUR-T2"]!!.second
+        val r5 = byId["BEAUTE-COIFFEUR-T4"]!!.second
+        // 1. Trois gabarits distincts (templateIds et plans canoniques distincts).
+        assertEquals("Trois templateIds distincts",
+            3, listOf(r2.templateId, c1.templateId, r5.templateId).distinct().size)
+        val plans = listOf(r2, c1, r5).map {
+            "${it.templateId}:${it.renderPlan.templateId}:${it.renderPlan.scenes.map { s -> s.id }}"
         }
-        // Les trois templateIds chargés sont distincts.
-        assertEquals("Trois gabarits distincts", 3, loaded.map { it.second.templateId }.distinct().size)
-        // Durées de capture requises distinctes : T2 (COMMERCE-T1) = 8/10/9/11 s,
-        // T1 et T4 = 6/8/7/9 s (sources identiques mais plans distincts par ID).
-        val t2Durs = loaded.first { it.first == "BEAUTE-COIFFEUR-T2" }.second.renderPlan.scenes.map {
-            com.vitrinevideo.engine.capture.CaptureDurationPolicy.requiredDurationUs(it, loaded.first { it.first == "BEAUTE-COIFFEUR-T2" }.second.renderPlan.fps)
+        assertEquals("Trois plans canoniques distincts", 3, plans.distinct().size)
+        // 2. Durées de guide (affichées au commerçant) — valeurs déclarées des packages.
+        assertEquals("Guides RESTAURATION-T2 = 6/8/7/9 s",
+            listOf(6, 8, 7, 9), r2.captureGuides.map { it.durationSec })
+        assertEquals("Guides COMMERCE-T1 = 8/10/9/11 s",
+            listOf(8, 10, 9, 11), c1.captureGuides.map { it.durationSec })
+        assertEquals("Guides RESTAURATION-T5 = 6/8/7/9 s",
+            listOf(6, 8, 7, 9), r5.captureGuides.map { it.durationSec })
+        // 3. Durées minimales source requises par le moteur (CaptureDurationPolicy).
+        val sourceDursUs = { pkg: com.vitrinevideo.engine.pkg.LoadedTemplatePackage ->
+            pkg.renderPlan.scenes.map {
+                com.vitrinevideo.engine.capture.CaptureDurationPolicy.requiredDurationUs(it, pkg.renderPlan.fps)
+            }
         }
-        assertEquals("COMMERCE-T1 requiert 8/10/9/11 s",
-            listOf(8_000_000L, 10_000_000L, 9_000_000L, 11_000_000L), t2Durs)
-        val t4Durs = loaded.first { it.first == "BEAUTE-COIFFEUR-T4" }.second.renderPlan.scenes.map {
-            com.vitrinevideo.engine.capture.CaptureDurationPolicy.requiredDurationUs(it, loaded.first { it.first == "BEAUTE-COIFFEUR-T4" }.second.renderPlan.fps)
-        }
-        assertEquals("RESTAURATION-T5 requiert 6/8/7/9 s",
-            listOf(6_000_000L, 8_000_000L, 7_000_000L, 9_000_000L), t4Durs)
+        assertEquals("Source RESTAURATION-T2 = 6/8/7/9 s",
+            listOf(6_000_000L, 8_000_000L, 7_000_000L, 9_000_000L), sourceDursUs(r2))
+        assertEquals("Source COMMERCE-T1 = 6/8/7/9 s",
+            listOf(6_000_000L, 8_000_000L, 7_000_000L, 9_000_000L), sourceDursUs(c1))
+        assertEquals("Source RESTAURATION-T5 = 6/8/7/9 s",
+            listOf(6_000_000L, 8_000_000L, 7_000_000L, 9_000_000L), sourceDursUs(r5))
     }
 
     // V21 — Test C/D : changements de format et de spécialité — aucun ancien
@@ -2894,6 +2909,75 @@ class AppIntegrationContractTest {
             assertNotEquals("Le package change à chaque transition ($beautyId)", previousCanonical, canonical)
             previousCanonical = canonical
         }
+    }
+
+    // V21.1 — Test C : concurrence des préchargements — un résultat terminé pour une
+    // génération dépassée ne peut jamais être accepté (anti-race asynchrone).
+    @Test
+    fun v21_1_test_beautyPackageLoadConcurrency() {
+        val coordinator = com.vitrinevideo.app.flow.BeautyPackageLoadCoordinator()
+        val r2 = v19_loadPackage("RESTAURATION-T2-1.0.0.zip")    // gabarit T1
+        val c1 = v19_loadPackage("COMMERCE-T1-2.0.0.zip")        // gabarit T2
+        val r5 = v19_loadPackage("RESTAURATION-T5-1.0.0.zip")    // gabarit T4
+        val historique = v19_loadPackage("BEAUTE-T1-1.0.1.zip")  // historique T1_BEAUTE
+
+        // Test 1 : T1 démarre, T2 démarre ; T2 termine, T1 termine → T2 reste actif.
+        val g1 = coordinator.begin("BEAUTE-COIFFEUR-T1")
+        val g2 = coordinator.begin("BEAUTE-COIFFEUR-T2")
+        assertEquals("T1 rejeté (génération dépassée)",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_STALE_GENERATION,
+            coordinator.decide(g1, "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T1", r2))
+        assertEquals("T2 accepté",
+            com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT,
+            coordinator.decide(g2, "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T2", c1))
+
+        // Test 2 : T2 démarre, T4 démarre ; T4 termine, T2 termine → T4 reste actif.
+        val g2b = coordinator.begin("BEAUTE-COIFFEUR-T2")
+        val g4 = coordinator.begin("BEAUTE-COIFFEUR-T4")
+        assertEquals("T2 rejeté (génération dépassée)",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_STALE_GENERATION,
+            coordinator.decide(g2b, "BEAUTE-COIFFEUR-T2", "BEAUTE-COIFFEUR-T2", c1))
+        assertEquals("T4 accepté",
+            com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT,
+            coordinator.decide(g4, "BEAUTE-COIFFEUR-T4", "BEAUTE-COIFFEUR-T4", r5))
+
+        // Test 3 : T4 démarre, T1 démarre ; T1 termine, T4 termine → T1 reste actif.
+        val g4b = coordinator.begin("BEAUTE-COIFFEUR-T4")
+        val g1b = coordinator.begin("BEAUTE-COIFFEUR-T1")
+        assertEquals("T4 rejeté (génération dépassée)",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_STALE_GENERATION,
+            coordinator.decide(g4b, "BEAUTE-COIFFEUR-T4", "BEAUTE-COIFFEUR-T4", r5))
+        assertEquals("T1 accepté",
+            com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT,
+            coordinator.decide(g1b, "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T1", r2))
+
+        // Test 4 : même identité, deux générations — seul le dernier est accepté.
+        val ga = coordinator.begin("BEAUTE-COIFFEUSE-T1")
+        val gb = coordinator.begin("BEAUTE-COIFFEUSE-T1")
+        assertEquals("Génération ancienne rejetée",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_STALE_GENERATION,
+            coordinator.decide(ga, "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T1", r2))
+        assertEquals("Génération récente acceptée",
+            com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT,
+            coordinator.decide(gb, "BEAUTE-COIFFEUSE-T1", "BEAUTE-COIFFEUSE-T1", r2))
+
+        // Test 5 : package historique T1_BEAUTE rejeté pendant une session Beauty active.
+        val gh = coordinator.begin("BEAUTE-COIFFEUR-T1")
+        assertEquals("Package historique T1_BEAUTE rejeté en session Beauty active",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_BEAUTY_NOT_EXACT,
+            coordinator.decide(gh, "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T1", historique))
+
+        // Test 6 : session changée pendant le chargement — rejet.
+        val gs = coordinator.begin("BEAUTE-COIFFEUR-T1")
+        assertEquals("Session changée rejetée",
+            com.vitrinevideo.app.flow.PackageLoadDecision.REJECT_SESSION_CHANGED,
+            coordinator.decide(gs, "BEAUTE-COIFFEUR-T1", "BEAUTE-COIFFEUR-T2", r2))
+
+        // Test 7 : non-régression — secteur non-Beauty accepté (génération + session).
+        val gq = coordinator.begin("COMMERCE-T1")
+        assertEquals("Secteur non-Beauty accepté",
+            com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT,
+            coordinator.decide(gq, "COMMERCE-T1", "COMMERCE-T1", c1))
     }
 
     // 6.1 — neuf associations : chargement réel, vue, mapping, validation, assemblage.
@@ -3309,7 +3393,8 @@ class AppIntegrationContractTest {
         // fonctionnelle des associations, sans recherche textuelle fragile.
         assertEquals("COMMERCE-T1 reste sur son ZIP",
             "packages/COMMERCE-T1-2.0.0.zip",
-            TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
+            requireNotNull(TemplatePackageRepository.packageAssetPath("COMMERCE-T1"))
+            { "Le registre ne résout pas le package COMMERCE-T1" })
         assertEquals("RESTAURATION-T2 reste sur son ZIP",
             "packages/RESTAURATION-T2-1.0.0.zip",
             TemplatePackageRepository.packageAssetPath("RESTAURATION-T2"))

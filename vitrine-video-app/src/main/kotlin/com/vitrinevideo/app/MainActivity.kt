@@ -77,6 +77,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val ioExec = Executors.newSingleThreadExecutor()
+    /** V21.1 — coordinatrice de génération des préchargements (anti-race asynchrone). */
+    private val packageLoadCoordinator =
+        com.vitrinevideo.app.flow.BeautyPackageLoadCoordinator()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var rootContainer: FrameLayout
@@ -1047,22 +1050,45 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun preloadTemplatePackage(templateId: String = sessionManager.templateId) {
-        // V21 — capture l'identité de session demandée au début du chargement :
-        // un chargement asynchrone terminé pour une ancienne sélection ne doit
-        // jamais installer un package devenu obsolète.
+        // V21.1 — capture de l'identité de session et de la génération demandées
+        // au démarrage du chargement asynchrone : un résultat terminé pour une
+        // génération dépassée ou une session changée ne peut jamais installer
+        // un package devenu obsolète.
         val requestedTemplateId = templateId
+        val generation = packageLoadCoordinator.begin(requestedTemplateId)
         ioExec.execute {
             runCatching { TemplatePackageRepository.ensureLoaded(applicationContext, templateId) }
                 .onSuccess { pkg ->
-                    val sessionStillCurrent = sessionManager.templateId == requestedTemplateId
-                    val beautyExact = com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(requestedTemplateId) &&
-                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(requestedTemplateId, pkg)
-                    val legacyExact = !beautyExact &&
-                        (sessionStillCurrent ||
-                            com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, requestedTemplateId))
-                    if (beautyExact || legacyExact) {
-                        loadedPackage = pkg
-                        sessionManager.configureForPackage(pkg)
+                    val decision = packageLoadCoordinator.decide(
+                        generation,
+                        requestedTemplateId,
+                        sessionManager.templateId,
+                        pkg
+                    )
+                    when (decision) {
+                        com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT -> {
+                            if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(requestedTemplateId)) {
+                                // Branche A — session Beauty active : la coordinatrice
+                                // a déjà vérifié identité + version + plan canonique.
+                                loadedPackage = pkg
+                                sessionManager.configureForPackage(pkg)
+                            } else {
+                                // Branche B — autres secteurs : vérification identité
+                                // historique conservée (compatibilité T1 réservée).
+                                val identityOk = pkg.templateId == requestedTemplateId ||
+                                    com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(pkg.templateId, requestedTemplateId) ||
+                                    com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(requestedTemplateId, pkg.templateId)
+                                if (identityOk) {
+                                    loadedPackage = pkg
+                                    sessionManager.configureForPackage(pkg)
+                                } else {
+                                    android.util.Log.w("VitrineRouting",
+                                        "STALE_LOAD_REJECTED non-Beauty id mismatch: $requestedTemplateId -> ${pkg.templateId}")
+                                }
+                            }
+                        }
+                        else -> android.util.Log.w("VitrineRouting",
+                            "STALE_LOAD_REJECTED $decision $requestedTemplateId -> ${pkg.templateId}")
                     }
                 }
         }
@@ -2292,30 +2318,55 @@ class MainActivity : AppCompatActivity() {
 
         ioExec.execute {
             try {
-                    // V21 — récupération stricte du package canonique : pour une
-                    // session Beauty, isExactBinding (identité + version) est
-                    // obligatoire. Un package stale est rejeté ; le package
-                    // canonique est chargé et validé avant toute suite.
+                    // V21.1 — instantané stable de la création qui demande le montage :
+                    // identité de session, création et génération capturées au lancement.
                     val sessionTemplateId = sessionManager.templateId
+                    val creationIdAtLoad = sessionManager.creationId
+                    val mountGeneration = packageLoadCoordinator.begin(sessionTemplateId)
                     val beautySession = com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionTemplateId)
+                    // Récupération du package : pour Beauty, seul le package canonique exact
+                    // (identité + version + plan) est accepté ; sinon le canonique est chargé
+                    // dans une variable locale de cette création — pas d'écrasement aveugle de
+                    // loadedPackage par un résultat de chargement tardif.
                     val loaded = if (beautySession) {
                         val exact = loadedPackage?.takeIf {
-                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, it)
+                            com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, it) &&
+                                it.renderPlan.templateId == com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.canonicalPackageId(sessionTemplateId)
                         }
-                        if (exact != null) exact else
-                            TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId).also { loadedPackage = it }
+                        exact ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId)
                     } else {
                         loadedPackage?.takeIf {
                             it.templateId == sessionTemplateId ||
                                 com.vitrinevideo.engine.interpreter.BeautyT1ContractParser.isCompatiblePackageIdentity(it.templateId, sessionTemplateId) ||
                                 com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isAllowedBinding(sessionTemplateId, it.templateId)
-                        } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId).also { loadedPackage = it }
+                        } ?: TemplatePackageRepository.ensureLoaded(applicationContext, sessionTemplateId)
                     }
+                    // V21.1 — revérification immédiate : session, création et génération
+                    // inchangées. En cas de discordance : montage bloqué, erreur récupérable,
+                    // trace ROUTING_REJECTED ; le package transmis au moteur est toujours validé.
+                    val mountVerified = sessionManager.templateId == sessionTemplateId &&
+                        sessionManager.creationId == creationIdAtLoad &&
+                        packageLoadCoordinator.decide(mountGeneration, sessionTemplateId, sessionManager.templateId, loaded) ==
+                        com.vitrinevideo.app.flow.PackageLoadDecision.ACCEPT
+                    if (!mountVerified) {
+                        renderInFlightCreationId = null
+                        android.util.Log.e("VitrineRouting",
+                            "ROUTING_REJECTED creation=$creationIdAtLoad session=$sessionTemplateId pkg=${loaded.templateId}")
+                        runOnUiThread {
+                            rndErrorBox.text = if (fr()) "Le package de montage ne correspond pas à la session. Réessaie."
+                                else "The render package does not match this session. Retry."
+                            rndErrorBox.visibility = View.VISIBLE
+                            rndProgressBar.progress = 0
+                            rndStageText.text = if (fr()) "Montagé bloqué" else "Render blocked"
+                        }
+                        return@execute
+                    }
+                    loadedPackage = loaded
                     // §Complément-V18.9 — la vue de validation Beauty (six champs rendus
                     // facultatifs dans cette session) est utilisée pour la validation,
                     // l'assemblage et le payload. L'identité technique reste celle de la source.
-                    val pkg = if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isBeautySession(sessionManager.templateId)) {
-                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.beautyValidationViewForSession(sessionManager.templateId, loaded)
+                    val pkg = if (beautySession) {
+                        com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.beautyValidationViewForSession(sessionTemplateId, loaded)
                     } else {
                         loaded
                     }
