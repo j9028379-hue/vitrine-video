@@ -65,7 +65,21 @@ object BalancedAvailableTrackRotationAlgorithm {
 class AndroidSqliteRotationStore(
     context: Context,
     dbFile: File
-) : SQLiteOpenHelper(context, dbFile.absolutePath, null, 1), RotationPersistence {
+) : SQLiteOpenHelper(context, dbFile.absolutePath, null, DATABASE_VERSION), RotationPersistence {
+
+    companion object {
+        /**
+         * v2 = migration additive de la rotation globale (tables `productions`,
+         * `rotations`, `tentatives`, `quarantaine` de [RotationStoreV2]).
+         * Cette classe reste l'unique propriétaire de l'ouverture et de la
+         * version de la base ; la table `livraisons` et son historique sont
+         * conservés intacts (chemin natif inchangé).
+         */
+        const val DATABASE_VERSION = 2
+    }
+
+    /** Point d'accès unique au schéma migré, utilisé par [RotationStoreV2]. */
+    fun openWritableDatabase(): SQLiteDatabase = writableDatabase
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -79,9 +93,15 @@ class AndroidSqliteRotationStore(
             )
             """.trimIndent()
         )
+        RotationStoreV2.createTables(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            // Migration strictement additive : aucune table ni ligne existante n'est touchée.
+            RotationStoreV2.createTables(db)
+        }
+    }
 
     override fun findTrackForJob(profileId: String, runId: String): Int? {
         writableDatabase.rawQuery(

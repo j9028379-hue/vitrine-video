@@ -50,6 +50,8 @@ import com.vitrinevideo.app.camera.RecordingCountdown
 import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.MockupResponseMapper
 import com.vitrinevideo.app.flow.RealSessionViolationException
+import com.vitrinevideo.app.flow.RotationCoordinator
+import com.vitrinevideo.app.flow.RotationMusicExhaustedException
 import com.vitrinevideo.app.flow.SessionLifecycleManager
 import com.vitrinevideo.app.flow.TemplateCatalogue
 import com.vitrinevideo.app.flow.TemplatePackageRepository
@@ -2381,12 +2383,45 @@ class MainActivity : AppCompatActivity() {
                     // §Complément-V18.9 — la vue de validation Beauty (six champs rendus
                     // facultatifs dans cette session) est utilisée pour la validation,
                     // l'assemblage et le payload. L'identité technique reste celle de la source.
-                    val pkg = if (beautySession) {
+                    // Rotation globale (interrupteur §16) : profil temporaire construit sur
+                    // une copie du package cible autorisé + musique globale verrouillée.
+                    // Désactivé ou association refusée => repli natif explicite ci-dessous,
+                    // sans aucun compteur de rotation touché. L'épuisement musical est la
+                    // seule erreur qui remonte (captures conservées, FAILED_PRESERVED).
+                    val rotationCoordinator = RotationCoordinator(
+                        applicationContext,
+                        File(filesDir, "vitrine_music_rotation.db")
+                    )
+                    var rotationPlan: RotationCoordinator.PreparedProduction? = null
+                    if (RotationCoordinator.mode(applicationContext) != RotationCoordinator.Mode.DISABLED) {
+                        try {
+                            rotationPlan = rotationCoordinator.prepare(
+                                departId = sessionTemplateId,
+                                creationId = creationIdAtLoad,
+                                rawResponses = sessionManager.responses.toMap(),
+                                loadPackage = { TemplatePackageRepository.ensureLoaded(applicationContext, it) },
+                                applyResponses = { sessionManager.updateResponses(it) }
+                            )
+                        } catch (e: RotationMusicExhaustedException) {
+                            throw e
+                        } catch (t: Throwable) {
+                            android.util.Log.e("VitrineRender", "rotation indisponible, repli natif", t)
+                            rotationPlan = null
+                        }
+                    }
+                    val pkg = rotationPlan?.effectivePkg ?: if (beautySession) {
                         com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.beautyValidationViewForSession(sessionTemplateId, loaded)
                     } else {
                         loaded
                     }
                     val verifiedInputs = sessionManager.buildVerifiedRenderInputs(pkg)
+                    // Provenance (§9) : le registre de rotation relie la session réelle
+                    // (creationId, hashes des prises) au départ et à la cible autorisée.
+                    rotationPlan?.let { plan ->
+                        rotationCoordinator.attachCaptureHashes(
+                            plan, verifiedInputs.descriptors.map { descriptor -> descriptor.sha256 }
+                        )
+                    }
                     // V21 — trace technique unique au point de transmission du
                     // moteur : identité de session, package chargé, version, plan
                     // de rendu et décision de routage. Aucune donnée du commerçant.
@@ -2401,6 +2436,13 @@ class MainActivity : AppCompatActivity() {
                             com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, pkg))
                         put("routing_decision",
                             if (com.vitrinevideo.app.flow.BeautyTemplatePackageBinding.isExactBinding(sessionTemplateId, pkg)) "PASS" else "REJECT")
+                        rotationPlan?.let { plan ->
+                            put("rotation_production_id", plan.productionId)
+                            put("rotation_depart_id", plan.departId)
+                            put("rotation_cible_id", plan.targetId)
+                            put("rotation_cellule", plan.cell.name)
+                            put("rotation_musique", plan.music.logicalKey)
+                        }
                     }
                     android.util.Log.i("VitrineRouting", renderTrace.toString())
                     // Checkpoint RENDERING persisté dès le démarrage du montage :
@@ -2414,7 +2456,13 @@ class MainActivity : AppCompatActivity() {
                 val rotationDb = File(filesDir, "vitrine_music_rotation.db")
 
                 val engine = VitrineRenderEngine(applicationContext).also { renderEngine = it }
-                val outcome = engine.renderPackage(
+                // Rotation globale : boucle bornée au pool musical global. Le choix JSON
+                // reste gelé pendant les essais ; seul un échec attribuable à l'audio
+                // fait passer à la piste suivante (les échecs ne comptent jamais).
+                var remainingMusicAttempts = if (rotationPlan != null) 30 else 1
+                var outcome: RenderOutcome
+                while (true) {
+                outcome = engine.renderPackage(
                     pkg = pkg,
                     sessionId = renderSessionId,
                     responses = verifiedInputs.responses,
@@ -2424,6 +2472,11 @@ class MainActivity : AppCompatActivity() {
                     visitedScreens = (1..12).toList(),
                     rejectedPreviousSessionIds = verifiedInputs.rejectedPreviousSessionIds,
                     rejectedPreviousCaptureSha256s = verifiedInputs.rejectedPreviousCaptureSha256s,
+                    externalMusicFile = rotationPlan?.music?.file,
+                    externalMusicSourceStartSec = rotationPlan?.music?.sourceStartSec ?: 0.0,
+                    externalMusicTrackNumber = rotationPlan?.music?.logicalIndex,
+                    externalMusicCredit = rotationPlan?.music?.credit,
+                    delegateMusicCommit = rotationPlan != null,
                     listener = object : RenderListener {
                         override fun onProgress(progress: RenderProgress) {
                             // V18 — progression pilotée par les callbacks RÉELS sur l'écran
@@ -2477,6 +2530,20 @@ class MainActivity : AppCompatActivity() {
                                 record
                             }
                             finalized.onSuccess { _ ->
+                                // Rotation globale : validation atomique des deux compteurs
+                                // après MP4 vérifié et enregistré (idempotent, §12.4).
+                                rotationPlan?.let { plan ->
+                                    runCatching {
+                                        rotationCoordinator.validateAfterVerifiedMp4(plan)
+                                        rotationCoordinator.markPublished(plan)
+                                    }.onFailure { rotationFailure ->
+                                        android.util.Log.e(
+                                            "VitrineRender",
+                                            "rotation: validation atomique échouée",
+                                            rotationFailure
+                                        )
+                                    }
+                                }
                                 // V18 — écran final natif historique (pas resultat/index.html).
                                 // publishedLocation vide : vidéo privée jusqu'à un export explicite.
                                 runOnUiThread { showFinalPlayer(result, mp4File, "") }
@@ -2490,6 +2557,13 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         override fun onFailed(error: RenderOutcome.Failure) {
+                            // Rotation : un échec musical qui sera réessayé avec la piste
+                            // suivante ne marque ni échec de session ni erreur visible.
+                            if (rotationPlan != null && remainingMusicAttempts > 1 &&
+                                rotationCoordinator.isMusicAttributable(error)) {
+                                android.util.Log.w("VitrineRender", "rotation: échec musical, tentative suivante")
+                                return
+                            }
                             sessionManager.onRenderFailed()
                             // Internal stage/code stays in the diagnostics log; the merchant sees
                             // l'erreur récupérable native (rndErrorBox) et garde les 4 prises pour un
@@ -2502,6 +2576,25 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 )
+                if (outcome is RenderOutcome.Success) break
+                val plan = rotationPlan ?: break
+                val failure = outcome as RenderOutcome.Failure
+                if (!rotationCoordinator.isMusicAttributable(failure)) {
+                    rotationCoordinator.markProductionFailed(plan, failure.error.code)
+                    break
+                }
+                remainingMusicAttempts--
+                if (remainingMusicAttempts <= 0) {
+                    rotationCoordinator.markProductionFailed(plan, "MUSIC_CATALOG_EXHAUSTED")
+                    break
+                }
+                val nextMusic = rotationCoordinator.excludeAndNextMusic(plan)
+                if (nextMusic == null) {
+                    rotationCoordinator.markProductionFailed(plan, "MUSIC_CATALOG_EXHAUSTED")
+                    break
+                }
+                android.util.Log.w("VitrineRender", "rotation: essai musique suivante ${nextMusic.logicalKey}")
+                } // while (true) — boucle de repli musical bornée
                 if (outcome is RenderOutcome.Failure && rndErrorBox.visibility != View.VISIBLE) {
                     sessionManager.onRenderFailed()
                     android.util.Log.e(

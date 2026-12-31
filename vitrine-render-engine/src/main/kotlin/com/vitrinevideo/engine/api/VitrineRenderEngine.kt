@@ -105,7 +105,15 @@ class VitrineRenderEngine(
         visitedScreens: List<Int> = emptyList(),
         listener: RenderListener? = null,
         rejectedPreviousSessionIds: Set<String> = emptySet(),
-        rejectedPreviousCaptureSha256s: Set<String> = emptySet()
+        rejectedPreviousCaptureSha256s: Set<String> = emptySet(),
+        // Rotation globale (§12.5) : valeurs par défaut = chemin natif inchangé.
+        // `externalMusicFile` remplace la sélection native ; `delegateMusicCommit`
+        // empêche le moteur de committer lui-même (le coordinateur valide atomiquement).
+        externalMusicFile: File? = null,
+        externalMusicSourceStartSec: Double = 0.0,
+        externalMusicTrackNumber: Int? = null,
+        externalMusicCredit: String? = null,
+        delegateMusicCommit: Boolean = false
     ): RenderOutcome {
         return try {
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 2, "Assemblage et validation du RenderJob"))
@@ -121,7 +129,11 @@ class VitrineRenderEngine(
                 rejectedPreviousCaptureSha256s = rejectedPreviousCaptureSha256s
             )
             File(outputDir.apply { mkdirs() }, "job.json").writeText(assembled.jobJson.toString(2))
-            renderGuidedSession(assembled.guidedSession, listener)
+            renderGuidedSession(
+                assembled.guidedSession, listener,
+                externalMusicFile, externalMusicSourceStartSec,
+                externalMusicTrackNumber, externalMusicCredit, delegateMusicCommit
+            )
         } catch (e: TemplateFormValidationException) {
             fail(outputDir, "FORM_AND_JOB_CONTRACT", e.code, e.message ?: "Réponses ou captures invalides", listener)
         } catch (e: TemplatePackageException) {
@@ -159,11 +171,23 @@ class VitrineRenderEngine(
     /**
      * Runs automatic montage & export directly from a validated guided capture session.
      */
-    fun renderGuidedSession(session: GuidedCaptureSession, listener: RenderListener? = null): RenderOutcome {
+    fun renderGuidedSession(
+        session: GuidedCaptureSession,
+        listener: RenderListener? = null,
+        externalMusicFile: File? = null,
+        externalMusicSourceStartSec: Double = 0.0,
+        externalMusicTrackNumber: Int? = null,
+        externalMusicCredit: String? = null,
+        delegateMusicCommit: Boolean = false
+    ): RenderOutcome {
         return try {
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 2, "Validation du contrat capture guidée"))
             val (_, request) = GuidedCaptureValidator.validateAndMap(session, config)
-            render(request, listener)
+            render(
+                request, listener,
+                externalMusicFile, externalMusicSourceStartSec,
+                externalMusicTrackNumber, externalMusicCredit, delegateMusicCommit
+            )
         } catch (e: GuidedCaptureValidationException) {
             fail(
                 outputDir = session.outputDir,
@@ -189,7 +213,15 @@ class VitrineRenderEngine(
         activePipeline?.cancel()
     }
 
-    fun render(request: RenderRequest, listener: RenderListener? = null): RenderOutcome {
+    fun render(
+        request: RenderRequest,
+        listener: RenderListener? = null,
+        externalMusicFile: File? = null,
+        externalMusicSourceStartSec: Double = 0.0,
+        externalMusicTrackNumber: Int? = null,
+        externalMusicCredit: String? = null,
+        delegateMusicCommit: Boolean = false
+    ): RenderOutcome {
         val startMs = System.currentTimeMillis()
         if (config.cleanTempOnStart) {
             sweepOrphanedTempDirs(request.outputDir)
@@ -226,7 +258,23 @@ class VitrineRenderEngine(
                 includeCaptureVoice = true
             )
 
-            if (audioProfile != null) {
+            if (externalMusicFile != null) {
+                // Rotation globale : le fichier musical a déjà été sélectionné, vérifié
+                // (accès/SHA/décodage) et verrouillé par le coordinateur. Le moteur le
+                // décode avec le même décodeur que le chemin natif ; le commit est délégué.
+                listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
+                selectedTrackNumber = externalMusicTrackNumber
+                selectedTrackCredit = externalMusicCredit
+                musicPcmFile = File(workDir, "music_48k_stereo.pcm")
+                PcmTrackDecoder.decodeTo48kStereoPcm(
+                    sourceFile = externalMusicFile,
+                    destPcmFile = musicPcmFile,
+                    sourceStartSec = externalMusicSourceStartSec,
+                    targetSampleRate = config.audioSampleRateHz,
+                    targetChannels = config.audioChannels,
+                    maxDurationSec = plan.durationSec + 2.0
+                )
+            } else if (audioProfile != null) {
                 listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
                 val (track, trackFile) = rotationCoordinator.selectTrackForRender(audioProfile, preFlight.runId)
                 selectedTrackNumber = track.number
@@ -290,7 +338,9 @@ class VitrineRenderEngine(
                 tempMp4.copyTo(finalMp4, overwrite = true)
             }
 
-            if (audioProfile != null && selectedTrackNumber != null) {
+            if (!delegateMusicCommit && audioProfile != null && selectedTrackNumber != null) {
+                // Chemin natif uniquement : en mode rotation globale, le coordinateur
+                // valide les deux compteurs atomiquement après MP4 vérifié (§12.5).
                 rotationCoordinator.commitAfterVerifiedRender(
                     audioProfile.id, preFlight.runId, selectedTrackNumber,
                     audioProfile.approvedNumbers.sorted()
