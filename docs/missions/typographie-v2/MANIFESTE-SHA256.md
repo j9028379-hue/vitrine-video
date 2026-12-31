@@ -120,7 +120,7 @@ aa550f4efc6c2620c3f766e6836702fde2009f8d756bab75c7a8deef759df5f8  18103  vitrine
 4b7d5b0e037839bed22fd678d4739fb6830daab8d9c0514bfea54ffda5832218  15270  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalogue.kt
 34d647312a580a22d14cd1f04ad1e6dda839cc1388745508508c4696418765f0  8458  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/TrackRotationStore.kt
 b031e31675f7620e556e866295bb0a2f89140564dbc9127ae91ae78f466f2402  6108  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt
-c3cccf972b335dd0341513ce73261bd9cc53f524fc2b177fc65be773045057d0  110699  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt
+65b667f01eb95a81a41700b3b255d85535a1fabf9ae646a96f695cba57231348  110452  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt
 b5bf0125d75f819300f2f7bbd996231d294e6af8fb06b7398aae5131c927d228  1127  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/GridCellGeometry.kt
 95c002e09d2562bbb47e5ffec9a118f6391bf255d605c9b32f3b4d5eeb4a3f5a  13222  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt
 f9215f7d31473f2bedfe195377450839afa8c66fddb0e675876550d348572497  11552  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TypographyLegibilityPolicy.kt

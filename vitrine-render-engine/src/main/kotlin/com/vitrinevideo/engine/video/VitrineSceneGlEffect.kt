@@ -42,6 +42,42 @@ import kotlin.math.min
  * All GLSL uniforms strictly use scalar / vec2 / vec4 (no float[N] arrays) for 100% compatibility
  * with Media3 GlProgram$Uniform on Adreno, Mali and PowerVR OpenGL ES drivers.
  */
+
+/**
+ * Piecewise evaluation of a declared source curve (list of {frame, value}
+ * keyframes) at [localFrame] with the declared easing. Pure function of the
+ * contract parameters: identical logic feeds every source-family mode
+ * uniform in VitrineSceneShaderProgram.setSourceFamilyUniforms and is
+ * exercised deterministically by unit tests (progression at
+ * start/middle/end frames) — the GPU sampling itself remains a
+ * device-side validation.
+ */
+internal fun sourceCurveValue(curve: JSONArray, localFrame: Int, easing: String): Double {
+    if (curve.length() == 0) return 0.0
+    val first = curve.getJSONObject(0)
+    if (localFrame <= first.getInt("frame")) return first.getDouble("value")
+    for (index in 1 until curve.length()) {
+        val a = curve.getJSONObject(index - 1)
+        val b = curve.getJSONObject(index)
+        val aFrame = a.getInt("frame")
+        val bFrame = b.getInt("frame")
+        if (localFrame <= bFrame) {
+            var t = ((localFrame - aFrame).toDouble() / max(1, bFrame - aFrame)).coerceIn(0.0, 1.0)
+            t = when (easing.lowercase()) {
+                "sine_in" -> 1.0 - cos(t * PI * 0.5)
+                "sine_in_out" -> 0.5 - 0.5 * cos(PI * t)
+                "cubic_in_out" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - ((-2.0 * t + 2.0).let { it * it * it }) / 2.0
+                "cubic_out" -> 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+                "cubic_out_then_in" -> if (index == 1) 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t) else t * t * t
+                "quintic_out" -> 1.0 - Math.pow(1.0 - t, 5.0)
+                else -> t
+            }
+            return a.getDouble("value") + (b.getDouble("value") - a.getDouble("value")) * t
+        }
+    }
+    return curve.getJSONObject(curve.length() - 1).getDouble("value")
+}
+
 @OptIn(UnstableApi::class)
 class VitrineSceneGlEffect(
     private val plan: RenderPlan
@@ -1038,41 +1074,6 @@ private class VitrineSceneShaderProgram(
     }
 
     companion object {
-        /**
-         * Piecewise evaluation of a declared source curve (list of
-         * {frame, value} keyframes) at [localFrame] with the declared
-         * easing. Pure function of the contract parameters: identical logic
-         * feeds every source-family mode uniform in [setSourceFamilyUniforms]
-         * and is exercised deterministically by unit tests (progression at
-         * start/middle/end frames) — the GPU sampling itself remains a
-         * device-side validation.
-         */
-        internal fun sourceCurveValue(curve: JSONArray, localFrame: Int, easing: String): Double {
-            if (curve.length() == 0) return 0.0
-            val first = curve.getJSONObject(0)
-            if (localFrame <= first.getInt("frame")) return first.getDouble("value")
-            for (index in 1 until curve.length()) {
-                val a = curve.getJSONObject(index - 1)
-                val b = curve.getJSONObject(index)
-                val aFrame = a.getInt("frame")
-                val bFrame = b.getInt("frame")
-                if (localFrame <= bFrame) {
-                    var t = ((localFrame - aFrame).toDouble() / max(1, bFrame - aFrame)).coerceIn(0.0, 1.0)
-                    t = when (easing.lowercase()) {
-                        "sine_in" -> 1.0 - cos(t * PI * 0.5)
-                        "sine_in_out" -> 0.5 - 0.5 * cos(PI * t)
-                        "cubic_in_out" -> if (t < 0.5) 4.0 * t * t * t else 1.0 - ((-2.0 * t + 2.0).let { it * it * it }) / 2.0
-                        "cubic_out" -> 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
-                        "cubic_out_then_in" -> if (index == 1) 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t) else t * t * t
-                        "quintic_out" -> 1.0 - Math.pow(1.0 - t, 5.0)
-                        else -> t
-                    }
-                    return a.getDouble("value") + (b.getDouble("value") - a.getDouble("value")) * t
-                }
-            }
-            return curve.getJSONObject(curve.length() - 1).getDouble("value")
-        }
-
         private const val VERTEX_SHADER = """
             attribute vec4 aFramePosition;
             varying vec2 vTexSamplingCoord;
