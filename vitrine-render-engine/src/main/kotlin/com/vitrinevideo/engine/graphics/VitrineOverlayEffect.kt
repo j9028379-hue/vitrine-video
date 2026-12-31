@@ -32,11 +32,18 @@ import kotlin.math.roundToInt
 @OptIn(UnstableApi::class)
 class VitrineBitmapTextOverlay(
     private val plan: RenderPlan,
-    private val spec: TextOverlaySpec,
+    sourceSpec: TextOverlaySpec,
     private val responses: Map<String, String>,
     private val fontFile: File?,
     private val fontFiles: Map<String, File> = emptyMap()
 ) : BitmapOverlay() {
+
+    /**
+     * Legibility-adjusted COPY of the parsed spec (see TypographyLegibilityPolicy).
+     * The caller's master plan/spec is never mutated; only text sizes and their
+     * proportional line spacing differ, inside this overlay only.
+     */
+    private val spec: TextOverlaySpec = TypographyLegibilityPolicy.applyToSpec(sourceSpec)
 
     private data class GlyphCacheKey(val ch: Char, val fontSizeTenths: Int, val trackingHundredthsPx: Int)
     private data class CachedGlyph(
@@ -176,11 +183,7 @@ class VitrineBitmapTextOverlay(
         var maxBottom = rawBottom
         for (rw in resolvedWindows) {
             val sz = rw.fontSizePx
-            val lineStep = if (rw.spec.overrideStyle != null) {
-                rw.spec.overrideStyle.lineSpacingPx.toFloat()
-            } else {
-                spec.defaultStyle.lineSpacingPx.toFloat() * (sz / spec.defaultStyle.fontSizePx.toFloat())
-            }
+            val lineStep = TextFieldResolver.lineSpacingPxAt(rw.spec, spec, sz)
             val topNeeded = (rw.baseY - sz * 1.4f).toInt()
             val botNeeded = (rw.baseY + max(0, rw.lines.size - 1) * lineStep + sz * 0.6f).toInt()
             minTop = min(minTop, topNeeded)
@@ -317,11 +320,7 @@ class VitrineBitmapTextOverlay(
             return
         }
 
-        val lineStep = if (rw.spec.overrideStyle != null) {
-            rw.spec.overrideStyle.lineSpacingPx.toFloat()
-        } else {
-            spec.defaultStyle.lineSpacingPx.toFloat() * (sz / spec.defaultStyle.fontSizePx.toFloat())
-        }
+        val lineStep = TextFieldResolver.lineSpacingPxAt(rw.spec, spec, sz)
 
         val sourceMotionSave = bandCanvas.save()
         if (sourceMotion != null) {

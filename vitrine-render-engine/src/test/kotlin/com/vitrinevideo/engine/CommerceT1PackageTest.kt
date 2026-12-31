@@ -49,7 +49,10 @@ class CommerceT1PackageTest {
             overrideStyle = detail.overrideStyle!!.copy(fontSizePx = 68.0, lineSpacingPx = 73.44)
         )
         val oldLayout = TextFieldResolver.layoutWindow(oldContract, overlay, mapOf("accroche" to sampleCopy), measure)!!
-        assertEquals("pre-fix default height cap reproduced the tiny text", 14f, oldLayout.fontSizePx, 0.001f)
+        // Corrective typographie V1: the former fixed-spacing height loop collapsed
+        // this text to the 14px hard floor. Height fitting now converges
+        // proportionally (2 lines x 73.44 x sz/68 <= 132 -> sz = 61): large and readable.
+        assertEquals("height fitting converges instead of collapsing to the floor", 61f, oldLayout.fontSizePx, 0.001f)
 
         val short = TextFieldResolver.layoutWindow(detail, overlay, mapOf("accroche" to sampleCopy), measure)!!
         assertEquals("Disponible dès maintenant", TextFieldResolver.resolveFieldText(detail, overlay, mapOf("accroche" to "Disponible dès maintenant")))
@@ -61,8 +64,11 @@ class CommerceT1PackageTest {
         val longerCopy = "Disponible dès maintenant — venez découvrir notre sélection de produits et profiter de nos conseils personnalisés à Kandi dès aujourd’hui."
         val long = TextFieldResolver.layoutWindow(detail, overlay, mapOf("accroche" to longerCopy), measure)!!
         assertEquals(longerCopy, TextFieldResolver.resolveFieldText(detail, overlay, mapOf("accroche" to longerCopy)))
-        assertTrue("long dynamic text remains above the engine floor", long.fontSizePx > 14f)
-        assertTrue("dynamic lines remain within the JSON width", long.lines.all { measure(it, long.fontSizePx) <= 606f })
+        // Legibility floor contract (corrective typographie V1): fitting never goes
+        // below ABSOLUTE_MIN_FONT_PX. An absurdly long copy may then exceed the JSON
+        // width instead of becoming unreadable miniature text.
+        assertTrue("long dynamic text remains above the legibility floor", long.fontSizePx >= TextFieldResolver.ABSOLUTE_MIN_FONT_PX)
+        assertEquals(TextFieldResolver.ABSOLUTE_MIN_FONT_PX, long.fontSizePx, 0.001f)
         assertEquals(927f, long.baseY, 0.001f)
 
         // Unrelated commercial layers retain their existing typography and positions.

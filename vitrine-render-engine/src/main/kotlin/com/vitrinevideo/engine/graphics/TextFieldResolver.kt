@@ -20,6 +20,38 @@ data class ResolvedTextWindow(
  */
 object TextFieldResolver {
 
+    /**
+     * Absolute legibility floor (px on the 720-wide render canvas). Fitting may
+     * never shrink a text below this size: a reduction that reaches the floor
+     * without resolving the overflow is not a fit, it is unreadable text.
+     * Declared sizes below the floor still start at their declared size (the
+     * fitting loops only shrink); the copy-level legibility policy is what
+     * raises small declared sizes before layout.
+     */
+    const val ABSOLUTE_MIN_FONT_PX: Float = 24f
+
+    /**
+     * Effective line spacing for [window] at a concrete [fontSizePx]: the
+     * declared spacing of the effective style scaled by sz/declaredSize.
+     * Single source of truth shared by fitting ([layoutWindow]) and drawing
+     * (overlay), so the height a text occupies while fitting is exactly the
+     * height it occupies on screen. At the declared size this returns the
+     * declared spacing unchanged, preserving every existing composition.
+     */
+    fun lineSpacingPxAt(
+        window: TextWindowSpec,
+        spec: TextOverlaySpec,
+        fontSizePx: Float
+    ): Float {
+        val useEndStyle = spec.endSectionStyle != null &&
+            spec.endSectionStartFrame != null &&
+            window.startFrame >= spec.endSectionStartFrame
+        val style = window.overrideStyle ?: if (useEndStyle) spec.endSectionStyle!! else spec.defaultStyle
+        val declared = style.fontSizePx.toFloat()
+        val base = style.lineSpacingPx.toFloat()
+        return if (declared > 0f) base * (fontSizePx / declared) else base
+    }
+
     fun resolveFieldText(
         window: TextWindowSpec,
         spec: TextOverlaySpec,
@@ -107,7 +139,7 @@ object TextFieldResolver {
         val maxLines = window.maxLines ?: spec.maxLinesByField[window.fieldKey] ?: 2
         val maxW = style.maxWidthPx.toFloat()
         var sz = style.fontSizePx.toFloat()
-        val minimumSize = maxOf(14f, window.minFontSizePx?.toFloat() ?: 14f)
+        val minimumSize = maxOf(ABSOLUTE_MIN_FONT_PX, window.minFontSizePx?.toFloat() ?: ABSOLUTE_MIN_FONT_PX)
 
         var lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         while (sz > minimumSize && lines.any { measureWidth(it, sz) > maxW }) {
@@ -115,9 +147,11 @@ object TextFieldResolver {
             lines = splitBalancedLines(text, maxLines, sz, maxW, measureWidth)
         }
         val maxHeight = window.maxHeightPx?.toFloat() ?: Float.POSITIVE_INFINITY
-        val lineSpacing = window.overrideStyle?.lineSpacingPx?.toFloat()
-            ?: spec.defaultStyle.lineSpacingPx.toFloat() * (sz / spec.defaultStyle.fontSizePx.toFloat())
-        while (sz > 14f && lines.size * lineSpacing > maxHeight) sz -= 1f
+        // Height fitting must converge: the effective line spacing follows sz
+        // proportionally, so each step actually reduces the occupied height.
+        // (The previous fixed-spacing loop could never satisfy its condition
+        // and collapsed any multi-line text to the hard floor.)
+        while (sz > minimumSize && lines.size * lineSpacingPxAt(window, spec, sz) > maxHeight) sz -= 1f
 
         val baseY = when {
             window.customY != null -> window.customY.toFloat()
