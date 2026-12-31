@@ -11,7 +11,7 @@ import java.util.zip.ZipFile
  * Stabilisation V2 — preuve déterministe des progressions de transitions
  * RESTAURATION-T3 (modes moteur 18/19/20) : les courbes déclarées par le
  * contrat candidat sont évaluées par la fonction de production
- * `VitrineSceneGlEffect.sourceCurveValue` (celle qui alimente les
+ * `sourceCurveValue` (package video, celle qui alimente les
  * uniformes par tuile/panneau) aux frames de début, milieu et fin, avec
  * les staggers déclarés. Progression monotone quand le contrat la déclare,
  * aucune valeur hors bornes. L'échantillonnage GPU lui-même reste une
@@ -39,7 +39,7 @@ class R3TransitionProgressionTest {
     }
 
     private fun valueAt(curve: JSONArray, localFrame: Int, easing: String): Double =
-        com.vitrinevideo.engine.video.VitrineSceneGlEffect.sourceCurveValue(curve, localFrame, easing)
+        com.vitrinevideo.engine.video.sourceCurveValue(curve, localFrame, easing)
 
     private fun assertMonotonicNonDecreasing(label: String, values: List<Double>) {
         for (i in 1 until values.size) {
