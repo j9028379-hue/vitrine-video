@@ -1,5 +1,6 @@
 package com.vitrinevideo.engine.api
 
+import android.app.ActivityManager
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.ExportException
@@ -27,6 +28,7 @@ import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
 import com.vitrinevideo.engine.timeline.FrameLedger
+import com.vitrinevideo.engine.motion.DevicePerfClassifier
 import com.vitrinevideo.engine.motion.MotionPlanRewriter
 import com.vitrinevideo.engine.motion.MotionProfileStore
 import com.vitrinevideo.engine.motion.MotionRegistry
@@ -272,9 +274,14 @@ class VitrineRenderEngine(
             var effectivePlan = plan
             var resolvedMotionPlan: MotionRegistry.ResolvedMotionPlan? = null
             if (motionProfile != null) {
-                val resolved = MotionRegistry.resolve(
-                    motionProfile, plan, PerformanceClass.parseOrDefault(config.motionPerformanceCeiling)
+                // Ordre §8 : plafond effectif = min(config fondateur, capacité
+                // détectée mémoire/GL ES) — jamais par nom de fabricant.
+                val ceiling = DevicePerfClassifier.effectiveCeiling(
+                    PerformanceClass.parseOrDefault(config.motionPerformanceCeiling),
+                    deviceTotalMemBytes(context),
+                    deviceGlEsVersion(context)
                 )
+                val resolved = MotionRegistry.resolve(motionProfile, plan, ceiling)
                 lastResolvedMotionPlan = resolved
                 resolvedMotionPlan = resolved
                 if (resolved != null) {
@@ -544,6 +551,24 @@ class VitrineRenderEngine(
         val failure = RenderOutcome.Failure(err)
         listener?.onFailed(failure)
         return failure
+    }
+
+    /** Total RAM signal for [DevicePerfClassifier]; null when unavailable (neutral P1). */
+    private fun deviceTotalMemBytes(context: Context): Long? = try {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val info = ActivityManager.MemoryInfo()
+        manager?.getMemoryInfo(info)
+        info.totalMem.takeIf { it > 0 }
+    } catch (t: Throwable) {
+        null
+    }
+
+    /** GL ES version signal ("3.1" -> 3.1) for [DevicePerfClassifier]; null when unavailable. */
+    private fun deviceGlEsVersion(context: Context): Double? = try {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        manager?.deviceConfigurationInfo?.glEsVersion?.toDoubleOrNull()
+    } catch (t: Throwable) {
+        null
     }
 
     private fun sweepOrphanedTempDirs(outputDir: File) {

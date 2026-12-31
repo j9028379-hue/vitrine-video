@@ -87,11 +87,20 @@ object MotionShaderMapping {
      * declared performance class exceeds the device ceiling, the registry
      * keeps the family and downgrades the variant instead of cutting to a
      * hard cut (founder order §3/§8: identity preserved on modest phones).
+     * Costly families shed work in light mode (fewer blur taps / streaks);
+     * single-sample families (24 SELECTIVE_COLOR, 22 ROTATING_MASK,
+     * 25 DIAGONAL_WIPE, 26 MASK_GEOMETRIC, 28 PANELS) cost the same in both
+     * variants, so light simply keeps their identity under a P0 ceiling.
      */
     val LIGHT_VARIANT_FAMILIES: Set<MotionFamily> = setOf(
         MotionFamily.ZOOM_RADIAL,
         MotionFamily.RADIAL_BLUR,
-        MotionFamily.WHIP
+        MotionFamily.WHIP,
+        MotionFamily.SELECTIVE_COLOR,
+        MotionFamily.ROTATING_MASK,
+        MotionFamily.DIAGONAL_WIPE,
+        MotionFamily.MASK_GEOMETRIC,
+        MotionFamily.PANELS
     )
 
     fun hasMotionPath(family: MotionFamily): Boolean = family in MOTION_MODES
