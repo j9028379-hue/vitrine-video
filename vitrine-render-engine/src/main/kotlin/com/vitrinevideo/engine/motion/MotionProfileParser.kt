@@ -12,15 +12,13 @@ import org.json.JSONObject
  *
  * Safety invariants enforced here:
  * - a price badge whose currency is not attached stays disabled;
- * - price/phone reveals are normalised to whole-value block reveals, so no
- *   partially-built amount or number is ever presented as readable.
+ * - price/phone reveals are either whole-value block reveals or the masked
+ *   group assembly (whole digit groups under an opaque mask): no partially
+ *   built amount or number is ever presented as readable.
  */
 object MotionProfileParser {
 
     private val HEX = Regex("^#[0-9A-Fa-f]{6}$")
-
-    /** Safe reveal vocabulary (whole merchant value only). */
-    private val SAFE_REVEALS = setOf("block_masked", "whole_value", "masked_digit_assembly")
 
     fun parse(jsonText: String): MotionProfile? = try {
         parseOrThrow(JSONObject(jsonText))
@@ -59,7 +57,10 @@ object MotionProfileParser {
             shearFactor = json.optDouble("shear_factor", 0.35).toFloat().coerceIn(0f, 1f),
             shadow = json.optBoolean("shadow", true),
             currencyAttached = currencyAttached,
-            reveal = if (rawReveal in SAFE_REVEALS) "block_masked" else "block_masked"
+            // Seul "masked_digit_assembly" (groupes entiers sous masque opaque,
+            // jamais de valeur partielle lisible) est préservé ; tout autre
+            // vocabulaire retombe déterministiquement sur le bloc entier.
+            reveal = if (rawReveal == "masked_digit_assembly") "masked_digit_assembly" else "block_masked"
         )
     }
 
@@ -76,8 +77,9 @@ object MotionProfileParser {
         if (json == null) return TextReveal()
         fun safeMode(key: String): String {
             val raw = json.optString(key, "block_masked").trim().lowercase()
-            // Toute valeur intermédiaire lisible est refusée : révélation par bloc entier.
-            return if (raw in SAFE_REVEALS) "block_masked" else "block_masked"
+            // L'assemblage masqué par groupes entiers est sûr (aucune valeur
+            // intermédiaire lisible) ; tout autre mode retombe sur le bloc entier.
+            return if (raw == "masked_digit_assembly") "masked_digit_assembly" else "block_masked"
         }
         return TextReveal(priceMode = safeMode("price_mode"), phoneMode = safeMode("phone_mode"))
     }

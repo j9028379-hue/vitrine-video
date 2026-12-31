@@ -63,8 +63,22 @@ class MotionProfileParserTest {
     @Test
     fun revealsAreNormalisedToWholeValueBlocks() {
         val profile = MotionProfileParser.parse(fullJson)!!
-        // "masked_digit_assembly" du vocabulaire fondateur devient une révélation
-        // par bloc entier : aucun chiffre partiel n'est jamais présenté comme lu.
+        // "masked_digit_assembly" (groupes entiers sous masque opaque) est le
+        // seul mode progressif préservé : aucun chiffre partiel n'est jamais
+        // présenté comme lu, la devise reste soudée au dernier groupe.
+        assertEquals("masked_digit_assembly", profile.priceBadge.reveal)
+        assertEquals("masked_digit_assembly", profile.textReveal.priceMode)
+        assertEquals("masked_digit_assembly", profile.textReveal.phoneMode)
+    }
+
+    @Test
+    fun unsafeRevealModesFallBackToWholeValueBlocks() {
+        val json = """
+            {"package_id": "COMMERCE-T1",
+             "price_badge": {"enabled": true, "reveal": "char_by_char"},
+             "text_reveal": {"price_mode": "progressive_digits", "phone_mode": "typewriter"}}
+        """.trimIndent()
+        val profile = MotionProfileParser.parse(json)!!
         assertEquals("block_masked", profile.priceBadge.reveal)
         assertEquals("block_masked", profile.textReveal.priceMode)
         assertEquals("block_masked", profile.textReveal.phoneMode)

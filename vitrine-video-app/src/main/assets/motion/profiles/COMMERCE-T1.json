@@ -24,8 +24,8 @@
       "reveal": "contract"
     },
     "text_reveal": {
-      "price_mode": "block_masked",
-      "phone_mode": "block_masked"
+      "price_mode": "masked_digit_assembly",
+      "phone_mode": "masked_digit_assembly"
     },
     "finale": {
       "strategy": "lamelles_fermeture"

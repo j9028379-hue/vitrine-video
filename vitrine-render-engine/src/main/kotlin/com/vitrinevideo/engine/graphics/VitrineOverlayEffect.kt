@@ -119,6 +119,7 @@ class VitrineBitmapTextOverlay(
     private val blitPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val badgeShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
+    private val assemblyMaskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val decorationPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val systemTypefaces = mutableMapOf<String, Typeface>()
 
@@ -303,28 +304,63 @@ class VitrineBitmapTextOverlay(
         startX: Float, y: Float, lineW: Float, sz: Float, alpha: Float
     ) {
         val parsed = parseColor(badge.backgroundHex, Color.rgb(240, 107, 45))
+        if (badge.shadow) {
+            badgeShadowPaint.alpha = (110f * alpha).roundToInt().coerceIn(0, 255)
+            bandCanvas.drawPath(
+                priceBadgeRibbonPath(startX, y, lineW, sz, badge.shearFactor, sz * 0.08f, sz * 0.10f),
+                badgeShadowPaint
+            )
+        }
+        badgePaint.color = parsed
+        badgePaint.alpha = (Color.alpha(parsed) * alpha).roundToInt().coerceIn(0, 255)
+        bandCanvas.drawPath(priceBadgeRibbonPath(startX, y, lineW, sz, badge.shearFactor), badgePaint)
+    }
+
+    /** Ribbon (sheared parallelogram) geometry shared by the badge and its assembly mask clip. */
+    private fun priceBadgeRibbonPath(
+        startX: Float, y: Float, lineW: Float, sz: Float, shearFactor: Float,
+        dx: Float = 0f, dy: Float = 0f
+    ): Path {
         val padX = sz * 0.45f
         val padTop = sz * 0.95f
         val padBottom = sz * 0.38f
-        val shear = sz * badge.shearFactor
+        val shear = sz * shearFactor
         val x0 = startX - padX
         val x1 = startX + lineW + padX
         val top = y - padTop
         val bottom = y + padBottom
-        fun ribbonPath(dx: Float, dy: Float): Path = Path().apply {
+        return Path().apply {
             moveTo(x0 + shear + dx, top + dy)
             lineTo(x1 + shear + dx, top + dy)
             lineTo(x1 + dx, bottom + dy)
             lineTo(x0 + dx, bottom + dy)
             close()
         }
-        if (badge.shadow) {
-            badgeShadowPaint.alpha = (110f * alpha).roundToInt().coerceIn(0, 255)
-            bandCanvas.drawPath(ribbonPath(sz * 0.08f, sz * 0.10f), badgeShadowPaint)
+    }
+
+    /**
+     * Opaque assembly mask (founder order §4/§5): covers the not-yet-revealed
+     * suffix so a partially built price/phone number is never readable as a
+     * complete (false) commercial value. Clipped to the badge ribbon for
+     * prices; a dark bar for phone numbers. save/restore balanced.
+     */
+    private fun drawAssemblyMask(
+        badge: PriceBadge?,
+        startX: Float, y: Float, lineW: Float, sz: Float, alpha: Float, maskX: Float
+    ) {
+        assemblyMaskPaint.color =
+            badge?.let { parseColor(it.backgroundHex, Color.rgb(240, 107, 45)) } ?: Color.BLACK
+        assemblyMaskPaint.alpha =
+            ((if (badge != null) 255f else 235f) * alpha).roundToInt().coerceIn(0, 255)
+        bandCanvas.save()
+        if (badge != null) {
+            bandCanvas.clipPath(priceBadgeRibbonPath(startX, y, lineW, sz, badge.shearFactor))
         }
-        badgePaint.color = parsed
-        badgePaint.alpha = (Color.alpha(parsed) * alpha).roundToInt().coerceIn(0, 255)
-        bandCanvas.drawPath(ribbonPath(0f, 0f), badgePaint)
+        bandCanvas.drawRect(
+            maskX, y - sz * 0.95f, startX + lineW + sz * 0.45f, y + sz * 0.38f,
+            assemblyMaskPaint
+        )
+        bandCanvas.restore()
     }
 
     private fun drawResolvedWindow(rw: ResolvedTextWindow, frame: Int) {
@@ -380,6 +416,19 @@ class VitrineBitmapTextOverlay(
         val centerOffsetLines = max(0, rw.lines.size - 2) / 2.0f
         rw.lines.forEachIndexed { li, line ->
             val priceSettle = if (window.fieldKey == "prix") sourceMotion?.priceSettleOffsetPx ?: 0f else 0f
+            // Rôles commerciaux résolus (ordre §4) : badge et assemblage masqué
+            // décidés par rôle de ligne, jamais par le seul fieldKey "prix".
+            val priceBadgeCfg = motionProfile?.priceBadge?.takeIf { it.enabled }
+            val usePriceBadge = priceBadgeCfg != null && PriceRoleDetector.isPriceWindow(window, line)
+            val priceAssembly = usePriceBadge && sourceMotion == null &&
+                (priceBadgeCfg!!.reveal == "masked_digit_assembly" ||
+                    motionProfile?.textReveal?.priceMode == "masked_digit_assembly")
+            val phoneAssembly = !usePriceBadge && sourceMotion == null &&
+                motionProfile?.textReveal?.phoneMode == "masked_digit_assembly" &&
+                PriceRoleDetector.isPhoneWindow(window, line)
+            val assemblyActive = priceAssembly || phoneAssembly
+            val assemblyProgress = if (assemblyActive)
+                MaskedReveal.revealProgress(elapsed, window.enterFrames) else 1f
             val y = (rw.baseY + rw.shiftYPx - bandTopPx.toFloat()) + (li - centerOffsetLines) * lineStep + entryShiftY + priceSettle
             val currency = window.appendCurrencyWhenAbsent?.takeIf {
                 window.fieldKey == "prix" && window.priceCurrencyFontRelativePath != null && line.endsWith(it)
@@ -409,7 +458,7 @@ class VitrineBitmapTextOverlay(
             val centerX = rw.spec.centerX?.toFloat() ?: bandBitmap.width * 0.5f
             val startX = window.leftXPx?.toFloat() ?: (centerX - lineW * 0.5f + entryShiftX)
             val lineSave = bandCanvas.save()
-            if ((window.entryAnim == TextEntryAnim.PLUME || window.entryAnim == TextEntryAnim.VAGUE_REVEAL) && entryProgress < 1f) {
+            if ((window.entryAnim == TextEntryAnim.PLUME || window.entryAnim == TextEntryAnim.VAGUE_REVEAL) && entryProgress < 1f && !assemblyActive) {
                 val revealX = startX - entryShiftX + lineW * entryProgress
                 val slant = if (window.entryAnim == TextEntryAnim.PLUME) 23f else -42f
                 val path = Path().apply {
@@ -459,14 +508,12 @@ class VitrineBitmapTextOverlay(
             } else {
                 fillPaint.alpha = (baseFillAlpha * alpha).roundToInt().coerceIn(0, 255)
                 strokePaint.alpha = (baseStrokeAlpha * alpha).roundToInt().coerceIn(0, 255)
-                val priceBadge = motionProfile?.priceBadge?.takeIf { it.enabled }
-                val usePriceBadge = priceBadge != null && window.fieldKey == "prix"
                 if (usePriceBadge) {
-                    fillPaint.color = parseColor(priceBadge!!.textHex, Color.WHITE)
+                    fillPaint.color = parseColor(priceBadgeCfg!!.textHex, Color.WHITE)
                 }
                 if (priceAmount != null && currency != null && currencyFont != null && amountWidth != null) {
                     val currencyX = startX + amountWidth + currencyGap
-                    if (usePriceBadge) drawPriceBadge(priceBadge!!, startX, y, lineW, sz, alpha)
+                    if (usePriceBadge) drawPriceBadge(priceBadgeCfg!!, startX, y, lineW, sz, alpha)
                     if (!usePriceBadge && spec.relief.strokeWidthPx > 0.0) {
                         strokePaint.typeface = selectedTypeface
                         strokePaint.textSize = sz
@@ -481,10 +528,26 @@ class VitrineBitmapTextOverlay(
                     fillPaint.textSize = sz
                     fillPaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
                     bandCanvas.drawText(priceAmount, startX, y, fillPaint)
+                    val amountVisibleWidth = if (priceAssembly) {
+                        fillPaint.measureText(
+                            priceAmount, 0,
+                            MaskedReveal.visibleCharCount(priceAmount, assemblyProgress)
+                        )
+                    } else 0f
                     fillPaint.typeface = currencyFont
                     fillPaint.textSize = currencySize
                     fillPaint.letterSpacing = 0f
                     bandCanvas.drawText(currency, currencyX, y, fillPaint)
+                    if (priceAssembly &&
+                        MaskedReveal.visibleCharCount(priceAmount, assemblyProgress) < priceAmount.length) {
+                        // La devise reste couverte tant que le dernier groupe
+                        // n'est pas révélé : jamais détachée, jamais anticipée.
+                        drawAssemblyMask(
+                            badge = priceBadgeCfg,
+                            startX = startX, y = y, lineW = lineW, sz = sz, alpha = alpha,
+                            maskX = startX + amountVisibleWidth
+                        )
+                    }
                     fillPaint.typeface = selectedTypeface
                     fillPaint.textSize = sz
                     fillPaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
@@ -492,11 +555,21 @@ class VitrineBitmapTextOverlay(
                     strokePaint.textSize = sz
                     strokePaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
                 } else {
-                    if (usePriceBadge) drawPriceBadge(priceBadge!!, startX, y, lineW, sz, alpha)
+                    if (usePriceBadge) drawPriceBadge(priceBadgeCfg!!, startX, y, lineW, sz, alpha)
                     if (!usePriceBadge && spec.relief.strokeWidthPx > 0.0) {
                         bandCanvas.drawText(line, startX, y, strokePaint)
                     }
                     bandCanvas.drawText(line, startX, y, fillPaint)
+                    if (assemblyActive) {
+                        val visibleChars = MaskedReveal.visibleCharCount(line, assemblyProgress)
+                        if (visibleChars < line.length) {
+                            drawAssemblyMask(
+                                badge = if (priceAssembly) priceBadgeCfg else null,
+                                startX = startX, y = y, lineW = lineW, sz = sz, alpha = alpha,
+                                maskX = startX + fillPaint.measureText(line, 0, visibleChars)
+                            )
+                        }
+                    }
                 }
                 if (rw.spec.strikethrough) {
                     val strikeY = y - sz * 0.3f
