@@ -298,7 +298,7 @@ class VitrineBitmapTextOverlay(
      * Le texte reste droit et intact ; seule la forme du fond est inclinee.
      */
     private fun drawPriceBadge(
-        badge: MotionProfile.PriceBadge,
+        badge: PriceBadge,
         startX: Float, y: Float, lineW: Float, sz: Float, alpha: Float
     ) {
         val parsed = parseColor(badge.backgroundHex, Color.rgb(240, 107, 45))
@@ -710,6 +710,12 @@ class VitrineBitmapTextOverlay(
                     val a = if (parts.size >= 4) (parts[3] * 255.0).roundToInt().coerceIn(0, 255) else 255
                     return Color.argb(a, r, g, b)
                 }
+            }
+            return fallback
+        }
+    }
+}
+ }
             }
             return fallback
         }
