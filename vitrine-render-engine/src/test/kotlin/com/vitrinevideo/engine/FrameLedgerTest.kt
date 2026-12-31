@@ -130,7 +130,16 @@ class FrameLedgerTest {
         )
         zipNames.forEachIndexed { index, zipName ->
             val zip = TestAssetLocator.packageZip(zipName)
-            val pkg = TemplatePackageLoader.importZip(zip, tmp.newFolder("ledger-$index"))
+            val destDir = tmp.newFolder("ledger-$index")
+            // BEAUTE-T1 exige la bibliothèque musicale interne scellée (même motif que BeautyT1ContractTest).
+            val pkg = if (zipName.startsWith("BEAUTE")) {
+                TemplatePackageLoader.importZip(
+                    zip, destDir,
+                    TestAssetLocator.projectFile("vitrine-video-app/src/main/assets/music")
+                )
+            } else {
+                TemplatePackageLoader.importZip(zip, destDir)
+            }
             val ledger = FrameLedger.from(pkg.renderPlan)
             assertEquals("$zipName : totalFrames contractuel", 900, ledger.planTotalFrames)
             assertEquals("$zipName : les plans couvrent le film entier", 900, ledger.shotsOutputFrames)
