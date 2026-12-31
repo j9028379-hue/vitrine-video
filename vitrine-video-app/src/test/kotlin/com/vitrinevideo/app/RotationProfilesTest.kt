@@ -117,7 +117,7 @@ class RotationProfilesTest {
             optionalKeys = listOf("habituel", "promo"),
             windows = windows
         )
-        val raw = RotationTestFixtures.filledResponses() - "commerce" - "localisation"
+        val raw = RotationTestFixtures.filledResponses() - "commerce" - "localisation" - "habituel" - "promo"
 
         val built = RotationProfiles.build(target, "COMMERCE-T1", "COMMERCE-T1", RotationProfiles.CellCode.TA, raw)
 

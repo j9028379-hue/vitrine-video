@@ -70,19 +70,25 @@ class DeepCopyImmutabilityTest {
             optionalKeys = listOf("offre", "contenu"),
             windows = windows
         )
-        // Production 1 : offre/contenu absents -> neutralisés sur cette copie.
+        // Production 1 : offre/contenu absents -> neutralisés sur cette copie
+        // (la fenêtre produit l'est aussi : le formulaire R-T5 ne collecte pas `produit`).
         val first = RotationProfiles.build(
             target, "COMMERCE-T1", "COMMERCE-T1", RotationProfiles.CellCode.C,
             RotationTestFixtures.filledResponses() - "offre" - "contenu"
         )
-        assertEquals(windows.size - 2, first.effectivePlan.textOverlay!!.windows.size)
+        assertEquals(windows.size - 3, first.effectivePlan.textOverlay!!.windows.size)
+        assertTrue(first.neutralizedWindows.any { it.contains("offre") })
+        assertTrue(first.neutralizedWindows.any { it.contains("contenu") })
         // Production 2 (même maître) : offre/contenu présents -> fenêtres restaurées.
         val second = RotationProfiles.build(
             target, "RESTAURATION-T1", "RESTAURATION-T1", RotationProfiles.CellCode.C,
             RotationTestFixtures.filledResponses()
         )
-        assertEquals(windows.size, second.effectivePlan.textOverlay!!.windows.size)
-        assertTrue(second.neutralizedWindows.isEmpty())
+        assertEquals(windows.size - 1, second.effectivePlan.textOverlay!!.windows.size)
+        val secondKeys = second.effectivePlan.textOverlay!!.windows.map { it.fieldKey }
+        assertTrue(secondKeys.contains("offre"))
+        assertTrue(secondKeys.contains("contenu"))
+        assertTrue(second.neutralizedWindows.none { it.contains("offre") || it.contains("contenu") })
         // Le maître n'a jamais changé entre les deux productions.
         assertEquals(windows.size, target.renderPlan.textOverlay!!.windows.size)
     }

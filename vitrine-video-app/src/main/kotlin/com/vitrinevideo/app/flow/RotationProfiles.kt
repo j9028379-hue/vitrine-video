@@ -71,7 +71,7 @@ object RotationProfiles {
         "COMMERCE-T4" to listOf(CellCode.C, CellCode.C, CellCode.C, CellCode.D, CellCode.C, CellCode.C, CellCode.C, CellCode.C),
         "RESTAURATION-T1" to listOf(CellCode.C, CellCode.T, CellCode.T, CellCode.TA, CellCode.D, CellCode.C, CellCode.C, CellCode.C),
         "RESTAURATION-T2" to listOf(CellCode.C, CellCode.C, CellCode.T, CellCode.TA, CellCode.C, CellCode.D, CellCode.C, CellCode.C),
-        "RESTAURATION-T3" to listOf(CellCode.C, CellCode.T, CellCode.T, CellCode.TA, CellCode.C, CellCode.C, CellCode.D, CellCode.C),
+        "RESTAURATION-T3" to listOf(CellCode.C, CellCode.C, CellCode.T, CellCode.TA, CellCode.C, CellCode.C, CellCode.D, CellCode.C),
         "RESTAURATION-T5" to listOf(CellCode.C, CellCode.C, CellCode.C, CellCode.C, CellCode.C, CellCode.C, CellCode.C, CellCode.D)
     )
 
