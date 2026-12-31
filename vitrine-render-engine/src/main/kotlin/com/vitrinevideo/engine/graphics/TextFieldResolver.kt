@@ -80,7 +80,7 @@ object TextFieldResolver {
             widestLinePx = widest,
             maxHeightPx = if (maxHeight.isFinite()) maxHeight else null,
             occupiedHeightPx = occupied,
-            frames = "${window.startFrame}..${window.endFrame}"
+            frames = "${window.startFrame}..${window.endFrameExcluded}"
         )
     }
 
