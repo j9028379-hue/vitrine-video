@@ -40,7 +40,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 42,
-        "end_frame_exclusive": 60
+        "end_frame_exclusive": 60,
+        "contract_motif": "split_slide"
       },
       {
         "id": "beaute_iris_vert",

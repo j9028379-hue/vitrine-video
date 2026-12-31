@@ -56,7 +56,8 @@
         "evidence_level": 2,
         "fallback_family": "HARD_CUT",
         "start_frame": 420,
-        "end_frame_exclusive": 436
+        "end_frame_exclusive": 436,
+        "contract_motif": "double"
       },
       {
         "id": "ct2_finale",
