@@ -27,6 +27,9 @@ import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
 import com.vitrinevideo.engine.timeline.FrameLedger
+import com.vitrinevideo.engine.motion.MotionProfileStore
+import com.vitrinevideo.engine.motion.MotionRegistry
+import com.vitrinevideo.engine.motion.PerformanceClass
 import java.io.File
 import java.util.UUID
 
@@ -48,6 +51,11 @@ class VitrineRenderEngine(
     /** Phase 0 Motion Design : ledger de frames du dernier plan mesuré (null si mesure désactivée). */
     @Volatile
     var lastFrameLedger: FrameLedger? = null
+        private set
+
+    /** Motion Design : plan de transitions résolu du dernier rendu (null sans profil applicable). */
+    @Volatile
+    var lastResolvedMotionPlan: MotionRegistry.ResolvedMotionPlan? = null
         private set
 
     fun supportedCapabilities(): List<Pair<String, String>> = EngineCapabilities.catalogSummary()
@@ -257,6 +265,14 @@ class VitrineRenderEngine(
                 lastFrameLedger = FrameLedger.from(plan)
                 timing.mark("plan_parsed")
             }
+            // Motion Design global : profil independant du package (additif, jamais dans le ZIP).
+            // Absent/illisible -> null -> comportement historique strictement conserve.
+            val motionProfile = MotionProfileStore.load(context, plan.templateId)
+            if (motionProfile != null) {
+                lastResolvedMotionPlan = MotionRegistry.resolve(
+                    motionProfile, plan, PerformanceClass.parseOrDefault(config.motionPerformanceCeiling)
+                )
+            }
             val founderApprovalJson = runCatching {
                 context.assets.open("config/founder-audio-approvals.json").use { stream ->
                     stream.readBytes().toString(Charsets.UTF_8)
@@ -358,7 +374,7 @@ class VitrineRenderEngine(
             }
 
             val tempMp4 = File(workDir, "export_tmp.mp4")
-            val pipeline = Media3RenderPipeline(context, config, timing)
+            val pipeline = Media3RenderPipeline(context, config, timing, motionProfile)
             activePipeline = pipeline
 
             listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, 30, "Rendu vidéo Media3 en cours"))

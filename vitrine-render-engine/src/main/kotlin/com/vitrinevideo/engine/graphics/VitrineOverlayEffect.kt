@@ -11,6 +11,7 @@ import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.interpreter.TextEntryAnim
 import com.vitrinevideo.engine.interpreter.TextOverlaySpec
 import com.vitrinevideo.engine.timeline.TimelineEngine
+import com.vitrinevideo.engine.motion.MotionProfile
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
@@ -35,7 +36,8 @@ class VitrineBitmapTextOverlay(
     sourceSpec: TextOverlaySpec,
     private val responses: Map<String, String>,
     private val fontFile: File?,
-    private val fontFiles: Map<String, File> = emptyMap()
+    private val fontFiles: Map<String, File> = emptyMap(),
+    private val motionProfile: MotionProfile? = null
 ) : BitmapOverlay() {
 
     /**
@@ -114,6 +116,8 @@ class VitrineBitmapTextOverlay(
     }
 
     private val blitPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val badgeShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
     private val decorationPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val systemTypefaces = mutableMapOf<String, Typeface>()
 
@@ -288,6 +292,40 @@ class VitrineBitmapTextOverlay(
         return bandBitmap
     }
 
+    /**
+     * Badge de prix incline (signature Motion Design) : parallelograme orange
+     * legerement cisaille derriere le montant complet, ombre douce optionnelle.
+     * Le texte reste droit et intact ; seule la forme du fond est inclinee.
+     */
+    private fun drawPriceBadge(
+        badge: MotionProfile.PriceBadge,
+        startX: Float, y: Float, lineW: Float, sz: Float, alpha: Float
+    ) {
+        val parsed = parseColor(badge.backgroundHex, Color.rgb(240, 107, 45))
+        val padX = sz * 0.45f
+        val padTop = sz * 0.95f
+        val padBottom = sz * 0.38f
+        val shear = sz * badge.shearFactor
+        val x0 = startX - padX
+        val x1 = startX + lineW + padX
+        val top = y - padTop
+        val bottom = y + padBottom
+        fun ribbonPath(dx: Float, dy: Float): Path = Path().apply {
+            moveTo(x0 + shear + dx, top + dy)
+            lineTo(x1 + shear + dx, top + dy)
+            lineTo(x1 + dx, bottom + dy)
+            lineTo(x0 + dx, bottom + dy)
+            close()
+        }
+        if (badge.shadow) {
+            badgeShadowPaint.alpha = (110f * alpha).roundToInt().coerceIn(0, 255)
+            bandCanvas.drawPath(ribbonPath(sz * 0.08f, sz * 0.10f), badgeShadowPaint)
+        }
+        badgePaint.color = parsed
+        badgePaint.alpha = (Color.alpha(parsed) * alpha).roundToInt().coerceIn(0, 255)
+        bandCanvas.drawPath(ribbonPath(0f, 0f), badgePaint)
+    }
+
     private fun drawResolvedWindow(rw: ResolvedTextWindow, frame: Int) {
         val window = rw.spec
         val sourceMotionGroup = window.motionGroupId.takeIf { it.isNotBlank() }
@@ -382,6 +420,12 @@ class VitrineBitmapTextOverlay(
                 }
                 bandCanvas.clipPath(path)
             }
+            val titleRotationDeg = motionProfile?.productTitle?.slightRotationDeg ?: 0f
+            if (titleRotationDeg != 0f && rw.lines.size == 1 &&
+                window.fieldKey.lowercase(Locale.ROOT) in setOf("produit", "product", "service", "titre", "title")
+            ) {
+                bandCanvas.rotate(titleRotationDeg, startX + lineW * 0.5f, y - sz * 0.35f)
+            }
             if (rw.spec.entryAnim == TextEntryAnim.VAGUE && spec.wave != null) {
                 blitPaint.alpha = (255f * alpha).roundToInt().coerceIn(0, 255)
                 var xCursor = startX
@@ -414,9 +458,15 @@ class VitrineBitmapTextOverlay(
             } else {
                 fillPaint.alpha = (baseFillAlpha * alpha).roundToInt().coerceIn(0, 255)
                 strokePaint.alpha = (baseStrokeAlpha * alpha).roundToInt().coerceIn(0, 255)
+                val priceBadge = motionProfile?.priceBadge?.takeIf { it.enabled }
+                val usePriceBadge = priceBadge != null && window.fieldKey == "prix"
+                if (usePriceBadge) {
+                    fillPaint.color = parseColor(priceBadge!!.textHex, Color.WHITE)
+                }
                 if (priceAmount != null && currency != null && currencyFont != null && amountWidth != null) {
                     val currencyX = startX + amountWidth + currencyGap
-                    if (spec.relief.strokeWidthPx > 0.0) {
+                    if (usePriceBadge) drawPriceBadge(priceBadge!!, startX, y, lineW, sz, alpha)
+                    if (!usePriceBadge && spec.relief.strokeWidthPx > 0.0) {
                         strokePaint.typeface = selectedTypeface
                         strokePaint.textSize = sz
                         strokePaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
@@ -441,7 +491,8 @@ class VitrineBitmapTextOverlay(
                     strokePaint.textSize = sz
                     strokePaint.letterSpacing = if (sz > 0f) (window.trackingPx / sz).toFloat() else 0f
                 } else {
-                    if (spec.relief.strokeWidthPx > 0.0) {
+                    if (usePriceBadge) drawPriceBadge(priceBadge!!, startX, y, lineW, sz, alpha)
+                    if (!usePriceBadge && spec.relief.strokeWidthPx > 0.0) {
                         bandCanvas.drawText(line, startX, y, strokePaint)
                     }
                     bandCanvas.drawText(line, startX, y, fillPaint)
@@ -619,22 +670,24 @@ class VitrineBitmapTextOverlay(
             plan: RenderPlan,
             spec: TextOverlaySpec,
             responses: Map<String, String>,
-            resourcesDir: File
+            resourcesDir: File,
+            motionProfile: MotionProfile? = null
         ): OverlayEffect {
             val fontFile = if (spec.fontRelativePath.isNotEmpty()) File(resourcesDir, spec.fontRelativePath) else null
             val fontFiles = spec.extraFontPaths.values.distinct().associateWith { File(resourcesDir, it) }
-            return OverlayEffect(listOf(VitrineBitmapTextOverlay(plan, spec, responses, fontFile, fontFiles)))
+            return OverlayEffect(listOf(VitrineBitmapTextOverlay(plan, spec, responses, fontFile, fontFiles, motionProfile)))
         }
 
         fun createDynamicOverlay(
             plan: RenderPlan,
             spec: TextOverlaySpec,
             responses: Map<String, String>,
-            resourcesDir: File
+            resourcesDir: File,
+            motionProfile: MotionProfile? = null
         ): Pair<VitrineBitmapTextOverlay, OverlayEffect> {
             val fontFile = if (spec.fontRelativePath.isNotEmpty()) File(resourcesDir, spec.fontRelativePath) else null
             val fontFiles = spec.extraFontPaths.values.distinct().associateWith { File(resourcesDir, it) }
-            val overlay = VitrineBitmapTextOverlay(plan, spec, responses, fontFile, fontFiles)
+            val overlay = VitrineBitmapTextOverlay(plan, spec, responses, fontFile, fontFiles, motionProfile)
             return overlay to OverlayEffect(listOf(overlay))
         }
 

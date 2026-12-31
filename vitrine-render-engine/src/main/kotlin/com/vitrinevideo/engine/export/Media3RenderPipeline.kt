@@ -14,6 +14,7 @@ import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.transformer.*
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.api.RenderTimingLog
+import com.vitrinevideo.engine.motion.MotionProfile
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
@@ -42,7 +43,8 @@ import kotlin.math.min
 class Media3RenderPipeline(
     private val context: Context,
     private val config: EngineConfig,
-    private val timingLog: RenderTimingLog? = null
+    private val timingLog: RenderTimingLog? = null,
+    private val motionProfile: MotionProfile? = null
 ) {
     private val activeTransformer = AtomicReference<Transformer?>(null)
     private val cancelled = AtomicBoolean(false)
@@ -133,7 +135,7 @@ class Media3RenderPipeline(
         )
         VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { videoEffects += it }
         plan.textOverlay?.let { textSpec ->
-            videoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir)
+            videoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir, motionProfile)
         }
         VitrineDeclarativeFinalOverlay.createEffect(plan)?.let { videoEffects += it }
 
