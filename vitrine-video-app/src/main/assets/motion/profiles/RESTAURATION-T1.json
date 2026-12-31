@@ -37,7 +37,9 @@
         "family": "ZOOM_RADIAL",
         "performance_class": "P1",
         "evidence_level": 5,
-        "fallback_family": "HARD_CUT"
+        "fallback_family": "HARD_CUT",
+        "start_frame": 0,
+        "end_frame_exclusive": 18
       },
       {
         "id": "rt1_voiles",
@@ -51,7 +53,9 @@
         "family": "RADIAL_BLUR",
         "performance_class": "P2",
         "evidence_level": 5,
-        "fallback_family": "SOFT_BLEND"
+        "fallback_family": "SOFT_BLEND",
+        "start_frame": 420,
+        "end_frame_exclusive": 435
       }
     ],
     "notes": {

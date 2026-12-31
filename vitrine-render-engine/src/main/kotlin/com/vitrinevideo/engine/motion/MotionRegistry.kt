@@ -115,12 +115,26 @@ object MotionRegistry {
         }
 
         val resolved = profile.transitions.map { spec ->
-            val matchIndex = plan.transitions.indexOfFirst { transition ->
+            // Matching: motif/type predicate first; when several plan transitions
+            // share the same motif or type (e.g. R-T3 DIA/PUSH/Q repeat), the
+            // declared profile window disambiguates — the candidate overlapping
+            // it wins, deterministically (first candidate otherwise).
+            val candidates = plan.transitions.indices.filter { idx ->
+                val transition = plan.transitions[idx]
                 (spec.contractTransition.isNotBlank() &&
                     (transition.type.name.equals(spec.contractTransition, ignoreCase = true) ||
                         transition.type.wireName.equals(spec.contractTransition, ignoreCase = true))) ||
                     (spec.contractMotif.isNotBlank() &&
                         transition.motifId.equals(spec.contractMotif, ignoreCase = true))
+            }
+            val matchIndex = when {
+                candidates.isEmpty() -> -1
+                spec.startFrame >= 0 && spec.endFrameExclusive > spec.startFrame ->
+                    candidates.firstOrNull { idx ->
+                        val t = plan.transitions[idx]
+                        spec.startFrame < t.startFrame + t.durationFrames && t.startFrame < spec.endFrameExclusive
+                    } ?: candidates.first()
+                else -> candidates.first()
             }
             val match = if (matchIndex >= 0) plan.transitions[matchIndex] else null
 

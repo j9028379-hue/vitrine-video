@@ -45,7 +45,8 @@
         "evidence_level": 5,
         "fallback_family": "HARD_CUT",
         "start_frame": 0,
-        "end_frame_exclusive": 18
+        "end_frame_exclusive": 18,
+        "contract_motif": "Q"
       },
       {
         "id": "E02_ruban_fleche",
@@ -55,7 +56,8 @@
         "fallback_family": "HARD_CUT",
         "start_frame": 18,
         "end_frame_exclusive": 36,
-        "color_hex": "#F3D77B"
+        "color_hex": "#F3D77B",
+        "contract_motif": "DIA"
       },
       {
         "id": "E03_zoom_radial",
@@ -64,7 +66,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 78,
-        "end_frame_exclusive": 87
+        "end_frame_exclusive": 87,
+        "contract_motif": "PUSH"
       },
       {
         "id": "E04_flash_orange",
@@ -74,7 +77,8 @@
         "fallback_family": "HARD_CUT",
         "start_frame": 171,
         "end_frame_exclusive": 180,
-        "color_hex": "#F06B2D"
+        "color_hex": "#F06B2D",
+        "contract_motif": "FLASH"
       },
       {
         "id": "E05_coupe_action",
@@ -83,7 +87,8 @@
         "evidence_level": 5,
         "fallback_family": "HARD_CUT",
         "start_frame": 224,
-        "end_frame_exclusive": 226
+        "end_frame_exclusive": 226,
+        "contract_motif": "CUT"
       },
       {
         "id": "E06_couleur_selective",
@@ -93,7 +98,8 @@
         "fallback_family": "HARD_CUT",
         "start_frame": 252,
         "end_frame_exclusive": 264,
-        "color_hex": "#F47A24"
+        "color_hex": "#F47A24",
+        "contract_motif": "DIA"
       },
       {
         "id": "E07_flash",
@@ -102,7 +108,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 303,
-        "end_frame_exclusive": 313
+        "end_frame_exclusive": 313,
+        "contract_motif": "FLASH"
       },
       {
         "id": "E08_fondu_doux",
@@ -111,7 +118,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 344,
-        "end_frame_exclusive": 354
+        "end_frame_exclusive": 354,
+        "contract_motif": "FADE"
       },
       {
         "id": "E09_flash",
@@ -120,7 +128,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 374,
-        "end_frame_exclusive": 384
+        "end_frame_exclusive": 384,
+        "contract_motif": "FLASH"
       },
       {
         "id": "E10_mosaique",
@@ -129,7 +138,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 408,
-        "end_frame_exclusive": 420
+        "end_frame_exclusive": 420,
+        "contract_motif": "Q"
       },
       {
         "id": "E11_multipanneaux",
@@ -138,7 +148,8 @@
         "evidence_level": 5,
         "fallback_family": "HARD_CUT",
         "start_frame": 453,
-        "end_frame_exclusive": 467
+        "end_frame_exclusive": 467,
+        "contract_motif": "Q"
       },
       {
         "id": "E12_masque_rotatif",
@@ -147,7 +158,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 540,
-        "end_frame_exclusive": 552
+        "end_frame_exclusive": 552,
+        "contract_motif": "BOX"
       },
       {
         "id": "E13_flou_radial",
@@ -156,7 +168,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 617,
-        "end_frame_exclusive": 630
+        "end_frame_exclusive": 630,
+        "contract_motif": "PUSH"
       },
       {
         "id": "E14_whip_zoom",
@@ -165,7 +178,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 699,
-        "end_frame_exclusive": 711
+        "end_frame_exclusive": 711,
+        "contract_motif": "PUSH"
       },
       {
         "id": "E15_panneaux_coupe",
@@ -174,7 +188,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 768,
-        "end_frame_exclusive": 782
+        "end_frame_exclusive": 782,
+        "contract_motif": "Q"
       },
       {
         "id": "E16_wipe_diagonal",
@@ -183,7 +198,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 824,
-        "end_frame_exclusive": 841
+        "end_frame_exclusive": 841,
+        "contract_motif": "DIA"
       },
       {
         "id": "E17_assombrissement_fond",
@@ -192,7 +208,8 @@
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
         "start_frame": 885,
-        "end_frame_exclusive": 900
+        "end_frame_exclusive": 900,
+        "contract_motif": "FADE"
       }
     ],
     "notes": {

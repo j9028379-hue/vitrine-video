@@ -37,7 +37,8 @@
         "evidence_level": 2,
         "fallback_family": "HARD_CUT",
         "start_frame": 180,
-        "end_frame_exclusive": 198
+        "end_frame_exclusive": 198,
+        "contract_transition": "QUATRE_VOLETS"
       },
       {
         "id": "ct3_mosaique_4x3",

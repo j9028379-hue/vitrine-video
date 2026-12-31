@@ -50,7 +50,8 @@
         "fallback_family": "HARD_CUT",
         "start_frame": 150,
         "end_frame_exclusive": 162,
-        "color_hex": "#40D6A1"
+        "color_hex": "#40D6A1",
+        "contract_motif": "iris_vert"
       },
       {
         "id": "beaute_coupe_geste",
@@ -68,8 +69,8 @@
         "performance_class": "P1",
         "evidence_level": 3,
         "fallback_family": "HARD_CUT",
-        "start_frame": 0,
-        "end_frame_exclusive": 150
+        "start_frame": 51,
+        "end_frame_exclusive": 144
       }
     ],
     "notes": {
