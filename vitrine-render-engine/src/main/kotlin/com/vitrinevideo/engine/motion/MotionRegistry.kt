@@ -233,6 +233,13 @@ object MotionRegistry {
                     }
                 }
             }
+            // Sans fenêtre validée, la raison de non-résolution prime sur le
+            // défaut de chemin motion : `no_motion_path_on_cut_joint` ne
+            // décrit qu'un joint de coupe réellement matché (ex. rt1_voiles,
+            // déclaratif sans fenêtre, reste `declared_only_no_plan_window`).
+            if (windowSource == "none" && note == "no_motion_path_on_cut_joint" && match == null) {
+                note = windowNote
+            }
             if (windowSource == "none" && note == "ok") note = windowNote
             val supported = component != MotionShaderMapping.NO_COMPONENT && windowSource != "none"
 

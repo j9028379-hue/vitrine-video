@@ -10,6 +10,7 @@ import com.vitrinevideo.engine.motion.MotionProfile
 import com.vitrinevideo.engine.motion.MotionProfileParser
 import com.vitrinevideo.engine.motion.MotionProfileStore
 import com.vitrinevideo.engine.motion.MotionRegistry
+import com.vitrinevideo.engine.motion.MotionShaderMapping
 import com.vitrinevideo.engine.motion.MotionTransition
 import com.vitrinevideo.engine.motion.PerformanceClass
 import com.vitrinevideo.engine.motion.PriceBadge
@@ -416,6 +417,8 @@ class MotionRegistryTest {
             deliveredPlan("RESTAURATION-T1-1.0.0.zip", "motion-all-rt1-voiles")
         )!!
         val voiles = rt1.transitions.first { it.id == "rt1_voiles" }
+        assertEquals("none", voiles.windowSource)
+        assertEquals(MotionShaderMapping.NO_COMPONENT, voiles.component)
         assertEquals("declared_only_no_plan_window", voiles.note)
         assertTrue(!voiles.supportedNow)
     }
