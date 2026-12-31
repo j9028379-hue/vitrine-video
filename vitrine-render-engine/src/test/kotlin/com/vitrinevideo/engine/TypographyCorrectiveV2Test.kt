@@ -153,28 +153,33 @@ class TypographyCorrectiveV2Test {
     }
 
     @Test
-    fun fittingDiagnosticIsRecordedWhenLegibleSizeCannotFit() {
-        com.vitrinevideo.engine.graphics.TextFieldResolver.lastFittingDiagnostic = null
+    fun fittingDiagnosticIsAttachedPerWindowWhenLegibleSizeCannotFit() {
         val cramped = window("prix", override = style(44.0, 200.0, 1.08), minFontSizePx = 44.0)
         val master = spec(listOf(cramped))
-        // Texte court qui tient : aucun diagnostic.
-        com.vitrinevideo.engine.graphics.TextFieldResolver.layoutWindow(cramped, master, mapOf("prix" to "500"), fakeMeasure)
-        assertNull(com.vitrinevideo.engine.graphics.TextFieldResolver.lastFittingDiagnostic)
-        // Texte long à la taille plancher du rôle : débordement diagnostiqué,
-        // jamais de réduction silencieuse minuscule ni de coupure de mot.
+        // Texte court qui tient : aucun diagnostic sur SA fenêtre résolue.
+        val fittingLayout = com.vitrinevideo.engine.graphics.TextFieldResolver.layoutWindow(
+            cramped, master, mapOf("prix" to "500"), fakeMeasure
+        )!!
+        assertNull(fittingLayout.fittingDiagnostic)
+        // Texte long à la taille plancher du rôle : diagnostic porté par la
+        // fenêtre elle-même (pas d'état global pouvant fuiter d'un rendu à
+        // l'autre), sans le contenu commercial (longueur seule).
+        val longText = "Deux mille cinq cents francs CFA seulement"
         val layout = com.vitrinevideo.engine.graphics.TextFieldResolver.layoutWindow(
             cramped, master,
-            mapOf("prix" to "Deux mille cinq cents francs CFA seulement"),
+            mapOf("prix" to longText),
             fakeMeasure
         )!!
         assertEquals(44f, layout.fontSizePx, 0.001f)
-        val diagnostic = com.vitrinevideo.engine.graphics.TextFieldResolver.lastFittingDiagnostic
+        val diagnostic = layout.fittingDiagnostic
         assertNotNull(diagnostic)
         assertEquals("prix", diagnostic!!.fieldKey)
+        assertEquals(longText.length, diagnostic.textLength)
         assertEquals(44f, diagnostic.minimumSizePx, 0.001f)
         assertTrue(diagnostic.widestLinePx > diagnostic.maxWidthPx)
         assertEquals("0..180", diagnostic.frames)
-        com.vitrinevideo.engine.graphics.TextFieldResolver.lastFittingDiagnostic = null
+        // La fenêtre ajustée précédemment ne porte toujours aucun diagnostic.
+        assertNull(fittingLayout.fittingDiagnostic)
     }
 
     private fun resolved(w: com.vitrinevideo.engine.interpreter.TextWindowSpec, lines: List<String>, size: Float, baseY: Float) =
@@ -271,6 +276,39 @@ class TypographyCorrectiveV2Test {
         assertTrue(restTop(repaired[1], master) >= restBottom(repaired[0], master) - 0.001f)
         assertTrue(repaired.all { restBottom(it, master) <= 1280f + 0.001f && restTop(it, master) >= -0.001f })
         assertTrue(repaired[0].shiftYPx < 0f || repaired[1].shiftYPx > 0f)
+        // Composition séparable : aucun diagnostic d'entassement irrésolu.
+        assertNull(repaired[0].unresolvedOverlapDiagnostic)
+        assertNull(repaired[1].unresolvedOverlapDiagnostic)
+    }
+
+    @Test
+    fun impossibleStackIsDiagnosedInsteadOfSilentlyAccepted() {
+        // Deux fenêtres géantes simultanées : leur hauteur totale dépasse le
+        // canvas — mathématiquement impossible à séparer sans toucher au
+        // contrat. Le résultat doit porter un diagnostic explicite sur la
+        // fenêtre responsable, jamais un faux « réparé ».
+        val bigA = window("produit", override = style(700.0), startFrame = 810, endFrameExcluded = 900, customY = 300.0)
+        val bigB = window("prix", override = style(700.0), startFrame = 810, endFrameExcluded = 900, customY = 500.0)
+        val master = spec(listOf(bigA, bigB))
+        val laidOut = listOf(
+            resolved(bigA, listOf("Produit immense"), 700f, 300f),
+            resolved(bigB, listOf("Prix immense"), 700f, 500f)
+        )
+        val repaired = com.vitrinevideo.engine.graphics.TextOverlapRepair.repair(laidOut, master, 720f, 1280) { rw, txt ->
+            fakeMeasure(txt, rw.fontSizePx)
+        }
+        assertEquals(2, repaired.size)
+        val diagnostic = repaired[1].unresolvedOverlapDiagnostic
+        assertNotNull("un diagnostic UNRESOLVED/CANVAS doit être attaché", diagnostic)
+        assertEquals(
+            com.vitrinevideo.engine.graphics.TextOverlapRepair.REASON_CANVAS_OVERFLOW,
+            diagnostic!!.reason
+        )
+        assertEquals("prix", diagnostic.fieldKey)
+        assertEquals("810..900", diagnostic.frames)
+        assertTrue(diagnostic.overlapPx > 0f)
+        // La première fenêtre tient dans le canvas après ancrage : pas de diagnostic.
+        assertNull(repaired[0].unresolvedOverlapDiagnostic)
     }
 
     @Test

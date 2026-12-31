@@ -11,7 +11,14 @@ data class ResolvedTextWindow(
     val baseY: Float,
     /** Minimal vertical displacement applied by [TextOverlapRepair] when this
      *  window demonstrably overlapped a simultaneous neighbour (0 = untouched). */
-    val shiftYPx: Float = 0f
+    val shiftYPx: Float = 0f,
+    /** Per-window fitting diagnostic (null when the text fits): attached to
+     *  THIS resolved window only — never shared through global mutable state,
+     *  so diagnostics cannot leak from one render into the next. */
+    val fittingDiagnostic: TextFieldResolver.FittingDiagnostic? = null,
+    /** Set when this window could not be fully separated inside the canvas
+     *  (see [TextOverlapRepair]); null in every separable composition. */
+    val unresolvedOverlapDiagnostic: UnresolvedOverlapDiagnostic? = null
 )
 
 /**
@@ -34,15 +41,17 @@ object TextFieldResolver {
     const val ABSOLUTE_MIN_FONT_PX: Float = 24f
 
     /**
-     * Precise diagnostic recorded when a legible size cannot fit the window
-     * (V2 safety rule): the field/window and the exact dimensions that do
-     * not fit are reported, instead of a silent overflow, an overlap or a
-     * microscopic shrinkage. Written by [layoutWindow]; read back by tests
-     * and overlay construction logs.
+     * Precise per-window diagnostic produced when a legible size cannot fit
+     * the window (V2 safety rule): the field and the exact dimensions that
+     * do not fit are reported on the resolved window itself, instead of a
+     * silent overflow, an overlap or a microscopic shrinkage. The merchant's
+     * text content is deliberately NOT stored (only its length): diagnostics
+     * identify the window (field key + frame range + dimensions), never the
+     * commercial copy. A correctly fitted window carries no diagnostic.
      */
     data class FittingDiagnostic(
         val fieldKey: String,
-        val text: String,
+        val textLength: Int,
         val finalSizePx: Float,
         val minimumSizePx: Float,
         val maxWidthPx: Float,
@@ -51,9 +60,6 @@ object TextFieldResolver {
         val occupiedHeightPx: Float,
         val frames: String
     )
-
-    /** Last fitting diagnostic recorded by [layoutWindow], if any. */
-    var lastFittingDiagnostic: FittingDiagnostic? = null
 
     private fun diagnoseIfDoesNotFit(
         window: TextWindowSpec,
@@ -65,15 +71,15 @@ object TextFieldResolver {
         lines: List<String>,
         measureWidth: (String, Float) -> Float,
         maxHeight: Float
-    ) {
+    ): FittingDiagnostic? {
         val widest = lines.maxOfOrNull { measureWidth(it, finalSize) } ?: 0f
         val occupied = lines.size * lineSpacingPxAt(window, spec, finalSize)
         val widthOverflow = widest > maxW
         val heightOverflow = maxHeight.isFinite() && occupied > maxHeight
-        if (!widthOverflow && !heightOverflow) return
-        lastFittingDiagnostic = FittingDiagnostic(
+        if (!widthOverflow && !heightOverflow) return null
+        return FittingDiagnostic(
             fieldKey = window.fieldKey,
-            text = text,
+            textLength = text.length,
             finalSizePx = finalSize,
             minimumSizePx = minimumSize,
             maxWidthPx = maxW,
@@ -207,7 +213,7 @@ object TextFieldResolver {
         // and collapsed any multi-line text to the hard floor.)
         while (sz > minimumSize && lines.size * lineSpacingPxAt(window, spec, sz) > maxHeight) sz -= 1f
 
-        diagnoseIfDoesNotFit(window, spec, text, sz, minimumSize, maxW, lines, measureWidth, maxHeight)
+        val fittingDiagnostic = diagnoseIfDoesNotFit(window, spec, text, sz, minimumSize, maxW, lines, measureWidth, maxHeight)
 
         val baseY = when {
             window.customY != null -> window.customY.toFloat()
@@ -219,7 +225,8 @@ object TextFieldResolver {
             spec = window,
             lines = lines,
             fontSizePx = sz,
-            baseY = baseY
+            baseY = baseY,
+            fittingDiagnostic = fittingDiagnostic
         )
     }
 

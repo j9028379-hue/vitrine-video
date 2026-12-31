@@ -120,9 +120,9 @@ aa550f4efc6c2620c3f766e6836702fde2009f8d756bab75c7a8deef759df5f8  18103  vitrine
 4b7d5b0e037839bed22fd678d4739fb6830daab8d9c0514bfea54ffda5832218  15270  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/GlobalMusicCatalogue.kt
 34d647312a580a22d14cd1f04ad1e6dda839cc1388745508508c4696418765f0  8458  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/audio/TrackRotationStore.kt
 b031e31675f7620e556e866295bb0a2f89140564dbc9127ae91ae78f466f2402  6108  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/TransitionGeometry.kt
-a21ac530ee28c34c88a37ce7c80ba4c3e9646d5972a7f196ccbc8630be2e6f71  110094  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt
+c3cccf972b335dd0341513ce73261bd9cc53f524fc2b177fc65be773045057d0  110699  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/VitrineSceneGlEffect.kt
 b5bf0125d75f819300f2f7bbd996231d294e6af8fb06b7398aae5131c927d228  1127  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/video/GridCellGeometry.kt
-14d2af189e6ef063868fe4b8fd592fcb205d971121588554f5686d50dda5dad8  12535  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt
+95c002e09d2562bbb47e5ffec9a118f6391bf255d605c9b32f3b4d5eeb4a3f5a  13222  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextFieldResolver.kt
 f9215f7d31473f2bedfe195377450839afa8c66fddb0e675876550d348572497  11552  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TypographyLegibilityPolicy.kt
 b9c335d638861de1675e12a3ed6c8890431df161ba4f8a6350dd0d9689ec6c9b  32895  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/VitrineOverlayEffect.kt
 19d3a443201f6e74110798de689c18cc4072b49772c4a08479a953e33134c157  2756  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextMotionEvaluator.kt
@@ -216,7 +216,8 @@ f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405  64170  ZIP-ENT
 | ZIP-ENTRY:BEAUTE-T1-1.0.1/config/t1-beaute.json | IDENTIQUE | JSON/script maitre conserve a l'identique (intouchable). |
 
 ### Fichiers ajoutes par la mission V2 (nouveaux, pas dans le manifeste AVANT)
-c71002a1e87c0175b0807565d6ac61802ded65e220745b0ec24a945744b6a39a  8860  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextOverlapRepair.kt  (AJOUTE)
-2bb969728f87c28ca8138a5a193384f44ecafd1152be1ca21a36c0161c77be91  17056  vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TypographyV2Test.kt  (AJOUTE)
-b8f7c59b8ea68854d340cf051a0fc203f1de6f22f58bf4a0b38be64e62f4c612  16177  docs/missions/typographie-v2/AUDIT.md  (AJOUTE)
-2988510a63b3ee52427e20a5216c7681e9528791ea3cb3c2aad6fa522b49c0fa  6104  docs/missions/typographie-v2/SUIVI-SECTION-11.md  (AJOUTE)
+6ae98ea1d87e14aff1cfc268a4c3128ca656a422b7b28cd54dbcf3768478b881  12841  vitrine-render-engine/src/main/kotlin/com/vitrinevideo/engine/graphics/TextOverlapRepair.kt  (AJOUTE)
+f9ad580fcd4d04d6d27017207d1538b2b470075301a822b9b413519ac6418a60  19944  vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TypographyCorrectiveV2Test.kt  (AJOUTE)
+d2107291f5fa1d3f7f9f106f945b1bf26e6f09a188c0040bab923520806fb93f  7305  vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/R3TransitionProgressionTest.kt  (AJOUTE)
+28ae8b087cbbb3a1818c035cdcc2d0b73ed6fa164f278209e4cb65db5925c969  18502  docs/missions/typographie-v2/AUDIT.md  (AJOUTE)
+1000890136feb4b9efaec1b7e231cc2c24e904eccc49e06a259f76839e1cee3d  10051  docs/missions/typographie-v2/SUIVI-SECTION-11.md  (AJOUTE)

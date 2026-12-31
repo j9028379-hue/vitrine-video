@@ -134,6 +134,25 @@ planches `comparaison-restauration-t1-g05.png` (avant/après avec polices
 réelles), `comparaison-restauration-t3-s4.png`,
 `comparaison-restauration-t2-g01.png`.
 
+**Vérification finale systématique (stabilisation)** : après résolution,
+toutes les collisions sont recalculées sur les boîtes déplacées (+ bornes
+du canvas pour les fenêtres déplacées). Tout résidu est attaché aux
+fenêtres responsables sous forme de diagnostic `UNRESOLVED_OVERLAP` /
+`CANVAS_OVERFLOW` (`UnresolvedOverlapDiagnostic`) : une composition qui ne
+tient pas n'est jamais déclarée réparée en silence, et aucun JSON maître
+n'est modifié pour la contourner. Les fenêtres non déplacées ne reçoivent
+aucun diagnostic pour leur position déclarée. Les animations d'entrée
+(remontée `rise`, révélations masquées) restent des mouvements transitoires
+par-dessus la disposition au repos réparée : leurs trajectoires ne sont pas
+modifiées.
+
+**Diagnostics de fitting par fenêtre (stabilisation)** : l'ancien état
+global mutable (`lastFittingDiagnostic`) est supprimé. Chaque fenêtre
+résolue porte son propre diagnostic (`ResolvedTextWindow.fittingDiagnostic`,
+null quand le texte tient), sans contenu commercial (longueur du texte
+seule) — aucun diagnostic périmé ne peut fuiter d'un rendu au suivant, et
+plusieurs fenêtres en défaut conservent chacune leur diagnostic.
+
 ## 5. Audit des transitions (paramètres déclarés préservés)
 
 Aucun paramètre déclaré n'a été modifié (`TransitionType`, `startFrame`,
@@ -181,17 +200,29 @@ visible, mais sans la matte sujet du contrat (voir §6).
   opacité **par panneau** (stagger 1 frame sur la courbe déclarée),
   `panel_scale` (0.72→1.0), `merge_progress` (0→1, f8-13), gap 6px/bordure
   3px normalisés, couleur de bordure `#F7E9CF` lue des paramètres.
-- **Adaptations documentées (contrat muet ou architecture)** :
+- **Adaptations documentées (contrat muet ou architecture)** — classées
+  « adaptation technique non validée » tant que le fondateur n'a pas vu le
+  rendu sur son téléphone :
   1. les `tile_time_offsets_frames` / `panel_time_offsets_frames` déclarés
      sont des décalages **temporels de source** : l'architecture mono-image
      du moteur (prise entrante courante + frame retenue) ne peut pas les
      échantillonner ; les tuiles/panneaux échantillonnent la frame courante
      (crop cover). Les valeurs déclarées restent intactes dans les JSON.
+     Différence visible attendue : mosaïque synchrone des offsets au lieu
+     de copies décalées dans le temps.
   2. les rectangles des 5 panneaux ne sont **pas déclarés** par le contrat
      (seuls gap/bordure/layout le sont) : adaptation quadrants + panneau
      central, documentée dans le code et le schéma
      `planches/schema-transition-mode19-panneaux.png`. Aucun paramètre
      déclaré n'est modifié pour autant.
+- **Preuve déterministe de progression** (`R3TransitionProgressionTest`) :
+  les courbes déclarées (opacité par tuile/panneau avec stagger, échelle,
+  luminance, merge, fondu fond) sont évaluées par la fonction de
+  production `VitrineSceneGlEffect.sourceCurveValue` aux frames de début,
+  milieu et fin — bornes exactes du contrat et monotonie vérifiées.
+  L'échantillonnage GPU (rendu réel des tuiles/panneaux) ne peut pas
+  s'exécuter en tests JVM : il reste une validation physique sur
+  l'appareil du fondateur, non revendiquée ici.
 - **Mode 20 `R4_BACKGROUND_FADE_TO_BLACK`** : comportement inchangé,
   volontairement. Le contrat exige un fond assombri (luma →0.18, saturation
   →0.72, blur →7px) avec sujet/CTA protégés (`hero_subject_opacity=1.0`) :
@@ -247,3 +278,8 @@ modifiée.
   package, le diagnostic §3 remonte les dimensions exactes au lieu d'un
   débordement silencieux : adaptation de composition à décider alors,
   sans toucher aux JSON maîtres sans autorisation.
+- Le rendu GPU réel des modes de transition 18/19 (et le fondu scène du
+  mode 20 au-delà de l'overlay temporel) n'a pas été exécuté en JVM :
+  seule la progression déterministe des courbes est prouvée ; l'image
+  rendue reste à valider sur l'appareil du fondateur (§6, adaptation
+  technique non validée).
